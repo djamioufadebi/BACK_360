@@ -1,0 +1,96 @@
+<?php
+
+namespace App\Exceptions;
+
+use Illuminate\Database\Eloquent\ModelNotFoundException;
+use Illuminate\Database\QueryException;
+use Illuminate\Foundation\Exceptions\Handler as ExceptionHandler;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Log;
+use Illuminate\Validation\ValidationException;
+use Spatie\Permission\Exceptions\UnauthorizedException;
+use Symfony\Component\HttpFoundation\Response;
+use Throwable;
+
+class Handler extends ExceptionHandler
+{
+    /**
+     * The list of the inputs that are never flashed to the session on validation exceptions.
+     *
+     * @var array<int, string>
+     */
+    protected $dontFlash = [
+        'current_password',
+        'password',
+        'password_confirmation',
+    ];
+
+    public function render($request, Throwable $exception)
+    {
+        if ($request->is('api/*')) {
+
+            // Exceptions métiers
+            if ($exception instanceof BusinessRuleException) {
+                displayLog('error', $exception);
+                return response()->json([
+                    'message' => $exception->getMessage(),
+                ], Response::HTTP_UNPROCESSABLE_ENTITY);
+            }
+
+            if ($exception instanceof ValidationException) {
+                displayLog('error', $exception);
+                return response()->json([
+                    'message' => 'Les données fournies ne sont pas valides.',
+                    'errors' => $exception->errors(),
+                ], Response::HTTP_UNPROCESSABLE_ENTITY);
+            }
+
+            // Ressource non trouvée via model binding
+            if ($exception instanceof ModelNotFoundException) {
+                // $model = class_basename($exception->getModel());
+                displayLog('error', $exception);
+                return response()->json([
+                    'message' => "Aucune information trouvée pour l'identifiant spécifié.",
+                ], Response::HTTP_NOT_FOUND);
+            }
+
+            // Autorisation refusée
+            if ($exception instanceof UnauthorizedException) {
+                displayLog('error', $exception);
+                return response()->json([
+                    'message' => 'Vous n\'êtes pas autorisé(e) à accéder à ces informations. Veuillez contacter l\'administrateur.',
+                ], Response::HTTP_UNAUTHORIZED);
+            }
+
+            // Erreurs de base de données
+            if ($exception instanceof QueryException) {
+                $code = $exception->errorInfo[1] ?? null;
+                displayLog('error', $exception);
+                if ($code == 1062) { // Violation de contrainte d'unicité
+                    return response()->json([
+                        'message' => 'Cette ressource existe déjà.',
+                    ], Response::HTTP_CONFLICT);
+                }
+
+                if ($code == 1265) { // Troncation de données
+                    return response()->json([
+                        'message' => 'Les données fournies sont trop longues ou mal formatées.',
+                    ], Response::HTTP_BAD_REQUEST);
+                }
+
+                return response()->json([
+                    'message' => 'Une erreur de base de données est survenue.',
+                ], Response::HTTP_INTERNAL_SERVER_ERROR);
+            }
+
+            // Catch-all pour toutes les autres erreurs
+            displayLog('error', $exception);
+            return response()->json([
+                'message' => 'Une erreur interne est survenue. Veuillez réessayer.',
+            ], Response::HTTP_INTERNAL_SERVER_ERROR);
+        }
+
+        // Pour les requêtes non-API, comportement Laravel par défaut
+        return parent::render($request, $exception);
+    }
+}

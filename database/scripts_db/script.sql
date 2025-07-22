@@ -1,0 +1,10 @@
+TRUNCATE `categories`;
+TRUNCATE `clients`;
+TRUNCATE `departments`;
+TRUNCATE `employees`;
+TRUNCATE `permissions`;
+TRUNCATE `roles`;
+TRUNCATE `role_has_permissions`;
+TRUNCATE `users`;
+TRUNCATE `model_has_permissions`;
+TRUNCATE `model_has_roles`;

@@ -1,0 +1,569 @@
+name: 'Gestion des utilisateurs'
+description: |-
+
+  Ces points de terminaisons permettent de gérer les utilisateurs de l'application.
+endpoints:
+  -
+    httpMethods:
+      - POST
+    uri: api/forgot-password
+    metadata:
+      groupName: 'Gestion des utilisateurs'
+      groupDescription: |-
+
+        Ces points de terminaisons permettent de gérer les utilisateurs de l'application.
+      subgroup: ''
+      subgroupDescription: ''
+      title: 'Demande de réinitialisation du mot de passe'
+      description: "Ce point de terminaison permet à l'utilisateur de faire une demande de réinitialisation de son mot de passe"
+      authenticated: false
+      custom: []
+    headers:
+      Content-Type: application/json
+      Accept: application/json
+    urlParameters: []
+    cleanUrlParameters: []
+    queryParameters: []
+    cleanQueryParameters: []
+    bodyParameters:
+      email:
+        name: email
+        description: 'validation.email The <code>email</code> of an existing record in the users table. validation.max.'
+        required: true
+        example: qkunze@example.com
+        type: string
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        custom: []
+    cleanBodyParameters:
+      email: qkunze@example.com
+    fileParameters: []
+    responses: []
+    responseFields: []
+    auth: []
+    controller: null
+    method: null
+    route: null
+    custom: []
+  -
+    httpMethods:
+      - POST
+    uri: api/change-password
+    metadata:
+      groupName: 'Gestion des utilisateurs'
+      groupDescription: |-
+
+        Ces points de terminaisons permettent de gérer les utilisateurs de l'application.
+      subgroup: ''
+      subgroupDescription: ''
+      title: 'Définition du mot de passe'
+      description: "Ce point de terminaison permet à l'utilisateur de définir son mot de passe"
+      authenticated: false
+      custom: []
+    headers:
+      Content-Type: application/json
+      Accept: application/json
+    urlParameters: []
+    cleanUrlParameters: []
+    queryParameters: []
+    cleanQueryParameters: []
+    bodyParameters:
+      current_password:
+        name: current_password
+        description: validation.min.
+        required: true
+        example: vmqeopfuudtdsufvyvddqamniihfqcoynlazghdtqtqxbajwbpilpmufinllwloauydlsmsjury
+        type: string
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        custom: []
+      new_password:
+        name: new_password
+        description: validation.min.
+        required: true
+        example: vojcybzvrbyickznkygloigmkwxphlvazjrcnfbaqywuxhgjjmzuxjubqouzswiwxtrkimfcatb
+        type: string
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        custom: []
+    cleanBodyParameters:
+      current_password: vmqeopfuudtdsufvyvddqamniihfqcoynlazghdtqtqxbajwbpilpmufinllwloauydlsmsjury
+      new_password: vojcybzvrbyickznkygloigmkwxphlvazjrcnfbaqywuxhgjjmzuxjubqouzswiwxtrkimfcatb
+    fileParameters: []
+    responses: []
+    responseFields: []
+    auth: []
+    controller: null
+    method: null
+    route: null
+    custom: []
+  -
+    httpMethods:
+      - GET
+    uri: api/v1/users/me
+    metadata:
+      groupName: 'Gestion des utilisateurs'
+      groupDescription: |-
+
+        Ces points de terminaisons permettent de gérer les utilisateurs de l'application.
+      subgroup: ''
+      subgroupDescription: ''
+      title: "Obtenir le profil de l'utilisateur connecté"
+      description: "Ce point de terminaison permet d'avoir les informations de l'utilisateur connecté."
+      authenticated: true
+      custom: []
+    headers:
+      Content-Type: application/json
+      Accept: application/json
+    urlParameters: []
+    cleanUrlParameters: []
+    queryParameters: []
+    cleanQueryParameters: []
+    bodyParameters: []
+    cleanBodyParameters: []
+    fileParameters: []
+    responses:
+      -
+        status: 500
+        content: '{"message":"Une erreur interne est survenue. Veuillez r\u00e9essayer."}'
+        headers:
+          cache-control: 'no-cache, private'
+          content-type: application/json
+          x-content-type-options: nosniff
+          x-frame-options: DENY
+          content-security-policy: "default-src 'self';script-src 'self';style-src 'self';img-src 'self' data: https://bpt001.s3.eu-central-003.backblazeb2.com;font-src 'self';connect-src 'self';frame-ancestors 'self';form-action 'self';object-src 'none';base-uri 'self';"
+          vary: Origin
+        description: null
+        custom: []
+    responseFields: []
+    auth: []
+    controller: null
+    method: null
+    route: null
+    custom: []
+  -
+    httpMethods:
+      - GET
+    uri: 'api/v1/admin/users/{user_uuid}'
+    metadata:
+      groupName: 'Gestion des utilisateurs'
+      groupDescription: |-
+
+        Ces points de terminaisons permettent de gérer les utilisateurs de l'application.
+      subgroup: ''
+      subgroupDescription: ''
+      title: "Obtenir le détail d'un utilisateur"
+      description: "Ce point de terminaison permet d'avoir le détail d'un utilisateur."
+      authenticated: true
+      custom: []
+    headers:
+      Content-Type: application/json
+      Accept: application/json
+    urlParameters:
+      user_uuid:
+        name: user_uuid
+        description: ''
+        required: true
+        example: 08a37862-0cad-4b98-a7eb-1b1a058e0b26
+        type: string
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        custom: []
+    cleanUrlParameters:
+      user_uuid: 08a37862-0cad-4b98-a7eb-1b1a058e0b26
+    queryParameters: []
+    cleanQueryParameters: []
+    bodyParameters: []
+    cleanBodyParameters: []
+    fileParameters: []
+    responses:
+      -
+        status: 500
+        content: '{"message":"Une erreur interne est survenue. Veuillez r\u00e9essayer."}'
+        headers:
+          cache-control: 'no-cache, private'
+          content-type: application/json
+          x-content-type-options: nosniff
+          x-frame-options: DENY
+          content-security-policy: "default-src 'self';script-src 'self';style-src 'self';img-src 'self' data: https://bpt001.s3.eu-central-003.backblazeb2.com;font-src 'self';connect-src 'self';frame-ancestors 'self';form-action 'self';object-src 'none';base-uri 'self';"
+          vary: Origin
+        description: null
+        custom: []
+    responseFields: []
+    auth: []
+    controller: null
+    method: null
+    route: null
+    custom: []
+  -
+    httpMethods:
+      - PUT
+    uri: 'api/v1/admin/users/{user_uuid}'
+    metadata:
+      groupName: 'Gestion des utilisateurs'
+      groupDescription: |-
+
+        Ces points de terminaisons permettent de gérer les utilisateurs de l'application.
+      subgroup: ''
+      subgroupDescription: ''
+      title: "Obtenir la mise à jour d'un utilisateur"
+      description: "Ce point de terminaison permet de mettre à jour les informations d'un utilisateur."
+      authenticated: true
+      custom: []
+    headers:
+      Content-Type: application/json
+      Accept: application/json
+    urlParameters:
+      user_uuid:
+        name: user_uuid
+        description: ''
+        required: true
+        example: 08a37862-0cad-4b98-a7eb-1b1a058e0b26
+        type: string
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        custom: []
+    cleanUrlParameters:
+      user_uuid: 08a37862-0cad-4b98-a7eb-1b1a058e0b26
+    queryParameters: []
+    cleanQueryParameters: []
+    bodyParameters:
+      last_name:
+        name: last_name
+        description: 'validation.min validation.max.'
+        required: true
+        example: vmqeopfuudtdsufvyvddq
+        type: string
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        custom: []
+      first_name:
+        name: first_name
+        description: 'validation.min validation.max.'
+        required: true
+        example: amniihfqcoynlazghdtqt
+        type: string
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        custom: []
+      phone:
+        name: phone
+        description: 'validation.min validation.max.'
+        required: true
+        example: qxbajwbpilpmufinl
+        type: string
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        custom: []
+      birthday:
+        name: birthday
+        description: 'validation.before validation.after.'
+        required: false
+        example: '2082-11-17'
+        type: string
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: true
+        custom: []
+      email:
+        name: email
+        description: 'validation.email validation.max.'
+        required: true
+        example: carolyne.luettgen@example.org
+        type: string
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        custom: []
+      department_id:
+        name: department_id
+        description: ''
+        required: true
+        example: consequatur
+        type: string
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        custom: []
+      email_verified_at:
+        name: email_verified_at
+        description: ''
+        required: false
+        example: null
+        type: string
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: true
+        custom: []
+    cleanBodyParameters:
+      last_name: vmqeopfuudtdsufvyvddq
+      first_name: amniihfqcoynlazghdtqt
+      phone: qxbajwbpilpmufinl
+      birthday: '2082-11-17'
+      email: carolyne.luettgen@example.org
+      department_id: consequatur
+    fileParameters: []
+    responses: []
+    responseFields: []
+    auth: []
+    controller: null
+    method: null
+    route: null
+    custom: []
+  -
+    httpMethods:
+      - DELETE
+    uri: 'api/v1/admin/users/{user_uuid}'
+    metadata:
+      groupName: 'Gestion des utilisateurs'
+      groupDescription: |-
+
+        Ces points de terminaisons permettent de gérer les utilisateurs de l'application.
+      subgroup: ''
+      subgroupDescription: ''
+      title: "Obtenir la suppression d'un rôle"
+      description: 'Ce point de terminaison permet de supprimer un utilisateur.'
+      authenticated: true
+      custom: []
+    headers:
+      Content-Type: application/json
+      Accept: application/json
+    urlParameters:
+      user_uuid:
+        name: user_uuid
+        description: ''
+        required: true
+        example: 08a37862-0cad-4b98-a7eb-1b1a058e0b26
+        type: string
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        custom: []
+    cleanUrlParameters:
+      user_uuid: 08a37862-0cad-4b98-a7eb-1b1a058e0b26
+    queryParameters: []
+    cleanQueryParameters: []
+    bodyParameters: []
+    cleanBodyParameters: []
+    fileParameters: []
+    responses: []
+    responseFields: []
+    auth: []
+    controller: null
+    method: null
+    route: null
+    custom: []
+  -
+    httpMethods:
+      - GET
+    uri: api/v1/admin/users
+    metadata:
+      groupName: 'Gestion des utilisateurs'
+      groupDescription: |-
+
+        Ces points de terminaisons permettent de gérer les utilisateurs de l'application.
+      subgroup: ''
+      subgroupDescription: ''
+      title: 'Obtenir tous les utilisateurs'
+      description: "Ce point de terminaison permet d'accéder à la liste des utilisateurs."
+      authenticated: true
+      custom: []
+    headers:
+      Content-Type: application/json
+      Accept: application/json
+    urlParameters: []
+    cleanUrlParameters: []
+    queryParameters: []
+    cleanQueryParameters: []
+    bodyParameters: []
+    cleanBodyParameters: []
+    fileParameters: []
+    responses:
+      -
+        status: 500
+        content: '{"message":"Une erreur interne est survenue. Veuillez r\u00e9essayer."}'
+        headers:
+          cache-control: 'no-cache, private'
+          content-type: application/json
+          x-content-type-options: nosniff
+          x-frame-options: DENY
+          content-security-policy: "default-src 'self';script-src 'self';style-src 'self';img-src 'self' data: https://bpt001.s3.eu-central-003.backblazeb2.com;font-src 'self';connect-src 'self';frame-ancestors 'self';form-action 'self';object-src 'none';base-uri 'self';"
+          vary: Origin
+        description: null
+        custom: []
+    responseFields: []
+    auth: []
+    controller: null
+    method: null
+    route: null
+    custom: []
+  -
+    httpMethods:
+      - POST
+    uri: api/v1/admin/users
+    metadata:
+      groupName: 'Gestion des utilisateurs'
+      groupDescription: |-
+
+        Ces points de terminaisons permettent de gérer les utilisateurs de l'application.
+      subgroup: ''
+      subgroupDescription: ''
+      title: 'Ajouter un utilisateur'
+      description: "Ce point de terminaison permet d'ajouter un utilisateur."
+      authenticated: true
+      custom: []
+    headers:
+      Content-Type: application/json
+      Accept: application/json
+    urlParameters: []
+    cleanUrlParameters: []
+    queryParameters: []
+    cleanQueryParameters: []
+    bodyParameters:
+      last_name:
+        name: last_name
+        description: 'validation.min validation.max.'
+        required: true
+        example: vmqeopfuudtdsufvyvddq
+        type: string
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        custom: []
+      first_name:
+        name: first_name
+        description: 'validation.min validation.max.'
+        required: true
+        example: amniihfqcoynlazghdtqt
+        type: string
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        custom: []
+      phone:
+        name: phone
+        description: 'validation.min validation.max.'
+        required: true
+        example: qxbajwbpilpmufinl
+        type: string
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        custom: []
+      birthday:
+        name: birthday
+        description: 'validation.before validation.after.'
+        required: false
+        example: '2082-11-17'
+        type: string
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: true
+        custom: []
+      email:
+        name: email
+        description: 'validation.email validation.max.'
+        required: true
+        example: carolyne.luettgen@example.org
+        type: string
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        custom: []
+      department_id:
+        name: department_id
+        description: ''
+        required: true
+        example: consequatur
+        type: string
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        custom: []
+      roles:
+        name: roles
+        description: ''
+        required: true
+        example: consequatur
+        type: string
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        custom: []
+      email_verified_at:
+        name: email_verified_at
+        description: ''
+        required: false
+        example: null
+        type: string
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: true
+        custom: []
+    cleanBodyParameters:
+      last_name: vmqeopfuudtdsufvyvddq
+      first_name: amniihfqcoynlazghdtqt
+      phone: qxbajwbpilpmufinl
+      birthday: '2082-11-17'
+      email: carolyne.luettgen@example.org
+      department_id: consequatur
+      roles: consequatur
+    fileParameters: []
+    responses: []
+    responseFields: []
+    auth: []
+    controller: null
+    method: null
+    route: null
+    custom: []
+  -
+    httpMethods:
+      - POST
+    uri: api/v1/admin/reset-password
+    metadata:
+      groupName: 'Gestion des utilisateurs'
+      groupDescription: |-
+
+        Ces points de terminaisons permettent de gérer les utilisateurs de l'application.
+      subgroup: ''
+      subgroupDescription: ''
+      title: 'Réinitialisation du mot de passe'
+      description: "Ce point de terminaison permet à l'administrateur de réinitialiser le mot de passe d'un utilisateur"
+      authenticated: false
+      custom: []
+    headers:
+      Content-Type: application/json
+      Accept: application/json
+    urlParameters: []
+    cleanUrlParameters: []
+    queryParameters: []
+    cleanQueryParameters: []
+    bodyParameters:
+      email:
+        name: email
+        description: 'The <code>email</code> of an existing record in the users table.'
+        required: true
+        example: consequatur
+        type: string
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        custom: []
+    cleanBodyParameters:
+      email: consequatur
+    fileParameters: []
+    responses: []
+    responseFields: []
+    auth: []
+    controller: null
+    method: null
+    route: null
+    custom: []
