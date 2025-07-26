@@ -20,7 +20,7 @@ if (! function_exists('createdResponse')) {
     }
 }
 
-if (! function_exists('unauthorizedResponse')) {
+if (! function_exists(function: 'unauthorizedResponse')) {
     function unauthorizedResponse($message = 'Non autorisé'): JsonResponse
     {
         return response()->json([

@@ -28,14 +28,16 @@ Route::middleware('auth:api')->group(function () {
 // Demande de réinitialisation du mot de passe auprès de l'admin
 Route::post('forgot-password', [UserController::class, 'forgotPassword']);
 
-
 // Définition d'un mot de passe personnel
 Route::post('change-password', [UserController::class, 'changePassword']);
 
-// Récupération du profil d'un utilisateur
-Route::get('v1/users/me', [UserController::class, 'me']);
+    // Récupération du profil d'un utilisateur
+    Route::get('v1/users/me', [UserController::class, 'me']);
 
 Route::prefix('v1/admin')->middleware('auth:api')->group(function () {
+
+    // Récupération du profil d'un utilisateur
+    Route::get('/users/me', [UserController::class, 'me']);
 
     // Récupération du détail d'un utilisateur
     Route::get('users/{user}', [UserController::class, 'show'])->middleware(['permission:view users']);
@@ -46,7 +48,7 @@ Route::prefix('v1/admin')->middleware('auth:api')->group(function () {
     // Suppresion d'un utilisateur
     Route::delete('users/{user}', [UserController::class, 'destroy'])->middleware(['permission:delete users']);
 
-    // Récupération du détail d'un rôle 
+    // Récupération du détail d'un rôle
     Route::get('roles/{id}', [RoleController::class, 'show'])->middleware(['permission:view roles']);
 
     //Mise à jour d'un rôle
@@ -70,7 +72,7 @@ Route::prefix('v1/admin')->middleware('auth:api')->group(function () {
     // Création d'un utilisateur
     Route::post('users', [UserController::class, 'store'])->middleware(['permission:create users']);
 
-    //Réinitialisation d'un mot de passe 
+    //Réinitialisation d'un mot de passe
     Route::post('reset-password', [UserController::class, 'resetUserPassword']);
 
     // Récupération du liste des rôle
@@ -91,7 +93,7 @@ Route::get('email/verify/{id}/{hash}', [VerificationController::class, 'verify']
     // Nom de la route crucial pour createUrlUsing()
     ->name('verification.verify');
 
-// Renvoi l'email de vérification 
+// Renvoi l'email de vérification
 Route::post('email/resend', [VerificationController::class, 'resend'])
     ->middleware('auth:api') // L'utilisateur doit être authentifié pour demander un nouvel email
     ->name('verification.resend');

@@ -127,6 +127,52 @@ endpoints:
     fileParameters: []
     responses:
       -
+        status: 401
+        content: '{"message":"Utilisateur non authentifi\u00e9"}'
+        headers:
+          cache-control: 'no-cache, private'
+          content-type: application/json
+          x-ratelimit-limit: '60'
+          x-ratelimit-remaining: '59'
+          x-content-type-options: nosniff
+          x-frame-options: DENY
+          content-security-policy: "default-src 'self';script-src 'self';style-src 'self';img-src 'self' data: https://bpt001.s3.eu-central-003.backblazeb2.com;font-src 'self';connect-src 'self';frame-ancestors 'self';form-action 'self';object-src 'none';base-uri 'self';"
+          vary: Origin
+        description: null
+        custom: []
+    responseFields: []
+    auth: []
+    controller: null
+    method: null
+    route: null
+    custom: []
+  -
+    httpMethods:
+      - GET
+    uri: api/v1/admin/users/me
+    metadata:
+      groupName: 'Gestion des utilisateurs'
+      groupDescription: |-
+
+        Ces points de terminaisons permettent de gérer les utilisateurs de l'application.
+      subgroup: ''
+      subgroupDescription: ''
+      title: "Obtenir le profil de l'utilisateur connecté"
+      description: "Ce point de terminaison permet d'avoir les informations de l'utilisateur connecté."
+      authenticated: true
+      custom: []
+    headers:
+      Content-Type: application/json
+      Accept: application/json
+    urlParameters: []
+    cleanUrlParameters: []
+    queryParameters: []
+    cleanQueryParameters: []
+    bodyParameters: []
+    cleanBodyParameters: []
+    fileParameters: []
+    responses:
+      -
         status: 500
         content: '{"message":"Une erreur interne est survenue. Veuillez r\u00e9essayer."}'
         headers:
@@ -167,14 +213,14 @@ endpoints:
         name: user_uuid
         description: ''
         required: true
-        example: 08a37862-0cad-4b98-a7eb-1b1a058e0b26
+        example: f891cb8e-4860-4181-a46e-0ff2278ff2d8
         type: string
         enumValues: []
         exampleWasSpecified: false
         nullable: false
         custom: []
     cleanUrlParameters:
-      user_uuid: 08a37862-0cad-4b98-a7eb-1b1a058e0b26
+      user_uuid: f891cb8e-4860-4181-a46e-0ff2278ff2d8
     queryParameters: []
     cleanQueryParameters: []
     bodyParameters: []
@@ -222,14 +268,14 @@ endpoints:
         name: user_uuid
         description: ''
         required: true
-        example: 08a37862-0cad-4b98-a7eb-1b1a058e0b26
+        example: f891cb8e-4860-4181-a46e-0ff2278ff2d8
         type: string
         enumValues: []
         exampleWasSpecified: false
         nullable: false
         custom: []
     cleanUrlParameters:
-      user_uuid: 08a37862-0cad-4b98-a7eb-1b1a058e0b26
+      user_uuid: f891cb8e-4860-4181-a46e-0ff2278ff2d8
     queryParameters: []
     cleanQueryParameters: []
     bodyParameters:
@@ -267,7 +313,7 @@ endpoints:
         name: birthday
         description: 'validation.before validation.after.'
         required: false
-        example: '2082-11-17'
+        example: '2082-11-20'
         type: string
         enumValues: []
         exampleWasSpecified: false
@@ -307,7 +353,7 @@ endpoints:
       last_name: vmqeopfuudtdsufvyvddq
       first_name: amniihfqcoynlazghdtqt
       phone: qxbajwbpilpmufinl
-      birthday: '2082-11-17'
+      birthday: '2082-11-20'
       email: carolyne.luettgen@example.org
       department_id: consequatur
     fileParameters: []
@@ -341,14 +387,14 @@ endpoints:
         name: user_uuid
         description: ''
         required: true
-        example: 08a37862-0cad-4b98-a7eb-1b1a058e0b26
+        example: f891cb8e-4860-4181-a46e-0ff2278ff2d8
         type: string
         enumValues: []
         exampleWasSpecified: false
         nullable: false
         custom: []
     cleanUrlParameters:
-      user_uuid: 08a37862-0cad-4b98-a7eb-1b1a058e0b26
+      user_uuid: f891cb8e-4860-4181-a46e-0ff2278ff2d8
     queryParameters: []
     cleanQueryParameters: []
     bodyParameters: []
@@ -462,7 +508,7 @@ endpoints:
         name: birthday
         description: 'validation.before validation.after.'
         required: false
-        example: '2082-11-17'
+        example: '2082-11-20'
         type: string
         enumValues: []
         exampleWasSpecified: false
@@ -512,7 +558,7 @@ endpoints:
       last_name: vmqeopfuudtdsufvyvddq
       first_name: amniihfqcoynlazghdtqt
       phone: qxbajwbpilpmufinl
-      birthday: '2082-11-17'
+      birthday: '2082-11-20'
       email: carolyne.luettgen@example.org
       department_id: consequatur
       roles: consequatur

@@ -25,7 +25,7 @@ class UserService
     public function __construct(
         protected UserRepository $user_repository,
         protected EmployeeRepository $employee_repository,
-        protected ClientRepository $client_repository
+        //protected ClientRepository $client_repository
     ) {}
 
     public function getAllUsers(Request $request): AnonymousResourceCollection
@@ -140,7 +140,6 @@ class UserService
         return $user_details;
     }
 
-
     public function defineOwnPassword($uuid, $current_password, $new_password)
     {
         $user = $this->user_repository->getUserByUuid($uuid);
@@ -175,8 +174,9 @@ class UserService
             // Envoyer la notification à chaque administrateur trouvé
             foreach ($admins as $admin) {
                 $admin->notify(new AdminPasswordResetRequestNotification($user));
-                
+
             }
         }
     }
+
 }

@@ -22,7 +22,7 @@ class PermissionController extends Controller
      * Ce point de terminaison permet d'accéder à la liste des permisions.
      *
      * @authenticated
-     * 
+     *
      */
     public function index()
     {
@@ -33,16 +33,16 @@ class PermissionController extends Controller
 
     /**
      * Ajouter une permission
-     * 
+     *
      * Ce point de terminaison permet d'ajouter une permission.
      *
      * @authenticated
-     * 
+     *
      * @param  mixed $request
      * @return void
      */
     public function store(StorePermissionRequest $request)
-    
+
     {
         $permission = $this->permission_service->createPermission($request->validated());
         return successResponse('Permission créée avec succès', $permission);
@@ -54,9 +54,9 @@ class PermissionController extends Controller
      * Obtenir le détail d'une permission
      *
      * Ce point de terminaison permet d'avoir le détail d'une permission.
-     * 
+     *
      * @authenticated
-     * 
+     *
      * @param  mixed $id
      * @return void
      */
@@ -69,9 +69,9 @@ class PermissionController extends Controller
 
     /**
      * Obtenir la mise à jour d'une permission
-     * 
+     *
      * Ce point de terminaison permet de mettre à jour les informations d'une permission.
-     * 
+     *
      * @authenticated
      *
      * @param  mixed $request
@@ -88,7 +88,7 @@ class PermissionController extends Controller
      * Obtenir la suppression d'une permission
      *
      * Ce point de terminaison permet de supprimer une permission.
-     * 
+     *
      * @authenticated
      */
     public function destroy($id)

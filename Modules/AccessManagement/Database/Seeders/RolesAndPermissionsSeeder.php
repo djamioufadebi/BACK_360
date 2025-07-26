@@ -192,7 +192,17 @@ class RolesAndPermissionsSeeder extends Seeder
             ]);
 
             // Administrateur
-            $roleAdmin = Role::firstOrCreate(['label' => 'Administrateur', 'name' => 'admin', 'guard_name' => 'api']);
+            $roleAdmin = Role::firstOrCreate(['name' => 'admin', 'guard_name' => 'api'], ['label' => 'Administrateur']);
+                $roleAdmin->givePermissionTo(Permission::pluck('name')->all()); // Tous les permissions
+
+                Log::info('Rôles et permissions chargés avec succès');
+                DB::commit();
+            } catch (\Throwable $e) {
+                DB::rollBack();
+                Log::error('Erreur lors du chargement des rôles et permissions : ' . $e->getMessage());
+            }
+
+        /* $roleAdmin = Role::firstOrCreate(['label' => 'Administrateur', 'name' => 'admin', 'guard_name' => 'api']);
             $roleAdmin->syncPermissions(Permission::all());
 
             Log::info('Rôles et permissions chargées avec succès');
@@ -201,6 +211,6 @@ class RolesAndPermissionsSeeder extends Seeder
             DB::rollBack();
             Log::info($e);
             Log::error('Erreur lors du chargement des rôles et permissions');
-        }
+        }*/
     }
 }

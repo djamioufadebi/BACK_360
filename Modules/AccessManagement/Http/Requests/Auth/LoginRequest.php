@@ -14,10 +14,15 @@ class LoginRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'email' => 'required|string|email',
-            'password' => 'required', 'string', 'min:8',
-            'regex:/^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[!@#\$%^&*()_+{}\[\]:;<>,.?~\\/-]).*$/',
-        ];
+
+                'email' => [ 'required','string', 'email', 'exists:users,email' ],
+                'password' => [
+                    'required',
+                    'string',
+                    'min:8',
+                    'regex:/^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[!@#\$%^&*()_+{}\[\]:;<>,.?~\\/-]).*$/',
+                ],
+            ];
     }
 
     public function messages(): array
@@ -27,6 +32,8 @@ class LoginRequest extends FormRequest
             'email.email' => 'L\'adresse mail doit être valide.',
             'password.required' => 'Le mot de passe est obligatoire.',
             'password.regex' => 'Le mot de passe doit contenir au moins une lettre majuscule, une lettre minuscule, un chiffre et un caractère spécial.',
+            'email.exists' => 'Cette adresse email n\'est pas enregistrée dans notre système.',
+            'password.string' => 'Le mot de passe doit être une chaîne de caractères.',
             'password.min' => 'Le mot de passe doit contenir au moins 8 caractères.',
         ];
     }

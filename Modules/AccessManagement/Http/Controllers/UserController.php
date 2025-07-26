@@ -109,7 +109,7 @@ class UserController extends Controller
     }
 
     /**
-     * Demande de réinitialisation du mot de passe 
+     * Demande de réinitialisation du mot de passe
      *
      * Ce point de terminaison permet à l'utilisateur de faire une demande de réinitialisation de son mot de passe
      */
@@ -120,7 +120,7 @@ class UserController extends Controller
     }
 
     /**
-     * Définition du mot de passe 
+     * Définition du mot de passe
      *
      * Ce point de terminaison permet à l'utilisateur de définir son mot de passe
      */

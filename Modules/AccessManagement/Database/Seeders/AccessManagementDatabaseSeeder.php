@@ -16,6 +16,11 @@ class AccessManagementDatabaseSeeder extends Seeder
     {
         Model::unguard();
 
-        // $this->call("OthersTableSeeder");
+         $this->call([
+            RolesAndPermissionsSeeder::class,
+            AdminSeeder::class,
+        ]);
+
+        Model::reguard();
     }
 }

@@ -22,7 +22,7 @@ class RoleController extends Controller
      * Obtenir tous les rôles
      *
      * Ce point de terminaison permet d'accéder à la liste des roles
-     * 
+     *
      * @param  mixed $request
      * @return void
      */
@@ -34,7 +34,7 @@ class RoleController extends Controller
 
     /**
      * Ajouter un rôle
-     * 
+     *
      * Ce point de terminaison permet d'ajouter un rôle.
      *
      * @authenticated

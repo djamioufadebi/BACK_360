@@ -18,10 +18,18 @@ return new class extends Migration
             $table->id();
             $table->uuid('uuid');
             $table->unsignedBigInteger('department_id');
+            $table->string('matricule', 100)->unique();
+            $table->string('cnss_number', 100)->unique();
             $table->string('last_name', 30);
             $table->string('first_name', 50);
             $table->string('email', 100)->unique();
             $table->string('phone', 20);
+            /* ajoute (ifu(unique), marital_status, sex(M, F),
+                address, seniority, picture_path,
+                nationality, contact_person),
+                active ("active" et "inactive"),
+                system_acess(boolean : 1 , 0),*/
+
             $table->date('birthday')->nullable();
             $table->index('email');
             $table->unsignedBigInteger('created_by')->nullable();
@@ -33,7 +41,7 @@ return new class extends Migration
         });
 
         // Définir la valeur d'auto-incrémentation à 2
-        DB::statement('ALTER TABLE employees AUTO_INCREMENT = 2');
+        //DB::statement('ALTER TABLE employees AUTO_INCREMENT = 2');
     }
 
     /**

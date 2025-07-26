@@ -26,72 +26,104 @@ class AuthController extends Controller
      */
     public function __construct(private AuthService $auth_service, protected UserRepository $user_repository) {}
 
-
-    /**
+     /**
      * Authentifier un utilisateur
      *
-     * Ce point de terminaison permet d'authentifier un utilisateur
-     * 
-     * @param  mixed $request
-     * @return void
+     * Authentifie un utilisateur et retourne un token d'accès JWT.
+     *
+     * @bodyParam email string required L'adresse email de l'utilisateur. Exemple: admin@inov360.com
+     * @bodyParam password string required Le mot de passe (min. 8 caractères). Exemple: Admin@2025
+     *
+     * @response 200 {
+     *   "success": true,
+     *   "message": "Connexion réussie.",
+     *   "data": {
+     *     "access_token": "eyJhbGciOiJSUzI1NiIsInR5cCI6IkpXVCJ9...",
+     *     "token_type": "Bearer",
+     *     "expires_in": 3600,
+     *     "user": {
+     *       "email": "admin@inov360.com"
+     *     }
+     *   }
+     * }
+     *
+     * @response 401 {
+     *   "success": false,
+     *   "message": "Email et/ou mot de passe incorrects."
+     * }
+     *
+     * @response 500 {
+     *   "success": false,
+     *   "message": "Une erreur est survenue lors de la connexion."
+     * }
      */
     public function login(LoginRequest $request)
     {
-
         try {
-            // Appel du service pour tenter d'authentifier l'utilisateur
-            // En cas de mauvais paramètres de connexion
-            if (!$authenticated_user = $this->auth_service->authenticate($request->only('email', 'password'))) {
-                Log::info($authenticated_user);
+            $credentials = $request->only('email', 'password');
+            if (!$authenticated_user = $this->auth_service->authenticate($credentials)) {
                 Log::warning("Échec de connexion pour {$request->email}");
                 return unauthorizedResponse('Email et/ou mot de passe incorrects.');
             }
-            // Vérifier si l'email est vérifié ou le compte activé
+
             $this->auth_service->ensureEmailIsVerified();
-            // Génération du token d'accès
-            $token = $this->auth_service->generateAccessToken(
-                $request->client_id,
-                $request->client_secret,
-                $request->email,
-                $request->password
-            );
+            $token = $this->auth_service->generateAccessToken($request->email, $request->password);
 
             $user = $this->user_repository->getUserByUuid($authenticated_user->uuid);
+            Log::info('Connexion réussie pour ' . $request->email);
 
-            displayLog('info', 'Connexion réussie pour ' . $request->email);
             $data = [
                 'message' => 'Connexion réussie.',
                 'access_token' => $token['access_token'],
                 'refresh_token' => $token['refresh_token'] ?? null,
-                'token_type' => $token['token_type'],
+                'token_type' => 'Bearer',
                 'expires_in' => $token['expires_in'],
-                'user' => new UserResource($user)
+                'user' => new UserResource($user),
             ];
-          
+
             return successResponse('Connexion réussie', $data);
         } catch (\Throwable $e) {
-            displayLog('error', 'Erreur de connexion pour ' . $request->email);
-            return serverErrorResponse(config('constants.general_error_message'));
+            Log::error('Erreur de connexion pour ' . $request->email . ': ' . $e->getMessage());
+            return serverErrorResponse('Une erreur est survenue lors de la connexion.');
         }
     }
 
     /**
      * Déconnecter un utilisateur
      *
-     * Ce point de terminaison permet de déconnecter un utilisateur
+     * Ce point de terminaison permet de déconnecter un utilisateur authentifié en révoquant son token d'accès.
+     *
+     * ### Prérequis
+     * - L'utilisateur doit être authentifié avec un token JWT valide.
      *
      * @authenticated
+     * @header Authorization required Token JWT pour l'authentification. Exemple: Bearer eyJhbGciOiJSUzI1NiIsInR5cCI6IkpXVCJ9...
+     *
+     * @response 200 {
+     *   "success": true,
+     *   "message": "Déconnexion réussie."
+     * }
+     *
+     * @response 401 {
+     *   "success": false,
+     *   "message": "Utilisateur non authentifié."
+     * }
+     *
+     * @response 500 {
+     *   "success": false,
+     *   "message": "Une erreur est survenue lors de la déconnexion."
+     * }
      */
     public function logout(Request $request)
     {
         displayLog('info', 'Tentative de déconnexion pour ' . $request->email);
 
         try {
-            // Vérifie si un utilisateur est authentifié 
+
+            // Vérifie si un utilisateur est authentifié
             if (Auth::guard('api')->check()) {
                 // Récupère l'utilisateur authentifié via Passport
                 $user = $request->user();
-
                 // Révoque le token d'accès actuel
                 $user->currentAccessToken()->delete();
                 successResponse('Déconnexion réussie pour ' . $request->email);
@@ -107,5 +139,7 @@ class AuthController extends Controller
 
             serverErrorResponse(config('constants.general_error_message'));
         }
+
     }
+
 }

@@ -4,7 +4,7 @@
     <meta charset="utf-8">
     <meta content="IE=edge,chrome=1" http-equiv="X-UA-Compatible">
     <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
-    <title>BluePrint API Documentation</title>
+    <title> API Documentation</title>
 
     <link href="https://fonts.googleapis.com/css?family=Open+Sans&display=swap" rel="stylesheet">
 
@@ -109,6 +109,9 @@
                                                                                 <li class="tocify-item level-2" data-unique="gestion-des-utilisateurs-GETapi-v1-users-me">
                                 <a href="#gestion-des-utilisateurs-GETapi-v1-users-me">Obtenir le profil de l'utilisateur connecté</a>
                             </li>
+                                                                                <li class="tocify-item level-2" data-unique="gestion-des-utilisateurs-GETapi-v1-admin-users-me">
+                                <a href="#gestion-des-utilisateurs-GETapi-v1-admin-users-me">Obtenir le profil de l'utilisateur connecté</a>
+                            </li>
                                                                                 <li class="tocify-item level-2" data-unique="gestion-des-utilisateurs-GETapi-v1-admin-users--user_uuid-">
                                 <a href="#gestion-des-utilisateurs-GETapi-v1-admin-users--user_uuid-">Obtenir le détail d'un utilisateur</a>
                             </li>
@@ -175,7 +178,7 @@
     </ul>
 
     <ul class="toc-footer" id="last-updated">
-        <li>Last updated: July 22, 2025</li>
+        <li>Last updated: July 26, 2025</li>
     </ul>
 </div>
 
@@ -203,7 +206,7 @@ You can switch the language used with the tabs at the top right (or from the nav
 <p>
 </p>
 
-<p>Ce point de terminaison permet d'authentifier un utilisateur</p>
+<p>Authentifie un utilisateur et retourne un token d'accès JWT.</p>
 
 <span id="example-requests-POSTapi-login">
 <blockquote>Example request:</blockquote>
@@ -216,10 +219,7 @@ You can switch the language used with the tabs at the top right (or from the nav
     --header "Accept: application/json" \
     --data "{
     \"email\": \"qkunze@example.com\",
-    \"password\": \"consequatur\",
-    \"0\": \"=\\\"v=OP&gt;@;D=4[*UyP6)=J@:;&lt;&gt;,\\\"~\\/-])}6&lt;,h]f\",
-    \"1\": \"qxbajwbpilpmufinllwloauydlsmsjuryvojcybzvrbyickznkygloigmkwxphlvazjrcnfbaqy\",
-    \"2\": \"consequatur\"
+    \"password\": \"O[2UZ5ij-e\\/dl4m{o,\"
 }"
 </code></pre></div>
 
@@ -236,10 +236,7 @@ const headers = {
 
 let body = {
     "email": "qkunze@example.com",
-    "password": "consequatur",
-    "0": "=\"v=OP&gt;@;D=4[*UyP6)=J@:;&lt;&gt;,\"~\/-])}6&lt;,h]f",
-    "1": "qxbajwbpilpmufinllwloauydlsmsjuryvojcybzvrbyickznkygloigmkwxphlvazjrcnfbaqy",
-    "2": "consequatur"
+    "password": "O[2UZ5ij-e\/dl4m{o,"
 };
 
 fetch(url, {
@@ -251,7 +248,45 @@ fetch(url, {
 </span>
 
 <span id="example-responses-POSTapi-login">
-</span>
+            <blockquote>
+            <p>Example response (200):</p>
+        </blockquote>
+                <pre>
+
+<code class="language-json" style="max-height: 300px;">{
+    &quot;success&quot;: true,
+    &quot;message&quot;: &quot;Connexion r&eacute;ussie.&quot;,
+    &quot;data&quot;: {
+        &quot;access_token&quot;: &quot;eyJhbGciOiJSUzI1NiIsInR5cCI6IkpXVCJ9...&quot;,
+        &quot;token_type&quot;: &quot;Bearer&quot;,
+        &quot;expires_in&quot;: 3600,
+        &quot;user&quot;: {
+            &quot;email&quot;: &quot;admin@inov360.com&quot;
+        }
+    }
+}</code>
+ </pre>
+            <blockquote>
+            <p>Example response (401):</p>
+        </blockquote>
+                <pre>
+
+<code class="language-json" style="max-height: 300px;">{
+    &quot;success&quot;: false,
+    &quot;message&quot;: &quot;Email et/ou mot de passe incorrects.&quot;
+}</code>
+ </pre>
+            <blockquote>
+            <p>Example response (500):</p>
+        </blockquote>
+                <pre>
+
+<code class="language-json" style="max-height: 300px;">{
+    &quot;success&quot;: false,
+    &quot;message&quot;: &quot;Une erreur est survenue lors de la connexion.&quot;
+}</code>
+ </pre>
+    </span>
 <span id="execution-results-POSTapi-login" hidden>
     <blockquote>Received response<span
                 id="execution-response-status-POSTapi-login"></span>:
@@ -331,7 +366,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
                value="qkunze@example.com"
                data-component="body">
     <br>
-<p>validation.email. Example: <code>qkunze@example.com</code></p>
+<p>L'adresse email de l'utilisateur. Exemple: admin@inov360.com Example: <code>qkunze@example.com</code></p>
         </div>
                 <div style=" padding-left: 28px;  clear: unset;">
             <b style="line-height: 2;"><code>password</code></b>&nbsp;&nbsp;
@@ -339,43 +374,10 @@ You can check the Dev Tools console for debugging information.</code></pre>
  &nbsp;
                 <input type="text" style="display: none"
                               name="password"                data-endpoint="POSTapi-login"
-               value="consequatur"
+               value="O[2UZ5ij-e/dl4m{o,"
                data-component="body">
     <br>
-<p>Example: <code>consequatur</code></p>
-        </div>
-                <div style=" padding-left: 28px;  clear: unset;">
-            <b style="line-height: 2;"><code>0</code></b>&nbsp;&nbsp;
-<small>string</small>&nbsp;
-<i>optional</i> &nbsp;
-                <input type="text" style="display: none"
-                              name="0"                data-endpoint="POSTapi-login"
-               value="="v=OP>@;D=4[*UyP6)=J@:;<>,"~/-])}6<,h]f"
-               data-component="body">
-    <br>
-<p>Must match the regex /^(?=.<em>[a-z])(?=.</em>[A-Z])(?=.<em>\d)(?=.</em>[!@#\$%^&amp;<em>()_+{}[]:;&lt;&gt;,.?~\/-]).</em>$/. Example: <code>="v=OP&gt;@;D=4[*UyP6)=J@:;&lt;&gt;,"~/-])}6&lt;,h]f</code></p>
-        </div>
-                <div style=" padding-left: 28px;  clear: unset;">
-            <b style="line-height: 2;"><code>1</code></b>&nbsp;&nbsp;
-<small>string</small>&nbsp;
-<i>optional</i> &nbsp;
-                <input type="text" style="display: none"
-                              name="1"                data-endpoint="POSTapi-login"
-               value="qxbajwbpilpmufinllwloauydlsmsjuryvojcybzvrbyickznkygloigmkwxphlvazjrcnfbaqy"
-               data-component="body">
-    <br>
-<p>validation.min. Example: <code>qxbajwbpilpmufinllwloauydlsmsjuryvojcybzvrbyickznkygloigmkwxphlvazjrcnfbaqy</code></p>
-        </div>
-                <div style=" padding-left: 28px;  clear: unset;">
-            <b style="line-height: 2;"><code>2</code></b>&nbsp;&nbsp;
-<small>string</small>&nbsp;
-<i>optional</i> &nbsp;
-                <input type="text" style="display: none"
-                              name="2"                data-endpoint="POSTapi-login"
-               value="consequatur"
-               data-component="body">
-    <br>
-<p>Example: <code>consequatur</code></p>
+<p>Le mot de passe (min. 8 caractères). Exemple: Admin@2025 Example: <code>O[2UZ5ij-e/dl4m{o,</code></p>
         </div>
         </form>
 
@@ -385,7 +387,11 @@ You can check the Dev Tools console for debugging information.</code></pre>
 <small class="badge badge-darkred">requires authentication</small>
 </p>
 
-<p>Ce point de terminaison permet de déconnecter un utilisateur</p>
+<p>Ce point de terminaison permet de déconnecter un utilisateur authentifié en révoquant son token d'accès.</p>
+<h3>Prérequis</h3>
+<ul>
+<li>L'utilisateur doit être authentifié avec un token JWT valide.</li>
+</ul>
 
 <span id="example-requests-POSTapi-logout">
 <blockquote>Example request:</blockquote>
@@ -394,6 +400,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
 <div class="bash-example">
     <pre><code class="language-bash">curl --request POST \
     "http://127.0.0.1:8000/api/logout" \
+    --header "Authorization: required Token JWT pour l\&amp;#039;authentification. Exemple: Bearer eyJhbGciOiJSUzI1NiIsInR5cCI6IkpXVCJ9..." \
     --header "Content-Type: application/json" \
     --header "Accept: application/json"</code></pre></div>
 
@@ -404,6 +411,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
 );
 
 const headers = {
+    "Authorization": "required Token JWT pour l&amp;#039;authentification. Exemple: Bearer eyJhbGciOiJSUzI1NiIsInR5cCI6IkpXVCJ9...",
     "Content-Type": "application/json",
     "Accept": "application/json",
 };
@@ -416,7 +424,37 @@ fetch(url, {
 </span>
 
 <span id="example-responses-POSTapi-logout">
-</span>
+            <blockquote>
+            <p>Example response (200):</p>
+        </blockquote>
+                <pre>
+
+<code class="language-json" style="max-height: 300px;">{
+    &quot;success&quot;: true,
+    &quot;message&quot;: &quot;D&eacute;connexion r&eacute;ussie.&quot;
+}</code>
+ </pre>
+            <blockquote>
+            <p>Example response (401):</p>
+        </blockquote>
+                <pre>
+
+<code class="language-json" style="max-height: 300px;">{
+    &quot;success&quot;: false,
+    &quot;message&quot;: &quot;Utilisateur non authentifi&eacute;.&quot;
+}</code>
+ </pre>
+            <blockquote>
+            <p>Example response (500):</p>
+        </blockquote>
+                <pre>
+
+<code class="language-json" style="max-height: 300px;">{
+    &quot;success&quot;: false,
+    &quot;message&quot;: &quot;Une erreur est survenue lors de la d&eacute;connexion.&quot;
+}</code>
+ </pre>
+    </span>
 <span id="execution-results-POSTapi-logout" hidden>
     <blockquote>Received response<span
                 id="execution-response-status-POSTapi-logout"></span>:
@@ -464,6 +502,17 @@ You can check the Dev Tools console for debugging information.</code></pre>
             <b><code>api/logout</code></b>
         </p>
                 <h4 class="fancy-heading-panel"><b>Headers</b></h4>
+                                <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>Authorization</code></b>&nbsp;&nbsp;
+&nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="Authorization" class="auth-value"               data-endpoint="POSTapi-logout"
+               value="required Token JWT pour l'authentification. Exemple: Bearer eyJhbGciOiJSUzI1NiIsInR5cCI6IkpXVCJ9..."
+               data-component="header">
+    <br>
+<p>Example: <code>required Token JWT pour l'authentification. Exemple: Bearer eyJhbGciOiJSUzI1NiIsInR5cCI6IkpXVCJ9...</code></p>
+            </div>
                                 <div style="padding-left: 28px; clear: unset;">
                 <b style="line-height: 2;"><code>Content-Type</code></b>&nbsp;&nbsp;
 &nbsp;
@@ -538,7 +587,7 @@ fetch(url, {
             <pre><code class="language-http">cache-control: no-cache, private
 content-type: application/json
 x-ratelimit-limit: 60
-x-ratelimit-remaining: 59
+x-ratelimit-remaining: 58
 x-content-type-options: nosniff
 x-frame-options: DENY
 content-security-policy: default-src &#039;self&#039;;script-src &#039;self&#039;;style-src &#039;self&#039;;img-src &#039;self&#039; data: https://bpt001.s3.eu-central-003.backblazeb2.com;font-src &#039;self&#039;;connect-src &#039;self&#039;;frame-ancestors &#039;self&#039;;form-action &#039;self&#039;;object-src &#039;none&#039;;base-uri &#039;self&#039;;
@@ -1220,7 +1269,7 @@ fetch(url, {
 
 <span id="example-responses-GETapi-v1-users-me">
             <blockquote>
-            <p>Example response (500):</p>
+            <p>Example response (401):</p>
         </blockquote>
                 <details class="annotation">
             <summary style="cursor: pointer;">
@@ -1228,6 +1277,8 @@ fetch(url, {
             </summary>
             <pre><code class="language-http">cache-control: no-cache, private
 content-type: application/json
+x-ratelimit-limit: 60
+x-ratelimit-remaining: 59
 x-content-type-options: nosniff
 x-frame-options: DENY
 content-security-policy: default-src &#039;self&#039;;script-src &#039;self&#039;;style-src &#039;self&#039;;img-src &#039;self&#039; data: https://bpt001.s3.eu-central-003.backblazeb2.com;font-src &#039;self&#039;;connect-src &#039;self&#039;;frame-ancestors &#039;self&#039;;form-action &#039;self&#039;;object-src &#039;none&#039;;base-uri &#039;self&#039;;
@@ -1235,7 +1286,7 @@ vary: Origin
  </code></pre></details>         <pre>
 
 <code class="language-json" style="max-height: 300px;">{
-    &quot;message&quot;: &quot;Une erreur interne est survenue. Veuillez r&eacute;essayer.&quot;
+    &quot;message&quot;: &quot;Utilisateur non authentifi&eacute;&quot;
 }</code>
  </pre>
     </span>
@@ -1310,6 +1361,134 @@ You can check the Dev Tools console for debugging information.</code></pre>
             </div>
                         </form>
 
+                    <h2 id="gestion-des-utilisateurs-GETapi-v1-admin-users-me">Obtenir le profil de l&#039;utilisateur connecté</h2>
+
+<p>
+<small class="badge badge-darkred">requires authentication</small>
+</p>
+
+<p>Ce point de terminaison permet d'avoir les informations de l'utilisateur connecté.</p>
+
+<span id="example-requests-GETapi-v1-admin-users-me">
+<blockquote>Example request:</blockquote>
+
+
+<div class="bash-example">
+    <pre><code class="language-bash">curl --request GET \
+    --get "http://127.0.0.1:8000/api/v1/admin/users/me" \
+    --header "Content-Type: application/json" \
+    --header "Accept: application/json"</code></pre></div>
+
+
+<div class="javascript-example">
+    <pre><code class="language-javascript">const url = new URL(
+    "http://127.0.0.1:8000/api/v1/admin/users/me"
+);
+
+const headers = {
+    "Content-Type": "application/json",
+    "Accept": "application/json",
+};
+
+fetch(url, {
+    method: "GET",
+    headers,
+}).then(response =&gt; response.json());</code></pre></div>
+
+</span>
+
+<span id="example-responses-GETapi-v1-admin-users-me">
+            <blockquote>
+            <p>Example response (500):</p>
+        </blockquote>
+                <details class="annotation">
+            <summary style="cursor: pointer;">
+                <small onclick="textContent = parentElement.parentElement.open ? 'Show headers' : 'Hide headers'">Show headers</small>
+            </summary>
+            <pre><code class="language-http">cache-control: no-cache, private
+content-type: application/json
+x-content-type-options: nosniff
+x-frame-options: DENY
+content-security-policy: default-src &#039;self&#039;;script-src &#039;self&#039;;style-src &#039;self&#039;;img-src &#039;self&#039; data: https://bpt001.s3.eu-central-003.backblazeb2.com;font-src &#039;self&#039;;connect-src &#039;self&#039;;frame-ancestors &#039;self&#039;;form-action &#039;self&#039;;object-src &#039;none&#039;;base-uri &#039;self&#039;;
+vary: Origin
+ </code></pre></details>         <pre>
+
+<code class="language-json" style="max-height: 300px;">{
+    &quot;message&quot;: &quot;Une erreur interne est survenue. Veuillez r&eacute;essayer.&quot;
+}</code>
+ </pre>
+    </span>
+<span id="execution-results-GETapi-v1-admin-users-me" hidden>
+    <blockquote>Received response<span
+                id="execution-response-status-GETapi-v1-admin-users-me"></span>:
+    </blockquote>
+    <pre class="json"><code id="execution-response-content-GETapi-v1-admin-users-me"
+      data-empty-response-text="<Empty response>" style="max-height: 400px;"></code></pre>
+</span>
+<span id="execution-error-GETapi-v1-admin-users-me" hidden>
+    <blockquote>Request failed with error:</blockquote>
+    <pre><code id="execution-error-message-GETapi-v1-admin-users-me">
+
+Tip: Check that you&#039;re properly connected to the network.
+If you&#039;re a maintainer of ths API, verify that your API is running and you&#039;ve enabled CORS.
+You can check the Dev Tools console for debugging information.</code></pre>
+</span>
+<form id="form-GETapi-v1-admin-users-me" data-method="GET"
+      data-path="api/v1/admin/users/me"
+      data-authed="1"
+      data-hasfiles="0"
+      data-isarraybody="0"
+      autocomplete="off"
+      onsubmit="event.preventDefault(); executeTryOut('GETapi-v1-admin-users-me', this);">
+    <h3>
+        Request&nbsp;&nbsp;&nbsp;
+                    <button type="button"
+                    style="background-color: #8fbcd4; padding: 5px 10px; border-radius: 5px; border-width: thin;"
+                    id="btn-tryout-GETapi-v1-admin-users-me"
+                    onclick="tryItOut('GETapi-v1-admin-users-me');">Try it out ⚡
+            </button>
+            <button type="button"
+                    style="background-color: #c97a7e; padding: 5px 10px; border-radius: 5px; border-width: thin;"
+                    id="btn-canceltryout-GETapi-v1-admin-users-me"
+                    onclick="cancelTryOut('GETapi-v1-admin-users-me');" hidden>Cancel 🛑
+            </button>&nbsp;&nbsp;
+            <button type="submit"
+                    style="background-color: #6ac174; padding: 5px 10px; border-radius: 5px; border-width: thin;"
+                    id="btn-executetryout-GETapi-v1-admin-users-me"
+                    data-initial-text="Send Request 💥"
+                    data-loading-text="⏱ Sending..."
+                    hidden>Send Request 💥
+            </button>
+            </h3>
+            <p>
+            <small class="badge badge-green">GET</small>
+            <b><code>api/v1/admin/users/me</code></b>
+        </p>
+                <h4 class="fancy-heading-panel"><b>Headers</b></h4>
+                                <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>Content-Type</code></b>&nbsp;&nbsp;
+&nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="Content-Type"                data-endpoint="GETapi-v1-admin-users-me"
+               value="application/json"
+               data-component="header">
+    <br>
+<p>Example: <code>application/json</code></p>
+            </div>
+                                <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>Accept</code></b>&nbsp;&nbsp;
+&nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="Accept"                data-endpoint="GETapi-v1-admin-users-me"
+               value="application/json"
+               data-component="header">
+    <br>
+<p>Example: <code>application/json</code></p>
+            </div>
+                        </form>
+
                     <h2 id="gestion-des-utilisateurs-GETapi-v1-admin-users--user_uuid-">Obtenir le détail d&#039;un utilisateur</h2>
 
 <p>
@@ -1324,14 +1503,14 @@ You can check the Dev Tools console for debugging information.</code></pre>
 
 <div class="bash-example">
     <pre><code class="language-bash">curl --request GET \
-    --get "http://127.0.0.1:8000/api/v1/admin/users/08a37862-0cad-4b98-a7eb-1b1a058e0b26" \
+    --get "http://127.0.0.1:8000/api/v1/admin/users/f891cb8e-4860-4181-a46e-0ff2278ff2d8" \
     --header "Content-Type: application/json" \
     --header "Accept: application/json"</code></pre></div>
 
 
 <div class="javascript-example">
     <pre><code class="language-javascript">const url = new URL(
-    "http://127.0.0.1:8000/api/v1/admin/users/08a37862-0cad-4b98-a7eb-1b1a058e0b26"
+    "http://127.0.0.1:8000/api/v1/admin/users/f891cb8e-4860-4181-a46e-0ff2278ff2d8"
 );
 
 const headers = {
@@ -1443,10 +1622,10 @@ You can check the Dev Tools console for debugging information.</code></pre>
  &nbsp;
                 <input type="text" style="display: none"
                               name="user_uuid"                data-endpoint="GETapi-v1-admin-users--user_uuid-"
-               value="08a37862-0cad-4b98-a7eb-1b1a058e0b26"
+               value="f891cb8e-4860-4181-a46e-0ff2278ff2d8"
                data-component="url">
     <br>
-<p>Example: <code>08a37862-0cad-4b98-a7eb-1b1a058e0b26</code></p>
+<p>Example: <code>f891cb8e-4860-4181-a46e-0ff2278ff2d8</code></p>
             </div>
                     </form>
 
@@ -1464,14 +1643,14 @@ You can check the Dev Tools console for debugging information.</code></pre>
 
 <div class="bash-example">
     <pre><code class="language-bash">curl --request PUT \
-    "http://127.0.0.1:8000/api/v1/admin/users/08a37862-0cad-4b98-a7eb-1b1a058e0b26" \
+    "http://127.0.0.1:8000/api/v1/admin/users/f891cb8e-4860-4181-a46e-0ff2278ff2d8" \
     --header "Content-Type: application/json" \
     --header "Accept: application/json" \
     --data "{
     \"last_name\": \"vmqeopfuudtdsufvyvddq\",
     \"first_name\": \"amniihfqcoynlazghdtqt\",
     \"phone\": \"qxbajwbpilpmufinl\",
-    \"birthday\": \"2082-11-17\",
+    \"birthday\": \"2082-11-20\",
     \"email\": \"carolyne.luettgen@example.org\",
     \"department_id\": \"consequatur\"
 }"
@@ -1480,7 +1659,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
 
 <div class="javascript-example">
     <pre><code class="language-javascript">const url = new URL(
-    "http://127.0.0.1:8000/api/v1/admin/users/08a37862-0cad-4b98-a7eb-1b1a058e0b26"
+    "http://127.0.0.1:8000/api/v1/admin/users/f891cb8e-4860-4181-a46e-0ff2278ff2d8"
 );
 
 const headers = {
@@ -1492,7 +1671,7 @@ let body = {
     "last_name": "vmqeopfuudtdsufvyvddq",
     "first_name": "amniihfqcoynlazghdtqt",
     "phone": "qxbajwbpilpmufinl",
-    "birthday": "2082-11-17",
+    "birthday": "2082-11-20",
     "email": "carolyne.luettgen@example.org",
     "department_id": "consequatur"
 };
@@ -1583,10 +1762,10 @@ You can check the Dev Tools console for debugging information.</code></pre>
  &nbsp;
                 <input type="text" style="display: none"
                               name="user_uuid"                data-endpoint="PUTapi-v1-admin-users--user_uuid-"
-               value="08a37862-0cad-4b98-a7eb-1b1a058e0b26"
+               value="f891cb8e-4860-4181-a46e-0ff2278ff2d8"
                data-component="url">
     <br>
-<p>Example: <code>08a37862-0cad-4b98-a7eb-1b1a058e0b26</code></p>
+<p>Example: <code>f891cb8e-4860-4181-a46e-0ff2278ff2d8</code></p>
             </div>
                             <h4 class="fancy-heading-panel"><b>Body Parameters</b></h4>
         <div style=" padding-left: 28px;  clear: unset;">
@@ -1628,10 +1807,10 @@ You can check the Dev Tools console for debugging information.</code></pre>
 <i>optional</i> &nbsp;
                 <input type="text" style="display: none"
                               name="birthday"                data-endpoint="PUTapi-v1-admin-users--user_uuid-"
-               value="2082-11-17"
+               value="2082-11-20"
                data-component="body">
     <br>
-<p>validation.before validation.after. Example: <code>2082-11-17</code></p>
+<p>validation.before validation.after. Example: <code>2082-11-20</code></p>
         </div>
                 <div style=" padding-left: 28px;  clear: unset;">
             <b style="line-height: 2;"><code>email</code></b>&nbsp;&nbsp;
@@ -1682,14 +1861,14 @@ You can check the Dev Tools console for debugging information.</code></pre>
 
 <div class="bash-example">
     <pre><code class="language-bash">curl --request DELETE \
-    "http://127.0.0.1:8000/api/v1/admin/users/08a37862-0cad-4b98-a7eb-1b1a058e0b26" \
+    "http://127.0.0.1:8000/api/v1/admin/users/f891cb8e-4860-4181-a46e-0ff2278ff2d8" \
     --header "Content-Type: application/json" \
     --header "Accept: application/json"</code></pre></div>
 
 
 <div class="javascript-example">
     <pre><code class="language-javascript">const url = new URL(
-    "http://127.0.0.1:8000/api/v1/admin/users/08a37862-0cad-4b98-a7eb-1b1a058e0b26"
+    "http://127.0.0.1:8000/api/v1/admin/users/f891cb8e-4860-4181-a46e-0ff2278ff2d8"
 );
 
 const headers = {
@@ -1782,10 +1961,10 @@ You can check the Dev Tools console for debugging information.</code></pre>
  &nbsp;
                 <input type="text" style="display: none"
                               name="user_uuid"                data-endpoint="DELETEapi-v1-admin-users--user_uuid-"
-               value="08a37862-0cad-4b98-a7eb-1b1a058e0b26"
+               value="f891cb8e-4860-4181-a46e-0ff2278ff2d8"
                data-component="url">
     <br>
-<p>Example: <code>08a37862-0cad-4b98-a7eb-1b1a058e0b26</code></p>
+<p>Example: <code>f891cb8e-4860-4181-a46e-0ff2278ff2d8</code></p>
             </div>
                     </form>
 
@@ -1938,7 +2117,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
     \"last_name\": \"vmqeopfuudtdsufvyvddq\",
     \"first_name\": \"amniihfqcoynlazghdtqt\",
     \"phone\": \"qxbajwbpilpmufinl\",
-    \"birthday\": \"2082-11-17\",
+    \"birthday\": \"2082-11-20\",
     \"email\": \"carolyne.luettgen@example.org\",
     \"department_id\": \"consequatur\",
     \"roles\": \"consequatur\"
@@ -1960,7 +2139,7 @@ let body = {
     "last_name": "vmqeopfuudtdsufvyvddq",
     "first_name": "amniihfqcoynlazghdtqt",
     "phone": "qxbajwbpilpmufinl",
-    "birthday": "2082-11-17",
+    "birthday": "2082-11-20",
     "email": "carolyne.luettgen@example.org",
     "department_id": "consequatur",
     "roles": "consequatur"
@@ -2085,10 +2264,10 @@ You can check the Dev Tools console for debugging information.</code></pre>
 <i>optional</i> &nbsp;
                 <input type="text" style="display: none"
                               name="birthday"                data-endpoint="POSTapi-v1-admin-users"
-               value="2082-11-17"
+               value="2082-11-20"
                data-component="body">
     <br>
-<p>validation.before validation.after. Example: <code>2082-11-17</code></p>
+<p>validation.before validation.after. Example: <code>2082-11-20</code></p>
         </div>
                 <div style=" padding-left: 28px;  clear: unset;">
             <b style="line-height: 2;"><code>email</code></b>&nbsp;&nbsp;

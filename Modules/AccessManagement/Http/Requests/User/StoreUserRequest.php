@@ -19,7 +19,8 @@ class StoreUserRequest extends FormRequest
             'phone' => 'required|min:10|max:20',
             'birthday' => 'nullable|before:today|after:1900-01-01',
             'email' => 'required|email|unique:users|max:100',
-            'department_id' => 'required',
+            //'department_id' => 'required',
+            'department_id' => 'nullable',
             'roles' => 'required',
             'email_verified_at' => 'nullable'
         ];

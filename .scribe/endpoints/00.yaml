@@ -15,7 +15,7 @@ endpoints:
       subgroup: ''
       subgroupDescription: ''
       title: 'Authentifier un utilisateur'
-      description: "Ce point de terminaison permet d'authentifier un utilisateur"
+      description: "Authentifie un utilisateur et retourne un token d'accès JWT."
       authenticated: false
       custom: []
     headers:
@@ -28,7 +28,7 @@ endpoints:
     bodyParameters:
       email:
         name: email
-        description: validation.email.
+        description: "L'adresse email de l'utilisateur. Exemple: admin@inov360.com"
         required: true
         example: qkunze@example.com
         type: string
@@ -38,39 +38,9 @@ endpoints:
         custom: []
       password:
         name: password
-        description: ''
+        description: 'Le mot de passe (min. 8 caractères). Exemple: Admin@2025'
         required: true
-        example: consequatur
-        type: string
-        enumValues: []
-        exampleWasSpecified: false
-        nullable: false
-        custom: []
-      0:
-        name: '0'
-        description: 'Must match the regex /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[!@#\$%^&*()_+{}\[\]:;<>,.?~\/-]).*$/.'
-        required: false
-        example: '="v=OP>@;D=4[*UyP6)=J@:;<>,"~/-])}6<,h]f'
-        type: string
-        enumValues: []
-        exampleWasSpecified: false
-        nullable: false
-        custom: []
-      1:
-        name: '1'
-        description: validation.min.
-        required: false
-        example: qxbajwbpilpmufinllwloauydlsmsjuryvojcybzvrbyickznkygloigmkwxphlvazjrcnfbaqy
-        type: string
-        enumValues: []
-        exampleWasSpecified: false
-        nullable: false
-        custom: []
-      2:
-        name: '2'
-        description: ''
-        required: false
-        example: consequatur
+        example: 'O[2UZ5ij-e/dl4m{o,'
         type: string
         enumValues: []
         exampleWasSpecified: false
@@ -78,12 +48,47 @@ endpoints:
         custom: []
     cleanBodyParameters:
       email: qkunze@example.com
-      password: consequatur
-      0: '="v=OP>@;D=4[*UyP6)=J@:;<>,"~/-])}6<,h]f'
-      1: qxbajwbpilpmufinllwloauydlsmsjuryvojcybzvrbyickznkygloigmkwxphlvazjrcnfbaqy
-      2: consequatur
+      password: 'O[2UZ5ij-e/dl4m{o,'
     fileParameters: []
-    responses: []
+    responses:
+      -
+        status: 200
+        content: |-
+          {
+            "success": true,
+            "message": "Connexion réussie.",
+            "data": {
+              "access_token": "eyJhbGciOiJSUzI1NiIsInR5cCI6IkpXVCJ9...",
+              "token_type": "Bearer",
+              "expires_in": 3600,
+              "user": {
+                "email": "admin@inov360.com"
+              }
+            }
+          }
+        headers: []
+        description: ''
+        custom: []
+      -
+        status: 401
+        content: |-
+          {
+            "success": false,
+            "message": "Email et/ou mot de passe incorrects."
+          }
+        headers: []
+        description: ''
+        custom: []
+      -
+        status: 500
+        content: |-
+          {
+            "success": false,
+            "message": "Une erreur est survenue lors de la connexion."
+          }
+        headers: []
+        description: ''
+        custom: []
     responseFields: []
     auth: []
     controller: null
@@ -102,10 +107,15 @@ endpoints:
       subgroup: ''
       subgroupDescription: ''
       title: 'Déconnecter un utilisateur'
-      description: 'Ce point de terminaison permet de déconnecter un utilisateur'
+      description: |-
+        Ce point de terminaison permet de déconnecter un utilisateur authentifié en révoquant son token d'accès.
+
+        ### Prérequis
+        - L'utilisateur doit être authentifié avec un token JWT valide.
       authenticated: true
       custom: []
     headers:
+      Authorization: "required Token JWT pour l'authentification. Exemple: Bearer eyJhbGciOiJSUzI1NiIsInR5cCI6IkpXVCJ9..."
       Content-Type: application/json
       Accept: application/json
     urlParameters: []
@@ -115,7 +125,37 @@ endpoints:
     bodyParameters: []
     cleanBodyParameters: []
     fileParameters: []
-    responses: []
+    responses:
+      -
+        status: 200
+        content: |-
+          {
+            "success": true,
+            "message": "Déconnexion réussie."
+          }
+        headers: []
+        description: ''
+        custom: []
+      -
+        status: 401
+        content: |-
+          {
+            "success": false,
+            "message": "Utilisateur non authentifié."
+          }
+        headers: []
+        description: ''
+        custom: []
+      -
+        status: 500
+        content: |-
+          {
+            "success": false,
+            "message": "Une erreur est survenue lors de la déconnexion."
+          }
+        headers: []
+        description: ''
+        custom: []
     responseFields: []
     auth: []
     controller: null
