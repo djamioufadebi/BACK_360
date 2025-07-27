@@ -278,7 +278,7 @@ endpoints:
         name: user_uuid
         description: ''
         required: true
-        example: f891cb8e-4860-4181-a46e-0ff2278ff2d8
+        example: 48b91bc3-83bf-4757-9260-8cb0ebef1bb5
         type: string
         enumValues: []
         exampleWasSpecified: false
@@ -295,7 +295,7 @@ endpoints:
         nullable: false
         custom: []
     cleanUrlParameters:
-      user_uuid: f891cb8e-4860-4181-a46e-0ff2278ff2d8
+      user_uuid: 48b91bc3-83bf-4757-9260-8cb0ebef1bb5
       user: consequatur
     queryParameters: []
     cleanQueryParameters: []
@@ -358,7 +358,7 @@ endpoints:
         name: user_uuid
         description: ''
         required: true
-        example: f891cb8e-4860-4181-a46e-0ff2278ff2d8
+        example: 48b91bc3-83bf-4757-9260-8cb0ebef1bb5
         type: string
         enumValues: []
         exampleWasSpecified: false
@@ -375,7 +375,7 @@ endpoints:
         nullable: false
         custom: []
     cleanUrlParameters:
-      user_uuid: f891cb8e-4860-4181-a46e-0ff2278ff2d8
+      user_uuid: 48b91bc3-83bf-4757-9260-8cb0ebef1bb5
       user: consequatur
     queryParameters: []
     cleanQueryParameters: []
@@ -517,7 +517,7 @@ endpoints:
         name: user_uuid
         description: ''
         required: true
-        example: f891cb8e-4860-4181-a46e-0ff2278ff2d8
+        example: 48b91bc3-83bf-4757-9260-8cb0ebef1bb5
         type: string
         enumValues: []
         exampleWasSpecified: false
@@ -534,7 +534,7 @@ endpoints:
         nullable: false
         custom: []
     cleanUrlParameters:
-      user_uuid: f891cb8e-4860-4181-a46e-0ff2278ff2d8
+      user_uuid: 48b91bc3-83bf-4757-9260-8cb0ebef1bb5
       user: consequatur
     queryParameters: []
     cleanQueryParameters: []
@@ -703,6 +703,16 @@ endpoints:
         exampleWasSpecified: false
         nullable: false
         custom: []
+      department_id:
+        name: department_id
+        description: ''
+        required: true
+        example: consequatur
+        type: string
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        custom: []
       roles:
         name: roles
         description: 'Les rôles à attribuer. Exemple: ["admin", "seller"]'
@@ -724,14 +734,153 @@ endpoints:
         exampleWasSpecified: false
         nullable: true
         custom: []
+      matricule:
+        name: matricule
+        description: validation.max.
+        required: true
+        example: mqeopfuudtdsufvyvddqa
+        type: string
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        custom: []
+      cnss_number:
+        name: cnss_number
+        description: validation.max.
+        required: true
+        example: mniihfqcoynlazghdtqtq
+        type: string
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        custom: []
+      ifu:
+        name: ifu
+        description: validation.max.
+        required: true
+        example: xbajwbpilpmufinllwloa
+        type: string
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        custom: []
+      marital_status:
+        name: marital_status
+        description: ''
+        required: false
+        example: married
+        type: string
+        enumValues:
+          - single
+          - married
+          - divorced
+          - widowed
+        exampleWasSpecified: false
+        nullable: true
+        custom: []
+      sex:
+        name: sex
+        description: ''
+        required: false
+        example: F
+        type: string
+        enumValues:
+          - M
+          - F
+        exampleWasSpecified: false
+        nullable: true
+        custom: []
+      address:
+        name: address
+        description: ''
+        required: false
+        example: consequatur
+        type: string
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: true
+        custom: []
+      seniority:
+        name: seniority
+        description: validation.date.
+        required: false
+        example: '2025-07-27T12:43:09'
+        type: string
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: true
+        custom: []
+      picture_path:
+        name: picture_path
+        description: validation.max.
+        required: false
+        example: mqeopfuudtdsufvyvddqa
+        type: string
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: true
+        custom: []
+      nationality:
+        name: nationality
+        description: validation.max.
+        required: false
+        example: mniihfqcoynlazghdtqtq
+        type: string
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: true
+        custom: []
+      contact_person:
+        name: contact_person
+        description: validation.max.
+        required: false
+        example: xbajwbpilpmufinllwloa
+        type: string
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: true
+        custom: []
+      active:
+        name: active
+        description: ''
+        required: true
+        example: false
+        type: boolean
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        custom: []
+      system_access:
+        name: system_access
+        description: ''
+        required: true
+        example: false
+        type: boolean
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        custom: []
     cleanBodyParameters:
       last_name: consequatur
       first_name: consequatur
       phone: consequatur
       birthday: consequatur
       email: qkunze@example.com
+      department_id: consequatur
       roles:
         - consequatur
+      matricule: mqeopfuudtdsufvyvddqa
+      cnss_number: mniihfqcoynlazghdtqtq
+      ifu: xbajwbpilpmufinllwloa
+      marital_status: married
+      sex: F
+      address: consequatur
+      seniority: '2025-07-27T12:43:09'
+      picture_path: mqeopfuudtdsufvyvddqa
+      nationality: mniihfqcoynlazghdtqtq
+      contact_person: xbajwbpilpmufinllwloa
+      active: false
+      system_access: false
     fileParameters: []
     responses:
       -

@@ -66,6 +66,152 @@
                     <a href="#authenticating-requests">Authenticating requests</a>
                 </li>
                             </ul>
+                    <ul id="tocify-header-administration-departements" class="tocify-header">
+                <li class="tocify-item level-1" data-unique="administration-departements">
+                    <a href="#administration-departements">Administration - Départements</a>
+                </li>
+                                    <ul id="tocify-subheader-administration-departements" class="tocify-subheader">
+                                                    <li class="tocify-item level-2" data-unique="administration-departements-gestion-des-departements-afficher-un-departement-recupere-les-details-dun-departement-specifique-par-son-uuid">
+                                <a href="#administration-departements-gestion-des-departements-afficher-un-departement-recupere-les-details-dun-departement-specifique-par-son-uuid">Gestion des départements
+
+Afficher un département
+
+Récupère les détails d'un département spécifique par son UUID.</a>
+                            </li>
+                                                            <ul id="tocify-subheader-administration-departements-gestion-des-departements-afficher-un-departement-recupere-les-details-dun-departement-specifique-par-son-uuid" class="tocify-subheader">
+                                                                            <li class="tocify-item level-3" data-unique="administration-departements-GETapi-v1-admin-departments--department_uuid-">
+                                            <a href="#administration-departements-GETapi-v1-admin-departments--department_uuid-">GET api/v1/admin/departments/{department_uuid}</a>
+                                        </li>
+                                                                    </ul>
+                                                                                <li class="tocify-item level-2" data-unique="administration-departements-gestion-des-departements-mettre-a-jour-un-departement-met-a-jour-les-informations-dun-departement-existant">
+                                <a href="#administration-departements-gestion-des-departements-mettre-a-jour-un-departement-met-a-jour-les-informations-dun-departement-existant">Gestion des départements
+
+Mettre à jour un département
+
+Met à jour les informations d'un département existant.</a>
+                            </li>
+                                                            <ul id="tocify-subheader-administration-departements-gestion-des-departements-mettre-a-jour-un-departement-met-a-jour-les-informations-dun-departement-existant" class="tocify-subheader">
+                                                                            <li class="tocify-item level-3" data-unique="administration-departements-PUTapi-v1-admin-departments--department_uuid-">
+                                            <a href="#administration-departements-PUTapi-v1-admin-departments--department_uuid-">PUT api/v1/admin/departments/{department_uuid}</a>
+                                        </li>
+                                                                    </ul>
+                                                                                <li class="tocify-item level-2" data-unique="administration-departements-gestion-des-departements-supprimer-un-departement-supprime-un-departement-specifique-par-son-uuid">
+                                <a href="#administration-departements-gestion-des-departements-supprimer-un-departement-supprime-un-departement-specifique-par-son-uuid">Gestion des départements
+
+Supprimer un département
+
+Supprime un département spécifique par son UUID.</a>
+                            </li>
+                                                            <ul id="tocify-subheader-administration-departements-gestion-des-departements-supprimer-un-departement-supprime-un-departement-specifique-par-son-uuid" class="tocify-subheader">
+                                                                            <li class="tocify-item level-3" data-unique="administration-departements-DELETEapi-v1-admin-departments--department_uuid-">
+                                            <a href="#administration-departements-DELETEapi-v1-admin-departments--department_uuid-">DELETE api/v1/admin/departments/{department_uuid}</a>
+                                        </li>
+                                                                    </ul>
+                                                                                <li class="tocify-item level-2" data-unique="administration-departements-gestion-des-departements-creer-un-departement-cree-un-nouveau-departement-avec-les-donnees-fournies">
+                                <a href="#administration-departements-gestion-des-departements-creer-un-departement-cree-un-nouveau-departement-avec-les-donnees-fournies">Gestion des départements
+
+Créer un département
+
+Crée un nouveau département avec les données fournies.</a>
+                            </li>
+                                                            <ul id="tocify-subheader-administration-departements-gestion-des-departements-creer-un-departement-cree-un-nouveau-departement-avec-les-donnees-fournies" class="tocify-subheader">
+                                                                            <li class="tocify-item level-3" data-unique="administration-departements-POSTapi-v1-admin-departments">
+                                            <a href="#administration-departements-POSTapi-v1-admin-departments">POST api/v1/admin/departments</a>
+                                        </li>
+                                                                    </ul>
+                                                                                <li class="tocify-item level-2" data-unique="administration-departements-gestion-des-departements-afficher-la-liste-des-departements-recupere-la-liste-paginee-des-departements">
+                                <a href="#administration-departements-gestion-des-departements-afficher-la-liste-des-departements-recupere-la-liste-paginee-des-departements">Gestion des départements
+
+Afficher la liste des départements
+
+Récupère la liste paginée des départements.</a>
+                            </li>
+                                                            <ul id="tocify-subheader-administration-departements-gestion-des-departements-afficher-la-liste-des-departements-recupere-la-liste-paginee-des-departements" class="tocify-subheader">
+                                                                            <li class="tocify-item level-3" data-unique="administration-departements-GETapi-v1-admin-departments">
+                                            <a href="#administration-departements-GETapi-v1-admin-departments">GET api/v1/admin/departments</a>
+                                        </li>
+                                                                    </ul>
+                                                                        </ul>
+                            </ul>
+                    <ul id="tocify-header-administration-employes" class="tocify-header">
+                <li class="tocify-item level-1" data-unique="administration-employes">
+                    <a href="#administration-employes">Administration - Employés</a>
+                </li>
+                                    <ul id="tocify-subheader-administration-employes" class="tocify-subheader">
+                                                    <li class="tocify-item level-2" data-unique="administration-employes-gestion-des-employes-afficher-la-liste-des-employes-recupere-la-liste-paginee-des-employes-avec-une-recherche-optionnelle">
+                                <a href="#administration-employes-gestion-des-employes-afficher-la-liste-des-employes-recupere-la-liste-paginee-des-employes-avec-une-recherche-optionnelle">Gestion des employés
+
+Afficher la liste des employés
+
+Récupère la liste paginée des employés avec une recherche optionnelle.</a>
+                            </li>
+                                                            <ul id="tocify-subheader-administration-employes-gestion-des-employes-afficher-la-liste-des-employes-recupere-la-liste-paginee-des-employes-avec-une-recherche-optionnelle" class="tocify-subheader">
+                                                                            <li class="tocify-item level-3" data-unique="administration-employes-GETapi-v1-admin-employees">
+                                            <a href="#administration-employes-GETapi-v1-admin-employees">GET api/v1/admin/employees</a>
+                                        </li>
+                                                                    </ul>
+                                                                                <li class="tocify-item level-2" data-unique="administration-employes-gestion-des-employes-creer-un-employe-cree-un-nouvel-employe-avec-les-donnees-fournies-si-system-access-est-true-un-utilisateur-associe-est-cree">
+                                <a href="#administration-employes-gestion-des-employes-creer-un-employe-cree-un-nouvel-employe-avec-les-donnees-fournies-si-system-access-est-true-un-utilisateur-associe-est-cree">Gestion des employés
+
+Créer un employé
+
+Crée un nouvel employé avec les données fournies. Si system_access est true, un utilisateur associé est créé.</a>
+                            </li>
+                                                            <ul id="tocify-subheader-administration-employes-gestion-des-employes-creer-un-employe-cree-un-nouvel-employe-avec-les-donnees-fournies-si-system-access-est-true-un-utilisateur-associe-est-cree" class="tocify-subheader">
+                                                                            <li class="tocify-item level-3" data-unique="administration-employes-POSTapi-v1-admin-employees">
+                                            <a href="#administration-employes-POSTapi-v1-admin-employees">POST api/v1/admin/employees</a>
+                                        </li>
+                                                                    </ul>
+                                                                                <li class="tocify-item level-2" data-unique="administration-employes-gestion-des-employes-afficher-un-employe-recupere-les-details-dun-employe-specifique-par-son-uuid">
+                                <a href="#administration-employes-gestion-des-employes-afficher-un-employe-recupere-les-details-dun-employe-specifique-par-son-uuid">Gestion des employés
+
+Afficher un employé
+
+Récupère les détails d'un employé spécifique par son UUID.</a>
+                            </li>
+                                                            <ul id="tocify-subheader-administration-employes-gestion-des-employes-afficher-un-employe-recupere-les-details-dun-employe-specifique-par-son-uuid" class="tocify-subheader">
+                                                                            <li class="tocify-item level-3" data-unique="administration-employes-GETapi-v1-admin-employees--employee_uuid-">
+                                            <a href="#administration-employes-GETapi-v1-admin-employees--employee_uuid-">GET api/v1/admin/employees/{employee_uuid}</a>
+                                        </li>
+                                                                    </ul>
+                                                                                <li class="tocify-item level-2" data-unique="administration-employes-gestion-des-employes-afficher-les-donnees-pour-ledition-dun-employe-recupere-les-donnees-dun-employe-pour-ledition">
+                                <a href="#administration-employes-gestion-des-employes-afficher-les-donnees-pour-ledition-dun-employe-recupere-les-donnees-dun-employe-pour-ledition">Gestion des employés
+
+Afficher les données pour l'édition d'un employé
+
+Récupère les données d'un employé pour l'édition.</a>
+                            </li>
+                                                            <ul id="tocify-subheader-administration-employes-gestion-des-employes-afficher-les-donnees-pour-ledition-dun-employe-recupere-les-donnees-dun-employe-pour-ledition" class="tocify-subheader">
+                                                                            <li class="tocify-item level-3" data-unique="administration-employes-GETapi-v1-admin-employees--employee_uuid--edit">
+                                            <a href="#administration-employes-GETapi-v1-admin-employees--employee_uuid--edit">GET api/v1/admin/employees/{employee_uuid}/edit</a>
+                                        </li>
+                                                                    </ul>
+                                                                                <li class="tocify-item level-2" data-unique="administration-employes-gestion-des-employes-mettre-a-jour-un-employe-met-a-jour-les-informations-dun-employe-existant-si-system-access-passe-de-0-a-1-un-utilisateur-est-cree-de-1-a-0-lutilisateur-est-supprime">
+                                <a href="#administration-employes-gestion-des-employes-mettre-a-jour-un-employe-met-a-jour-les-informations-dun-employe-existant-si-system-access-passe-de-0-a-1-un-utilisateur-est-cree-de-1-a-0-lutilisateur-est-supprime">Gestion des employés
+
+Mettre à jour un employé
+
+Met à jour les informations d'un employé existant. Si system_access passe de 0 à 1, un utilisateur est créé ; de 1 à 0, l'utilisateur est supprimé.</a>
+                            </li>
+                                                            <ul id="tocify-subheader-administration-employes-gestion-des-employes-mettre-a-jour-un-employe-met-a-jour-les-informations-dun-employe-existant-si-system-access-passe-de-0-a-1-un-utilisateur-est-cree-de-1-a-0-lutilisateur-est-supprime" class="tocify-subheader">
+                                                                            <li class="tocify-item level-3" data-unique="administration-employes-PUTapi-v1-admin-employees--employee_uuid-">
+                                            <a href="#administration-employes-PUTapi-v1-admin-employees--employee_uuid-">PUT api/v1/admin/employees/{employee_uuid}</a>
+                                        </li>
+                                                                    </ul>
+                                                                                <li class="tocify-item level-2" data-unique="administration-employes-gestion-des-employes-supprimer-un-employe-supprime-un-employe-specifique-par-son-uuid">
+                                <a href="#administration-employes-gestion-des-employes-supprimer-un-employe-supprime-un-employe-specifique-par-son-uuid">Gestion des employés
+
+Supprimer un employé
+
+Supprime un employé spécifique par son UUID.</a>
+                            </li>
+                                                            <ul id="tocify-subheader-administration-employes-gestion-des-employes-supprimer-un-employe-supprime-un-employe-specifique-par-son-uuid" class="tocify-subheader">
+                                                                            <li class="tocify-item level-3" data-unique="administration-employes-DELETEapi-v1-admin-employees--employee_uuid-">
+                                            <a href="#administration-employes-DELETEapi-v1-admin-employees--employee_uuid-">DELETE api/v1/admin/employees/{employee_uuid}</a>
+                                        </li>
+                                                                    </ul>
+                                                                        </ul>
+                            </ul>
                     <ul id="tocify-header-authentification" class="tocify-header">
                 <li class="tocify-item level-1" data-unique="authentification">
                     <a href="#authentification">Authentification</a>
@@ -89,9 +235,6 @@
                             </li>
                                                                                 <li class="tocify-item level-2" data-unique="endpoints-POSTapi-email-resend">
                                 <a href="#endpoints-POSTapi-email-resend">POST api/email/resend</a>
-                            </li>
-                                                                                <li class="tocify-item level-2" data-unique="endpoints-POSTapi-v1-admin-departments">
-                                <a href="#endpoints-POSTapi-v1-admin-departments">store</a>
                             </li>
                                                                         </ul>
                             </ul>
@@ -178,7 +321,7 @@
     </ul>
 
     <ul class="toc-footer" id="last-updated">
-        <li>Last updated: July 26, 2025</li>
+        <li>Last updated: July 27, 2025</li>
     </ul>
 </div>
 
@@ -197,7 +340,2398 @@ You can switch the language used with the tabs at the top right (or from the nav
         <h1 id="authenticating-requests">Authenticating requests</h1>
 <p>This API is not authenticated.</p>
 
-        <h1 id="authentification">Authentification</h1>
+        <h1 id="administration-departements">Administration - Départements</h1>
+
+    
+
+                        <h2 id="administration-departements-gestion-des-departements-afficher-un-departement-recupere-les-details-dun-departement-specifique-par-son-uuid">Gestion des départements
+
+Afficher un département
+
+Récupère les détails d&#039;un département spécifique par son UUID.</h2>
+                                                    <h2 id="administration-departements-GETapi-v1-admin-departments--department_uuid-">GET api/v1/admin/departments/{department_uuid}</h2>
+
+<p>
+<small class="badge badge-darkred">requires authentication</small>
+</p>
+
+
+
+<span id="example-requests-GETapi-v1-admin-departments--department_uuid-">
+<blockquote>Example request:</blockquote>
+
+
+<div class="bash-example">
+    <pre><code class="language-bash">curl --request GET \
+    --get "http://127.0.0.1:8000/api/v1/admin/departments/16f0d136-fe97-4f38-8edf-12bf7c35366e" \
+    --header "Content-Type: application/json" \
+    --header "Accept: application/json"</code></pre></div>
+
+
+<div class="javascript-example">
+    <pre><code class="language-javascript">const url = new URL(
+    "http://127.0.0.1:8000/api/v1/admin/departments/16f0d136-fe97-4f38-8edf-12bf7c35366e"
+);
+
+const headers = {
+    "Content-Type": "application/json",
+    "Accept": "application/json",
+};
+
+fetch(url, {
+    method: "GET",
+    headers,
+}).then(response =&gt; response.json());</code></pre></div>
+
+</span>
+
+<span id="example-responses-GETapi-v1-admin-departments--department_uuid-">
+            <blockquote>
+            <p>Example response (200):</p>
+        </blockquote>
+                <pre>
+
+<code class="language-json" style="max-height: 300px;">{
+    &quot;success&quot;: true,
+    &quot;message&quot;: &quot;D&eacute;partement trouv&eacute;.&quot;,
+    &quot;data&quot;: {
+        &quot;id&quot;: 1,
+        &quot;uuid&quot;: &quot;550e8400-e29b-41d4-a716-446655440000&quot;,
+        &quot;name&quot;: &quot;IT Department&quot;,
+        &quot;description&quot;: &quot;D&eacute;partement informatique&quot;,
+        &quot;department_manager&quot;: &quot;Alice Smith&quot;
+    }
+}</code>
+ </pre>
+            <blockquote>
+            <p>Example response (404):</p>
+        </blockquote>
+                <pre>
+
+<code class="language-json" style="max-height: 300px;">{
+    &quot;message&quot;: &quot;D&eacute;partement non trouv&eacute;.&quot;
+}</code>
+ </pre>
+    </span>
+<span id="execution-results-GETapi-v1-admin-departments--department_uuid-" hidden>
+    <blockquote>Received response<span
+                id="execution-response-status-GETapi-v1-admin-departments--department_uuid-"></span>:
+    </blockquote>
+    <pre class="json"><code id="execution-response-content-GETapi-v1-admin-departments--department_uuid-"
+      data-empty-response-text="<Empty response>" style="max-height: 400px;"></code></pre>
+</span>
+<span id="execution-error-GETapi-v1-admin-departments--department_uuid-" hidden>
+    <blockquote>Request failed with error:</blockquote>
+    <pre><code id="execution-error-message-GETapi-v1-admin-departments--department_uuid-">
+
+Tip: Check that you&#039;re properly connected to the network.
+If you&#039;re a maintainer of ths API, verify that your API is running and you&#039;ve enabled CORS.
+You can check the Dev Tools console for debugging information.</code></pre>
+</span>
+<form id="form-GETapi-v1-admin-departments--department_uuid-" data-method="GET"
+      data-path="api/v1/admin/departments/{department_uuid}"
+      data-authed="1"
+      data-hasfiles="0"
+      data-isarraybody="0"
+      autocomplete="off"
+      onsubmit="event.preventDefault(); executeTryOut('GETapi-v1-admin-departments--department_uuid-', this);">
+    <h3>
+        Request&nbsp;&nbsp;&nbsp;
+                    <button type="button"
+                    style="background-color: #8fbcd4; padding: 5px 10px; border-radius: 5px; border-width: thin;"
+                    id="btn-tryout-GETapi-v1-admin-departments--department_uuid-"
+                    onclick="tryItOut('GETapi-v1-admin-departments--department_uuid-');">Try it out ⚡
+            </button>
+            <button type="button"
+                    style="background-color: #c97a7e; padding: 5px 10px; border-radius: 5px; border-width: thin;"
+                    id="btn-canceltryout-GETapi-v1-admin-departments--department_uuid-"
+                    onclick="cancelTryOut('GETapi-v1-admin-departments--department_uuid-');" hidden>Cancel 🛑
+            </button>&nbsp;&nbsp;
+            <button type="submit"
+                    style="background-color: #6ac174; padding: 5px 10px; border-radius: 5px; border-width: thin;"
+                    id="btn-executetryout-GETapi-v1-admin-departments--department_uuid-"
+                    data-initial-text="Send Request 💥"
+                    data-loading-text="⏱ Sending..."
+                    hidden>Send Request 💥
+            </button>
+            </h3>
+            <p>
+            <small class="badge badge-green">GET</small>
+            <b><code>api/v1/admin/departments/{department_uuid}</code></b>
+        </p>
+                <h4 class="fancy-heading-panel"><b>Headers</b></h4>
+                                <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>Content-Type</code></b>&nbsp;&nbsp;
+&nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="Content-Type"                data-endpoint="GETapi-v1-admin-departments--department_uuid-"
+               value="application/json"
+               data-component="header">
+    <br>
+<p>Example: <code>application/json</code></p>
+            </div>
+                                <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>Accept</code></b>&nbsp;&nbsp;
+&nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="Accept"                data-endpoint="GETapi-v1-admin-departments--department_uuid-"
+               value="application/json"
+               data-component="header">
+    <br>
+<p>Example: <code>application/json</code></p>
+            </div>
+                        <h4 class="fancy-heading-panel"><b>URL Parameters</b></h4>
+                    <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>department_uuid</code></b>&nbsp;&nbsp;
+<small>string</small>&nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="department_uuid"                data-endpoint="GETapi-v1-admin-departments--department_uuid-"
+               value="16f0d136-fe97-4f38-8edf-12bf7c35366e"
+               data-component="url">
+    <br>
+<p>Example: <code>16f0d136-fe97-4f38-8edf-12bf7c35366e</code></p>
+            </div>
+                    <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>department</code></b>&nbsp;&nbsp;
+<small>string</small>&nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="department"                data-endpoint="GETapi-v1-admin-departments--department_uuid-"
+               value="consequatur"
+               data-component="url">
+    <br>
+<p>L'UUID du département. Exemple: 550e8400-e29b-41d4-a716-446655440000 Example: <code>consequatur</code></p>
+            </div>
+                    </form>
+
+                                <h2 id="administration-departements-gestion-des-departements-mettre-a-jour-un-departement-met-a-jour-les-informations-dun-departement-existant">Gestion des départements
+
+Mettre à jour un département
+
+Met à jour les informations d&#039;un département existant.</h2>
+                                                    <h2 id="administration-departements-PUTapi-v1-admin-departments--department_uuid-">PUT api/v1/admin/departments/{department_uuid}</h2>
+
+<p>
+<small class="badge badge-darkred">requires authentication</small>
+</p>
+
+
+
+<span id="example-requests-PUTapi-v1-admin-departments--department_uuid-">
+<blockquote>Example request:</blockquote>
+
+
+<div class="bash-example">
+    <pre><code class="language-bash">curl --request PUT \
+    "http://127.0.0.1:8000/api/v1/admin/departments/16f0d136-fe97-4f38-8edf-12bf7c35366e" \
+    --header "Content-Type: application/json" \
+    --header "Accept: application/json" \
+    --data "{
+    \"name\": \"consequatur\",
+    \"description\": \"Dolores dolorum amet iste laborum eius est dolor.\",
+    \"department_manager\": \"consequatur\"
+}"
+</code></pre></div>
+
+
+<div class="javascript-example">
+    <pre><code class="language-javascript">const url = new URL(
+    "http://127.0.0.1:8000/api/v1/admin/departments/16f0d136-fe97-4f38-8edf-12bf7c35366e"
+);
+
+const headers = {
+    "Content-Type": "application/json",
+    "Accept": "application/json",
+};
+
+let body = {
+    "name": "consequatur",
+    "description": "Dolores dolorum amet iste laborum eius est dolor.",
+    "department_manager": "consequatur"
+};
+
+fetch(url, {
+    method: "PUT",
+    headers,
+    body: JSON.stringify(body),
+}).then(response =&gt; response.json());</code></pre></div>
+
+</span>
+
+<span id="example-responses-PUTapi-v1-admin-departments--department_uuid-">
+            <blockquote>
+            <p>Example response (200):</p>
+        </blockquote>
+                <pre>
+
+<code class="language-json" style="max-height: 300px;">{
+    &quot;success&quot;: true,
+    &quot;message&quot;: &quot;D&eacute;partement mis &agrave; jour avec succ&egrave;s.&quot;,
+    &quot;data&quot;: {
+        &quot;id&quot;: 1,
+        &quot;uuid&quot;: &quot;550e8400-e29b-41d4-a716-446655440000&quot;,
+        &quot;name&quot;: &quot;IT Department Updated&quot;,
+        &quot;description&quot;: &quot;D&eacute;partement informatique mis &agrave; jour&quot;,
+        &quot;department_manager&quot;: &quot;Bob Johnson&quot;
+    }
+}</code>
+ </pre>
+            <blockquote>
+            <p>Example response (422):</p>
+        </blockquote>
+                <pre>
+
+<code class="language-json" style="max-height: 300px;">{
+    &quot;message&quot;: &quot;Les donn&eacute;es fournies ne sont pas valides.&quot;
+}</code>
+ </pre>
+    </span>
+<span id="execution-results-PUTapi-v1-admin-departments--department_uuid-" hidden>
+    <blockquote>Received response<span
+                id="execution-response-status-PUTapi-v1-admin-departments--department_uuid-"></span>:
+    </blockquote>
+    <pre class="json"><code id="execution-response-content-PUTapi-v1-admin-departments--department_uuid-"
+      data-empty-response-text="<Empty response>" style="max-height: 400px;"></code></pre>
+</span>
+<span id="execution-error-PUTapi-v1-admin-departments--department_uuid-" hidden>
+    <blockquote>Request failed with error:</blockquote>
+    <pre><code id="execution-error-message-PUTapi-v1-admin-departments--department_uuid-">
+
+Tip: Check that you&#039;re properly connected to the network.
+If you&#039;re a maintainer of ths API, verify that your API is running and you&#039;ve enabled CORS.
+You can check the Dev Tools console for debugging information.</code></pre>
+</span>
+<form id="form-PUTapi-v1-admin-departments--department_uuid-" data-method="PUT"
+      data-path="api/v1/admin/departments/{department_uuid}"
+      data-authed="1"
+      data-hasfiles="0"
+      data-isarraybody="0"
+      autocomplete="off"
+      onsubmit="event.preventDefault(); executeTryOut('PUTapi-v1-admin-departments--department_uuid-', this);">
+    <h3>
+        Request&nbsp;&nbsp;&nbsp;
+                    <button type="button"
+                    style="background-color: #8fbcd4; padding: 5px 10px; border-radius: 5px; border-width: thin;"
+                    id="btn-tryout-PUTapi-v1-admin-departments--department_uuid-"
+                    onclick="tryItOut('PUTapi-v1-admin-departments--department_uuid-');">Try it out ⚡
+            </button>
+            <button type="button"
+                    style="background-color: #c97a7e; padding: 5px 10px; border-radius: 5px; border-width: thin;"
+                    id="btn-canceltryout-PUTapi-v1-admin-departments--department_uuid-"
+                    onclick="cancelTryOut('PUTapi-v1-admin-departments--department_uuid-');" hidden>Cancel 🛑
+            </button>&nbsp;&nbsp;
+            <button type="submit"
+                    style="background-color: #6ac174; padding: 5px 10px; border-radius: 5px; border-width: thin;"
+                    id="btn-executetryout-PUTapi-v1-admin-departments--department_uuid-"
+                    data-initial-text="Send Request 💥"
+                    data-loading-text="⏱ Sending..."
+                    hidden>Send Request 💥
+            </button>
+            </h3>
+            <p>
+            <small class="badge badge-darkblue">PUT</small>
+            <b><code>api/v1/admin/departments/{department_uuid}</code></b>
+        </p>
+                <h4 class="fancy-heading-panel"><b>Headers</b></h4>
+                                <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>Content-Type</code></b>&nbsp;&nbsp;
+&nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="Content-Type"                data-endpoint="PUTapi-v1-admin-departments--department_uuid-"
+               value="application/json"
+               data-component="header">
+    <br>
+<p>Example: <code>application/json</code></p>
+            </div>
+                                <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>Accept</code></b>&nbsp;&nbsp;
+&nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="Accept"                data-endpoint="PUTapi-v1-admin-departments--department_uuid-"
+               value="application/json"
+               data-component="header">
+    <br>
+<p>Example: <code>application/json</code></p>
+            </div>
+                        <h4 class="fancy-heading-panel"><b>URL Parameters</b></h4>
+                    <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>department_uuid</code></b>&nbsp;&nbsp;
+<small>string</small>&nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="department_uuid"                data-endpoint="PUTapi-v1-admin-departments--department_uuid-"
+               value="16f0d136-fe97-4f38-8edf-12bf7c35366e"
+               data-component="url">
+    <br>
+<p>Example: <code>16f0d136-fe97-4f38-8edf-12bf7c35366e</code></p>
+            </div>
+                    <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>department</code></b>&nbsp;&nbsp;
+<small>string</small>&nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="department"                data-endpoint="PUTapi-v1-admin-departments--department_uuid-"
+               value="consequatur"
+               data-component="url">
+    <br>
+<p>L'UUID du département. Exemple: 550e8400-e29b-41d4-a716-446655440000 Example: <code>consequatur</code></p>
+            </div>
+                            <h4 class="fancy-heading-panel"><b>Body Parameters</b></h4>
+        <div style=" padding-left: 28px;  clear: unset;">
+            <b style="line-height: 2;"><code>name</code></b>&nbsp;&nbsp;
+<small>string</small>&nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="name"                data-endpoint="PUTapi-v1-admin-departments--department_uuid-"
+               value="consequatur"
+               data-component="body">
+    <br>
+<p>Le nouveau nom du département. Exemple: IT Department Updated Example: <code>consequatur</code></p>
+        </div>
+                <div style=" padding-left: 28px;  clear: unset;">
+            <b style="line-height: 2;"><code>description</code></b>&nbsp;&nbsp;
+<small>string</small>&nbsp;
+<i>optional</i> &nbsp;
+                <input type="text" style="display: none"
+                              name="description"                data-endpoint="PUTapi-v1-admin-departments--department_uuid-"
+               value="Dolores dolorum amet iste laborum eius est dolor."
+               data-component="body">
+    <br>
+<p>nullable La nouvelle description. Exemple: Département informatique mis à jour Example: <code>Dolores dolorum amet iste laborum eius est dolor.</code></p>
+        </div>
+                <div style=" padding-left: 28px;  clear: unset;">
+            <b style="line-height: 2;"><code>department_manager</code></b>&nbsp;&nbsp;
+<small>string</small>&nbsp;
+<i>optional</i> &nbsp;
+                <input type="text" style="display: none"
+                              name="department_manager"                data-endpoint="PUTapi-v1-admin-departments--department_uuid-"
+               value="consequatur"
+               data-component="body">
+    <br>
+<p>nullable Le nouveau gestionnaire. Exemple: Bob Johnson Example: <code>consequatur</code></p>
+        </div>
+        </form>
+
+                                <h2 id="administration-departements-gestion-des-departements-supprimer-un-departement-supprime-un-departement-specifique-par-son-uuid">Gestion des départements
+
+Supprimer un département
+
+Supprime un département spécifique par son UUID.</h2>
+                                                    <h2 id="administration-departements-DELETEapi-v1-admin-departments--department_uuid-">DELETE api/v1/admin/departments/{department_uuid}</h2>
+
+<p>
+<small class="badge badge-darkred">requires authentication</small>
+</p>
+
+
+
+<span id="example-requests-DELETEapi-v1-admin-departments--department_uuid-">
+<blockquote>Example request:</blockquote>
+
+
+<div class="bash-example">
+    <pre><code class="language-bash">curl --request DELETE \
+    "http://127.0.0.1:8000/api/v1/admin/departments/16f0d136-fe97-4f38-8edf-12bf7c35366e" \
+    --header "Content-Type: application/json" \
+    --header "Accept: application/json"</code></pre></div>
+
+
+<div class="javascript-example">
+    <pre><code class="language-javascript">const url = new URL(
+    "http://127.0.0.1:8000/api/v1/admin/departments/16f0d136-fe97-4f38-8edf-12bf7c35366e"
+);
+
+const headers = {
+    "Content-Type": "application/json",
+    "Accept": "application/json",
+};
+
+fetch(url, {
+    method: "DELETE",
+    headers,
+}).then(response =&gt; response.json());</code></pre></div>
+
+</span>
+
+<span id="example-responses-DELETEapi-v1-admin-departments--department_uuid-">
+            <blockquote>
+            <p>Example response (200):</p>
+        </blockquote>
+                <pre>
+
+<code class="language-json" style="max-height: 300px;">{
+    &quot;success&quot;: true,
+    &quot;message&quot;: &quot;D&eacute;partement supprim&eacute; avec succ&egrave;s.&quot;
+}</code>
+ </pre>
+            <blockquote>
+            <p>Example response (404):</p>
+        </blockquote>
+                <pre>
+
+<code class="language-json" style="max-height: 300px;">{
+    &quot;message&quot;: &quot;D&eacute;partement non trouv&eacute;.&quot;
+}</code>
+ </pre>
+    </span>
+<span id="execution-results-DELETEapi-v1-admin-departments--department_uuid-" hidden>
+    <blockquote>Received response<span
+                id="execution-response-status-DELETEapi-v1-admin-departments--department_uuid-"></span>:
+    </blockquote>
+    <pre class="json"><code id="execution-response-content-DELETEapi-v1-admin-departments--department_uuid-"
+      data-empty-response-text="<Empty response>" style="max-height: 400px;"></code></pre>
+</span>
+<span id="execution-error-DELETEapi-v1-admin-departments--department_uuid-" hidden>
+    <blockquote>Request failed with error:</blockquote>
+    <pre><code id="execution-error-message-DELETEapi-v1-admin-departments--department_uuid-">
+
+Tip: Check that you&#039;re properly connected to the network.
+If you&#039;re a maintainer of ths API, verify that your API is running and you&#039;ve enabled CORS.
+You can check the Dev Tools console for debugging information.</code></pre>
+</span>
+<form id="form-DELETEapi-v1-admin-departments--department_uuid-" data-method="DELETE"
+      data-path="api/v1/admin/departments/{department_uuid}"
+      data-authed="1"
+      data-hasfiles="0"
+      data-isarraybody="0"
+      autocomplete="off"
+      onsubmit="event.preventDefault(); executeTryOut('DELETEapi-v1-admin-departments--department_uuid-', this);">
+    <h3>
+        Request&nbsp;&nbsp;&nbsp;
+                    <button type="button"
+                    style="background-color: #8fbcd4; padding: 5px 10px; border-radius: 5px; border-width: thin;"
+                    id="btn-tryout-DELETEapi-v1-admin-departments--department_uuid-"
+                    onclick="tryItOut('DELETEapi-v1-admin-departments--department_uuid-');">Try it out ⚡
+            </button>
+            <button type="button"
+                    style="background-color: #c97a7e; padding: 5px 10px; border-radius: 5px; border-width: thin;"
+                    id="btn-canceltryout-DELETEapi-v1-admin-departments--department_uuid-"
+                    onclick="cancelTryOut('DELETEapi-v1-admin-departments--department_uuid-');" hidden>Cancel 🛑
+            </button>&nbsp;&nbsp;
+            <button type="submit"
+                    style="background-color: #6ac174; padding: 5px 10px; border-radius: 5px; border-width: thin;"
+                    id="btn-executetryout-DELETEapi-v1-admin-departments--department_uuid-"
+                    data-initial-text="Send Request 💥"
+                    data-loading-text="⏱ Sending..."
+                    hidden>Send Request 💥
+            </button>
+            </h3>
+            <p>
+            <small class="badge badge-red">DELETE</small>
+            <b><code>api/v1/admin/departments/{department_uuid}</code></b>
+        </p>
+                <h4 class="fancy-heading-panel"><b>Headers</b></h4>
+                                <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>Content-Type</code></b>&nbsp;&nbsp;
+&nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="Content-Type"                data-endpoint="DELETEapi-v1-admin-departments--department_uuid-"
+               value="application/json"
+               data-component="header">
+    <br>
+<p>Example: <code>application/json</code></p>
+            </div>
+                                <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>Accept</code></b>&nbsp;&nbsp;
+&nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="Accept"                data-endpoint="DELETEapi-v1-admin-departments--department_uuid-"
+               value="application/json"
+               data-component="header">
+    <br>
+<p>Example: <code>application/json</code></p>
+            </div>
+                        <h4 class="fancy-heading-panel"><b>URL Parameters</b></h4>
+                    <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>department_uuid</code></b>&nbsp;&nbsp;
+<small>string</small>&nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="department_uuid"                data-endpoint="DELETEapi-v1-admin-departments--department_uuid-"
+               value="16f0d136-fe97-4f38-8edf-12bf7c35366e"
+               data-component="url">
+    <br>
+<p>Example: <code>16f0d136-fe97-4f38-8edf-12bf7c35366e</code></p>
+            </div>
+                    <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>department</code></b>&nbsp;&nbsp;
+<small>string</small>&nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="department"                data-endpoint="DELETEapi-v1-admin-departments--department_uuid-"
+               value="consequatur"
+               data-component="url">
+    <br>
+<p>L'UUID du département. Exemple: 550e8400-e29b-41d4-a716-446655440000 Example: <code>consequatur</code></p>
+            </div>
+                    </form>
+
+                                <h2 id="administration-departements-gestion-des-departements-creer-un-departement-cree-un-nouveau-departement-avec-les-donnees-fournies">Gestion des départements
+
+Créer un département
+
+Crée un nouveau département avec les données fournies.</h2>
+                                                    <h2 id="administration-departements-POSTapi-v1-admin-departments">POST api/v1/admin/departments</h2>
+
+<p>
+<small class="badge badge-darkred">requires authentication</small>
+</p>
+
+
+
+<span id="example-requests-POSTapi-v1-admin-departments">
+<blockquote>Example request:</blockquote>
+
+
+<div class="bash-example">
+    <pre><code class="language-bash">curl --request POST \
+    "http://127.0.0.1:8000/api/v1/admin/departments" \
+    --header "Content-Type: application/json" \
+    --header "Accept: application/json" \
+    --data "{
+    \"name\": \"consequatur\",
+    \"description\": \"Dolores dolorum amet iste laborum eius est dolor.\",
+    \"department_manager\": \"consequatur\"
+}"
+</code></pre></div>
+
+
+<div class="javascript-example">
+    <pre><code class="language-javascript">const url = new URL(
+    "http://127.0.0.1:8000/api/v1/admin/departments"
+);
+
+const headers = {
+    "Content-Type": "application/json",
+    "Accept": "application/json",
+};
+
+let body = {
+    "name": "consequatur",
+    "description": "Dolores dolorum amet iste laborum eius est dolor.",
+    "department_manager": "consequatur"
+};
+
+fetch(url, {
+    method: "POST",
+    headers,
+    body: JSON.stringify(body),
+}).then(response =&gt; response.json());</code></pre></div>
+
+</span>
+
+<span id="example-responses-POSTapi-v1-admin-departments">
+            <blockquote>
+            <p>Example response (201):</p>
+        </blockquote>
+                <pre>
+
+<code class="language-json" style="max-height: 300px;">{
+    &quot;success&quot;: true,
+    &quot;message&quot;: &quot;D&eacute;partement cr&eacute;&eacute; avec succ&egrave;s.&quot;,
+    &quot;data&quot;: {
+        &quot;id&quot;: 1,
+        &quot;uuid&quot;: &quot;550e8400-e29b-41d4-a716-446655440000&quot;,
+        &quot;name&quot;: &quot;IT Department&quot;,
+        &quot;description&quot;: &quot;D&eacute;partement informatique&quot;,
+        &quot;department_manager&quot;: &quot;Alice Smith&quot;
+    }
+}</code>
+ </pre>
+            <blockquote>
+            <p>Example response (422):</p>
+        </blockquote>
+                <pre>
+
+<code class="language-json" style="max-height: 300px;">{
+    &quot;message&quot;: &quot;Les donn&eacute;es fournies ne sont pas valides.&quot;
+}</code>
+ </pre>
+    </span>
+<span id="execution-results-POSTapi-v1-admin-departments" hidden>
+    <blockquote>Received response<span
+                id="execution-response-status-POSTapi-v1-admin-departments"></span>:
+    </blockquote>
+    <pre class="json"><code id="execution-response-content-POSTapi-v1-admin-departments"
+      data-empty-response-text="<Empty response>" style="max-height: 400px;"></code></pre>
+</span>
+<span id="execution-error-POSTapi-v1-admin-departments" hidden>
+    <blockquote>Request failed with error:</blockquote>
+    <pre><code id="execution-error-message-POSTapi-v1-admin-departments">
+
+Tip: Check that you&#039;re properly connected to the network.
+If you&#039;re a maintainer of ths API, verify that your API is running and you&#039;ve enabled CORS.
+You can check the Dev Tools console for debugging information.</code></pre>
+</span>
+<form id="form-POSTapi-v1-admin-departments" data-method="POST"
+      data-path="api/v1/admin/departments"
+      data-authed="1"
+      data-hasfiles="0"
+      data-isarraybody="0"
+      autocomplete="off"
+      onsubmit="event.preventDefault(); executeTryOut('POSTapi-v1-admin-departments', this);">
+    <h3>
+        Request&nbsp;&nbsp;&nbsp;
+                    <button type="button"
+                    style="background-color: #8fbcd4; padding: 5px 10px; border-radius: 5px; border-width: thin;"
+                    id="btn-tryout-POSTapi-v1-admin-departments"
+                    onclick="tryItOut('POSTapi-v1-admin-departments');">Try it out ⚡
+            </button>
+            <button type="button"
+                    style="background-color: #c97a7e; padding: 5px 10px; border-radius: 5px; border-width: thin;"
+                    id="btn-canceltryout-POSTapi-v1-admin-departments"
+                    onclick="cancelTryOut('POSTapi-v1-admin-departments');" hidden>Cancel 🛑
+            </button>&nbsp;&nbsp;
+            <button type="submit"
+                    style="background-color: #6ac174; padding: 5px 10px; border-radius: 5px; border-width: thin;"
+                    id="btn-executetryout-POSTapi-v1-admin-departments"
+                    data-initial-text="Send Request 💥"
+                    data-loading-text="⏱ Sending..."
+                    hidden>Send Request 💥
+            </button>
+            </h3>
+            <p>
+            <small class="badge badge-black">POST</small>
+            <b><code>api/v1/admin/departments</code></b>
+        </p>
+                <h4 class="fancy-heading-panel"><b>Headers</b></h4>
+                                <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>Content-Type</code></b>&nbsp;&nbsp;
+&nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="Content-Type"                data-endpoint="POSTapi-v1-admin-departments"
+               value="application/json"
+               data-component="header">
+    <br>
+<p>Example: <code>application/json</code></p>
+            </div>
+                                <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>Accept</code></b>&nbsp;&nbsp;
+&nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="Accept"                data-endpoint="POSTapi-v1-admin-departments"
+               value="application/json"
+               data-component="header">
+    <br>
+<p>Example: <code>application/json</code></p>
+            </div>
+                                <h4 class="fancy-heading-panel"><b>Body Parameters</b></h4>
+        <div style=" padding-left: 28px;  clear: unset;">
+            <b style="line-height: 2;"><code>name</code></b>&nbsp;&nbsp;
+<small>string</small>&nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="name"                data-endpoint="POSTapi-v1-admin-departments"
+               value="consequatur"
+               data-component="body">
+    <br>
+<p>Le nom du département. Exemple: IT Department Example: <code>consequatur</code></p>
+        </div>
+                <div style=" padding-left: 28px;  clear: unset;">
+            <b style="line-height: 2;"><code>description</code></b>&nbsp;&nbsp;
+<small>string</small>&nbsp;
+<i>optional</i> &nbsp;
+                <input type="text" style="display: none"
+                              name="description"                data-endpoint="POSTapi-v1-admin-departments"
+               value="Dolores dolorum amet iste laborum eius est dolor."
+               data-component="body">
+    <br>
+<p>nullable La description du département. Exemple: Département informatique Example: <code>Dolores dolorum amet iste laborum eius est dolor.</code></p>
+        </div>
+                <div style=" padding-left: 28px;  clear: unset;">
+            <b style="line-height: 2;"><code>department_manager</code></b>&nbsp;&nbsp;
+<small>string</small>&nbsp;
+<i>optional</i> &nbsp;
+                <input type="text" style="display: none"
+                              name="department_manager"                data-endpoint="POSTapi-v1-admin-departments"
+               value="consequatur"
+               data-component="body">
+    <br>
+<p>nullable Le nom du gestionnaire. Exemple: Alice Smith Example: <code>consequatur</code></p>
+        </div>
+        </form>
+
+                                <h2 id="administration-departements-gestion-des-departements-afficher-la-liste-des-departements-recupere-la-liste-paginee-des-departements">Gestion des départements
+
+Afficher la liste des départements
+
+Récupère la liste paginée des départements.</h2>
+                                                    <h2 id="administration-departements-GETapi-v1-admin-departments">GET api/v1/admin/departments</h2>
+
+<p>
+<small class="badge badge-darkred">requires authentication</small>
+</p>
+
+
+
+<span id="example-requests-GETapi-v1-admin-departments">
+<blockquote>Example request:</blockquote>
+
+
+<div class="bash-example">
+    <pre><code class="language-bash">curl --request GET \
+    --get "http://127.0.0.1:8000/api/v1/admin/departments?search=consequatur&amp;per_page=17" \
+    --header "Content-Type: application/json" \
+    --header "Accept: application/json"</code></pre></div>
+
+
+<div class="javascript-example">
+    <pre><code class="language-javascript">const url = new URL(
+    "http://127.0.0.1:8000/api/v1/admin/departments"
+);
+
+const params = {
+    "search": "consequatur",
+    "per_page": "17",
+};
+Object.keys(params)
+    .forEach(key =&gt; url.searchParams.append(key, params[key]));
+
+const headers = {
+    "Content-Type": "application/json",
+    "Accept": "application/json",
+};
+
+fetch(url, {
+    method: "GET",
+    headers,
+}).then(response =&gt; response.json());</code></pre></div>
+
+</span>
+
+<span id="example-responses-GETapi-v1-admin-departments">
+            <blockquote>
+            <p>Example response (200):</p>
+        </blockquote>
+                <pre>
+
+<code class="language-json" style="max-height: 300px;">{
+  &quot;success&quot;: true,
+  &quot;message&quot;: &quot;Liste des d&eacute;partements.&quot;,
+  &quot;data&quot;: {
+    &quot;data&quot;: [
+      {
+        &quot;id&quot;: 1,
+        &quot;uuid&quot;: &quot;550e8400-e29b-41d4-a716-446655440000&quot;,
+        &quot;name&quot;: &quot;IT Department&quot;,
+        &quot;description&quot;: &quot;D&eacute;partement informatique&quot;,
+        &quot;department_manager&quot;: &quot;Alice Smith&quot;
+      }
+    ],
+    &quot;links&quot;: {...},
+    &quot;meta&quot;: {...}
+  }
+}</code>
+ </pre>
+    </span>
+<span id="execution-results-GETapi-v1-admin-departments" hidden>
+    <blockquote>Received response<span
+                id="execution-response-status-GETapi-v1-admin-departments"></span>:
+    </blockquote>
+    <pre class="json"><code id="execution-response-content-GETapi-v1-admin-departments"
+      data-empty-response-text="<Empty response>" style="max-height: 400px;"></code></pre>
+</span>
+<span id="execution-error-GETapi-v1-admin-departments" hidden>
+    <blockquote>Request failed with error:</blockquote>
+    <pre><code id="execution-error-message-GETapi-v1-admin-departments">
+
+Tip: Check that you&#039;re properly connected to the network.
+If you&#039;re a maintainer of ths API, verify that your API is running and you&#039;ve enabled CORS.
+You can check the Dev Tools console for debugging information.</code></pre>
+</span>
+<form id="form-GETapi-v1-admin-departments" data-method="GET"
+      data-path="api/v1/admin/departments"
+      data-authed="1"
+      data-hasfiles="0"
+      data-isarraybody="0"
+      autocomplete="off"
+      onsubmit="event.preventDefault(); executeTryOut('GETapi-v1-admin-departments', this);">
+    <h3>
+        Request&nbsp;&nbsp;&nbsp;
+                    <button type="button"
+                    style="background-color: #8fbcd4; padding: 5px 10px; border-radius: 5px; border-width: thin;"
+                    id="btn-tryout-GETapi-v1-admin-departments"
+                    onclick="tryItOut('GETapi-v1-admin-departments');">Try it out ⚡
+            </button>
+            <button type="button"
+                    style="background-color: #c97a7e; padding: 5px 10px; border-radius: 5px; border-width: thin;"
+                    id="btn-canceltryout-GETapi-v1-admin-departments"
+                    onclick="cancelTryOut('GETapi-v1-admin-departments');" hidden>Cancel 🛑
+            </button>&nbsp;&nbsp;
+            <button type="submit"
+                    style="background-color: #6ac174; padding: 5px 10px; border-radius: 5px; border-width: thin;"
+                    id="btn-executetryout-GETapi-v1-admin-departments"
+                    data-initial-text="Send Request 💥"
+                    data-loading-text="⏱ Sending..."
+                    hidden>Send Request 💥
+            </button>
+            </h3>
+            <p>
+            <small class="badge badge-green">GET</small>
+            <b><code>api/v1/admin/departments</code></b>
+        </p>
+                <h4 class="fancy-heading-panel"><b>Headers</b></h4>
+                                <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>Content-Type</code></b>&nbsp;&nbsp;
+&nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="Content-Type"                data-endpoint="GETapi-v1-admin-departments"
+               value="application/json"
+               data-component="header">
+    <br>
+<p>Example: <code>application/json</code></p>
+            </div>
+                                <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>Accept</code></b>&nbsp;&nbsp;
+&nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="Accept"                data-endpoint="GETapi-v1-admin-departments"
+               value="application/json"
+               data-component="header">
+    <br>
+<p>Example: <code>application/json</code></p>
+            </div>
+                            <h4 class="fancy-heading-panel"><b>Query Parameters</b></h4>
+                                    <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>search</code></b>&nbsp;&nbsp;
+<small>string</small>&nbsp;
+<i>optional</i> &nbsp;
+                <input type="text" style="display: none"
+                              name="search"                data-endpoint="GETapi-v1-admin-departments"
+               value="consequatur"
+               data-component="query">
+    <br>
+<p>Recherche par nom. Exemple: IT Example: <code>consequatur</code></p>
+            </div>
+                                    <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>per_page</code></b>&nbsp;&nbsp;
+<small>integer</small>&nbsp;
+<i>optional</i> &nbsp;
+                <input type="number" style="display: none"
+               step="any"               name="per_page"                data-endpoint="GETapi-v1-admin-departments"
+               value="17"
+               data-component="query">
+    <br>
+<p>Nombre d'éléments par page. Exemple: 10 Example: <code>17</code></p>
+            </div>
+                </form>
+
+                <h1 id="administration-employes">Administration - Employés</h1>
+
+    
+
+                        <h2 id="administration-employes-gestion-des-employes-afficher-la-liste-des-employes-recupere-la-liste-paginee-des-employes-avec-une-recherche-optionnelle">Gestion des employés
+
+Afficher la liste des employés
+
+Récupère la liste paginée des employés avec une recherche optionnelle.</h2>
+                                                    <h2 id="administration-employes-GETapi-v1-admin-employees">GET api/v1/admin/employees</h2>
+
+<p>
+<small class="badge badge-darkred">requires authentication</small>
+</p>
+
+
+
+<span id="example-requests-GETapi-v1-admin-employees">
+<blockquote>Example request:</blockquote>
+
+
+<div class="bash-example">
+    <pre><code class="language-bash">curl --request GET \
+    --get "http://127.0.0.1:8000/api/v1/admin/employees?search=consequatur&amp;per_page=17" \
+    --header "Content-Type: application/json" \
+    --header "Accept: application/json"</code></pre></div>
+
+
+<div class="javascript-example">
+    <pre><code class="language-javascript">const url = new URL(
+    "http://127.0.0.1:8000/api/v1/admin/employees"
+);
+
+const params = {
+    "search": "consequatur",
+    "per_page": "17",
+};
+Object.keys(params)
+    .forEach(key =&gt; url.searchParams.append(key, params[key]));
+
+const headers = {
+    "Content-Type": "application/json",
+    "Accept": "application/json",
+};
+
+fetch(url, {
+    method: "GET",
+    headers,
+}).then(response =&gt; response.json());</code></pre></div>
+
+</span>
+
+<span id="example-responses-GETapi-v1-admin-employees">
+            <blockquote>
+            <p>Example response (200):</p>
+        </blockquote>
+                <pre>
+
+<code class="language-json" style="max-height: 300px;">{
+  &quot;success&quot;: true,
+  &quot;message&quot;: &quot;Liste des employ&eacute;s.&quot;,
+  &quot;data&quot;: {
+    &quot;data&quot;: [
+      {
+        &quot;id&quot;: 1,
+        &quot;uuid&quot;: &quot;550e8400-e29b-41d4-a716-446655440001&quot;,
+        &quot;last_name&quot;: &quot;Doe&quot;,
+        &quot;first_name&quot;: &quot;John&quot;,
+        &quot;phone&quot;: &quot;+1234567890&quot;,
+        &quot;matricule&quot;: &quot;EMP001&quot;
+      }
+    ],
+    &quot;links&quot;: {...},
+    &quot;meta&quot;: {...}
+  }
+}</code>
+ </pre>
+    </span>
+<span id="execution-results-GETapi-v1-admin-employees" hidden>
+    <blockquote>Received response<span
+                id="execution-response-status-GETapi-v1-admin-employees"></span>:
+    </blockquote>
+    <pre class="json"><code id="execution-response-content-GETapi-v1-admin-employees"
+      data-empty-response-text="<Empty response>" style="max-height: 400px;"></code></pre>
+</span>
+<span id="execution-error-GETapi-v1-admin-employees" hidden>
+    <blockquote>Request failed with error:</blockquote>
+    <pre><code id="execution-error-message-GETapi-v1-admin-employees">
+
+Tip: Check that you&#039;re properly connected to the network.
+If you&#039;re a maintainer of ths API, verify that your API is running and you&#039;ve enabled CORS.
+You can check the Dev Tools console for debugging information.</code></pre>
+</span>
+<form id="form-GETapi-v1-admin-employees" data-method="GET"
+      data-path="api/v1/admin/employees"
+      data-authed="1"
+      data-hasfiles="0"
+      data-isarraybody="0"
+      autocomplete="off"
+      onsubmit="event.preventDefault(); executeTryOut('GETapi-v1-admin-employees', this);">
+    <h3>
+        Request&nbsp;&nbsp;&nbsp;
+                    <button type="button"
+                    style="background-color: #8fbcd4; padding: 5px 10px; border-radius: 5px; border-width: thin;"
+                    id="btn-tryout-GETapi-v1-admin-employees"
+                    onclick="tryItOut('GETapi-v1-admin-employees');">Try it out ⚡
+            </button>
+            <button type="button"
+                    style="background-color: #c97a7e; padding: 5px 10px; border-radius: 5px; border-width: thin;"
+                    id="btn-canceltryout-GETapi-v1-admin-employees"
+                    onclick="cancelTryOut('GETapi-v1-admin-employees');" hidden>Cancel 🛑
+            </button>&nbsp;&nbsp;
+            <button type="submit"
+                    style="background-color: #6ac174; padding: 5px 10px; border-radius: 5px; border-width: thin;"
+                    id="btn-executetryout-GETapi-v1-admin-employees"
+                    data-initial-text="Send Request 💥"
+                    data-loading-text="⏱ Sending..."
+                    hidden>Send Request 💥
+            </button>
+            </h3>
+            <p>
+            <small class="badge badge-green">GET</small>
+            <b><code>api/v1/admin/employees</code></b>
+        </p>
+                <h4 class="fancy-heading-panel"><b>Headers</b></h4>
+                                <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>Content-Type</code></b>&nbsp;&nbsp;
+&nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="Content-Type"                data-endpoint="GETapi-v1-admin-employees"
+               value="application/json"
+               data-component="header">
+    <br>
+<p>Example: <code>application/json</code></p>
+            </div>
+                                <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>Accept</code></b>&nbsp;&nbsp;
+&nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="Accept"                data-endpoint="GETapi-v1-admin-employees"
+               value="application/json"
+               data-component="header">
+    <br>
+<p>Example: <code>application/json</code></p>
+            </div>
+                            <h4 class="fancy-heading-panel"><b>Query Parameters</b></h4>
+                                    <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>search</code></b>&nbsp;&nbsp;
+<small>string</small>&nbsp;
+<i>optional</i> &nbsp;
+                <input type="text" style="display: none"
+                              name="search"                data-endpoint="GETapi-v1-admin-employees"
+               value="consequatur"
+               data-component="query">
+    <br>
+<p>Recherche par nom, prénom ou matricule. Exemple: John Example: <code>consequatur</code></p>
+            </div>
+                                    <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>per_page</code></b>&nbsp;&nbsp;
+<small>integer</small>&nbsp;
+<i>optional</i> &nbsp;
+                <input type="number" style="display: none"
+               step="any"               name="per_page"                data-endpoint="GETapi-v1-admin-employees"
+               value="17"
+               data-component="query">
+    <br>
+<p>Nombre d'éléments par page. Exemple: 10 Example: <code>17</code></p>
+            </div>
+                </form>
+
+                                <h2 id="administration-employes-gestion-des-employes-creer-un-employe-cree-un-nouvel-employe-avec-les-donnees-fournies-si-system-access-est-true-un-utilisateur-associe-est-cree">Gestion des employés
+
+Créer un employé
+
+Crée un nouvel employé avec les données fournies. Si system_access est true, un utilisateur associé est créé.</h2>
+                                                    <h2 id="administration-employes-POSTapi-v1-admin-employees">POST api/v1/admin/employees</h2>
+
+<p>
+<small class="badge badge-darkred">requires authentication</small>
+</p>
+
+
+
+<span id="example-requests-POSTapi-v1-admin-employees">
+<blockquote>Example request:</blockquote>
+
+
+<div class="bash-example">
+    <pre><code class="language-bash">curl --request POST \
+    "http://127.0.0.1:8000/api/v1/admin/employees" \
+    --header "Content-Type: application/json" \
+    --header "Accept: application/json" \
+    --data "{
+    \"last_name\": \"consequatur\",
+    \"first_name\": \"consequatur\",
+    \"phone\": \"consequatur\",
+    \"birthday\": \"consequatur\",
+    \"email\": \"qkunze@example.com\",
+    \"department_id\": 17,
+    \"matricule\": \"consequatur\",
+    \"cnss_number\": \"consequatur\",
+    \"ifu\": \"consequatur\",
+    \"marital_status\": \"consequatur\",
+    \"sex\": \"consequatur\",
+    \"address\": \"consequatur\",
+    \"seniority\": \"consequatur\",
+    \"picture_path\": \"consequatur\",
+    \"nationality\": \"consequatur\",
+    \"contact_person\": \"consequatur\",
+    \"active\": false,
+    \"system_access\": false
+}"
+</code></pre></div>
+
+
+<div class="javascript-example">
+    <pre><code class="language-javascript">const url = new URL(
+    "http://127.0.0.1:8000/api/v1/admin/employees"
+);
+
+const headers = {
+    "Content-Type": "application/json",
+    "Accept": "application/json",
+};
+
+let body = {
+    "last_name": "consequatur",
+    "first_name": "consequatur",
+    "phone": "consequatur",
+    "birthday": "consequatur",
+    "email": "qkunze@example.com",
+    "department_id": 17,
+    "matricule": "consequatur",
+    "cnss_number": "consequatur",
+    "ifu": "consequatur",
+    "marital_status": "consequatur",
+    "sex": "consequatur",
+    "address": "consequatur",
+    "seniority": "consequatur",
+    "picture_path": "consequatur",
+    "nationality": "consequatur",
+    "contact_person": "consequatur",
+    "active": false,
+    "system_access": false
+};
+
+fetch(url, {
+    method: "POST",
+    headers,
+    body: JSON.stringify(body),
+}).then(response =&gt; response.json());</code></pre></div>
+
+</span>
+
+<span id="example-responses-POSTapi-v1-admin-employees">
+            <blockquote>
+            <p>Example response (201):</p>
+        </blockquote>
+                <pre>
+
+<code class="language-json" style="max-height: 300px;">{
+    &quot;success&quot;: true,
+    &quot;message&quot;: &quot;Employ&eacute; cr&eacute;&eacute; avec succ&egrave;s.&quot;,
+    &quot;data&quot;: {
+        &quot;id&quot;: 1,
+        &quot;uuid&quot;: &quot;550e8400-e29b-41d4-a716-446655440001&quot;,
+        &quot;last_name&quot;: &quot;Doe&quot;,
+        &quot;first_name&quot;: &quot;John&quot;,
+        &quot;phone&quot;: &quot;+1234567890&quot;,
+        &quot;matricule&quot;: &quot;EMP001&quot;,
+        &quot;user&quot;: {
+            &quot;uuid&quot;: &quot;550e8400-e29b-41d4-a716-446655440002&quot;,
+            &quot;last_name&quot;: &quot;Doe&quot;,
+            &quot;first_name&quot;: &quot;John&quot;,
+            &quot;email&quot;: &quot;john.doe@inov360.com&quot;,
+            &quot;temp_pwd&quot;: &quot;X7k9pLm2&quot;
+        }
+    }
+}</code>
+ </pre>
+            <blockquote>
+            <p>Example response (422):</p>
+        </blockquote>
+                <pre>
+
+<code class="language-json" style="max-height: 300px;">{
+    &quot;success&quot;: false,
+    &quot;message&quot;: &quot;Les donn&eacute;es fournies ne sont pas valides.&quot;
+}</code>
+ </pre>
+    </span>
+<span id="execution-results-POSTapi-v1-admin-employees" hidden>
+    <blockquote>Received response<span
+                id="execution-response-status-POSTapi-v1-admin-employees"></span>:
+    </blockquote>
+    <pre class="json"><code id="execution-response-content-POSTapi-v1-admin-employees"
+      data-empty-response-text="<Empty response>" style="max-height: 400px;"></code></pre>
+</span>
+<span id="execution-error-POSTapi-v1-admin-employees" hidden>
+    <blockquote>Request failed with error:</blockquote>
+    <pre><code id="execution-error-message-POSTapi-v1-admin-employees">
+
+Tip: Check that you&#039;re properly connected to the network.
+If you&#039;re a maintainer of ths API, verify that your API is running and you&#039;ve enabled CORS.
+You can check the Dev Tools console for debugging information.</code></pre>
+</span>
+<form id="form-POSTapi-v1-admin-employees" data-method="POST"
+      data-path="api/v1/admin/employees"
+      data-authed="1"
+      data-hasfiles="0"
+      data-isarraybody="0"
+      autocomplete="off"
+      onsubmit="event.preventDefault(); executeTryOut('POSTapi-v1-admin-employees', this);">
+    <h3>
+        Request&nbsp;&nbsp;&nbsp;
+                    <button type="button"
+                    style="background-color: #8fbcd4; padding: 5px 10px; border-radius: 5px; border-width: thin;"
+                    id="btn-tryout-POSTapi-v1-admin-employees"
+                    onclick="tryItOut('POSTapi-v1-admin-employees');">Try it out ⚡
+            </button>
+            <button type="button"
+                    style="background-color: #c97a7e; padding: 5px 10px; border-radius: 5px; border-width: thin;"
+                    id="btn-canceltryout-POSTapi-v1-admin-employees"
+                    onclick="cancelTryOut('POSTapi-v1-admin-employees');" hidden>Cancel 🛑
+            </button>&nbsp;&nbsp;
+            <button type="submit"
+                    style="background-color: #6ac174; padding: 5px 10px; border-radius: 5px; border-width: thin;"
+                    id="btn-executetryout-POSTapi-v1-admin-employees"
+                    data-initial-text="Send Request 💥"
+                    data-loading-text="⏱ Sending..."
+                    hidden>Send Request 💥
+            </button>
+            </h3>
+            <p>
+            <small class="badge badge-black">POST</small>
+            <b><code>api/v1/admin/employees</code></b>
+        </p>
+                <h4 class="fancy-heading-panel"><b>Headers</b></h4>
+                                <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>Content-Type</code></b>&nbsp;&nbsp;
+&nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="Content-Type"                data-endpoint="POSTapi-v1-admin-employees"
+               value="application/json"
+               data-component="header">
+    <br>
+<p>Example: <code>application/json</code></p>
+            </div>
+                                <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>Accept</code></b>&nbsp;&nbsp;
+&nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="Accept"                data-endpoint="POSTapi-v1-admin-employees"
+               value="application/json"
+               data-component="header">
+    <br>
+<p>Example: <code>application/json</code></p>
+            </div>
+                                <h4 class="fancy-heading-panel"><b>Body Parameters</b></h4>
+        <div style=" padding-left: 28px;  clear: unset;">
+            <b style="line-height: 2;"><code>last_name</code></b>&nbsp;&nbsp;
+<small>string</small>&nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="last_name"                data-endpoint="POSTapi-v1-admin-employees"
+               value="consequatur"
+               data-component="body">
+    <br>
+<p>Le nom de l'employé. Exemple: Doe Example: <code>consequatur</code></p>
+        </div>
+                <div style=" padding-left: 28px;  clear: unset;">
+            <b style="line-height: 2;"><code>first_name</code></b>&nbsp;&nbsp;
+<small>string</small>&nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="first_name"                data-endpoint="POSTapi-v1-admin-employees"
+               value="consequatur"
+               data-component="body">
+    <br>
+<p>Le prénom de l'employé. Exemple: John Example: <code>consequatur</code></p>
+        </div>
+                <div style=" padding-left: 28px;  clear: unset;">
+            <b style="line-height: 2;"><code>phone</code></b>&nbsp;&nbsp;
+<small>string</small>&nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="phone"                data-endpoint="POSTapi-v1-admin-employees"
+               value="consequatur"
+               data-component="body">
+    <br>
+<p>Le numéro de téléphone. Exemple: +1234567890 Example: <code>consequatur</code></p>
+        </div>
+                <div style=" padding-left: 28px;  clear: unset;">
+            <b style="line-height: 2;"><code>birthday</code></b>&nbsp;&nbsp;
+<small>date</small>&nbsp;
+<i>optional</i> &nbsp;
+                <input type="text" style="display: none"
+                              name="birthday"                data-endpoint="POSTapi-v1-admin-employees"
+               value="consequatur"
+               data-component="body">
+    <br>
+<p>nullable La date de naissance. Exemple: 1990-01-01 Example: <code>consequatur</code></p>
+        </div>
+                <div style=" padding-left: 28px;  clear: unset;">
+            <b style="line-height: 2;"><code>email</code></b>&nbsp;&nbsp;
+<small>string</small>&nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="email"                data-endpoint="POSTapi-v1-admin-employees"
+               value="qkunze@example.com"
+               data-component="body">
+    <br>
+<p>L'email de l'employé. Exemple: john.doe@inov360.com Example: <code>qkunze@example.com</code></p>
+        </div>
+                <div style=" padding-left: 28px;  clear: unset;">
+            <b style="line-height: 2;"><code>department_id</code></b>&nbsp;&nbsp;
+<small>integer</small>&nbsp;
+ &nbsp;
+                <input type="number" style="display: none"
+               step="any"               name="department_id"                data-endpoint="POSTapi-v1-admin-employees"
+               value="17"
+               data-component="body">
+    <br>
+<p>L'ID du département. Exemple: 1 Example: <code>17</code></p>
+        </div>
+                <div style=" padding-left: 28px;  clear: unset;">
+            <b style="line-height: 2;"><code>matricule</code></b>&nbsp;&nbsp;
+<small>string</small>&nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="matricule"                data-endpoint="POSTapi-v1-admin-employees"
+               value="consequatur"
+               data-component="body">
+    <br>
+<p>Le matricule unique. Exemple: EMP001 Example: <code>consequatur</code></p>
+        </div>
+                <div style=" padding-left: 28px;  clear: unset;">
+            <b style="line-height: 2;"><code>cnss_number</code></b>&nbsp;&nbsp;
+<small>string</small>&nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="cnss_number"                data-endpoint="POSTapi-v1-admin-employees"
+               value="consequatur"
+               data-component="body">
+    <br>
+<p>Le numéro CNSS. Exemple: CNSS123456 Example: <code>consequatur</code></p>
+        </div>
+                <div style=" padding-left: 28px;  clear: unset;">
+            <b style="line-height: 2;"><code>ifu</code></b>&nbsp;&nbsp;
+<small>string</small>&nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="ifu"                data-endpoint="POSTapi-v1-admin-employees"
+               value="consequatur"
+               data-component="body">
+    <br>
+<p>Le numéro IFU. Exemple: IFU789012 Example: <code>consequatur</code></p>
+        </div>
+                <div style=" padding-left: 28px;  clear: unset;">
+            <b style="line-height: 2;"><code>marital_status</code></b>&nbsp;&nbsp;
+<small>string</small>&nbsp;
+<i>optional</i> &nbsp;
+                <input type="text" style="display: none"
+                              name="marital_status"                data-endpoint="POSTapi-v1-admin-employees"
+               value="consequatur"
+               data-component="body">
+    <br>
+<p>nullable Statut marital (single, married, divorced, widowed). Exemple: single Example: <code>consequatur</code></p>
+        </div>
+                <div style=" padding-left: 28px;  clear: unset;">
+            <b style="line-height: 2;"><code>sex</code></b>&nbsp;&nbsp;
+<small>string</small>&nbsp;
+<i>optional</i> &nbsp;
+                <input type="text" style="display: none"
+                              name="sex"                data-endpoint="POSTapi-v1-admin-employees"
+               value="consequatur"
+               data-component="body">
+    <br>
+<p>nullable Sexe (M, F). Exemple: M Example: <code>consequatur</code></p>
+        </div>
+                <div style=" padding-left: 28px;  clear: unset;">
+            <b style="line-height: 2;"><code>address</code></b>&nbsp;&nbsp;
+<small>string</small>&nbsp;
+<i>optional</i> &nbsp;
+                <input type="text" style="display: none"
+                              name="address"                data-endpoint="POSTapi-v1-admin-employees"
+               value="consequatur"
+               data-component="body">
+    <br>
+<p>nullable Adresse. Exemple: 123 Rue Example Example: <code>consequatur</code></p>
+        </div>
+                <div style=" padding-left: 28px;  clear: unset;">
+            <b style="line-height: 2;"><code>seniority</code></b>&nbsp;&nbsp;
+<small>date</small>&nbsp;
+<i>optional</i> &nbsp;
+                <input type="text" style="display: none"
+                              name="seniority"                data-endpoint="POSTapi-v1-admin-employees"
+               value="consequatur"
+               data-component="body">
+    <br>
+<p>nullable Date d'ancienneté. Exemple: 2020-01-01 Example: <code>consequatur</code></p>
+        </div>
+                <div style=" padding-left: 28px;  clear: unset;">
+            <b style="line-height: 2;"><code>picture_path</code></b>&nbsp;&nbsp;
+<small>string</small>&nbsp;
+<i>optional</i> &nbsp;
+                <input type="text" style="display: none"
+                              name="picture_path"                data-endpoint="POSTapi-v1-admin-employees"
+               value="consequatur"
+               data-component="body">
+    <br>
+<p>nullable Chemin de la photo. Exemple: /storage/photos/john.jpg Example: <code>consequatur</code></p>
+        </div>
+                <div style=" padding-left: 28px;  clear: unset;">
+            <b style="line-height: 2;"><code>nationality</code></b>&nbsp;&nbsp;
+<small>string</small>&nbsp;
+<i>optional</i> &nbsp;
+                <input type="text" style="display: none"
+                              name="nationality"                data-endpoint="POSTapi-v1-admin-employees"
+               value="consequatur"
+               data-component="body">
+    <br>
+<p>nullable Nationalité. Exemple: French Example: <code>consequatur</code></p>
+        </div>
+                <div style=" padding-left: 28px;  clear: unset;">
+            <b style="line-height: 2;"><code>contact_person</code></b>&nbsp;&nbsp;
+<small>string</small>&nbsp;
+<i>optional</i> &nbsp;
+                <input type="text" style="display: none"
+                              name="contact_person"                data-endpoint="POSTapi-v1-admin-employees"
+               value="consequatur"
+               data-component="body">
+    <br>
+<p>nullable Personne à contacter. Exemple: Jane Doe Example: <code>consequatur</code></p>
+        </div>
+                <div style=" padding-left: 28px;  clear: unset;">
+            <b style="line-height: 2;"><code>active</code></b>&nbsp;&nbsp;
+<small>boolean</small>&nbsp;
+ &nbsp;
+                <label data-endpoint="POSTapi-v1-admin-employees" style="display: none">
+            <input type="radio" name="active"
+                   value="true"
+                   data-endpoint="POSTapi-v1-admin-employees"
+                   data-component="body"             >
+            <code>true</code>
+        </label>
+        <label data-endpoint="POSTapi-v1-admin-employees" style="display: none">
+            <input type="radio" name="active"
+                   value="false"
+                   data-endpoint="POSTapi-v1-admin-employees"
+                   data-component="body"             >
+            <code>false</code>
+        </label>
+    <br>
+<p>Statut actif. Exemple: true Example: <code>false</code></p>
+        </div>
+                <div style=" padding-left: 28px;  clear: unset;">
+            <b style="line-height: 2;"><code>system_access</code></b>&nbsp;&nbsp;
+<small>boolean</small>&nbsp;
+ &nbsp;
+                <label data-endpoint="POSTapi-v1-admin-employees" style="display: none">
+            <input type="radio" name="system_access"
+                   value="true"
+                   data-endpoint="POSTapi-v1-admin-employees"
+                   data-component="body"             >
+            <code>true</code>
+        </label>
+        <label data-endpoint="POSTapi-v1-admin-employees" style="display: none">
+            <input type="radio" name="system_access"
+                   value="false"
+                   data-endpoint="POSTapi-v1-admin-employees"
+                   data-component="body"             >
+            <code>false</code>
+        </label>
+    <br>
+<p>Accès système (0 pour non, 1 pour oui). Exemple: true Example: <code>false</code></p>
+        </div>
+        </form>
+
+                                <h2 id="administration-employes-gestion-des-employes-afficher-un-employe-recupere-les-details-dun-employe-specifique-par-son-uuid">Gestion des employés
+
+Afficher un employé
+
+Récupère les détails d&#039;un employé spécifique par son UUID.</h2>
+                                                    <h2 id="administration-employes-GETapi-v1-admin-employees--employee_uuid-">GET api/v1/admin/employees/{employee_uuid}</h2>
+
+<p>
+<small class="badge badge-darkred">requires authentication</small>
+</p>
+
+
+
+<span id="example-requests-GETapi-v1-admin-employees--employee_uuid-">
+<blockquote>Example request:</blockquote>
+
+
+<div class="bash-example">
+    <pre><code class="language-bash">curl --request GET \
+    --get "http://127.0.0.1:8000/api/v1/admin/employees/62dfa31c-a58a-44be-8b6e-d761f05b5b39" \
+    --header "Content-Type: application/json" \
+    --header "Accept: application/json"</code></pre></div>
+
+
+<div class="javascript-example">
+    <pre><code class="language-javascript">const url = new URL(
+    "http://127.0.0.1:8000/api/v1/admin/employees/62dfa31c-a58a-44be-8b6e-d761f05b5b39"
+);
+
+const headers = {
+    "Content-Type": "application/json",
+    "Accept": "application/json",
+};
+
+fetch(url, {
+    method: "GET",
+    headers,
+}).then(response =&gt; response.json());</code></pre></div>
+
+</span>
+
+<span id="example-responses-GETapi-v1-admin-employees--employee_uuid-">
+            <blockquote>
+            <p>Example response (200):</p>
+        </blockquote>
+                <pre>
+
+<code class="language-json" style="max-height: 300px;">{
+    &quot;success&quot;: true,
+    &quot;message&quot;: &quot;Employ&eacute; trouv&eacute;.&quot;,
+    &quot;data&quot;: {
+        &quot;id&quot;: 1,
+        &quot;uuid&quot;: &quot;550e8400-e29b-41d4-a716-446655440001&quot;,
+        &quot;last_name&quot;: &quot;Doe&quot;,
+        &quot;first_name&quot;: &quot;John&quot;,
+        &quot;phone&quot;: &quot;+1234567890&quot;,
+        &quot;matricule&quot;: &quot;EMP001&quot;
+    }
+}</code>
+ </pre>
+            <blockquote>
+            <p>Example response (404):</p>
+        </blockquote>
+                <pre>
+
+<code class="language-json" style="max-height: 300px;">{
+    &quot;success&quot;: false,
+    &quot;message&quot;: &quot;Employ&eacute; non trouv&eacute;.&quot;
+}</code>
+ </pre>
+    </span>
+<span id="execution-results-GETapi-v1-admin-employees--employee_uuid-" hidden>
+    <blockquote>Received response<span
+                id="execution-response-status-GETapi-v1-admin-employees--employee_uuid-"></span>:
+    </blockquote>
+    <pre class="json"><code id="execution-response-content-GETapi-v1-admin-employees--employee_uuid-"
+      data-empty-response-text="<Empty response>" style="max-height: 400px;"></code></pre>
+</span>
+<span id="execution-error-GETapi-v1-admin-employees--employee_uuid-" hidden>
+    <blockquote>Request failed with error:</blockquote>
+    <pre><code id="execution-error-message-GETapi-v1-admin-employees--employee_uuid-">
+
+Tip: Check that you&#039;re properly connected to the network.
+If you&#039;re a maintainer of ths API, verify that your API is running and you&#039;ve enabled CORS.
+You can check the Dev Tools console for debugging information.</code></pre>
+</span>
+<form id="form-GETapi-v1-admin-employees--employee_uuid-" data-method="GET"
+      data-path="api/v1/admin/employees/{employee_uuid}"
+      data-authed="1"
+      data-hasfiles="0"
+      data-isarraybody="0"
+      autocomplete="off"
+      onsubmit="event.preventDefault(); executeTryOut('GETapi-v1-admin-employees--employee_uuid-', this);">
+    <h3>
+        Request&nbsp;&nbsp;&nbsp;
+                    <button type="button"
+                    style="background-color: #8fbcd4; padding: 5px 10px; border-radius: 5px; border-width: thin;"
+                    id="btn-tryout-GETapi-v1-admin-employees--employee_uuid-"
+                    onclick="tryItOut('GETapi-v1-admin-employees--employee_uuid-');">Try it out ⚡
+            </button>
+            <button type="button"
+                    style="background-color: #c97a7e; padding: 5px 10px; border-radius: 5px; border-width: thin;"
+                    id="btn-canceltryout-GETapi-v1-admin-employees--employee_uuid-"
+                    onclick="cancelTryOut('GETapi-v1-admin-employees--employee_uuid-');" hidden>Cancel 🛑
+            </button>&nbsp;&nbsp;
+            <button type="submit"
+                    style="background-color: #6ac174; padding: 5px 10px; border-radius: 5px; border-width: thin;"
+                    id="btn-executetryout-GETapi-v1-admin-employees--employee_uuid-"
+                    data-initial-text="Send Request 💥"
+                    data-loading-text="⏱ Sending..."
+                    hidden>Send Request 💥
+            </button>
+            </h3>
+            <p>
+            <small class="badge badge-green">GET</small>
+            <b><code>api/v1/admin/employees/{employee_uuid}</code></b>
+        </p>
+                <h4 class="fancy-heading-panel"><b>Headers</b></h4>
+                                <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>Content-Type</code></b>&nbsp;&nbsp;
+&nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="Content-Type"                data-endpoint="GETapi-v1-admin-employees--employee_uuid-"
+               value="application/json"
+               data-component="header">
+    <br>
+<p>Example: <code>application/json</code></p>
+            </div>
+                                <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>Accept</code></b>&nbsp;&nbsp;
+&nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="Accept"                data-endpoint="GETapi-v1-admin-employees--employee_uuid-"
+               value="application/json"
+               data-component="header">
+    <br>
+<p>Example: <code>application/json</code></p>
+            </div>
+                        <h4 class="fancy-heading-panel"><b>URL Parameters</b></h4>
+                    <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>employee_uuid</code></b>&nbsp;&nbsp;
+<small>string</small>&nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="employee_uuid"                data-endpoint="GETapi-v1-admin-employees--employee_uuid-"
+               value="62dfa31c-a58a-44be-8b6e-d761f05b5b39"
+               data-component="url">
+    <br>
+<p>Example: <code>62dfa31c-a58a-44be-8b6e-d761f05b5b39</code></p>
+            </div>
+                    <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>employee</code></b>&nbsp;&nbsp;
+<small>string</small>&nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="employee"                data-endpoint="GETapi-v1-admin-employees--employee_uuid-"
+               value="consequatur"
+               data-component="url">
+    <br>
+<p>L'UUID de l'employé. Exemple: 550e8400-e29b-41d4-a716-446655440001 Example: <code>consequatur</code></p>
+            </div>
+                    </form>
+
+                                <h2 id="administration-employes-gestion-des-employes-afficher-les-donnees-pour-ledition-dun-employe-recupere-les-donnees-dun-employe-pour-ledition">Gestion des employés
+
+Afficher les données pour l&#039;édition d&#039;un employé
+
+Récupère les données d&#039;un employé pour l&#039;édition.</h2>
+                                                    <h2 id="administration-employes-GETapi-v1-admin-employees--employee_uuid--edit">GET api/v1/admin/employees/{employee_uuid}/edit</h2>
+
+<p>
+<small class="badge badge-darkred">requires authentication</small>
+</p>
+
+
+
+<span id="example-requests-GETapi-v1-admin-employees--employee_uuid--edit">
+<blockquote>Example request:</blockquote>
+
+
+<div class="bash-example">
+    <pre><code class="language-bash">curl --request GET \
+    --get "http://127.0.0.1:8000/api/v1/admin/employees/62dfa31c-a58a-44be-8b6e-d761f05b5b39/edit" \
+    --header "Content-Type: application/json" \
+    --header "Accept: application/json"</code></pre></div>
+
+
+<div class="javascript-example">
+    <pre><code class="language-javascript">const url = new URL(
+    "http://127.0.0.1:8000/api/v1/admin/employees/62dfa31c-a58a-44be-8b6e-d761f05b5b39/edit"
+);
+
+const headers = {
+    "Content-Type": "application/json",
+    "Accept": "application/json",
+};
+
+fetch(url, {
+    method: "GET",
+    headers,
+}).then(response =&gt; response.json());</code></pre></div>
+
+</span>
+
+<span id="example-responses-GETapi-v1-admin-employees--employee_uuid--edit">
+            <blockquote>
+            <p>Example response (200):</p>
+        </blockquote>
+                <pre>
+
+<code class="language-json" style="max-height: 300px;">{
+    &quot;success&quot;: true,
+    &quot;message&quot;: &quot;Donn&eacute;es de l&#039;employ&eacute; pour &eacute;dition.&quot;,
+    &quot;data&quot;: {
+        &quot;id&quot;: 1,
+        &quot;uuid&quot;: &quot;550e8400-e29b-41d4-a716-446655440001&quot;,
+        &quot;last_name&quot;: &quot;Doe&quot;,
+        &quot;first_name&quot;: &quot;John&quot;,
+        &quot;phone&quot;: &quot;+1234567890&quot;,
+        &quot;matricule&quot;: &quot;EMP001&quot;
+    }
+}</code>
+ </pre>
+            <blockquote>
+            <p>Example response (404):</p>
+        </blockquote>
+                <pre>
+
+<code class="language-json" style="max-height: 300px;">{
+    &quot;success&quot;: false,
+    &quot;message&quot;: &quot;Employ&eacute; non trouv&eacute;.&quot;
+}</code>
+ </pre>
+    </span>
+<span id="execution-results-GETapi-v1-admin-employees--employee_uuid--edit" hidden>
+    <blockquote>Received response<span
+                id="execution-response-status-GETapi-v1-admin-employees--employee_uuid--edit"></span>:
+    </blockquote>
+    <pre class="json"><code id="execution-response-content-GETapi-v1-admin-employees--employee_uuid--edit"
+      data-empty-response-text="<Empty response>" style="max-height: 400px;"></code></pre>
+</span>
+<span id="execution-error-GETapi-v1-admin-employees--employee_uuid--edit" hidden>
+    <blockquote>Request failed with error:</blockquote>
+    <pre><code id="execution-error-message-GETapi-v1-admin-employees--employee_uuid--edit">
+
+Tip: Check that you&#039;re properly connected to the network.
+If you&#039;re a maintainer of ths API, verify that your API is running and you&#039;ve enabled CORS.
+You can check the Dev Tools console for debugging information.</code></pre>
+</span>
+<form id="form-GETapi-v1-admin-employees--employee_uuid--edit" data-method="GET"
+      data-path="api/v1/admin/employees/{employee_uuid}/edit"
+      data-authed="1"
+      data-hasfiles="0"
+      data-isarraybody="0"
+      autocomplete="off"
+      onsubmit="event.preventDefault(); executeTryOut('GETapi-v1-admin-employees--employee_uuid--edit', this);">
+    <h3>
+        Request&nbsp;&nbsp;&nbsp;
+                    <button type="button"
+                    style="background-color: #8fbcd4; padding: 5px 10px; border-radius: 5px; border-width: thin;"
+                    id="btn-tryout-GETapi-v1-admin-employees--employee_uuid--edit"
+                    onclick="tryItOut('GETapi-v1-admin-employees--employee_uuid--edit');">Try it out ⚡
+            </button>
+            <button type="button"
+                    style="background-color: #c97a7e; padding: 5px 10px; border-radius: 5px; border-width: thin;"
+                    id="btn-canceltryout-GETapi-v1-admin-employees--employee_uuid--edit"
+                    onclick="cancelTryOut('GETapi-v1-admin-employees--employee_uuid--edit');" hidden>Cancel 🛑
+            </button>&nbsp;&nbsp;
+            <button type="submit"
+                    style="background-color: #6ac174; padding: 5px 10px; border-radius: 5px; border-width: thin;"
+                    id="btn-executetryout-GETapi-v1-admin-employees--employee_uuid--edit"
+                    data-initial-text="Send Request 💥"
+                    data-loading-text="⏱ Sending..."
+                    hidden>Send Request 💥
+            </button>
+            </h3>
+            <p>
+            <small class="badge badge-green">GET</small>
+            <b><code>api/v1/admin/employees/{employee_uuid}/edit</code></b>
+        </p>
+                <h4 class="fancy-heading-panel"><b>Headers</b></h4>
+                                <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>Content-Type</code></b>&nbsp;&nbsp;
+&nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="Content-Type"                data-endpoint="GETapi-v1-admin-employees--employee_uuid--edit"
+               value="application/json"
+               data-component="header">
+    <br>
+<p>Example: <code>application/json</code></p>
+            </div>
+                                <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>Accept</code></b>&nbsp;&nbsp;
+&nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="Accept"                data-endpoint="GETapi-v1-admin-employees--employee_uuid--edit"
+               value="application/json"
+               data-component="header">
+    <br>
+<p>Example: <code>application/json</code></p>
+            </div>
+                        <h4 class="fancy-heading-panel"><b>URL Parameters</b></h4>
+                    <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>employee_uuid</code></b>&nbsp;&nbsp;
+<small>string</small>&nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="employee_uuid"                data-endpoint="GETapi-v1-admin-employees--employee_uuid--edit"
+               value="62dfa31c-a58a-44be-8b6e-d761f05b5b39"
+               data-component="url">
+    <br>
+<p>Example: <code>62dfa31c-a58a-44be-8b6e-d761f05b5b39</code></p>
+            </div>
+                    <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>employee</code></b>&nbsp;&nbsp;
+<small>string</small>&nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="employee"                data-endpoint="GETapi-v1-admin-employees--employee_uuid--edit"
+               value="consequatur"
+               data-component="url">
+    <br>
+<p>L'UUID de l'employé. Exemple: 550e8400-e29b-41d4-a716-446655440001 Example: <code>consequatur</code></p>
+            </div>
+                    </form>
+
+                                <h2 id="administration-employes-gestion-des-employes-mettre-a-jour-un-employe-met-a-jour-les-informations-dun-employe-existant-si-system-access-passe-de-0-a-1-un-utilisateur-est-cree-de-1-a-0-lutilisateur-est-supprime">Gestion des employés
+
+Mettre à jour un employé
+
+Met à jour les informations d&#039;un employé existant. Si system_access passe de 0 à 1, un utilisateur est créé ; de 1 à 0, l&#039;utilisateur est supprimé.</h2>
+                                                    <h2 id="administration-employes-PUTapi-v1-admin-employees--employee_uuid-">PUT api/v1/admin/employees/{employee_uuid}</h2>
+
+<p>
+<small class="badge badge-darkred">requires authentication</small>
+</p>
+
+
+
+<span id="example-requests-PUTapi-v1-admin-employees--employee_uuid-">
+<blockquote>Example request:</blockquote>
+
+
+<div class="bash-example">
+    <pre><code class="language-bash">curl --request PUT \
+    "http://127.0.0.1:8000/api/v1/admin/employees/62dfa31c-a58a-44be-8b6e-d761f05b5b39" \
+    --header "Content-Type: application/json" \
+    --header "Accept: application/json" \
+    --data "{
+    \"last_name\": \"consequatur\",
+    \"first_name\": \"consequatur\",
+    \"phone\": \"consequatur\",
+    \"birthday\": \"consequatur\",
+    \"email\": \"qkunze@example.com\",
+    \"department_id\": 17,
+    \"matricule\": \"consequatur\",
+    \"cnss_number\": \"consequatur\",
+    \"ifu\": \"consequatur\",
+    \"marital_status\": \"consequatur\",
+    \"sex\": \"consequatur\",
+    \"address\": \"consequatur\",
+    \"seniority\": \"consequatur\",
+    \"picture_path\": \"consequatur\",
+    \"nationality\": \"consequatur\",
+    \"contact_person\": \"consequatur\",
+    \"active\": false,
+    \"system_access\": false
+}"
+</code></pre></div>
+
+
+<div class="javascript-example">
+    <pre><code class="language-javascript">const url = new URL(
+    "http://127.0.0.1:8000/api/v1/admin/employees/62dfa31c-a58a-44be-8b6e-d761f05b5b39"
+);
+
+const headers = {
+    "Content-Type": "application/json",
+    "Accept": "application/json",
+};
+
+let body = {
+    "last_name": "consequatur",
+    "first_name": "consequatur",
+    "phone": "consequatur",
+    "birthday": "consequatur",
+    "email": "qkunze@example.com",
+    "department_id": 17,
+    "matricule": "consequatur",
+    "cnss_number": "consequatur",
+    "ifu": "consequatur",
+    "marital_status": "consequatur",
+    "sex": "consequatur",
+    "address": "consequatur",
+    "seniority": "consequatur",
+    "picture_path": "consequatur",
+    "nationality": "consequatur",
+    "contact_person": "consequatur",
+    "active": false,
+    "system_access": false
+};
+
+fetch(url, {
+    method: "PUT",
+    headers,
+    body: JSON.stringify(body),
+}).then(response =&gt; response.json());</code></pre></div>
+
+</span>
+
+<span id="example-responses-PUTapi-v1-admin-employees--employee_uuid-">
+            <blockquote>
+            <p>Example response (200):</p>
+        </blockquote>
+                <pre>
+
+<code class="language-json" style="max-height: 300px;">{
+    &quot;success&quot;: true,
+    &quot;message&quot;: &quot;Employ&eacute; mis &agrave; jour avec succ&egrave;s.&quot;,
+    &quot;data&quot;: {
+        &quot;id&quot;: 1,
+        &quot;uuid&quot;: &quot;550e8400-e29b-41d4-a716-446655440001&quot;,
+        &quot;last_name&quot;: &quot;DoeUpdated&quot;,
+        &quot;first_name&quot;: &quot;JohnUpdated&quot;,
+        &quot;phone&quot;: &quot;+0987654321&quot;,
+        &quot;matricule&quot;: &quot;EMP001Updated&quot;,
+        &quot;user&quot;: {
+            &quot;uuid&quot;: &quot;550e8400-e29b-41d4-a716-446655440002&quot;,
+            &quot;last_name&quot;: &quot;DoeUpdated&quot;,
+            &quot;first_name&quot;: &quot;JohnUpdated&quot;,
+            &quot;email&quot;: &quot;john.doe.updated@inov360.com&quot;,
+            &quot;temp_pwd&quot;: &quot;X7k9pLm2&quot;
+        }
+    }
+}</code>
+ </pre>
+            <blockquote>
+            <p>Example response (422):</p>
+        </blockquote>
+                <pre>
+
+<code class="language-json" style="max-height: 300px;">{
+    &quot;success&quot;: false,
+    &quot;message&quot;: &quot;Les donn&eacute;es fournies ne sont pas valides.&quot;
+}</code>
+ </pre>
+    </span>
+<span id="execution-results-PUTapi-v1-admin-employees--employee_uuid-" hidden>
+    <blockquote>Received response<span
+                id="execution-response-status-PUTapi-v1-admin-employees--employee_uuid-"></span>:
+    </blockquote>
+    <pre class="json"><code id="execution-response-content-PUTapi-v1-admin-employees--employee_uuid-"
+      data-empty-response-text="<Empty response>" style="max-height: 400px;"></code></pre>
+</span>
+<span id="execution-error-PUTapi-v1-admin-employees--employee_uuid-" hidden>
+    <blockquote>Request failed with error:</blockquote>
+    <pre><code id="execution-error-message-PUTapi-v1-admin-employees--employee_uuid-">
+
+Tip: Check that you&#039;re properly connected to the network.
+If you&#039;re a maintainer of ths API, verify that your API is running and you&#039;ve enabled CORS.
+You can check the Dev Tools console for debugging information.</code></pre>
+</span>
+<form id="form-PUTapi-v1-admin-employees--employee_uuid-" data-method="PUT"
+      data-path="api/v1/admin/employees/{employee_uuid}"
+      data-authed="1"
+      data-hasfiles="0"
+      data-isarraybody="0"
+      autocomplete="off"
+      onsubmit="event.preventDefault(); executeTryOut('PUTapi-v1-admin-employees--employee_uuid-', this);">
+    <h3>
+        Request&nbsp;&nbsp;&nbsp;
+                    <button type="button"
+                    style="background-color: #8fbcd4; padding: 5px 10px; border-radius: 5px; border-width: thin;"
+                    id="btn-tryout-PUTapi-v1-admin-employees--employee_uuid-"
+                    onclick="tryItOut('PUTapi-v1-admin-employees--employee_uuid-');">Try it out ⚡
+            </button>
+            <button type="button"
+                    style="background-color: #c97a7e; padding: 5px 10px; border-radius: 5px; border-width: thin;"
+                    id="btn-canceltryout-PUTapi-v1-admin-employees--employee_uuid-"
+                    onclick="cancelTryOut('PUTapi-v1-admin-employees--employee_uuid-');" hidden>Cancel 🛑
+            </button>&nbsp;&nbsp;
+            <button type="submit"
+                    style="background-color: #6ac174; padding: 5px 10px; border-radius: 5px; border-width: thin;"
+                    id="btn-executetryout-PUTapi-v1-admin-employees--employee_uuid-"
+                    data-initial-text="Send Request 💥"
+                    data-loading-text="⏱ Sending..."
+                    hidden>Send Request 💥
+            </button>
+            </h3>
+            <p>
+            <small class="badge badge-darkblue">PUT</small>
+            <b><code>api/v1/admin/employees/{employee_uuid}</code></b>
+        </p>
+                <h4 class="fancy-heading-panel"><b>Headers</b></h4>
+                                <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>Content-Type</code></b>&nbsp;&nbsp;
+&nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="Content-Type"                data-endpoint="PUTapi-v1-admin-employees--employee_uuid-"
+               value="application/json"
+               data-component="header">
+    <br>
+<p>Example: <code>application/json</code></p>
+            </div>
+                                <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>Accept</code></b>&nbsp;&nbsp;
+&nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="Accept"                data-endpoint="PUTapi-v1-admin-employees--employee_uuid-"
+               value="application/json"
+               data-component="header">
+    <br>
+<p>Example: <code>application/json</code></p>
+            </div>
+                        <h4 class="fancy-heading-panel"><b>URL Parameters</b></h4>
+                    <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>employee_uuid</code></b>&nbsp;&nbsp;
+<small>string</small>&nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="employee_uuid"                data-endpoint="PUTapi-v1-admin-employees--employee_uuid-"
+               value="62dfa31c-a58a-44be-8b6e-d761f05b5b39"
+               data-component="url">
+    <br>
+<p>Example: <code>62dfa31c-a58a-44be-8b6e-d761f05b5b39</code></p>
+            </div>
+                    <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>employee</code></b>&nbsp;&nbsp;
+<small>string</small>&nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="employee"                data-endpoint="PUTapi-v1-admin-employees--employee_uuid-"
+               value="consequatur"
+               data-component="url">
+    <br>
+<p>L'UUID de l'employé. Exemple: 550e8400-e29b-41d4-a716-446655440001 Example: <code>consequatur</code></p>
+            </div>
+                            <h4 class="fancy-heading-panel"><b>Body Parameters</b></h4>
+        <div style=" padding-left: 28px;  clear: unset;">
+            <b style="line-height: 2;"><code>last_name</code></b>&nbsp;&nbsp;
+<small>string</small>&nbsp;
+<i>optional</i> &nbsp;
+                <input type="text" style="display: none"
+                              name="last_name"                data-endpoint="PUTapi-v1-admin-employees--employee_uuid-"
+               value="consequatur"
+               data-component="body">
+    <br>
+<p>nullable Le nouveau nom. Exemple: DoeUpdated Example: <code>consequatur</code></p>
+        </div>
+                <div style=" padding-left: 28px;  clear: unset;">
+            <b style="line-height: 2;"><code>first_name</code></b>&nbsp;&nbsp;
+<small>string</small>&nbsp;
+<i>optional</i> &nbsp;
+                <input type="text" style="display: none"
+                              name="first_name"                data-endpoint="PUTapi-v1-admin-employees--employee_uuid-"
+               value="consequatur"
+               data-component="body">
+    <br>
+<p>nullable Le nouveau prénom. Exemple: JohnUpdated Example: <code>consequatur</code></p>
+        </div>
+                <div style=" padding-left: 28px;  clear: unset;">
+            <b style="line-height: 2;"><code>phone</code></b>&nbsp;&nbsp;
+<small>string</small>&nbsp;
+<i>optional</i> &nbsp;
+                <input type="text" style="display: none"
+                              name="phone"                data-endpoint="PUTapi-v1-admin-employees--employee_uuid-"
+               value="consequatur"
+               data-component="body">
+    <br>
+<p>nullable Le nouveau numéro de téléphone. Exemple: +0987654321 Example: <code>consequatur</code></p>
+        </div>
+                <div style=" padding-left: 28px;  clear: unset;">
+            <b style="line-height: 2;"><code>birthday</code></b>&nbsp;&nbsp;
+<small>date</small>&nbsp;
+<i>optional</i> &nbsp;
+                <input type="text" style="display: none"
+                              name="birthday"                data-endpoint="PUTapi-v1-admin-employees--employee_uuid-"
+               value="consequatur"
+               data-component="body">
+    <br>
+<p>nullable La nouvelle date de naissance. Exemple: 1990-01-01 Example: <code>consequatur</code></p>
+        </div>
+                <div style=" padding-left: 28px;  clear: unset;">
+            <b style="line-height: 2;"><code>email</code></b>&nbsp;&nbsp;
+<small>string</small>&nbsp;
+<i>optional</i> &nbsp;
+                <input type="text" style="display: none"
+                              name="email"                data-endpoint="PUTapi-v1-admin-employees--employee_uuid-"
+               value="qkunze@example.com"
+               data-component="body">
+    <br>
+<p>nullable Le nouvel email. Exemple: john.doe.updated@inov360.com Example: <code>qkunze@example.com</code></p>
+        </div>
+                <div style=" padding-left: 28px;  clear: unset;">
+            <b style="line-height: 2;"><code>department_id</code></b>&nbsp;&nbsp;
+<small>integer</small>&nbsp;
+<i>optional</i> &nbsp;
+                <input type="number" style="display: none"
+               step="any"               name="department_id"                data-endpoint="PUTapi-v1-admin-employees--employee_uuid-"
+               value="17"
+               data-component="body">
+    <br>
+<p>nullable L'ID du nouveau département. Exemple: 1 Example: <code>17</code></p>
+        </div>
+                <div style=" padding-left: 28px;  clear: unset;">
+            <b style="line-height: 2;"><code>matricule</code></b>&nbsp;&nbsp;
+<small>string</small>&nbsp;
+<i>optional</i> &nbsp;
+                <input type="text" style="display: none"
+                              name="matricule"                data-endpoint="PUTapi-v1-admin-employees--employee_uuid-"
+               value="consequatur"
+               data-component="body">
+    <br>
+<p>nullable Le nouveau matricule. Exemple: EMP001Updated Example: <code>consequatur</code></p>
+        </div>
+                <div style=" padding-left: 28px;  clear: unset;">
+            <b style="line-height: 2;"><code>cnss_number</code></b>&nbsp;&nbsp;
+<small>string</small>&nbsp;
+<i>optional</i> &nbsp;
+                <input type="text" style="display: none"
+                              name="cnss_number"                data-endpoint="PUTapi-v1-admin-employees--employee_uuid-"
+               value="consequatur"
+               data-component="body">
+    <br>
+<p>nullable Le nouveau numéro CNSS. Exemple: CNSS123456Updated Example: <code>consequatur</code></p>
+        </div>
+                <div style=" padding-left: 28px;  clear: unset;">
+            <b style="line-height: 2;"><code>ifu</code></b>&nbsp;&nbsp;
+<small>string</small>&nbsp;
+<i>optional</i> &nbsp;
+                <input type="text" style="display: none"
+                              name="ifu"                data-endpoint="PUTapi-v1-admin-employees--employee_uuid-"
+               value="consequatur"
+               data-component="body">
+    <br>
+<p>nullable Le nouveau numéro IFU. Exemple: IFU789012Updated Example: <code>consequatur</code></p>
+        </div>
+                <div style=" padding-left: 28px;  clear: unset;">
+            <b style="line-height: 2;"><code>marital_status</code></b>&nbsp;&nbsp;
+<small>string</small>&nbsp;
+<i>optional</i> &nbsp;
+                <input type="text" style="display: none"
+                              name="marital_status"                data-endpoint="PUTapi-v1-admin-employees--employee_uuid-"
+               value="consequatur"
+               data-component="body">
+    <br>
+<p>nullable Statut marital (single, married, divorced, widowed). Exemple: married Example: <code>consequatur</code></p>
+        </div>
+                <div style=" padding-left: 28px;  clear: unset;">
+            <b style="line-height: 2;"><code>sex</code></b>&nbsp;&nbsp;
+<small>string</small>&nbsp;
+<i>optional</i> &nbsp;
+                <input type="text" style="display: none"
+                              name="sex"                data-endpoint="PUTapi-v1-admin-employees--employee_uuid-"
+               value="consequatur"
+               data-component="body">
+    <br>
+<p>nullable Sexe (M, F). Exemple: M Example: <code>consequatur</code></p>
+        </div>
+                <div style=" padding-left: 28px;  clear: unset;">
+            <b style="line-height: 2;"><code>address</code></b>&nbsp;&nbsp;
+<small>string</small>&nbsp;
+<i>optional</i> &nbsp;
+                <input type="text" style="display: none"
+                              name="address"                data-endpoint="PUTapi-v1-admin-employees--employee_uuid-"
+               value="consequatur"
+               data-component="body">
+    <br>
+<p>nullable Nouvelle adresse. Exemple: 124 Rue Example Example: <code>consequatur</code></p>
+        </div>
+                <div style=" padding-left: 28px;  clear: unset;">
+            <b style="line-height: 2;"><code>seniority</code></b>&nbsp;&nbsp;
+<small>date</small>&nbsp;
+<i>optional</i> &nbsp;
+                <input type="text" style="display: none"
+                              name="seniority"                data-endpoint="PUTapi-v1-admin-employees--employee_uuid-"
+               value="consequatur"
+               data-component="body">
+    <br>
+<p>nullable Nouvelle date d'ancienneté. Exemple: 2021-01-01 Example: <code>consequatur</code></p>
+        </div>
+                <div style=" padding-left: 28px;  clear: unset;">
+            <b style="line-height: 2;"><code>picture_path</code></b>&nbsp;&nbsp;
+<small>string</small>&nbsp;
+<i>optional</i> &nbsp;
+                <input type="text" style="display: none"
+                              name="picture_path"                data-endpoint="PUTapi-v1-admin-employees--employee_uuid-"
+               value="consequatur"
+               data-component="body">
+    <br>
+<p>nullable Nouveau chemin de la photo. Exemple: /storage/photos/john_updated.jpg Example: <code>consequatur</code></p>
+        </div>
+                <div style=" padding-left: 28px;  clear: unset;">
+            <b style="line-height: 2;"><code>nationality</code></b>&nbsp;&nbsp;
+<small>string</small>&nbsp;
+<i>optional</i> &nbsp;
+                <input type="text" style="display: none"
+                              name="nationality"                data-endpoint="PUTapi-v1-admin-employees--employee_uuid-"
+               value="consequatur"
+               data-component="body">
+    <br>
+<p>nullable Nouvelle nationalité. Exemple: French Example: <code>consequatur</code></p>
+        </div>
+                <div style=" padding-left: 28px;  clear: unset;">
+            <b style="line-height: 2;"><code>contact_person</code></b>&nbsp;&nbsp;
+<small>string</small>&nbsp;
+<i>optional</i> &nbsp;
+                <input type="text" style="display: none"
+                              name="contact_person"                data-endpoint="PUTapi-v1-admin-employees--employee_uuid-"
+               value="consequatur"
+               data-component="body">
+    <br>
+<p>nullable Nouvelle personne à contacter. Exemple: Jane Doe Updated Example: <code>consequatur</code></p>
+        </div>
+                <div style=" padding-left: 28px;  clear: unset;">
+            <b style="line-height: 2;"><code>active</code></b>&nbsp;&nbsp;
+<small>boolean</small>&nbsp;
+<i>optional</i> &nbsp;
+                <label data-endpoint="PUTapi-v1-admin-employees--employee_uuid-" style="display: none">
+            <input type="radio" name="active"
+                   value="true"
+                   data-endpoint="PUTapi-v1-admin-employees--employee_uuid-"
+                   data-component="body"             >
+            <code>true</code>
+        </label>
+        <label data-endpoint="PUTapi-v1-admin-employees--employee_uuid-" style="display: none">
+            <input type="radio" name="active"
+                   value="false"
+                   data-endpoint="PUTapi-v1-admin-employees--employee_uuid-"
+                   data-component="body"             >
+            <code>false</code>
+        </label>
+    <br>
+<p>nullable Nouveau statut actif. Exemple: true Example: <code>false</code></p>
+        </div>
+                <div style=" padding-left: 28px;  clear: unset;">
+            <b style="line-height: 2;"><code>system_access</code></b>&nbsp;&nbsp;
+<small>boolean</small>&nbsp;
+<i>optional</i> &nbsp;
+                <label data-endpoint="PUTapi-v1-admin-employees--employee_uuid-" style="display: none">
+            <input type="radio" name="system_access"
+                   value="true"
+                   data-endpoint="PUTapi-v1-admin-employees--employee_uuid-"
+                   data-component="body"             >
+            <code>true</code>
+        </label>
+        <label data-endpoint="PUTapi-v1-admin-employees--employee_uuid-" style="display: none">
+            <input type="radio" name="system_access"
+                   value="false"
+                   data-endpoint="PUTapi-v1-admin-employees--employee_uuid-"
+                   data-component="body"             >
+            <code>false</code>
+        </label>
+    <br>
+<p>nullable Nouvel accès système (0 pour non, 1 pour oui). Exemple: false Example: <code>false</code></p>
+        </div>
+        </form>
+
+                                <h2 id="administration-employes-gestion-des-employes-supprimer-un-employe-supprime-un-employe-specifique-par-son-uuid">Gestion des employés
+
+Supprimer un employé
+
+Supprime un employé spécifique par son UUID.</h2>
+                                                    <h2 id="administration-employes-DELETEapi-v1-admin-employees--employee_uuid-">DELETE api/v1/admin/employees/{employee_uuid}</h2>
+
+<p>
+<small class="badge badge-darkred">requires authentication</small>
+</p>
+
+
+
+<span id="example-requests-DELETEapi-v1-admin-employees--employee_uuid-">
+<blockquote>Example request:</blockquote>
+
+
+<div class="bash-example">
+    <pre><code class="language-bash">curl --request DELETE \
+    "http://127.0.0.1:8000/api/v1/admin/employees/62dfa31c-a58a-44be-8b6e-d761f05b5b39" \
+    --header "Content-Type: application/json" \
+    --header "Accept: application/json"</code></pre></div>
+
+
+<div class="javascript-example">
+    <pre><code class="language-javascript">const url = new URL(
+    "http://127.0.0.1:8000/api/v1/admin/employees/62dfa31c-a58a-44be-8b6e-d761f05b5b39"
+);
+
+const headers = {
+    "Content-Type": "application/json",
+    "Accept": "application/json",
+};
+
+fetch(url, {
+    method: "DELETE",
+    headers,
+}).then(response =&gt; response.json());</code></pre></div>
+
+</span>
+
+<span id="example-responses-DELETEapi-v1-admin-employees--employee_uuid-">
+            <blockquote>
+            <p>Example response (200):</p>
+        </blockquote>
+                <pre>
+
+<code class="language-json" style="max-height: 300px;">{
+    &quot;success&quot;: true,
+    &quot;message&quot;: &quot;Employ&eacute; supprim&eacute; avec succ&egrave;s.&quot;
+}</code>
+ </pre>
+            <blockquote>
+            <p>Example response (404):</p>
+        </blockquote>
+                <pre>
+
+<code class="language-json" style="max-height: 300px;">{
+    &quot;success&quot;: false,
+    &quot;message&quot;: &quot;Employ&eacute; non trouv&eacute;.&quot;
+}</code>
+ </pre>
+    </span>
+<span id="execution-results-DELETEapi-v1-admin-employees--employee_uuid-" hidden>
+    <blockquote>Received response<span
+                id="execution-response-status-DELETEapi-v1-admin-employees--employee_uuid-"></span>:
+    </blockquote>
+    <pre class="json"><code id="execution-response-content-DELETEapi-v1-admin-employees--employee_uuid-"
+      data-empty-response-text="<Empty response>" style="max-height: 400px;"></code></pre>
+</span>
+<span id="execution-error-DELETEapi-v1-admin-employees--employee_uuid-" hidden>
+    <blockquote>Request failed with error:</blockquote>
+    <pre><code id="execution-error-message-DELETEapi-v1-admin-employees--employee_uuid-">
+
+Tip: Check that you&#039;re properly connected to the network.
+If you&#039;re a maintainer of ths API, verify that your API is running and you&#039;ve enabled CORS.
+You can check the Dev Tools console for debugging information.</code></pre>
+</span>
+<form id="form-DELETEapi-v1-admin-employees--employee_uuid-" data-method="DELETE"
+      data-path="api/v1/admin/employees/{employee_uuid}"
+      data-authed="1"
+      data-hasfiles="0"
+      data-isarraybody="0"
+      autocomplete="off"
+      onsubmit="event.preventDefault(); executeTryOut('DELETEapi-v1-admin-employees--employee_uuid-', this);">
+    <h3>
+        Request&nbsp;&nbsp;&nbsp;
+                    <button type="button"
+                    style="background-color: #8fbcd4; padding: 5px 10px; border-radius: 5px; border-width: thin;"
+                    id="btn-tryout-DELETEapi-v1-admin-employees--employee_uuid-"
+                    onclick="tryItOut('DELETEapi-v1-admin-employees--employee_uuid-');">Try it out ⚡
+            </button>
+            <button type="button"
+                    style="background-color: #c97a7e; padding: 5px 10px; border-radius: 5px; border-width: thin;"
+                    id="btn-canceltryout-DELETEapi-v1-admin-employees--employee_uuid-"
+                    onclick="cancelTryOut('DELETEapi-v1-admin-employees--employee_uuid-');" hidden>Cancel 🛑
+            </button>&nbsp;&nbsp;
+            <button type="submit"
+                    style="background-color: #6ac174; padding: 5px 10px; border-radius: 5px; border-width: thin;"
+                    id="btn-executetryout-DELETEapi-v1-admin-employees--employee_uuid-"
+                    data-initial-text="Send Request 💥"
+                    data-loading-text="⏱ Sending..."
+                    hidden>Send Request 💥
+            </button>
+            </h3>
+            <p>
+            <small class="badge badge-red">DELETE</small>
+            <b><code>api/v1/admin/employees/{employee_uuid}</code></b>
+        </p>
+                <h4 class="fancy-heading-panel"><b>Headers</b></h4>
+                                <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>Content-Type</code></b>&nbsp;&nbsp;
+&nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="Content-Type"                data-endpoint="DELETEapi-v1-admin-employees--employee_uuid-"
+               value="application/json"
+               data-component="header">
+    <br>
+<p>Example: <code>application/json</code></p>
+            </div>
+                                <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>Accept</code></b>&nbsp;&nbsp;
+&nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="Accept"                data-endpoint="DELETEapi-v1-admin-employees--employee_uuid-"
+               value="application/json"
+               data-component="header">
+    <br>
+<p>Example: <code>application/json</code></p>
+            </div>
+                        <h4 class="fancy-heading-panel"><b>URL Parameters</b></h4>
+                    <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>employee_uuid</code></b>&nbsp;&nbsp;
+<small>string</small>&nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="employee_uuid"                data-endpoint="DELETEapi-v1-admin-employees--employee_uuid-"
+               value="62dfa31c-a58a-44be-8b6e-d761f05b5b39"
+               data-component="url">
+    <br>
+<p>Example: <code>62dfa31c-a58a-44be-8b6e-d761f05b5b39</code></p>
+            </div>
+                    <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>employee</code></b>&nbsp;&nbsp;
+<small>string</small>&nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="employee"                data-endpoint="DELETEapi-v1-admin-employees--employee_uuid-"
+               value="consequatur"
+               data-component="url">
+    <br>
+<p>L'UUID de l'employé. Exemple: 550e8400-e29b-41d4-a716-446655440001 Example: <code>consequatur</code></p>
+            </div>
+                    </form>
+
+                <h1 id="authentification">Authentification</h1>
 
     <p>APIs pour la gestion de l'authentification</p>
 
@@ -801,161 +3335,6 @@ You can check the Dev Tools console for debugging information.</code></pre>
             </div>
                         </form>
 
-                    <h2 id="endpoints-POSTapi-v1-admin-departments">store</h2>
-
-<p>
-</p>
-
-
-
-<span id="example-requests-POSTapi-v1-admin-departments">
-<blockquote>Example request:</blockquote>
-
-
-<div class="bash-example">
-    <pre><code class="language-bash">curl --request POST \
-    "http://127.0.0.1:8000/api/v1/admin/departments" \
-    --header "Content-Type: application/json" \
-    --header "Accept: application/json" \
-    --data "{
-    \"name\": \"vmqeopfuudtdsufvyvddq\",
-    \"description\": \"Dolores molestias ipsam sit.\",
-    \"department_manager\": \"consequatur\"
-}"
-</code></pre></div>
-
-
-<div class="javascript-example">
-    <pre><code class="language-javascript">const url = new URL(
-    "http://127.0.0.1:8000/api/v1/admin/departments"
-);
-
-const headers = {
-    "Content-Type": "application/json",
-    "Accept": "application/json",
-};
-
-let body = {
-    "name": "vmqeopfuudtdsufvyvddq",
-    "description": "Dolores molestias ipsam sit.",
-    "department_manager": "consequatur"
-};
-
-fetch(url, {
-    method: "POST",
-    headers,
-    body: JSON.stringify(body),
-}).then(response =&gt; response.json());</code></pre></div>
-
-</span>
-
-<span id="example-responses-POSTapi-v1-admin-departments">
-</span>
-<span id="execution-results-POSTapi-v1-admin-departments" hidden>
-    <blockquote>Received response<span
-                id="execution-response-status-POSTapi-v1-admin-departments"></span>:
-    </blockquote>
-    <pre class="json"><code id="execution-response-content-POSTapi-v1-admin-departments"
-      data-empty-response-text="<Empty response>" style="max-height: 400px;"></code></pre>
-</span>
-<span id="execution-error-POSTapi-v1-admin-departments" hidden>
-    <blockquote>Request failed with error:</blockquote>
-    <pre><code id="execution-error-message-POSTapi-v1-admin-departments">
-
-Tip: Check that you&#039;re properly connected to the network.
-If you&#039;re a maintainer of ths API, verify that your API is running and you&#039;ve enabled CORS.
-You can check the Dev Tools console for debugging information.</code></pre>
-</span>
-<form id="form-POSTapi-v1-admin-departments" data-method="POST"
-      data-path="api/v1/admin/departments"
-      data-authed="0"
-      data-hasfiles="0"
-      data-isarraybody="0"
-      autocomplete="off"
-      onsubmit="event.preventDefault(); executeTryOut('POSTapi-v1-admin-departments', this);">
-    <h3>
-        Request&nbsp;&nbsp;&nbsp;
-                    <button type="button"
-                    style="background-color: #8fbcd4; padding: 5px 10px; border-radius: 5px; border-width: thin;"
-                    id="btn-tryout-POSTapi-v1-admin-departments"
-                    onclick="tryItOut('POSTapi-v1-admin-departments');">Try it out ⚡
-            </button>
-            <button type="button"
-                    style="background-color: #c97a7e; padding: 5px 10px; border-radius: 5px; border-width: thin;"
-                    id="btn-canceltryout-POSTapi-v1-admin-departments"
-                    onclick="cancelTryOut('POSTapi-v1-admin-departments');" hidden>Cancel 🛑
-            </button>&nbsp;&nbsp;
-            <button type="submit"
-                    style="background-color: #6ac174; padding: 5px 10px; border-radius: 5px; border-width: thin;"
-                    id="btn-executetryout-POSTapi-v1-admin-departments"
-                    data-initial-text="Send Request 💥"
-                    data-loading-text="⏱ Sending..."
-                    hidden>Send Request 💥
-            </button>
-            </h3>
-            <p>
-            <small class="badge badge-black">POST</small>
-            <b><code>api/v1/admin/departments</code></b>
-        </p>
-                <h4 class="fancy-heading-panel"><b>Headers</b></h4>
-                                <div style="padding-left: 28px; clear: unset;">
-                <b style="line-height: 2;"><code>Content-Type</code></b>&nbsp;&nbsp;
-&nbsp;
- &nbsp;
-                <input type="text" style="display: none"
-                              name="Content-Type"                data-endpoint="POSTapi-v1-admin-departments"
-               value="application/json"
-               data-component="header">
-    <br>
-<p>Example: <code>application/json</code></p>
-            </div>
-                                <div style="padding-left: 28px; clear: unset;">
-                <b style="line-height: 2;"><code>Accept</code></b>&nbsp;&nbsp;
-&nbsp;
- &nbsp;
-                <input type="text" style="display: none"
-                              name="Accept"                data-endpoint="POSTapi-v1-admin-departments"
-               value="application/json"
-               data-component="header">
-    <br>
-<p>Example: <code>application/json</code></p>
-            </div>
-                                <h4 class="fancy-heading-panel"><b>Body Parameters</b></h4>
-        <div style=" padding-left: 28px;  clear: unset;">
-            <b style="line-height: 2;"><code>name</code></b>&nbsp;&nbsp;
-<small>string</small>&nbsp;
- &nbsp;
-                <input type="text" style="display: none"
-                              name="name"                data-endpoint="POSTapi-v1-admin-departments"
-               value="vmqeopfuudtdsufvyvddq"
-               data-component="body">
-    <br>
-<p>validation.min validation.max. Example: <code>vmqeopfuudtdsufvyvddq</code></p>
-        </div>
-                <div style=" padding-left: 28px;  clear: unset;">
-            <b style="line-height: 2;"><code>description</code></b>&nbsp;&nbsp;
-<small>string</small>&nbsp;
-<i>optional</i> &nbsp;
-                <input type="text" style="display: none"
-                              name="description"                data-endpoint="POSTapi-v1-admin-departments"
-               value="Dolores molestias ipsam sit."
-               data-component="body">
-    <br>
-<p>validation.min validation.max. Example: <code>Dolores molestias ipsam sit.</code></p>
-        </div>
-                <div style=" padding-left: 28px;  clear: unset;">
-            <b style="line-height: 2;"><code>department_manager</code></b>&nbsp;&nbsp;
-<small>string</small>&nbsp;
-<i>optional</i> &nbsp;
-                <input type="text" style="display: none"
-                              name="department_manager"                data-endpoint="POSTapi-v1-admin-departments"
-               value="consequatur"
-               data-component="body">
-    <br>
-<p>Example: <code>consequatur</code></p>
-        </div>
-        </form>
-
                 <h1 id="gestion-des-utilisateurs">Gestion des utilisateurs</h1>
 
     <p>Ces points de terminaisons permettent de gérer les utilisateurs de l'application.</p>
@@ -1555,14 +3934,14 @@ You can check the Dev Tools console for debugging information.</code></pre>
 
 <div class="bash-example">
     <pre><code class="language-bash">curl --request GET \
-    --get "http://127.0.0.1:8000/api/v1/admin/users/f891cb8e-4860-4181-a46e-0ff2278ff2d8" \
+    --get "http://127.0.0.1:8000/api/v1/admin/users/48b91bc3-83bf-4757-9260-8cb0ebef1bb5" \
     --header "Content-Type: application/json" \
     --header "Accept: application/json"</code></pre></div>
 
 
 <div class="javascript-example">
     <pre><code class="language-javascript">const url = new URL(
-    "http://127.0.0.1:8000/api/v1/admin/users/f891cb8e-4860-4181-a46e-0ff2278ff2d8"
+    "http://127.0.0.1:8000/api/v1/admin/users/48b91bc3-83bf-4757-9260-8cb0ebef1bb5"
 );
 
 const headers = {
@@ -1681,10 +4060,10 @@ You can check the Dev Tools console for debugging information.</code></pre>
  &nbsp;
                 <input type="text" style="display: none"
                               name="user_uuid"                data-endpoint="GETapi-v1-admin-users--user_uuid-"
-               value="f891cb8e-4860-4181-a46e-0ff2278ff2d8"
+               value="48b91bc3-83bf-4757-9260-8cb0ebef1bb5"
                data-component="url">
     <br>
-<p>Example: <code>f891cb8e-4860-4181-a46e-0ff2278ff2d8</code></p>
+<p>Example: <code>48b91bc3-83bf-4757-9260-8cb0ebef1bb5</code></p>
             </div>
                     <div style="padding-left: 28px; clear: unset;">
                 <b style="line-height: 2;"><code>user</code></b>&nbsp;&nbsp;
@@ -1713,7 +4092,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
 
 <div class="bash-example">
     <pre><code class="language-bash">curl --request PUT \
-    "http://127.0.0.1:8000/api/v1/admin/users/f891cb8e-4860-4181-a46e-0ff2278ff2d8" \
+    "http://127.0.0.1:8000/api/v1/admin/users/48b91bc3-83bf-4757-9260-8cb0ebef1bb5" \
     --header "Content-Type: application/json" \
     --header "Accept: application/json" \
     --data "{
@@ -1732,7 +4111,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
 
 <div class="javascript-example">
     <pre><code class="language-javascript">const url = new URL(
-    "http://127.0.0.1:8000/api/v1/admin/users/f891cb8e-4860-4181-a46e-0ff2278ff2d8"
+    "http://127.0.0.1:8000/api/v1/admin/users/48b91bc3-83bf-4757-9260-8cb0ebef1bb5"
 );
 
 const headers = {
@@ -1854,10 +4233,10 @@ You can check the Dev Tools console for debugging information.</code></pre>
  &nbsp;
                 <input type="text" style="display: none"
                               name="user_uuid"                data-endpoint="PUTapi-v1-admin-users--user_uuid-"
-               value="f891cb8e-4860-4181-a46e-0ff2278ff2d8"
+               value="48b91bc3-83bf-4757-9260-8cb0ebef1bb5"
                data-component="url">
     <br>
-<p>Example: <code>f891cb8e-4860-4181-a46e-0ff2278ff2d8</code></p>
+<p>Example: <code>48b91bc3-83bf-4757-9260-8cb0ebef1bb5</code></p>
             </div>
                     <div style="padding-left: 28px; clear: unset;">
                 <b style="line-height: 2;"><code>user</code></b>&nbsp;&nbsp;
@@ -1977,14 +4356,14 @@ You can check the Dev Tools console for debugging information.</code></pre>
 
 <div class="bash-example">
     <pre><code class="language-bash">curl --request DELETE \
-    "http://127.0.0.1:8000/api/v1/admin/users/f891cb8e-4860-4181-a46e-0ff2278ff2d8" \
+    "http://127.0.0.1:8000/api/v1/admin/users/48b91bc3-83bf-4757-9260-8cb0ebef1bb5" \
     --header "Content-Type: application/json" \
     --header "Accept: application/json"</code></pre></div>
 
 
 <div class="javascript-example">
     <pre><code class="language-javascript">const url = new URL(
-    "http://127.0.0.1:8000/api/v1/admin/users/f891cb8e-4860-4181-a46e-0ff2278ff2d8"
+    "http://127.0.0.1:8000/api/v1/admin/users/48b91bc3-83bf-4757-9260-8cb0ebef1bb5"
 );
 
 const headers = {
@@ -2087,10 +4466,10 @@ You can check the Dev Tools console for debugging information.</code></pre>
  &nbsp;
                 <input type="text" style="display: none"
                               name="user_uuid"                data-endpoint="DELETEapi-v1-admin-users--user_uuid-"
-               value="f891cb8e-4860-4181-a46e-0ff2278ff2d8"
+               value="48b91bc3-83bf-4757-9260-8cb0ebef1bb5"
                data-component="url">
     <br>
-<p>Example: <code>f891cb8e-4860-4181-a46e-0ff2278ff2d8</code></p>
+<p>Example: <code>48b91bc3-83bf-4757-9260-8cb0ebef1bb5</code></p>
             </div>
                     <div style="padding-left: 28px; clear: unset;">
                 <b style="line-height: 2;"><code>user</code></b>&nbsp;&nbsp;
@@ -2285,9 +4664,22 @@ You can check the Dev Tools console for debugging information.</code></pre>
     \"phone\": \"consequatur\",
     \"birthday\": \"consequatur\",
     \"email\": \"qkunze@example.com\",
+    \"department_id\": \"consequatur\",
     \"roles\": [
         \"consequatur\"
-    ]
+    ],
+    \"matricule\": \"mqeopfuudtdsufvyvddqa\",
+    \"cnss_number\": \"mniihfqcoynlazghdtqtq\",
+    \"ifu\": \"xbajwbpilpmufinllwloa\",
+    \"marital_status\": \"married\",
+    \"sex\": \"F\",
+    \"address\": \"consequatur\",
+    \"seniority\": \"2025-07-27T12:43:09\",
+    \"picture_path\": \"mqeopfuudtdsufvyvddqa\",
+    \"nationality\": \"mniihfqcoynlazghdtqtq\",
+    \"contact_person\": \"xbajwbpilpmufinllwloa\",
+    \"active\": false,
+    \"system_access\": false
 }"
 </code></pre></div>
 
@@ -2308,9 +4700,22 @@ let body = {
     "phone": "consequatur",
     "birthday": "consequatur",
     "email": "qkunze@example.com",
+    "department_id": "consequatur",
     "roles": [
         "consequatur"
-    ]
+    ],
+    "matricule": "mqeopfuudtdsufvyvddqa",
+    "cnss_number": "mniihfqcoynlazghdtqtq",
+    "ifu": "xbajwbpilpmufinllwloa",
+    "marital_status": "married",
+    "sex": "F",
+    "address": "consequatur",
+    "seniority": "2025-07-27T12:43:09",
+    "picture_path": "mqeopfuudtdsufvyvddqa",
+    "nationality": "mniihfqcoynlazghdtqtq",
+    "contact_person": "xbajwbpilpmufinllwloa",
+    "active": false,
+    "system_access": false
 };
 
 fetch(url, {
@@ -2476,6 +4881,17 @@ You can check the Dev Tools console for debugging information.</code></pre>
 <p>L'email de l'utilisateur. Exemple: user@inov360.com Example: <code>qkunze@example.com</code></p>
         </div>
                 <div style=" padding-left: 28px;  clear: unset;">
+            <b style="line-height: 2;"><code>department_id</code></b>&nbsp;&nbsp;
+<small>string</small>&nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="department_id"                data-endpoint="POSTapi-v1-admin-users"
+               value="consequatur"
+               data-component="body">
+    <br>
+<p>Example: <code>consequatur</code></p>
+        </div>
+                <div style=" padding-left: 28px;  clear: unset;">
             <b style="line-height: 2;"><code>roles</code></b>&nbsp;&nbsp;
 <small>string[]</small>&nbsp;
  &nbsp;
@@ -2498,6 +4914,162 @@ You can check the Dev Tools console for debugging information.</code></pre>
                data-component="body">
     <br>
 
+        </div>
+                <div style=" padding-left: 28px;  clear: unset;">
+            <b style="line-height: 2;"><code>matricule</code></b>&nbsp;&nbsp;
+<small>string</small>&nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="matricule"                data-endpoint="POSTapi-v1-admin-users"
+               value="mqeopfuudtdsufvyvddqa"
+               data-component="body">
+    <br>
+<p>validation.max. Example: <code>mqeopfuudtdsufvyvddqa</code></p>
+        </div>
+                <div style=" padding-left: 28px;  clear: unset;">
+            <b style="line-height: 2;"><code>cnss_number</code></b>&nbsp;&nbsp;
+<small>string</small>&nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="cnss_number"                data-endpoint="POSTapi-v1-admin-users"
+               value="mniihfqcoynlazghdtqtq"
+               data-component="body">
+    <br>
+<p>validation.max. Example: <code>mniihfqcoynlazghdtqtq</code></p>
+        </div>
+                <div style=" padding-left: 28px;  clear: unset;">
+            <b style="line-height: 2;"><code>ifu</code></b>&nbsp;&nbsp;
+<small>string</small>&nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="ifu"                data-endpoint="POSTapi-v1-admin-users"
+               value="xbajwbpilpmufinllwloa"
+               data-component="body">
+    <br>
+<p>validation.max. Example: <code>xbajwbpilpmufinllwloa</code></p>
+        </div>
+                <div style=" padding-left: 28px;  clear: unset;">
+            <b style="line-height: 2;"><code>marital_status</code></b>&nbsp;&nbsp;
+<small>string</small>&nbsp;
+<i>optional</i> &nbsp;
+                <input type="text" style="display: none"
+                              name="marital_status"                data-endpoint="POSTapi-v1-admin-users"
+               value="married"
+               data-component="body">
+    <br>
+<p>Example: <code>married</code></p>
+Must be one of:
+<ul style="list-style-type: square;"><li><code>single</code></li> <li><code>married</code></li> <li><code>divorced</code></li> <li><code>widowed</code></li></ul>
+        </div>
+                <div style=" padding-left: 28px;  clear: unset;">
+            <b style="line-height: 2;"><code>sex</code></b>&nbsp;&nbsp;
+<small>string</small>&nbsp;
+<i>optional</i> &nbsp;
+                <input type="text" style="display: none"
+                              name="sex"                data-endpoint="POSTapi-v1-admin-users"
+               value="F"
+               data-component="body">
+    <br>
+<p>Example: <code>F</code></p>
+Must be one of:
+<ul style="list-style-type: square;"><li><code>M</code></li> <li><code>F</code></li></ul>
+        </div>
+                <div style=" padding-left: 28px;  clear: unset;">
+            <b style="line-height: 2;"><code>address</code></b>&nbsp;&nbsp;
+<small>string</small>&nbsp;
+<i>optional</i> &nbsp;
+                <input type="text" style="display: none"
+                              name="address"                data-endpoint="POSTapi-v1-admin-users"
+               value="consequatur"
+               data-component="body">
+    <br>
+<p>Example: <code>consequatur</code></p>
+        </div>
+                <div style=" padding-left: 28px;  clear: unset;">
+            <b style="line-height: 2;"><code>seniority</code></b>&nbsp;&nbsp;
+<small>string</small>&nbsp;
+<i>optional</i> &nbsp;
+                <input type="text" style="display: none"
+                              name="seniority"                data-endpoint="POSTapi-v1-admin-users"
+               value="2025-07-27T12:43:09"
+               data-component="body">
+    <br>
+<p>validation.date. Example: <code>2025-07-27T12:43:09</code></p>
+        </div>
+                <div style=" padding-left: 28px;  clear: unset;">
+            <b style="line-height: 2;"><code>picture_path</code></b>&nbsp;&nbsp;
+<small>string</small>&nbsp;
+<i>optional</i> &nbsp;
+                <input type="text" style="display: none"
+                              name="picture_path"                data-endpoint="POSTapi-v1-admin-users"
+               value="mqeopfuudtdsufvyvddqa"
+               data-component="body">
+    <br>
+<p>validation.max. Example: <code>mqeopfuudtdsufvyvddqa</code></p>
+        </div>
+                <div style=" padding-left: 28px;  clear: unset;">
+            <b style="line-height: 2;"><code>nationality</code></b>&nbsp;&nbsp;
+<small>string</small>&nbsp;
+<i>optional</i> &nbsp;
+                <input type="text" style="display: none"
+                              name="nationality"                data-endpoint="POSTapi-v1-admin-users"
+               value="mniihfqcoynlazghdtqtq"
+               data-component="body">
+    <br>
+<p>validation.max. Example: <code>mniihfqcoynlazghdtqtq</code></p>
+        </div>
+                <div style=" padding-left: 28px;  clear: unset;">
+            <b style="line-height: 2;"><code>contact_person</code></b>&nbsp;&nbsp;
+<small>string</small>&nbsp;
+<i>optional</i> &nbsp;
+                <input type="text" style="display: none"
+                              name="contact_person"                data-endpoint="POSTapi-v1-admin-users"
+               value="xbajwbpilpmufinllwloa"
+               data-component="body">
+    <br>
+<p>validation.max. Example: <code>xbajwbpilpmufinllwloa</code></p>
+        </div>
+                <div style=" padding-left: 28px;  clear: unset;">
+            <b style="line-height: 2;"><code>active</code></b>&nbsp;&nbsp;
+<small>boolean</small>&nbsp;
+ &nbsp;
+                <label data-endpoint="POSTapi-v1-admin-users" style="display: none">
+            <input type="radio" name="active"
+                   value="true"
+                   data-endpoint="POSTapi-v1-admin-users"
+                   data-component="body"             >
+            <code>true</code>
+        </label>
+        <label data-endpoint="POSTapi-v1-admin-users" style="display: none">
+            <input type="radio" name="active"
+                   value="false"
+                   data-endpoint="POSTapi-v1-admin-users"
+                   data-component="body"             >
+            <code>false</code>
+        </label>
+    <br>
+<p>Example: <code>false</code></p>
+        </div>
+                <div style=" padding-left: 28px;  clear: unset;">
+            <b style="line-height: 2;"><code>system_access</code></b>&nbsp;&nbsp;
+<small>boolean</small>&nbsp;
+ &nbsp;
+                <label data-endpoint="POSTapi-v1-admin-users" style="display: none">
+            <input type="radio" name="system_access"
+                   value="true"
+                   data-endpoint="POSTapi-v1-admin-users"
+                   data-component="body"             >
+            <code>true</code>
+        </label>
+        <label data-endpoint="POSTapi-v1-admin-users" style="display: none">
+            <input type="radio" name="system_access"
+                   value="false"
+                   data-endpoint="POSTapi-v1-admin-users"
+                   data-component="body"             >
+            <code>false</code>
+        </label>
+    <br>
+<p>Example: <code>false</code></p>
         </div>
         </form>
 
