@@ -2,12 +2,48 @@
 
 namespace Modules\HRManagement\Repositories\Eloquent;
 
-use Illuminate\Database\Eloquent\ModelNotFoundException;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Log;
 use Modules\HRManagement\Entities\Employee;
+use Illuminate\Database\Eloquent\ModelNotFoundException;
+use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
+use Modules\HRManagement\Transformers\Employee\EmployeeResource;
 use Modules\HRManagement\Repositories\Contracts\EmployeeRepositoryInterface;
 
 class EmployeeRepository implements EmployeeRepositoryInterface
 {
+
+    public function getAllEmployees(Request $request): AnonymousResourceCollection
+    {
+        $query = Employee::query();
+
+        // Appliquer la recherche personnalisée sur les champs pertinents
+        $employee = customMultipleResearch(
+            $query,
+            $request->all(),
+            [
+                'last_name',
+                'first_name','phone',
+                'birthday',
+                'email',
+                'department_id',
+                'matricule',
+                'cnss_number',
+                'ifu',
+                'marital_status',
+                'address',
+                'seniority',
+                'nationality'],
+            ''
+        );
+
+        if ($employee->isEmpty()) {
+            Log::warning('Aucune donnée de département trouvée avec les filtres appliqués.');
+        }
+        return EmployeeResource::collection($employee);
+    }
+
+
     public function createEmployee($data): Employee
     {
         return Employee::create($data);

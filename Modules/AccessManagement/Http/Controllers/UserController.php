@@ -21,42 +21,102 @@ use Modules\AccessManagement\Transformers\UserResource;
  */
 class UserController extends Controller
 {
-    public function __construct(protected UserService $user_service) {}
+    public function __construct(protected UserService $user_service) {
+    }
 
     /**
      * Obtenir tous les utilisateurs
      *
-     * Ce point de terminaison permet d'accéder à la liste des utilisateurs.
+     * Récupère la liste de tous les utilisateurs avec leurs rôles et informations associées.
      *
      * @authenticated
+     * @queryParam search string Recherche par nom, prénom ou email. Exemple: admin
+     * @queryParam per_page int Nombre d'utilisateurs par page. Exemple: 10
+     *
+     * @response 200 {
+     *   "success": true,
+     *   "message": "Liste des utilisateurs.",
+     *   "data": [
+     *     {
+     *       "uuid": "550e8400-e29b-41d4-a716-446655440000",
+     *       "last_name": "Admin",
+     *       "first_name": "System",
+     *       "email": "admin@inov360.com"
+     *     }
+     *   ]
+     * }
      */
     public function index(Request $request)
     {
         $users = $this->user_service->getAllUsers($request);
+
         return successResponse('Liste des utilisateurs.', UserResource::collection($users));
+
     }
 
     /**
      * Ajouter un utilisateur
      *
-     * Ce point de terminaison permet d'ajouter un utilisateur.
+     * Crée un nouvel utilisateur avec un mot de passe temporaire et attribue des rôles.
      *
      * @authenticated
+     * @bodyParam last_name string required Le nom de l'utilisateur. Exemple: Admin
+     * @bodyParam first_name string required Le prénom de l'utilisateur. Exemple: System
+     * @bodyParam phone string required Le numéro de téléphone. Exemple: +1234567890
+     * @bodyParam birthday date nullable La date de naissance. Exemple: 1990-01-01
+     * @bodyParam email string required L'email de l'utilisateur. Exemple: user@inov360.com
+     * @bodyParam roles array required Les rôles à attribuer. Exemple: ["admin", "seller"]
+     *
+     * @response 201 {
+     *   "success": true,
+     *   "message": "Utilisateur créé avec succès.",
+     *   "data": {
+     *     "uuid": "550e8400-e29b-41d4-a716-446655440000",
+     *     "last_name": "Admin",
+     *     "first_name": "System",
+     *     "email": "user@inov360.com",
+     *     "temp_pwd": "X7k9pLm2"
+     *   }
+     * }
+     *
+     * @response 422 {
+     *   "success": false,
+     *   "message": "Cette adresse mail est déjà utilisée."
+     * }
      */
     public function store(StoreUserRequest $user_request)
     {
+
         $user = $this->user_service->storeUser($user_request->validated());
         Log::info('Utilisateur créé avec succès');
 
         return createdResponse('Utilisateur créé avec succès', new UserResource($user));
+
     }
 
     /**
      * Obtenir le détail d'un utilisateur
      *
-     * Ce point de terminaison permet d'avoir le détail d'un utilisateur.
+     * Récupère les détails d'un utilisateur spécifique par son UUID.
      *
      * @authenticated
+     * @urlParam user string required L'UUID de l'utilisateur. Exemple: 550e8400-e29b-41d4-a716-446655440000
+     *
+     * @response 200 {
+     *   "success": true,
+     *   "message": "Utilisateur trouvé.",
+     *   "data": {
+     *     "uuid": "550e8400-e29b-41d4-a716-446655440000",
+     *     "last_name": "Admin",
+     *     "first_name": "System",
+     *     "email": "admin@inov360.com"
+     *   }
+     * }
+     *
+     * @response 404 {
+     *   "success": false,
+     *   "message": "Utilisateur non trouvé."
+     * }
      */
     public function show(User $user)
     {
@@ -67,9 +127,23 @@ class UserController extends Controller
     /**
      * Obtenir le profil de l'utilisateur connecté
      *
-     * Ce point de terminaison permet d'avoir les informations de l'utilisateur connecté.
+     * Récupère les informations de l'utilisateur actuellement authentifié.
      *
      * @authenticated
+     *
+     * @response 200 {
+     *   "success": true,
+     *   "message": "Profil utilisateur.",
+     *   "data": {
+     *     "uuid": "550e8400-e29b-41d4-a716-446655440000",
+     *     "email": "admin@inov360.com"
+     *   }
+     * }
+     *
+     * @response 401 {
+     *   "success": false,
+     *   "message": "Utilisateur non authentifié."
+     * }
      */
     public function me()
     {
@@ -83,11 +157,28 @@ class UserController extends Controller
     }
 
     /**
-     * Obtenir la mise à jour d'un utilisateur
+     * Mettre à jour un utilisateur
      *
-     * Ce point de terminaison permet de mettre à jour les informations d'un utilisateur.
+     * Met à jour les informations d'un utilisateur existant.
      *
      * @authenticated
+     * @urlParam user string required L'UUID de l'utilisateur. Exemple: 550e8400-e29b-41d4-a716-446655440000
+     * @bodyParam last_name string nullable Le nouveau nom. Exemple: AdminUpdated
+     * @bodyParam first_name string nullable Le nouveau prénom. Exemple: SystemUpdated
+     * @bodyParam phone string nullable Le nouveau numéro de téléphone. Exemple: +0987654321
+     * @bodyParam email string nullable Le nouvel email. Exemple: admin.updated@inov360.com
+     * @bodyParam roles array nullable Les nouveaux rôles. Exemple: ["admin"]
+     *
+     * @response 200 {
+     *   "success": true,
+     *   "message": "Utilisateur mis à jour avec succès.",
+     *   "data": {
+     *     "uuid": "550e8400-e29b-41d4-a716-446655440000",
+     *     "last_name": "AdminUpdated",
+     *     "first_name": "SystemUpdated",
+     *     "email": "admin.updated@inov360.com"
+     *   }
+     * }
      */
     public function update(UpdateUserRequest $request, User $user)
     {
@@ -96,11 +187,17 @@ class UserController extends Controller
     }
 
     /**
-     * Obtenir la suppression d'un rôle
+     * Supprimer un utilisateur
      *
-     * Ce point de terminaison permet de supprimer un utilisateur.
+     * Supprime un utilisateur et ses données associées.
      *
      * @authenticated
+     * @urlParam user string required L'UUID de l'utilisateur. Exemple: 550e8400-e29b-41d4-a716-446655440000
+     *
+     * @response 200 {
+     *   "success": true,
+     *   "message": "Utilisateur supprimé avec succès."
+     * }
      */
     public function destroy(User $user)
     {
@@ -111,7 +208,14 @@ class UserController extends Controller
     /**
      * Demande de réinitialisation du mot de passe
      *
-     * Ce point de terminaison permet à l'utilisateur de faire une demande de réinitialisation de son mot de passe
+     * Permet à un utilisateur de demander la réinitialisation de son mot de passe.
+     *
+     * @bodyParam email string required L'email de l'utilisateur. Exemple: user@inov360.com
+     *
+     * @response 200 {
+     *   "success": true,
+     *   "message": "Demande de réinitialisation de votre mot de passe envoyée avec succès."
+     * }
      */
     public function forgotPassword(ForgotPasswordRequest $request)
     {
@@ -120,9 +224,24 @@ class UserController extends Controller
     }
 
     /**
-     * Définition du mot de passe
+     * Définir le mot de passe
      *
-     * Ce point de terminaison permet à l'utilisateur de définir son mot de passe
+     * Permet à l'utilisateur de définir son propre mot de passe.
+     *
+     * @authenticated
+     * @bodyParam uuid string required L'UUID de l'utilisateur. Exemple: 550e8400-e29b-41d4-a716-446655440000
+     * @bodyParam current_password string required Le mot de passe actuel. Exemple: Admin@2025
+     * @bodyParam new_password string required Le nouveau mot de passe (min. 8 caractères). Exemple: NewPass@2025
+     *
+     * @response 200 {
+     *   "success": true,
+     *   "message": "Mot de passe mis à jour avec succès."
+     * }
+     *
+     * @response 422 {
+     *   "success": false,
+     *   "message": "Le mot de passe actuel est incorrect."
+     * }
      */
     public function changePassword(ChangePasswordRequest $request)
     {
@@ -135,13 +254,29 @@ class UserController extends Controller
     }
 
     /**
-     * Réinitialisation du mot de passe
+     * Réinitialiser le mot de passe d'un utilisateur
      *
-     * Ce point de terminaison permet à l'administrateur de réinitialiser le mot de passe d'un utilisateur
+     * Permet à un administrateur de réinitialiser le mot de passe d'un utilisateur.
+     *
+     * @authenticated
+     * @bodyParam email string required L'email de l'utilisateur. Exemple: user@inov360.com
+     *
+     * @response 200 {
+     *   "success": true,
+     *   "message": "Mot de passe utilisateur réinitialisé avec succès.",
+     *   "data": {
+     *     "temp_password": "X7k9pLm2",
+     *     "email": "user@inov360.com"
+     *   }
+     * }
+     *
+     * @response 404 {
+     *   "success": false,
+     *   "message": "Utilisateur non trouvé."
+     * }
      */
     public function resetUserPassword(ResetPasswordRequest $request)
     {
-
         $result = $this->user_service->resetUserPassword($request->email);
 
         if (!$result) {
@@ -153,4 +288,6 @@ class UserController extends Controller
         ];
         return successResponse('Mot de passe utilisateur réinitialisé avec succès.', $data);
     }
+
+
 }

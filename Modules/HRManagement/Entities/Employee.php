@@ -5,9 +5,10 @@ namespace Modules\HRManagement\Entities;
 use App\Models\User;
 use App\Traits\HasUuid;
 use App\Traits\TrackUser;
-use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Modules\HRManagement\Entities\Department;
 use Illuminate\Database\Eloquent\Relations\MorphOne;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
 
 class Employee extends Model
 {
@@ -27,6 +28,18 @@ class Employee extends Model
         'department_id',
         'created_by',
         'updated_by',
+        'matricule',
+        'cnss_number',
+        'ifu',
+        'marital_status',
+        'sex',
+        'address',
+        'seniority',
+        'picture_path',
+        'nationality',
+        'contact_person',
+        'active',
+        'system_access',
     ];
 
     /**
@@ -38,11 +51,23 @@ class Employee extends Model
         'last_name' => 'string',
         'first_name' => 'string',
         'phone' => 'string',
-        'birthday' => 'string',
+        'birthday' => 'date',
         'email' => 'string',
         'department_id' => 'integer',
         'created_by' => 'integer',
         'updated_by' => 'integer',
+        'matricule' => 'string',
+        'cnss_number' => 'string',
+        'ifu' => 'string',
+        'marital_status' => 'string',
+        'sex' => 'string',
+        'address' => 'string',
+        'seniority' => 'date',
+        'picture_path' => 'string',
+        'nationality' => 'string',
+        'contact_person' => 'string',
+        'active' => 'boolean',
+        'system_access' => 'boolean',
     ];
 
     /**
@@ -53,7 +78,7 @@ class Employee extends Model
      */
     public function getRouteKeyName(): string
     {
-        return 'uuid'; 
+        return 'uuid';
     }
 
     /**
@@ -66,7 +91,6 @@ class Employee extends Model
         return $this->belongsTo(Department::class);
     }
 
-    
     /**
      * Obtenir l'utilisateur associé à l'employé
      *

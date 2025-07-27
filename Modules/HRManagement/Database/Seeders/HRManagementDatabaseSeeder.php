@@ -2,8 +2,9 @@
 
 namespace Modules\HRManagement\Database\Seeders;
 
-use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Seeder;
+use Illuminate\Database\Eloquent\Model;
+use Modules\HRManagement\Database\Seeders\DepartmentsSeederTableSeeder;
 
 class HRManagementDatabaseSeeder extends Seeder
 {
@@ -16,6 +17,8 @@ class HRManagementDatabaseSeeder extends Seeder
     {
         Model::unguard();
 
-        // $this->call("OthersTableSeeder");
+        $this->call([
+            DepartmentsSeederTableSeeder::class,
+        ]);
     }
 }

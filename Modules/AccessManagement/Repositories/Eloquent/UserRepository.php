@@ -3,22 +3,30 @@
 namespace Modules\AccessManagement\Repositories\Eloquent;
 
 use App\Models\User;
-use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Http\Request;
-use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
-use Modules\AccessManagement\Repositories\Contracts\UserRepositoryInterface;
+use Illuminate\Database\Eloquent\Collection;
 use Modules\AccessManagement\Transformers\UserResource;
+use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
+use Modules\AccessManagement\Repositories\Contracts\UserRepositoryInterface;
 
 class UserRepository implements UserRepositoryInterface
 {
     public function getAllUsers(Request $request): AnonymousResourceCollection
     {
-       // return User::with('roles')->where('target_type', '!=', 'ADMIN')->get();
-       $query = User::query();
+        $query = User::query();
         $query->with(['target', 'roles']);
-        $query->where('target_id', '!=', null);
+
+        // Appliquer la condition target_id uniquement si des utilisateurs existent avec target_id
+        $hasTargetUsers = User::whereNotNull('target_id')->exists();
+        if ($hasTargetUsers) {
+            $query->whereNotNull('target_id');
+        } else {
+            Log::warning('Aucun utilisateur avec target_id non null trouvé.');
+        }
+
         $users = customMultipleResearch(
             $query,
             $request->all(),
@@ -26,8 +34,27 @@ class UserRepository implements UserRepositoryInterface
             ''
         );
 
+        if ($users->isEmpty()) {
+          Log::warning('Aucune donnée utilisateur trouvée avec les filtres appliqués.');
+        }
+
         return UserResource::collection($users);
     }
+
+    /*public function getAllUsers(Request $request): AnonymousResourceCollection
+    {
+       // return User::with('roles')->where('target_type', '!=', 'ADMIN')->get();
+       $query = User::query();
+        $query->with(['target', 'roles']);
+        //$query->where('target_id', '!=', null);
+        $users = customMultipleResearch(
+            $query,
+            $request->all(),
+            ['last_name', 'first_name', 'email'],
+            ''
+        );
+        return UserResource::collection($users);
+    }*/
 
     public function createUser($data): User
     {

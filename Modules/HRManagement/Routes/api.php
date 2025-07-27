@@ -2,6 +2,7 @@
 
 use Illuminate\Support\Facades\Route;
 use Modules\HRManagement\Http\Controllers\DepartmentController;
+use Modules\HRManagement\Http\Controllers\Employee\EmployeeController;
 
 /*
 |--------------------------------------------------------------------------
@@ -14,5 +15,21 @@ use Modules\HRManagement\Http\Controllers\DepartmentController;
 |
 */
 Route::prefix('v1/admin')->group(function () {
+
+    Route::get('/departments/{department}', [DepartmentController::class, 'show']);
+    Route::get('/departments/{department}/edit', [DepartmentController::class, 'edit']);
+    Route::put('/departments/{department}', [DepartmentController::class, 'update']);
+    Route::delete('/departments/{department}', [DepartmentController::class, 'destroy']);
+
     Route::post('/departments', [DepartmentController::class, 'store']);
+    Route::get('/departments', [DepartmentController::class, 'index']);
+
+    // Routes pour les employés
+    Route::get('/employees', [EmployeeController::class, 'index']);
+    Route::post('/employees', [EmployeeController::class, 'store']);
+    Route::get('/employees/{employee}', [EmployeeController::class, 'show']);
+    Route::get('/employees/{employee}/edit', [EmployeeController::class, 'edit']);
+    Route::put('/employees/{employee}', [EmployeeController::class, 'update']);
+    Route::delete('/employees/{employee}', [EmployeeController::class, 'destroy']);
+
 });

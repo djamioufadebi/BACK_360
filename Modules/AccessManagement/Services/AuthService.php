@@ -30,16 +30,15 @@ class AuthService
 
     public function generateAccessToken($email, $password)
     {
-        //$client_id, $client_secret,
         // Mettre l'id de la ligne dans la table oauth_clients
-        //$client_id = null;
-        // Le secret key ici pour le moment
-        //$client_secret = "";
+        $client_id = env('PASSPORT_CLIENT_ID');
+
+        $client_secret = env('PASSPORT_CLIENT_SECRET');
 
         $request = Request::create('/oauth/token', 'POST', [
             'grant_type' => 'password',
-            'client_id' => env('PASSPORT_CLIENT_ID'),
-            'client_secret' => env('PASSPORT_CLIENT_SECRET'),
+            'client_id' => $client_id,
+            'client_secret' => $client_secret,
             'username' => $email,
             'password' => $password,
             'scope' => '',

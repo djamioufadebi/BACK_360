@@ -2,9 +2,12 @@
 
 namespace Modules\HRManagement\Services;
 
+use Illuminate\Http\Request;
+
 use Illuminate\Support\Facades\Log;
-use Modules\HRManagement\Repositories\Eloquent\DepartmentRepository;
 use Symfony\Component\HttpFoundation\Response;
+use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
+use Modules\HRManagement\Repositories\Eloquent\DepartmentRepository;
 
 class DepartmentService
 {
@@ -26,4 +29,33 @@ class DepartmentService
             throw new \RuntimeException('Une erreur est survenue lors de la création du département.', Response::HTTP_INTERNAL_SERVER_ERROR);
         }
     }
+
+    public function getAllDepartments(Request $request): AnonymousResourceCollection
+    {
+        return $this->department_repository->getAllDepartments($request);
+    }
+
+    public function updateDepartment($uuid, array $data)
+    {
+        try {
+            $department = $this->department_repository->getDepartmentByUuid($uuid);
+            $department->update($data);
+            return $department;
+        } catch (\Throwable $e) {
+            Log::error('Service : Erreur lors de la mise à jour du département: ' . $e->getMessage());
+            throw $e;
+        }
+    }
+
+    public function deleteDepartment($uuid)
+    {
+        try {
+            $department = $this->department_repository->getDepartmentByUuid($uuid);
+            $department->delete();
+        } catch (\Throwable $e) {
+            Log::error('Service : Erreur lors de la suppression du département: ' . $e->getMessage());
+            throw $e;
+        }
+    }
+
 }

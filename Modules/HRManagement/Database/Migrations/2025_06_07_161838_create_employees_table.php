@@ -16,28 +16,61 @@ return new class extends Migration
     {
         Schema::create('employees', function (Blueprint $table) {
             $table->id();
-            $table->uuid('uuid');
-            $table->unsignedBigInteger('department_id');
+            $table->uuid('uuid')->unique();
+
+            $table->unsignedBigInteger('department_id')->nullable();
+
             $table->string('matricule', 100)->unique();
+
             $table->string('cnss_number', 100)->unique();
+
             $table->string('last_name', 30);
+
             $table->string('first_name', 50);
+
             $table->string('email', 100)->unique();
-            $table->string('phone', 20);
-            /* ajoute (ifu(unique), marital_status, sex(M, F),
-                address, seniority, picture_path,
-                nationality, contact_person),
-                active ("active" et "inactive"),
-                system_acess(boolean : 1 , 0),*/
+
+            $table->string('phone', 30);
+
+            $table->string('ifu', 50)->unique();
+
+            $table->enum('marital_status', ['single', 'married', 'divorced', 'widowed'])->nullable();
+
+            $table->enum('sex', ['M', 'F'])->nullable();
+
+            $table->text('address')->nullable();
+
+            $table->date('seniority')->nullable();
+
+            $table->string('picture_path', 255)->nullable();
+
+            $table->string('nationality', 50)->nullable();
+
+            $table->string('contact_person', 100)->nullable();
+
+            $table->boolean('active')->default(true);
+
+            $table->boolean('system_access')->default(true);
 
             $table->date('birthday')->nullable();
+
+            $table->index('matricule');
+            $table->index('cnss_number');
+            $table->index('ifu');
             $table->index('email');
+
             $table->unsignedBigInteger('created_by')->nullable();
+
             $table->unsignedBigInteger('updated_by')->nullable();
+
             $table->timestamps();
 
-            $table->foreign('created_by')->references('id')->on('users');
-            $table->foreign('updated_by')->references('id')->on('users');
+            $table->foreign('department_id')->references('id')->on('departments')->onDelete('restrict');
+
+            $table->foreign('created_by')->references('id')->on('users')->onDelete('set null');
+
+            $table->foreign('updated_by')->references('id')->on('users')->onDelete('set null');
+
         });
 
         // Définir la valeur d'auto-incrémentation à 2

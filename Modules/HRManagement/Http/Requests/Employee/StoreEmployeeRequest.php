@@ -1,0 +1,106 @@
+<?php
+
+namespace Modules\HRManagement\Http\Requests;
+
+use Illuminate\Foundation\Http\FormRequest;
+
+class StoreEmployeeRequest extends FormRequest
+{
+    public function authorize(): bool
+    {
+        return true;
+    }
+
+        public function rules(): array
+        {
+            return [
+                //'uuid' => 'required|uuid|unique:employees,uuid',
+                'department_id' => 'required|exists:departments,id',
+                'matricule' => 'required|string|max:100|unique:employees,matricule',
+                'cnss_number' => 'required|string|max:100|unique:employees,cnss_number',
+                'last_name' => 'required|string|max:30',
+                'first_name' => 'required|string|max:50',
+                'email' => 'required|email|max:100|unique:employees,email',
+                'phone' => 'required|string|max:30',
+                'ifu' => 'required|string|max:50|unique:employees,ifu',
+                'marital_status' => 'nullable|in:single,married,divorced,widowed',
+                'sex' => 'nullable|in:M,F',
+                'address' => 'nullable|string',
+                'seniority' => 'nullable|date',
+                'picture_path' => 'nullable|string|max:255',
+                'nationality' => 'nullable|string|max:50',
+                'contact_person' => 'nullable|string|max:100',
+                'active' => 'required|boolean',
+                'system_access' => 'required|boolean',
+                'birthday' => 'nullable|date|before:today|after:1900-01-01'
+            ];
+        }
+
+    /**
+     * Obtient les messages d'erreur personnalisés pour les règles de validation.
+     *
+     * @return array
+     */
+    public function messages(): array
+    {
+        return [
+            /*'uuid.required' => 'L\'identifiant UUID est obligatoire.',
+            'uuid.uuid' => 'L\'UUID doit être un identifiant valide.',
+            'uuid.unique' => 'Cet UUID est déjà utilisé.',*/
+
+            'department_id.required' => 'Le département est obligatoire.',
+            'department_id.exists' => 'Le département sélectionné n\'existe pas.',
+
+            'matricule.required' => 'Le matricule est obligatoire.',
+            'matricule.string' => 'Le matricule doit être une chaîne de caractères.',
+            'matricule.max' => 'Le matricule ne doit pas dépasser 100 caractères.',
+            'matricule.unique' => 'Ce matricule est déjà utilisé.',
+
+            'cnss_number.required' => 'Le numéro CNSS est obligatoire.',
+            'cnss_number.string' => 'Le numéro CNSS doit être une chaîne de caractères.',
+            'cnss_number.max' => 'Le numéro CNSS ne doit pas dépasser 100 caractères.',
+            'cnss_number.unique' => 'Ce numéro CNSS est déjà utilisé.',
+
+            'last_name.required' => 'Le nom est obligatoire.',
+            'last_name.string' => 'Le nom doit être une chaîne de caractères.',
+            'last_name.max' => 'Le nom ne doit pas dépasser 30 caractères.',
+
+            'first_name.required' => 'Le prénom est obligatoire.',
+            'first_name.string' => 'Le prénom doit être une chaîne de caractères.',
+            'first_name.max' => 'Le prénom ne doit pas dépasser 50 caractères',
+            'email.required' => 'L\'email est obligatoire.',
+            'email.email' => 'L\'email doit être une adresse valide.',
+            'email.max' => 'L\'email ne doit pas dépasser 100 caractères.',
+            'email.unique' => 'Cet email est déjà utilisé',
+
+            'phone.required' => 'Le numéro de téléphone est obligatoire.',
+            'phone.string' => 'Le numéro de téléphone doit être une chaîne de caractères.',
+            'phone.max' => 'Le numéro de téléphone ne doit pas dépasser 30 caractères.',
+
+            'ifu.required' => 'Le numéro IFU est obligatoire.',
+            'ifu.string' => 'Le numéro IFU doit être une chaîne de caractères.',
+            'ifu.max' => 'Le numéro IFU ne doit pas dépasser 50 caractères.',
+            'ifu.unique' => 'Ce numéro IFU est déjà utilisé.',
+
+            'marital_status.in' => 'Le statut marital doit être : single, married, divorced, ou widowed.',
+            'sex.in' => 'Le sexe doit être M ou F.',
+            'address.string' => 'L\'adresse doit être une chaîne de caractères.',
+            'seniority.date' => 'L\'ancienneté doit être une date valide.',
+            'picture_path.string' => 'Le chemin de la photo doit être une chaîne de caractères.',
+            'picture_path.max' => 'Le chemin de la photo ne doit pas dépasser 255 caractères.',
+            'nationality.string' => 'La nationalité doit être une chaîne de caractères.',
+            'nationality.max' => 'La nationalité ne doit pas dépasser 50 caractères.',
+            'contact_person.string' => 'La personne à contacter doit être une chaîne de caractères.',
+            'contact_person.max' => 'La personne à contacter ne doit pas dépasser 100 caractères.',
+            'active.required' => 'Le statut actif est obligatoire.',
+            'active.boolean' => 'Le statut actif doit être un booléen (true/false).',
+            'system_access.required' => 'L\'accès système est obligatoire.',
+            'system_access.boolean' => 'L\'accès système doit être un booléen (true/false).',
+            'birthday.date' => 'La date de naissance doit être une date valide.',
+            'birthday.before' => 'La date de naissance doit être antérieure à aujourd\'hui.',
+            'birthday.after' => 'La date de naissance doit être postérieure au 1er janvier 1900.',
+            'created_by.exists' => 'L\'utilisateur créateur n\'existe pas.',
+            'updated_by.exists' => 'L\'utilisateur modificateur n\'existe pas.',
+        ];
+    }
+}

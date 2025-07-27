@@ -104,7 +104,7 @@
                                 <a href="#gestion-des-utilisateurs-POSTapi-forgot-password">Demande de réinitialisation du mot de passe</a>
                             </li>
                                                                                 <li class="tocify-item level-2" data-unique="gestion-des-utilisateurs-POSTapi-change-password">
-                                <a href="#gestion-des-utilisateurs-POSTapi-change-password">Définition du mot de passe</a>
+                                <a href="#gestion-des-utilisateurs-POSTapi-change-password">Définir le mot de passe</a>
                             </li>
                                                                                 <li class="tocify-item level-2" data-unique="gestion-des-utilisateurs-GETapi-v1-users-me">
                                 <a href="#gestion-des-utilisateurs-GETapi-v1-users-me">Obtenir le profil de l'utilisateur connecté</a>
@@ -116,10 +116,10 @@
                                 <a href="#gestion-des-utilisateurs-GETapi-v1-admin-users--user_uuid-">Obtenir le détail d'un utilisateur</a>
                             </li>
                                                                                 <li class="tocify-item level-2" data-unique="gestion-des-utilisateurs-PUTapi-v1-admin-users--user_uuid-">
-                                <a href="#gestion-des-utilisateurs-PUTapi-v1-admin-users--user_uuid-">Obtenir la mise à jour d'un utilisateur</a>
+                                <a href="#gestion-des-utilisateurs-PUTapi-v1-admin-users--user_uuid-">Mettre à jour un utilisateur</a>
                             </li>
                                                                                 <li class="tocify-item level-2" data-unique="gestion-des-utilisateurs-DELETEapi-v1-admin-users--user_uuid-">
-                                <a href="#gestion-des-utilisateurs-DELETEapi-v1-admin-users--user_uuid-">Obtenir la suppression d'un rôle</a>
+                                <a href="#gestion-des-utilisateurs-DELETEapi-v1-admin-users--user_uuid-">Supprimer un utilisateur</a>
                             </li>
                                                                                 <li class="tocify-item level-2" data-unique="gestion-des-utilisateurs-GETapi-v1-admin-users">
                                 <a href="#gestion-des-utilisateurs-GETapi-v1-admin-users">Obtenir tous les utilisateurs</a>
@@ -128,7 +128,7 @@
                                 <a href="#gestion-des-utilisateurs-POSTapi-v1-admin-users">Ajouter un utilisateur</a>
                             </li>
                                                                                 <li class="tocify-item level-2" data-unique="gestion-des-utilisateurs-POSTapi-v1-admin-reset-password">
-                                <a href="#gestion-des-utilisateurs-POSTapi-v1-admin-reset-password">Réinitialisation du mot de passe</a>
+                                <a href="#gestion-des-utilisateurs-POSTapi-v1-admin-reset-password">Réinitialiser le mot de passe d'un utilisateur</a>
                             </li>
                                                                         </ul>
                             </ul>
@@ -587,7 +587,7 @@ fetch(url, {
             <pre><code class="language-http">cache-control: no-cache, private
 content-type: application/json
 x-ratelimit-limit: 60
-x-ratelimit-remaining: 58
+x-ratelimit-remaining: 59
 x-content-type-options: nosniff
 x-frame-options: DENY
 content-security-policy: default-src &#039;self&#039;;script-src &#039;self&#039;;style-src &#039;self&#039;;img-src &#039;self&#039; data: https://bpt001.s3.eu-central-003.backblazeb2.com;font-src &#039;self&#039;;connect-src &#039;self&#039;;frame-ancestors &#039;self&#039;;form-action &#039;self&#039;;object-src &#039;none&#039;;base-uri &#039;self&#039;;
@@ -965,7 +965,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
 <p>
 </p>
 
-<p>Ce point de terminaison permet à l'utilisateur de faire une demande de réinitialisation de son mot de passe</p>
+<p>Permet à un utilisateur de demander la réinitialisation de son mot de passe.</p>
 
 <span id="example-requests-POSTapi-forgot-password">
 <blockquote>Example request:</blockquote>
@@ -1005,7 +1005,17 @@ fetch(url, {
 </span>
 
 <span id="example-responses-POSTapi-forgot-password">
-</span>
+            <blockquote>
+            <p>Example response (200):</p>
+        </blockquote>
+                <pre>
+
+<code class="language-json" style="max-height: 300px;">{
+    &quot;success&quot;: true,
+    &quot;message&quot;: &quot;Demande de r&eacute;initialisation de votre mot de passe envoy&eacute;e avec succ&egrave;s.&quot;
+}</code>
+ </pre>
+    </span>
 <span id="execution-results-POSTapi-forgot-password" hidden>
     <blockquote>Received response<span
                 id="execution-response-status-POSTapi-forgot-password"></span>:
@@ -1085,16 +1095,17 @@ You can check the Dev Tools console for debugging information.</code></pre>
                value="qkunze@example.com"
                data-component="body">
     <br>
-<p>validation.email The <code>email</code> of an existing record in the users table. validation.max. Example: <code>qkunze@example.com</code></p>
+<p>L'email de l'utilisateur. Exemple: user@inov360.com Example: <code>qkunze@example.com</code></p>
         </div>
         </form>
 
-                    <h2 id="gestion-des-utilisateurs-POSTapi-change-password">Définition du mot de passe</h2>
+                    <h2 id="gestion-des-utilisateurs-POSTapi-change-password">Définir le mot de passe</h2>
 
 <p>
+<small class="badge badge-darkred">requires authentication</small>
 </p>
 
-<p>Ce point de terminaison permet à l'utilisateur de définir son mot de passe</p>
+<p>Permet à l'utilisateur de définir son propre mot de passe.</p>
 
 <span id="example-requests-POSTapi-change-password">
 <blockquote>Example request:</blockquote>
@@ -1106,8 +1117,9 @@ You can check the Dev Tools console for debugging information.</code></pre>
     --header "Content-Type: application/json" \
     --header "Accept: application/json" \
     --data "{
-    \"current_password\": \"vmqeopfuudtdsufvyvddqamniihfqcoynlazghdtqtqxbajwbpilpmufinllwloauydlsmsjury\",
-    \"new_password\": \"vojcybzvrbyickznkygloigmkwxphlvazjrcnfbaqywuxhgjjmzuxjubqouzswiwxtrkimfcatb\"
+    \"current_password\": \"consequatur\",
+    \"new_password\": \"consequatur\",
+    \"uuid\": \"66529e01-d113-3473-8d6f-9e11e09332ea\"
 }"
 </code></pre></div>
 
@@ -1123,8 +1135,9 @@ const headers = {
 };
 
 let body = {
-    "current_password": "vmqeopfuudtdsufvyvddqamniihfqcoynlazghdtqtqxbajwbpilpmufinllwloauydlsmsjury",
-    "new_password": "vojcybzvrbyickznkygloigmkwxphlvazjrcnfbaqywuxhgjjmzuxjubqouzswiwxtrkimfcatb"
+    "current_password": "consequatur",
+    "new_password": "consequatur",
+    "uuid": "66529e01-d113-3473-8d6f-9e11e09332ea"
 };
 
 fetch(url, {
@@ -1136,7 +1149,27 @@ fetch(url, {
 </span>
 
 <span id="example-responses-POSTapi-change-password">
-</span>
+            <blockquote>
+            <p>Example response (200):</p>
+        </blockquote>
+                <pre>
+
+<code class="language-json" style="max-height: 300px;">{
+    &quot;success&quot;: true,
+    &quot;message&quot;: &quot;Mot de passe mis &agrave; jour avec succ&egrave;s.&quot;
+}</code>
+ </pre>
+            <blockquote>
+            <p>Example response (422):</p>
+        </blockquote>
+                <pre>
+
+<code class="language-json" style="max-height: 300px;">{
+    &quot;success&quot;: false,
+    &quot;message&quot;: &quot;Le mot de passe actuel est incorrect.&quot;
+}</code>
+ </pre>
+    </span>
 <span id="execution-results-POSTapi-change-password" hidden>
     <blockquote>Received response<span
                 id="execution-response-status-POSTapi-change-password"></span>:
@@ -1154,7 +1187,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
 </span>
 <form id="form-POSTapi-change-password" data-method="POST"
       data-path="api/change-password"
-      data-authed="0"
+      data-authed="1"
       data-hasfiles="0"
       data-isarraybody="0"
       autocomplete="off"
@@ -1213,10 +1246,10 @@ You can check the Dev Tools console for debugging information.</code></pre>
  &nbsp;
                 <input type="text" style="display: none"
                               name="current_password"                data-endpoint="POSTapi-change-password"
-               value="vmqeopfuudtdsufvyvddqamniihfqcoynlazghdtqtqxbajwbpilpmufinllwloauydlsmsjury"
+               value="consequatur"
                data-component="body">
     <br>
-<p>validation.min. Example: <code>vmqeopfuudtdsufvyvddqamniihfqcoynlazghdtqtqxbajwbpilpmufinllwloauydlsmsjury</code></p>
+<p>Le mot de passe actuel. Exemple: Admin@2025 Example: <code>consequatur</code></p>
         </div>
                 <div style=" padding-left: 28px;  clear: unset;">
             <b style="line-height: 2;"><code>new_password</code></b>&nbsp;&nbsp;
@@ -1224,10 +1257,21 @@ You can check the Dev Tools console for debugging information.</code></pre>
  &nbsp;
                 <input type="text" style="display: none"
                               name="new_password"                data-endpoint="POSTapi-change-password"
-               value="vojcybzvrbyickznkygloigmkwxphlvazjrcnfbaqywuxhgjjmzuxjubqouzswiwxtrkimfcatb"
+               value="consequatur"
                data-component="body">
     <br>
-<p>validation.min. Example: <code>vojcybzvrbyickznkygloigmkwxphlvazjrcnfbaqywuxhgjjmzuxjubqouzswiwxtrkimfcatb</code></p>
+<p>Le nouveau mot de passe (min. 8 caractères). Exemple: NewPass@2025 Example: <code>consequatur</code></p>
+        </div>
+                <div style=" padding-left: 28px;  clear: unset;">
+            <b style="line-height: 2;"><code>uuid</code></b>&nbsp;&nbsp;
+<small>string</small>&nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="uuid"                data-endpoint="POSTapi-change-password"
+               value="66529e01-d113-3473-8d6f-9e11e09332ea"
+               data-component="body">
+    <br>
+<p>L'UUID de l'utilisateur. Exemple: 550e8400-e29b-41d4-a716-446655440000 Example: <code>66529e01-d113-3473-8d6f-9e11e09332ea</code></p>
         </div>
         </form>
 
@@ -1237,7 +1281,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
 <small class="badge badge-darkred">requires authentication</small>
 </p>
 
-<p>Ce point de terminaison permet d'avoir les informations de l'utilisateur connecté.</p>
+<p>Récupère les informations de l'utilisateur actuellement authentifié.</p>
 
 <span id="example-requests-GETapi-v1-users-me">
 <blockquote>Example request:</blockquote>
@@ -1269,24 +1313,27 @@ fetch(url, {
 
 <span id="example-responses-GETapi-v1-users-me">
             <blockquote>
-            <p>Example response (401):</p>
+            <p>Example response (200):</p>
         </blockquote>
-                <details class="annotation">
-            <summary style="cursor: pointer;">
-                <small onclick="textContent = parentElement.parentElement.open ? 'Show headers' : 'Hide headers'">Show headers</small>
-            </summary>
-            <pre><code class="language-http">cache-control: no-cache, private
-content-type: application/json
-x-ratelimit-limit: 60
-x-ratelimit-remaining: 59
-x-content-type-options: nosniff
-x-frame-options: DENY
-content-security-policy: default-src &#039;self&#039;;script-src &#039;self&#039;;style-src &#039;self&#039;;img-src &#039;self&#039; data: https://bpt001.s3.eu-central-003.backblazeb2.com;font-src &#039;self&#039;;connect-src &#039;self&#039;;frame-ancestors &#039;self&#039;;form-action &#039;self&#039;;object-src &#039;none&#039;;base-uri &#039;self&#039;;
-vary: Origin
- </code></pre></details>         <pre>
+                <pre>
 
 <code class="language-json" style="max-height: 300px;">{
-    &quot;message&quot;: &quot;Utilisateur non authentifi&eacute;&quot;
+    &quot;success&quot;: true,
+    &quot;message&quot;: &quot;Profil utilisateur.&quot;,
+    &quot;data&quot;: {
+        &quot;uuid&quot;: &quot;550e8400-e29b-41d4-a716-446655440000&quot;,
+        &quot;email&quot;: &quot;admin@inov360.com&quot;
+    }
+}</code>
+ </pre>
+            <blockquote>
+            <p>Example response (401):</p>
+        </blockquote>
+                <pre>
+
+<code class="language-json" style="max-height: 300px;">{
+    &quot;success&quot;: false,
+    &quot;message&quot;: &quot;Utilisateur non authentifi&eacute;.&quot;
 }</code>
  </pre>
     </span>
@@ -1367,7 +1414,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
 <small class="badge badge-darkred">requires authentication</small>
 </p>
 
-<p>Ce point de terminaison permet d'avoir les informations de l'utilisateur connecté.</p>
+<p>Récupère les informations de l'utilisateur actuellement authentifié.</p>
 
 <span id="example-requests-GETapi-v1-admin-users-me">
 <blockquote>Example request:</blockquote>
@@ -1399,22 +1446,27 @@ fetch(url, {
 
 <span id="example-responses-GETapi-v1-admin-users-me">
             <blockquote>
-            <p>Example response (500):</p>
+            <p>Example response (200):</p>
         </blockquote>
-                <details class="annotation">
-            <summary style="cursor: pointer;">
-                <small onclick="textContent = parentElement.parentElement.open ? 'Show headers' : 'Hide headers'">Show headers</small>
-            </summary>
-            <pre><code class="language-http">cache-control: no-cache, private
-content-type: application/json
-x-content-type-options: nosniff
-x-frame-options: DENY
-content-security-policy: default-src &#039;self&#039;;script-src &#039;self&#039;;style-src &#039;self&#039;;img-src &#039;self&#039; data: https://bpt001.s3.eu-central-003.backblazeb2.com;font-src &#039;self&#039;;connect-src &#039;self&#039;;frame-ancestors &#039;self&#039;;form-action &#039;self&#039;;object-src &#039;none&#039;;base-uri &#039;self&#039;;
-vary: Origin
- </code></pre></details>         <pre>
+                <pre>
 
 <code class="language-json" style="max-height: 300px;">{
-    &quot;message&quot;: &quot;Une erreur interne est survenue. Veuillez r&eacute;essayer.&quot;
+    &quot;success&quot;: true,
+    &quot;message&quot;: &quot;Profil utilisateur.&quot;,
+    &quot;data&quot;: {
+        &quot;uuid&quot;: &quot;550e8400-e29b-41d4-a716-446655440000&quot;,
+        &quot;email&quot;: &quot;admin@inov360.com&quot;
+    }
+}</code>
+ </pre>
+            <blockquote>
+            <p>Example response (401):</p>
+        </blockquote>
+                <pre>
+
+<code class="language-json" style="max-height: 300px;">{
+    &quot;success&quot;: false,
+    &quot;message&quot;: &quot;Utilisateur non authentifi&eacute;.&quot;
 }</code>
  </pre>
     </span>
@@ -1495,7 +1547,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
 <small class="badge badge-darkred">requires authentication</small>
 </p>
 
-<p>Ce point de terminaison permet d'avoir le détail d'un utilisateur.</p>
+<p>Récupère les détails d'un utilisateur spécifique par son UUID.</p>
 
 <span id="example-requests-GETapi-v1-admin-users--user_uuid-">
 <blockquote>Example request:</blockquote>
@@ -1527,22 +1579,29 @@ fetch(url, {
 
 <span id="example-responses-GETapi-v1-admin-users--user_uuid-">
             <blockquote>
-            <p>Example response (500):</p>
+            <p>Example response (200):</p>
         </blockquote>
-                <details class="annotation">
-            <summary style="cursor: pointer;">
-                <small onclick="textContent = parentElement.parentElement.open ? 'Show headers' : 'Hide headers'">Show headers</small>
-            </summary>
-            <pre><code class="language-http">cache-control: no-cache, private
-content-type: application/json
-x-content-type-options: nosniff
-x-frame-options: DENY
-content-security-policy: default-src &#039;self&#039;;script-src &#039;self&#039;;style-src &#039;self&#039;;img-src &#039;self&#039; data: https://bpt001.s3.eu-central-003.backblazeb2.com;font-src &#039;self&#039;;connect-src &#039;self&#039;;frame-ancestors &#039;self&#039;;form-action &#039;self&#039;;object-src &#039;none&#039;;base-uri &#039;self&#039;;
-vary: Origin
- </code></pre></details>         <pre>
+                <pre>
 
 <code class="language-json" style="max-height: 300px;">{
-    &quot;message&quot;: &quot;Une erreur interne est survenue. Veuillez r&eacute;essayer.&quot;
+    &quot;success&quot;: true,
+    &quot;message&quot;: &quot;Utilisateur trouv&eacute;.&quot;,
+    &quot;data&quot;: {
+        &quot;uuid&quot;: &quot;550e8400-e29b-41d4-a716-446655440000&quot;,
+        &quot;last_name&quot;: &quot;Admin&quot;,
+        &quot;first_name&quot;: &quot;System&quot;,
+        &quot;email&quot;: &quot;admin@inov360.com&quot;
+    }
+}</code>
+ </pre>
+            <blockquote>
+            <p>Example response (404):</p>
+        </blockquote>
+                <pre>
+
+<code class="language-json" style="max-height: 300px;">{
+    &quot;success&quot;: false,
+    &quot;message&quot;: &quot;Utilisateur non trouv&eacute;.&quot;
 }</code>
  </pre>
     </span>
@@ -1627,15 +1686,26 @@ You can check the Dev Tools console for debugging information.</code></pre>
     <br>
 <p>Example: <code>f891cb8e-4860-4181-a46e-0ff2278ff2d8</code></p>
             </div>
+                    <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>user</code></b>&nbsp;&nbsp;
+<small>string</small>&nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="user"                data-endpoint="GETapi-v1-admin-users--user_uuid-"
+               value="consequatur"
+               data-component="url">
+    <br>
+<p>L'UUID de l'utilisateur. Exemple: 550e8400-e29b-41d4-a716-446655440000 Example: <code>consequatur</code></p>
+            </div>
                     </form>
 
-                    <h2 id="gestion-des-utilisateurs-PUTapi-v1-admin-users--user_uuid-">Obtenir la mise à jour d&#039;un utilisateur</h2>
+                    <h2 id="gestion-des-utilisateurs-PUTapi-v1-admin-users--user_uuid-">Mettre à jour un utilisateur</h2>
 
 <p>
 <small class="badge badge-darkred">requires authentication</small>
 </p>
 
-<p>Ce point de terminaison permet de mettre à jour les informations d'un utilisateur.</p>
+<p>Met à jour les informations d'un utilisateur existant.</p>
 
 <span id="example-requests-PUTapi-v1-admin-users--user_uuid-">
 <blockquote>Example request:</blockquote>
@@ -1647,12 +1717,15 @@ You can check the Dev Tools console for debugging information.</code></pre>
     --header "Content-Type: application/json" \
     --header "Accept: application/json" \
     --data "{
-    \"last_name\": \"vmqeopfuudtdsufvyvddq\",
-    \"first_name\": \"amniihfqcoynlazghdtqt\",
-    \"phone\": \"qxbajwbpilpmufinl\",
-    \"birthday\": \"2082-11-20\",
-    \"email\": \"carolyne.luettgen@example.org\",
-    \"department_id\": \"consequatur\"
+    \"last_name\": \"consequatur\",
+    \"first_name\": \"consequatur\",
+    \"phone\": \"consequatur\",
+    \"birthday\": \"2082-11-21\",
+    \"email\": \"qkunze@example.com\",
+    \"department_id\": \"consequatur\",
+    \"roles\": [
+        \"consequatur\"
+    ]
 }"
 </code></pre></div>
 
@@ -1668,12 +1741,15 @@ const headers = {
 };
 
 let body = {
-    "last_name": "vmqeopfuudtdsufvyvddq",
-    "first_name": "amniihfqcoynlazghdtqt",
-    "phone": "qxbajwbpilpmufinl",
-    "birthday": "2082-11-20",
-    "email": "carolyne.luettgen@example.org",
-    "department_id": "consequatur"
+    "last_name": "consequatur",
+    "first_name": "consequatur",
+    "phone": "consequatur",
+    "birthday": "2082-11-21",
+    "email": "qkunze@example.com",
+    "department_id": "consequatur",
+    "roles": [
+        "consequatur"
+    ]
 };
 
 fetch(url, {
@@ -1685,7 +1761,23 @@ fetch(url, {
 </span>
 
 <span id="example-responses-PUTapi-v1-admin-users--user_uuid-">
-</span>
+            <blockquote>
+            <p>Example response (200):</p>
+        </blockquote>
+                <pre>
+
+<code class="language-json" style="max-height: 300px;">{
+    &quot;success&quot;: true,
+    &quot;message&quot;: &quot;Utilisateur mis &agrave; jour avec succ&egrave;s.&quot;,
+    &quot;data&quot;: {
+        &quot;uuid&quot;: &quot;550e8400-e29b-41d4-a716-446655440000&quot;,
+        &quot;last_name&quot;: &quot;AdminUpdated&quot;,
+        &quot;first_name&quot;: &quot;SystemUpdated&quot;,
+        &quot;email&quot;: &quot;admin.updated@inov360.com&quot;
+    }
+}</code>
+ </pre>
+    </span>
 <span id="execution-results-PUTapi-v1-admin-users--user_uuid-" hidden>
     <blockquote>Received response<span
                 id="execution-response-status-PUTapi-v1-admin-users--user_uuid-"></span>:
@@ -1767,39 +1859,50 @@ You can check the Dev Tools console for debugging information.</code></pre>
     <br>
 <p>Example: <code>f891cb8e-4860-4181-a46e-0ff2278ff2d8</code></p>
             </div>
+                    <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>user</code></b>&nbsp;&nbsp;
+<small>string</small>&nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="user"                data-endpoint="PUTapi-v1-admin-users--user_uuid-"
+               value="consequatur"
+               data-component="url">
+    <br>
+<p>L'UUID de l'utilisateur. Exemple: 550e8400-e29b-41d4-a716-446655440000 Example: <code>consequatur</code></p>
+            </div>
                             <h4 class="fancy-heading-panel"><b>Body Parameters</b></h4>
         <div style=" padding-left: 28px;  clear: unset;">
             <b style="line-height: 2;"><code>last_name</code></b>&nbsp;&nbsp;
 <small>string</small>&nbsp;
- &nbsp;
+<i>optional</i> &nbsp;
                 <input type="text" style="display: none"
                               name="last_name"                data-endpoint="PUTapi-v1-admin-users--user_uuid-"
-               value="vmqeopfuudtdsufvyvddq"
+               value="consequatur"
                data-component="body">
     <br>
-<p>validation.min validation.max. Example: <code>vmqeopfuudtdsufvyvddq</code></p>
+<p>nullable Le nouveau nom. Exemple: AdminUpdated Example: <code>consequatur</code></p>
         </div>
                 <div style=" padding-left: 28px;  clear: unset;">
             <b style="line-height: 2;"><code>first_name</code></b>&nbsp;&nbsp;
 <small>string</small>&nbsp;
- &nbsp;
+<i>optional</i> &nbsp;
                 <input type="text" style="display: none"
                               name="first_name"                data-endpoint="PUTapi-v1-admin-users--user_uuid-"
-               value="amniihfqcoynlazghdtqt"
+               value="consequatur"
                data-component="body">
     <br>
-<p>validation.min validation.max. Example: <code>amniihfqcoynlazghdtqt</code></p>
+<p>nullable Le nouveau prénom. Exemple: SystemUpdated Example: <code>consequatur</code></p>
         </div>
                 <div style=" padding-left: 28px;  clear: unset;">
             <b style="line-height: 2;"><code>phone</code></b>&nbsp;&nbsp;
 <small>string</small>&nbsp;
- &nbsp;
+<i>optional</i> &nbsp;
                 <input type="text" style="display: none"
                               name="phone"                data-endpoint="PUTapi-v1-admin-users--user_uuid-"
-               value="qxbajwbpilpmufinl"
+               value="consequatur"
                data-component="body">
     <br>
-<p>validation.min validation.max. Example: <code>qxbajwbpilpmufinl</code></p>
+<p>nullable Le nouveau numéro de téléphone. Exemple: +0987654321 Example: <code>consequatur</code></p>
         </div>
                 <div style=" padding-left: 28px;  clear: unset;">
             <b style="line-height: 2;"><code>birthday</code></b>&nbsp;&nbsp;
@@ -1807,21 +1910,21 @@ You can check the Dev Tools console for debugging information.</code></pre>
 <i>optional</i> &nbsp;
                 <input type="text" style="display: none"
                               name="birthday"                data-endpoint="PUTapi-v1-admin-users--user_uuid-"
-               value="2082-11-20"
+               value="2082-11-21"
                data-component="body">
     <br>
-<p>validation.before validation.after. Example: <code>2082-11-20</code></p>
+<p>validation.before validation.after. Example: <code>2082-11-21</code></p>
         </div>
                 <div style=" padding-left: 28px;  clear: unset;">
             <b style="line-height: 2;"><code>email</code></b>&nbsp;&nbsp;
 <small>string</small>&nbsp;
- &nbsp;
+<i>optional</i> &nbsp;
                 <input type="text" style="display: none"
                               name="email"                data-endpoint="PUTapi-v1-admin-users--user_uuid-"
-               value="carolyne.luettgen@example.org"
+               value="qkunze@example.com"
                data-component="body">
     <br>
-<p>validation.email validation.max. Example: <code>carolyne.luettgen@example.org</code></p>
+<p>nullable Le nouvel email. Exemple: admin.updated@inov360.com Example: <code>qkunze@example.com</code></p>
         </div>
                 <div style=" padding-left: 28px;  clear: unset;">
             <b style="line-height: 2;"><code>department_id</code></b>&nbsp;&nbsp;
@@ -1845,15 +1948,28 @@ You can check the Dev Tools console for debugging information.</code></pre>
     <br>
 
         </div>
+                <div style=" padding-left: 28px;  clear: unset;">
+            <b style="line-height: 2;"><code>roles</code></b>&nbsp;&nbsp;
+<small>string[]</small>&nbsp;
+<i>optional</i> &nbsp;
+                <input type="text" style="display: none"
+                              name="roles[0]"                data-endpoint="PUTapi-v1-admin-users--user_uuid-"
+               data-component="body">
+        <input type="text" style="display: none"
+               name="roles[1]"                data-endpoint="PUTapi-v1-admin-users--user_uuid-"
+               data-component="body">
+    <br>
+<p>nullable Les nouveaux rôles. Exemple: [&quot;admin&quot;]</p>
+        </div>
         </form>
 
-                    <h2 id="gestion-des-utilisateurs-DELETEapi-v1-admin-users--user_uuid-">Obtenir la suppression d&#039;un rôle</h2>
+                    <h2 id="gestion-des-utilisateurs-DELETEapi-v1-admin-users--user_uuid-">Supprimer un utilisateur</h2>
 
 <p>
 <small class="badge badge-darkred">requires authentication</small>
 </p>
 
-<p>Ce point de terminaison permet de supprimer un utilisateur.</p>
+<p>Supprime un utilisateur et ses données associées.</p>
 
 <span id="example-requests-DELETEapi-v1-admin-users--user_uuid-">
 <blockquote>Example request:</blockquote>
@@ -1884,7 +2000,17 @@ fetch(url, {
 </span>
 
 <span id="example-responses-DELETEapi-v1-admin-users--user_uuid-">
-</span>
+            <blockquote>
+            <p>Example response (200):</p>
+        </blockquote>
+                <pre>
+
+<code class="language-json" style="max-height: 300px;">{
+    &quot;success&quot;: true,
+    &quot;message&quot;: &quot;Utilisateur supprim&eacute; avec succ&egrave;s.&quot;
+}</code>
+ </pre>
+    </span>
 <span id="execution-results-DELETEapi-v1-admin-users--user_uuid-" hidden>
     <blockquote>Received response<span
                 id="execution-response-status-DELETEapi-v1-admin-users--user_uuid-"></span>:
@@ -1966,6 +2092,17 @@ You can check the Dev Tools console for debugging information.</code></pre>
     <br>
 <p>Example: <code>f891cb8e-4860-4181-a46e-0ff2278ff2d8</code></p>
             </div>
+                    <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>user</code></b>&nbsp;&nbsp;
+<small>string</small>&nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="user"                data-endpoint="DELETEapi-v1-admin-users--user_uuid-"
+               value="consequatur"
+               data-component="url">
+    <br>
+<p>L'UUID de l'utilisateur. Exemple: 550e8400-e29b-41d4-a716-446655440000 Example: <code>consequatur</code></p>
+            </div>
                     </form>
 
                     <h2 id="gestion-des-utilisateurs-GETapi-v1-admin-users">Obtenir tous les utilisateurs</h2>
@@ -1974,7 +2111,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
 <small class="badge badge-darkred">requires authentication</small>
 </p>
 
-<p>Ce point de terminaison permet d'accéder à la liste des utilisateurs.</p>
+<p>Récupère la liste de tous les utilisateurs avec leurs rôles et informations associées.</p>
 
 <span id="example-requests-GETapi-v1-admin-users">
 <blockquote>Example request:</blockquote>
@@ -1982,7 +2119,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
 
 <div class="bash-example">
     <pre><code class="language-bash">curl --request GET \
-    --get "http://127.0.0.1:8000/api/v1/admin/users" \
+    --get "http://127.0.0.1:8000/api/v1/admin/users?search=consequatur&amp;per_page=17" \
     --header "Content-Type: application/json" \
     --header "Accept: application/json"</code></pre></div>
 
@@ -1991,6 +2128,13 @@ You can check the Dev Tools console for debugging information.</code></pre>
     <pre><code class="language-javascript">const url = new URL(
     "http://127.0.0.1:8000/api/v1/admin/users"
 );
+
+const params = {
+    "search": "consequatur",
+    "per_page": "17",
+};
+Object.keys(params)
+    .forEach(key =&gt; url.searchParams.append(key, params[key]));
 
 const headers = {
     "Content-Type": "application/json",
@@ -2006,22 +2150,21 @@ fetch(url, {
 
 <span id="example-responses-GETapi-v1-admin-users">
             <blockquote>
-            <p>Example response (500):</p>
+            <p>Example response (200):</p>
         </blockquote>
-                <details class="annotation">
-            <summary style="cursor: pointer;">
-                <small onclick="textContent = parentElement.parentElement.open ? 'Show headers' : 'Hide headers'">Show headers</small>
-            </summary>
-            <pre><code class="language-http">cache-control: no-cache, private
-content-type: application/json
-x-content-type-options: nosniff
-x-frame-options: DENY
-content-security-policy: default-src &#039;self&#039;;script-src &#039;self&#039;;style-src &#039;self&#039;;img-src &#039;self&#039; data: https://bpt001.s3.eu-central-003.backblazeb2.com;font-src &#039;self&#039;;connect-src &#039;self&#039;;frame-ancestors &#039;self&#039;;form-action &#039;self&#039;;object-src &#039;none&#039;;base-uri &#039;self&#039;;
-vary: Origin
- </code></pre></details>         <pre>
+                <pre>
 
 <code class="language-json" style="max-height: 300px;">{
-    &quot;message&quot;: &quot;Une erreur interne est survenue. Veuillez r&eacute;essayer.&quot;
+    &quot;success&quot;: true,
+    &quot;message&quot;: &quot;Liste des utilisateurs.&quot;,
+    &quot;data&quot;: [
+        {
+            &quot;uuid&quot;: &quot;550e8400-e29b-41d4-a716-446655440000&quot;,
+            &quot;last_name&quot;: &quot;Admin&quot;,
+            &quot;first_name&quot;: &quot;System&quot;,
+            &quot;email&quot;: &quot;admin@inov360.com&quot;
+        }
+    ]
 }</code>
  </pre>
     </span>
@@ -2094,7 +2237,30 @@ You can check the Dev Tools console for debugging information.</code></pre>
     <br>
 <p>Example: <code>application/json</code></p>
             </div>
-                        </form>
+                            <h4 class="fancy-heading-panel"><b>Query Parameters</b></h4>
+                                    <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>search</code></b>&nbsp;&nbsp;
+<small>string</small>&nbsp;
+<i>optional</i> &nbsp;
+                <input type="text" style="display: none"
+                              name="search"                data-endpoint="GETapi-v1-admin-users"
+               value="consequatur"
+               data-component="query">
+    <br>
+<p>Recherche par nom, prénom ou email. Exemple: admin Example: <code>consequatur</code></p>
+            </div>
+                                    <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>per_page</code></b>&nbsp;&nbsp;
+<small>integer</small>&nbsp;
+<i>optional</i> &nbsp;
+                <input type="number" style="display: none"
+               step="any"               name="per_page"                data-endpoint="GETapi-v1-admin-users"
+               value="17"
+               data-component="query">
+    <br>
+<p>Nombre d'utilisateurs par page. Exemple: 10 Example: <code>17</code></p>
+            </div>
+                </form>
 
                     <h2 id="gestion-des-utilisateurs-POSTapi-v1-admin-users">Ajouter un utilisateur</h2>
 
@@ -2102,7 +2268,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
 <small class="badge badge-darkred">requires authentication</small>
 </p>
 
-<p>Ce point de terminaison permet d'ajouter un utilisateur.</p>
+<p>Crée un nouvel utilisateur avec un mot de passe temporaire et attribue des rôles.</p>
 
 <span id="example-requests-POSTapi-v1-admin-users">
 <blockquote>Example request:</blockquote>
@@ -2114,13 +2280,14 @@ You can check the Dev Tools console for debugging information.</code></pre>
     --header "Content-Type: application/json" \
     --header "Accept: application/json" \
     --data "{
-    \"last_name\": \"vmqeopfuudtdsufvyvddq\",
-    \"first_name\": \"amniihfqcoynlazghdtqt\",
-    \"phone\": \"qxbajwbpilpmufinl\",
-    \"birthday\": \"2082-11-20\",
-    \"email\": \"carolyne.luettgen@example.org\",
-    \"department_id\": \"consequatur\",
-    \"roles\": \"consequatur\"
+    \"last_name\": \"consequatur\",
+    \"first_name\": \"consequatur\",
+    \"phone\": \"consequatur\",
+    \"birthday\": \"consequatur\",
+    \"email\": \"qkunze@example.com\",
+    \"roles\": [
+        \"consequatur\"
+    ]
 }"
 </code></pre></div>
 
@@ -2136,13 +2303,14 @@ const headers = {
 };
 
 let body = {
-    "last_name": "vmqeopfuudtdsufvyvddq",
-    "first_name": "amniihfqcoynlazghdtqt",
-    "phone": "qxbajwbpilpmufinl",
-    "birthday": "2082-11-20",
-    "email": "carolyne.luettgen@example.org",
-    "department_id": "consequatur",
-    "roles": "consequatur"
+    "last_name": "consequatur",
+    "first_name": "consequatur",
+    "phone": "consequatur",
+    "birthday": "consequatur",
+    "email": "qkunze@example.com",
+    "roles": [
+        "consequatur"
+    ]
 };
 
 fetch(url, {
@@ -2154,7 +2322,34 @@ fetch(url, {
 </span>
 
 <span id="example-responses-POSTapi-v1-admin-users">
-</span>
+            <blockquote>
+            <p>Example response (201):</p>
+        </blockquote>
+                <pre>
+
+<code class="language-json" style="max-height: 300px;">{
+    &quot;success&quot;: true,
+    &quot;message&quot;: &quot;Utilisateur cr&eacute;&eacute; avec succ&egrave;s.&quot;,
+    &quot;data&quot;: {
+        &quot;uuid&quot;: &quot;550e8400-e29b-41d4-a716-446655440000&quot;,
+        &quot;last_name&quot;: &quot;Admin&quot;,
+        &quot;first_name&quot;: &quot;System&quot;,
+        &quot;email&quot;: &quot;user@inov360.com&quot;,
+        &quot;temp_pwd&quot;: &quot;X7k9pLm2&quot;
+    }
+}</code>
+ </pre>
+            <blockquote>
+            <p>Example response (422):</p>
+        </blockquote>
+                <pre>
+
+<code class="language-json" style="max-height: 300px;">{
+    &quot;success&quot;: false,
+    &quot;message&quot;: &quot;Cette adresse mail est d&eacute;j&agrave; utilis&eacute;e.&quot;
+}</code>
+ </pre>
+    </span>
 <span id="execution-results-POSTapi-v1-admin-users" hidden>
     <blockquote>Received response<span
                 id="execution-response-status-POSTapi-v1-admin-users"></span>:
@@ -2231,10 +2426,10 @@ You can check the Dev Tools console for debugging information.</code></pre>
  &nbsp;
                 <input type="text" style="display: none"
                               name="last_name"                data-endpoint="POSTapi-v1-admin-users"
-               value="vmqeopfuudtdsufvyvddq"
+               value="consequatur"
                data-component="body">
     <br>
-<p>validation.min validation.max. Example: <code>vmqeopfuudtdsufvyvddq</code></p>
+<p>Le nom de l'utilisateur. Exemple: Admin Example: <code>consequatur</code></p>
         </div>
                 <div style=" padding-left: 28px;  clear: unset;">
             <b style="line-height: 2;"><code>first_name</code></b>&nbsp;&nbsp;
@@ -2242,10 +2437,10 @@ You can check the Dev Tools console for debugging information.</code></pre>
  &nbsp;
                 <input type="text" style="display: none"
                               name="first_name"                data-endpoint="POSTapi-v1-admin-users"
-               value="amniihfqcoynlazghdtqt"
+               value="consequatur"
                data-component="body">
     <br>
-<p>validation.min validation.max. Example: <code>amniihfqcoynlazghdtqt</code></p>
+<p>Le prénom de l'utilisateur. Exemple: System Example: <code>consequatur</code></p>
         </div>
                 <div style=" padding-left: 28px;  clear: unset;">
             <b style="line-height: 2;"><code>phone</code></b>&nbsp;&nbsp;
@@ -2253,21 +2448,21 @@ You can check the Dev Tools console for debugging information.</code></pre>
  &nbsp;
                 <input type="text" style="display: none"
                               name="phone"                data-endpoint="POSTapi-v1-admin-users"
-               value="qxbajwbpilpmufinl"
+               value="consequatur"
                data-component="body">
     <br>
-<p>validation.min validation.max. Example: <code>qxbajwbpilpmufinl</code></p>
+<p>Le numéro de téléphone. Exemple: +1234567890 Example: <code>consequatur</code></p>
         </div>
                 <div style=" padding-left: 28px;  clear: unset;">
             <b style="line-height: 2;"><code>birthday</code></b>&nbsp;&nbsp;
-<small>string</small>&nbsp;
+<small>date</small>&nbsp;
 <i>optional</i> &nbsp;
                 <input type="text" style="display: none"
                               name="birthday"                data-endpoint="POSTapi-v1-admin-users"
-               value="2082-11-20"
+               value="consequatur"
                data-component="body">
     <br>
-<p>validation.before validation.after. Example: <code>2082-11-20</code></p>
+<p>nullable La date de naissance. Exemple: 1990-01-01 Example: <code>consequatur</code></p>
         </div>
                 <div style=" padding-left: 28px;  clear: unset;">
             <b style="line-height: 2;"><code>email</code></b>&nbsp;&nbsp;
@@ -2275,32 +2470,23 @@ You can check the Dev Tools console for debugging information.</code></pre>
  &nbsp;
                 <input type="text" style="display: none"
                               name="email"                data-endpoint="POSTapi-v1-admin-users"
-               value="carolyne.luettgen@example.org"
+               value="qkunze@example.com"
                data-component="body">
     <br>
-<p>validation.email validation.max. Example: <code>carolyne.luettgen@example.org</code></p>
-        </div>
-                <div style=" padding-left: 28px;  clear: unset;">
-            <b style="line-height: 2;"><code>department_id</code></b>&nbsp;&nbsp;
-<small>string</small>&nbsp;
- &nbsp;
-                <input type="text" style="display: none"
-                              name="department_id"                data-endpoint="POSTapi-v1-admin-users"
-               value="consequatur"
-               data-component="body">
-    <br>
-<p>Example: <code>consequatur</code></p>
+<p>L'email de l'utilisateur. Exemple: user@inov360.com Example: <code>qkunze@example.com</code></p>
         </div>
                 <div style=" padding-left: 28px;  clear: unset;">
             <b style="line-height: 2;"><code>roles</code></b>&nbsp;&nbsp;
-<small>string</small>&nbsp;
+<small>string[]</small>&nbsp;
  &nbsp;
                 <input type="text" style="display: none"
-                              name="roles"                data-endpoint="POSTapi-v1-admin-users"
-               value="consequatur"
+                              name="roles[0]"                data-endpoint="POSTapi-v1-admin-users"
+               data-component="body">
+        <input type="text" style="display: none"
+               name="roles[1]"                data-endpoint="POSTapi-v1-admin-users"
                data-component="body">
     <br>
-<p>Example: <code>consequatur</code></p>
+<p>Les rôles à attribuer. Exemple: [&quot;admin&quot;, &quot;seller&quot;]</p>
         </div>
                 <div style=" padding-left: 28px;  clear: unset;">
             <b style="line-height: 2;"><code>email_verified_at</code></b>&nbsp;&nbsp;
@@ -2315,12 +2501,13 @@ You can check the Dev Tools console for debugging information.</code></pre>
         </div>
         </form>
 
-                    <h2 id="gestion-des-utilisateurs-POSTapi-v1-admin-reset-password">Réinitialisation du mot de passe</h2>
+                    <h2 id="gestion-des-utilisateurs-POSTapi-v1-admin-reset-password">Réinitialiser le mot de passe d&#039;un utilisateur</h2>
 
 <p>
+<small class="badge badge-darkred">requires authentication</small>
 </p>
 
-<p>Ce point de terminaison permet à l'administrateur de réinitialiser le mot de passe d'un utilisateur</p>
+<p>Permet à un administrateur de réinitialiser le mot de passe d'un utilisateur.</p>
 
 <span id="example-requests-POSTapi-v1-admin-reset-password">
 <blockquote>Example request:</blockquote>
@@ -2332,7 +2519,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
     --header "Content-Type: application/json" \
     --header "Accept: application/json" \
     --data "{
-    \"email\": \"consequatur\"
+    \"email\": \"qkunze@example.com\"
 }"
 </code></pre></div>
 
@@ -2348,7 +2535,7 @@ const headers = {
 };
 
 let body = {
-    "email": "consequatur"
+    "email": "qkunze@example.com"
 };
 
 fetch(url, {
@@ -2360,7 +2547,31 @@ fetch(url, {
 </span>
 
 <span id="example-responses-POSTapi-v1-admin-reset-password">
-</span>
+            <blockquote>
+            <p>Example response (200):</p>
+        </blockquote>
+                <pre>
+
+<code class="language-json" style="max-height: 300px;">{
+    &quot;success&quot;: true,
+    &quot;message&quot;: &quot;Mot de passe utilisateur r&eacute;initialis&eacute; avec succ&egrave;s.&quot;,
+    &quot;data&quot;: {
+        &quot;temp_password&quot;: &quot;X7k9pLm2&quot;,
+        &quot;email&quot;: &quot;user@inov360.com&quot;
+    }
+}</code>
+ </pre>
+            <blockquote>
+            <p>Example response (404):</p>
+        </blockquote>
+                <pre>
+
+<code class="language-json" style="max-height: 300px;">{
+    &quot;success&quot;: false,
+    &quot;message&quot;: &quot;Utilisateur non trouv&eacute;.&quot;
+}</code>
+ </pre>
+    </span>
 <span id="execution-results-POSTapi-v1-admin-reset-password" hidden>
     <blockquote>Received response<span
                 id="execution-response-status-POSTapi-v1-admin-reset-password"></span>:
@@ -2378,7 +2589,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
 </span>
 <form id="form-POSTapi-v1-admin-reset-password" data-method="POST"
       data-path="api/v1/admin/reset-password"
-      data-authed="0"
+      data-authed="1"
       data-hasfiles="0"
       data-isarraybody="0"
       autocomplete="off"
@@ -2437,10 +2648,10 @@ You can check the Dev Tools console for debugging information.</code></pre>
  &nbsp;
                 <input type="text" style="display: none"
                               name="email"                data-endpoint="POSTapi-v1-admin-reset-password"
-               value="consequatur"
+               value="qkunze@example.com"
                data-component="body">
     <br>
-<p>The <code>email</code> of an existing record in the users table. Example: <code>consequatur</code></p>
+<p>L'email de l'utilisateur. Exemple: user@inov360.com Example: <code>qkunze@example.com</code></p>
         </div>
         </form>
 

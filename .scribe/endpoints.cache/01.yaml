@@ -17,7 +17,7 @@ endpoints:
       subgroup: ''
       subgroupDescription: ''
       title: 'Demande de réinitialisation du mot de passe'
-      description: "Ce point de terminaison permet à l'utilisateur de faire une demande de réinitialisation de son mot de passe"
+      description: 'Permet à un utilisateur de demander la réinitialisation de son mot de passe.'
       authenticated: false
       custom: []
     headers:
@@ -30,7 +30,7 @@ endpoints:
     bodyParameters:
       email:
         name: email
-        description: 'validation.email The <code>email</code> of an existing record in the users table. validation.max.'
+        description: "L'email de l'utilisateur. Exemple: user@inov360.com"
         required: true
         example: qkunze@example.com
         type: string
@@ -41,7 +41,17 @@ endpoints:
     cleanBodyParameters:
       email: qkunze@example.com
     fileParameters: []
-    responses: []
+    responses:
+      -
+        status: 200
+        content: |-
+          {
+            "success": true,
+            "message": "Demande de réinitialisation de votre mot de passe envoyée avec succès."
+          }
+        headers: []
+        description: ''
+        custom: []
     responseFields: []
     auth: []
     controller: null
@@ -59,9 +69,9 @@ endpoints:
         Ces points de terminaisons permettent de gérer les utilisateurs de l'application.
       subgroup: ''
       subgroupDescription: ''
-      title: 'Définition du mot de passe'
-      description: "Ce point de terminaison permet à l'utilisateur de définir son mot de passe"
-      authenticated: false
+      title: 'Définir le mot de passe'
+      description: "Permet à l'utilisateur de définir son propre mot de passe."
+      authenticated: true
       custom: []
     headers:
       Content-Type: application/json
@@ -73,9 +83,9 @@ endpoints:
     bodyParameters:
       current_password:
         name: current_password
-        description: validation.min.
+        description: 'Le mot de passe actuel. Exemple: Admin@2025'
         required: true
-        example: vmqeopfuudtdsufvyvddqamniihfqcoynlazghdtqtqxbajwbpilpmufinllwloauydlsmsjury
+        example: consequatur
         type: string
         enumValues: []
         exampleWasSpecified: false
@@ -83,19 +93,50 @@ endpoints:
         custom: []
       new_password:
         name: new_password
-        description: validation.min.
+        description: 'Le nouveau mot de passe (min. 8 caractères). Exemple: NewPass@2025'
         required: true
-        example: vojcybzvrbyickznkygloigmkwxphlvazjrcnfbaqywuxhgjjmzuxjubqouzswiwxtrkimfcatb
+        example: consequatur
+        type: string
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        custom: []
+      uuid:
+        name: uuid
+        description: "L'UUID de l'utilisateur. Exemple: 550e8400-e29b-41d4-a716-446655440000"
+        required: true
+        example: 66529e01-d113-3473-8d6f-9e11e09332ea
         type: string
         enumValues: []
         exampleWasSpecified: false
         nullable: false
         custom: []
     cleanBodyParameters:
-      current_password: vmqeopfuudtdsufvyvddqamniihfqcoynlazghdtqtqxbajwbpilpmufinllwloauydlsmsjury
-      new_password: vojcybzvrbyickznkygloigmkwxphlvazjrcnfbaqywuxhgjjmzuxjubqouzswiwxtrkimfcatb
+      current_password: consequatur
+      new_password: consequatur
+      uuid: 66529e01-d113-3473-8d6f-9e11e09332ea
     fileParameters: []
-    responses: []
+    responses:
+      -
+        status: 200
+        content: |-
+          {
+            "success": true,
+            "message": "Mot de passe mis à jour avec succès."
+          }
+        headers: []
+        description: ''
+        custom: []
+      -
+        status: 422
+        content: |-
+          {
+            "success": false,
+            "message": "Le mot de passe actuel est incorrect."
+          }
+        headers: []
+        description: ''
+        custom: []
     responseFields: []
     auth: []
     controller: null
@@ -114,7 +155,7 @@ endpoints:
       subgroup: ''
       subgroupDescription: ''
       title: "Obtenir le profil de l'utilisateur connecté"
-      description: "Ce point de terminaison permet d'avoir les informations de l'utilisateur connecté."
+      description: "Récupère les informations de l'utilisateur actuellement authentifié."
       authenticated: true
       custom: []
     headers:
@@ -129,18 +170,28 @@ endpoints:
     fileParameters: []
     responses:
       -
+        status: 200
+        content: |-
+          {
+            "success": true,
+            "message": "Profil utilisateur.",
+            "data": {
+              "uuid": "550e8400-e29b-41d4-a716-446655440000",
+              "email": "admin@inov360.com"
+            }
+          }
+        headers: []
+        description: ''
+        custom: []
+      -
         status: 401
-        content: '{"message":"Utilisateur non authentifi\u00e9"}'
-        headers:
-          cache-control: 'no-cache, private'
-          content-type: application/json
-          x-ratelimit-limit: '60'
-          x-ratelimit-remaining: '59'
-          x-content-type-options: nosniff
-          x-frame-options: DENY
-          content-security-policy: "default-src 'self';script-src 'self';style-src 'self';img-src 'self' data: https://bpt001.s3.eu-central-003.backblazeb2.com;font-src 'self';connect-src 'self';frame-ancestors 'self';form-action 'self';object-src 'none';base-uri 'self';"
-          vary: Origin
-        description: null
+        content: |-
+          {
+            "success": false,
+            "message": "Utilisateur non authentifié."
+          }
+        headers: []
+        description: ''
         custom: []
     responseFields: []
     auth: []
@@ -160,7 +211,7 @@ endpoints:
       subgroup: ''
       subgroupDescription: ''
       title: "Obtenir le profil de l'utilisateur connecté"
-      description: "Ce point de terminaison permet d'avoir les informations de l'utilisateur connecté."
+      description: "Récupère les informations de l'utilisateur actuellement authentifié."
       authenticated: true
       custom: []
     headers:
@@ -175,16 +226,28 @@ endpoints:
     fileParameters: []
     responses:
       -
-        status: 500
-        content: '{"message":"Une erreur interne est survenue. Veuillez r\u00e9essayer."}'
-        headers:
-          cache-control: 'no-cache, private'
-          content-type: application/json
-          x-content-type-options: nosniff
-          x-frame-options: DENY
-          content-security-policy: "default-src 'self';script-src 'self';style-src 'self';img-src 'self' data: https://bpt001.s3.eu-central-003.backblazeb2.com;font-src 'self';connect-src 'self';frame-ancestors 'self';form-action 'self';object-src 'none';base-uri 'self';"
-          vary: Origin
-        description: null
+        status: 200
+        content: |-
+          {
+            "success": true,
+            "message": "Profil utilisateur.",
+            "data": {
+              "uuid": "550e8400-e29b-41d4-a716-446655440000",
+              "email": "admin@inov360.com"
+            }
+          }
+        headers: []
+        description: ''
+        custom: []
+      -
+        status: 401
+        content: |-
+          {
+            "success": false,
+            "message": "Utilisateur non authentifié."
+          }
+        headers: []
+        description: ''
         custom: []
     responseFields: []
     auth: []
@@ -204,7 +267,7 @@ endpoints:
       subgroup: ''
       subgroupDescription: ''
       title: "Obtenir le détail d'un utilisateur"
-      description: "Ce point de terminaison permet d'avoir le détail d'un utilisateur."
+      description: "Récupère les détails d'un utilisateur spécifique par son UUID."
       authenticated: true
       custom: []
     headers:
@@ -221,8 +284,19 @@ endpoints:
         exampleWasSpecified: false
         nullable: false
         custom: []
+      user:
+        name: user
+        description: "L'UUID de l'utilisateur. Exemple: 550e8400-e29b-41d4-a716-446655440000"
+        required: true
+        example: consequatur
+        type: string
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        custom: []
     cleanUrlParameters:
       user_uuid: f891cb8e-4860-4181-a46e-0ff2278ff2d8
+      user: consequatur
     queryParameters: []
     cleanQueryParameters: []
     bodyParameters: []
@@ -230,16 +304,30 @@ endpoints:
     fileParameters: []
     responses:
       -
-        status: 500
-        content: '{"message":"Une erreur interne est survenue. Veuillez r\u00e9essayer."}'
-        headers:
-          cache-control: 'no-cache, private'
-          content-type: application/json
-          x-content-type-options: nosniff
-          x-frame-options: DENY
-          content-security-policy: "default-src 'self';script-src 'self';style-src 'self';img-src 'self' data: https://bpt001.s3.eu-central-003.backblazeb2.com;font-src 'self';connect-src 'self';frame-ancestors 'self';form-action 'self';object-src 'none';base-uri 'self';"
-          vary: Origin
-        description: null
+        status: 200
+        content: |-
+          {
+            "success": true,
+            "message": "Utilisateur trouvé.",
+            "data": {
+              "uuid": "550e8400-e29b-41d4-a716-446655440000",
+              "last_name": "Admin",
+              "first_name": "System",
+              "email": "admin@inov360.com"
+            }
+          }
+        headers: []
+        description: ''
+        custom: []
+      -
+        status: 404
+        content: |-
+          {
+            "success": false,
+            "message": "Utilisateur non trouvé."
+          }
+        headers: []
+        description: ''
         custom: []
     responseFields: []
     auth: []
@@ -258,8 +346,8 @@ endpoints:
         Ces points de terminaisons permettent de gérer les utilisateurs de l'application.
       subgroup: ''
       subgroupDescription: ''
-      title: "Obtenir la mise à jour d'un utilisateur"
-      description: "Ce point de terminaison permet de mettre à jour les informations d'un utilisateur."
+      title: 'Mettre à jour un utilisateur'
+      description: "Met à jour les informations d'un utilisateur existant."
       authenticated: true
       custom: []
     headers:
@@ -276,16 +364,27 @@ endpoints:
         exampleWasSpecified: false
         nullable: false
         custom: []
+      user:
+        name: user
+        description: "L'UUID de l'utilisateur. Exemple: 550e8400-e29b-41d4-a716-446655440000"
+        required: true
+        example: consequatur
+        type: string
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        custom: []
     cleanUrlParameters:
       user_uuid: f891cb8e-4860-4181-a46e-0ff2278ff2d8
+      user: consequatur
     queryParameters: []
     cleanQueryParameters: []
     bodyParameters:
       last_name:
         name: last_name
-        description: 'validation.min validation.max.'
-        required: true
-        example: vmqeopfuudtdsufvyvddq
+        description: 'nullable Le nouveau nom. Exemple: AdminUpdated'
+        required: false
+        example: consequatur
         type: string
         enumValues: []
         exampleWasSpecified: false
@@ -293,9 +392,9 @@ endpoints:
         custom: []
       first_name:
         name: first_name
-        description: 'validation.min validation.max.'
-        required: true
-        example: amniihfqcoynlazghdtqt
+        description: 'nullable Le nouveau prénom. Exemple: SystemUpdated'
+        required: false
+        example: consequatur
         type: string
         enumValues: []
         exampleWasSpecified: false
@@ -303,9 +402,9 @@ endpoints:
         custom: []
       phone:
         name: phone
-        description: 'validation.min validation.max.'
-        required: true
-        example: qxbajwbpilpmufinl
+        description: 'nullable Le nouveau numéro de téléphone. Exemple: +0987654321'
+        required: false
+        example: consequatur
         type: string
         enumValues: []
         exampleWasSpecified: false
@@ -315,7 +414,7 @@ endpoints:
         name: birthday
         description: 'validation.before validation.after.'
         required: false
-        example: '2082-11-20'
+        example: '2082-11-21'
         type: string
         enumValues: []
         exampleWasSpecified: false
@@ -323,9 +422,9 @@ endpoints:
         custom: []
       email:
         name: email
-        description: 'validation.email validation.max.'
-        required: true
-        example: carolyne.luettgen@example.org
+        description: 'nullable Le nouvel email. Exemple: admin.updated@inov360.com'
+        required: false
+        example: qkunze@example.com
         type: string
         enumValues: []
         exampleWasSpecified: false
@@ -351,15 +450,44 @@ endpoints:
         exampleWasSpecified: false
         nullable: true
         custom: []
+      roles:
+        name: roles
+        description: 'nullable Les nouveaux rôles. Exemple: ["admin"]'
+        required: false
+        example:
+          - consequatur
+        type: 'string[]'
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        custom: []
     cleanBodyParameters:
-      last_name: vmqeopfuudtdsufvyvddq
-      first_name: amniihfqcoynlazghdtqt
-      phone: qxbajwbpilpmufinl
-      birthday: '2082-11-20'
-      email: carolyne.luettgen@example.org
+      last_name: consequatur
+      first_name: consequatur
+      phone: consequatur
+      birthday: '2082-11-21'
+      email: qkunze@example.com
       department_id: consequatur
+      roles:
+        - consequatur
     fileParameters: []
-    responses: []
+    responses:
+      -
+        status: 200
+        content: |-
+          {
+            "success": true,
+            "message": "Utilisateur mis à jour avec succès.",
+            "data": {
+              "uuid": "550e8400-e29b-41d4-a716-446655440000",
+              "last_name": "AdminUpdated",
+              "first_name": "SystemUpdated",
+              "email": "admin.updated@inov360.com"
+            }
+          }
+        headers: []
+        description: ''
+        custom: []
     responseFields: []
     auth: []
     controller: null
@@ -377,8 +505,8 @@ endpoints:
         Ces points de terminaisons permettent de gérer les utilisateurs de l'application.
       subgroup: ''
       subgroupDescription: ''
-      title: "Obtenir la suppression d'un rôle"
-      description: 'Ce point de terminaison permet de supprimer un utilisateur.'
+      title: 'Supprimer un utilisateur'
+      description: 'Supprime un utilisateur et ses données associées.'
       authenticated: true
       custom: []
     headers:
@@ -395,14 +523,35 @@ endpoints:
         exampleWasSpecified: false
         nullable: false
         custom: []
+      user:
+        name: user
+        description: "L'UUID de l'utilisateur. Exemple: 550e8400-e29b-41d4-a716-446655440000"
+        required: true
+        example: consequatur
+        type: string
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        custom: []
     cleanUrlParameters:
       user_uuid: f891cb8e-4860-4181-a46e-0ff2278ff2d8
+      user: consequatur
     queryParameters: []
     cleanQueryParameters: []
     bodyParameters: []
     cleanBodyParameters: []
     fileParameters: []
-    responses: []
+    responses:
+      -
+        status: 200
+        content: |-
+          {
+            "success": true,
+            "message": "Utilisateur supprimé avec succès."
+          }
+        headers: []
+        description: ''
+        custom: []
     responseFields: []
     auth: []
     controller: null
@@ -421,7 +570,7 @@ endpoints:
       subgroup: ''
       subgroupDescription: ''
       title: 'Obtenir tous les utilisateurs'
-      description: "Ce point de terminaison permet d'accéder à la liste des utilisateurs."
+      description: 'Récupère la liste de tous les utilisateurs avec leurs rôles et informations associées.'
       authenticated: true
       custom: []
     headers:
@@ -429,23 +578,51 @@ endpoints:
       Accept: application/json
     urlParameters: []
     cleanUrlParameters: []
-    queryParameters: []
-    cleanQueryParameters: []
+    queryParameters:
+      search:
+        name: search
+        description: 'Recherche par nom, prénom ou email. Exemple: admin'
+        required: false
+        example: consequatur
+        type: string
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        custom: []
+      per_page:
+        name: per_page
+        description: "Nombre d'utilisateurs par page. Exemple: 10"
+        required: false
+        example: 17
+        type: integer
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        custom: []
+    cleanQueryParameters:
+      search: consequatur
+      per_page: 17
     bodyParameters: []
     cleanBodyParameters: []
     fileParameters: []
     responses:
       -
-        status: 500
-        content: '{"message":"Une erreur interne est survenue. Veuillez r\u00e9essayer."}'
-        headers:
-          cache-control: 'no-cache, private'
-          content-type: application/json
-          x-content-type-options: nosniff
-          x-frame-options: DENY
-          content-security-policy: "default-src 'self';script-src 'self';style-src 'self';img-src 'self' data: https://bpt001.s3.eu-central-003.backblazeb2.com;font-src 'self';connect-src 'self';frame-ancestors 'self';form-action 'self';object-src 'none';base-uri 'self';"
-          vary: Origin
-        description: null
+        status: 200
+        content: |-
+          {
+            "success": true,
+            "message": "Liste des utilisateurs.",
+            "data": [
+              {
+                "uuid": "550e8400-e29b-41d4-a716-446655440000",
+                "last_name": "Admin",
+                "first_name": "System",
+                "email": "admin@inov360.com"
+              }
+            ]
+          }
+        headers: []
+        description: ''
         custom: []
     responseFields: []
     auth: []
@@ -465,7 +642,7 @@ endpoints:
       subgroup: ''
       subgroupDescription: ''
       title: 'Ajouter un utilisateur'
-      description: "Ce point de terminaison permet d'ajouter un utilisateur."
+      description: 'Crée un nouvel utilisateur avec un mot de passe temporaire et attribue des rôles.'
       authenticated: true
       custom: []
     headers:
@@ -478,9 +655,9 @@ endpoints:
     bodyParameters:
       last_name:
         name: last_name
-        description: 'validation.min validation.max.'
+        description: "Le nom de l'utilisateur. Exemple: Admin"
         required: true
-        example: vmqeopfuudtdsufvyvddq
+        example: consequatur
         type: string
         enumValues: []
         exampleWasSpecified: false
@@ -488,9 +665,9 @@ endpoints:
         custom: []
       first_name:
         name: first_name
-        description: 'validation.min validation.max.'
+        description: "Le prénom de l'utilisateur. Exemple: System"
         required: true
-        example: amniihfqcoynlazghdtqt
+        example: consequatur
         type: string
         enumValues: []
         exampleWasSpecified: false
@@ -498,9 +675,9 @@ endpoints:
         custom: []
       phone:
         name: phone
-        description: 'validation.min validation.max.'
+        description: 'Le numéro de téléphone. Exemple: +1234567890'
         required: true
-        example: qxbajwbpilpmufinl
+        example: consequatur
         type: string
         enumValues: []
         exampleWasSpecified: false
@@ -508,29 +685,19 @@ endpoints:
         custom: []
       birthday:
         name: birthday
-        description: 'validation.before validation.after.'
+        description: 'nullable La date de naissance. Exemple: 1990-01-01'
         required: false
-        example: '2082-11-20'
-        type: string
+        example: consequatur
+        type: date
         enumValues: []
         exampleWasSpecified: false
         nullable: true
         custom: []
       email:
         name: email
-        description: 'validation.email validation.max.'
+        description: "L'email de l'utilisateur. Exemple: user@inov360.com"
         required: true
-        example: carolyne.luettgen@example.org
-        type: string
-        enumValues: []
-        exampleWasSpecified: false
-        nullable: false
-        custom: []
-      department_id:
-        name: department_id
-        description: ''
-        required: true
-        example: consequatur
+        example: qkunze@example.com
         type: string
         enumValues: []
         exampleWasSpecified: false
@@ -538,10 +705,11 @@ endpoints:
         custom: []
       roles:
         name: roles
-        description: ''
+        description: 'Les rôles à attribuer. Exemple: ["admin", "seller"]'
         required: true
-        example: consequatur
-        type: string
+        example:
+          - consequatur
+        type: 'string[]'
         enumValues: []
         exampleWasSpecified: false
         nullable: false
@@ -557,15 +725,42 @@ endpoints:
         nullable: true
         custom: []
     cleanBodyParameters:
-      last_name: vmqeopfuudtdsufvyvddq
-      first_name: amniihfqcoynlazghdtqt
-      phone: qxbajwbpilpmufinl
-      birthday: '2082-11-20'
-      email: carolyne.luettgen@example.org
-      department_id: consequatur
-      roles: consequatur
+      last_name: consequatur
+      first_name: consequatur
+      phone: consequatur
+      birthday: consequatur
+      email: qkunze@example.com
+      roles:
+        - consequatur
     fileParameters: []
-    responses: []
+    responses:
+      -
+        status: 201
+        content: |-
+          {
+            "success": true,
+            "message": "Utilisateur créé avec succès.",
+            "data": {
+              "uuid": "550e8400-e29b-41d4-a716-446655440000",
+              "last_name": "Admin",
+              "first_name": "System",
+              "email": "user@inov360.com",
+              "temp_pwd": "X7k9pLm2"
+            }
+          }
+        headers: []
+        description: ''
+        custom: []
+      -
+        status: 422
+        content: |-
+          {
+            "success": false,
+            "message": "Cette adresse mail est déjà utilisée."
+          }
+        headers: []
+        description: ''
+        custom: []
     responseFields: []
     auth: []
     controller: null
@@ -583,9 +778,9 @@ endpoints:
         Ces points de terminaisons permettent de gérer les utilisateurs de l'application.
       subgroup: ''
       subgroupDescription: ''
-      title: 'Réinitialisation du mot de passe'
-      description: "Ce point de terminaison permet à l'administrateur de réinitialiser le mot de passe d'un utilisateur"
-      authenticated: false
+      title: "Réinitialiser le mot de passe d'un utilisateur"
+      description: "Permet à un administrateur de réinitialiser le mot de passe d'un utilisateur."
+      authenticated: true
       custom: []
     headers:
       Content-Type: application/json
@@ -597,18 +792,42 @@ endpoints:
     bodyParameters:
       email:
         name: email
-        description: 'The <code>email</code> of an existing record in the users table.'
+        description: "L'email de l'utilisateur. Exemple: user@inov360.com"
         required: true
-        example: consequatur
+        example: qkunze@example.com
         type: string
         enumValues: []
         exampleWasSpecified: false
         nullable: false
         custom: []
     cleanBodyParameters:
-      email: consequatur
+      email: qkunze@example.com
     fileParameters: []
-    responses: []
+    responses:
+      -
+        status: 200
+        content: |-
+          {
+            "success": true,
+            "message": "Mot de passe utilisateur réinitialisé avec succès.",
+            "data": {
+              "temp_password": "X7k9pLm2",
+              "email": "user@inov360.com"
+            }
+          }
+        headers: []
+        description: ''
+        custom: []
+      -
+        status: 404
+        content: |-
+          {
+            "success": false,
+            "message": "Utilisateur non trouvé."
+          }
+        headers: []
+        description: ''
+        custom: []
     responseFields: []
     auth: []
     controller: null

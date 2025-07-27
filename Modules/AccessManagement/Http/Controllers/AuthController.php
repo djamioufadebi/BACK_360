@@ -18,6 +18,7 @@ use Modules\AccessManagement\Transformers\UserResource;
  */
 class AuthController extends Controller
 {
+
     /**
      * __construct
      *
