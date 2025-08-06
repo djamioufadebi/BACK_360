@@ -14,6 +14,7 @@ use Modules\AccessManagement\Services\PermissionService;
  */
 class PermissionController extends Controller
 {
+
     /**
      * __construct
      *
@@ -198,4 +199,5 @@ class PermissionController extends Controller
         $this->permission_service->deletePermission($id);
         return successResponse('Permission supprimée avec succès');
     }
+
 }
