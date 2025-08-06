@@ -365,3 +365,6 @@ Stack trace:
 #62 C:\laragon\www\BnT-GROUP\backend\vendor\laravel\framework\src\Illuminate\Foundation\Console\Kernel.php(201): Symfony\Component\Console\Application->run(Object(Symfony\Component\Console\Input\ArgvInput), Object(Symfony\Component\Console\Output\ConsoleOutput))
 #63 C:\laragon\www\BnT-GROUP\backend\artisan(35): Illuminate\Foundation\Console\Kernel->handle(Object(Symfony\Component\Console\Input\ArgvInput), Object(Symfony\Component\Console\Output\ConsoleOutput))
 #64 {main}  
+[2025-08-01 15:22:01] local.INFO: Connexion réussie pour admin@inov360.com  
+[2025-08-01 15:26:36] local.INFO: Connexion réussie pour admin@inov360.com  
+[2025-08-01 15:39:57] local.INFO: Département créé avec succès  

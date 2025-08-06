@@ -32,6 +32,7 @@ class AuthService
     {
         // Mettre l'id de la ligne dans la table oauth_clients
         $client_id = env('PASSPORT_CLIENT_ID');
+        //$client_id = Config('');
 
         $client_secret = env('PASSPORT_CLIENT_SECRET');
 

@@ -62,6 +62,7 @@ class AuthController extends Controller
     {
         try {
             $credentials = $request->only('email', 'password');
+
             if (!$authenticated_user = $this->auth_service->authenticate($credentials)) {
                 Log::warning("Échec de connexion pour {$request->email}");
                 return unauthorizedResponse('Email et/ou mot de passe incorrects.');

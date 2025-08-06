@@ -8,7 +8,7 @@ use Modules\AccessManagement\Repositories\Eloquent\PermissionRepository;
 use Spatie\Permission\Models\Permission;
 
 class PermissionService
-{    
+{
     /**
      * __construct
      *
@@ -16,9 +16,9 @@ class PermissionService
      * @return void
      */
     public function __construct(protected PermissionRepository $permission_repository) {}
-    
-    
-        
+
+
+
     /**
      * Appelle le repository pour récupérer la liste des permissions
      *
@@ -28,8 +28,8 @@ class PermissionService
     {
         return $this->permission_repository->getAllPermissions();
     }
-    
-       
+
+
     /**
      * Appelle le repository pour récupérer une permission par son identifiant
      *
@@ -45,8 +45,8 @@ class PermissionService
 
         return $permission;
     }
-    
-       
+
+
     /**
      * Appelle le repository pour créer une permission
      *
@@ -57,8 +57,8 @@ class PermissionService
     {
         return $this->permission_repository->createPermission($permission);
     }
-    
-       
+
+
     /**
      * Appelle le repository pour mettre à jour une permission
      *
@@ -70,7 +70,7 @@ class PermissionService
     {
         return $this->permission_repository->updatePermission($permission_id, $new_data);
     }
-    
+
     /**
      * Appelle le repository pour supprimer une permission
      *
