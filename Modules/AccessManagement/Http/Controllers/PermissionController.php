@@ -14,7 +14,6 @@ use Modules\AccessManagement\Services\PermissionService;
  */
 class PermissionController extends Controller
 {
-
     /**
      * __construct
      *
