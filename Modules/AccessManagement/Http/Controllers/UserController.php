@@ -86,12 +86,9 @@ class UserController extends Controller
      */
     public function store(StoreUserRequest $user_request)
     {
-
         $user = $this->user_service->storeUser($user_request->validated());
         Log::info('Utilisateur créé avec succès');
-
         return createdResponse('Utilisateur créé avec succès', new UserResource($user));
-
     }
 
     /**

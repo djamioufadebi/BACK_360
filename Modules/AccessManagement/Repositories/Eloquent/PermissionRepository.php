@@ -7,8 +7,8 @@ use Modules\AccessManagement\Repositories\Contracts\PermissionRepositoryInterfac
 use Spatie\Permission\Models\Permission;
 
 class PermissionRepository implements PermissionRepositoryInterface
-{    
-        
+{
+
     /**
      * Retourne la liste des permission dans une collection
      *
@@ -18,10 +18,9 @@ class PermissionRepository implements PermissionRepositoryInterface
     {
         $permissions = Permission::all();
         return $permissions;
-
     }
-    
-  
+
+
     /**
      * Retourne une permission par son identifiant
      *
@@ -32,8 +31,8 @@ class PermissionRepository implements PermissionRepositoryInterface
     {
         return Permission::findOrFail($permission_id);
     }
-    
-        
+
+
     /**
      * Retourne une permission après création
      *
@@ -44,8 +43,7 @@ class PermissionRepository implements PermissionRepositoryInterface
     {
         return Permission::create($data);
     }
-    
-      
+
     /**
      * Retourne une permission après mise à jour
      *
@@ -62,8 +60,8 @@ class PermissionRepository implements PermissionRepositoryInterface
 
         return $permission;
     }
-    
-       
+
+
     /**
      * Retourne une valeur booléenne suite à la suppression
      *

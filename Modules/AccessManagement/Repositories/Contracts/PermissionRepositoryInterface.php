@@ -6,16 +6,16 @@ use Illuminate\Database\Eloquent\Collection;
 use Spatie\Permission\Models\Permission;
 
 interface PermissionRepositoryInterface
-{    
-      
+{
+
     /**
      * getAllPermissions
      *
      * @return Collection
      */
     public function getAllPermissions(): Collection;
-    
-    
+
+
     /**
      * getPermissionById
      *
@@ -23,8 +23,8 @@ interface PermissionRepositoryInterface
      * @return Permission
      */
     public function getPermissionById($permission_id): Permission;
-    
-      
+
+
     /**
      * createPermission
      *
@@ -32,8 +32,8 @@ interface PermissionRepositoryInterface
      * @return Permission
      */
     public function createPermission($sata): Permission;
-    
-      
+
+
     /**
      * updatePermission
      *
@@ -42,8 +42,8 @@ interface PermissionRepositoryInterface
      * @return Permission
      */
     public function updatePermission($permission_id, $new_data): Permission;
-    
-      
+
+
     /**
      * deletePermission
      *
@@ -51,4 +51,6 @@ interface PermissionRepositoryInterface
      * @return bool
      */
     public function deletePermission($permission_id): bool;
+
+
 }

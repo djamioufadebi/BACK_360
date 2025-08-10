@@ -59,7 +59,6 @@ class UserRepository implements UserRepositoryInterface
     public function createUser($data): User
     {
         $user = User::create($data);
-
         return $user;
     }
 
