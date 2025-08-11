@@ -28,6 +28,5 @@ class UpdateGroupRequest extends FormRequest
             'name.unique' => 'Un groupe avec ce nom existe déjà.',
             'description.string' => 'La description doit être une chaîne de caractères.'
         ];
-
     }
 }
