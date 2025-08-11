@@ -1,4 +1,5 @@
 {
     "HRManagement": true,
-    "AccessManagement": true
+    "AccessManagement": true,
+    "AdministrativeManagement": true
 }

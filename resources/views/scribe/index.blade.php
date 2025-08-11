@@ -212,6 +212,152 @@ Supprime un employé spécifique par son UUID.</a>
                                                                     </ul>
                                                                         </ul>
                             </ul>
+                    <ul id="tocify-header-administration-groupes" class="tocify-header">
+                <li class="tocify-item level-1" data-unique="administration-groupes">
+                    <a href="#administration-groupes">Administration - Groupes</a>
+                </li>
+                                    <ul id="tocify-subheader-administration-groupes" class="tocify-subheader">
+                                                    <li class="tocify-item level-2" data-unique="administration-groupes-GETapi-v1-admin-groups">
+                                <a href="#administration-groupes-GETapi-v1-admin-groups">Obtenir tous les groupes
+
+Récupère la liste paginée des groupes avec une recherche optionnelle par nom et une personnalisation de la pagination.
+L'endpoint prend en compte les paramètres de recherche et de tri définis dans le repository.</a>
+                            </li>
+                                                                                <li class="tocify-item level-2" data-unique="administration-groupes-POSTapi-v1-admin-groups">
+                                <a href="#administration-groupes-POSTapi-v1-admin-groups">Créer un groupe
+
+Crée un nouveau groupe avec les données fournies, en validant les entrées via un FormRequest.
+L'UUID est généré automatiquement par le modèle.</a>
+                            </li>
+                                                                                <li class="tocify-item level-2" data-unique="administration-groupes-gestion-des-groupes-afficher-un-groupe-recupere-les-details-dun-groupe-specifique-par-son-id">
+                                <a href="#administration-groupes-gestion-des-groupes-afficher-un-groupe-recupere-les-details-dun-groupe-specifique-par-son-id">Gestion des groupes
+
+Afficher un groupe
+
+Récupère les détails d'un groupe spécifique par son ID.</a>
+                            </li>
+                                                            <ul id="tocify-subheader-administration-groupes-gestion-des-groupes-afficher-un-groupe-recupere-les-details-dun-groupe-specifique-par-son-id" class="tocify-subheader">
+                                                                            <li class="tocify-item level-3" data-unique="administration-groupes-GETapi-v1-admin-groups--uuid-">
+                                            <a href="#administration-groupes-GETapi-v1-admin-groups--uuid-">GET api/v1/admin/groups/{uuid}</a>
+                                        </li>
+                                                                    </ul>
+                                                                                <li class="tocify-item level-2" data-unique="administration-groupes-gestion-des-groupes-mettre-a-jour-un-groupe-met-a-jour-les-informations-dun-groupe-existant-par-son-uuid">
+                                <a href="#administration-groupes-gestion-des-groupes-mettre-a-jour-un-groupe-met-a-jour-les-informations-dun-groupe-existant-par-son-uuid">Gestion des groupes
+
+Mettre à jour un groupe
+
+Met à jour les informations d'un groupe existant par son UUID.</a>
+                            </li>
+                                                            <ul id="tocify-subheader-administration-groupes-gestion-des-groupes-mettre-a-jour-un-groupe-met-a-jour-les-informations-dun-groupe-existant-par-son-uuid" class="tocify-subheader">
+                                                                            <li class="tocify-item level-3" data-unique="administration-groupes-PUTapi-v1-admin-groups--uuid-">
+                                            <a href="#administration-groupes-PUTapi-v1-admin-groups--uuid-">PUT api/v1/admin/groups/{uuid}</a>
+                                        </li>
+                                                                    </ul>
+                                                                                <li class="tocify-item level-2" data-unique="administration-groupes-gestion-des-groupes-supprimer-un-groupe-supprime-un-groupe-specifique-par-son-uuid-en-supprimant-egalement-les-associations-avec-les-employes">
+                                <a href="#administration-groupes-gestion-des-groupes-supprimer-un-groupe-supprime-un-groupe-specifique-par-son-uuid-en-supprimant-egalement-les-associations-avec-les-employes">Gestion des groupes
+
+Supprimer un groupe
+
+Supprime un groupe spécifique par son UUID, en supprimant également les associations avec les employés.</a>
+                            </li>
+                                                            <ul id="tocify-subheader-administration-groupes-gestion-des-groupes-supprimer-un-groupe-supprime-un-groupe-specifique-par-son-uuid-en-supprimant-egalement-les-associations-avec-les-employes" class="tocify-subheader">
+                                                                            <li class="tocify-item level-3" data-unique="administration-groupes-DELETEapi-v1-admin-groups--uuid-">
+                                            <a href="#administration-groupes-DELETEapi-v1-admin-groups--uuid-">DELETE api/v1/admin/groups/{uuid}</a>
+                                        </li>
+                                                                    </ul>
+                                                                                <li class="tocify-item level-2" data-unique="administration-groupes-gestion-des-employes-dans-les-groupes-ajouter-un-employe-a-un-groupe-ajoute-un-employe-specifique-a-un-groupe">
+                                <a href="#administration-groupes-gestion-des-employes-dans-les-groupes-ajouter-un-employe-a-un-groupe-ajoute-un-employe-specifique-a-un-groupe">Gestion des employés dans les groupes
+
+Ajouter un employé à un groupe
+
+Ajoute un employé spécifique à un groupe.</a>
+                            </li>
+                                                            <ul id="tocify-subheader-administration-groupes-gestion-des-employes-dans-les-groupes-ajouter-un-employe-a-un-groupe-ajoute-un-employe-specifique-a-un-groupe" class="tocify-subheader">
+                                                                            <li class="tocify-item level-3" data-unique="administration-groupes-POSTapi-v1-admin-groups--group_uuid--employees">
+                                            <a href="#administration-groupes-POSTapi-v1-admin-groups--group_uuid--employees">POST api/v1/admin/groups/{group_uuid}/employees</a>
+                                        </li>
+                                                                    </ul>
+                                                                                <li class="tocify-item level-2" data-unique="administration-groupes-gestion-des-employes-dans-les-groupes-supprimer-un-employe-dun-groupe-supprime-un-employe-specifique-dun-groupe-en-utilisant-les-uuid-respectifs">
+                                <a href="#administration-groupes-gestion-des-employes-dans-les-groupes-supprimer-un-employe-dun-groupe-supprime-un-employe-specifique-dun-groupe-en-utilisant-les-uuid-respectifs">Gestion des employés dans les groupes
+
+Supprimer un employé d'un groupe
+
+Supprime un employé spécifique d'un groupe en utilisant les UUID respectifs.</a>
+                            </li>
+                                                            <ul id="tocify-subheader-administration-groupes-gestion-des-employes-dans-les-groupes-supprimer-un-employe-dun-groupe-supprime-un-employe-specifique-dun-groupe-en-utilisant-les-uuid-respectifs" class="tocify-subheader">
+                                                                            <li class="tocify-item level-3" data-unique="administration-groupes-DELETEapi-v1-admin-groups--group_uuid--employees--employee_uuid-">
+                                            <a href="#administration-groupes-DELETEapi-v1-admin-groups--group_uuid--employees--employee_uuid-">DELETE api/v1/admin/groups/{group_uuid}/employees/{employee_uuid}</a>
+                                        </li>
+                                                                    </ul>
+                                                                        </ul>
+                            </ul>
+                    <ul id="tocify-header-administration-permissions" class="tocify-header">
+                <li class="tocify-item level-1" data-unique="administration-permissions">
+                    <a href="#administration-permissions">Administration - Permissions</a>
+                </li>
+                                    <ul id="tocify-subheader-administration-permissions" class="tocify-subheader">
+                                                    <li class="tocify-item level-2" data-unique="administration-permissions-gestion-des-permissions-obtenir-le-detail-dune-permission-ce-point-de-terminaison-permet-davoir-le-detail-dune-permission-specifique-par-son-id">
+                                <a href="#administration-permissions-gestion-des-permissions-obtenir-le-detail-dune-permission-ce-point-de-terminaison-permet-davoir-le-detail-dune-permission-specifique-par-son-id">Gestion des permissions
+
+Obtenir le détail d'une permission
+
+Ce point de terminaison permet d'avoir le détail d'une permission spécifique par son ID.</a>
+                            </li>
+                                                            <ul id="tocify-subheader-administration-permissions-gestion-des-permissions-obtenir-le-detail-dune-permission-ce-point-de-terminaison-permet-davoir-le-detail-dune-permission-specifique-par-son-id" class="tocify-subheader">
+                                                                            <li class="tocify-item level-3" data-unique="administration-permissions-GETapi-v1-admin-permissions--id-">
+                                            <a href="#administration-permissions-GETapi-v1-admin-permissions--id-">GET api/v1/admin/permissions/{id}</a>
+                                        </li>
+                                                                    </ul>
+                                                                                <li class="tocify-item level-2" data-unique="administration-permissions-gestion-des-permissions-mettre-a-jour-une-permission-ce-point-de-terminaison-permet-de-mettre-a-jour-les-informations-dune-permission-existante">
+                                <a href="#administration-permissions-gestion-des-permissions-mettre-a-jour-une-permission-ce-point-de-terminaison-permet-de-mettre-a-jour-les-informations-dune-permission-existante">Gestion des permissions
+
+Mettre à jour une permission
+
+Ce point de terminaison permet de mettre à jour les informations d'une permission existante.</a>
+                            </li>
+                                                            <ul id="tocify-subheader-administration-permissions-gestion-des-permissions-mettre-a-jour-une-permission-ce-point-de-terminaison-permet-de-mettre-a-jour-les-informations-dune-permission-existante" class="tocify-subheader">
+                                                                            <li class="tocify-item level-3" data-unique="administration-permissions-PUTapi-v1-admin-permissions--id-">
+                                            <a href="#administration-permissions-PUTapi-v1-admin-permissions--id-">PUT api/v1/admin/permissions/{id}</a>
+                                        </li>
+                                                                    </ul>
+                                                                                <li class="tocify-item level-2" data-unique="administration-permissions-gestion-des-permissions-supprimer-une-permission-ce-point-de-terminaison-permet-de-supprimer-une-permission-specifique-par-son-id">
+                                <a href="#administration-permissions-gestion-des-permissions-supprimer-une-permission-ce-point-de-terminaison-permet-de-supprimer-une-permission-specifique-par-son-id">Gestion des permissions
+
+Supprimer une permission
+
+Ce point de terminaison permet de supprimer une permission spécifique par son ID.</a>
+                            </li>
+                                                            <ul id="tocify-subheader-administration-permissions-gestion-des-permissions-supprimer-une-permission-ce-point-de-terminaison-permet-de-supprimer-une-permission-specifique-par-son-id" class="tocify-subheader">
+                                                                            <li class="tocify-item level-3" data-unique="administration-permissions-DELETEapi-v1-admin-permissions--id-">
+                                            <a href="#administration-permissions-DELETEapi-v1-admin-permissions--id-">DELETE api/v1/admin/permissions/{id}</a>
+                                        </li>
+                                                                    </ul>
+                                                                                <li class="tocify-item level-2" data-unique="administration-permissions-gestion-des-permissions-obtenir-toutes-les-permissions-ce-point-de-terminaison-permet-dacceder-a-la-liste-paginee-des-permissions-disponibles">
+                                <a href="#administration-permissions-gestion-des-permissions-obtenir-toutes-les-permissions-ce-point-de-terminaison-permet-dacceder-a-la-liste-paginee-des-permissions-disponibles">Gestion des permissions
+
+Obtenir toutes les permissions
+
+Ce point de terminaison permet d'accéder à la liste paginée des permissions disponibles.</a>
+                            </li>
+                                                            <ul id="tocify-subheader-administration-permissions-gestion-des-permissions-obtenir-toutes-les-permissions-ce-point-de-terminaison-permet-dacceder-a-la-liste-paginee-des-permissions-disponibles" class="tocify-subheader">
+                                                                            <li class="tocify-item level-3" data-unique="administration-permissions-GETapi-v1-admin-permissions">
+                                            <a href="#administration-permissions-GETapi-v1-admin-permissions">GET api/v1/admin/permissions</a>
+                                        </li>
+                                                                    </ul>
+                                                                                <li class="tocify-item level-2" data-unique="administration-permissions-gestion-des-permissions-ajouter-une-permission-ce-point-de-terminaison-permet-dajouter-une-nouvelle-permission">
+                                <a href="#administration-permissions-gestion-des-permissions-ajouter-une-permission-ce-point-de-terminaison-permet-dajouter-une-nouvelle-permission">Gestion des permissions
+
+Ajouter une permission
+
+Ce point de terminaison permet d'ajouter une nouvelle permission.</a>
+                            </li>
+                                                            <ul id="tocify-subheader-administration-permissions-gestion-des-permissions-ajouter-une-permission-ce-point-de-terminaison-permet-dajouter-une-nouvelle-permission" class="tocify-subheader">
+                                                                            <li class="tocify-item level-3" data-unique="administration-permissions-POSTapi-v1-admin-permissions">
+                                            <a href="#administration-permissions-POSTapi-v1-admin-permissions">POST api/v1/admin/permissions</a>
+                                        </li>
+                                                                    </ul>
+                                                                        </ul>
+                            </ul>
                     <ul id="tocify-header-authentification" class="tocify-header">
                 <li class="tocify-item level-1" data-unique="authentification">
                     <a href="#authentification">Authentification</a>
@@ -235,6 +381,9 @@ Supprime un employé spécifique par son UUID.</a>
                             </li>
                                                                                 <li class="tocify-item level-2" data-unique="endpoints-POSTapi-email-resend">
                                 <a href="#endpoints-POSTapi-email-resend">POST api/email/resend</a>
+                            </li>
+                                                                                <li class="tocify-item level-2" data-unique="endpoints-GETapi-administrativemanagement">
+                                <a href="#endpoints-GETapi-administrativemanagement">GET api/administrativemanagement</a>
                             </li>
                                                                         </ul>
                             </ul>
@@ -289,26 +438,11 @@ Supprime un employé spécifique par son UUID.</a>
                                                                                 <li class="tocify-item level-2" data-unique="roles-and-permissions-DELETEapi-v1-admin-roles--id-">
                                 <a href="#roles-and-permissions-DELETEapi-v1-admin-roles--id-">Obtenir la suppression d'un rôle</a>
                             </li>
-                                                                                <li class="tocify-item level-2" data-unique="roles-and-permissions-GETapi-v1-admin-permissions--id-">
-                                <a href="#roles-and-permissions-GETapi-v1-admin-permissions--id-">Obtenir le détail d'une permission</a>
-                            </li>
-                                                                                <li class="tocify-item level-2" data-unique="roles-and-permissions-PUTapi-v1-admin-permissions--id-">
-                                <a href="#roles-and-permissions-PUTapi-v1-admin-permissions--id-">Obtenir la mise à jour d'une permission</a>
-                            </li>
-                                                                                <li class="tocify-item level-2" data-unique="roles-and-permissions-DELETEapi-v1-admin-permissions--id-">
-                                <a href="#roles-and-permissions-DELETEapi-v1-admin-permissions--id-">Obtenir la suppression d'une permission</a>
-                            </li>
                                                                                 <li class="tocify-item level-2" data-unique="roles-and-permissions-GETapi-v1-admin-roles">
                                 <a href="#roles-and-permissions-GETapi-v1-admin-roles">Obtenir tous les rôles</a>
                             </li>
                                                                                 <li class="tocify-item level-2" data-unique="roles-and-permissions-POSTapi-v1-admin-roles">
                                 <a href="#roles-and-permissions-POSTapi-v1-admin-roles">Ajouter un rôle</a>
-                            </li>
-                                                                                <li class="tocify-item level-2" data-unique="roles-and-permissions-GETapi-v1-admin-permissions">
-                                <a href="#roles-and-permissions-GETapi-v1-admin-permissions">Obtenir toutes les permissions</a>
-                            </li>
-                                                                                <li class="tocify-item level-2" data-unique="roles-and-permissions-POSTapi-v1-admin-permissions">
-                                <a href="#roles-and-permissions-POSTapi-v1-admin-permissions">Ajouter une permission</a>
                             </li>
                                                                         </ul>
                             </ul>
@@ -321,7 +455,7 @@ Supprime un employé spécifique par son UUID.</a>
     </ul>
 
     <ul class="toc-footer" id="last-updated">
-        <li>Last updated: July 27, 2025</li>
+        <li>Last updated: August 11, 2025</li>
     </ul>
 </div>
 
@@ -2731,6 +2865,2281 @@ You can check the Dev Tools console for debugging information.</code></pre>
             </div>
                     </form>
 
+                <h1 id="administration-groupes">Administration - Groupes</h1>
+
+    
+
+                                <h2 id="administration-groupes-GETapi-v1-admin-groups">Obtenir tous les groupes
+
+Récupère la liste paginée des groupes avec une recherche optionnelle par nom et une personnalisation de la pagination.
+L&#039;endpoint prend en compte les paramètres de recherche et de tri définis dans le repository.</h2>
+
+<p>
+<small class="badge badge-darkred">requires authentication</small>
+</p>
+
+
+
+<span id="example-requests-GETapi-v1-admin-groups">
+<blockquote>Example request:</blockquote>
+
+
+<div class="bash-example">
+    <pre><code class="language-bash">curl --request GET \
+    --get "http://127.0.0.1:8000/api/v1/admin/groups?search=consequatur&amp;per_page=17&amp;sort_by=consequatur&amp;sort_order=consequatur" \
+    --header "Content-Type: application/json" \
+    --header "Accept: application/json"</code></pre></div>
+
+
+<div class="javascript-example">
+    <pre><code class="language-javascript">const url = new URL(
+    "http://127.0.0.1:8000/api/v1/admin/groups"
+);
+
+const params = {
+    "search": "consequatur",
+    "per_page": "17",
+    "sort_by": "consequatur",
+    "sort_order": "consequatur",
+};
+Object.keys(params)
+    .forEach(key =&gt; url.searchParams.append(key, params[key]));
+
+const headers = {
+    "Content-Type": "application/json",
+    "Accept": "application/json",
+};
+
+fetch(url, {
+    method: "GET",
+    headers,
+}).then(response =&gt; response.json());</code></pre></div>
+
+</span>
+
+<span id="example-responses-GETapi-v1-admin-groups">
+            <blockquote>
+            <p>Example response (200):</p>
+        </blockquote>
+                <pre>
+
+<code class="language-json" style="max-height: 300px;">{
+    &quot;success&quot;: true,
+    &quot;message&quot;: &quot;Liste des groupes&quot;,
+    &quot;data&quot;: {
+        &quot;data&quot;: [
+            {
+                &quot;uuid&quot;: &quot;550e8400-e29b-41d4-a716-446655440000&quot;,
+                &quot;id&quot;: 1,
+                &quot;name&quot;: &quot;IT Team&quot;,
+                &quot;description&quot;: &quot;&Eacute;quipe informatique&quot;,
+                &quot;created_by&quot;: 1,
+                &quot;created_at&quot;: &quot;2025-08-11T06:00:00Z&quot;,
+                &quot;updated_at&quot;: &quot;2025-08-11T06:00:00Z&quot;,
+                &quot;employees&quot;: []
+            }
+        ],
+        &quot;links&quot;: {
+            &quot;first&quot;: &quot;http://your-app.test/api/groups?page=1&quot;,
+            &quot;last&quot;: &quot;http://your-app.test/api/groups?page=2&quot;,
+            &quot;prev&quot;: null,
+            &quot;next&quot;: &quot;http://your-app.test/api/groups?page=2&quot;
+        },
+        &quot;meta&quot;: {
+            &quot;current_page&quot;: 1,
+            &quot;from&quot;: 1,
+            &quot;last_page&quot;: 2,
+            &quot;path&quot;: &quot;http://your-app.test/api/groups&quot;,
+            &quot;per_page&quot;: 10,
+            &quot;to&quot;: 10,
+            &quot;total&quot;: 15
+        }
+    }
+}</code>
+ </pre>
+            <blockquote>
+            <p>Example response (401):</p>
+        </blockquote>
+                <pre>
+
+<code class="language-json" style="max-height: 300px;">{
+    &quot;success&quot;: false,
+    &quot;message&quot;: &quot;Non autoris&eacute;.&quot;
+}</code>
+ </pre>
+    </span>
+<span id="execution-results-GETapi-v1-admin-groups" hidden>
+    <blockquote>Received response<span
+                id="execution-response-status-GETapi-v1-admin-groups"></span>:
+    </blockquote>
+    <pre class="json"><code id="execution-response-content-GETapi-v1-admin-groups"
+      data-empty-response-text="<Empty response>" style="max-height: 400px;"></code></pre>
+</span>
+<span id="execution-error-GETapi-v1-admin-groups" hidden>
+    <blockquote>Request failed with error:</blockquote>
+    <pre><code id="execution-error-message-GETapi-v1-admin-groups">
+
+Tip: Check that you&#039;re properly connected to the network.
+If you&#039;re a maintainer of ths API, verify that your API is running and you&#039;ve enabled CORS.
+You can check the Dev Tools console for debugging information.</code></pre>
+</span>
+<form id="form-GETapi-v1-admin-groups" data-method="GET"
+      data-path="api/v1/admin/groups"
+      data-authed="1"
+      data-hasfiles="0"
+      data-isarraybody="0"
+      autocomplete="off"
+      onsubmit="event.preventDefault(); executeTryOut('GETapi-v1-admin-groups', this);">
+    <h3>
+        Request&nbsp;&nbsp;&nbsp;
+                    <button type="button"
+                    style="background-color: #8fbcd4; padding: 5px 10px; border-radius: 5px; border-width: thin;"
+                    id="btn-tryout-GETapi-v1-admin-groups"
+                    onclick="tryItOut('GETapi-v1-admin-groups');">Try it out ⚡
+            </button>
+            <button type="button"
+                    style="background-color: #c97a7e; padding: 5px 10px; border-radius: 5px; border-width: thin;"
+                    id="btn-canceltryout-GETapi-v1-admin-groups"
+                    onclick="cancelTryOut('GETapi-v1-admin-groups');" hidden>Cancel 🛑
+            </button>&nbsp;&nbsp;
+            <button type="submit"
+                    style="background-color: #6ac174; padding: 5px 10px; border-radius: 5px; border-width: thin;"
+                    id="btn-executetryout-GETapi-v1-admin-groups"
+                    data-initial-text="Send Request 💥"
+                    data-loading-text="⏱ Sending..."
+                    hidden>Send Request 💥
+            </button>
+            </h3>
+            <p>
+            <small class="badge badge-green">GET</small>
+            <b><code>api/v1/admin/groups</code></b>
+        </p>
+                <h4 class="fancy-heading-panel"><b>Headers</b></h4>
+                                <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>Content-Type</code></b>&nbsp;&nbsp;
+&nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="Content-Type"                data-endpoint="GETapi-v1-admin-groups"
+               value="application/json"
+               data-component="header">
+    <br>
+<p>Example: <code>application/json</code></p>
+            </div>
+                                <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>Accept</code></b>&nbsp;&nbsp;
+&nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="Accept"                data-endpoint="GETapi-v1-admin-groups"
+               value="application/json"
+               data-component="header">
+    <br>
+<p>Example: <code>application/json</code></p>
+            </div>
+                            <h4 class="fancy-heading-panel"><b>Query Parameters</b></h4>
+                                    <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>search</code></b>&nbsp;&nbsp;
+<small>string</small>&nbsp;
+<i>optional</i> &nbsp;
+                <input type="text" style="display: none"
+                              name="search"                data-endpoint="GETapi-v1-admin-groups"
+               value="consequatur"
+               data-component="query">
+    <br>
+<p>Recherche par nom ou description. Exemple: IT Example: <code>consequatur</code></p>
+            </div>
+                                    <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>per_page</code></b>&nbsp;&nbsp;
+<small>integer</small>&nbsp;
+<i>optional</i> &nbsp;
+                <input type="number" style="display: none"
+               step="any"               name="per_page"                data-endpoint="GETapi-v1-admin-groups"
+               value="17"
+               data-component="query">
+    <br>
+<p>Nombre d'éléments par page. Valeur par défaut: 10. Exemple: 15 Example: <code>17</code></p>
+            </div>
+                                    <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>sort_by</code></b>&nbsp;&nbsp;
+<small>string</small>&nbsp;
+<i>optional</i> &nbsp;
+                <input type="text" style="display: none"
+                              name="sort_by"                data-endpoint="GETapi-v1-admin-groups"
+               value="consequatur"
+               data-component="query">
+    <br>
+<p>Champ de tri. Valeurs possibles: name, created_at, updated_at. Par défaut: created_at Example: <code>consequatur</code></p>
+            </div>
+                                    <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>sort_order</code></b>&nbsp;&nbsp;
+<small>string</small>&nbsp;
+<i>optional</i> &nbsp;
+                <input type="text" style="display: none"
+                              name="sort_order"                data-endpoint="GETapi-v1-admin-groups"
+               value="consequatur"
+               data-component="query">
+    <br>
+<p>Ordre de tri. Valeurs possibles: asc, desc. Par défaut: desc Example: <code>consequatur</code></p>
+            </div>
+                </form>
+
+                    <h2 id="administration-groupes-POSTapi-v1-admin-groups">Créer un groupe
+
+Crée un nouveau groupe avec les données fournies, en validant les entrées via un FormRequest.
+L&#039;UUID est généré automatiquement par le modèle.</h2>
+
+<p>
+<small class="badge badge-darkred">requires authentication</small>
+</p>
+
+
+
+<span id="example-requests-POSTapi-v1-admin-groups">
+<blockquote>Example request:</blockquote>
+
+
+<div class="bash-example">
+    <pre><code class="language-bash">curl --request POST \
+    "http://127.0.0.1:8000/api/v1/admin/groups" \
+    --header "Content-Type: application/json" \
+    --header "Accept: application/json" \
+    --data "{
+    \"name\": \"consequatur\",
+    \"description\": \"Dolores dolorum amet iste laborum eius est dolor.\",
+    \"created_by\": 17
+}"
+</code></pre></div>
+
+
+<div class="javascript-example">
+    <pre><code class="language-javascript">const url = new URL(
+    "http://127.0.0.1:8000/api/v1/admin/groups"
+);
+
+const headers = {
+    "Content-Type": "application/json",
+    "Accept": "application/json",
+};
+
+let body = {
+    "name": "consequatur",
+    "description": "Dolores dolorum amet iste laborum eius est dolor.",
+    "created_by": 17
+};
+
+fetch(url, {
+    method: "POST",
+    headers,
+    body: JSON.stringify(body),
+}).then(response =&gt; response.json());</code></pre></div>
+
+</span>
+
+<span id="example-responses-POSTapi-v1-admin-groups">
+            <blockquote>
+            <p>Example response (201):</p>
+        </blockquote>
+                <pre>
+
+<code class="language-json" style="max-height: 300px;">{
+    &quot;success&quot;: true,
+    &quot;message&quot;: &quot;Groupe cr&eacute;&eacute; avec succ&egrave;s&quot;,
+    &quot;data&quot;: {
+        &quot;uuid&quot;: &quot;550e8400-e29b-41d4-a716-446655440000&quot;,
+        &quot;id&quot;: 1,
+        &quot;name&quot;: &quot;IT Team&quot;,
+        &quot;description&quot;: &quot;&Eacute;quipe informatique&quot;,
+        &quot;created_by&quot;: 1,
+        &quot;created_at&quot;: &quot;2025-08-11T06:00:00Z&quot;,
+        &quot;updated_at&quot;: &quot;2025-08-11T06:00:00Z&quot;
+    }
+}</code>
+ </pre>
+            <blockquote>
+            <p>Example response (422):</p>
+        </blockquote>
+                <pre>
+
+<code class="language-json" style="max-height: 300px;">{
+    &quot;success&quot;: false,
+    &quot;message&quot;: &quot;Les donn&eacute;es fournies ne sont pas valides.&quot;,
+    &quot;errors&quot;: {
+        &quot;name&quot;: [
+            &quot;Le champ nom est requis.&quot;
+        ]
+    }
+}</code>
+ </pre>
+            <blockquote>
+            <p>Example response (500):</p>
+        </blockquote>
+                <pre>
+
+<code class="language-json" style="max-height: 300px;">{
+    &quot;success&quot;: false,
+    &quot;message&quot;: &quot;Une erreur est survenue.&quot;
+}</code>
+ </pre>
+    </span>
+<span id="execution-results-POSTapi-v1-admin-groups" hidden>
+    <blockquote>Received response<span
+                id="execution-response-status-POSTapi-v1-admin-groups"></span>:
+    </blockquote>
+    <pre class="json"><code id="execution-response-content-POSTapi-v1-admin-groups"
+      data-empty-response-text="<Empty response>" style="max-height: 400px;"></code></pre>
+</span>
+<span id="execution-error-POSTapi-v1-admin-groups" hidden>
+    <blockquote>Request failed with error:</blockquote>
+    <pre><code id="execution-error-message-POSTapi-v1-admin-groups">
+
+Tip: Check that you&#039;re properly connected to the network.
+If you&#039;re a maintainer of ths API, verify that your API is running and you&#039;ve enabled CORS.
+You can check the Dev Tools console for debugging information.</code></pre>
+</span>
+<form id="form-POSTapi-v1-admin-groups" data-method="POST"
+      data-path="api/v1/admin/groups"
+      data-authed="1"
+      data-hasfiles="0"
+      data-isarraybody="0"
+      autocomplete="off"
+      onsubmit="event.preventDefault(); executeTryOut('POSTapi-v1-admin-groups', this);">
+    <h3>
+        Request&nbsp;&nbsp;&nbsp;
+                    <button type="button"
+                    style="background-color: #8fbcd4; padding: 5px 10px; border-radius: 5px; border-width: thin;"
+                    id="btn-tryout-POSTapi-v1-admin-groups"
+                    onclick="tryItOut('POSTapi-v1-admin-groups');">Try it out ⚡
+            </button>
+            <button type="button"
+                    style="background-color: #c97a7e; padding: 5px 10px; border-radius: 5px; border-width: thin;"
+                    id="btn-canceltryout-POSTapi-v1-admin-groups"
+                    onclick="cancelTryOut('POSTapi-v1-admin-groups');" hidden>Cancel 🛑
+            </button>&nbsp;&nbsp;
+            <button type="submit"
+                    style="background-color: #6ac174; padding: 5px 10px; border-radius: 5px; border-width: thin;"
+                    id="btn-executetryout-POSTapi-v1-admin-groups"
+                    data-initial-text="Send Request 💥"
+                    data-loading-text="⏱ Sending..."
+                    hidden>Send Request 💥
+            </button>
+            </h3>
+            <p>
+            <small class="badge badge-black">POST</small>
+            <b><code>api/v1/admin/groups</code></b>
+        </p>
+                <h4 class="fancy-heading-panel"><b>Headers</b></h4>
+                                <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>Content-Type</code></b>&nbsp;&nbsp;
+&nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="Content-Type"                data-endpoint="POSTapi-v1-admin-groups"
+               value="application/json"
+               data-component="header">
+    <br>
+<p>Example: <code>application/json</code></p>
+            </div>
+                                <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>Accept</code></b>&nbsp;&nbsp;
+&nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="Accept"                data-endpoint="POSTapi-v1-admin-groups"
+               value="application/json"
+               data-component="header">
+    <br>
+<p>Example: <code>application/json</code></p>
+            </div>
+                                <h4 class="fancy-heading-panel"><b>Body Parameters</b></h4>
+        <div style=" padding-left: 28px;  clear: unset;">
+            <b style="line-height: 2;"><code>name</code></b>&nbsp;&nbsp;
+<small>string</small>&nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="name"                data-endpoint="POSTapi-v1-admin-groups"
+               value="consequatur"
+               data-component="body">
+    <br>
+<p>Le nom du groupe. Max 100 caractères. Exemple: IT Team Example: <code>consequatur</code></p>
+        </div>
+                <div style=" padding-left: 28px;  clear: unset;">
+            <b style="line-height: 2;"><code>description</code></b>&nbsp;&nbsp;
+<small>string</small>&nbsp;
+<i>optional</i> &nbsp;
+                <input type="text" style="display: none"
+                              name="description"                data-endpoint="POSTapi-v1-admin-groups"
+               value="Dolores dolorum amet iste laborum eius est dolor."
+               data-component="body">
+    <br>
+<p>nullable La description du groupe. Exemple: Équipe informatique Example: <code>Dolores dolorum amet iste laborum eius est dolor.</code></p>
+        </div>
+                <div style=" padding-left: 28px;  clear: unset;">
+            <b style="line-height: 2;"><code>created_by</code></b>&nbsp;&nbsp;
+<small>integer</small>&nbsp;
+ &nbsp;
+                <input type="number" style="display: none"
+               step="any"               name="created_by"                data-endpoint="POSTapi-v1-admin-groups"
+               value="17"
+               data-component="body">
+    <br>
+<p>L'ID de l'utilisateur créateur. Doit exister dans la table users. Exemple: 1 Example: <code>17</code></p>
+        </div>
+        </form>
+
+                                <h2 id="administration-groupes-gestion-des-groupes-afficher-un-groupe-recupere-les-details-dun-groupe-specifique-par-son-id">Gestion des groupes
+
+Afficher un groupe
+
+Récupère les détails d&#039;un groupe spécifique par son ID.</h2>
+                                                    <h2 id="administration-groupes-GETapi-v1-admin-groups--uuid-">GET api/v1/admin/groups/{uuid}</h2>
+
+<p>
+<small class="badge badge-darkred">requires authentication</small>
+</p>
+
+
+
+<span id="example-requests-GETapi-v1-admin-groups--uuid-">
+<blockquote>Example request:</blockquote>
+
+
+<div class="bash-example">
+    <pre><code class="language-bash">curl --request GET \
+    --get "http://127.0.0.1:8000/api/v1/admin/groups/be39c772-7554-4b94-bc0a-14f822fe9b5d" \
+    --header "Content-Type: application/json" \
+    --header "Accept: application/json"</code></pre></div>
+
+
+<div class="javascript-example">
+    <pre><code class="language-javascript">const url = new URL(
+    "http://127.0.0.1:8000/api/v1/admin/groups/be39c772-7554-4b94-bc0a-14f822fe9b5d"
+);
+
+const headers = {
+    "Content-Type": "application/json",
+    "Accept": "application/json",
+};
+
+fetch(url, {
+    method: "GET",
+    headers,
+}).then(response =&gt; response.json());</code></pre></div>
+
+</span>
+
+<span id="example-responses-GETapi-v1-admin-groups--uuid-">
+            <blockquote>
+            <p>Example response (200):</p>
+        </blockquote>
+                <pre>
+
+<code class="language-json" style="max-height: 300px;">{
+    &quot;success&quot;: true,
+    &quot;message&quot;: &quot;D&eacute;tails du groupe&quot;,
+    &quot;data&quot;: {
+        &quot;id&quot;: 1,
+        &quot;name&quot;: &quot;IT Team&quot;,
+        &quot;description&quot;: &quot;&Eacute;quipe informatique&quot;,
+        &quot;created_by&quot;: 1,
+        &quot;created_at&quot;: &quot;2025-08-11T06:00:00Z&quot;,
+        &quot;updated_at&quot;: &quot;2025-08-11T06:00:00Z&quot;,
+        &quot;employees&quot;: [
+            {
+                &quot;id&quot;: 1,
+                &quot;uuid&quot;: &quot;550e8400-e29b-41d4-a716-446655440001&quot;,
+                &quot;last_name&quot;: &quot;Doe&quot;,
+                &quot;first_name&quot;: &quot;John&quot;
+            }
+        ]
+    }
+}</code>
+ </pre>
+            <blockquote>
+            <p>Example response (404):</p>
+        </blockquote>
+                <pre>
+
+<code class="language-json" style="max-height: 300px;">{
+    &quot;success&quot;: false,
+    &quot;message&quot;: &quot;Groupe non trouv&eacute;.&quot;
+}</code>
+ </pre>
+    </span>
+<span id="execution-results-GETapi-v1-admin-groups--uuid-" hidden>
+    <blockquote>Received response<span
+                id="execution-response-status-GETapi-v1-admin-groups--uuid-"></span>:
+    </blockquote>
+    <pre class="json"><code id="execution-response-content-GETapi-v1-admin-groups--uuid-"
+      data-empty-response-text="<Empty response>" style="max-height: 400px;"></code></pre>
+</span>
+<span id="execution-error-GETapi-v1-admin-groups--uuid-" hidden>
+    <blockquote>Request failed with error:</blockquote>
+    <pre><code id="execution-error-message-GETapi-v1-admin-groups--uuid-">
+
+Tip: Check that you&#039;re properly connected to the network.
+If you&#039;re a maintainer of ths API, verify that your API is running and you&#039;ve enabled CORS.
+You can check the Dev Tools console for debugging information.</code></pre>
+</span>
+<form id="form-GETapi-v1-admin-groups--uuid-" data-method="GET"
+      data-path="api/v1/admin/groups/{uuid}"
+      data-authed="1"
+      data-hasfiles="0"
+      data-isarraybody="0"
+      autocomplete="off"
+      onsubmit="event.preventDefault(); executeTryOut('GETapi-v1-admin-groups--uuid-', this);">
+    <h3>
+        Request&nbsp;&nbsp;&nbsp;
+                    <button type="button"
+                    style="background-color: #8fbcd4; padding: 5px 10px; border-radius: 5px; border-width: thin;"
+                    id="btn-tryout-GETapi-v1-admin-groups--uuid-"
+                    onclick="tryItOut('GETapi-v1-admin-groups--uuid-');">Try it out ⚡
+            </button>
+            <button type="button"
+                    style="background-color: #c97a7e; padding: 5px 10px; border-radius: 5px; border-width: thin;"
+                    id="btn-canceltryout-GETapi-v1-admin-groups--uuid-"
+                    onclick="cancelTryOut('GETapi-v1-admin-groups--uuid-');" hidden>Cancel 🛑
+            </button>&nbsp;&nbsp;
+            <button type="submit"
+                    style="background-color: #6ac174; padding: 5px 10px; border-radius: 5px; border-width: thin;"
+                    id="btn-executetryout-GETapi-v1-admin-groups--uuid-"
+                    data-initial-text="Send Request 💥"
+                    data-loading-text="⏱ Sending..."
+                    hidden>Send Request 💥
+            </button>
+            </h3>
+            <p>
+            <small class="badge badge-green">GET</small>
+            <b><code>api/v1/admin/groups/{uuid}</code></b>
+        </p>
+                <h4 class="fancy-heading-panel"><b>Headers</b></h4>
+                                <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>Content-Type</code></b>&nbsp;&nbsp;
+&nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="Content-Type"                data-endpoint="GETapi-v1-admin-groups--uuid-"
+               value="application/json"
+               data-component="header">
+    <br>
+<p>Example: <code>application/json</code></p>
+            </div>
+                                <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>Accept</code></b>&nbsp;&nbsp;
+&nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="Accept"                data-endpoint="GETapi-v1-admin-groups--uuid-"
+               value="application/json"
+               data-component="header">
+    <br>
+<p>Example: <code>application/json</code></p>
+            </div>
+                        <h4 class="fancy-heading-panel"><b>URL Parameters</b></h4>
+                    <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>uuid</code></b>&nbsp;&nbsp;
+<small>string</small>&nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="uuid"                data-endpoint="GETapi-v1-admin-groups--uuid-"
+               value="be39c772-7554-4b94-bc0a-14f822fe9b5d"
+               data-component="url">
+    <br>
+<p>Example: <code>be39c772-7554-4b94-bc0a-14f822fe9b5d</code></p>
+            </div>
+                    <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>group</code></b>&nbsp;&nbsp;
+<small>integer</small>&nbsp;
+ &nbsp;
+                <input type="number" style="display: none"
+               step="any"               name="group"                data-endpoint="GETapi-v1-admin-groups--uuid-"
+               value="17"
+               data-component="url">
+    <br>
+<p>L'ID du groupe. Exemple: 1 Example: <code>17</code></p>
+            </div>
+                    </form>
+
+                                <h2 id="administration-groupes-gestion-des-groupes-mettre-a-jour-un-groupe-met-a-jour-les-informations-dun-groupe-existant-par-son-uuid">Gestion des groupes
+
+Mettre à jour un groupe
+
+Met à jour les informations d&#039;un groupe existant par son UUID.</h2>
+                                                    <h2 id="administration-groupes-PUTapi-v1-admin-groups--uuid-">PUT api/v1/admin/groups/{uuid}</h2>
+
+<p>
+<small class="badge badge-darkred">requires authentication</small>
+</p>
+
+
+
+<span id="example-requests-PUTapi-v1-admin-groups--uuid-">
+<blockquote>Example request:</blockquote>
+
+
+<div class="bash-example">
+    <pre><code class="language-bash">curl --request PUT \
+    "http://127.0.0.1:8000/api/v1/admin/groups/be39c772-7554-4b94-bc0a-14f822fe9b5d" \
+    --header "Content-Type: application/json" \
+    --header "Accept: application/json" \
+    --data "{
+    \"name\": \"consequatur\",
+    \"description\": \"Dolores dolorum amet iste laborum eius est dolor.\",
+    \"created_by\": 17
+}"
+</code></pre></div>
+
+
+<div class="javascript-example">
+    <pre><code class="language-javascript">const url = new URL(
+    "http://127.0.0.1:8000/api/v1/admin/groups/be39c772-7554-4b94-bc0a-14f822fe9b5d"
+);
+
+const headers = {
+    "Content-Type": "application/json",
+    "Accept": "application/json",
+};
+
+let body = {
+    "name": "consequatur",
+    "description": "Dolores dolorum amet iste laborum eius est dolor.",
+    "created_by": 17
+};
+
+fetch(url, {
+    method: "PUT",
+    headers,
+    body: JSON.stringify(body),
+}).then(response =&gt; response.json());</code></pre></div>
+
+</span>
+
+<span id="example-responses-PUTapi-v1-admin-groups--uuid-">
+            <blockquote>
+            <p>Example response (200):</p>
+        </blockquote>
+                <pre>
+
+<code class="language-json" style="max-height: 300px;">{
+    &quot;success&quot;: true,
+    &quot;message&quot;: &quot;Groupe mis &agrave; jour avec succ&egrave;s&quot;,
+    &quot;data&quot;: {
+        &quot;uuid&quot;: &quot;550e8400-e29b-41d4-a716-446655440000&quot;,
+        &quot;id&quot;: 1,
+        &quot;name&quot;: &quot;IT Team Updated&quot;,
+        &quot;description&quot;: &quot;&Eacute;quipe informatique mise &agrave; jour&quot;,
+        &quot;created_by&quot;: 1,
+        &quot;created_at&quot;: &quot;2025-08-11T06:00:00Z&quot;,
+        &quot;updated_at&quot;: &quot;2025-08-11T06:00:01Z&quot;
+    }
+}</code>
+ </pre>
+            <blockquote>
+            <p>Example response (422):</p>
+        </blockquote>
+                <pre>
+
+<code class="language-json" style="max-height: 300px;">{
+    &quot;success&quot;: false,
+    &quot;message&quot;: &quot;Les donn&eacute;es fournies ne sont pas valides.&quot;,
+    &quot;errors&quot;: {
+        &quot;name&quot;: [
+            &quot;Le champ nom doit &ecirc;tre une cha&icirc;ne de caract&egrave;res.&quot;
+        ]
+    }
+}</code>
+ </pre>
+            <blockquote>
+            <p>Example response (500):</p>
+        </blockquote>
+                <pre>
+
+<code class="language-json" style="max-height: 300px;">{
+    &quot;success&quot;: false,
+    &quot;message&quot;: &quot;Une erreur est survenue.&quot;
+}</code>
+ </pre>
+    </span>
+<span id="execution-results-PUTapi-v1-admin-groups--uuid-" hidden>
+    <blockquote>Received response<span
+                id="execution-response-status-PUTapi-v1-admin-groups--uuid-"></span>:
+    </blockquote>
+    <pre class="json"><code id="execution-response-content-PUTapi-v1-admin-groups--uuid-"
+      data-empty-response-text="<Empty response>" style="max-height: 400px;"></code></pre>
+</span>
+<span id="execution-error-PUTapi-v1-admin-groups--uuid-" hidden>
+    <blockquote>Request failed with error:</blockquote>
+    <pre><code id="execution-error-message-PUTapi-v1-admin-groups--uuid-">
+
+Tip: Check that you&#039;re properly connected to the network.
+If you&#039;re a maintainer of ths API, verify that your API is running and you&#039;ve enabled CORS.
+You can check the Dev Tools console for debugging information.</code></pre>
+</span>
+<form id="form-PUTapi-v1-admin-groups--uuid-" data-method="PUT"
+      data-path="api/v1/admin/groups/{uuid}"
+      data-authed="1"
+      data-hasfiles="0"
+      data-isarraybody="0"
+      autocomplete="off"
+      onsubmit="event.preventDefault(); executeTryOut('PUTapi-v1-admin-groups--uuid-', this);">
+    <h3>
+        Request&nbsp;&nbsp;&nbsp;
+                    <button type="button"
+                    style="background-color: #8fbcd4; padding: 5px 10px; border-radius: 5px; border-width: thin;"
+                    id="btn-tryout-PUTapi-v1-admin-groups--uuid-"
+                    onclick="tryItOut('PUTapi-v1-admin-groups--uuid-');">Try it out ⚡
+            </button>
+            <button type="button"
+                    style="background-color: #c97a7e; padding: 5px 10px; border-radius: 5px; border-width: thin;"
+                    id="btn-canceltryout-PUTapi-v1-admin-groups--uuid-"
+                    onclick="cancelTryOut('PUTapi-v1-admin-groups--uuid-');" hidden>Cancel 🛑
+            </button>&nbsp;&nbsp;
+            <button type="submit"
+                    style="background-color: #6ac174; padding: 5px 10px; border-radius: 5px; border-width: thin;"
+                    id="btn-executetryout-PUTapi-v1-admin-groups--uuid-"
+                    data-initial-text="Send Request 💥"
+                    data-loading-text="⏱ Sending..."
+                    hidden>Send Request 💥
+            </button>
+            </h3>
+            <p>
+            <small class="badge badge-darkblue">PUT</small>
+            <b><code>api/v1/admin/groups/{uuid}</code></b>
+        </p>
+            <p>
+            <small class="badge badge-purple">PATCH</small>
+            <b><code>api/v1/admin/groups/{uuid}</code></b>
+        </p>
+                <h4 class="fancy-heading-panel"><b>Headers</b></h4>
+                                <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>Content-Type</code></b>&nbsp;&nbsp;
+&nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="Content-Type"                data-endpoint="PUTapi-v1-admin-groups--uuid-"
+               value="application/json"
+               data-component="header">
+    <br>
+<p>Example: <code>application/json</code></p>
+            </div>
+                                <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>Accept</code></b>&nbsp;&nbsp;
+&nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="Accept"                data-endpoint="PUTapi-v1-admin-groups--uuid-"
+               value="application/json"
+               data-component="header">
+    <br>
+<p>Example: <code>application/json</code></p>
+            </div>
+                        <h4 class="fancy-heading-panel"><b>URL Parameters</b></h4>
+                    <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>uuid</code></b>&nbsp;&nbsp;
+<small>string</small>&nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="uuid"                data-endpoint="PUTapi-v1-admin-groups--uuid-"
+               value="be39c772-7554-4b94-bc0a-14f822fe9b5d"
+               data-component="url">
+    <br>
+<p>Example: <code>be39c772-7554-4b94-bc0a-14f822fe9b5d</code></p>
+            </div>
+                    <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>group</code></b>&nbsp;&nbsp;
+<small>string</small>&nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="group"                data-endpoint="PUTapi-v1-admin-groups--uuid-"
+               value="consequatur"
+               data-component="url">
+    <br>
+<p>L'UUID du groupe. Exemple: 550e8400-e29b-41d4-a716-446655440000 Example: <code>consequatur</code></p>
+            </div>
+                            <h4 class="fancy-heading-panel"><b>Body Parameters</b></h4>
+        <div style=" padding-left: 28px;  clear: unset;">
+            <b style="line-height: 2;"><code>name</code></b>&nbsp;&nbsp;
+<small>string</small>&nbsp;
+<i>optional</i> &nbsp;
+                <input type="text" style="display: none"
+                              name="name"                data-endpoint="PUTapi-v1-admin-groups--uuid-"
+               value="consequatur"
+               data-component="body">
+    <br>
+<p>nullable Le nouveau nom du groupe. Max 100 caractères. Exemple: IT Team Updated Example: <code>consequatur</code></p>
+        </div>
+                <div style=" padding-left: 28px;  clear: unset;">
+            <b style="line-height: 2;"><code>description</code></b>&nbsp;&nbsp;
+<small>string</small>&nbsp;
+<i>optional</i> &nbsp;
+                <input type="text" style="display: none"
+                              name="description"                data-endpoint="PUTapi-v1-admin-groups--uuid-"
+               value="Dolores dolorum amet iste laborum eius est dolor."
+               data-component="body">
+    <br>
+<p>nullable La nouvelle description. Exemple: Équipe informatique mise à jour Example: <code>Dolores dolorum amet iste laborum eius est dolor.</code></p>
+        </div>
+                <div style=" padding-left: 28px;  clear: unset;">
+            <b style="line-height: 2;"><code>created_by</code></b>&nbsp;&nbsp;
+<small>integer</small>&nbsp;
+<i>optional</i> &nbsp;
+                <input type="number" style="display: none"
+               step="any"               name="created_by"                data-endpoint="PUTapi-v1-admin-groups--uuid-"
+               value="17"
+               data-component="body">
+    <br>
+<p>nullable L'ID de l'utilisateur créateur. Doit exister dans la table users. Exemple: 1 Example: <code>17</code></p>
+        </div>
+        </form>
+
+                                <h2 id="administration-groupes-gestion-des-groupes-supprimer-un-groupe-supprime-un-groupe-specifique-par-son-uuid-en-supprimant-egalement-les-associations-avec-les-employes">Gestion des groupes
+
+Supprimer un groupe
+
+Supprime un groupe spécifique par son UUID, en supprimant également les associations avec les employés.</h2>
+                                                    <h2 id="administration-groupes-DELETEapi-v1-admin-groups--uuid-">DELETE api/v1/admin/groups/{uuid}</h2>
+
+<p>
+<small class="badge badge-darkred">requires authentication</small>
+</p>
+
+
+
+<span id="example-requests-DELETEapi-v1-admin-groups--uuid-">
+<blockquote>Example request:</blockquote>
+
+
+<div class="bash-example">
+    <pre><code class="language-bash">curl --request DELETE \
+    "http://127.0.0.1:8000/api/v1/admin/groups/be39c772-7554-4b94-bc0a-14f822fe9b5d" \
+    --header "Content-Type: application/json" \
+    --header "Accept: application/json"</code></pre></div>
+
+
+<div class="javascript-example">
+    <pre><code class="language-javascript">const url = new URL(
+    "http://127.0.0.1:8000/api/v1/admin/groups/be39c772-7554-4b94-bc0a-14f822fe9b5d"
+);
+
+const headers = {
+    "Content-Type": "application/json",
+    "Accept": "application/json",
+};
+
+fetch(url, {
+    method: "DELETE",
+    headers,
+}).then(response =&gt; response.json());</code></pre></div>
+
+</span>
+
+<span id="example-responses-DELETEapi-v1-admin-groups--uuid-">
+            <blockquote>
+            <p>Example response (200):</p>
+        </blockquote>
+                <pre>
+
+<code class="language-json" style="max-height: 300px;">{
+    &quot;success&quot;: true,
+    &quot;message&quot;: &quot;Groupe supprim&eacute; avec succ&egrave;s&quot;
+}</code>
+ </pre>
+            <blockquote>
+            <p>Example response (401):</p>
+        </blockquote>
+                <pre>
+
+<code class="language-json" style="max-height: 300px;">{
+    &quot;success&quot;: false,
+    &quot;message&quot;: &quot;Non autoris&eacute;.&quot;
+}</code>
+ </pre>
+            <blockquote>
+            <p>Example response (404):</p>
+        </blockquote>
+                <pre>
+
+<code class="language-json" style="max-height: 300px;">{
+    &quot;success&quot;: false,
+    &quot;message&quot;: &quot;Groupe non trouv&eacute;.&quot;
+}</code>
+ </pre>
+    </span>
+<span id="execution-results-DELETEapi-v1-admin-groups--uuid-" hidden>
+    <blockquote>Received response<span
+                id="execution-response-status-DELETEapi-v1-admin-groups--uuid-"></span>:
+    </blockquote>
+    <pre class="json"><code id="execution-response-content-DELETEapi-v1-admin-groups--uuid-"
+      data-empty-response-text="<Empty response>" style="max-height: 400px;"></code></pre>
+</span>
+<span id="execution-error-DELETEapi-v1-admin-groups--uuid-" hidden>
+    <blockquote>Request failed with error:</blockquote>
+    <pre><code id="execution-error-message-DELETEapi-v1-admin-groups--uuid-">
+
+Tip: Check that you&#039;re properly connected to the network.
+If you&#039;re a maintainer of ths API, verify that your API is running and you&#039;ve enabled CORS.
+You can check the Dev Tools console for debugging information.</code></pre>
+</span>
+<form id="form-DELETEapi-v1-admin-groups--uuid-" data-method="DELETE"
+      data-path="api/v1/admin/groups/{uuid}"
+      data-authed="1"
+      data-hasfiles="0"
+      data-isarraybody="0"
+      autocomplete="off"
+      onsubmit="event.preventDefault(); executeTryOut('DELETEapi-v1-admin-groups--uuid-', this);">
+    <h3>
+        Request&nbsp;&nbsp;&nbsp;
+                    <button type="button"
+                    style="background-color: #8fbcd4; padding: 5px 10px; border-radius: 5px; border-width: thin;"
+                    id="btn-tryout-DELETEapi-v1-admin-groups--uuid-"
+                    onclick="tryItOut('DELETEapi-v1-admin-groups--uuid-');">Try it out ⚡
+            </button>
+            <button type="button"
+                    style="background-color: #c97a7e; padding: 5px 10px; border-radius: 5px; border-width: thin;"
+                    id="btn-canceltryout-DELETEapi-v1-admin-groups--uuid-"
+                    onclick="cancelTryOut('DELETEapi-v1-admin-groups--uuid-');" hidden>Cancel 🛑
+            </button>&nbsp;&nbsp;
+            <button type="submit"
+                    style="background-color: #6ac174; padding: 5px 10px; border-radius: 5px; border-width: thin;"
+                    id="btn-executetryout-DELETEapi-v1-admin-groups--uuid-"
+                    data-initial-text="Send Request 💥"
+                    data-loading-text="⏱ Sending..."
+                    hidden>Send Request 💥
+            </button>
+            </h3>
+            <p>
+            <small class="badge badge-red">DELETE</small>
+            <b><code>api/v1/admin/groups/{uuid}</code></b>
+        </p>
+                <h4 class="fancy-heading-panel"><b>Headers</b></h4>
+                                <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>Content-Type</code></b>&nbsp;&nbsp;
+&nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="Content-Type"                data-endpoint="DELETEapi-v1-admin-groups--uuid-"
+               value="application/json"
+               data-component="header">
+    <br>
+<p>Example: <code>application/json</code></p>
+            </div>
+                                <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>Accept</code></b>&nbsp;&nbsp;
+&nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="Accept"                data-endpoint="DELETEapi-v1-admin-groups--uuid-"
+               value="application/json"
+               data-component="header">
+    <br>
+<p>Example: <code>application/json</code></p>
+            </div>
+                        <h4 class="fancy-heading-panel"><b>URL Parameters</b></h4>
+                    <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>uuid</code></b>&nbsp;&nbsp;
+<small>string</small>&nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="uuid"                data-endpoint="DELETEapi-v1-admin-groups--uuid-"
+               value="be39c772-7554-4b94-bc0a-14f822fe9b5d"
+               data-component="url">
+    <br>
+<p>Example: <code>be39c772-7554-4b94-bc0a-14f822fe9b5d</code></p>
+            </div>
+                    <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>group</code></b>&nbsp;&nbsp;
+<small>string</small>&nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="group"                data-endpoint="DELETEapi-v1-admin-groups--uuid-"
+               value="consequatur"
+               data-component="url">
+    <br>
+<p>L'UUID du groupe. Exemple: 550e8400-e29b-41d4-a716-446655440000 Example: <code>consequatur</code></p>
+            </div>
+                    </form>
+
+                                <h2 id="administration-groupes-gestion-des-employes-dans-les-groupes-ajouter-un-employe-a-un-groupe-ajoute-un-employe-specifique-a-un-groupe">Gestion des employés dans les groupes
+
+Ajouter un employé à un groupe
+
+Ajoute un employé spécifique à un groupe.</h2>
+                                                    <h2 id="administration-groupes-POSTapi-v1-admin-groups--group_uuid--employees">POST api/v1/admin/groups/{group_uuid}/employees</h2>
+
+<p>
+<small class="badge badge-darkred">requires authentication</small>
+</p>
+
+
+
+<span id="example-requests-POSTapi-v1-admin-groups--group_uuid--employees">
+<blockquote>Example request:</blockquote>
+
+
+<div class="bash-example">
+    <pre><code class="language-bash">curl --request POST \
+    "http://127.0.0.1:8000/api/v1/admin/groups/be39c772-7554-4b94-bc0a-14f822fe9b5d/employees" \
+    --header "Content-Type: application/json" \
+    --header "Accept: application/json" \
+    --data "{
+    \"employee_id\": 17
+}"
+</code></pre></div>
+
+
+<div class="javascript-example">
+    <pre><code class="language-javascript">const url = new URL(
+    "http://127.0.0.1:8000/api/v1/admin/groups/be39c772-7554-4b94-bc0a-14f822fe9b5d/employees"
+);
+
+const headers = {
+    "Content-Type": "application/json",
+    "Accept": "application/json",
+};
+
+let body = {
+    "employee_id": 17
+};
+
+fetch(url, {
+    method: "POST",
+    headers,
+    body: JSON.stringify(body),
+}).then(response =&gt; response.json());</code></pre></div>
+
+</span>
+
+<span id="example-responses-POSTapi-v1-admin-groups--group_uuid--employees">
+            <blockquote>
+            <p>Example response (200):</p>
+        </blockquote>
+                <pre>
+
+<code class="language-json" style="max-height: 300px;">{
+    &quot;success&quot;: true,
+    &quot;message&quot;: &quot;Employ&eacute; ajout&eacute; au groupe avec succ&egrave;s&quot;,
+    &quot;data&quot;: {
+        &quot;id&quot;: 1,
+        &quot;name&quot;: &quot;IT Team&quot;,
+        &quot;employees&quot;: [
+            {
+                &quot;id&quot;: 1,
+                &quot;uuid&quot;: &quot;550e8400-e29b-41d4-a716-446655440001&quot;,
+                &quot;last_name&quot;: &quot;Doe&quot;,
+                &quot;first_name&quot;: &quot;John&quot;
+            }
+        ]
+    }
+}</code>
+ </pre>
+            <blockquote>
+            <p>Example response (404):</p>
+        </blockquote>
+                <pre>
+
+<code class="language-json" style="max-height: 300px;">{
+    &quot;success&quot;: false,
+    &quot;message&quot;: &quot;Groupe ou employ&eacute; non trouv&eacute;.&quot;
+}</code>
+ </pre>
+            <blockquote>
+            <p>Example response (422):</p>
+        </blockquote>
+                <pre>
+
+<code class="language-json" style="max-height: 300px;">{
+    &quot;success&quot;: false,
+    &quot;message&quot;: &quot;L&#039;employ&eacute; est d&eacute;j&agrave; dans ce groupe.&quot;
+}</code>
+ </pre>
+    </span>
+<span id="execution-results-POSTapi-v1-admin-groups--group_uuid--employees" hidden>
+    <blockquote>Received response<span
+                id="execution-response-status-POSTapi-v1-admin-groups--group_uuid--employees"></span>:
+    </blockquote>
+    <pre class="json"><code id="execution-response-content-POSTapi-v1-admin-groups--group_uuid--employees"
+      data-empty-response-text="<Empty response>" style="max-height: 400px;"></code></pre>
+</span>
+<span id="execution-error-POSTapi-v1-admin-groups--group_uuid--employees" hidden>
+    <blockquote>Request failed with error:</blockquote>
+    <pre><code id="execution-error-message-POSTapi-v1-admin-groups--group_uuid--employees">
+
+Tip: Check that you&#039;re properly connected to the network.
+If you&#039;re a maintainer of ths API, verify that your API is running and you&#039;ve enabled CORS.
+You can check the Dev Tools console for debugging information.</code></pre>
+</span>
+<form id="form-POSTapi-v1-admin-groups--group_uuid--employees" data-method="POST"
+      data-path="api/v1/admin/groups/{group_uuid}/employees"
+      data-authed="1"
+      data-hasfiles="0"
+      data-isarraybody="0"
+      autocomplete="off"
+      onsubmit="event.preventDefault(); executeTryOut('POSTapi-v1-admin-groups--group_uuid--employees', this);">
+    <h3>
+        Request&nbsp;&nbsp;&nbsp;
+                    <button type="button"
+                    style="background-color: #8fbcd4; padding: 5px 10px; border-radius: 5px; border-width: thin;"
+                    id="btn-tryout-POSTapi-v1-admin-groups--group_uuid--employees"
+                    onclick="tryItOut('POSTapi-v1-admin-groups--group_uuid--employees');">Try it out ⚡
+            </button>
+            <button type="button"
+                    style="background-color: #c97a7e; padding: 5px 10px; border-radius: 5px; border-width: thin;"
+                    id="btn-canceltryout-POSTapi-v1-admin-groups--group_uuid--employees"
+                    onclick="cancelTryOut('POSTapi-v1-admin-groups--group_uuid--employees');" hidden>Cancel 🛑
+            </button>&nbsp;&nbsp;
+            <button type="submit"
+                    style="background-color: #6ac174; padding: 5px 10px; border-radius: 5px; border-width: thin;"
+                    id="btn-executetryout-POSTapi-v1-admin-groups--group_uuid--employees"
+                    data-initial-text="Send Request 💥"
+                    data-loading-text="⏱ Sending..."
+                    hidden>Send Request 💥
+            </button>
+            </h3>
+            <p>
+            <small class="badge badge-black">POST</small>
+            <b><code>api/v1/admin/groups/{group_uuid}/employees</code></b>
+        </p>
+                <h4 class="fancy-heading-panel"><b>Headers</b></h4>
+                                <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>Content-Type</code></b>&nbsp;&nbsp;
+&nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="Content-Type"                data-endpoint="POSTapi-v1-admin-groups--group_uuid--employees"
+               value="application/json"
+               data-component="header">
+    <br>
+<p>Example: <code>application/json</code></p>
+            </div>
+                                <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>Accept</code></b>&nbsp;&nbsp;
+&nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="Accept"                data-endpoint="POSTapi-v1-admin-groups--group_uuid--employees"
+               value="application/json"
+               data-component="header">
+    <br>
+<p>Example: <code>application/json</code></p>
+            </div>
+                        <h4 class="fancy-heading-panel"><b>URL Parameters</b></h4>
+                    <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>group_uuid</code></b>&nbsp;&nbsp;
+<small>string</small>&nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="group_uuid"                data-endpoint="POSTapi-v1-admin-groups--group_uuid--employees"
+               value="be39c772-7554-4b94-bc0a-14f822fe9b5d"
+               data-component="url">
+    <br>
+<p>Example: <code>be39c772-7554-4b94-bc0a-14f822fe9b5d</code></p>
+            </div>
+                    <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>group</code></b>&nbsp;&nbsp;
+<small>integer</small>&nbsp;
+ &nbsp;
+                <input type="number" style="display: none"
+               step="any"               name="group"                data-endpoint="POSTapi-v1-admin-groups--group_uuid--employees"
+               value="17"
+               data-component="url">
+    <br>
+<p>L'ID du groupe. Exemple: 1 Example: <code>17</code></p>
+            </div>
+                            <h4 class="fancy-heading-panel"><b>Body Parameters</b></h4>
+        <div style=" padding-left: 28px;  clear: unset;">
+            <b style="line-height: 2;"><code>employee_id</code></b>&nbsp;&nbsp;
+<small>integer</small>&nbsp;
+ &nbsp;
+                <input type="number" style="display: none"
+               step="any"               name="employee_id"                data-endpoint="POSTapi-v1-admin-groups--group_uuid--employees"
+               value="17"
+               data-component="body">
+    <br>
+<p>L'ID de l'employé. Exemple: 1 Example: <code>17</code></p>
+        </div>
+        </form>
+
+                                <h2 id="administration-groupes-gestion-des-employes-dans-les-groupes-supprimer-un-employe-dun-groupe-supprime-un-employe-specifique-dun-groupe-en-utilisant-les-uuid-respectifs">Gestion des employés dans les groupes
+
+Supprimer un employé d&#039;un groupe
+
+Supprime un employé spécifique d&#039;un groupe en utilisant les UUID respectifs.</h2>
+                                                    <h2 id="administration-groupes-DELETEapi-v1-admin-groups--group_uuid--employees--employee_uuid-">DELETE api/v1/admin/groups/{group_uuid}/employees/{employee_uuid}</h2>
+
+<p>
+<small class="badge badge-darkred">requires authentication</small>
+</p>
+
+
+
+<span id="example-requests-DELETEapi-v1-admin-groups--group_uuid--employees--employee_uuid-">
+<blockquote>Example request:</blockquote>
+
+
+<div class="bash-example">
+    <pre><code class="language-bash">curl --request DELETE \
+    "http://127.0.0.1:8000/api/v1/admin/groups/be39c772-7554-4b94-bc0a-14f822fe9b5d/employees/62dfa31c-a58a-44be-8b6e-d761f05b5b39" \
+    --header "Content-Type: application/json" \
+    --header "Accept: application/json"</code></pre></div>
+
+
+<div class="javascript-example">
+    <pre><code class="language-javascript">const url = new URL(
+    "http://127.0.0.1:8000/api/v1/admin/groups/be39c772-7554-4b94-bc0a-14f822fe9b5d/employees/62dfa31c-a58a-44be-8b6e-d761f05b5b39"
+);
+
+const headers = {
+    "Content-Type": "application/json",
+    "Accept": "application/json",
+};
+
+fetch(url, {
+    method: "DELETE",
+    headers,
+}).then(response =&gt; response.json());</code></pre></div>
+
+</span>
+
+<span id="example-responses-DELETEapi-v1-admin-groups--group_uuid--employees--employee_uuid-">
+            <blockquote>
+            <p>Example response (200):</p>
+        </blockquote>
+                <pre>
+
+<code class="language-json" style="max-height: 300px;">{
+    &quot;success&quot;: true,
+    &quot;message&quot;: &quot;Employ&eacute; supprim&eacute; du groupe avec succ&egrave;s&quot;
+}</code>
+ </pre>
+            <blockquote>
+            <p>Example response (401):</p>
+        </blockquote>
+                <pre>
+
+<code class="language-json" style="max-height: 300px;">{
+    &quot;success&quot;: false,
+    &quot;message&quot;: &quot;Non autoris&eacute;.&quot;
+}</code>
+ </pre>
+            <blockquote>
+            <p>Example response (404):</p>
+        </blockquote>
+                <pre>
+
+<code class="language-json" style="max-height: 300px;">{
+    &quot;success&quot;: false,
+    &quot;message&quot;: &quot;Groupe ou employ&eacute; non trouv&eacute;.&quot;
+}</code>
+ </pre>
+    </span>
+<span id="execution-results-DELETEapi-v1-admin-groups--group_uuid--employees--employee_uuid-" hidden>
+    <blockquote>Received response<span
+                id="execution-response-status-DELETEapi-v1-admin-groups--group_uuid--employees--employee_uuid-"></span>:
+    </blockquote>
+    <pre class="json"><code id="execution-response-content-DELETEapi-v1-admin-groups--group_uuid--employees--employee_uuid-"
+      data-empty-response-text="<Empty response>" style="max-height: 400px;"></code></pre>
+</span>
+<span id="execution-error-DELETEapi-v1-admin-groups--group_uuid--employees--employee_uuid-" hidden>
+    <blockquote>Request failed with error:</blockquote>
+    <pre><code id="execution-error-message-DELETEapi-v1-admin-groups--group_uuid--employees--employee_uuid-">
+
+Tip: Check that you&#039;re properly connected to the network.
+If you&#039;re a maintainer of ths API, verify that your API is running and you&#039;ve enabled CORS.
+You can check the Dev Tools console for debugging information.</code></pre>
+</span>
+<form id="form-DELETEapi-v1-admin-groups--group_uuid--employees--employee_uuid-" data-method="DELETE"
+      data-path="api/v1/admin/groups/{group_uuid}/employees/{employee_uuid}"
+      data-authed="1"
+      data-hasfiles="0"
+      data-isarraybody="0"
+      autocomplete="off"
+      onsubmit="event.preventDefault(); executeTryOut('DELETEapi-v1-admin-groups--group_uuid--employees--employee_uuid-', this);">
+    <h3>
+        Request&nbsp;&nbsp;&nbsp;
+                    <button type="button"
+                    style="background-color: #8fbcd4; padding: 5px 10px; border-radius: 5px; border-width: thin;"
+                    id="btn-tryout-DELETEapi-v1-admin-groups--group_uuid--employees--employee_uuid-"
+                    onclick="tryItOut('DELETEapi-v1-admin-groups--group_uuid--employees--employee_uuid-');">Try it out ⚡
+            </button>
+            <button type="button"
+                    style="background-color: #c97a7e; padding: 5px 10px; border-radius: 5px; border-width: thin;"
+                    id="btn-canceltryout-DELETEapi-v1-admin-groups--group_uuid--employees--employee_uuid-"
+                    onclick="cancelTryOut('DELETEapi-v1-admin-groups--group_uuid--employees--employee_uuid-');" hidden>Cancel 🛑
+            </button>&nbsp;&nbsp;
+            <button type="submit"
+                    style="background-color: #6ac174; padding: 5px 10px; border-radius: 5px; border-width: thin;"
+                    id="btn-executetryout-DELETEapi-v1-admin-groups--group_uuid--employees--employee_uuid-"
+                    data-initial-text="Send Request 💥"
+                    data-loading-text="⏱ Sending..."
+                    hidden>Send Request 💥
+            </button>
+            </h3>
+            <p>
+            <small class="badge badge-red">DELETE</small>
+            <b><code>api/v1/admin/groups/{group_uuid}/employees/{employee_uuid}</code></b>
+        </p>
+                <h4 class="fancy-heading-panel"><b>Headers</b></h4>
+                                <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>Content-Type</code></b>&nbsp;&nbsp;
+&nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="Content-Type"                data-endpoint="DELETEapi-v1-admin-groups--group_uuid--employees--employee_uuid-"
+               value="application/json"
+               data-component="header">
+    <br>
+<p>Example: <code>application/json</code></p>
+            </div>
+                                <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>Accept</code></b>&nbsp;&nbsp;
+&nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="Accept"                data-endpoint="DELETEapi-v1-admin-groups--group_uuid--employees--employee_uuid-"
+               value="application/json"
+               data-component="header">
+    <br>
+<p>Example: <code>application/json</code></p>
+            </div>
+                        <h4 class="fancy-heading-panel"><b>URL Parameters</b></h4>
+                    <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>group_uuid</code></b>&nbsp;&nbsp;
+<small>string</small>&nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="group_uuid"                data-endpoint="DELETEapi-v1-admin-groups--group_uuid--employees--employee_uuid-"
+               value="be39c772-7554-4b94-bc0a-14f822fe9b5d"
+               data-component="url">
+    <br>
+<p>Example: <code>be39c772-7554-4b94-bc0a-14f822fe9b5d</code></p>
+            </div>
+                    <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>employee_uuid</code></b>&nbsp;&nbsp;
+<small>string</small>&nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="employee_uuid"                data-endpoint="DELETEapi-v1-admin-groups--group_uuid--employees--employee_uuid-"
+               value="62dfa31c-a58a-44be-8b6e-d761f05b5b39"
+               data-component="url">
+    <br>
+<p>Example: <code>62dfa31c-a58a-44be-8b6e-d761f05b5b39</code></p>
+            </div>
+                    <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>group</code></b>&nbsp;&nbsp;
+<small>string</small>&nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="group"                data-endpoint="DELETEapi-v1-admin-groups--group_uuid--employees--employee_uuid-"
+               value="consequatur"
+               data-component="url">
+    <br>
+<p>L'UUID du groupe. Exemple: 550e8400-e29b-41d4-a716-446655440000 Example: <code>consequatur</code></p>
+            </div>
+                    <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>employee</code></b>&nbsp;&nbsp;
+<small>string</small>&nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="employee"                data-endpoint="DELETEapi-v1-admin-groups--group_uuid--employees--employee_uuid-"
+               value="consequatur"
+               data-component="url">
+    <br>
+<p>L'UUID de l'employé. Exemple: 550e8400-e29b-41d4-a716-446655440001 Example: <code>consequatur</code></p>
+            </div>
+                    </form>
+
+                <h1 id="administration-permissions">Administration - Permissions</h1>
+
+    
+
+                        <h2 id="administration-permissions-gestion-des-permissions-obtenir-le-detail-dune-permission-ce-point-de-terminaison-permet-davoir-le-detail-dune-permission-specifique-par-son-id">Gestion des permissions
+
+Obtenir le détail d&#039;une permission
+
+Ce point de terminaison permet d&#039;avoir le détail d&#039;une permission spécifique par son ID.</h2>
+                                                    <h2 id="administration-permissions-GETapi-v1-admin-permissions--id-">GET api/v1/admin/permissions/{id}</h2>
+
+<p>
+<small class="badge badge-darkred">requires authentication</small>
+</p>
+
+
+
+<span id="example-requests-GETapi-v1-admin-permissions--id-">
+<blockquote>Example request:</blockquote>
+
+
+<div class="bash-example">
+    <pre><code class="language-bash">curl --request GET \
+    --get "http://127.0.0.1:8000/api/v1/admin/permissions/17" \
+    --header "Content-Type: application/json" \
+    --header "Accept: application/json"</code></pre></div>
+
+
+<div class="javascript-example">
+    <pre><code class="language-javascript">const url = new URL(
+    "http://127.0.0.1:8000/api/v1/admin/permissions/17"
+);
+
+const headers = {
+    "Content-Type": "application/json",
+    "Accept": "application/json",
+};
+
+fetch(url, {
+    method: "GET",
+    headers,
+}).then(response =&gt; response.json());</code></pre></div>
+
+</span>
+
+<span id="example-responses-GETapi-v1-admin-permissions--id-">
+            <blockquote>
+            <p>Example response (200):</p>
+        </blockquote>
+                <pre>
+
+<code class="language-json" style="max-height: 300px;">{
+    &quot;success&quot;: true,
+    &quot;message&quot;: &quot;&quot;,
+    &quot;data&quot;: {
+        &quot;id&quot;: 1,
+        &quot;name&quot;: &quot;create_user&quot;,
+        &quot;guard_name&quot;: &quot;api&quot;,
+        &quot;description&quot;: &quot;Permet de cr&eacute;er un utilisateur&quot;,
+        &quot;created_at&quot;: &quot;2025-08-06T12:00:00Z&quot;,
+        &quot;updated_at&quot;: &quot;2025-08-06T12:00:00Z&quot;
+    }
+}</code>
+ </pre>
+            <blockquote>
+            <p>Example response (404):</p>
+        </blockquote>
+                <pre>
+
+<code class="language-json" style="max-height: 300px;">{
+    &quot;success&quot;: false,
+    &quot;message&quot;: &quot;Permission non trouv&eacute;e.&quot;
+}</code>
+ </pre>
+    </span>
+<span id="execution-results-GETapi-v1-admin-permissions--id-" hidden>
+    <blockquote>Received response<span
+                id="execution-response-status-GETapi-v1-admin-permissions--id-"></span>:
+    </blockquote>
+    <pre class="json"><code id="execution-response-content-GETapi-v1-admin-permissions--id-"
+      data-empty-response-text="<Empty response>" style="max-height: 400px;"></code></pre>
+</span>
+<span id="execution-error-GETapi-v1-admin-permissions--id-" hidden>
+    <blockquote>Request failed with error:</blockquote>
+    <pre><code id="execution-error-message-GETapi-v1-admin-permissions--id-">
+
+Tip: Check that you&#039;re properly connected to the network.
+If you&#039;re a maintainer of ths API, verify that your API is running and you&#039;ve enabled CORS.
+You can check the Dev Tools console for debugging information.</code></pre>
+</span>
+<form id="form-GETapi-v1-admin-permissions--id-" data-method="GET"
+      data-path="api/v1/admin/permissions/{id}"
+      data-authed="1"
+      data-hasfiles="0"
+      data-isarraybody="0"
+      autocomplete="off"
+      onsubmit="event.preventDefault(); executeTryOut('GETapi-v1-admin-permissions--id-', this);">
+    <h3>
+        Request&nbsp;&nbsp;&nbsp;
+                    <button type="button"
+                    style="background-color: #8fbcd4; padding: 5px 10px; border-radius: 5px; border-width: thin;"
+                    id="btn-tryout-GETapi-v1-admin-permissions--id-"
+                    onclick="tryItOut('GETapi-v1-admin-permissions--id-');">Try it out ⚡
+            </button>
+            <button type="button"
+                    style="background-color: #c97a7e; padding: 5px 10px; border-radius: 5px; border-width: thin;"
+                    id="btn-canceltryout-GETapi-v1-admin-permissions--id-"
+                    onclick="cancelTryOut('GETapi-v1-admin-permissions--id-');" hidden>Cancel 🛑
+            </button>&nbsp;&nbsp;
+            <button type="submit"
+                    style="background-color: #6ac174; padding: 5px 10px; border-radius: 5px; border-width: thin;"
+                    id="btn-executetryout-GETapi-v1-admin-permissions--id-"
+                    data-initial-text="Send Request 💥"
+                    data-loading-text="⏱ Sending..."
+                    hidden>Send Request 💥
+            </button>
+            </h3>
+            <p>
+            <small class="badge badge-green">GET</small>
+            <b><code>api/v1/admin/permissions/{id}</code></b>
+        </p>
+                <h4 class="fancy-heading-panel"><b>Headers</b></h4>
+                                <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>Content-Type</code></b>&nbsp;&nbsp;
+&nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="Content-Type"                data-endpoint="GETapi-v1-admin-permissions--id-"
+               value="application/json"
+               data-component="header">
+    <br>
+<p>Example: <code>application/json</code></p>
+            </div>
+                                <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>Accept</code></b>&nbsp;&nbsp;
+&nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="Accept"                data-endpoint="GETapi-v1-admin-permissions--id-"
+               value="application/json"
+               data-component="header">
+    <br>
+<p>Example: <code>application/json</code></p>
+            </div>
+                        <h4 class="fancy-heading-panel"><b>URL Parameters</b></h4>
+                    <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>id</code></b>&nbsp;&nbsp;
+<small>integer</small>&nbsp;
+ &nbsp;
+                <input type="number" style="display: none"
+               step="any"               name="id"                data-endpoint="GETapi-v1-admin-permissions--id-"
+               value="17"
+               data-component="url">
+    <br>
+<p>L'ID de la permission. Exemple: 1 Example: <code>17</code></p>
+            </div>
+                    </form>
+
+                                <h2 id="administration-permissions-gestion-des-permissions-mettre-a-jour-une-permission-ce-point-de-terminaison-permet-de-mettre-a-jour-les-informations-dune-permission-existante">Gestion des permissions
+
+Mettre à jour une permission
+
+Ce point de terminaison permet de mettre à jour les informations d&#039;une permission existante.</h2>
+                                                    <h2 id="administration-permissions-PUTapi-v1-admin-permissions--id-">PUT api/v1/admin/permissions/{id}</h2>
+
+<p>
+<small class="badge badge-darkred">requires authentication</small>
+</p>
+
+
+
+<span id="example-requests-PUTapi-v1-admin-permissions--id-">
+<blockquote>Example request:</blockquote>
+
+
+<div class="bash-example">
+    <pre><code class="language-bash">curl --request PUT \
+    "http://127.0.0.1:8000/api/v1/admin/permissions/consequatur" \
+    --header "Content-Type: application/json" \
+    --header "Accept: application/json" \
+    --data "{
+    \"name\": \"consequatur\",
+    \"guard_name\": \"consequatur\",
+    \"description\": \"Dolores dolorum amet iste laborum eius est dolor.\"
+}"
+</code></pre></div>
+
+
+<div class="javascript-example">
+    <pre><code class="language-javascript">const url = new URL(
+    "http://127.0.0.1:8000/api/v1/admin/permissions/consequatur"
+);
+
+const headers = {
+    "Content-Type": "application/json",
+    "Accept": "application/json",
+};
+
+let body = {
+    "name": "consequatur",
+    "guard_name": "consequatur",
+    "description": "Dolores dolorum amet iste laborum eius est dolor."
+};
+
+fetch(url, {
+    method: "PUT",
+    headers,
+    body: JSON.stringify(body),
+}).then(response =&gt; response.json());</code></pre></div>
+
+</span>
+
+<span id="example-responses-PUTapi-v1-admin-permissions--id-">
+            <blockquote>
+            <p>Example response (200):</p>
+        </blockquote>
+                <pre>
+
+<code class="language-json" style="max-height: 300px;">{
+    &quot;success&quot;: true,
+    &quot;message&quot;: &quot;Permission mise &agrave; jour avec succ&egrave;s&quot;,
+    &quot;data&quot;: {
+        &quot;id&quot;: 1,
+        &quot;name&quot;: &quot;update_user&quot;,
+        &quot;guard_name&quot;: &quot;api&quot;,
+        &quot;description&quot;: &quot;Permet de mettre &agrave; jour un utilisateur&quot;,
+        &quot;created_at&quot;: &quot;2025-08-06T12:00:00Z&quot;,
+        &quot;updated_at&quot;: &quot;2025-08-06T12:00:01Z&quot;
+    }
+}</code>
+ </pre>
+            <blockquote>
+            <p>Example response (404):</p>
+        </blockquote>
+                <pre>
+
+<code class="language-json" style="max-height: 300px;">{
+    &quot;success&quot;: false,
+    &quot;message&quot;: &quot;Permission non trouv&eacute;e.&quot;
+}</code>
+ </pre>
+            <blockquote>
+            <p>Example response (422):</p>
+        </blockquote>
+                <pre>
+
+<code class="language-json" style="max-height: 300px;">{
+    &quot;success&quot;: false,
+    &quot;message&quot;: &quot;Les donn&eacute;es fournies ne sont pas valides.&quot;
+}</code>
+ </pre>
+    </span>
+<span id="execution-results-PUTapi-v1-admin-permissions--id-" hidden>
+    <blockquote>Received response<span
+                id="execution-response-status-PUTapi-v1-admin-permissions--id-"></span>:
+    </blockquote>
+    <pre class="json"><code id="execution-response-content-PUTapi-v1-admin-permissions--id-"
+      data-empty-response-text="<Empty response>" style="max-height: 400px;"></code></pre>
+</span>
+<span id="execution-error-PUTapi-v1-admin-permissions--id-" hidden>
+    <blockquote>Request failed with error:</blockquote>
+    <pre><code id="execution-error-message-PUTapi-v1-admin-permissions--id-">
+
+Tip: Check that you&#039;re properly connected to the network.
+If you&#039;re a maintainer of ths API, verify that your API is running and you&#039;ve enabled CORS.
+You can check the Dev Tools console for debugging information.</code></pre>
+</span>
+<form id="form-PUTapi-v1-admin-permissions--id-" data-method="PUT"
+      data-path="api/v1/admin/permissions/{id}"
+      data-authed="1"
+      data-hasfiles="0"
+      data-isarraybody="0"
+      autocomplete="off"
+      onsubmit="event.preventDefault(); executeTryOut('PUTapi-v1-admin-permissions--id-', this);">
+    <h3>
+        Request&nbsp;&nbsp;&nbsp;
+                    <button type="button"
+                    style="background-color: #8fbcd4; padding: 5px 10px; border-radius: 5px; border-width: thin;"
+                    id="btn-tryout-PUTapi-v1-admin-permissions--id-"
+                    onclick="tryItOut('PUTapi-v1-admin-permissions--id-');">Try it out ⚡
+            </button>
+            <button type="button"
+                    style="background-color: #c97a7e; padding: 5px 10px; border-radius: 5px; border-width: thin;"
+                    id="btn-canceltryout-PUTapi-v1-admin-permissions--id-"
+                    onclick="cancelTryOut('PUTapi-v1-admin-permissions--id-');" hidden>Cancel 🛑
+            </button>&nbsp;&nbsp;
+            <button type="submit"
+                    style="background-color: #6ac174; padding: 5px 10px; border-radius: 5px; border-width: thin;"
+                    id="btn-executetryout-PUTapi-v1-admin-permissions--id-"
+                    data-initial-text="Send Request 💥"
+                    data-loading-text="⏱ Sending..."
+                    hidden>Send Request 💥
+            </button>
+            </h3>
+            <p>
+            <small class="badge badge-darkblue">PUT</small>
+            <b><code>api/v1/admin/permissions/{id}</code></b>
+        </p>
+                <h4 class="fancy-heading-panel"><b>Headers</b></h4>
+                                <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>Content-Type</code></b>&nbsp;&nbsp;
+&nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="Content-Type"                data-endpoint="PUTapi-v1-admin-permissions--id-"
+               value="application/json"
+               data-component="header">
+    <br>
+<p>Example: <code>application/json</code></p>
+            </div>
+                                <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>Accept</code></b>&nbsp;&nbsp;
+&nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="Accept"                data-endpoint="PUTapi-v1-admin-permissions--id-"
+               value="application/json"
+               data-component="header">
+    <br>
+<p>Example: <code>application/json</code></p>
+            </div>
+                        <h4 class="fancy-heading-panel"><b>URL Parameters</b></h4>
+                    <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>id</code></b>&nbsp;&nbsp;
+<small>string</small>&nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="id"                data-endpoint="PUTapi-v1-admin-permissions--id-"
+               value="consequatur"
+               data-component="url">
+    <br>
+<p>The ID of the permission. Example: <code>consequatur</code></p>
+            </div>
+                    <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>permission_id</code></b>&nbsp;&nbsp;
+<small>integer</small>&nbsp;
+ &nbsp;
+                <input type="number" style="display: none"
+               step="any"               name="permission_id"                data-endpoint="PUTapi-v1-admin-permissions--id-"
+               value="17"
+               data-component="url">
+    <br>
+<p>L'ID de la permission à mettre à jour. Exemple: 1 Example: <code>17</code></p>
+            </div>
+                            <h4 class="fancy-heading-panel"><b>Body Parameters</b></h4>
+        <div style=" padding-left: 28px;  clear: unset;">
+            <b style="line-height: 2;"><code>name</code></b>&nbsp;&nbsp;
+<small>string</small>&nbsp;
+<i>optional</i> &nbsp;
+                <input type="text" style="display: none"
+                              name="name"                data-endpoint="PUTapi-v1-admin-permissions--id-"
+               value="consequatur"
+               data-component="body">
+    <br>
+<p>nullable Le nouveau nom de la permission. Exemple: update_user Example: <code>consequatur</code></p>
+        </div>
+                <div style=" padding-left: 28px;  clear: unset;">
+            <b style="line-height: 2;"><code>guard_name</code></b>&nbsp;&nbsp;
+<small>string</small>&nbsp;
+<i>optional</i> &nbsp;
+                <input type="text" style="display: none"
+                              name="guard_name"                data-endpoint="PUTapi-v1-admin-permissions--id-"
+               value="consequatur"
+               data-component="body">
+    <br>
+<p>nullable Le nouveau garde de la permission. Exemple: api Example: <code>consequatur</code></p>
+        </div>
+                <div style=" padding-left: 28px;  clear: unset;">
+            <b style="line-height: 2;"><code>description</code></b>&nbsp;&nbsp;
+<small>string</small>&nbsp;
+<i>optional</i> &nbsp;
+                <input type="text" style="display: none"
+                              name="description"                data-endpoint="PUTapi-v1-admin-permissions--id-"
+               value="Dolores dolorum amet iste laborum eius est dolor."
+               data-component="body">
+    <br>
+<p>nullable Nouvelle description de la permission. Exemple: Permet de mettre à jour un utilisateur Example: <code>Dolores dolorum amet iste laborum eius est dolor.</code></p>
+        </div>
+        </form>
+
+                                <h2 id="administration-permissions-gestion-des-permissions-supprimer-une-permission-ce-point-de-terminaison-permet-de-supprimer-une-permission-specifique-par-son-id">Gestion des permissions
+
+Supprimer une permission
+
+Ce point de terminaison permet de supprimer une permission spécifique par son ID.</h2>
+                                                    <h2 id="administration-permissions-DELETEapi-v1-admin-permissions--id-">DELETE api/v1/admin/permissions/{id}</h2>
+
+<p>
+<small class="badge badge-darkred">requires authentication</small>
+</p>
+
+
+
+<span id="example-requests-DELETEapi-v1-admin-permissions--id-">
+<blockquote>Example request:</blockquote>
+
+
+<div class="bash-example">
+    <pre><code class="language-bash">curl --request DELETE \
+    "http://127.0.0.1:8000/api/v1/admin/permissions/17" \
+    --header "Content-Type: application/json" \
+    --header "Accept: application/json"</code></pre></div>
+
+
+<div class="javascript-example">
+    <pre><code class="language-javascript">const url = new URL(
+    "http://127.0.0.1:8000/api/v1/admin/permissions/17"
+);
+
+const headers = {
+    "Content-Type": "application/json",
+    "Accept": "application/json",
+};
+
+fetch(url, {
+    method: "DELETE",
+    headers,
+}).then(response =&gt; response.json());</code></pre></div>
+
+</span>
+
+<span id="example-responses-DELETEapi-v1-admin-permissions--id-">
+            <blockquote>
+            <p>Example response (200):</p>
+        </blockquote>
+                <pre>
+
+<code class="language-json" style="max-height: 300px;">{
+    &quot;success&quot;: true,
+    &quot;message&quot;: &quot;Permission supprim&eacute;e avec succ&egrave;s&quot;
+}</code>
+ </pre>
+            <blockquote>
+            <p>Example response (404):</p>
+        </blockquote>
+                <pre>
+
+<code class="language-json" style="max-height: 300px;">{
+    &quot;success&quot;: false,
+    &quot;message&quot;: &quot;Permission non trouv&eacute;e.&quot;
+}</code>
+ </pre>
+    </span>
+<span id="execution-results-DELETEapi-v1-admin-permissions--id-" hidden>
+    <blockquote>Received response<span
+                id="execution-response-status-DELETEapi-v1-admin-permissions--id-"></span>:
+    </blockquote>
+    <pre class="json"><code id="execution-response-content-DELETEapi-v1-admin-permissions--id-"
+      data-empty-response-text="<Empty response>" style="max-height: 400px;"></code></pre>
+</span>
+<span id="execution-error-DELETEapi-v1-admin-permissions--id-" hidden>
+    <blockquote>Request failed with error:</blockquote>
+    <pre><code id="execution-error-message-DELETEapi-v1-admin-permissions--id-">
+
+Tip: Check that you&#039;re properly connected to the network.
+If you&#039;re a maintainer of ths API, verify that your API is running and you&#039;ve enabled CORS.
+You can check the Dev Tools console for debugging information.</code></pre>
+</span>
+<form id="form-DELETEapi-v1-admin-permissions--id-" data-method="DELETE"
+      data-path="api/v1/admin/permissions/{id}"
+      data-authed="1"
+      data-hasfiles="0"
+      data-isarraybody="0"
+      autocomplete="off"
+      onsubmit="event.preventDefault(); executeTryOut('DELETEapi-v1-admin-permissions--id-', this);">
+    <h3>
+        Request&nbsp;&nbsp;&nbsp;
+                    <button type="button"
+                    style="background-color: #8fbcd4; padding: 5px 10px; border-radius: 5px; border-width: thin;"
+                    id="btn-tryout-DELETEapi-v1-admin-permissions--id-"
+                    onclick="tryItOut('DELETEapi-v1-admin-permissions--id-');">Try it out ⚡
+            </button>
+            <button type="button"
+                    style="background-color: #c97a7e; padding: 5px 10px; border-radius: 5px; border-width: thin;"
+                    id="btn-canceltryout-DELETEapi-v1-admin-permissions--id-"
+                    onclick="cancelTryOut('DELETEapi-v1-admin-permissions--id-');" hidden>Cancel 🛑
+            </button>&nbsp;&nbsp;
+            <button type="submit"
+                    style="background-color: #6ac174; padding: 5px 10px; border-radius: 5px; border-width: thin;"
+                    id="btn-executetryout-DELETEapi-v1-admin-permissions--id-"
+                    data-initial-text="Send Request 💥"
+                    data-loading-text="⏱ Sending..."
+                    hidden>Send Request 💥
+            </button>
+            </h3>
+            <p>
+            <small class="badge badge-red">DELETE</small>
+            <b><code>api/v1/admin/permissions/{id}</code></b>
+        </p>
+                <h4 class="fancy-heading-panel"><b>Headers</b></h4>
+                                <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>Content-Type</code></b>&nbsp;&nbsp;
+&nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="Content-Type"                data-endpoint="DELETEapi-v1-admin-permissions--id-"
+               value="application/json"
+               data-component="header">
+    <br>
+<p>Example: <code>application/json</code></p>
+            </div>
+                                <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>Accept</code></b>&nbsp;&nbsp;
+&nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="Accept"                data-endpoint="DELETEapi-v1-admin-permissions--id-"
+               value="application/json"
+               data-component="header">
+    <br>
+<p>Example: <code>application/json</code></p>
+            </div>
+                        <h4 class="fancy-heading-panel"><b>URL Parameters</b></h4>
+                    <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>id</code></b>&nbsp;&nbsp;
+<small>integer</small>&nbsp;
+ &nbsp;
+                <input type="number" style="display: none"
+               step="any"               name="id"                data-endpoint="DELETEapi-v1-admin-permissions--id-"
+               value="17"
+               data-component="url">
+    <br>
+<p>L'ID de la permission à supprimer. Exemple: 1 Example: <code>17</code></p>
+            </div>
+                    </form>
+
+                                <h2 id="administration-permissions-gestion-des-permissions-obtenir-toutes-les-permissions-ce-point-de-terminaison-permet-dacceder-a-la-liste-paginee-des-permissions-disponibles">Gestion des permissions
+
+Obtenir toutes les permissions
+
+Ce point de terminaison permet d&#039;accéder à la liste paginée des permissions disponibles.</h2>
+                                                    <h2 id="administration-permissions-GETapi-v1-admin-permissions">GET api/v1/admin/permissions</h2>
+
+<p>
+<small class="badge badge-darkred">requires authentication</small>
+</p>
+
+
+
+<span id="example-requests-GETapi-v1-admin-permissions">
+<blockquote>Example request:</blockquote>
+
+
+<div class="bash-example">
+    <pre><code class="language-bash">curl --request GET \
+    --get "http://127.0.0.1:8000/api/v1/admin/permissions?per_page=17&amp;search=consequatur" \
+    --header "Content-Type: application/json" \
+    --header "Accept: application/json"</code></pre></div>
+
+
+<div class="javascript-example">
+    <pre><code class="language-javascript">const url = new URL(
+    "http://127.0.0.1:8000/api/v1/admin/permissions"
+);
+
+const params = {
+    "per_page": "17",
+    "search": "consequatur",
+};
+Object.keys(params)
+    .forEach(key =&gt; url.searchParams.append(key, params[key]));
+
+const headers = {
+    "Content-Type": "application/json",
+    "Accept": "application/json",
+};
+
+fetch(url, {
+    method: "GET",
+    headers,
+}).then(response =&gt; response.json());</code></pre></div>
+
+</span>
+
+<span id="example-responses-GETapi-v1-admin-permissions">
+            <blockquote>
+            <p>Example response (200):</p>
+        </blockquote>
+                <pre>
+
+<code class="language-json" style="max-height: 300px;">{
+  &quot;success&quot;: true,
+  &quot;message&quot;: &quot;Liste des permissions&quot;,
+  &quot;data&quot;: {
+    &quot;data&quot;: [
+      {
+        &quot;id&quot;: 1,
+        &quot;name&quot;: &quot;create_user&quot;,
+        &quot;guard_name&quot;: &quot;api&quot;,
+        &quot;created_at&quot;: &quot;2025-08-06T12:00:00Z&quot;,
+        &quot;updated_at&quot;: &quot;2025-08-06T12:00:00Z&quot;
+      }
+    ],
+    &quot;links&quot;: {...},
+    &quot;meta&quot;: {...}
+  }
+}</code>
+ </pre>
+            <blockquote>
+            <p>Example response (401):</p>
+        </blockquote>
+                <pre>
+
+<code class="language-json" style="max-height: 300px;">{
+    &quot;success&quot;: false,
+    &quot;message&quot;: &quot;Utilisateur non authentifi&eacute;.&quot;
+}</code>
+ </pre>
+    </span>
+<span id="execution-results-GETapi-v1-admin-permissions" hidden>
+    <blockquote>Received response<span
+                id="execution-response-status-GETapi-v1-admin-permissions"></span>:
+    </blockquote>
+    <pre class="json"><code id="execution-response-content-GETapi-v1-admin-permissions"
+      data-empty-response-text="<Empty response>" style="max-height: 400px;"></code></pre>
+</span>
+<span id="execution-error-GETapi-v1-admin-permissions" hidden>
+    <blockquote>Request failed with error:</blockquote>
+    <pre><code id="execution-error-message-GETapi-v1-admin-permissions">
+
+Tip: Check that you&#039;re properly connected to the network.
+If you&#039;re a maintainer of ths API, verify that your API is running and you&#039;ve enabled CORS.
+You can check the Dev Tools console for debugging information.</code></pre>
+</span>
+<form id="form-GETapi-v1-admin-permissions" data-method="GET"
+      data-path="api/v1/admin/permissions"
+      data-authed="1"
+      data-hasfiles="0"
+      data-isarraybody="0"
+      autocomplete="off"
+      onsubmit="event.preventDefault(); executeTryOut('GETapi-v1-admin-permissions', this);">
+    <h3>
+        Request&nbsp;&nbsp;&nbsp;
+                    <button type="button"
+                    style="background-color: #8fbcd4; padding: 5px 10px; border-radius: 5px; border-width: thin;"
+                    id="btn-tryout-GETapi-v1-admin-permissions"
+                    onclick="tryItOut('GETapi-v1-admin-permissions');">Try it out ⚡
+            </button>
+            <button type="button"
+                    style="background-color: #c97a7e; padding: 5px 10px; border-radius: 5px; border-width: thin;"
+                    id="btn-canceltryout-GETapi-v1-admin-permissions"
+                    onclick="cancelTryOut('GETapi-v1-admin-permissions');" hidden>Cancel 🛑
+            </button>&nbsp;&nbsp;
+            <button type="submit"
+                    style="background-color: #6ac174; padding: 5px 10px; border-radius: 5px; border-width: thin;"
+                    id="btn-executetryout-GETapi-v1-admin-permissions"
+                    data-initial-text="Send Request 💥"
+                    data-loading-text="⏱ Sending..."
+                    hidden>Send Request 💥
+            </button>
+            </h3>
+            <p>
+            <small class="badge badge-green">GET</small>
+            <b><code>api/v1/admin/permissions</code></b>
+        </p>
+                <h4 class="fancy-heading-panel"><b>Headers</b></h4>
+                                <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>Content-Type</code></b>&nbsp;&nbsp;
+&nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="Content-Type"                data-endpoint="GETapi-v1-admin-permissions"
+               value="application/json"
+               data-component="header">
+    <br>
+<p>Example: <code>application/json</code></p>
+            </div>
+                                <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>Accept</code></b>&nbsp;&nbsp;
+&nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="Accept"                data-endpoint="GETapi-v1-admin-permissions"
+               value="application/json"
+               data-component="header">
+    <br>
+<p>Example: <code>application/json</code></p>
+            </div>
+                            <h4 class="fancy-heading-panel"><b>Query Parameters</b></h4>
+                                    <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>per_page</code></b>&nbsp;&nbsp;
+<small>integer</small>&nbsp;
+<i>optional</i> &nbsp;
+                <input type="number" style="display: none"
+               step="any"               name="per_page"                data-endpoint="GETapi-v1-admin-permissions"
+               value="17"
+               data-component="query">
+    <br>
+<p>Nombre d'éléments par page. Exemple: 10 Example: <code>17</code></p>
+            </div>
+                                    <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>search</code></b>&nbsp;&nbsp;
+<small>string</small>&nbsp;
+<i>optional</i> &nbsp;
+                <input type="text" style="display: none"
+                              name="search"                data-endpoint="GETapi-v1-admin-permissions"
+               value="consequatur"
+               data-component="query">
+    <br>
+<p>Recherche par nom de permission. Exemple: create_user Example: <code>consequatur</code></p>
+            </div>
+                </form>
+
+                                <h2 id="administration-permissions-gestion-des-permissions-ajouter-une-permission-ce-point-de-terminaison-permet-dajouter-une-nouvelle-permission">Gestion des permissions
+
+Ajouter une permission
+
+Ce point de terminaison permet d&#039;ajouter une nouvelle permission.</h2>
+                                                    <h2 id="administration-permissions-POSTapi-v1-admin-permissions">POST api/v1/admin/permissions</h2>
+
+<p>
+<small class="badge badge-darkred">requires authentication</small>
+</p>
+
+
+
+<span id="example-requests-POSTapi-v1-admin-permissions">
+<blockquote>Example request:</blockquote>
+
+
+<div class="bash-example">
+    <pre><code class="language-bash">curl --request POST \
+    "http://127.0.0.1:8000/api/v1/admin/permissions" \
+    --header "Content-Type: application/json" \
+    --header "Accept: application/json" \
+    --data "{
+    \"name\": \"consequatur\",
+    \"guard_name\": \"consequatur\",
+    \"description\": \"Dolores dolorum amet iste laborum eius est dolor.\"
+}"
+</code></pre></div>
+
+
+<div class="javascript-example">
+    <pre><code class="language-javascript">const url = new URL(
+    "http://127.0.0.1:8000/api/v1/admin/permissions"
+);
+
+const headers = {
+    "Content-Type": "application/json",
+    "Accept": "application/json",
+};
+
+let body = {
+    "name": "consequatur",
+    "guard_name": "consequatur",
+    "description": "Dolores dolorum amet iste laborum eius est dolor."
+};
+
+fetch(url, {
+    method: "POST",
+    headers,
+    body: JSON.stringify(body),
+}).then(response =&gt; response.json());</code></pre></div>
+
+</span>
+
+<span id="example-responses-POSTapi-v1-admin-permissions">
+            <blockquote>
+            <p>Example response (201):</p>
+        </blockquote>
+                <pre>
+
+<code class="language-json" style="max-height: 300px;">{
+    &quot;success&quot;: true,
+    &quot;message&quot;: &quot;Permission cr&eacute;&eacute;e avec succ&egrave;s&quot;,
+    &quot;data&quot;: {
+        &quot;id&quot;: 1,
+        &quot;name&quot;: &quot;create_user&quot;,
+        &quot;guard_name&quot;: &quot;api&quot;,
+        &quot;description&quot;: &quot;Permet de cr&eacute;er un utilisateur&quot;,
+        &quot;created_at&quot;: &quot;2025-08-06T12:00:00Z&quot;,
+        &quot;updated_at&quot;: &quot;2025-08-06T12:00:00Z&quot;
+    }
+}</code>
+ </pre>
+            <blockquote>
+            <p>Example response (422):</p>
+        </blockquote>
+                <pre>
+
+<code class="language-json" style="max-height: 300px;">{
+    &quot;success&quot;: false,
+    &quot;message&quot;: &quot;Les donn&eacute;es fournies ne sont pas valides.&quot;
+}</code>
+ </pre>
+    </span>
+<span id="execution-results-POSTapi-v1-admin-permissions" hidden>
+    <blockquote>Received response<span
+                id="execution-response-status-POSTapi-v1-admin-permissions"></span>:
+    </blockquote>
+    <pre class="json"><code id="execution-response-content-POSTapi-v1-admin-permissions"
+      data-empty-response-text="<Empty response>" style="max-height: 400px;"></code></pre>
+</span>
+<span id="execution-error-POSTapi-v1-admin-permissions" hidden>
+    <blockquote>Request failed with error:</blockquote>
+    <pre><code id="execution-error-message-POSTapi-v1-admin-permissions">
+
+Tip: Check that you&#039;re properly connected to the network.
+If you&#039;re a maintainer of ths API, verify that your API is running and you&#039;ve enabled CORS.
+You can check the Dev Tools console for debugging information.</code></pre>
+</span>
+<form id="form-POSTapi-v1-admin-permissions" data-method="POST"
+      data-path="api/v1/admin/permissions"
+      data-authed="1"
+      data-hasfiles="0"
+      data-isarraybody="0"
+      autocomplete="off"
+      onsubmit="event.preventDefault(); executeTryOut('POSTapi-v1-admin-permissions', this);">
+    <h3>
+        Request&nbsp;&nbsp;&nbsp;
+                    <button type="button"
+                    style="background-color: #8fbcd4; padding: 5px 10px; border-radius: 5px; border-width: thin;"
+                    id="btn-tryout-POSTapi-v1-admin-permissions"
+                    onclick="tryItOut('POSTapi-v1-admin-permissions');">Try it out ⚡
+            </button>
+            <button type="button"
+                    style="background-color: #c97a7e; padding: 5px 10px; border-radius: 5px; border-width: thin;"
+                    id="btn-canceltryout-POSTapi-v1-admin-permissions"
+                    onclick="cancelTryOut('POSTapi-v1-admin-permissions');" hidden>Cancel 🛑
+            </button>&nbsp;&nbsp;
+            <button type="submit"
+                    style="background-color: #6ac174; padding: 5px 10px; border-radius: 5px; border-width: thin;"
+                    id="btn-executetryout-POSTapi-v1-admin-permissions"
+                    data-initial-text="Send Request 💥"
+                    data-loading-text="⏱ Sending..."
+                    hidden>Send Request 💥
+            </button>
+            </h3>
+            <p>
+            <small class="badge badge-black">POST</small>
+            <b><code>api/v1/admin/permissions</code></b>
+        </p>
+                <h4 class="fancy-heading-panel"><b>Headers</b></h4>
+                                <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>Content-Type</code></b>&nbsp;&nbsp;
+&nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="Content-Type"                data-endpoint="POSTapi-v1-admin-permissions"
+               value="application/json"
+               data-component="header">
+    <br>
+<p>Example: <code>application/json</code></p>
+            </div>
+                                <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>Accept</code></b>&nbsp;&nbsp;
+&nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="Accept"                data-endpoint="POSTapi-v1-admin-permissions"
+               value="application/json"
+               data-component="header">
+    <br>
+<p>Example: <code>application/json</code></p>
+            </div>
+                                <h4 class="fancy-heading-panel"><b>Body Parameters</b></h4>
+        <div style=" padding-left: 28px;  clear: unset;">
+            <b style="line-height: 2;"><code>name</code></b>&nbsp;&nbsp;
+<small>string</small>&nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="name"                data-endpoint="POSTapi-v1-admin-permissions"
+               value="consequatur"
+               data-component="body">
+    <br>
+<p>Le nom de la permission. Exemple: create_user Example: <code>consequatur</code></p>
+        </div>
+                <div style=" padding-left: 28px;  clear: unset;">
+            <b style="line-height: 2;"><code>guard_name</code></b>&nbsp;&nbsp;
+<small>string</small>&nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="guard_name"                data-endpoint="POSTapi-v1-admin-permissions"
+               value="consequatur"
+               data-component="body">
+    <br>
+<p>Le garde de la permission (ex. api). Exemple: api Example: <code>consequatur</code></p>
+        </div>
+                <div style=" padding-left: 28px;  clear: unset;">
+            <b style="line-height: 2;"><code>description</code></b>&nbsp;&nbsp;
+<small>string</small>&nbsp;
+<i>optional</i> &nbsp;
+                <input type="text" style="display: none"
+                              name="description"                data-endpoint="POSTapi-v1-admin-permissions"
+               value="Dolores dolorum amet iste laborum eius est dolor."
+               data-component="body">
+    <br>
+<p>nullable Description de la permission. Exemple: Permet de créer un utilisateur Example: <code>Dolores dolorum amet iste laborum eius est dolor.</code></p>
+        </div>
+        </form>
+
                 <h1 id="authentification">Authentification</h1>
 
     <p>APIs pour la gestion de l'authentification</p>
@@ -3328,6 +5737,133 @@ You can check the Dev Tools console for debugging information.</code></pre>
  &nbsp;
                 <input type="text" style="display: none"
                               name="Accept"                data-endpoint="POSTapi-email-resend"
+               value="application/json"
+               data-component="header">
+    <br>
+<p>Example: <code>application/json</code></p>
+            </div>
+                        </form>
+
+                    <h2 id="endpoints-GETapi-administrativemanagement">GET api/administrativemanagement</h2>
+
+<p>
+</p>
+
+
+
+<span id="example-requests-GETapi-administrativemanagement">
+<blockquote>Example request:</blockquote>
+
+
+<div class="bash-example">
+    <pre><code class="language-bash">curl --request GET \
+    --get "http://127.0.0.1:8000/api/administrativemanagement" \
+    --header "Content-Type: application/json" \
+    --header "Accept: application/json"</code></pre></div>
+
+
+<div class="javascript-example">
+    <pre><code class="language-javascript">const url = new URL(
+    "http://127.0.0.1:8000/api/administrativemanagement"
+);
+
+const headers = {
+    "Content-Type": "application/json",
+    "Accept": "application/json",
+};
+
+fetch(url, {
+    method: "GET",
+    headers,
+}).then(response =&gt; response.json());</code></pre></div>
+
+</span>
+
+<span id="example-responses-GETapi-administrativemanagement">
+            <blockquote>
+            <p>Example response (500):</p>
+        </blockquote>
+                <details class="annotation">
+            <summary style="cursor: pointer;">
+                <small onclick="textContent = parentElement.parentElement.open ? 'Show headers' : 'Hide headers'">Show headers</small>
+            </summary>
+            <pre><code class="language-http">cache-control: no-cache, private
+content-type: application/json
+x-content-type-options: nosniff
+x-frame-options: DENY
+content-security-policy: default-src &#039;self&#039;;script-src &#039;self&#039;;style-src &#039;self&#039;;img-src &#039;self&#039; data: https://bpt001.s3.eu-central-003.backblazeb2.com;font-src &#039;self&#039;;connect-src &#039;self&#039;;frame-ancestors &#039;self&#039;;form-action &#039;self&#039;;object-src &#039;none&#039;;base-uri &#039;self&#039;;
+vary: Origin
+ </code></pre></details>         <pre>
+
+<code class="language-json" style="max-height: 300px;">{
+    &quot;message&quot;: &quot;Une erreur interne est survenue. Veuillez r&eacute;essayer.&quot;
+}</code>
+ </pre>
+    </span>
+<span id="execution-results-GETapi-administrativemanagement" hidden>
+    <blockquote>Received response<span
+                id="execution-response-status-GETapi-administrativemanagement"></span>:
+    </blockquote>
+    <pre class="json"><code id="execution-response-content-GETapi-administrativemanagement"
+      data-empty-response-text="<Empty response>" style="max-height: 400px;"></code></pre>
+</span>
+<span id="execution-error-GETapi-administrativemanagement" hidden>
+    <blockquote>Request failed with error:</blockquote>
+    <pre><code id="execution-error-message-GETapi-administrativemanagement">
+
+Tip: Check that you&#039;re properly connected to the network.
+If you&#039;re a maintainer of ths API, verify that your API is running and you&#039;ve enabled CORS.
+You can check the Dev Tools console for debugging information.</code></pre>
+</span>
+<form id="form-GETapi-administrativemanagement" data-method="GET"
+      data-path="api/administrativemanagement"
+      data-authed="0"
+      data-hasfiles="0"
+      data-isarraybody="0"
+      autocomplete="off"
+      onsubmit="event.preventDefault(); executeTryOut('GETapi-administrativemanagement', this);">
+    <h3>
+        Request&nbsp;&nbsp;&nbsp;
+                    <button type="button"
+                    style="background-color: #8fbcd4; padding: 5px 10px; border-radius: 5px; border-width: thin;"
+                    id="btn-tryout-GETapi-administrativemanagement"
+                    onclick="tryItOut('GETapi-administrativemanagement');">Try it out ⚡
+            </button>
+            <button type="button"
+                    style="background-color: #c97a7e; padding: 5px 10px; border-radius: 5px; border-width: thin;"
+                    id="btn-canceltryout-GETapi-administrativemanagement"
+                    onclick="cancelTryOut('GETapi-administrativemanagement');" hidden>Cancel 🛑
+            </button>&nbsp;&nbsp;
+            <button type="submit"
+                    style="background-color: #6ac174; padding: 5px 10px; border-radius: 5px; border-width: thin;"
+                    id="btn-executetryout-GETapi-administrativemanagement"
+                    data-initial-text="Send Request 💥"
+                    data-loading-text="⏱ Sending..."
+                    hidden>Send Request 💥
+            </button>
+            </h3>
+            <p>
+            <small class="badge badge-green">GET</small>
+            <b><code>api/administrativemanagement</code></b>
+        </p>
+                <h4 class="fancy-heading-panel"><b>Headers</b></h4>
+                                <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>Content-Type</code></b>&nbsp;&nbsp;
+&nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="Content-Type"                data-endpoint="GETapi-administrativemanagement"
+               value="application/json"
+               data-component="header">
+    <br>
+<p>Example: <code>application/json</code></p>
+            </div>
+                                <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>Accept</code></b>&nbsp;&nbsp;
+&nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="Accept"                data-endpoint="GETapi-administrativemanagement"
                value="application/json"
                data-component="header">
     <br>
@@ -4099,7 +6635,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
     \"last_name\": \"consequatur\",
     \"first_name\": \"consequatur\",
     \"phone\": \"consequatur\",
-    \"birthday\": \"2082-11-21\",
+    \"birthday\": \"2082-12-04\",
     \"email\": \"qkunze@example.com\",
     \"department_id\": \"consequatur\",
     \"roles\": [
@@ -4123,7 +6659,7 @@ let body = {
     "last_name": "consequatur",
     "first_name": "consequatur",
     "phone": "consequatur",
-    "birthday": "2082-11-21",
+    "birthday": "2082-12-04",
     "email": "qkunze@example.com",
     "department_id": "consequatur",
     "roles": [
@@ -4289,10 +6825,10 @@ You can check the Dev Tools console for debugging information.</code></pre>
 <i>optional</i> &nbsp;
                 <input type="text" style="display: none"
                               name="birthday"                data-endpoint="PUTapi-v1-admin-users--user_uuid-"
-               value="2082-11-21"
+               value="2082-12-04"
                data-component="body">
     <br>
-<p>validation.before validation.after. Example: <code>2082-11-21</code></p>
+<p>validation.before validation.after. Example: <code>2082-12-04</code></p>
         </div>
                 <div style=" padding-left: 28px;  clear: unset;">
             <b style="line-height: 2;"><code>email</code></b>&nbsp;&nbsp;
@@ -4674,7 +7210,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
     \"marital_status\": \"married\",
     \"sex\": \"F\",
     \"address\": \"consequatur\",
-    \"seniority\": \"2025-07-27T12:43:09\",
+    \"seniority\": \"2025-08-11T23:42:00\",
     \"picture_path\": \"mqeopfuudtdsufvyvddqa\",
     \"nationality\": \"mniihfqcoynlazghdtqtq\",
     \"contact_person\": \"xbajwbpilpmufinllwloa\",
@@ -4710,7 +7246,7 @@ let body = {
     "marital_status": "married",
     "sex": "F",
     "address": "consequatur",
-    "seniority": "2025-07-27T12:43:09",
+    "seniority": "2025-08-11T23:42:00",
     "picture_path": "mqeopfuudtdsufvyvddqa",
     "nationality": "mniihfqcoynlazghdtqtq",
     "contact_person": "xbajwbpilpmufinllwloa",
@@ -4991,10 +7527,10 @@ Must be one of:
 <i>optional</i> &nbsp;
                 <input type="text" style="display: none"
                               name="seniority"                data-endpoint="POSTapi-v1-admin-users"
-               value="2025-07-27T12:43:09"
+               value="2025-08-11T23:42:00"
                data-component="body">
     <br>
-<p>validation.date. Example: <code>2025-07-27T12:43:09</code></p>
+<p>validation.date. Example: <code>2025-08-11T23:42:00</code></p>
         </div>
                 <div style=" padding-left: 28px;  clear: unset;">
             <b style="line-height: 2;"><code>picture_path</code></b>&nbsp;&nbsp;
@@ -5666,422 +8202,6 @@ You can check the Dev Tools console for debugging information.</code></pre>
             </div>
                     </form>
 
-                    <h2 id="roles-and-permissions-GETapi-v1-admin-permissions--id-">Obtenir le détail d&#039;une permission</h2>
-
-<p>
-<small class="badge badge-darkred">requires authentication</small>
-</p>
-
-<p>Ce point de terminaison permet d'avoir le détail d'une permission.</p>
-
-<span id="example-requests-GETapi-v1-admin-permissions--id-">
-<blockquote>Example request:</blockquote>
-
-
-<div class="bash-example">
-    <pre><code class="language-bash">curl --request GET \
-    --get "http://127.0.0.1:8000/api/v1/admin/permissions/consequatur" \
-    --header "Content-Type: application/json" \
-    --header "Accept: application/json"</code></pre></div>
-
-
-<div class="javascript-example">
-    <pre><code class="language-javascript">const url = new URL(
-    "http://127.0.0.1:8000/api/v1/admin/permissions/consequatur"
-);
-
-const headers = {
-    "Content-Type": "application/json",
-    "Accept": "application/json",
-};
-
-fetch(url, {
-    method: "GET",
-    headers,
-}).then(response =&gt; response.json());</code></pre></div>
-
-</span>
-
-<span id="example-responses-GETapi-v1-admin-permissions--id-">
-            <blockquote>
-            <p>Example response (500):</p>
-        </blockquote>
-                <details class="annotation">
-            <summary style="cursor: pointer;">
-                <small onclick="textContent = parentElement.parentElement.open ? 'Show headers' : 'Hide headers'">Show headers</small>
-            </summary>
-            <pre><code class="language-http">cache-control: no-cache, private
-content-type: application/json
-x-content-type-options: nosniff
-x-frame-options: DENY
-content-security-policy: default-src &#039;self&#039;;script-src &#039;self&#039;;style-src &#039;self&#039;;img-src &#039;self&#039; data: https://bpt001.s3.eu-central-003.backblazeb2.com;font-src &#039;self&#039;;connect-src &#039;self&#039;;frame-ancestors &#039;self&#039;;form-action &#039;self&#039;;object-src &#039;none&#039;;base-uri &#039;self&#039;;
-vary: Origin
- </code></pre></details>         <pre>
-
-<code class="language-json" style="max-height: 300px;">{
-    &quot;message&quot;: &quot;Une erreur interne est survenue. Veuillez r&eacute;essayer.&quot;
-}</code>
- </pre>
-    </span>
-<span id="execution-results-GETapi-v1-admin-permissions--id-" hidden>
-    <blockquote>Received response<span
-                id="execution-response-status-GETapi-v1-admin-permissions--id-"></span>:
-    </blockquote>
-    <pre class="json"><code id="execution-response-content-GETapi-v1-admin-permissions--id-"
-      data-empty-response-text="<Empty response>" style="max-height: 400px;"></code></pre>
-</span>
-<span id="execution-error-GETapi-v1-admin-permissions--id-" hidden>
-    <blockquote>Request failed with error:</blockquote>
-    <pre><code id="execution-error-message-GETapi-v1-admin-permissions--id-">
-
-Tip: Check that you&#039;re properly connected to the network.
-If you&#039;re a maintainer of ths API, verify that your API is running and you&#039;ve enabled CORS.
-You can check the Dev Tools console for debugging information.</code></pre>
-</span>
-<form id="form-GETapi-v1-admin-permissions--id-" data-method="GET"
-      data-path="api/v1/admin/permissions/{id}"
-      data-authed="1"
-      data-hasfiles="0"
-      data-isarraybody="0"
-      autocomplete="off"
-      onsubmit="event.preventDefault(); executeTryOut('GETapi-v1-admin-permissions--id-', this);">
-    <h3>
-        Request&nbsp;&nbsp;&nbsp;
-                    <button type="button"
-                    style="background-color: #8fbcd4; padding: 5px 10px; border-radius: 5px; border-width: thin;"
-                    id="btn-tryout-GETapi-v1-admin-permissions--id-"
-                    onclick="tryItOut('GETapi-v1-admin-permissions--id-');">Try it out ⚡
-            </button>
-            <button type="button"
-                    style="background-color: #c97a7e; padding: 5px 10px; border-radius: 5px; border-width: thin;"
-                    id="btn-canceltryout-GETapi-v1-admin-permissions--id-"
-                    onclick="cancelTryOut('GETapi-v1-admin-permissions--id-');" hidden>Cancel 🛑
-            </button>&nbsp;&nbsp;
-            <button type="submit"
-                    style="background-color: #6ac174; padding: 5px 10px; border-radius: 5px; border-width: thin;"
-                    id="btn-executetryout-GETapi-v1-admin-permissions--id-"
-                    data-initial-text="Send Request 💥"
-                    data-loading-text="⏱ Sending..."
-                    hidden>Send Request 💥
-            </button>
-            </h3>
-            <p>
-            <small class="badge badge-green">GET</small>
-            <b><code>api/v1/admin/permissions/{id}</code></b>
-        </p>
-                <h4 class="fancy-heading-panel"><b>Headers</b></h4>
-                                <div style="padding-left: 28px; clear: unset;">
-                <b style="line-height: 2;"><code>Content-Type</code></b>&nbsp;&nbsp;
-&nbsp;
- &nbsp;
-                <input type="text" style="display: none"
-                              name="Content-Type"                data-endpoint="GETapi-v1-admin-permissions--id-"
-               value="application/json"
-               data-component="header">
-    <br>
-<p>Example: <code>application/json</code></p>
-            </div>
-                                <div style="padding-left: 28px; clear: unset;">
-                <b style="line-height: 2;"><code>Accept</code></b>&nbsp;&nbsp;
-&nbsp;
- &nbsp;
-                <input type="text" style="display: none"
-                              name="Accept"                data-endpoint="GETapi-v1-admin-permissions--id-"
-               value="application/json"
-               data-component="header">
-    <br>
-<p>Example: <code>application/json</code></p>
-            </div>
-                        <h4 class="fancy-heading-panel"><b>URL Parameters</b></h4>
-                    <div style="padding-left: 28px; clear: unset;">
-                <b style="line-height: 2;"><code>id</code></b>&nbsp;&nbsp;
-<small>string</small>&nbsp;
- &nbsp;
-                <input type="text" style="display: none"
-                              name="id"                data-endpoint="GETapi-v1-admin-permissions--id-"
-               value="consequatur"
-               data-component="url">
-    <br>
-<p>The ID of the permission. Example: <code>consequatur</code></p>
-            </div>
-                    </form>
-
-                    <h2 id="roles-and-permissions-PUTapi-v1-admin-permissions--id-">Obtenir la mise à jour d&#039;une permission</h2>
-
-<p>
-<small class="badge badge-darkred">requires authentication</small>
-</p>
-
-<p>Ce point de terminaison permet de mettre à jour les informations d'une permission.</p>
-
-<span id="example-requests-PUTapi-v1-admin-permissions--id-">
-<blockquote>Example request:</blockquote>
-
-
-<div class="bash-example">
-    <pre><code class="language-bash">curl --request PUT \
-    "http://127.0.0.1:8000/api/v1/admin/permissions/consequatur" \
-    --header "Content-Type: application/json" \
-    --header "Accept: application/json" \
-    --data "{
-    \"name\": \"vmqeopfuudtdsufvyvddq\",
-    \"guard_name\": \"amniihfqcoynlazghdtqt\"
-}"
-</code></pre></div>
-
-
-<div class="javascript-example">
-    <pre><code class="language-javascript">const url = new URL(
-    "http://127.0.0.1:8000/api/v1/admin/permissions/consequatur"
-);
-
-const headers = {
-    "Content-Type": "application/json",
-    "Accept": "application/json",
-};
-
-let body = {
-    "name": "vmqeopfuudtdsufvyvddq",
-    "guard_name": "amniihfqcoynlazghdtqt"
-};
-
-fetch(url, {
-    method: "PUT",
-    headers,
-    body: JSON.stringify(body),
-}).then(response =&gt; response.json());</code></pre></div>
-
-</span>
-
-<span id="example-responses-PUTapi-v1-admin-permissions--id-">
-</span>
-<span id="execution-results-PUTapi-v1-admin-permissions--id-" hidden>
-    <blockquote>Received response<span
-                id="execution-response-status-PUTapi-v1-admin-permissions--id-"></span>:
-    </blockquote>
-    <pre class="json"><code id="execution-response-content-PUTapi-v1-admin-permissions--id-"
-      data-empty-response-text="<Empty response>" style="max-height: 400px;"></code></pre>
-</span>
-<span id="execution-error-PUTapi-v1-admin-permissions--id-" hidden>
-    <blockquote>Request failed with error:</blockquote>
-    <pre><code id="execution-error-message-PUTapi-v1-admin-permissions--id-">
-
-Tip: Check that you&#039;re properly connected to the network.
-If you&#039;re a maintainer of ths API, verify that your API is running and you&#039;ve enabled CORS.
-You can check the Dev Tools console for debugging information.</code></pre>
-</span>
-<form id="form-PUTapi-v1-admin-permissions--id-" data-method="PUT"
-      data-path="api/v1/admin/permissions/{id}"
-      data-authed="1"
-      data-hasfiles="0"
-      data-isarraybody="0"
-      autocomplete="off"
-      onsubmit="event.preventDefault(); executeTryOut('PUTapi-v1-admin-permissions--id-', this);">
-    <h3>
-        Request&nbsp;&nbsp;&nbsp;
-                    <button type="button"
-                    style="background-color: #8fbcd4; padding: 5px 10px; border-radius: 5px; border-width: thin;"
-                    id="btn-tryout-PUTapi-v1-admin-permissions--id-"
-                    onclick="tryItOut('PUTapi-v1-admin-permissions--id-');">Try it out ⚡
-            </button>
-            <button type="button"
-                    style="background-color: #c97a7e; padding: 5px 10px; border-radius: 5px; border-width: thin;"
-                    id="btn-canceltryout-PUTapi-v1-admin-permissions--id-"
-                    onclick="cancelTryOut('PUTapi-v1-admin-permissions--id-');" hidden>Cancel 🛑
-            </button>&nbsp;&nbsp;
-            <button type="submit"
-                    style="background-color: #6ac174; padding: 5px 10px; border-radius: 5px; border-width: thin;"
-                    id="btn-executetryout-PUTapi-v1-admin-permissions--id-"
-                    data-initial-text="Send Request 💥"
-                    data-loading-text="⏱ Sending..."
-                    hidden>Send Request 💥
-            </button>
-            </h3>
-            <p>
-            <small class="badge badge-darkblue">PUT</small>
-            <b><code>api/v1/admin/permissions/{id}</code></b>
-        </p>
-                <h4 class="fancy-heading-panel"><b>Headers</b></h4>
-                                <div style="padding-left: 28px; clear: unset;">
-                <b style="line-height: 2;"><code>Content-Type</code></b>&nbsp;&nbsp;
-&nbsp;
- &nbsp;
-                <input type="text" style="display: none"
-                              name="Content-Type"                data-endpoint="PUTapi-v1-admin-permissions--id-"
-               value="application/json"
-               data-component="header">
-    <br>
-<p>Example: <code>application/json</code></p>
-            </div>
-                                <div style="padding-left: 28px; clear: unset;">
-                <b style="line-height: 2;"><code>Accept</code></b>&nbsp;&nbsp;
-&nbsp;
- &nbsp;
-                <input type="text" style="display: none"
-                              name="Accept"                data-endpoint="PUTapi-v1-admin-permissions--id-"
-               value="application/json"
-               data-component="header">
-    <br>
-<p>Example: <code>application/json</code></p>
-            </div>
-                        <h4 class="fancy-heading-panel"><b>URL Parameters</b></h4>
-                    <div style="padding-left: 28px; clear: unset;">
-                <b style="line-height: 2;"><code>id</code></b>&nbsp;&nbsp;
-<small>string</small>&nbsp;
- &nbsp;
-                <input type="text" style="display: none"
-                              name="id"                data-endpoint="PUTapi-v1-admin-permissions--id-"
-               value="consequatur"
-               data-component="url">
-    <br>
-<p>The ID of the permission. Example: <code>consequatur</code></p>
-            </div>
-                            <h4 class="fancy-heading-panel"><b>Body Parameters</b></h4>
-        <div style=" padding-left: 28px;  clear: unset;">
-            <b style="line-height: 2;"><code>name</code></b>&nbsp;&nbsp;
-<small>string</small>&nbsp;
- &nbsp;
-                <input type="text" style="display: none"
-                              name="name"                data-endpoint="PUTapi-v1-admin-permissions--id-"
-               value="vmqeopfuudtdsufvyvddq"
-               data-component="body">
-    <br>
-<p>validation.max. Example: <code>vmqeopfuudtdsufvyvddq</code></p>
-        </div>
-                <div style=" padding-left: 28px;  clear: unset;">
-            <b style="line-height: 2;"><code>guard_name</code></b>&nbsp;&nbsp;
-<small>string</small>&nbsp;
-<i>optional</i> &nbsp;
-                <input type="text" style="display: none"
-                              name="guard_name"                data-endpoint="PUTapi-v1-admin-permissions--id-"
-               value="amniihfqcoynlazghdtqt"
-               data-component="body">
-    <br>
-<p>validation.max. Example: <code>amniihfqcoynlazghdtqt</code></p>
-        </div>
-        </form>
-
-                    <h2 id="roles-and-permissions-DELETEapi-v1-admin-permissions--id-">Obtenir la suppression d&#039;une permission</h2>
-
-<p>
-<small class="badge badge-darkred">requires authentication</small>
-</p>
-
-<p>Ce point de terminaison permet de supprimer une permission.</p>
-
-<span id="example-requests-DELETEapi-v1-admin-permissions--id-">
-<blockquote>Example request:</blockquote>
-
-
-<div class="bash-example">
-    <pre><code class="language-bash">curl --request DELETE \
-    "http://127.0.0.1:8000/api/v1/admin/permissions/consequatur" \
-    --header "Content-Type: application/json" \
-    --header "Accept: application/json"</code></pre></div>
-
-
-<div class="javascript-example">
-    <pre><code class="language-javascript">const url = new URL(
-    "http://127.0.0.1:8000/api/v1/admin/permissions/consequatur"
-);
-
-const headers = {
-    "Content-Type": "application/json",
-    "Accept": "application/json",
-};
-
-fetch(url, {
-    method: "DELETE",
-    headers,
-}).then(response =&gt; response.json());</code></pre></div>
-
-</span>
-
-<span id="example-responses-DELETEapi-v1-admin-permissions--id-">
-</span>
-<span id="execution-results-DELETEapi-v1-admin-permissions--id-" hidden>
-    <blockquote>Received response<span
-                id="execution-response-status-DELETEapi-v1-admin-permissions--id-"></span>:
-    </blockquote>
-    <pre class="json"><code id="execution-response-content-DELETEapi-v1-admin-permissions--id-"
-      data-empty-response-text="<Empty response>" style="max-height: 400px;"></code></pre>
-</span>
-<span id="execution-error-DELETEapi-v1-admin-permissions--id-" hidden>
-    <blockquote>Request failed with error:</blockquote>
-    <pre><code id="execution-error-message-DELETEapi-v1-admin-permissions--id-">
-
-Tip: Check that you&#039;re properly connected to the network.
-If you&#039;re a maintainer of ths API, verify that your API is running and you&#039;ve enabled CORS.
-You can check the Dev Tools console for debugging information.</code></pre>
-</span>
-<form id="form-DELETEapi-v1-admin-permissions--id-" data-method="DELETE"
-      data-path="api/v1/admin/permissions/{id}"
-      data-authed="1"
-      data-hasfiles="0"
-      data-isarraybody="0"
-      autocomplete="off"
-      onsubmit="event.preventDefault(); executeTryOut('DELETEapi-v1-admin-permissions--id-', this);">
-    <h3>
-        Request&nbsp;&nbsp;&nbsp;
-                    <button type="button"
-                    style="background-color: #8fbcd4; padding: 5px 10px; border-radius: 5px; border-width: thin;"
-                    id="btn-tryout-DELETEapi-v1-admin-permissions--id-"
-                    onclick="tryItOut('DELETEapi-v1-admin-permissions--id-');">Try it out ⚡
-            </button>
-            <button type="button"
-                    style="background-color: #c97a7e; padding: 5px 10px; border-radius: 5px; border-width: thin;"
-                    id="btn-canceltryout-DELETEapi-v1-admin-permissions--id-"
-                    onclick="cancelTryOut('DELETEapi-v1-admin-permissions--id-');" hidden>Cancel 🛑
-            </button>&nbsp;&nbsp;
-            <button type="submit"
-                    style="background-color: #6ac174; padding: 5px 10px; border-radius: 5px; border-width: thin;"
-                    id="btn-executetryout-DELETEapi-v1-admin-permissions--id-"
-                    data-initial-text="Send Request 💥"
-                    data-loading-text="⏱ Sending..."
-                    hidden>Send Request 💥
-            </button>
-            </h3>
-            <p>
-            <small class="badge badge-red">DELETE</small>
-            <b><code>api/v1/admin/permissions/{id}</code></b>
-        </p>
-                <h4 class="fancy-heading-panel"><b>Headers</b></h4>
-                                <div style="padding-left: 28px; clear: unset;">
-                <b style="line-height: 2;"><code>Content-Type</code></b>&nbsp;&nbsp;
-&nbsp;
- &nbsp;
-                <input type="text" style="display: none"
-                              name="Content-Type"                data-endpoint="DELETEapi-v1-admin-permissions--id-"
-               value="application/json"
-               data-component="header">
-    <br>
-<p>Example: <code>application/json</code></p>
-            </div>
-                                <div style="padding-left: 28px; clear: unset;">
-                <b style="line-height: 2;"><code>Accept</code></b>&nbsp;&nbsp;
-&nbsp;
- &nbsp;
-                <input type="text" style="display: none"
-                              name="Accept"                data-endpoint="DELETEapi-v1-admin-permissions--id-"
-               value="application/json"
-               data-component="header">
-    <br>
-<p>Example: <code>application/json</code></p>
-            </div>
-                        <h4 class="fancy-heading-panel"><b>URL Parameters</b></h4>
-                    <div style="padding-left: 28px; clear: unset;">
-                <b style="line-height: 2;"><code>id</code></b>&nbsp;&nbsp;
-<small>string</small>&nbsp;
- &nbsp;
-                <input type="text" style="display: none"
-                              name="id"                data-endpoint="DELETEapi-v1-admin-permissions--id-"
-               value="consequatur"
-               data-component="url">
-    <br>
-<p>The ID of the permission. Example: <code>consequatur</code></p>
-            </div>
-                    </form>
-
                     <h2 id="roles-and-permissions-GETapi-v1-admin-roles">Obtenir tous les rôles</h2>
 
 <p>
@@ -6368,277 +8488,6 @@ You can check the Dev Tools console for debugging information.</code></pre>
                data-component="body">
     <br>
 <p>The <code>name</code> of an existing record in the permissions table.</p>
-        </div>
-        </form>
-
-                    <h2 id="roles-and-permissions-GETapi-v1-admin-permissions">Obtenir toutes les permissions</h2>
-
-<p>
-<small class="badge badge-darkred">requires authentication</small>
-</p>
-
-<p>Ce point de terminaison permet d'accéder à la liste des permisions.</p>
-
-<span id="example-requests-GETapi-v1-admin-permissions">
-<blockquote>Example request:</blockquote>
-
-
-<div class="bash-example">
-    <pre><code class="language-bash">curl --request GET \
-    --get "http://127.0.0.1:8000/api/v1/admin/permissions" \
-    --header "Content-Type: application/json" \
-    --header "Accept: application/json"</code></pre></div>
-
-
-<div class="javascript-example">
-    <pre><code class="language-javascript">const url = new URL(
-    "http://127.0.0.1:8000/api/v1/admin/permissions"
-);
-
-const headers = {
-    "Content-Type": "application/json",
-    "Accept": "application/json",
-};
-
-fetch(url, {
-    method: "GET",
-    headers,
-}).then(response =&gt; response.json());</code></pre></div>
-
-</span>
-
-<span id="example-responses-GETapi-v1-admin-permissions">
-            <blockquote>
-            <p>Example response (500):</p>
-        </blockquote>
-                <details class="annotation">
-            <summary style="cursor: pointer;">
-                <small onclick="textContent = parentElement.parentElement.open ? 'Show headers' : 'Hide headers'">Show headers</small>
-            </summary>
-            <pre><code class="language-http">cache-control: no-cache, private
-content-type: application/json
-x-content-type-options: nosniff
-x-frame-options: DENY
-content-security-policy: default-src &#039;self&#039;;script-src &#039;self&#039;;style-src &#039;self&#039;;img-src &#039;self&#039; data: https://bpt001.s3.eu-central-003.backblazeb2.com;font-src &#039;self&#039;;connect-src &#039;self&#039;;frame-ancestors &#039;self&#039;;form-action &#039;self&#039;;object-src &#039;none&#039;;base-uri &#039;self&#039;;
-vary: Origin
- </code></pre></details>         <pre>
-
-<code class="language-json" style="max-height: 300px;">{
-    &quot;message&quot;: &quot;Une erreur interne est survenue. Veuillez r&eacute;essayer.&quot;
-}</code>
- </pre>
-    </span>
-<span id="execution-results-GETapi-v1-admin-permissions" hidden>
-    <blockquote>Received response<span
-                id="execution-response-status-GETapi-v1-admin-permissions"></span>:
-    </blockquote>
-    <pre class="json"><code id="execution-response-content-GETapi-v1-admin-permissions"
-      data-empty-response-text="<Empty response>" style="max-height: 400px;"></code></pre>
-</span>
-<span id="execution-error-GETapi-v1-admin-permissions" hidden>
-    <blockquote>Request failed with error:</blockquote>
-    <pre><code id="execution-error-message-GETapi-v1-admin-permissions">
-
-Tip: Check that you&#039;re properly connected to the network.
-If you&#039;re a maintainer of ths API, verify that your API is running and you&#039;ve enabled CORS.
-You can check the Dev Tools console for debugging information.</code></pre>
-</span>
-<form id="form-GETapi-v1-admin-permissions" data-method="GET"
-      data-path="api/v1/admin/permissions"
-      data-authed="1"
-      data-hasfiles="0"
-      data-isarraybody="0"
-      autocomplete="off"
-      onsubmit="event.preventDefault(); executeTryOut('GETapi-v1-admin-permissions', this);">
-    <h3>
-        Request&nbsp;&nbsp;&nbsp;
-                    <button type="button"
-                    style="background-color: #8fbcd4; padding: 5px 10px; border-radius: 5px; border-width: thin;"
-                    id="btn-tryout-GETapi-v1-admin-permissions"
-                    onclick="tryItOut('GETapi-v1-admin-permissions');">Try it out ⚡
-            </button>
-            <button type="button"
-                    style="background-color: #c97a7e; padding: 5px 10px; border-radius: 5px; border-width: thin;"
-                    id="btn-canceltryout-GETapi-v1-admin-permissions"
-                    onclick="cancelTryOut('GETapi-v1-admin-permissions');" hidden>Cancel 🛑
-            </button>&nbsp;&nbsp;
-            <button type="submit"
-                    style="background-color: #6ac174; padding: 5px 10px; border-radius: 5px; border-width: thin;"
-                    id="btn-executetryout-GETapi-v1-admin-permissions"
-                    data-initial-text="Send Request 💥"
-                    data-loading-text="⏱ Sending..."
-                    hidden>Send Request 💥
-            </button>
-            </h3>
-            <p>
-            <small class="badge badge-green">GET</small>
-            <b><code>api/v1/admin/permissions</code></b>
-        </p>
-                <h4 class="fancy-heading-panel"><b>Headers</b></h4>
-                                <div style="padding-left: 28px; clear: unset;">
-                <b style="line-height: 2;"><code>Content-Type</code></b>&nbsp;&nbsp;
-&nbsp;
- &nbsp;
-                <input type="text" style="display: none"
-                              name="Content-Type"                data-endpoint="GETapi-v1-admin-permissions"
-               value="application/json"
-               data-component="header">
-    <br>
-<p>Example: <code>application/json</code></p>
-            </div>
-                                <div style="padding-left: 28px; clear: unset;">
-                <b style="line-height: 2;"><code>Accept</code></b>&nbsp;&nbsp;
-&nbsp;
- &nbsp;
-                <input type="text" style="display: none"
-                              name="Accept"                data-endpoint="GETapi-v1-admin-permissions"
-               value="application/json"
-               data-component="header">
-    <br>
-<p>Example: <code>application/json</code></p>
-            </div>
-                        </form>
-
-                    <h2 id="roles-and-permissions-POSTapi-v1-admin-permissions">Ajouter une permission</h2>
-
-<p>
-<small class="badge badge-darkred">requires authentication</small>
-</p>
-
-<p>Ce point de terminaison permet d'ajouter une permission.</p>
-
-<span id="example-requests-POSTapi-v1-admin-permissions">
-<blockquote>Example request:</blockquote>
-
-
-<div class="bash-example">
-    <pre><code class="language-bash">curl --request POST \
-    "http://127.0.0.1:8000/api/v1/admin/permissions" \
-    --header "Content-Type: application/json" \
-    --header "Accept: application/json" \
-    --data "{
-    \"name\": \"vmqeopfuudtdsufvyvddq\",
-    \"guard_name\": \"amniihfqcoynlazghdtqt\"
-}"
-</code></pre></div>
-
-
-<div class="javascript-example">
-    <pre><code class="language-javascript">const url = new URL(
-    "http://127.0.0.1:8000/api/v1/admin/permissions"
-);
-
-const headers = {
-    "Content-Type": "application/json",
-    "Accept": "application/json",
-};
-
-let body = {
-    "name": "vmqeopfuudtdsufvyvddq",
-    "guard_name": "amniihfqcoynlazghdtqt"
-};
-
-fetch(url, {
-    method: "POST",
-    headers,
-    body: JSON.stringify(body),
-}).then(response =&gt; response.json());</code></pre></div>
-
-</span>
-
-<span id="example-responses-POSTapi-v1-admin-permissions">
-</span>
-<span id="execution-results-POSTapi-v1-admin-permissions" hidden>
-    <blockquote>Received response<span
-                id="execution-response-status-POSTapi-v1-admin-permissions"></span>:
-    </blockquote>
-    <pre class="json"><code id="execution-response-content-POSTapi-v1-admin-permissions"
-      data-empty-response-text="<Empty response>" style="max-height: 400px;"></code></pre>
-</span>
-<span id="execution-error-POSTapi-v1-admin-permissions" hidden>
-    <blockquote>Request failed with error:</blockquote>
-    <pre><code id="execution-error-message-POSTapi-v1-admin-permissions">
-
-Tip: Check that you&#039;re properly connected to the network.
-If you&#039;re a maintainer of ths API, verify that your API is running and you&#039;ve enabled CORS.
-You can check the Dev Tools console for debugging information.</code></pre>
-</span>
-<form id="form-POSTapi-v1-admin-permissions" data-method="POST"
-      data-path="api/v1/admin/permissions"
-      data-authed="1"
-      data-hasfiles="0"
-      data-isarraybody="0"
-      autocomplete="off"
-      onsubmit="event.preventDefault(); executeTryOut('POSTapi-v1-admin-permissions', this);">
-    <h3>
-        Request&nbsp;&nbsp;&nbsp;
-                    <button type="button"
-                    style="background-color: #8fbcd4; padding: 5px 10px; border-radius: 5px; border-width: thin;"
-                    id="btn-tryout-POSTapi-v1-admin-permissions"
-                    onclick="tryItOut('POSTapi-v1-admin-permissions');">Try it out ⚡
-            </button>
-            <button type="button"
-                    style="background-color: #c97a7e; padding: 5px 10px; border-radius: 5px; border-width: thin;"
-                    id="btn-canceltryout-POSTapi-v1-admin-permissions"
-                    onclick="cancelTryOut('POSTapi-v1-admin-permissions');" hidden>Cancel 🛑
-            </button>&nbsp;&nbsp;
-            <button type="submit"
-                    style="background-color: #6ac174; padding: 5px 10px; border-radius: 5px; border-width: thin;"
-                    id="btn-executetryout-POSTapi-v1-admin-permissions"
-                    data-initial-text="Send Request 💥"
-                    data-loading-text="⏱ Sending..."
-                    hidden>Send Request 💥
-            </button>
-            </h3>
-            <p>
-            <small class="badge badge-black">POST</small>
-            <b><code>api/v1/admin/permissions</code></b>
-        </p>
-                <h4 class="fancy-heading-panel"><b>Headers</b></h4>
-                                <div style="padding-left: 28px; clear: unset;">
-                <b style="line-height: 2;"><code>Content-Type</code></b>&nbsp;&nbsp;
-&nbsp;
- &nbsp;
-                <input type="text" style="display: none"
-                              name="Content-Type"                data-endpoint="POSTapi-v1-admin-permissions"
-               value="application/json"
-               data-component="header">
-    <br>
-<p>Example: <code>application/json</code></p>
-            </div>
-                                <div style="padding-left: 28px; clear: unset;">
-                <b style="line-height: 2;"><code>Accept</code></b>&nbsp;&nbsp;
-&nbsp;
- &nbsp;
-                <input type="text" style="display: none"
-                              name="Accept"                data-endpoint="POSTapi-v1-admin-permissions"
-               value="application/json"
-               data-component="header">
-    <br>
-<p>Example: <code>application/json</code></p>
-            </div>
-                                <h4 class="fancy-heading-panel"><b>Body Parameters</b></h4>
-        <div style=" padding-left: 28px;  clear: unset;">
-            <b style="line-height: 2;"><code>name</code></b>&nbsp;&nbsp;
-<small>string</small>&nbsp;
- &nbsp;
-                <input type="text" style="display: none"
-                              name="name"                data-endpoint="POSTapi-v1-admin-permissions"
-               value="vmqeopfuudtdsufvyvddq"
-               data-component="body">
-    <br>
-<p>validation.max. Example: <code>vmqeopfuudtdsufvyvddq</code></p>
-        </div>
-                <div style=" padding-left: 28px;  clear: unset;">
-            <b style="line-height: 2;"><code>guard_name</code></b>&nbsp;&nbsp;
-<small>string</small>&nbsp;
-<i>optional</i> &nbsp;
-                <input type="text" style="display: none"
-                              name="guard_name"                data-endpoint="POSTapi-v1-admin-permissions"
-               value="amniihfqcoynlazghdtqt"
-               data-component="body">
-    <br>
-<p>validation.max. Example: <code>amniihfqcoynlazghdtqt</code></p>
         </div>
         </form>
 

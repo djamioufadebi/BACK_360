@@ -1,6 +1,7 @@
 <?php
 
 use Illuminate\Support\Facades\Route;
+use Modules\HRManagement\Http\Controllers\GroupController;
 use Modules\HRManagement\Http\Controllers\DepartmentController;
 use Modules\HRManagement\Http\Controllers\Employee\EmployeeController;
 
@@ -31,5 +32,12 @@ Route::prefix('v1/admin')->group(function () {
     Route::get('/employees/{employee}/edit', [EmployeeController::class, 'edit']);
     Route::put('/employees/{employee}', [EmployeeController::class, 'update']);
     Route::delete('/employees/{employee}', [EmployeeController::class, 'destroy']);
+
+    // Routes existantes pour departments et employees...
+    Route::apiResource('groups', GroupController::class);
+
+    // Gestion des employés dans les groupes
+    Route::post('/groups/{group}/employees', [GroupController::class, 'addEmployeeToGroup']);
+    Route::delete('/groups/{group}/employees/{employee}', [GroupController::class, 'removeEmployeeFromGroup']);
 
 });

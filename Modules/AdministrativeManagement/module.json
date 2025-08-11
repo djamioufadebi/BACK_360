@@ -1,0 +1,11 @@
+{
+    "name": "AdministrativeManagement",
+    "alias": "administrativemanagement",
+    "description": "",
+    "keywords": [],
+    "priority": 0,
+    "providers": [
+        "Modules\\AdministrativeManagement\\Providers\\AdministrativeManagementServiceProvider"
+    ],
+    "files": []
+}

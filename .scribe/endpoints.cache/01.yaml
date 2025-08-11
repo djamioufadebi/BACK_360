@@ -414,7 +414,7 @@ endpoints:
         name: birthday
         description: 'validation.before validation.after.'
         required: false
-        example: '2082-11-21'
+        example: '2082-12-04'
         type: string
         enumValues: []
         exampleWasSpecified: false
@@ -465,7 +465,7 @@ endpoints:
       last_name: consequatur
       first_name: consequatur
       phone: consequatur
-      birthday: '2082-11-21'
+      birthday: '2082-12-04'
       email: qkunze@example.com
       department_id: consequatur
       roles:
@@ -804,7 +804,7 @@ endpoints:
         name: seniority
         description: validation.date.
         required: false
-        example: '2025-07-27T12:43:09'
+        example: '2025-08-11T23:42:00'
         type: string
         enumValues: []
         exampleWasSpecified: false
@@ -875,7 +875,7 @@ endpoints:
       marital_status: married
       sex: F
       address: consequatur
-      seniority: '2025-07-27T12:43:09'
+      seniority: '2025-08-11T23:42:00'
       picture_path: mqeopfuudtdsufvyvddqa
       nationality: mniihfqcoynlazghdtqtq
       contact_person: xbajwbpilpmufinllwloa
