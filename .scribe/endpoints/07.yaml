@@ -1,19 +1,19 @@
-name: 'Administration - Groupes'
+name: 'Administration - Événements'
 description: ''
 endpoints:
   -
     httpMethods:
       - GET
-    uri: api/v1/admin/groups
+    uri: api/v1/events
     metadata:
-      groupName: 'Administration - Groupes'
+      groupName: 'Administration - Événements'
       groupDescription: ''
       subgroup: ''
       subgroupDescription: ''
       title: |-
-        Obtenir tous les groupes
+        Obtenir tous les événements
 
-        Récupère la liste paginée des groupes avec une recherche optionnelle par nom et une personnalisation de la pagination.
+        Récupère la liste paginée des événements avec une recherche optionnelle par titre et une personnalisation de la pagination.
         L'endpoint prend en compte les paramètres de recherche et de tri définis dans le repository.
       description: ''
       authenticated: true
@@ -26,7 +26,7 @@ endpoints:
     queryParameters:
       search:
         name: search
-        description: 'Recherche par nom ou description. Exemple: IT'
+        description: 'Recherche par titre. Exemple: Réunion'
         required: false
         example: consequatur
         type: string
@@ -46,7 +46,7 @@ endpoints:
         custom: []
       sort_by:
         name: sort_by
-        description: 'Champ de tri. Valeurs possibles: name, created_at, updated_at. Par défaut: created_at'
+        description: 'Champ de tri. Valeurs possibles: title, created_at, updated_at. Par défaut: created_at'
         required: false
         example: consequatur
         type: string
@@ -78,31 +78,40 @@ endpoints:
         content: |-
           {
             "success": true,
-            "message": "Liste des groupes",
+            "message": "Liste des événements",
             "data": {
               "data": [
                 {
                   "uuid": "550e8400-e29b-41d4-a716-446655440000",
                   "id": 1,
-                  "name": "IT Team",
-                  "description": "Équipe informatique",
+                  "title": "Réunion hebdo",
+                  "description": "Point sur les projets",
+                  "type": "meeting",
+                  "status": "published",
+                  "location": "Salle A",
+                  "start_time": "2025-08-12T10:00:00Z",
+                  "end_time": "2025-08-12T11:00:00Z",
+                  "duration_minutes": 60,
+                  "participants_limit": 10,
+                  "host_id": 1,
+                  "event_tags": ["projet", "équipe"],
                   "created_by": 1,
-                  "created_at": "2025-08-11T06:00:00Z",
-                  "updated_at": "2025-08-11T06:00:00Z",
-                  "employees": []
+                  "created_at": "2025-08-12T09:00:00Z",
+                  "updated_at": "2025-08-12T09:00:00Z",
+                  "recipients": []
                 }
               ],
               "links": {
-                "first": "http://your-app.test/api/groups?page=1",
-                "last": "http://your-app.test/api/groups?page=2",
+                "first": "http://your-app.test/api/events?page=1",
+                "last": "http://your-app.test/api/events?page=2",
                 "prev": null,
-                "next": "http://your-app.test/api/groups?page=2"
+                "next": "http://your-app.test/api/events?page=2"
               },
               "meta": {
                 "current_page": 1,
                 "from": 1,
                 "last_page": 2,
-                "path": "http://your-app.test/api/groups",
+                "path": "http://your-app.test/api/events",
                 "per_page": 10,
                 "to": 10,
                 "total": 15
@@ -131,16 +140,16 @@ endpoints:
   -
     httpMethods:
       - POST
-    uri: api/v1/admin/groups
+    uri: api/v1/events
     metadata:
-      groupName: 'Administration - Groupes'
+      groupName: 'Administration - Événements'
       groupDescription: ''
       subgroup: ''
       subgroupDescription: ''
       title: |-
-        Créer un groupe
+        Créer un événement
 
-        Crée un nouveau groupe avec les données fournies, en validant les entrées via un FormRequest.
+        Crée un nouvel événement avec les données fournies, en validant les entrées via un FormRequest.
         L'UUID est généré automatiquement par le modèle.
       description: ''
       authenticated: true
@@ -153,9 +162,9 @@ endpoints:
     queryParameters: []
     cleanQueryParameters: []
     bodyParameters:
-      name:
-        name: name
-        description: 'Le nom du groupe. Max 100 caractères. Exemple: IT Team'
+      title:
+        name: title
+        description: "Le titre de l'événement. Max 255 caractères. Exemple: Réunion hebdo"
         required: true
         example: consequatur
         type: string
@@ -165,17 +174,107 @@ endpoints:
         custom: []
       description:
         name: description
-        description: 'nullable La description du groupe. Exemple: Équipe informatique'
-        required: false
+        description: 'La description. Exemple: Point sur les projets'
+        required: true
         example: 'Dolores dolorum amet iste laborum eius est dolor.'
         type: string
         enumValues: []
         exampleWasSpecified: false
-        nullable: true
+        nullable: false
+        custom: []
+      type:
+        name: type
+        description: "Type d'événement. Valeurs possibles: meeting, training. Exemple: meeting"
+        required: true
+        example: consequatur
+        type: string
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        custom: []
+      status:
+        name: status
+        description: 'Statut. Valeurs possibles: draft, published, completed. Exemple: published'
+        required: true
+        example: consequatur
+        type: string
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        custom: []
+      location:
+        name: location
+        description: 'Lieu. Exemple: Salle A'
+        required: true
+        example: consequatur
+        type: string
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        custom: []
+      start_time:
+        name: start_time
+        description: 'Date et heure de début. Exemple: 2025-08-12T10:00:00Z'
+        required: true
+        example: consequatur
+        type: timestamp
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        custom: []
+      end_time:
+        name: end_time
+        description: 'Date et heure de fin. Exemple: 2025-08-12T11:00:00Z'
+        required: true
+        example: consequatur
+        type: timestamp
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        custom: []
+      duration_minutes:
+        name: duration_minutes
+        description: 'nullable Durée en minutes. Exemple: 60'
+        required: false
+        example: 17
+        type: integer
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        custom: []
+      participants_limit:
+        name: participants_limit
+        description: 'nullable Limite de participants. Exemple: 10'
+        required: false
+        example: 17
+        type: integer
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        custom: []
+      host_id:
+        name: host_id
+        description: "ID de l'hôte. Exemple: 1"
+        required: true
+        example: 17
+        type: integer
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        custom: []
+      event_tags:
+        name: event_tags
+        description: 'nullable Tags. Exemple: ["projet", "équipe"]'
+        required: false
+        example: consequatur
+        type: json
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
         custom: []
       created_by:
         name: created_by
-        description: "L'ID de l'utilisateur créateur. Doit exister dans la table users. Exemple: 1"
+        description: "L'ID de l'utilisateur créateur. Exemple: 1"
         required: true
         example: 17
         type: integer
@@ -184,8 +283,17 @@ endpoints:
         nullable: false
         custom: []
     cleanBodyParameters:
-      name: consequatur
+      title: consequatur
       description: 'Dolores dolorum amet iste laborum eius est dolor.'
+      type: consequatur
+      status: consequatur
+      location: consequatur
+      start_time: consequatur
+      end_time: consequatur
+      duration_minutes: 17
+      participants_limit: 17
+      host_id: 17
+      event_tags: consequatur
       created_by: 17
     fileParameters: []
     responses:
@@ -194,15 +302,24 @@ endpoints:
         content: |-
           {
             "success": true,
-            "message": "Groupe créé avec succès",
+            "message": "Événement créé avec succès",
             "data": {
               "uuid": "550e8400-e29b-41d4-a716-446655440000",
               "id": 1,
-              "name": "IT Team",
-              "description": "Équipe informatique",
+              "title": "Réunion hebdo",
+              "description": "Point sur les projets",
+              "type": "meeting",
+              "status": "published",
+              "location": "Salle A",
+              "start_time": "2025-08-12T10:00:00Z",
+              "end_time": "2025-08-12T11:00:00Z",
+              "duration_minutes": 60,
+              "participants_limit": 10,
+              "host_id": 1,
+              "event_tags": ["projet", "équipe"],
               "created_by": 1,
-              "created_at": "2025-08-11T06:00:00Z",
-              "updated_at": "2025-08-11T06:00:00Z"
+              "created_at": "2025-08-12T09:00:00Z",
+              "updated_at": "2025-08-12T09:00:00Z"
             }
           }
         headers: []
@@ -215,7 +332,638 @@ endpoints:
             "success": false,
             "message": "Les données fournies ne sont pas valides.",
             "errors": {
-              "name": ["Le champ nom est requis."]
+              "title": ["Le champ titre est requis."]
+            }
+          }
+        headers: []
+        description: ''
+        custom: []
+      -
+        status: 500
+        content: |-
+          {
+            "success": false,
+            "message": "Une erreur est survenue."
+          }
+        headers: []
+        description: ''
+        custom: []
+    responseFields: []
+    auth: []
+    controller: null
+    method: null
+    route: null
+    custom: []
+  -
+    httpMethods:
+      - PUT
+      - PATCH
+    uri: 'api/v1/events/{id}'
+    metadata:
+      groupName: 'Administration - Événements'
+      groupDescription: ''
+      subgroup: ''
+      subgroupDescription: ''
+      title: |-
+        Mettre à jour un événement
+
+        Met à jour les informations d'un événement existant par son UUID.
+      description: ''
+      authenticated: true
+      custom: []
+    headers:
+      Content-Type: application/json
+      Accept: application/json
+    urlParameters:
+      id:
+        name: id
+        description: 'The ID of the event.'
+        required: true
+        example: consequatur
+        type: string
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        custom: []
+      uuid:
+        name: uuid
+        description: "L'UUID de l'événement. Exemple: 550e8400-e29b-41d4-a716-446655440000"
+        required: true
+        example: 66529e01-d113-3473-8d6f-9e11e09332ea
+        type: string
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        custom: []
+    cleanUrlParameters:
+      id: consequatur
+      uuid: 66529e01-d113-3473-8d6f-9e11e09332ea
+    queryParameters: []
+    cleanQueryParameters: []
+    bodyParameters:
+      title:
+        name: title
+        description: 'nullable Le nouveau titre. Max 255 caractères. Exemple: Réunion hebdo v2'
+        required: false
+        example: consequatur
+        type: string
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        custom: []
+      description:
+        name: description
+        description: 'nullable Nouvelle description. Exemple: Point sur les projets v2'
+        required: false
+        example: 'Dolores dolorum amet iste laborum eius est dolor.'
+        type: string
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        custom: []
+      type:
+        name: type
+        description: 'nullable Nouveau type. Valeurs possibles: meeting, training. Exemple: training'
+        required: false
+        example: consequatur
+        type: string
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        custom: []
+      status:
+        name: status
+        description: 'nullable Nouveau statut. Valeurs possibles: draft, published, completed. Exemple: completed'
+        required: false
+        example: consequatur
+        type: string
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        custom: []
+      location:
+        name: location
+        description: 'nullable Nouveau lieu. Exemple: Salle B'
+        required: false
+        example: consequatur
+        type: string
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        custom: []
+      start_time:
+        name: start_time
+        description: 'nullable Nouvelle date de début. Exemple: 2025-08-12T11:00:00Z'
+        required: false
+        example: consequatur
+        type: timestamp
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        custom: []
+      end_time:
+        name: end_time
+        description: 'nullable Nouvelle date de fin. Exemple: 2025-08-12T12:00:00Z'
+        required: false
+        example: consequatur
+        type: timestamp
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        custom: []
+      duration_minutes:
+        name: duration_minutes
+        description: 'nullable Nouvelle durée. Exemple: 60'
+        required: false
+        example: 17
+        type: integer
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        custom: []
+      participants_limit:
+        name: participants_limit
+        description: 'nullable Nouvelle limite. Exemple: 15'
+        required: false
+        example: 17
+        type: integer
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        custom: []
+      host_id:
+        name: host_id
+        description: "nullable Nouvel ID de l'hôte. Exemple: 2"
+        required: false
+        example: 17
+        type: integer
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        custom: []
+      event_tags:
+        name: event_tags
+        description: 'nullable Nouveaux tags. Exemple: ["projet", "formation"]'
+        required: false
+        example: consequatur
+        type: json
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        custom: []
+      created_by:
+        name: created_by
+        description: "nullable Nouvel ID de l'utilisateur créateur. Exemple: 1"
+        required: false
+        example: 17
+        type: integer
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        custom: []
+    cleanBodyParameters:
+      title: consequatur
+      description: 'Dolores dolorum amet iste laborum eius est dolor.'
+      type: consequatur
+      status: consequatur
+      location: consequatur
+      start_time: consequatur
+      end_time: consequatur
+      duration_minutes: 17
+      participants_limit: 17
+      host_id: 17
+      event_tags: consequatur
+      created_by: 17
+    fileParameters: []
+    responses:
+      -
+        status: 200
+        content: |-
+          {
+            "success": true,
+            "message": "Événement mis à jour avec succès",
+            "data": {
+              "uuid": "550e8400-e29b-41d4-a716-446655440000",
+              "id": 1,
+              "title": "Réunion hebdo v2",
+              "description": "Point sur les projets v2",
+              "type": "training",
+              "status": "completed",
+              "location": "Salle B",
+              "start_time": "2025-08-12T11:00:00Z",
+              "end_time": "2025-08-12T12:00:00Z",
+              "duration_minutes": 60,
+              "participants_limit": 15,
+              "host_id": 2,
+              "event_tags": ["projet", "formation"],
+              "created_by": 1,
+              "created_at": "2025-08-12T09:00:00Z",
+              "updated_at": "2025-08-12T09:05:00Z"
+            }
+          }
+        headers: []
+        description: ''
+        custom: []
+      -
+        status: 422
+        content: |-
+          {
+            "success": false,
+            "message": "Les données fournies ne sont pas valides.",
+            "errors": {
+              "title": ["Le champ titre doit être une chaîne de caractères."]
+            }
+          }
+        headers: []
+        description: ''
+        custom: []
+      -
+        status: 500
+        content: |-
+          {
+            "success": false,
+            "message": "Une erreur est survenue."
+          }
+        headers: []
+        description: ''
+        custom: []
+    responseFields: []
+    auth: []
+    controller: null
+    method: null
+    route: null
+    custom: []
+  -
+    httpMethods:
+      - DELETE
+    uri: 'api/v1/events/{id}'
+    metadata:
+      groupName: 'Administration - Événements'
+      groupDescription: ''
+      subgroup: ''
+      subgroupDescription: ''
+      title: |-
+        Supprimer un événement
+
+        Supprime un événement spécifique par son UUID, en supprimant également les associations avec les participants.
+      description: ''
+      authenticated: true
+      custom: []
+    headers:
+      Content-Type: application/json
+      Accept: application/json
+    urlParameters:
+      id:
+        name: id
+        description: 'The ID of the event.'
+        required: true
+        example: consequatur
+        type: string
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        custom: []
+      uuid:
+        name: uuid
+        description: "L'UUID de l'événement. Exemple: 550e8400-e29b-41d4-a716-446655440000"
+        required: true
+        example: 66529e01-d113-3473-8d6f-9e11e09332ea
+        type: string
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        custom: []
+    cleanUrlParameters:
+      id: consequatur
+      uuid: 66529e01-d113-3473-8d6f-9e11e09332ea
+    queryParameters: []
+    cleanQueryParameters: []
+    bodyParameters: []
+    cleanBodyParameters: []
+    fileParameters: []
+    responses:
+      -
+        status: 200
+        content: |-
+          {
+            "success": true,
+            "message": "Événement supprimé avec succès"
+          }
+        headers: []
+        description: ''
+        custom: []
+      -
+        status: 401
+        content: |-
+          {
+            "success": false,
+            "message": "Non autorisé."
+          }
+        headers: []
+        description: ''
+        custom: []
+      -
+        status: 404
+        content: |-
+          {
+            "success": false,
+            "message": "Événement non trouvé."
+          }
+        headers: []
+        description: ''
+        custom: []
+    responseFields: []
+    auth: []
+    controller: null
+    method: null
+    route: null
+    custom: []
+  -
+    httpMethods:
+      - GET
+    uri: 'api/v1/events/{uuid}'
+    metadata:
+      groupName: 'Administration - Événements'
+      groupDescription: ''
+      subgroup: ''
+      subgroupDescription: ''
+      title: |-
+        Afficher un événement
+
+        Récupère les détails d'un événement spécifique par son UUID, incluant les participants.
+      description: ''
+      authenticated: true
+      custom: []
+    headers:
+      Content-Type: application/json
+      Accept: application/json
+    urlParameters:
+      uuid:
+        name: uuid
+        description: "L'UUID de l'événement. Exemple: 550e8400-e29b-41d4-a716-446655440000"
+        required: true
+        example: 66529e01-d113-3473-8d6f-9e11e09332ea
+        type: string
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        custom: []
+    cleanUrlParameters:
+      uuid: 66529e01-d113-3473-8d6f-9e11e09332ea
+    queryParameters: []
+    cleanQueryParameters: []
+    bodyParameters: []
+    cleanBodyParameters: []
+    fileParameters: []
+    responses:
+      -
+        status: 200
+        content: |-
+          {
+            "success": true,
+            "message": "Détails de l'événement",
+            "data": {
+              "uuid": "550e8400-e29b-41d4-a716-446655440000",
+              "id": 1,
+              "title": "Réunion hebdo",
+              "description": "Point sur les projets",
+              "type": "meeting",
+              "status": "published",
+              "location": "Salle A",
+              "start_time": "2025-08-12T10:00:00Z",
+              "end_time": "2025-08-12T11:00:00Z",
+              "duration_minutes": 60,
+              "participants_limit": 10,
+              "host_id": 1,
+              "event_tags": ["projet", "équipe"],
+              "created_by": 1,
+              "created_at": "2025-08-12T09:00:00Z",
+              "updated_at": "2025-08-12T09:00:00Z",
+              "recipients": [
+                {
+                  "id": 1,
+                  "uuid": "550e8400-e29b-41d4-a716-446655440001",
+                  "last_name": "Doe",
+                  "first_name": "John"
+                }
+              ]
+            }
+          }
+        headers: []
+        description: ''
+        custom: []
+      -
+        status: 404
+        content: |-
+          {
+            "success": false,
+            "message": "Événement non trouvé."
+          }
+        headers: []
+        description: ''
+        custom: []
+    responseFields: []
+    auth: []
+    controller: null
+    method: null
+    route: null
+    custom: []
+  -
+    httpMethods:
+      - POST
+    uri: 'api/v1/events/{uuid}/reports'
+    metadata:
+      groupName: 'Administration - Événements'
+      groupDescription: ''
+      subgroup: |-
+        Gestion des rapports
+
+        Créer un rapport pour un événement
+
+        Crée un nouveau rapport pour un événement spécifique.
+      subgroupDescription: ''
+      title: ''
+      description: ''
+      authenticated: true
+      custom: []
+    headers:
+      Content-Type: application/json
+      Accept: application/json
+    urlParameters:
+      uuid:
+        name: uuid
+        description: "L'UUID de l'événement. Exemple: 550e8400-e29b-41d4-a716-446655440000"
+        required: true
+        example: 66529e01-d113-3473-8d6f-9e11e09332ea
+        type: string
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        custom: []
+    cleanUrlParameters:
+      uuid: 66529e01-d113-3473-8d6f-9e11e09332ea
+    queryParameters: []
+    cleanQueryParameters: []
+    bodyParameters:
+      summary:
+        name: summary
+        description: 'Résumé. Exemple: Réunion productive'
+        required: true
+        example: consequatur
+        type: string
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        custom: []
+      agenda_items:
+        name: agenda_items
+        description: 'Points de l''ordre du jour. Exemple: ["Point 1", "Point 2"]'
+        required: true
+        example: consequatur
+        type: json
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        custom: []
+      decisions:
+        name: decisions
+        description: 'Décisions. Exemple: ["Décision 1"]'
+        required: true
+        example: consequatur
+        type: json
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        custom: []
+      participants_list:
+        name: participants_list
+        description: 'Liste des participants. Exemple: [1, 2]'
+        required: true
+        example: consequatur
+        type: json
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        custom: []
+      satisfaction_rating:
+        name: satisfaction_rating
+        description: 'nullable Note de satisfaction (1-5). Exemple: 4'
+        required: false
+        example: 17
+        type: integer
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        custom: []
+      feedback_summary:
+        name: feedback_summary
+        description: 'nullable Résumé des retours. Exemple: Retours positifs'
+        required: false
+        example: consequatur
+        type: string
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        custom: []
+      follow_up_actions:
+        name: follow_up_actions
+        description: 'nullable Actions à suivre. Exemple: ["Action 1"]'
+        required: false
+        example: consequatur
+        type: json
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        custom: []
+      tags:
+        name: tags
+        description: 'nullable Tags. Exemple: ["projet"]'
+        required: false
+        example: consequatur
+        type: json
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        custom: []
+      document_path:
+        name: document_path
+        description: 'nullable Chemin du document. Exemple: /uploads/report.pdf'
+        required: false
+        example: consequatur
+        type: string
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        custom: []
+      attendance_sheet:
+        name: attendance_sheet
+        description: 'nullable Feuille de présence. Exemple: /uploads/attendance.pdf'
+        required: false
+        example: consequatur
+        type: string
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        custom: []
+      created_by:
+        name: created_by
+        description: "ID de l'utilisateur créateur. Exemple: 1"
+        required: true
+        example: 17
+        type: integer
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        custom: []
+    cleanBodyParameters:
+      summary: consequatur
+      agenda_items: consequatur
+      decisions: consequatur
+      participants_list: consequatur
+      satisfaction_rating: 17
+      feedback_summary: consequatur
+      follow_up_actions: consequatur
+      tags: consequatur
+      document_path: consequatur
+      attendance_sheet: consequatur
+      created_by: 17
+    fileParameters: []
+    responses:
+      -
+        status: 201
+        content: |-
+          {
+            "success": true,
+            "message": "Rapport créé avec succès",
+            "data": {
+              "id": 1,
+              "event_id": 1,
+              "summary": "Réunion productive",
+              "agenda_items": ["Point 1", "Point 2"],
+              "decisions": ["Décision 1"],
+              "participants_list": [1, 2],
+              "satisfaction_rating": 4,
+              "feedback_summary": "Retours positifs",
+              "follow_up_actions": ["Action 1"],
+              "tags": ["projet"],
+              "document_path": "/uploads/report.pdf",
+              "attendance_sheet": "/uploads/attendance.pdf",
+              "created_by": 1,
+              "created_at": "2025-08-12T09:10:00Z",
+              "updated_at": "2025-08-12T09:10:00Z"
+            }
+          }
+        headers: []
+        description: ''
+        custom: []
+      -
+        status: 422
+        content: |-
+          {
+            "success": false,
+            "message": "Les données fournies ne sont pas valides.",
+            "errors": {
+              "summary": ["Le champ résumé est requis."]
             }
           }
         headers: []
@@ -240,16 +988,16 @@ endpoints:
   -
     httpMethods:
       - GET
-    uri: 'api/v1/admin/groups/{uuid}'
+    uri: 'api/v1/events/{event}/reports'
     metadata:
-      groupName: 'Administration - Groupes'
+      groupName: 'Administration - Événements'
       groupDescription: ''
       subgroup: |-
-        Gestion des groupes
+        Gestion des rapports
 
-        Afficher un groupe
+        Obtenir tous les rapports d'un événement
 
-        Récupère les détails d'un groupe spécifique par son ID.
+        Récupère la liste paginée des rapports pour un événement spécifique.
       subgroupDescription: ''
       title: ''
       description: ''
@@ -259,19 +1007,164 @@ endpoints:
       Content-Type: application/json
       Accept: application/json
     urlParameters:
-      uuid:
-        name: uuid
-        description: ''
+      event:
+        name: event
+        description: "L'UUID de l'événement. Exemple: 550e8400-e29b-41d4-a716-446655440000"
         required: true
-        example: be39c772-7554-4b94-bc0a-14f822fe9b5d
+        example: consequatur
         type: string
         enumValues: []
         exampleWasSpecified: false
         nullable: false
         custom: []
-      group:
-        name: group
-        description: "L'ID du groupe. Exemple: 1"
+    cleanUrlParameters:
+      event: consequatur
+    queryParameters:
+      per_page:
+        name: per_page
+        description: "Nombre d'éléments par page. Valeur par défaut: 10. Exemple: 15"
+        required: false
+        example: 17
+        type: integer
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        custom: []
+      sort_by:
+        name: sort_by
+        description: 'Champ de tri. Valeurs possibles: created_at, updated_at. Par défaut: created_at'
+        required: false
+        example: consequatur
+        type: string
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        custom: []
+      sort_order:
+        name: sort_order
+        description: 'Ordre de tri. Valeurs possibles: asc, desc. Par défaut: desc'
+        required: false
+        example: consequatur
+        type: string
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        custom: []
+    cleanQueryParameters:
+      per_page: 17
+      sort_by: consequatur
+      sort_order: consequatur
+    bodyParameters: []
+    cleanBodyParameters: []
+    fileParameters: []
+    responses:
+      -
+        status: 200
+        content: |-
+          {
+            "success": true,
+            "message": "Liste des rapports",
+            "data": {
+              "data": [
+                {
+                  "id": 1,
+                  "event_id": 1,
+                  "summary": "Réunion productive",
+                  "agenda_items": ["Point 1", "Point 2"],
+                  "decisions": ["Décision 1"],
+                  "participants_list": [1, 2],
+                  "satisfaction_rating": 4,
+                  "feedback_summary": "Retours positifs",
+                  "follow_up_actions": ["Action 1"],
+                  "tags": ["projet"],
+                  "document_path": "/uploads/report.pdf",
+                  "attendance_sheet": "/uploads/attendance.pdf",
+                  "created_by": 1,
+                  "created_at": "2025-08-12T09:10:00Z",
+                  "updated_at": "2025-08-12T09:10:00Z"
+                }
+              ],
+              "links": {
+                "first": "http://your-app.test/api/events/550e8400-e29b-41d4-a716-446655440000/reports?page=1",
+                "last": "http://your-app.test/api/events/550e8400-e29b-41d4-a716-446655440000/reports?page=1",
+                "prev": null,
+                "next": null
+              },
+              "meta": {
+                "current_page": 1,
+                "from": 1,
+                "last_page": 1,
+                "path": "http://your-app.test/api/events/550e8400-e29b-41d4-a716-446655440000/reports",
+                "per_page": 10,
+                "to": 1,
+                "total": 1
+              }
+            }
+          }
+        headers: []
+        description: ''
+        custom: []
+      -
+        status: 401
+        content: |-
+          {
+            "success": false,
+            "message": "Non autorisé."
+          }
+        headers: []
+        description: ''
+        custom: []
+    responseFields: []
+    auth: []
+    controller: null
+    method: null
+    route: null
+    custom: []
+  -
+    httpMethods:
+      - GET
+    uri: 'api/v1/events/{event}/reports/{id}'
+    metadata:
+      groupName: 'Administration - Événements'
+      groupDescription: ''
+      subgroup: |-
+        Gestion des rapports
+
+        Afficher un rapport
+
+        Récupère les détails d'un rapport spécifique par son ID.
+      subgroupDescription: ''
+      title: ''
+      description: ''
+      authenticated: true
+      custom: []
+    headers:
+      Content-Type: application/json
+      Accept: application/json
+    urlParameters:
+      event:
+        name: event
+        description: "L'UUID de l'événement. Exemple: 550e8400-e29b-41d4-a716-446655440000"
+        required: true
+        example: consequatur
+        type: string
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        custom: []
+      id:
+        name: id
+        description: 'The ID of the report.'
+        required: true
+        example: consequatur
+        type: string
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        custom: []
+      report:
+        name: report
+        description: "L'ID du rapport. Exemple: 1"
         required: true
         example: 17
         type: integer
@@ -280,8 +1173,9 @@ endpoints:
         nullable: false
         custom: []
     cleanUrlParameters:
-      uuid: be39c772-7554-4b94-bc0a-14f822fe9b5d
-      group: 17
+      event: consequatur
+      id: consequatur
+      report: 17
     queryParameters: []
     cleanQueryParameters: []
     bodyParameters: []
@@ -293,22 +1187,23 @@ endpoints:
         content: |-
           {
             "success": true,
-            "message": "Détails du groupe",
+            "message": "Détails du rapport",
             "data": {
               "id": 1,
-              "name": "IT Team",
-              "description": "Équipe informatique",
+              "event_id": 1,
+              "summary": "Réunion productive",
+              "agenda_items": ["Point 1", "Point 2"],
+              "decisions": ["Décision 1"],
+              "participants_list": [1, 2],
+              "satisfaction_rating": 4,
+              "feedback_summary": "Retours positifs",
+              "follow_up_actions": ["Action 1"],
+              "tags": ["projet"],
+              "document_path": "/uploads/report.pdf",
+              "attendance_sheet": "/uploads/attendance.pdf",
               "created_by": 1,
-              "created_at": "2025-08-11T06:00:00Z",
-              "updated_at": "2025-08-11T06:00:00Z",
-              "employees": [
-                {
-                  "id": 1,
-                  "uuid": "550e8400-e29b-41d4-a716-446655440001",
-                  "last_name": "Doe",
-                  "first_name": "John"
-                }
-              ]
+              "created_at": "2025-08-12T09:10:00Z",
+              "updated_at": "2025-08-12T09:10:00Z"
             }
           }
         headers: []
@@ -319,7 +1214,7 @@ endpoints:
         content: |-
           {
             "success": false,
-            "message": "Groupe non trouvé."
+            "message": "Rapport non trouvé."
           }
         headers: []
         description: ''
@@ -334,16 +1229,16 @@ endpoints:
     httpMethods:
       - PUT
       - PATCH
-    uri: 'api/v1/admin/groups/{uuid}'
+    uri: 'api/v1/events/{event}/reports/{id}'
     metadata:
-      groupName: 'Administration - Groupes'
+      groupName: 'Administration - Événements'
       groupDescription: ''
       subgroup: |-
-        Gestion des groupes
+        Gestion des rapports
 
-        Mettre à jour un groupe
+        Mettre à jour un rapport
 
-        Met à jour les informations d'un groupe existant par son UUID.
+        Met à jour les informations d'un rapport existant par son ID.
       subgroupDescription: ''
       title: ''
       description: ''
@@ -353,19 +1248,9 @@ endpoints:
       Content-Type: application/json
       Accept: application/json
     urlParameters:
-      uuid:
-        name: uuid
-        description: ''
-        required: true
-        example: be39c772-7554-4b94-bc0a-14f822fe9b5d
-        type: string
-        enumValues: []
-        exampleWasSpecified: false
-        nullable: false
-        custom: []
-      group:
-        name: group
-        description: "L'UUID du groupe. Exemple: 550e8400-e29b-41d4-a716-446655440000"
+      event:
+        name: event
+        description: "L'UUID de l'événement. Exemple: 550e8400-e29b-41d4-a716-446655440000"
         required: true
         example: consequatur
         type: string
@@ -373,15 +1258,36 @@ endpoints:
         exampleWasSpecified: false
         nullable: false
         custom: []
+      id:
+        name: id
+        description: 'The ID of the report.'
+        required: true
+        example: consequatur
+        type: string
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        custom: []
+      report:
+        name: report
+        description: "L'ID du rapport. Exemple: 1"
+        required: true
+        example: 17
+        type: integer
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        custom: []
     cleanUrlParameters:
-      uuid: be39c772-7554-4b94-bc0a-14f822fe9b5d
-      group: consequatur
+      event: consequatur
+      id: consequatur
+      report: 17
     queryParameters: []
     cleanQueryParameters: []
     bodyParameters:
-      name:
-        name: name
-        description: 'nullable Le nouveau nom du groupe. Max 100 caractères. Exemple: IT Team Updated'
+      summary:
+        name: summary
+        description: 'nullable Nouveau résumé. Exemple: Réunion productive v2'
         required: false
         example: consequatur
         type: string
@@ -389,11 +1295,91 @@ endpoints:
         exampleWasSpecified: false
         nullable: true
         custom: []
-      description:
-        name: description
-        description: 'nullable La nouvelle description. Exemple: Équipe informatique mise à jour'
+      agenda_items:
+        name: agenda_items
+        description: 'nullable Nouveaux points de l''ordre du jour. Exemple: ["Point 1", "Point 3"]'
         required: false
-        example: 'Dolores dolorum amet iste laborum eius est dolor.'
+        example: consequatur
+        type: json
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: true
+        custom: []
+      decisions:
+        name: decisions
+        description: 'nullable Nouvelles décisions. Exemple: ["Décision 2"]'
+        required: false
+        example: consequatur
+        type: json
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: true
+        custom: []
+      participants_list:
+        name: participants_list
+        description: 'nullable Nouvelle liste des participants. Exemple: [1, 3]'
+        required: false
+        example: consequatur
+        type: json
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: true
+        custom: []
+      satisfaction_rating:
+        name: satisfaction_rating
+        description: 'nullable Nouvelle note de satisfaction (1-5). Exemple: 5'
+        required: false
+        example: 17
+        type: integer
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: true
+        custom: []
+      feedback_summary:
+        name: feedback_summary
+        description: 'nullable Nouveau résumé des retours. Exemple: Retours très positifs'
+        required: false
+        example: consequatur
+        type: string
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: true
+        custom: []
+      follow_up_actions:
+        name: follow_up_actions
+        description: 'nullable Nouvelles actions à suivre. Exemple: ["Action 2"]'
+        required: false
+        example: consequatur
+        type: json
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: true
+        custom: []
+      tags:
+        name: tags
+        description: 'nullable Nouveaux tags. Exemple: ["projet", "urgence"]'
+        required: false
+        example: consequatur
+        type: json
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: true
+        custom: []
+      document_path:
+        name: document_path
+        description: 'nullable Nouveau chemin du document. Exemple: /uploads/report_v2.pdf'
+        required: false
+        example: consequatur
+        type: string
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: true
+        custom: []
+      attendance_sheet:
+        name: attendance_sheet
+        description: 'nullable Nouvelle feuille de présence. Exemple: /uploads/attendance_v2.pdf'
+        required: false
+        example: consequatur
         type: string
         enumValues: []
         exampleWasSpecified: false
@@ -401,17 +1387,25 @@ endpoints:
         custom: []
       created_by:
         name: created_by
-        description: "nullable L'ID de l'utilisateur créateur. Doit exister dans la table users. Exemple: 1"
+        description: "nullable Nouvel ID de l'utilisateur créateur. Exemple: 1"
         required: false
         example: 17
         type: integer
         enumValues: []
         exampleWasSpecified: false
-        nullable: false
+        nullable: true
         custom: []
     cleanBodyParameters:
-      name: consequatur
-      description: 'Dolores dolorum amet iste laborum eius est dolor.'
+      summary: consequatur
+      agenda_items: consequatur
+      decisions: consequatur
+      participants_list: consequatur
+      satisfaction_rating: 17
+      feedback_summary: consequatur
+      follow_up_actions: consequatur
+      tags: consequatur
+      document_path: consequatur
+      attendance_sheet: consequatur
       created_by: 17
     fileParameters: []
     responses:
@@ -420,15 +1414,23 @@ endpoints:
         content: |-
           {
             "success": true,
-            "message": "Groupe mis à jour avec succès",
+            "message": "Rapport mis à jour avec succès",
             "data": {
-              "uuid": "550e8400-e29b-41d4-a716-446655440000",
               "id": 1,
-              "name": "IT Team Updated",
-              "description": "Équipe informatique mise à jour",
+              "event_id": 1,
+              "summary": "Réunion productive v2",
+              "agenda_items": ["Point 1", "Point 3"],
+              "decisions": ["Décision 2"],
+              "participants_list": [1, 3],
+              "satisfaction_rating": 5,
+              "feedback_summary": "Retours très positifs",
+              "follow_up_actions": ["Action 2"],
+              "tags": ["projet", "urgence"],
+              "document_path": "/uploads/report_v2.pdf",
+              "attendance_sheet": "/uploads/attendance_v2.pdf",
               "created_by": 1,
-              "created_at": "2025-08-11T06:00:00Z",
-              "updated_at": "2025-08-11T06:00:01Z"
+              "created_at": "2025-08-12T09:10:00Z",
+              "updated_at": "2025-08-12T09:15:00Z"
             }
           }
         headers: []
@@ -441,7 +1443,7 @@ endpoints:
             "success": false,
             "message": "Les données fournies ne sont pas valides.",
             "errors": {
-              "name": ["Le champ nom doit être une chaîne de caractères."]
+              "summary": ["Le champ résumé doit être une chaîne de caractères."]
             }
           }
         headers: []
@@ -466,16 +1468,16 @@ endpoints:
   -
     httpMethods:
       - DELETE
-    uri: 'api/v1/admin/groups/{uuid}'
+    uri: 'api/v1/events/{event}/reports/{id}'
     metadata:
-      groupName: 'Administration - Groupes'
+      groupName: 'Administration - Événements'
       groupDescription: ''
       subgroup: |-
-        Gestion des groupes
+        Gestion des rapports
 
-        Supprimer un groupe
+        Supprimer un rapport
 
-        Supprime un groupe spécifique par son UUID, en supprimant également les associations avec les employés.
+        Supprime un rapport spécifique par son ID.
       subgroupDescription: ''
       title: ''
       description: ''
@@ -485,19 +1487,9 @@ endpoints:
       Content-Type: application/json
       Accept: application/json
     urlParameters:
-      uuid:
-        name: uuid
-        description: ''
-        required: true
-        example: be39c772-7554-4b94-bc0a-14f822fe9b5d
-        type: string
-        enumValues: []
-        exampleWasSpecified: false
-        nullable: false
-        custom: []
-      group:
-        name: group
-        description: "L'UUID du groupe. Exemple: 550e8400-e29b-41d4-a716-446655440000"
+      event:
+        name: event
+        description: "L'UUID de l'événement. Exemple: 550e8400-e29b-41d4-a716-446655440000"
         required: true
         example: consequatur
         type: string
@@ -505,9 +1497,30 @@ endpoints:
         exampleWasSpecified: false
         nullable: false
         custom: []
+      id:
+        name: id
+        description: 'The ID of the report.'
+        required: true
+        example: consequatur
+        type: string
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        custom: []
+      report:
+        name: report
+        description: "L'ID du rapport. Exemple: 1"
+        required: true
+        example: 17
+        type: integer
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        custom: []
     cleanUrlParameters:
-      uuid: be39c772-7554-4b94-bc0a-14f822fe9b5d
-      group: consequatur
+      event: consequatur
+      id: consequatur
+      report: 17
     queryParameters: []
     cleanQueryParameters: []
     bodyParameters: []
@@ -519,7 +1532,7 @@ endpoints:
         content: |-
           {
             "success": true,
-            "message": "Groupe supprimé avec succès"
+            "message": "Rapport supprimé avec succès"
           }
         headers: []
         description: ''
@@ -539,226 +1552,7 @@ endpoints:
         content: |-
           {
             "success": false,
-            "message": "Groupe non trouvé."
-          }
-        headers: []
-        description: ''
-        custom: []
-    responseFields: []
-    auth: []
-    controller: null
-    method: null
-    route: null
-    custom: []
-  -
-    httpMethods:
-      - POST
-    uri: 'api/v1/admin/groups/{group_uuid}/employees'
-    metadata:
-      groupName: 'Administration - Groupes'
-      groupDescription: ''
-      subgroup: |-
-        Gestion des employés dans les groupes
-
-        Ajouter un employé à un groupe
-
-        Ajoute un employé spécifique à un groupe.
-      subgroupDescription: ''
-      title: ''
-      description: ''
-      authenticated: true
-      custom: []
-    headers:
-      Content-Type: application/json
-      Accept: application/json
-    urlParameters:
-      group_uuid:
-        name: group_uuid
-        description: ''
-        required: true
-        example: be39c772-7554-4b94-bc0a-14f822fe9b5d
-        type: string
-        enumValues: []
-        exampleWasSpecified: false
-        nullable: false
-        custom: []
-      group:
-        name: group
-        description: "L'ID du groupe. Exemple: 1"
-        required: true
-        example: 17
-        type: integer
-        enumValues: []
-        exampleWasSpecified: false
-        nullable: false
-        custom: []
-    cleanUrlParameters:
-      group_uuid: be39c772-7554-4b94-bc0a-14f822fe9b5d
-      group: 17
-    queryParameters: []
-    cleanQueryParameters: []
-    bodyParameters:
-      employee_id:
-        name: employee_id
-        description: "L'ID de l'employé. Exemple: 1"
-        required: true
-        example: 17
-        type: integer
-        enumValues: []
-        exampleWasSpecified: false
-        nullable: false
-        custom: []
-    cleanBodyParameters:
-      employee_id: 17
-    fileParameters: []
-    responses:
-      -
-        status: 200
-        content: |-
-          {
-            "success": true,
-            "message": "Employé ajouté au groupe avec succès",
-            "data": {
-              "id": 1,
-              "name": "IT Team",
-              "employees": [
-                {
-                  "id": 1,
-                  "uuid": "550e8400-e29b-41d4-a716-446655440001",
-                  "last_name": "Doe",
-                  "first_name": "John"
-                }
-              ]
-            }
-          }
-        headers: []
-        description: ''
-        custom: []
-      -
-        status: 404
-        content: |-
-          {
-            "success": false,
-            "message": "Groupe ou employé non trouvé."
-          }
-        headers: []
-        description: ''
-        custom: []
-      -
-        status: 422
-        content: |-
-          {
-            "success": false,
-            "message": "L'employé est déjà dans ce groupe."
-          }
-        headers: []
-        description: ''
-        custom: []
-    responseFields: []
-    auth: []
-    controller: null
-    method: null
-    route: null
-    custom: []
-  -
-    httpMethods:
-      - DELETE
-    uri: 'api/v1/admin/groups/{group_uuid}/employees/{employee_uuid}'
-    metadata:
-      groupName: 'Administration - Groupes'
-      groupDescription: ''
-      subgroup: |-
-        Gestion des employés dans les groupes
-
-        Supprimer un employé d'un groupe
-
-        Supprime un employé spécifique d'un groupe en utilisant les UUID respectifs.
-      subgroupDescription: ''
-      title: ''
-      description: ''
-      authenticated: true
-      custom: []
-    headers:
-      Content-Type: application/json
-      Accept: application/json
-    urlParameters:
-      group_uuid:
-        name: group_uuid
-        description: ''
-        required: true
-        example: be39c772-7554-4b94-bc0a-14f822fe9b5d
-        type: string
-        enumValues: []
-        exampleWasSpecified: false
-        nullable: false
-        custom: []
-      employee_uuid:
-        name: employee_uuid
-        description: ''
-        required: true
-        example: 62dfa31c-a58a-44be-8b6e-d761f05b5b39
-        type: string
-        enumValues: []
-        exampleWasSpecified: false
-        nullable: false
-        custom: []
-      group:
-        name: group
-        description: "L'UUID du groupe. Exemple: 550e8400-e29b-41d4-a716-446655440000"
-        required: true
-        example: consequatur
-        type: string
-        enumValues: []
-        exampleWasSpecified: false
-        nullable: false
-        custom: []
-      employee:
-        name: employee
-        description: "L'UUID de l'employé. Exemple: 550e8400-e29b-41d4-a716-446655440001"
-        required: true
-        example: consequatur
-        type: string
-        enumValues: []
-        exampleWasSpecified: false
-        nullable: false
-        custom: []
-    cleanUrlParameters:
-      group_uuid: be39c772-7554-4b94-bc0a-14f822fe9b5d
-      employee_uuid: 62dfa31c-a58a-44be-8b6e-d761f05b5b39
-      group: consequatur
-      employee: consequatur
-    queryParameters: []
-    cleanQueryParameters: []
-    bodyParameters: []
-    cleanBodyParameters: []
-    fileParameters: []
-    responses:
-      -
-        status: 200
-        content: |-
-          {
-            "success": true,
-            "message": "Employé supprimé du groupe avec succès"
-          }
-        headers: []
-        description: ''
-        custom: []
-      -
-        status: 401
-        content: |-
-          {
-            "success": false,
-            "message": "Non autorisé."
-          }
-        headers: []
-        description: ''
-        custom: []
-      -
-        status: 404
-        content: |-
-          {
-            "success": false,
-            "message": "Groupe ou employé non trouvé."
+            "message": "Rapport non trouvé."
           }
         headers: []
         description: ''

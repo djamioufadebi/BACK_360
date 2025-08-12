@@ -802,7 +802,7 @@ endpoints:
         name: seniority
         description: validation.date.
         required: false
-        example: '2025-08-11T23:42:00'
+        example: '2025-08-12T10:21:51'
         type: string
         enumValues: []
         exampleWasSpecified: false
@@ -873,7 +873,7 @@ endpoints:
       marital_status: married
       sex: F
       address: consequatur
-      seniority: '2025-08-11T23:42:00'
+      seniority: '2025-08-12T10:21:51'
       picture_path: mqeopfuudtdsufvyvddqa
       nationality: mniihfqcoynlazghdtqtq
       contact_person: xbajwbpilpmufinllwloa
