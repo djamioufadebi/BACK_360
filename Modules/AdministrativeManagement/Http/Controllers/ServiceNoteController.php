@@ -2,78 +2,275 @@
 
 namespace Modules\AdministrativeManagement\Http\Controllers;
 
-use Illuminate\Contracts\Support\Renderable;
 use Illuminate\Http\Request;
 use Illuminate\Routing\Controller;
+use Illuminate\Support\Facades\Log;
+use Illuminate\Contracts\Support\Renderable;
+use Symfony\Component\HttpFoundation\Response;
+use Modules\AdministrativeManagement\Services\ServiceNoteService;
+use Modules\AdministrativeManagement\Http\Requests\StoreServiceNoteRequest;
+use Modules\AdministrativeManagement\Http\Requests\UpdateServiceNoteRequest;
+use Modules\AdministrativeManagement\Transformers\ServiceNote\ServiceNoteResource;
 
 class ServiceNoteController extends Controller
 {
-    /**
-     * Display a listing of the resource.
-     * @return Renderable
-     */
-    public function index()
+   protected ServiceNoteService $service_note;
+
+    public function __construct(ServiceNoteService $service_note)
     {
-        return view('administrativemanagement::index');
+        $this->service_note = $service_note;
     }
 
     /**
-     * Show the form for creating a new resource.
-     * @return Renderable
+     * @group Administration - Notes de service
+     *
+     * Obtenir toutes les notes
+     *
+     * Récupère la liste paginée des notes avec une recherche optionnelle par titre et une personnalisation de la pagination.
+     * L'endpoint prend en compte les paramètres de recherche et de tri définis dans le repository.
+     *
+     * @authenticated
+     * @queryParam search string Recherche par titre. Exemple: Réunion
+     * @queryParam per_page int Nombre d'éléments par page. Valeur par défaut: 10. Exemple: 15
+     * @queryParam sort_by string Champ de tri. Valeurs possibles: title, created_at, updated_at. Par défaut: created_at
+     * @queryParam sort_order string Ordre de tri. Valeurs possibles: asc, desc. Par défaut: desc
+     *
+     * @response 200 {
+     *   "success": true,
+     *   "message": "Liste des notes",
+     *   "data": {
+     *     "data": [
+     *       {
+     *         "uuid": "550e8400-e29b-41d4-a716-446655440000",
+     *         "id": 1,
+     *         "title": "Note hebdo",
+     *         "content": "Réunion à 10h",
+     *         "audience_type": "all",
+     *         "published_at": "2025-08-12T10:00:00Z",
+     *         "expiration_date": "2025-08-15T00:00:00Z",
+     *         "created_by": 1,
+     *         "created_at": "2025-08-12T09:00:00Z",
+     *         "updated_at": "2025-08-12T09:00:00Z",
+     *         "recipients": []
+     *       }
+     *     ],
+     *     "links": {
+     *       "first": "http://your-app.test/api/services-notes?page=1",
+     *       "last": "http://your-app.test/api/services-notes?page=2",
+     *       "prev": null,
+     *       "next": "http://your-app.test/api/services-notes?page=2"
+     *     },
+     *     "meta": {
+     *       "current_page": 1,
+     *       "from": 1,
+     *       "last_page": 2,
+     *       "path": "http://your-app.test/api/services-notes",
+     *       "per_page": 10,
+     *       "to": 10,
+     *       "total": 15
+     *     }
+     *   }
+     * }
+     * @response 401 {
+     *   "success": false,
+     *   "message": "Non autorisé."
+     * }
      */
-    public function create()
+    public function index(Request $request)
     {
-        return view('administrativemanagement::create');
+        $notes = $this->service_note->getAllNotes($request);
+        return successResponse('Liste des notes', ServiceNoteResource::collection($notes));
     }
 
     /**
-     * Store a newly created resource in storage.
-     * @param Request $request
-     * @return Renderable
+     * @group Administration - Notes de service
+     *
+     * Créer une note
+     *
+     * Crée une nouvelle note avec les données fournies, en validant les entrées via un FormRequest.
+     * L'UUID est généré automatiquement par le modèle.
+     *
+     * @authenticated
+     * @bodyParam title string required Le titre de la note. Max 255 caractères. Exemple: Note hebdo
+     * @bodyParam content string required Le contenu de la note. Exemple: Réunion à 10h
+     * @bodyParam audience_type string required Type d'audience. Valeurs possibles: all, department, specific. Exemple: all
+     * @bodyParam published_at timestamp nullable Date de publication. Exemple: 2025-08-12T10:00:00Z
+     * @bodyParam expiration_date timestamp nullable Date d'expiration. Exemple: 2025-08-15T00:00:00Z
+     * @bodyParam created_by int required L'ID de l'utilisateur créateur. Doit exister dans la table users. Exemple: 1
+     *
+     * @response 201 {
+     *   "success": true,
+     *   "message": "Note créée avec succès",
+     *   "data": {
+     *     "uuid": "550e8400-e29b-41d4-a716-446655440000",
+     *     "id": 1,
+     *     "title": "Note hebdo",
+     *     "content": "Réunion à 10h",
+     *     "audience_type": "all",
+     *     "published_at": "2025-08-12T10:00:00Z",
+     *     "expiration_date": "2025-08-15T00:00:00Z",
+     *     "created_by": 1,
+     *     "created_at": "2025-08-12T09:00:00Z",
+     *     "updated_at": "2025-08-12T09:00:00Z"
+     *   }
+     * }
+     * @response 422 {
+     *   "success": false,
+     *   "message": "Les données fournies ne sont pas valides.",
+     *   "errors": {
+     *     "title": ["Le champ titre est requis."]
+     *   }
+     * }
+     * @response 500 {
+     *   "success": false,
+     *   "message": "Une erreur est survenue."
+     * }
      */
-    public function store(Request $request)
+    public function store(StoreServiceNoteRequest $request)
     {
-        //
+        try {
+            $note = $this->service_note->createNote($request->validated());
+            Log::info('Note créée avec succès');
+            return createdResponse('Note créée avec succès', new ServiceNoteResource($note));
+        } catch (\Throwable $e) {
+            Log::error('Erreur lors de la création de la note: ' . $e->getMessage());
+            return response()->json(['success' => false, 'message' => 'Une erreur est survenue.'], Response::HTTP_INTERNAL_SERVER_ERROR);
+        }
     }
 
     /**
-     * Show the specified resource.
-     * @param int $id
-     * @return Renderable
+     * @group Administration - Notes de service
+     *
+     * Afficher une note
+     *
+     * Récupère les détails d'une note spécifique par son UUID, incluant les destinataires.
+     *
+     * @authenticated
+     * @urlParam uuid string required L'UUID de la note. Exemple: 550e8400-e29b-41d4-a716-446655440000
+     *
+     * @response 200 {
+     *   "success": true,
+     *   "message": "Détails de la note",
+     *   "data": {
+     *     "uuid": "550e8400-e29b-41d4-a716-446655440000",
+     *     "id": 1,
+     *     "title": "Note hebdo",
+     *     "content": "Réunion à 10h",
+     *     "audience_type": "all",
+     *     "published_at": "2025-08-12T10:00:00Z",
+     *     "expiration_date": "2025-08-15T00:00:00Z",
+     *     "created_by": 1,
+     *     "created_at": "2025-08-12T09:00:00Z",
+     *     "updated_at": "2025-08-12T09:00:00Z",
+     *     "recipients": [
+     *       {
+     *         "id": 1,
+     *         "uuid": "550e8400-e29b-41d4-a716-446655440001",
+     *         "last_name": "Doe",
+     *         "first_name": "John",
+     *         "seen_at": "2025-08-12T10:30:00Z"
+     *       }
+     *     ]
+     *   }
+     * }
+     * @response 404 {
+     *   "success": false,
+     *   "message": "Note non trouvée."
+     * }
      */
-    public function show($id)
+    public function show($uuid)
     {
-        return view('administrativemanagement::show');
+        $note = $this->service_note->findNoteByUuid($uuid);
+        $note->load('recipients');
+        return successResponse('Détails de la note', new ServiceNoteResource($note));
     }
 
     /**
-     * Show the form for editing the specified resource.
-     * @param int $id
-     * @return Renderable
+     * @group Administration - Notes de service
+     *
+     * Mettre à jour une note
+     *
+     * Met à jour les informations d'une note existante par son UUID.
+     *
+     * @authenticated
+     * @urlParam uuid string required L'UUID de la note. Exemple: 550e8400-e29b-41d4-a716-446655440000
+     * @bodyParam title string nullable Le nouveau titre de la note. Max 255 caractères. Exemple: Note hebdo mise à jour
+     * @bodyParam content string nullable Le nouveau contenu. Exemple: Réunion reportée à 11h
+     * @bodyParam audience_type string nullable Nouveau type d'audience. Valeurs possibles: all, department, specific. Exemple: department
+     * @bodyParam published_at timestamp nullable Nouvelle date de publication. Exemple: 2025-08-12T11:00:00Z
+     * @bodyParam expiration_date timestamp nullable Nouvelle date d'expiration. Exemple: 2025-08-16T00:00:00Z
+     * @bodyParam created_by int nullable L'ID de l'utilisateur créateur. Exemple: 1
+     *
+     * @response 200 {
+     *   "success": true,
+     *   "message": "Note mise à jour avec succès",
+     *   "data": {
+     *     "uuid": "550e8400-e29b-41d4-a716-446655440000",
+     *     "id": 1,
+     *     "title": "Note hebdo mise à jour",
+     *     "content": "Réunion reportée à 11h",
+     *     "audience_type": "department",
+     *     "published_at": "2025-08-12T11:00:00Z",
+     *     "expiration_date": "2025-08-16T00:00:00Z",
+     *     "created_by": 1,
+     *     "created_at": "2025-08-12T09:00:00Z",
+     *     "updated_at": "2025-08-12T09:05:00Z"
+     *   }
+     * }
+     * @response 422 {
+     *   "success": false,
+     *   "message": "Les données fournies ne sont pas valides.",
+     *   "errors": {
+     *     "title": ["Le champ titre doit être une chaîne de caractères."]
+     *   }
+     * }
+     * @response 500 {
+     *   "success": false,
+     *   "message": "Une erreur est survenue."
+     * }
      */
-    public function edit($id)
+    public function update(UpdateServiceNoteRequest $request, $uuid)
     {
-        return view('administrativemanagement::edit');
+        try {
+            $updatedNote = $this->service_note->updateNote($uuid, $request->validated());
+            return successResponse('Note mise à jour avec succès', new ServiceNoteResource($updatedNote));
+        } catch (\Throwable $e) {
+            Log::error('Erreur lors de la mise à jour de la note: ' . $e->getMessage());
+            return response()->json(['success' => false, 'message' => 'Une erreur est survenue.'], Response::HTTP_INTERNAL_SERVER_ERROR);
+        }
     }
 
     /**
-     * Update the specified resource in storage.
-     * @param Request $request
-     * @param int $id
-     * @return Renderable
+     * @group Administration - Notes de service
+     *
+     * Supprimer une note
+     *
+     * Supprime une note spécifique par son UUID, en supprimant également les associations avec les destinataires.
+     *
+     * @authenticated
+     * @urlParam uuid string required L'UUID de la note. Exemple: 550e8400-e29b-41d4-a716-446655440000
+     *
+     * @response 200 {
+     *   "success": true,
+     *   "message": "Note supprimée avec succès"
+     * }
+     * @response 404 {
+     *   "success": false,
+     *   "message": "Note non trouvée."
+     * }
+     * @response 401 {
+     *   "success": false,
+     *   "message": "Non autorisé."
+     * }
      */
-    public function update(Request $request, $id)
+    public function destroy($uuid)
     {
-        //
-    }
-
-    /**
-     * Remove the specified resource from storage.
-     * @param int $id
-     * @return Renderable
-     */
-    public function destroy($id)
-    {
-        //
+        try {
+            $this->service_note->deleteNote($uuid);
+            return successResponse('Note supprimée avec succès');
+        } catch (\Throwable $e) {
+            Log::error('Erreur lors de la suppression de la note: ' . $e->getMessage());
+            return response()->json(['success' => false, 'message' => 'Note non trouvée.'], Response::HTTP_NOT_FOUND);
+        }
     }
 }

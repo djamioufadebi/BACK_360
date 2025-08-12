@@ -38,6 +38,7 @@ Route::prefix('v1/admin')->group(function () {
 
     // Gestion des employés dans les groupes
     Route::post('/groups/{group}/employees', [GroupController::class, 'addEmployeeToGroup']);
+
     Route::delete('/groups/{group}/employees/{employee}', [GroupController::class, 'removeEmployeeFromGroup']);
 
 });

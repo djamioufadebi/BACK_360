@@ -2,78 +2,298 @@
 
 namespace Modules\AdministrativeManagement\Http\Controllers;
 
-use Illuminate\Contracts\Support\Renderable;
 use Illuminate\Http\Request;
 use Illuminate\Routing\Controller;
+use Illuminate\Support\Facades\Log;
+use Illuminate\Contracts\Support\Renderable;
+use Symfony\Component\HttpFoundation\Response;
+use Modules\AdministrativeManagement\Services\AnnounceService;
+use Modules\AdministrativeManagement\Http\Requests\StoreAnnounceRequest;
+use Modules\AdministrativeManagement\Http\Requests\UpdateAnnounceRequest;
+use Modules\AdministrativeManagement\Transformers\Announce\AnnounceResource;
 
 class AnnounceController extends Controller
 {
-    /**
-     * Display a listing of the resource.
-     * @return Renderable
-     */
-    public function index()
+    protected AnnounceService $service;
+
+    public function __construct(AnnounceService $service)
     {
-        return view('administrativemanagement::index');
+        $this->service = $service;
     }
 
     /**
-     * Show the form for creating a new resource.
-     * @return Renderable
+     * @group Administration - Annonces
+     *
+     * Obtenir toutes les annonces
+     *
+     * Récupère la liste paginée des annonces avec une recherche optionnelle par titre et une personnalisation de la pagination.
+     * L'endpoint prend en compte les paramètres de recherche et de tri définis dans le repository.
+     *
+     * @authenticated
+     * @queryParam search string Recherche par titre. Exemple: Mise à jour
+     * @queryParam per_page int Nombre d'éléments par page. Valeur par défaut: 10. Exemple: 15
+     * @queryParam sort_by string Champ de tri. Valeurs possibles: title, created_at, updated_at. Par défaut: created_at
+     * @queryParam sort_order string Ordre de tri. Valeurs possibles: asc, desc. Par défaut: desc
+     *
+     * @response 200 {
+     *   "success": true,
+     *   "message": "Liste des annonces",
+     *   "data": {
+     *     "data": [
+     *       {
+     *         "uuid": "550e8400-e29b-41d4-a716-446655440000",
+     *         "id": 1,
+     *         "title": "Mise à jour système",
+     *         "slug": "mise-a-jour-systeme",
+     *         "content": "Mise à jour prévue à 14h",
+     *         "priority": "high",
+     *         "category": "IT",
+     *         "visibility_scope": "internal",
+     *         "target_departments": null,
+     *         "published_by": 1,
+     *         "publish_at": "2025-08-12T14:00:00Z",
+     *         "expiration_date": "2025-08-15T00:00:00Z",
+     *         "is_archived": false,
+     *         "file_path": null,
+     *         "created_at": "2025-08-12T09:00:00Z",
+     *         "updated_at": "2025-08-12T09:00:00Z"
+     *       }
+     *     ],
+     *     "links": {
+     *       "first": "http://your-app.test/api/announces?page=1",
+     *       "last": "http://your-app.test/api/announces?page=2",
+     *       "prev": null,
+     *       "next": "http://your-app.test/api/announces?page=2"
+     *     },
+     *     "meta": {
+     *       "current_page": 1,
+     *       "from": 1,
+     *       "last_page": 2,
+     *       "path": "http://your-app.test/api/announces",
+     *       "per_page": 10,
+     *       "to": 10,
+     *       "total": 15
+     *     }
+     *   }
+     * }
+     * @response 401 {
+     *   "success": false,
+     *   "message": "Non autorisé."
+     * }
      */
-    public function create()
+    public function index(Request $request)
     {
-        return view('administrativemanagement::create');
+        $announces = $this->service->getAllAnnounces($request);
+        return successResponse('Liste des annonces', AnnounceResource::collection($announces));
     }
 
     /**
-     * Store a newly created resource in storage.
-     * @param Request $request
-     * @return Renderable
+     * @group Administration - Annonces
+     *
+     * Créer une annonce
+     *
+     * Crée une nouvelle annonce avec les données fournies, en validant les entrées via un FormRequest.
+     * Le slug est généré automatiquement à partir du titre.
+     *
+     * @authenticated
+     * @bodyParam title string required Le titre de l'annonce. Max 255 caractères. Exemple: Mise à jour système
+     * @bodyParam content string required Le contenu de l'annonce. Exemple: Mise à jour prévue à 14h
+     * @bodyParam priority string required Priorité. Valeurs possibles: low, medium, high. Exemple: high
+     * @bodyParam category string required Catégorie. Exemple: IT
+     * @bodyParam visibility_scope string required Portée. Valeurs possibles: public, internal, department. Exemple: internal
+     * @bodyParam target_departments json nullable Départements cibles. Exemple: ["IT", "HR"]
+     * @bodyParam published_by int required L'ID de l'utilisateur publiant. Exemple: 1
+     * @bodyParam publish_at timestamp required Date de publication. Exemple: 2025-08-12T14:00:00Z
+     * @bodyParam expiration_date timestamp nullable Date d'expiration. Exemple: 2025-08-15T00:00:00Z
+     * @bodyParam is_archived boolean nullable Statut archivé. Par défaut: false. Exemple: false
+     * @bodyParam file_path string nullable Chemin du fichier joint. Exemple: /uploads/file.pdf
+     *
+     * @response 201 {
+     *   "success": true,
+     *   "message": "Annonce créée avec succès",
+     *   "data": {
+     *     "uuid": "550e8400-e29b-41d4-a716-446655440000",
+     *     "id": 1,
+     *     "title": "Mise à jour système",
+     *     "slug": "mise-a-jour-systeme",
+     *     "content": "Mise à jour prévue à 14h",
+     *     "priority": "high",
+     *     "category": "IT",
+     *     "visibility_scope": "internal",
+     *     "target_departments": null,
+     *     "published_by": 1,
+     *     "publish_at": "2025-08-12T14:00:00Z",
+     *     "expiration_date": "2025-08-15T00:00:00Z",
+     *     "is_archived": false,
+     *     "file_path": null,
+     *     "created_at": "2025-08-12T09:00:00Z",
+     *     "updated_at": "2025-08-12T09:00:00Z"
+     *   }
+     * }
+     * @response 422 {
+     *   "success": false,
+     *   "message": "Les données fournies ne sont pas valides.",
+     *   "errors": {
+     *     "title": ["Le champ titre est requis."]
+     *   }
+     * }
+     * @response 500 {
+     *   "success": false,
+     *   "message": "Une erreur est survenue."
+     * }
      */
-    public function store(Request $request)
+    public function store(StoreAnnounceRequest $request)
     {
-        //
+        try {
+            $announce = $this->service->createAnnounce($request->validated());
+            Log::info('Annonce créée avec succès');
+            return createdResponse('Annonce créée avec succès', new AnnounceResource($announce));
+        } catch (\Throwable $e) {
+            Log::error('Erreur lors de la création de l\'annonce: ' . $e->getMessage());
+            return response()->json(['success' => false, 'message' => 'Une erreur est survenue.'], Response::HTTP_INTERNAL_SERVER_ERROR);
+        }
     }
 
     /**
-     * Show the specified resource.
-     * @param int $id
-     * @return Renderable
+     * @group Administration - Annonces
+     *
+     * Afficher une annonce
+     *
+     * Récupère les détails d'une annonce spécifique par son slug.
+     *
+     * @authenticated
+     * @urlParam slug string required Le slug de l'annonce. Exemple: mise-a-jour-systeme
+     *
+     * @response 200 {
+     *   "success": true,
+     *   "message": "Détails de l'annonce",
+     *   "data": {
+     *     "uuid": "550e8400-e29b-41d4-a716-446655440000",
+     *     "id": 1,
+     *     "title": "Mise à jour système",
+     *     "slug": "mise-a-jour-systeme",
+     *     "content": "Mise à jour prévue à 14h",
+     *     "priority": "high",
+     *     "category": "IT",
+     *     "visibility_scope": "internal",
+     *     "target_departments": null,
+     *     "published_by": 1,
+     *     "publish_at": "2025-08-12T14:00:00Z",
+     *     "expiration_date": "2025-08-15T00:00:00Z",
+     *     "is_archived": false,
+     *     "file_path": null,
+     *     "created_at": "2025-08-12T09:00:00Z",
+     *     "updated_at": "2025-08-12T09:00:00Z"
+     *   }
+     * }
+     * @response 404 {
+     *   "success": false,
+     *   "message": "Annonce non trouvée."
+     * }
      */
-    public function show($id)
+    public function show($slug)
     {
-        return view('administrativemanagement::show');
+        $announce = $this->service->findAnnounceBySlug($slug);
+        return successResponse('Détails de l\'annonce', new AnnounceResource($announce));
     }
 
     /**
-     * Show the form for editing the specified resource.
-     * @param int $id
-     * @return Renderable
+     * @group Administration - Annonces
+     *
+     * Mettre à jour une annonce
+     *
+     * Met à jour les informations d'une annonce existante par son slug.
+     *
+     * @authenticated
+     * @urlParam slug string required Le slug de l'annonce. Exemple: mise-a-jour-systeme
+     * @bodyParam title string nullable Le nouveau titre. Max 255 caractères. Exemple: Mise à jour système v2
+     * @bodyParam content string nullable Le nouveau contenu. Exemple: Mise à jour reportée à 15h
+     * @bodyParam priority string nullable Nouvelle priorité. Valeurs possibles: low, medium, high. Exemple: medium
+     * @bodyParam category string nullable Nouvelle catégorie. Exemple: IT
+     * @bodyParam visibility_scope string nullable Nouvelle portée. Valeurs possibles: public, internal, department. Exemple: department
+     * @bodyParam target_departments json nullable Nouveaux départements cibles. Exemple: ["IT", "HR"]
+     * @bodyParam published_by int nullable L'ID de l'utilisateur publiant. Exemple: 1
+     * @bodyParam publish_at timestamp nullable Nouvelle date de publication. Exemple: 2025-08-12T15:00:00Z
+     * @bodyParam expiration_date timestamp nullable Nouvelle date d'expiration. Exemple: 2025-08-16T00:00:00Z
+     * @bodyParam is_archived boolean nullable Statut archivé. Exemple: true
+     * @bodyParam file_path string nullable Nouveau chemin du fichier. Exemple: /uploads/file2.pdf
+     *
+     * @response 200 {
+     *   "success": true,
+     *   "message": "Annonce mise à jour avec succès",
+     *   "data": {
+     *     "uuid": "550e8400-e29b-41d4-a716-446655440000",
+     *     "id": 1,
+     *     "title": "Mise à jour système v2",
+     *     "slug": "mise-a-jour-systeme-v2",
+     *     "content": "Mise à jour reportée à 15h",
+     *     "priority": "medium",
+     *     "category": "IT",
+     *     "visibility_scope": "department",
+     *     "target_departments": ["IT", "HR"],
+     *     "published_by": 1,
+     *     "publish_at": "2025-08-12T15:00:00Z",
+     *     "expiration_date": "2025-08-16T00:00:00Z",
+     *     "is_archived": true,
+     *     "file_path": "/uploads/file2.pdf",
+     *     "created_at": "2025-08-12T09:00:00Z",
+     *     "updated_at": "2025-08-12T09:05:00Z"
+     *   }
+     * }
+     * @response 422 {
+     *   "success": false,
+     *   "message": "Les données fournies ne sont pas valides.",
+     *   "errors": {
+     *     "title": ["Le champ titre doit être une chaîne de caractères."]
+     *   }
+     * }
+     * @response 500 {
+     *   "success": false,
+     *   "message": "Une erreur est survenue."
+     * }
      */
-    public function edit($id)
+    public function update(UpdateAnnounceRequest $request, $slug)
     {
-        return view('administrativemanagement::edit');
+        try {
+            $updatedAnnounce = $this->service->updateAnnounce($slug, $request->validated());
+            return successResponse('Annonce mise à jour avec succès', new AnnounceResource($updatedAnnounce));
+        } catch (\Throwable $e) {
+            Log::error('Erreur lors de la mise à jour de l\'annonce: ' . $e->getMessage());
+            return response()->json(['success' => false, 'message' => 'Une erreur est survenue.'], Response::HTTP_INTERNAL_SERVER_ERROR);
+        }
     }
 
     /**
-     * Update the specified resource in storage.
-     * @param Request $request
-     * @param int $id
-     * @return Renderable
+     * @group Administration - Annonces
+     *
+     * Supprimer une annonce
+     *
+     * Supprime une annonce spécifique par son slug.
+     *
+     * @authenticated
+     * @urlParam slug string required Le slug de l'annonce. Exemple: mise-a-jour-systeme
+     *
+     * @response 200 {
+     *   "success": true,
+     *   "message": "Annonce supprimée avec succès"
+     * }
+     * @response 404 {
+     *   "success": false,
+     *   "message": "Annonce non trouvée."
+     * }
+     * @response 401 {
+     *   "success": false,
+     *   "message": "Non autorisé."
+     * }
      */
-    public function update(Request $request, $id)
+    public function destroy($slug)
     {
-        //
-    }
-
-    /**
-     * Remove the specified resource from storage.
-     * @param int $id
-     * @return Renderable
-     */
-    public function destroy($id)
-    {
-        //
+        try {
+            $this->service->deleteAnnounce($slug);
+            return successResponse('Annonce supprimée avec succès');
+        } catch (\Throwable $e) {
+            Log::error('Erreur lors de la suppression de l\'annonce: ' . $e->getMessage());
+            return response()->json(['success' => false, 'message' => 'Annonce non trouvée.'], Response::HTTP_NOT_FOUND);
+        }
     }
 }

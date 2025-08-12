@@ -20,7 +20,8 @@ class ServiceNote extends Model
         'published_at',
         'expiration_date',
         'created_by',
-        'updated_by'
+        'updated_by',
+        'status'
     ];
 
     public function recipients()
@@ -28,8 +29,5 @@ class ServiceNote extends Model
         return $this->belongsToMany(Employee::class, 'services_note_recipients', 'note_id', 'employee_id')
                     ->withPivot('seen_at');
     }
-
-
-
 
 }

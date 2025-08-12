@@ -18,7 +18,7 @@ return new class extends Migration
             $table->unsignedBigInteger('note_id');
             $table->unsignedBigInteger('employee_id');
             $table->timestamp('seen_at')->nullable();
-            $table->foreign('note_id')->references('id')->on('services_notes')->onDelete('cascade');
+            $table->foreign('note_id')->references('id')->on('service_notes')->onDelete('cascade');
             $table->foreign('employee_id')->references('id')->on('employees')->onDelete('cascade');
             $table->unique(['note_id', 'employee_id']); // Prévenir les doublons
             $table->timestamps();

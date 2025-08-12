@@ -31,13 +31,13 @@ Route::prefix('v1')->middleware('auth:api')->group(function () {
     Route::get('announces/{slug}', [AnnounceController::class, 'show'])->name('announces.show');
 
     // Événements
-    Route::apiResource('events', EventController::class)
-        ->except(['show']);
+    Route::apiResource('events', EventController::class)->except(['show']);
+
     Route::get('events/{uuid}', [EventController::class, 'show'])->name('events.show');
+
     Route::post('events/{uuid}/reports', [EventController::class, 'storeReport']);
 
-    Route::apiResource('events/{event}/reports', EventReportController::class)
-        ->only(['index', 'show', 'update', 'destroy']);
+    Route::apiResource('events/{event}/reports', EventReportController::class)->only(['index', 'show', 'update', 'destroy']);
 
     // Middleware d'authentification si nécessaire
     Route::middleware('auth:sanctum')->group(function () {

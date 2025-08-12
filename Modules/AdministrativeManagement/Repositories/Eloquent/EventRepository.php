@@ -1,0 +1,65 @@
+<?php
+
+namespace Modules\AdministrativeManagement\Repositories;
+
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Log;
+use Modules\AdministrativeManagement\Entities\Event;
+use Modules\AdministrativeManagement\Entities\EventReport;
+use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
+use Modules\HRManagement\Repositories\EventRepositoryInterface;
+use Modules\AdministrativeManagement\Repositories\EventInterface;
+use Modules\AdministrativeManagement\Transformers\Event\EventResource;
+
+class EventRepository implements EventInterface
+{
+    public function getAllEvents(Request $request): AnonymousResourceCollection
+    {
+        $query = Event::query();
+        $events = customMultipleResearch(
+            $query,
+            $request->only([
+            'q', 'filter_by_id', 'sort_by', 'sort_order', 'per_page'
+            ]),
+            [
+            'title', 'description', 'location', 'start_date', 'end_date',
+            'organizer', 'status', 'type', 'uuid', 'created_by', 'updated_by'
+            ],
+            'id'
+        );
+
+        if ($events->isEmpty()) {
+            Log::warning('Aucune donnée d\'événement trouvée avec les filtres appliqués: ' . json_encode($request->only(['q', 'filter_by_id', 'sort_by', 'sort_order', 'per_page'])));
+        }
+
+        return EventResource::collection($events);
+    }
+
+    public function createEvent(array $data)
+    {
+        return Event::create($data);
+    }
+
+    public function findEventByUuid($uuid)
+    {
+        return Event::where('uuid', $uuid)->firstOrFail();
+    }
+
+    public function updateEvent($uuid, array $data)
+    {
+        $event = $this->findEventByUuid($uuid);
+        $event->update($data);
+        return $event;
+    }
+
+    public function deleteEvent($uuid)
+    {
+        $event = $this->findEventByUuid($uuid);
+        $event->delete();
+    }
+
+    public function createReport($eventId, array $data)
+    {
+        return EventReport::create(array_merge(['event_id' => $eventId], $data));
+    }
+}

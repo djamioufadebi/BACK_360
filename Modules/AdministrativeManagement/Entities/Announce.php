@@ -15,7 +15,7 @@ class Announce extends Model
     protected $fillable = [
         'title', 'slug', 'content', 'priority', 'category', 'visibility_scope',
         'target_departments', 'published_by', 'publish_at', 'expiration_date',
-        'is_archived', 'file_path', 'created_by', 'updated_by'
+        'is_archived', 'file_path', 'created_by', 'updated_by', 'status'
     ];
 
     public function publishedBy()

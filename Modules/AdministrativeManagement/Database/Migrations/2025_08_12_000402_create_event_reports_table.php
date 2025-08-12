@@ -26,6 +26,8 @@ return new class extends Migration
             $table->json('tags')->nullable();
             $table->string('document_path')->nullable();
             $table->string('attendance_sheet')->nullable();
+            //status
+            $table->string('status')->default('draft');
             $table->unsignedBigInteger('created_by')->nullable();
             $table->unsignedBigInteger('updated_by')->nullable();
             $table->foreign('event_id')->references('id')->on('events')->onDelete('cascade');

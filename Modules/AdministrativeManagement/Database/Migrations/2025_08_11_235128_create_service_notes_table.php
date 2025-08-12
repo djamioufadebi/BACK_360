@@ -19,7 +19,8 @@ return new class extends Migration
             $table->uuid('uuid')->unique();
             $table->string('title', 255);
             $table->text('content');
-            $table->enum('audience_type', ['all', 'department', 'specific']);
+            //evitons les "enum"
+            $table->string('audience_type')->default('all');
             $table->timestamp('published_at')->nullable();
             $table->timestamp('expiration_date')->nullable();
             $table->unsignedBigInteger('created_by')->nullable();

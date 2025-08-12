@@ -16,7 +16,7 @@ class Event extends Model
     protected $fillable = [
         'title', 'description', 'type', 'status', 'location', 'start_time',
         'end_time', 'duration_minutes', 'participants_limit', 'host_id',
-        'event_tags', 'created_by', 'updated_by'
+        'event_tags', 'created_by', 'updated_by', 'status'
     ];
 
     public function recipients()

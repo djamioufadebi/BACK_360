@@ -18,8 +18,9 @@ return new class extends Migration
             $table->uuid('uuid')->unique();
             $table->string('title', 255);
             $table->text('description');
-            $table->enum('type', ['meeting', 'training']);
-            $table->enum('status', ['draft', 'published', 'completed']);
+            //evitons les "enum"
+            $table->string('type')->default('meeting');
+            $table->string('status')->default('draft');
             $table->string('location');
             $table->timestamp('start_time');
             $table->timestamp('end_time');
