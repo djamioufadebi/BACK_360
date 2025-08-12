@@ -4,7 +4,8 @@ namespace Modules\AdministrativeManagement\Services;
 
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
-use Modules\AdministrativeManagement\Repositories\ServiceNoteRepository;
+use Modules\AdministrativeManagement\Repositories\Eloquent\ServiceNoteRepository;
+
 
 class ServiceNoteService
 {

@@ -1,14 +1,14 @@
 <?php
 
-namespace Modules\AdministrativeManagement\Repositories;
+namespace Modules\AdministrativeManagement\Repositories\Eloquent;
 
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Log;
 use Modules\AdministrativeManagement\Entities\Announce;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Modules\HRManagement\Repositories\AnnounceRepositoryInterface;
-use Modules\AdministrativeManagement\Repositories\AnnounceInterface;
 use Modules\AdministrativeManagement\Transformers\Announce\AnnounceResource;
+use Modules\AdministrativeManagement\Repositories\Contracts\AnnounceInterface;
 
 class AnnounceRepository implements AnnounceInterface
 {

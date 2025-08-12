@@ -1,6 +1,6 @@
 <?php
 
-namespace Modules\AdministrativeManagement\Repositories;
+namespace Modules\AdministrativeManagement\Repositories\Eloquent;
 
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Log;
@@ -8,8 +8,8 @@ use Modules\AdministrativeManagement\Entities\Event;
 use Modules\AdministrativeManagement\Entities\EventReport;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Modules\HRManagement\Repositories\EventRepositoryInterface;
-use Modules\AdministrativeManagement\Repositories\EventInterface;
 use Modules\AdministrativeManagement\Transformers\Event\EventResource;
+use Modules\AdministrativeManagement\Repositories\Contracts\EventInterface;
 
 class EventRepository implements EventInterface
 {

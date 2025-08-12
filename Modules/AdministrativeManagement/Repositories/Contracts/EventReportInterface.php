@@ -1,6 +1,6 @@
 <?php
 
-namespace Modules\AdministrativeManagement\Repositories;
+namespace Modules\AdministrativeManagement\Repositories\Contracts;
 
 interface EventReportInterface
 {

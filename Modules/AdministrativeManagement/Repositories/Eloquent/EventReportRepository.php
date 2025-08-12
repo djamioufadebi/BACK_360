@@ -1,10 +1,10 @@
 <?php
 
-namespace Modules\AdministrativeManagement\Repositories;
+namespace Modules\AdministrativeManagement\Repositories\Eloquent;
 
 use Modules\AdministrativeManagement\Entities\EventReport;
 use Modules\HRManagement\Repositories\EventReportRepositoryInterface;
-use Modules\AdministrativeManagement\Repositories\EventReportInterface;
+use Modules\AdministrativeManagement\Repositories\Contracts\EventReportInterface;
 use Modules\AdministrativeManagement\Transformers\EventReport\EventReportResource;
 
 class EventReportRepository implements EventReportInterface

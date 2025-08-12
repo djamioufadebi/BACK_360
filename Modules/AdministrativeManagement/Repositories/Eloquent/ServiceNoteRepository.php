@@ -1,12 +1,12 @@
 <?php
 
-namespace Modules\AdministrativeManagement\Repositories;
+namespace Modules\AdministrativeManagement\Repositories\Eloquent;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Log;
 
 use Modules\AdministrativeManagement\Entities\ServiceNote;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
-use Modules\AdministrativeManagement\Repositories\ServiceNoteInterface;
+use Modules\AdministrativeManagement\Repositories\Contracts\ServiceNoteInterface;
 use Modules\AdministrativeManagement\Transformers\ServiceNote\ServiceNoteResource;
 
 class ServiceNoteRepository implements ServiceNoteInterface
