@@ -34,4 +34,15 @@ class Event extends Model
         return $this->hasMany(EventReport::class, 'event_id');
     }
 
+    /**
+     * Obtenir le nom de la colonne pour la résolution implicite du modèle de route.
+     * C'est la méthode clé pour le Route Model Binding par UUID.
+     *
+     * @return string
+     */
+    public function getRouteKeyName(): string
+    {
+        return 'uuid';
+    }
+
 }

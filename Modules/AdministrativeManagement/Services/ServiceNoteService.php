@@ -45,6 +45,13 @@ class ServiceNoteService
         $note->delete();
     }
 
+    public function publishNote($uuid)
+    {
+        $note = $this->findNoteByUuid($uuid);
+        $note->update(['published_at' => now(), 'status' => 'published']);
+        return $note;
+    }
+
     public function disableNote($uuid)
     {
         $note = $this->findNoteByUuid($uuid);

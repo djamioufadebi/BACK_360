@@ -18,6 +18,10 @@ trait TrackUser
             if (Auth::check()) {
                 $model->created_by = Auth::id();
                 $model->updated_by = Auth::id();
+                // Ajout de published_by uniquement si la colonne existe
+                if (isset($model->published_by)) {
+                    $model->published_by = Auth::id();
+                }
             }
         });
 
@@ -25,6 +29,7 @@ trait TrackUser
         static::updating(function (Model $model) {
             if (Auth::check()) {
                 $model->updated_by = Auth::id();
+               // $model->published_by = Auth::id();
             }
         });
 
@@ -45,4 +50,13 @@ trait TrackUser
     {
         return $this->belongsTo(User::class, 'updated_by');
     }
+
+    /**
+     * Get the user who published the model (si applicable).
+     */
+    public function publisher()
+    {
+        return $this->belongsTo(User::class, 'published_by');
+    }
+
 }

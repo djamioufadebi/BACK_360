@@ -301,7 +301,7 @@ class ServiceNoteController extends Controller
     public function publish($uuid)
     {
         try {
-            $note = $this->service->publishNote($uuid);
+            $note = $this->service_note->publishNote($uuid);
             return successResponse('Note publiée avec succès', new ServiceNoteResource($note));
         } catch (\Throwable $e) {
             Log::error('Erreur lors de la publication de la note: ' . $e->getMessage());
@@ -335,7 +335,7 @@ class ServiceNoteController extends Controller
     public function disable($uuid)
     {
         try {
-            $note = $this->service->disableNote($uuid);
+            $note = $this->service_note->disableNote($uuid);
             return successResponse('Note désactivée avec succès', new ServiceNoteResource($note));
         } catch (\Throwable $e) {
             Log::error('Erreur lors de la désactivation de la note: ' . $e->getMessage());
@@ -369,7 +369,7 @@ class ServiceNoteController extends Controller
     public function enable($uuid)
     {
         try {
-            $note = $this->service->enableNote($uuid);
+            $note = $this->service_note->enableNote($uuid);
             return successResponse('Note activée avec succès', new ServiceNoteResource($note));
         } catch (\Throwable $e) {
             Log::error('Erreur lors de l\'activation de la note: ' . $e->getMessage());

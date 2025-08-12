@@ -2,15 +2,16 @@
 
 namespace Modules\AdministrativeManagement\Http\Controllers;
 
+
 use Illuminate\Http\Request;
 use Illuminate\Routing\Controller;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Contracts\Support\Renderable;
 use Symfony\Component\HttpFoundation\Response;
 use Modules\AdministrativeManagement\Services\AnnounceService;
+use Modules\AdministrativeManagement\Transformers\Announce\AnnounceResource;
 use Modules\AdministrativeManagement\Http\Requests\Announce\StoreAnnounceRequest;
 use Modules\AdministrativeManagement\Http\Requests\Announce\UpdateAnnounceRequest;
-use Modules\AdministrativeManagement\Transformers\Announce\AnnounceResource;
 
 
 class AnnounceController extends Controller
@@ -297,7 +298,6 @@ class AnnounceController extends Controller
             return response()->json(['success' => false, 'message' => 'Annonce non trouvée.'], Response::HTTP_NOT_FOUND);
         }
     }
-
 
     /**
      * @group Administration - Annonces

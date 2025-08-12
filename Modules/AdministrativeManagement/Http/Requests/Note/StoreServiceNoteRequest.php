@@ -28,10 +28,9 @@ class StoreServiceNoteRequest extends FormRequest
         return [
             'title' => ['required', 'string', 'max:255'],
             'content' => ['required', 'string'],
-            'audience_type' => ['required', 'string'],
+            'audience_type' => ['nullable', 'string'],
             'published_at' => ['nullable', 'date'],
             'expiration_date' => ['nullable', 'date', 'after_or_equal:published_at'],
-            'created_by' => ['required', 'integer', 'exists:users,id'],
         ];
     }
 
