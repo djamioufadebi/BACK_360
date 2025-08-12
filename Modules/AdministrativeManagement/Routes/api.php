@@ -2,6 +2,10 @@
 
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
+use Modules\AdministrativeManagement\Http\Controllers\EventController;
+use Modules\AdministrativeManagement\Http\Controllers\AnnounceController;
+use Modules\AdministrativeManagement\Http\Controllers\EventReportController;
+use Modules\AdministrativeManagement\Http\Controllers\ServiceNoteController;
 
 /*
 |--------------------------------------------------------------------------
@@ -16,11 +20,32 @@ use Illuminate\Support\Facades\Route;
 
 Route::prefix('v1')->middleware('auth:api')->group(function () {
 
-    // Routes pour les services notes
-    //Route::apiResource('notes', ServiceNoteController::class);
+    // Notes de service
+    Route::apiResource('services-notes', ServiceNoteController::class)
+        ->except(['show']); // Pas de show direct, géré par UUID
+    Route::get('services-notes/{uuid}', [ServiceNoteController::class, 'show'])->name('services-notes.show');
+
+    // Annonces
+    Route::apiResource('announces', AnnounceController::class)
+        ->except(['show']); // Géré par slug
+    Route::get('announces/{slug}', [AnnounceController::class, 'show'])->name('announces.show');
+
+    // Événements
+    Route::apiResource('events', EventController::class)
+        ->except(['show']);
+    Route::get('events/{uuid}', [EventController::class, 'show'])->name('events.show');
+    Route::post('events/{uuid}/reports', [EventController::class, 'storeReport']);
+
+    Route::apiResource('events/{event}/reports', EventReportController::class)
+        ->only(['index', 'show', 'update', 'destroy']);
+
+    // Middleware d'authentification si nécessaire
+    Route::middleware('auth:sanctum')->group(function () {
+        // Routes protégées ici si besoin
+    });
 
 });
 
-Route::middleware('auth:api')->get('/administrativemanagement', function (Request $request) {
+/*Route::middleware('auth:api')->get('/administrativemanagement', function (Request $request) {
     return $request->user();
-});
+});*/

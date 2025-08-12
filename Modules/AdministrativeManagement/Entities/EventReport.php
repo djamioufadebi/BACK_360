@@ -1,0 +1,26 @@
+<?php
+
+namespace Modules\AdministrativeManagement\Entities;
+
+use App\Traits\HasUuid;
+use App\Traits\TrackUser;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
+
+class EventReport extends Model
+{
+    use HasFactory,  HasUuid, TrackUser;
+
+    protected $fillable = [
+        'event_id', 'summary', 'agenda_items', 'decisions', 'participants_list',
+        'satisfaction_rating', 'feedback_summary', 'follow_up_actions', 'tags',
+        'document_path', 'attendance_sheet', 'created_by', 'updated_by'
+    ];
+
+    public function event()
+    {
+        return $this->belongsTo(Event::class, 'event_id');
+    }
+
+}
+
