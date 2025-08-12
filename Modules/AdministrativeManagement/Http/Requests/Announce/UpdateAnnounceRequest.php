@@ -1,6 +1,6 @@
 <?php
 
-namespace Modules\AdministrativeManagement\Http\Requests;
+namespace Modules\AdministrativeManagement\Http\Requests\Announce;
 
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Contracts\Validation\Validator;

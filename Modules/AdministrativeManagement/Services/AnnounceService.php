@@ -5,7 +5,7 @@ namespace Modules\AdministrativeManagement\Services;
 use Illuminate\Support\Str;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
-use Modules\AdministrativeManagement\Repositories\AnnounceRepository;
+use Modules\AdministrativeManagement\Repositories\Eloquent\AnnounceRepository;
 
 class AnnounceService
 {
@@ -46,5 +46,26 @@ class AnnounceService
     {
         $announce = $this->findAnnounceBySlug($slug);
         $announce->delete();
+    }
+
+    public function publishAnnounce($slug)
+    {
+        $announce = $this->findAnnounceBySlug($slug);
+        $announce->update(['publish_at' => now(), 'status' => 'published']);
+        return $announce;
+    }
+
+    public function disableAnnounce($slug)
+    {
+        $announce = $this->findAnnounceBySlug($slug);
+        $announce->update(['is_active' => false]);
+        return $announce;
+    }
+
+    public function archiveAnnounce($slug)
+    {
+        $announce = $this->findAnnounceBySlug($slug);
+        $announce->update(['is_archived' => true]);
+        return $announce;
     }
 }

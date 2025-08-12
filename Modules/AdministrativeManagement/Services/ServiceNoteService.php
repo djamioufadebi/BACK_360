@@ -44,4 +44,18 @@ class ServiceNoteService
         $note->recipients()->detach(); // Supprime les associations
         $note->delete();
     }
+
+    public function disableNote($uuid)
+    {
+        $note = $this->findNoteByUuid($uuid);
+        $note->update(['is_active' => false]);
+        return $note;
+    }
+
+    public function enableNote($uuid)
+    {
+        $note = $this->findNoteByUuid($uuid);
+        $note->update(['is_active' => true]);
+        return $note;
+    }
 }

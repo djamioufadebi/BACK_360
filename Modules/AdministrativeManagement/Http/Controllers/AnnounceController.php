@@ -8,9 +8,10 @@ use Illuminate\Support\Facades\Log;
 use Illuminate\Contracts\Support\Renderable;
 use Symfony\Component\HttpFoundation\Response;
 use Modules\AdministrativeManagement\Services\AnnounceService;
-use Modules\AdministrativeManagement\Http\Requests\StoreAnnounceRequest;
-use Modules\AdministrativeManagement\Http\Requests\UpdateAnnounceRequest;
+use Modules\AdministrativeManagement\Http\Requests\Announce\StoreAnnounceRequest;
+use Modules\AdministrativeManagement\Http\Requests\Announce\UpdateAnnounceRequest;
 use Modules\AdministrativeManagement\Transformers\Announce\AnnounceResource;
+
 
 class AnnounceController extends Controller
 {
@@ -296,4 +297,109 @@ class AnnounceController extends Controller
             return response()->json(['success' => false, 'message' => 'Annonce non trouvée.'], Response::HTTP_NOT_FOUND);
         }
     }
+
+
+    /**
+     * @group Administration - Annonces
+     *
+     * Publier une annonce
+     *
+     * Publie une annonce en définissant la date de publication à maintenant.
+     *
+     * @authenticated
+     * @urlParam slug string required Le slug de l'annonce. Exemple: mise-a-jour-systeme
+     *
+     * @response 200 {
+     *   "success": true,
+     *   "message": "Annonce publiée avec succès",
+     *   "data": {
+     *     "slug": "mise-a-jour-systeme",
+     *     "publish_at": "2025-08-12T15:20:00Z"
+     *   }
+     * }
+     * @response 404 {
+     *   "success": false,
+     *   "message": "Annonce non trouvée."
+     * }
+     */
+    public function publish($slug)
+    {
+        try {
+            $announce = $this->service->publishAnnounce($slug);
+            return successResponse('Annonce publiée avec succès', new AnnounceResource($announce));
+        } catch (\Throwable $e) {
+            Log::error('Erreur lors de la publication de l\'annonce: ' . $e->getMessage());
+            return response()->json(['success' => false, 'message' => 'Annonce non trouvée.'], Response::HTTP_NOT_FOUND);
+        }
+    }
+
+    /**
+     * @group Administration - Annonces
+     *
+     * Désactiver une annonce
+     *
+     * Désactive une annonce en mettant is_active à false.
+     *
+     * @authenticated
+     * @urlParam slug string required Le slug de l'annonce. Exemple: mise-a-jour-systeme
+     *
+     * @response 200 {
+     *   "success": true,
+     *   "message": "Annonce désactivée avec succès",
+     *   "data": {
+     *     "slug": "mise-a-jour-systeme",
+     *     "is_active": false
+     *   }
+     * }
+     * @response 404 {
+     *   "success": false,
+     *   "message": "Annonce non trouvée."
+     * }
+     */
+    public function disable($slug)
+    {
+        try {
+            $announce = $this->service->disableAnnounce($slug);
+            return successResponse('Annonce désactivée avec succès', new AnnounceResource($announce));
+        } catch (\Throwable $e) {
+            Log::error('Erreur lors de la désactivation de l\'annonce: ' . $e->getMessage());
+            return response()->json(['success' => false, 'message' => 'Annonce non trouvée.'], Response::HTTP_NOT_FOUND);
+        }
+    }
+
+    /**
+     * @group Administration - Annonces
+     *
+     * Archiver une annonce
+     *
+     * Archive une annonce en mettant is_archived à true.
+     *
+     * @authenticated
+     * @urlParam slug string required Le slug de l'annonce. Exemple: mise-a-jour-systeme
+     *
+     * @response 200 {
+     *   "success": true,
+     *   "message": "Annonce archivée avec succès",
+     *   "data": {
+     *     "slug": "mise-a-jour-systeme",
+     *     "is_archived": true
+     *   }
+     * }
+     * @response 404 {
+     *   "success": false,
+     *   "message": "Annonce non trouvée."
+     * }
+     */
+    public function archive($slug)
+    {
+        try {
+            $announce = $this->service->archiveAnnounce($slug);
+            return successResponse('Annonce archivée avec succès', new AnnounceResource($announce));
+        } catch (\Throwable $e) {
+            Log::error('Erreur lors de l\'archivage de l\'annonce: ' . $e->getMessage());
+            return response()->json(['success' => false, 'message' => 'Annonce non trouvée.'], Response::HTTP_NOT_FOUND);
+        }
+    }
+
+
 }

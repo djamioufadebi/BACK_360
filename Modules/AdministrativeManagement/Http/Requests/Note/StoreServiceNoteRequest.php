@@ -1,6 +1,6 @@
 <?php
 
-namespace Modules\AdministrativeManagement\Http\Requests;
+namespace Modules\AdministrativeManagement\Http\Requests\Note;
 
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Contracts\Validation\Validator;
@@ -33,15 +33,6 @@ class StoreServiceNoteRequest extends FormRequest
             'expiration_date' => ['nullable', 'date', 'after_or_equal:published_at'],
             'created_by' => ['required', 'integer', 'exists:users,id'],
         ];
-    }
-
-    public function failedValidation(Validator $validator){
-        throw new HttpResponseException(response()->json([
-            'success' => false,
-            'error' => true,
-            'message' => "Erreur de validation",
-            'errorsList' => $validator->errors(),
-        ]));
     }
 
     /**

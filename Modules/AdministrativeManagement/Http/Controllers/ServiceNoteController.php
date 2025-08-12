@@ -8,8 +8,9 @@ use Illuminate\Support\Facades\Log;
 use Illuminate\Contracts\Support\Renderable;
 use Symfony\Component\HttpFoundation\Response;
 use Modules\AdministrativeManagement\Services\ServiceNoteService;
-use Modules\AdministrativeManagement\Http\Requests\StoreServiceNoteRequest;
-use Modules\AdministrativeManagement\Http\Requests\UpdateServiceNoteRequest;
+
+use Modules\AdministrativeManagement\Http\Requests\Note\StoreServiceNoteRequest;
+use Modules\AdministrativeManagement\Http\Requests\Note\UpdateServiceNoteRequest;
 use Modules\AdministrativeManagement\Transformers\ServiceNote\ServiceNoteResource;
 
 class ServiceNoteController extends Controller
@@ -273,4 +274,108 @@ class ServiceNoteController extends Controller
             return response()->json(['success' => false, 'message' => 'Note non trouvée.'], Response::HTTP_NOT_FOUND);
         }
     }
+
+    /**
+     * @group Administration - Notes de service
+     *
+     * Publier une note
+     *
+     * Publie une note en définissant la date de publication à maintenant.
+     *
+     * @authenticated
+     * @urlParam uuid string required L'UUID de la note. Exemple: 550e8400-e29b-41d4-a716-446655440000
+     *
+     * @response 200 {
+     *   "success": true,
+     *   "message": "Note publiée avec succès",
+     *   "data": {
+     *     "uuid": "550e8400-e29b-41d4-a716-446655440000",
+     *     "published_at": "2025-08-12T15:20:00Z"
+     *   }
+     * }
+     * @response 404 {
+     *   "success": false,
+     *   "message": "Note non trouvée."
+     * }
+     */
+    public function publish($uuid)
+    {
+        try {
+            $note = $this->service->publishNote($uuid);
+            return successResponse('Note publiée avec succès', new ServiceNoteResource($note));
+        } catch (\Throwable $e) {
+            Log::error('Erreur lors de la publication de la note: ' . $e->getMessage());
+            return response()->json(['success' => false, 'message' => 'Note non trouvée.'], Response::HTTP_NOT_FOUND);
+        }
+    }
+
+    /**
+     * @group Administration - Notes de service
+     *
+     * Désactiver une note
+     *
+     * Désactive une note en mettant is_active à false.
+     *
+     * @authenticated
+     * @urlParam uuid string required L'UUID de la note. Exemple: 550e8400-e29b-41d4-a716-446655440000
+     *
+     * @response 200 {
+     *   "success": true,
+     *   "message": "Note désactivée avec succès",
+     *   "data": {
+     *     "uuid": "550e8400-e29b-41d4-a716-446655440000",
+     *     "is_active": false
+     *   }
+     * }
+     * @response 404 {
+     *   "success": false,
+     *   "message": "Note non trouvée."
+     * }
+     */
+    public function disable($uuid)
+    {
+        try {
+            $note = $this->service->disableNote($uuid);
+            return successResponse('Note désactivée avec succès', new ServiceNoteResource($note));
+        } catch (\Throwable $e) {
+            Log::error('Erreur lors de la désactivation de la note: ' . $e->getMessage());
+            return response()->json(['success' => false, 'message' => 'Note non trouvée.'], Response::HTTP_NOT_FOUND);
+        }
+    }
+
+    /**
+     * @group Administration - Notes de service
+     *
+     * Activer une note
+     *
+     * Active une note en mettant is_active à true.
+     *
+     * @authenticated
+     * @urlParam uuid string required L'UUID de la note. Exemple: 550e8400-e29b-41d4-a716-446655440000
+     *
+     * @response 200 {
+     *   "success": true,
+     *   "message": "Note activée avec succès",
+     *   "data": {
+     *     "uuid": "550e8400-e29b-41d4-a716-446655440000",
+     *     "is_active": true
+     *   }
+     * }
+     * @response 404 {
+     *   "success": false,
+     *   "message": "Note non trouvée."
+     * }
+     */
+    public function enable($uuid)
+    {
+        try {
+            $note = $this->service->enableNote($uuid);
+            return successResponse('Note activée avec succès', new ServiceNoteResource($note));
+        } catch (\Throwable $e) {
+            Log::error('Erreur lors de l\'activation de la note: ' . $e->getMessage());
+            return response()->json(['success' => false, 'message' => 'Note non trouvée.'], Response::HTTP_NOT_FOUND);
+        }
+    }
+
+
 }

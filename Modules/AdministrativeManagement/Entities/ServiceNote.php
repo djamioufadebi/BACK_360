@@ -16,6 +16,7 @@ class ServiceNote extends Model
     protected $fillable = [
         'title',
         'content',
+        'status',
         'audience_type',
         'published_at',
         'expiration_date',

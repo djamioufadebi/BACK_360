@@ -4,7 +4,7 @@ namespace Modules\AdministrativeManagement\Services;
 
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
-use Modules\AdministrativeManagement\Repositories\EventRepository;
+use Modules\AdministrativeManagement\Repositories\Eloquent\EventRepository;
 
 class EventService
 {
@@ -49,4 +49,26 @@ class EventService
         $event = $this->findEventByUuid($uuid);
         return $this->repository->createReport($event->id, $data);
     }
+
+    public function publishEvent($uuid)
+    {
+        $event = $this->findEventByUuid($uuid);
+        $event->update(['start_time' => now(), 'status' => 'published']);
+        return $event;
+    }
+
+    public function disableEvent($uuid)
+    {
+        $event = $this->findEventByUuid($uuid);
+        $event->update(['is_active' => false]);
+        return $event;
+    }
+
+    public function completeEvent($uuid)
+    {
+        $event = $this->findEventByUuid($uuid);
+        $event->update(['status' => 'completed']);
+        return $event;
+    }
+
 }

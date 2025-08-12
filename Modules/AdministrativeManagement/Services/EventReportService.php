@@ -2,7 +2,7 @@
 
 namespace Modules\AdministrativeManagement\Services;
 
-use Modules\AdministrativeManagement\Repositories\EventReportRepository;
+use Modules\AdministrativeManagement\Repositories\Eloquent\EventReportRepository;
 
 class EventReportService
 {

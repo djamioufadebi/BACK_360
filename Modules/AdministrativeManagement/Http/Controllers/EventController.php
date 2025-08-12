@@ -8,9 +8,9 @@ use Illuminate\Support\Facades\Log;
 use Illuminate\Contracts\Support\Renderable;
 use Symfony\Component\HttpFoundation\Response;
 use Modules\AdministrativeManagement\Services\EventService;
-use Modules\AdministrativeManagement\Http\Requests\StoreEventRequest;
-use Modules\AdministrativeManagement\Http\Requests\UpdateEventRequest;
 use Modules\AdministrativeManagement\Transformers\Event\EventResource;
+use Modules\AdministrativeManagement\Http\Requests\Event\StoreEventRequest;
+use Modules\AdministrativeManagement\Http\Requests\Event\UpdateEventRequest;
 use Modules\AdministrativeManagement\Transformers\EventReport\EventReportResource;
 
 class EventController extends Controller
@@ -376,4 +376,108 @@ class EventController extends Controller
             return response()->json(['success' => false, 'message' => 'Une erreur est survenue.'], Response::HTTP_INTERNAL_SERVER_ERROR);
         }
     }
+
+    /**
+     * @group Administration - Événements
+     *
+     * Publier un événement
+     *
+     * Publie un événement en définissant la date de début à maintenant et le statut à "published".
+     *
+     * @authenticated
+     * @urlParam uuid string required L'UUID de l'événement. Exemple: 550e8400-e29b-41d4-a716-446655440000
+     *
+     * @response 200 {
+     *   "success": true,
+     *   "message": "Événement publié avec succès",
+     *   "data": {
+     *     "uuid": "550e8400-e29b-41d4-a716-446655440000",
+     *     "start_time": "2025-08-12T15:20:00Z",
+     *     "status": "published"
+     *   }
+     * }
+     * @response 404 {
+     *   "success": false,
+     *   "message": "Événement non trouvé."
+     * }
+     */
+    public function publish($uuid)
+    {
+        try {
+            $event = $this->service->publishEvent($uuid);
+            return successResponse('Événement publié avec succès', new EventResource($event));
+        } catch (\Throwable $e) {
+            Log::error('Erreur lors de la publication de l\'événement: ' . $e->getMessage());
+            return response()->json(['success' => false, 'message' => 'Événement non trouvé.'], Response::HTTP_NOT_FOUND);
+        }
+    }
+
+    /**
+     * @group Administration - Événements
+     *
+     * Désactiver un événement
+     *
+     * Désactive un événement en mettant is_active à false.
+     *
+     * @authenticated
+     * @urlParam uuid string required L'UUID de l'événement. Exemple: 550e8400-e29b-41d4-a716-446655440000
+     *
+     * @response 200 {
+     *   "success": true,
+     *   "message": "Événement désactivé avec succès",
+     *   "data": {
+     *     "uuid": "550e8400-e29b-41d4-a716-446655440000",
+     *     "is_active": false
+     *   }
+     * }
+     * @response 404 {
+     *   "success": false,
+     *   "message": "Événement non trouvé."
+     * }
+     */
+    public function disable($uuid)
+    {
+        try {
+            $event = $this->service->disableEvent($uuid);
+            return successResponse('Événement désactivé avec succès', new EventResource($event));
+        } catch (\Throwable $e) {
+            Log::error('Erreur lors de la désactivation de l\'événement: ' . $e->getMessage());
+            return response()->json(['success' => false, 'message' => 'Événement non trouvé.'], Response::HTTP_NOT_FOUND);
+        }
+    }
+
+    /**
+     * @group Administration - Événements
+     *
+     * Compléter un événement
+     *
+     * Marque un événement comme terminé en mettant le statut à "completed".
+     *
+     * @authenticated
+     * @urlParam uuid string required L'UUID de l'événement. Exemple: 550e8400-e29b-41d4-a716-446655440000
+     *
+     * @response 200 {
+     *   "success": true,
+     *   "message": "Événement complété avec succès",
+     *   "data": {
+     *     "uuid": "550e8400-e29b-41d4-a716-446655440000",
+     *     "status": "completed"
+     *   }
+     * }
+     * @response 404 {
+     *   "success": false,
+     *   "message": "Événement non trouvé."
+     * }
+     */
+    public function complete($uuid)
+    {
+        try {
+            $event = $this->service->completeEvent($uuid);
+            return successResponse('Événement complété avec succès', new EventResource($event));
+        } catch (\Throwable $e) {
+            Log::error('Erreur lors de la complétion de l\'événement: ' . $e->getMessage());
+            return response()->json(['success' => false, 'message' => 'Événement non trouvé.'], Response::HTTP_NOT_FOUND);
+        }
+    }
+
 }
