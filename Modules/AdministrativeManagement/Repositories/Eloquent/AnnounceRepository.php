@@ -41,21 +41,26 @@ class AnnounceRepository implements AnnounceInterface
         return Announce::create($data);
     }
 
+    public function findAnnounceByUuid($uuid)
+    {
+        return Announce::where('uuid', $uuid)->firstOrFail();
+    }
+
     public function findAnnounceBySlug($slug)
     {
         return Announce::where('slug', $slug)->firstOrFail();
     }
 
-    public function updateAnnounce($slug, array $data)
+    public function updateAnnounce($uuid, array $data)
     {
-        $announce = $this->findAnnounceBySlug($slug);
+        $announce = $this->findAnnounceByUuid($uuid);
         $announce->update($data);
         return $announce;
     }
 
-    public function deleteAnnounce($slug)
+    public function deleteAnnounce($uuid)
     {
-        $announce = $this->findAnnounceBySlug($slug);
+        $announce = $this->findAnnounceByUuid($uuid);
         $announce->delete();
     }
 }

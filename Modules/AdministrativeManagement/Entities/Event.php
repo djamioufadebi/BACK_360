@@ -19,6 +19,15 @@ class Event extends Model
         'event_tags', 'created_by', 'updated_by', 'status'
     ];
 
+    protected $casts = [
+        'event_tags' => 'array',
+        'start_time' => 'datetime',
+        'end_time' => 'datetime',
+        'created_by' => 'integer',
+        'updated_by' => 'integer',
+
+    ];
+
     public function recipients()
     {
         return $this->belongsToMany(Employee::class, 'event_recipients', 'event_id', 'employee_id');

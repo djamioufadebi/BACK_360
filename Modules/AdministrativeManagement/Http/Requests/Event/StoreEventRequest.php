@@ -35,9 +35,8 @@ class StoreEventRequest extends FormRequest
             'end_time' => ['required', 'date', 'after:start_time'],
             'duration_minutes' => ['nullable', 'integer'],
             'participants_limit' => ['nullable', 'integer'],
-            'host_id' => ['required', 'integer', 'exists:users,id'],
+            'host_id' => ['nullable', 'integer', 'exists:users,id'],
             'event_tags' => ['nullable', 'array'],
-            'created_by' => ['required', 'integer', 'exists:users,id'],
         ];
     }
 
@@ -52,9 +51,17 @@ class StoreEventRequest extends FormRequest
             'title.required' => 'Le champ titre est requis.',
             'type.in' => 'Le type doit être "meeting" ou "training".',
             'status.in' => 'Le statut doit être "draft", "published" ou "completed".',
-            'end_time.after' => 'La date de fin doit être postérieure à la date de début.',
+            'location.required' => 'Le champ lieu est requis.',
+            'start_time.required' => 'Le champ date de début est requis.',
+            'end_time.required' => 'Le champ date de fin est requis.',
+            'duration_minutes.integer' => 'La durée doit être un nombre entier.',
+            'participants_limit.integer' => 'La limite de participants doit être un nombre entier.',
+
             'host_id.exists' => 'L\'hôte spécifié n\'existe pas.',
             'created_by.exists' => 'L\'utilisateur créateur n\'existe pas.',
+            'event_tags.array' => 'Les tags de l\'événement doivent être un tableau.',
+            'event_tags.*.string' => 'Chaque tag doit être une chaîne de caractères.',
+
         ];
     }
 

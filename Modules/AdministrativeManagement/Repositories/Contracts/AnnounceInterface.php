@@ -9,7 +9,8 @@ interface AnnounceInterface
 {
     public function getAllAnnounces(Request $request): AnonymousResourceCollection;
     public function createAnnounce(array $data);
+    public function findAnnounceByUuid($uuid);
     public function findAnnounceBySlug($slug);
-    public function updateAnnounce($slug, array $data);
-    public function deleteAnnounce($slug);
+    public function updateAnnounce($uuid, array $data);
+    public function deleteAnnounce($uuid);
 }

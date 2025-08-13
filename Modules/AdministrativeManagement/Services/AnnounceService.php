@@ -27,14 +27,14 @@ class AnnounceService
         return $this->repository->createAnnounce($data);
     }
 
-    public function findAnnounceBySlug($slug)
+    public function findAnnounceByUuid($uuid)
     {
-        return $this->repository->findAnnounceBySlug($slug);
+        return $this->repository->findAnnounceByUuid($uuid);
     }
 
-    public function updateAnnounce($slug, array $data)
+    public function updateAnnounce($uuid, array $data)
     {
-        $announce = $this->findAnnounceBySlug($slug);
+        $announce = $this->findAnnounceByUuid($uuid);
         if (isset($data['title'])) {
             $data['slug'] = Str::slug($data['title']);
         }
@@ -42,30 +42,42 @@ class AnnounceService
         return $announce;
     }
 
-    public function deleteAnnounce($slug)
+    public function deleteAnnounce($uuid)
     {
-        $announce = $this->findAnnounceBySlug($slug);
+        $announce = $this->findAnnounceByUuid($uuid);
         $announce->delete();
     }
 
-    public function publishAnnounce($slug)
+    public function publishAnnounce($uuid)
     {
-        $announce = $this->findAnnounceBySlug($slug);
-        $announce->update(['publish_at' => now(), 'status' => 'published']);
+        $announce = $this->findAnnounceByUuid($uuid);
+        $announce->update([
+            'published_by' => auth()->id(),
+            'is_published' => true,
+            'publish_at' => now(),
+            'status' => 'published'
+        ]);
         return $announce;
     }
 
-    public function disableAnnounce($slug)
+    public function disableAnnounce($uuid)
     {
-        $announce = $this->findAnnounceBySlug($slug);
-        $announce->update(['is_active' => false]);
+        $announce = $this->findAnnounceByUuid($uuid);
+        $announce->update([
+            'is_active' => false,
+            'status' => 'disabled'
+        ]);
         return $announce;
     }
 
-    public function archiveAnnounce($slug)
+    public function archiveAnnounce($uuid)
     {
-        $announce = $this->findAnnounceBySlug($slug);
-        $announce->update(['is_archived' => true]);
+        $announce = $this->findAnnounceByUuid($uuid);
+        $announce->update([
+            'is_archived' => true,
+            'archived_at' => now(),
+            'status' => 'archived'
+        ]);
         return $announce;
     }
 }

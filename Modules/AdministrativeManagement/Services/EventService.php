@@ -53,14 +53,21 @@ class EventService
     public function publishEvent($uuid)
     {
         $event = $this->findEventByUuid($uuid);
-        $event->update(['start_time' => now(), 'status' => 'published']);
+        $event->update([
+            'published_by' => auth()->id(),
+            'start_time' => now(),
+            'status' => 'published'
+        ]);
         return $event;
     }
 
     public function disableEvent($uuid)
     {
         $event = $this->findEventByUuid($uuid);
-        $event->update(['is_active' => false]);
+        $event->update([
+            'is_active' => false,
+            'status' => 'disabled'
+        ]);
         return $event;
     }
 

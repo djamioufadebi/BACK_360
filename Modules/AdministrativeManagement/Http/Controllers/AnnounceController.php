@@ -193,9 +193,9 @@ class AnnounceController extends Controller
      *   "message": "Annonce non trouvée."
      * }
      */
-    public function show($slug)
+    public function show($uuid)
     {
-        $announce = $this->service->findAnnounceBySlug($slug);
+        $announce = $this->service->findAnnounceByUuid($uuid);
         return successResponse('Détails de l\'annonce', new AnnounceResource($announce));
     }
 
@@ -254,10 +254,10 @@ class AnnounceController extends Controller
      *   "message": "Une erreur est survenue."
      * }
      */
-    public function update(UpdateAnnounceRequest $request, $slug)
+    public function update(UpdateAnnounceRequest $request, $uuid)
     {
         try {
-            $updatedAnnounce = $this->service->updateAnnounce($slug, $request->validated());
+            $updatedAnnounce = $this->service->updateAnnounce($uuid, $request->validated());
             return successResponse('Annonce mise à jour avec succès', new AnnounceResource($updatedAnnounce));
         } catch (\Throwable $e) {
             Log::error('Erreur lors de la mise à jour de l\'annonce: ' . $e->getMessage());
@@ -288,10 +288,10 @@ class AnnounceController extends Controller
      *   "message": "Non autorisé."
      * }
      */
-    public function destroy($slug)
+    public function destroy($uuid)
     {
         try {
-            $this->service->deleteAnnounce($slug);
+            $this->service->deleteAnnounce($uuid);
             return successResponse('Annonce supprimée avec succès');
         } catch (\Throwable $e) {
             Log::error('Erreur lors de la suppression de l\'annonce: ' . $e->getMessage());
@@ -322,10 +322,10 @@ class AnnounceController extends Controller
      *   "message": "Annonce non trouvée."
      * }
      */
-    public function publish($slug)
+    public function publish($uuid)
     {
         try {
-            $announce = $this->service->publishAnnounce($slug);
+            $announce = $this->service->publishAnnounce($uuid);
             return successResponse('Annonce publiée avec succès', new AnnounceResource($announce));
         } catch (\Throwable $e) {
             Log::error('Erreur lors de la publication de l\'annonce: ' . $e->getMessage());
@@ -356,10 +356,10 @@ class AnnounceController extends Controller
      *   "message": "Annonce non trouvée."
      * }
      */
-    public function disable($slug)
+    public function disable($uuid)
     {
         try {
-            $announce = $this->service->disableAnnounce($slug);
+            $announce = $this->service->disableAnnounce($uuid);
             return successResponse('Annonce désactivée avec succès', new AnnounceResource($announce));
         } catch (\Throwable $e) {
             Log::error('Erreur lors de la désactivation de l\'annonce: ' . $e->getMessage());
@@ -390,10 +390,10 @@ class AnnounceController extends Controller
      *   "message": "Annonce non trouvée."
      * }
      */
-    public function archive($slug)
+    public function archive($uuid)
     {
         try {
-            $announce = $this->service->archiveAnnounce($slug);
+            $announce = $this->service->archiveAnnounce($uuid);
             return successResponse('Annonce archivée avec succès', new AnnounceResource($announce));
         } catch (\Throwable $e) {
             Log::error('Erreur lors de l\'archivage de l\'annonce: ' . $e->getMessage());

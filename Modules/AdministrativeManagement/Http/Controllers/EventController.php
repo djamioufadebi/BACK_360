@@ -129,6 +129,7 @@ class EventController extends Controller
      *     "host_id": 1,
      *     "event_tags": ["projet", "équipe"],
      *     "created_by": 1,
+     *     "updated_by": 1,
      *     "created_at": "2025-08-12T09:00:00Z",
      *     "updated_at": "2025-08-12T09:00:00Z"
      *   }
