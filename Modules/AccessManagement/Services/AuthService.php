@@ -2,6 +2,7 @@
 
 namespace Modules\AccessManagement\Services;
 
+use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Auth;
@@ -30,9 +31,15 @@ class AuthService
 
     public function generateAccessToken($email, $password)
     {
+        // Vérifier si l'utilisateur existe
+        $user = User::where('email', $email)->first();
+        if (! $user) {
+            Log::warning("Tentative de connexion échouée : utilisateur non trouvé pour {$email}");
+            throw new \Exception('Identifiants invalides.', Response::HTTP_UNAUTHORIZED);
+        }
+
         // Mettre l'id de la ligne dans la table oauth_clients
         $client_id = env('PASSPORT_CLIENT_ID');
-        //$client_id = Config('');
 
         $client_secret = env('PASSPORT_CLIENT_SECRET');
 
@@ -55,4 +62,5 @@ class AuthService
 
         return json_decode($response->getContent(), true);
     }
+
 }
