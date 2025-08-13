@@ -15,6 +15,7 @@ return new class extends Migration
     {
         Schema::create('event_reports', function (Blueprint $table) {
             $table->id();
+            $table->uuid('uuid')->unique();
             $table->unsignedBigInteger('event_id');
             $table->text('summary');
             $table->json('agenda_items');
@@ -26,7 +27,6 @@ return new class extends Migration
             $table->json('tags')->nullable();
             $table->string('document_path')->nullable();
             $table->string('attendance_sheet')->nullable();
-            //status
             $table->string('status')->default('draft');
             $table->unsignedBigInteger('created_by')->nullable();
             $table->unsignedBigInteger('updated_by')->nullable();

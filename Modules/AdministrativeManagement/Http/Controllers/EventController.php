@@ -11,6 +11,7 @@ use Modules\AdministrativeManagement\Services\EventService;
 use Modules\AdministrativeManagement\Transformers\Event\EventResource;
 use Modules\AdministrativeManagement\Http\Requests\Event\StoreEventRequest;
 use Modules\AdministrativeManagement\Http\Requests\Event\UpdateEventRequest;
+use Modules\AdministrativeManagement\Http\Requests\Event\AddParticipantsRequest;
 use Modules\AdministrativeManagement\Transformers\EventReport\EventReportResource;
 
 class EventController extends Controller
@@ -155,6 +156,84 @@ class EventController extends Controller
         } catch (\Throwable $e) {
             Log::error('Erreur lors de la création de l\'événement: ' . $e->getMessage());
             return response()->json(['success' => false, 'message' => 'Une erreur est survenue.'], Response::HTTP_INTERNAL_SERVER_ERROR);
+        }
+    }
+
+
+    /**
+     * @group Administration - Événements
+     *
+     * Ajouter des participants à un événement
+     *
+     * Ajoute un ou plusieurs participants (employés) à un événement spécifique.
+     *
+     * @authenticated
+     * @urlParam uuid string required L'UUID de l'événement. Exemple: 550e8400-e29b-41d4-a716-446655440000
+     * @bodyParam employee_ids array required Liste des IDs des employés à ajouter. Exemple: [1, 2]
+     *
+     * @response 200 {
+     *   "success": true,
+     *   "message": "Participants ajoutés avec succès",
+     *   "data": {
+     *     "uuid": "550e8400-e29b-41d4-a716-446655440000",
+     *     "recipients": [
+     *       {"id": 1, "uuid": "550e8400-e29b-41d4-a716-446655440001", "last_name": "Doe", "first_name": "John"},
+     *       {"id": 2, "uuid": "550e8400-e29b-41d4-a716-446655440002", "last_name": "Smith", "first_name": "Jane"}
+     *     ]
+     *   }
+     * }
+     * @response 404 {
+     *   "success": false,
+     *   "message": "Événement non trouvé."
+     * }
+     * @response 422 {
+     *   "success": false,
+     *   "message": "Les données fournies ne sont pas valides.",
+     *   "errors": {"employee_ids": ["La liste des IDs est requise."]}
+     * }
+     */
+    public function addParticipants(AddParticipantsRequest $request, $uuid)
+    {
+        try {
+            $event = $this->service->findEventByUuid($uuid);
+            $event = $this->service->addParticipants($event, $request->validated('employee_ids'));
+            Log::info('Participants ajoutés avec succès');
+            return successResponse('Participants ajoutés avec succès', new EventResource($event));
+        } catch (\Throwable $e) {
+            Log::error('Erreur lors de l\'ajout des participants: ' . $e->getMessage());
+            return response()->json(['success' => false, 'message' => 'Une erreur est survenue.'], Response::HTTP_INTERNAL_SERVER_ERROR);
+        }
+    }
+
+    /**
+     * @group Administration - Événements
+     *
+     * Supprimer un participant d'un événement
+     *
+     * Supprime un participant spécifique d'un événement.
+     *
+     * @authenticated
+     * @urlParam uuid string required L'UUID de l'événement. Exemple: 550e8400-e29b-41d4-a716-446655440000
+     * @urlParam participantId int required L'ID de l'employé à supprimer. Exemple: 1
+     *
+     * @response 200 {
+     *   "success": true,
+     *   "message": "Participant supprimé avec succès"
+     * }
+     * @response 404 {
+     *   "success": false,
+     *   "message": "Événement ou participant non trouvé."
+     * }
+     */
+    public function removeParticipant($uuid, $participantId)
+    {
+        try {
+            $event = $this->service->findEventByUuid($uuid);
+            $this->service->removeParticipant($event, $participantId);
+            return successResponse('Participant supprimé avec succès');
+        } catch (\Throwable $e) {
+            Log::error('Erreur lors de la suppression du participant: ' . $e->getMessage());
+            return response()->json(['success' => false, 'message' => 'Événement ou participant non trouvé.'], Response::HTTP_NOT_FOUND);
         }
     }
 

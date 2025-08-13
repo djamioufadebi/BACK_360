@@ -2,7 +2,9 @@
 
 namespace Modules\AdministrativeManagement\Services;
 
+use Exception;
 use Illuminate\Http\Request;
+use Modules\AdministrativeManagement\Entities\Event;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Modules\AdministrativeManagement\Repositories\Eloquent\EventRepository;
 
@@ -22,7 +24,11 @@ class EventService
 
     public function createEvent(array $data)
     {
-        return $this->repository->createEvent($data);
+        $event = $this->repository->createEvent($data);
+        if (isset($data['employee_ids']) && !empty($data['employee_ids'])) {
+            $this->addParticipants($event, $data['employee_ids']);
+        }
+        return $event->load('recipients');
     }
 
     public function findEventByUuid($uuid)
@@ -30,17 +36,42 @@ class EventService
         return $this->repository->findEventByUuid($uuid);
     }
 
+    /**
+     * Ajouter des participants à un événement.
+     */
+    public function addParticipants(Event $event, array $employeeIds)
+    {
+        // Utilise syncWithoutDetaching pour éviter de supprimer les existants
+        $event->recipients()->syncWithoutDetaching($employeeIds);
+        return $event->load('recipients');
+    }
+
+    /**
+     * Supprimer un participant d'un événement.
+     */
+    public function removeParticipant(Event $event, int $participantId)
+    {
+        if ($event->recipients()->where('employee_id', $participantId)->exists()) {
+            $event->recipients()->detach($participantId);
+            return $event->load('recipients');
+        }
+        throw new Exception('Participant non trouvé.');
+    }
+
     public function updateEvent($uuid, array $data)
     {
         $event = $this->findEventByUuid($uuid);
         $event->update($data);
-        return $event;
+        if (isset($data['employee_ids']) && !empty($data['employee_ids'])) {
+            $this->addParticipants($event, $data['employee_ids']);
+        }
+        return $event->load('recipients');
     }
 
     public function deleteEvent($uuid)
     {
         $event = $this->findEventByUuid($uuid);
-        $event->recipients()->detach(); // Supprime les associations
+        $event->recipients()->detach();
         $event->delete();
     }
 

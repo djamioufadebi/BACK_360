@@ -43,6 +43,7 @@ Route::prefix('v1')->middleware('auth:api')->group(function () {
 
     //ajout des participants
     Route::post('events/{uuid}/participants', [EventController::class, 'addParticipants'])->name('events.participants.add');
+
     Route::delete('events/{uuid}/participants/{participantId}', [EventController::class, 'removeParticipant'])->name('events.participants.remove');
 
     // Middleware d'authentification si nécessaire

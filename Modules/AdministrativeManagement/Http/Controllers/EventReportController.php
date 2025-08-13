@@ -79,10 +79,10 @@ class EventReportController extends Controller
      *   "message": "Non autorisé."
      * }
      */
-    public function index($eventId)
+    public function index(Request $request, string $event)
     {
-        $reports = $this->service->getAllReports($eventId);
-        return successResponse('Liste des rapports', EventReportResource::collection($reports));
+        $reports = $this->service->getAllReports($event);
+        return successResponse('Liste des rapports', $reports);
     }
 
     /**
@@ -123,9 +123,9 @@ class EventReportController extends Controller
      *   "message": "Rapport non trouvé."
      * }
      */
-    public function show($eventId, $reportId)
+    public function show(string $event, int $report)
     {
-        $report = $this->service->findReportById($reportId);
+        $report = $this->service->findReportById($report);
         return successResponse('Détails du rapport', new EventReportResource($report));
     }
 
@@ -152,43 +152,14 @@ class EventReportController extends Controller
      * @bodyParam attendance_sheet string nullable Nouvelle feuille de présence. Exemple: /uploads/attendance_v2.pdf
      * @bodyParam created_by int nullable Nouvel ID de l'utilisateur créateur. Exemple: 1
      *
-     * @response 200 {
-     *   "success": true,
-     *   "message": "Rapport mis à jour avec succès",
-     *   "data": {
-     *     "id": 1,
-     *     "event_id": 1,
-     *     "summary": "Réunion productive v2",
-     *     "agenda_items": ["Point 1", "Point 3"],
-     *     "decisions": ["Décision 2"],
-     *     "participants_list": [1, 3],
-     *     "satisfaction_rating": 5,
-     *     "feedback_summary": "Retours très positifs",
-     *     "follow_up_actions": ["Action 2"],
-     *     "tags": ["projet", "urgence"],
-     *     "document_path": "/uploads/report_v2.pdf",
-     *     "attendance_sheet": "/uploads/attendance_v2.pdf",
-     *     "created_by": 1,
-     *     "created_at": "2025-08-12T09:10:00Z",
-     *     "updated_at": "2025-08-12T09:15:00Z"
-     *   }
-     * }
-     * @response 422 {
-     *   "success": false,
-     *   "message": "Les données fournies ne sont pas valides.",
-     *   "errors": {
-     *     "summary": ["Le champ résumé doit être une chaîne de caractères."]
-     *   }
-     * }
-     * @response 500 {
-     *   "success": false,
-     *   "message": "Une erreur est survenue."
-     * }
+     * @response 200 { ... }
+     * @response 422 { ... }
+     * @response 500 { ... }
      */
-    public function update(UpdateEventReportRequest $request, $eventId, $reportId)
+    public function update(UpdateEventReportRequest $request, string $event, int $report)
     {
         try {
-            $updatedReport = $this->service->updateReport($reportId, $request->validated());
+            $updatedReport = $this->service->updateReport($report, $request->validated());
             return successResponse('Rapport mis à jour avec succès', new EventReportResource($updatedReport));
         } catch (\Throwable $e) {
             Log::error('Erreur lors de la mise à jour du rapport: ' . $e->getMessage());
@@ -208,29 +179,19 @@ class EventReportController extends Controller
      * @urlParam event string required L'UUID de l'événement. Exemple: 550e8400-e29b-41d4-a716-446655440000
      * @urlParam report int required L'ID du rapport. Exemple: 1
      *
-     * @response 200 {
-     *   "success": true,
-     *   "message": "Rapport supprimé avec succès"
-     * }
-     * @response 404 {
-     *   "success": false,
-     *   "message": "Rapport non trouvé."
-     * }
-     * @response 401 {
-     *   "success": false,
-     *   "message": "Non autorisé."
-     * }
+     * @response 204
+     * @response 404 { "success": false, "message": "Rapport non trouvé." }
+     * @response 401 { "success": false, "message": "Non autorisé." }
      */
-    public function destroy($eventId, $reportId)
+    public function destroy(string $event, int $report)
     {
         try {
-            $this->service->deleteReport($reportId);
+            $this->service->deleteReport($report);
             return successResponse('Rapport supprimé avec succès');
         } catch (\Throwable $e) {
             Log::error('Erreur lors de la suppression du rapport: ' . $e->getMessage());
             return response()->json(['success' => false, 'message' => 'Rapport non trouvé.'], Response::HTTP_NOT_FOUND);
         }
     }
-
 
 }

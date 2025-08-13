@@ -36,7 +36,7 @@ Route::post('change-password', [UserController::class, 'changePassword']);
 
 Route::prefix('v1/admin')->middleware('auth:api')->group(function () {
 
-    // Récupération du profil d'un utilisateur
+    // Récupération du profil d'un utilisateur /
     Route::get('/users/me', [UserController::class, 'me']);
 
     // Récupération du détail d'un utilisateur
