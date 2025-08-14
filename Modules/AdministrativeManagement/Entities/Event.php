@@ -1,5 +1,4 @@
 <?php
-
 namespace Modules\AdministrativeManagement\Entities;
 
 use App\Traits\HasUuid;
@@ -27,7 +26,6 @@ class Event extends Model
         'start_time' => 'datetime',
         'end_time' => 'datetime',
         'archived_at' => 'datetime',
-
         'host_id' => 'integer',
         'created_by' => 'integer',
         'updated_by' => 'integer',
@@ -36,21 +34,12 @@ class Event extends Model
         'is_active' => 'boolean',
         'is_archived' => 'boolean',
         'archived_by' => 'integer',
-
     ];
 
-    /**
-     * Relation avec les destinataires de l'événement.
-     */
     public function recipients(): HasMany
     {
         return $this->hasMany(EventRecipient::class, 'event_id', 'uuid');
     }
-
-    /*public function recipients()
-    {
-        return $this->belongsToMany(Employee::class, 'event_recipients', 'event_id', 'employee_id');
-    }*/
 
     public function host()
     {
@@ -59,24 +48,16 @@ class Event extends Model
 
     public function reports()
     {
-        return $this->hasMany(EventReport::class, 'event_id');
+        return $this->hasMany(EventReport::class, 'event_uuid', 'uuid');
     }
 
-    // Relation avec employees pour archived_by (facultatif)
     public function archivedBy()
     {
         return $this->belongsTo(Employee::class, 'archived_by');
     }
 
-    /**
-     * Obtenir le nom de la colonne pour la résolution implicite du modèle de route.
-     * C'est la méthode clé pour le Route Model Binding par UUID.
-     *
-     * @return string
-     */
     public function getRouteKeyName(): string
     {
         return 'uuid';
     }
-
 }

@@ -15,7 +15,7 @@ class EventRepository implements EventInterface
 {
     public function getAllEvents(Request $request): AnonymousResourceCollection
     {
-        $query = Event::query();
+        $query = Event::with(['recipients.employee', 'host', 'reports']);
 
         // Recherche personnalisée
         $searchFields = ['title', 'description', 'location', 'status', 'type', 'uuid', 'created_by', 'updated_by'];
@@ -56,7 +56,7 @@ class EventRepository implements EventInterface
 
     public function findEventByUuid($uuid)
     {
-        return Event::where('uuid', $uuid)->firstOrFail();
+        return Event::where('uuid', $uuid)->with(['recipients', 'host', 'reports'])->firstOrFail();
     }
 
     public function updateEvent($uuid, array $data)

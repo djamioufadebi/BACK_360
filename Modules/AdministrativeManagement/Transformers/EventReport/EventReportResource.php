@@ -4,6 +4,7 @@ namespace Modules\AdministrativeManagement\Transformers\EventReport;
 
 use Carbon\Carbon;
 use Illuminate\Http\Resources\Json\JsonResource;
+use Modules\AdministrativeManagement\Transformers\Event\EventResource;
 
 class EventReportResource extends JsonResource
 {
@@ -17,7 +18,9 @@ class EventReportResource extends JsonResource
     {
         return [
             'id' => $this->id,
+            'uuid' => $this->uuid,
             'event_id' => $this->event_id,
+            'event' => new EventResource($this->whenLoaded('event')),
             'summary' => $this->summary ?? null,
             'agenda_items' => $this->agenda_items ?? [],
             'decisions' => $this->decisions ?? [],

@@ -194,4 +194,37 @@ class EventReportController extends Controller
         }
     }
 
+    /**
+     * @group Administration - Événements
+     * @subgroup Gestion des rapports
+     *
+     * Valider un rapport
+     *
+     * Permet de valider un rapport d'événement par son ID.
+     *
+     * @authenticated
+     * @urlParam event string required L'UUID de l'événement. Exemple: 550e8400-e29b-41d4-a716-446655440000
+     * @urlParam report int required L'ID du rapport. Exemple: 1
+     *
+     * @response 200 {
+     *   "success": true,
+     *   "message": "Rapport validé avec succès",
+     *   "data": {
+     *     "id": 1,
+     *     "validated": true
+     *   }
+     * }
+     * @response 404 { "success": false, "message": "Rapport non trouvé." }
+     */
+    public function validateReport(string $event, int $report)
+    {
+        try {
+            $validatedReport = $this->service->validateReport($event, $report);
+            return successResponse('Rapport validé avec succès', new EventReportResource($validatedReport));
+        } catch (\Throwable $e) {
+            Log::error('Erreur lors de la validation du rapport: ' . $e->getMessage());
+            return response()->json(['success' => false, 'message' => 'Rapport non trouvé.'], Response::HTTP_NOT_FOUND);
+        }
+    }
+
 }

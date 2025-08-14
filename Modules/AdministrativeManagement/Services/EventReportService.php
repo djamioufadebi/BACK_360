@@ -81,6 +81,45 @@ class EventReportService
     }
 
     /**
+     * Valider un rapport d'événement.
+     *
+     * @param array $data
+     * @return array
+     * @throws \Exception
+     */
+    /**
+     * Valider un rapport d'événement par son ID.
+     *
+     * @param string $eventUuid
+     * @param int $reportId
+     * @return \Modules\AdministrativeManagement\Entities\EventReport
+     * @throws \Exception
+     */
+    public function validateReport(string $eventUuid, int $reportId)
+    {
+        try {
+            $report = $this->repository->findReportById($reportId);
+
+            if (!$report || $report->event_uuid !== $eventUuid) {
+                throw new Exception('Rapport non trouvé pour cet événement.');
+            }
+
+            // Exemple de validation : on marque le rapport comme validé
+            $report->update([
+                'validated' => true,
+                'validated_at' => now(),
+                'validated_by' => auth()->id(),
+                'status' => 'validated'
+            ]);
+
+            return $report->load('event');
+        } catch (Exception $e) {
+            Log::error('Erreur lors de la validation du rapport ' . $reportId . ': ' . $e->getMessage());
+            throw new Exception('Impossible de valider le rapport.');
+        }
+    }
+
+    /**
      * Supprimer un rapport.
      *
      * @param int $id L'ID du rapport
@@ -116,4 +155,5 @@ class EventReportService
 
         return array_filter($data);
     }
+
 }

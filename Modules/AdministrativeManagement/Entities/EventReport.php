@@ -13,14 +13,14 @@ class EventReport extends Model
     use HasFactory, HasUuid, TrackUser;
 
     protected $fillable = [
-        'uuid', 'event_id', 'summary', 'agenda_items', 'decisions', 'participants_list',
+        'uuid', 'event_uuid', 'summary', 'agenda_items', 'decisions', 'participants_list',
         'satisfaction_rating', 'feedback_summary', 'follow_up_actions', 'tags',
         'document_path', 'attendance_sheet', 'created_by', 'updated_by', 'status'
     ];
 
     protected $casts = [
         'uuid' => 'string',
-        'event_id' => 'string',
+        'event_uuid' => 'string',
         'agenda_items' => 'array',
         'decisions' => 'array',
         'participants_list' => 'array',
@@ -36,15 +36,9 @@ class EventReport extends Model
 
     public function event(): BelongsTo
     {
-        return $this->belongsTo(Event::class, 'event_id', 'uuid');
+        return $this->belongsTo(Event::class, 'event_uuid', 'uuid');
     }
 
-    /**
-     * Obtenir le nom de la colonne pour la résolution implicite du modèle de route.
-     * C'est la méthode clé pour le Route Model Binding par UUID.
-     *
-     * @return string
-     */
     public function getRouteKeyName(): string
     {
         return 'uuid';

@@ -36,7 +36,6 @@ class UpdateEventReportRequest extends FormRequest
             'tags' => ['nullable', 'array'],
             'document_path' => ['nullable', 'string'],
             'attendance_sheet' => ['nullable', 'string'],
-            'created_by' => ['nullable', 'integer', 'exists:users,id'],
         ];
     }
 
@@ -50,6 +49,18 @@ class UpdateEventReportRequest extends FormRequest
         return [
             'satisfaction_rating.between' => 'La note de satisfaction doit être entre 1 et 5.',
             'created_by.exists' => 'L\'utilisateur spécifié n\'existe pas.',
+            'document_path.string' => 'Le chemin du document doit être une chaîne de caractères.',
+            'attendance_sheet.string' => 'Le chemin de la feuille de présence doit être une chaîne de caractères.',
+            'agenda_items.array' => 'Les éléments de l\'ordre du jour doivent être un tableau.',
+            'decisions.array' => 'Les décisions doivent être un tableau.',
+            'participants_list.array' => 'La liste des participants doit être un tableau.',
+            'follow_up_actions.array' => 'Les actions de suivi doivent être un tableau.',
+            'tags.array' => 'Les tags doivent être un tableau.',
+            'summary.string' => 'Le résumé doit être une chaîne de caractères.',
+            'feedback_summary.string' => 'Le résumé des retours doit être une chaîne de caractères.',
+            'satisfaction_rating.integer' => 'La note de satisfaction doit être un nombre entier.',
+
+
         ];
     }
 
@@ -62,4 +73,6 @@ class UpdateEventReportRequest extends FormRequest
             'errorsList' => $validator->errors(),
         ]));
     }
+
+
 }

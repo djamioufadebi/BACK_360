@@ -37,7 +37,12 @@ Route::prefix('v1')->middleware('auth:api')->group(function () {
     Route::apiResource('events', EventController::class)->except(['show']);
     Route::get('events/{uuid}', [EventController::class, 'show'])->name('events.show');
     Route::post('events/{uuid}/reports', [EventController::class, 'storeReport']);
+
     Route::apiResource('events/{uuid}/reports', EventReportController::class)->only(['index', 'show', 'update', 'destroy']);
+    //Event report validated
+    Route::put('events/{uuid}/reports/{reportId}/validate', [EventReportController::class, 'validateReport'])->name('events.reports.validate');
+
+
     Route::put('events/{uuid}/publish', [EventController::class, 'publish'])->name('events.publish');
     Route::put('events/{uuid}/disable', [EventController::class, 'disable'])->name('events.disable');
     Route::put('events/{uuid}/enable', [EventController::class, 'enable'])->name('events.enable');
