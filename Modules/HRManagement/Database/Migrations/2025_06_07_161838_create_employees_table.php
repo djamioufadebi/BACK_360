@@ -73,8 +73,6 @@ return new class extends Migration
 
         });
 
-        // Définir la valeur d'auto-incrémentation à 2
-        //DB::statement('ALTER TABLE employees AUTO_INCREMENT = 2');
     }
 
     /**

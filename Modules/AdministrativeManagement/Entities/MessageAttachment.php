@@ -1,0 +1,26 @@
+<?php
+
+namespace Modules\AdministrativeManagement\Entities;
+
+use App\Traits\HasUuid;
+use App\Traits\TrackUser;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
+
+class MessageAttachment extends Model
+{
+    use HasFactory, HasUuid, TrackUser;
+
+    protected $fillable = ['uuid', 'message_id', 'file_path'];
+
+    protected $casts = [
+        'uuid' => 'string',
+        'message_id' => 'integer',
+        'file_path' => 'string',
+    ];
+
+    public function message()
+    {
+        return $this->belongsTo(Message::class, 'message_id');
+    }
+}
