@@ -20,19 +20,21 @@ class DepartmentRepository implements DepartmentRepositoryInterface
 
     public function getAllDepartments(Request $request): AnonymousResourceCollection
     {
-        $query = Department::query();
 
-        // Appliquer la recherche personnalisée sur les champs pertinents
-        $departments = customMultipleResearch(
-            $query,
-            $request->all(),
-            ['name', 'description', 'department_manager'],
-            ''
-        );
+        $query = Department::with('employees');
+
+        $searchTerm = $request->input('search');
+        if ($searchTerm) {
+            $query->where('name', 'LIKE', "%{$searchTerm}%");
+        }
+
+        $perPage = $request->input('per_page', 10);
+        $departments = $query->paginate($perPage);
 
         if ($departments->isEmpty()) {
-            Log::warning('Aucune donnée de département trouvée avec les filtres appliqués.');
+            Log::warning('Aucune donnée de département trouvée avec les filtres appliqués: ' . json_encode($request->only(['search', 'per_page'])));
         }
+
         return DepartmentResource::collection($departments);
     }
 
@@ -45,7 +47,7 @@ class DepartmentRepository implements DepartmentRepositoryInterface
     {
         $department = $this->getDepartmentByUuid($uuid);
         $department->update($data);
-        return $department;
+        return $department->load('employees');
     }
 
     public function deleteDepartment($uuid)

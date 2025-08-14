@@ -24,6 +24,8 @@ Route::prefix('v1/admin')->group(function () {
 
     Route::post('/departments', [DepartmentController::class, 'store']);
     Route::get('/departments', [DepartmentController::class, 'index']);
+        //addemployee to department
+    Route::post('/departments/{department}/employees', [DepartmentController::class, 'addEmployee']);
 
     // Routes pour les employés
     Route::get('/employees', [EmployeeController::class, 'index']);
@@ -32,6 +34,8 @@ Route::prefix('v1/admin')->group(function () {
     Route::get('/employees/{employee}/edit', [EmployeeController::class, 'edit']);
     Route::put('/employees/{employee}', [EmployeeController::class, 'update']);
     Route::delete('/employees/{employee}', [EmployeeController::class, 'destroy']);
+
+
 
     // Routes existantes pour departments et employees...
     Route::apiResource('groups', GroupController::class);

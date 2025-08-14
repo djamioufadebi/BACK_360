@@ -4,8 +4,11 @@ namespace Modules\HRManagement\Entities;
 
 use App\Traits\HasUuid;
 use App\Traits\TrackUser;
-use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Modules\HRManagement\Entities\Employee;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 
 class Department extends Model
 {
@@ -36,6 +39,12 @@ class Department extends Model
         'created_by' => 'integer',
         'updated_by' => 'integer',
     ];
+
+    //Hasmany employees
+    public function employees(): HasMany
+    {
+        return $this->hasMany(Employee::class, 'department_uuid', 'uuid');
+    }
 
     /**
      * Obtenir le nom de la colonne pour la résolution implicite du modèle de route.

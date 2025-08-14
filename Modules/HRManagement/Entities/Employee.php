@@ -8,7 +8,9 @@ use App\Traits\TrackUser;
 use Illuminate\Database\Eloquent\Model;
 use Modules\HRManagement\Entities\Department;
 use Illuminate\Database\Eloquent\Relations\MorphOne;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 
 class Employee extends Model
 {
@@ -25,7 +27,7 @@ class Employee extends Model
         'phone',
         'birthday',
         'email',
-        'department_id',
+        'department_uuid',
         'created_by',
         'updated_by',
         'matricule',
@@ -48,12 +50,13 @@ class Employee extends Model
      * @var array
      */
     protected $casts = [
+        'uuid' => 'string',
+        'department_uuid' => 'string',
         'last_name' => 'string',
         'first_name' => 'string',
         'phone' => 'string',
         'birthday' => 'date',
         'email' => 'string',
-        'department_id' => 'integer',
         'created_by' => 'integer',
         'updated_by' => 'integer',
         'matricule' => 'string',
@@ -86,10 +89,16 @@ class Employee extends Model
      *
      * @return void
      */
-    public function department()
+    /*public function department(): BelongsTo
     {
         return $this->belongsTo(Department::class);
+    }*/
+
+    public function department(): BelongsTo
+    {
+        return $this->belongsTo(Department::class, 'department_uuid', 'uuid');
     }
+
 
     /**
      * Obtenir l'utilisateur associé à l'employé

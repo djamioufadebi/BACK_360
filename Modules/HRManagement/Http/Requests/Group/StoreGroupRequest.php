@@ -1,8 +1,10 @@
 <?php
 
-namespace Modules\HRManagement\Http\Requests;
+namespace Modules\HRManagement\Http\Requests\Group;
 
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Contracts\Validation\Validator;
+use Illuminate\Http\Exceptions\HttpResponseException;
 
 class StoreGroupRequest extends FormRequest
 {
@@ -31,4 +33,14 @@ class StoreGroupRequest extends FormRequest
             'created_by.exists' => 'L\'ID de l\'utilisateur créateur doit exister.',
         ];
     }
+
+    public function failedValidation(Validator $validator){
+        throw new HttpResponseException(response()->json([
+            'success' => false,
+            'error' => true,
+            'message' => "Erreur de validation",
+            'errorsList' => $validator->errors(),
+        ]));
+    }
+
 }

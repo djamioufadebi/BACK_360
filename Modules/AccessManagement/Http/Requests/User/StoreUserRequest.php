@@ -2,7 +2,10 @@
 
 namespace Modules\AccessManagement\Http\Requests\User;
 
+use Illuminate\Support\Facades\Log;
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Contracts\Validation\Validator;
+use Illuminate\Http\Exceptions\HttpResponseException;
 
 class StoreUserRequest extends FormRequest
 {
@@ -19,7 +22,7 @@ class StoreUserRequest extends FormRequest
             'phone' => 'required|min:10|max:20',
             'birthday' => 'nullable|before:today|after:1900-01-01',
             'email' => 'required|email|unique:users|max:100',
-            'department_id' => 'required',
+            'department_uuid' => 'required',
             'roles' => 'required',
             'email_verified_at' => 'nullable',
 
@@ -58,6 +61,7 @@ class StoreUserRequest extends FormRequest
             'email.email' => 'L\'adresse mail doit être valide.',
             'email.unique' => 'L\'adresse mail est déjà utilisée.',
             'roles.required' => 'Sélectionnez le(s) rôle(s).',
+            'department_uuid.required' => 'Le département est obligatoire.',
 
             // Messages pour les champs de l'employé
             'matricule.required' => 'Le matricule est obligatoire.',
@@ -87,5 +91,19 @@ class StoreUserRequest extends FormRequest
             'system_access.required' => 'L\'accès système est obligatoire.',
             'system_access.boolean' => 'L\'accès système doit être un booléen (true/false).'
         ];
+    }
+
+    public function failedValidation(Validator $validator)
+    {
+        Log::error('Validation échouée pour StoreUserRequest', [
+        'input' => $this->all(),
+        'errors' => $validator->errors()->toArray(),
+    ]);
+        throw new HttpResponseException(response()->json([
+            'success' => false,
+            'error' => true,
+            'message' => "Erreur de validation",
+            'errorsList' => $validator->errors(),
+        ]));
     }
 }

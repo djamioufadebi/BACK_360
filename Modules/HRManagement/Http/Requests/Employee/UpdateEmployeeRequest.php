@@ -1,8 +1,10 @@
 <?php
 
-namespace Modules\HRManagement\Http\Requests;
+namespace Modules\HRManagement\Http\Requests\Employee;
 
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Contracts\Validation\Validator;
+use Illuminate\Http\Exceptions\HttpResponseException;
 
 class UpdateEmployeeRequest extends FormRequest
 {
@@ -21,11 +23,11 @@ class UpdateEmployeeRequest extends FormRequest
             'phone' => 'nullable|string|max:20',
             'birthday' => 'nullable|date',
             'email' => 'nullable|email|unique:employees,email,' . $employeeId . '|unique:users,email,' . ($this->employee->user?->id ?? ''),
-            'department_id' => 'nullable|exists:departments,id',
+            'department_uuid' => 'required|exists:departments,uuid',
             'matricule' => 'nullable|string|max:20|unique:employees,matricule,' . $employeeId,
             'cnss_number' => 'nullable|string|max:20|unique:employees,cnss_number,' . $employeeId,
             'ifu' => 'nullable|string|max:20|unique:employees,ifu,' . $employeeId,
-            'marital_status' => 'nullable|in:single,married,divorced,widowed',
+            'marital_status' => 'nullable',
             'sex' => 'nullable|in:M,F',
             'address' => 'nullable|string|max:255',
             'seniority' => 'nullable|date',
@@ -101,5 +103,16 @@ class UpdateEmployeeRequest extends FormRequest
             'updated_by.exists' => 'L\'utilisateur modificateur n\'existe pas.',
 
         ];
+    }
+
+    public function failedValidation(Validator $validator)
+    {
+
+        throw new HttpResponseException(response()->json([
+            'success' => false,
+            'error' => true,
+            'message' => "Erreur de validation",
+            'errorsList' => $validator->errors(),
+        ]));
     }
 }

@@ -24,10 +24,9 @@ class EmployeeService
 
     public function storeEmployee(array $data)
     {
-
         try {
             return DB::transaction(function () use ($data) {
-                // Créer l'employé
+                // Créer l'employé avec department_uuid
                 $employee = $this->employee_repository->createEmployee($data);
 
                 // Si system_access est true, créer un utilisateur associé
@@ -41,10 +40,9 @@ class EmployeeService
                         'target_type' => get_class($employee),
                         'password' => Hash::make($temp_pwd),
                         'temp_pwd' => $temp_pwd,
-                        'roles' => $data['roles'],
+                        'roles' => $data['roles'] ?? ['employee'],
                     ]);
-
-                    // Synchroniser les rôles si nécessaire (ex. rôle par défaut)
+                    // Synchroniser les rôles si nécessaire
                     $user->syncRoles(['employee']); // Ajustez selon vos besoins
                 }
 
@@ -54,7 +52,6 @@ class EmployeeService
             Log::error('Service : Erreur lors de la création de l\'employé: ' . $e->getMessage());
             throw new \RuntimeException('Une erreur est survenue lors de la création de l\'employé.', Response::HTTP_INTERNAL_SERVER_ERROR);
         }
-
     }
 
     public function getAllEmployees(Request $request): AnonymousResourceCollection

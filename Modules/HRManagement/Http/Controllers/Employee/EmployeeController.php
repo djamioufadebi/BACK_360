@@ -10,9 +10,10 @@ use Illuminate\Contracts\Support\Renderable;
 use Symfony\Component\HttpFoundation\Response;
 use Modules\HRManagement\Services\EmployeeService;
 use Modules\AccessManagement\Transformers\UserResource;
-use Modules\HRManagement\Http\Requests\StoreEmployeeRequest;
-use Modules\HRManagement\Http\Requests\UpdateEmployeeRequest;
+
 use Modules\HRManagement\Transformers\Employee\EmployeeResource;
+use Modules\HRManagement\Http\Requests\Employee\StoreEmployeeRequest;
+use Modules\HRManagement\Http\Requests\Employee\UpdateEmployeeRequest;
 
 class EmployeeController extends Controller
 {
@@ -22,7 +23,6 @@ class EmployeeController extends Controller
     {
         $this->employee_service = $employee_service;
     }
-
 
     /**
      * @group Administration - Employés
@@ -75,7 +75,7 @@ class EmployeeController extends Controller
     * @bodyParam phone string required Le numéro de téléphone. Exemple: +1234567890
     * @bodyParam birthday date nullable La date de naissance. Exemple: 1990-01-01
     * @bodyParam email string required L'email de l'employé. Exemple: john.doe@inov360.com
-    * @bodyParam department_id int required L'ID du département. Exemple: 1
+    * @bodyParam department_uuid string required L'UUID du département. Exemple: 550e8400-e29b-41d4-a716-446655440001
     * @bodyParam matricule string required Le matricule unique. Exemple: EMP001
     * @bodyParam cnss_number string required Le numéro CNSS. Exemple: CNSS123456
     * @bodyParam ifu string required Le numéro IFU. Exemple: IFU789012

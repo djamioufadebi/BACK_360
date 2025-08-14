@@ -1,8 +1,10 @@
 <?php
 
-namespace Modules\HRManagement\Http\Requests;
+namespace Modules\HRManagement\Http\Requests\Department;
 
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Contracts\Validation\Validator;
+use Illuminate\Http\Exceptions\HttpResponseException;
 
 class UpdateDepartmentRequest extends FormRequest
 {
@@ -31,5 +33,16 @@ class UpdateDepartmentRequest extends FormRequest
             'department_manager.string' => 'Le gestionnaire doit être une chaîne de caractères.',
             'department_manager.max' => 'Le nom du gestionnaire ne doit pas dépasser 100 caractères.',
         ];
+    }
+
+    public function failedValidation(Validator $validator)
+    {
+
+        throw new HttpResponseException(response()->json([
+            'success' => false,
+            'error' => true,
+            'message' => "Erreur de validation",
+            'errorsList' => $validator->errors(),
+        ]));
     }
 }

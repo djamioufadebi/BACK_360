@@ -1,8 +1,11 @@
 <?php
 
-namespace Modules\HRManagement\Http\Requests;
+namespace Modules\HRManagement\Http\Requests\Employee;
 
+use Illuminate\Support\Facades\Log;
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Contracts\Validation\Validator;
+use Illuminate\Http\Exceptions\HttpResponseException;
 
 class StoreEmployeeRequest extends FormRequest
 {
@@ -14,8 +17,7 @@ class StoreEmployeeRequest extends FormRequest
         public function rules(): array
         {
             return [
-                //'uuid' => 'required|uuid|unique:employees,uuid',
-                'department_id' => 'required|exists:departments,id',
+                'department_uuid' => 'required|exists:departments,uuid',
                 'matricule' => 'required|string|max:100|unique:employees,matricule',
                 'cnss_number' => 'required|string|max:100|unique:employees,cnss_number',
                 'last_name' => 'required|string|max:30',
@@ -23,7 +25,7 @@ class StoreEmployeeRequest extends FormRequest
                 'email' => 'required|email|max:100|unique:employees,email',
                 'phone' => 'required|string|max:30',
                 'ifu' => 'required|string|max:50|unique:employees,ifu',
-                'marital_status' => 'nullable|in:single,married,divorced,widowed',
+                'marital_status' => 'nullable',
                 'sex' => 'nullable|in:M,F',
                 'address' => 'nullable|string',
                 'seniority' => 'nullable|date',
@@ -48,8 +50,8 @@ class StoreEmployeeRequest extends FormRequest
             'uuid.uuid' => 'L\'UUID doit être un identifiant valide.',
             'uuid.unique' => 'Cet UUID est déjà utilisé.',*/
 
-            'department_id.required' => 'Le département est obligatoire.',
-            'department_id.exists' => 'Le département sélectionné n\'existe pas.',
+            'department_uuid.required' => 'Le département est obligatoire.',
+            'department_uuid.exists' => 'Le département sélectionné n\'existe pas.',
 
             'matricule.required' => 'Le matricule est obligatoire.',
             'matricule.string' => 'Le matricule doit être une chaîne de caractères.',
@@ -102,5 +104,19 @@ class StoreEmployeeRequest extends FormRequest
             'created_by.exists' => 'L\'utilisateur créateur n\'existe pas.',
             'updated_by.exists' => 'L\'utilisateur modificateur n\'existe pas.',
         ];
+    }
+
+    public function failedValidation(Validator $validator)
+    {
+        Log::error('Validation échouée pour StoreEmployeeRequest', [
+            'input' => $this->all(),
+            'errors' => $validator->errors()->toArray(),
+        ]);
+        throw new HttpResponseException(response()->json([
+            'success' => false,
+            'error' => true,
+            'message' => "Erreur de validation",
+            'errorsList' => $validator->errors(),
+        ]));
     }
 }

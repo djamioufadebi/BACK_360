@@ -41,21 +41,6 @@ class UserRepository implements UserRepositoryInterface
         return UserResource::collection($users);
     }
 
-    /*public function getAllUsers(Request $request): AnonymousResourceCollection
-    {
-       // return User::with('roles')->where('target_type', '!=', 'ADMIN')->get();
-       $query = User::query();
-        $query->with(['target', 'roles']);
-        //$query->where('target_id', '!=', null);
-        $users = customMultipleResearch(
-            $query,
-            $request->all(),
-            ['last_name', 'first_name', 'email'],
-            ''
-        );
-        return UserResource::collection($users);
-    }*/
-
     public function createUser($data): User
     {
         $user = User::create($data);

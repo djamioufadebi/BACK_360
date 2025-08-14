@@ -1,8 +1,10 @@
 <?php
 
-namespace Modules\HRManagement\Http\Requests;
+namespace Modules\HRManagement\Http\Requests\Group;
 
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Contracts\Validation\Validator;
+use Illuminate\Http\Exceptions\HttpResponseException;
 
 class UpdateGroupRequest extends FormRequest
 {
@@ -28,5 +30,14 @@ class UpdateGroupRequest extends FormRequest
             'name.unique' => 'Un groupe avec ce nom existe déjà.',
             'description.string' => 'La description doit être une chaîne de caractères.'
         ];
+    }
+
+    public function failedValidation(Validator $validator){
+        throw new HttpResponseException(response()->json([
+            'success' => false,
+            'error' => true,
+            'message' => "Erreur de validation",
+            'errorsList' => $validator->errors(),
+        ]));
     }
 }

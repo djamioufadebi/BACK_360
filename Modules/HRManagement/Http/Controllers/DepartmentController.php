@@ -12,9 +12,10 @@ use Symfony\Component\HttpFoundation\Response;
 use Modules\HRManagement\Services\DepartmentService;
 use Modules\HRManagement\Http\Requests\DepartmentRequest;
 
-use Modules\HRManagement\Http\Requests\StoreDepartmentRequest;
-use Modules\HRManagement\Http\Requests\UpdateDepartmentRequest;
+use Modules\HRManagement\Http\Requests\AddEmployeeDepartmentRequest;
 use Modules\HRManagement\Transformers\Department\DepartmentResource;
+use Modules\HRManagement\Http\Requests\Department\StoreDepartmentRequest;
+use Modules\HRManagement\Http\Requests\Department\UpdateDepartmentRequest;
 
 class DepartmentController extends Controller
 {
@@ -90,7 +91,7 @@ class DepartmentController extends Controller
      *   "message": "Les données fournies ne sont pas valides."
      * }
      */
-    public function store(DepartmentRequest $department_request)
+    public function store(StoreDepartmentRequest $department_request)
     {
         try {
             $department = $this->department_service->storeDepartment($department_request->validated());

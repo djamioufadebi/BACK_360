@@ -18,7 +18,6 @@ class PermissionService
     public function __construct(protected PermissionRepository $permission_repository) {}
 
 
-
     /**
      * Appelle le repository pour récupérer la liste des permissions
      *

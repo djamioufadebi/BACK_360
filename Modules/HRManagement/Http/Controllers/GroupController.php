@@ -12,9 +12,10 @@ use Illuminate\Contracts\Support\Renderable;
 use Symfony\Component\HttpFoundation\Response;
 
 use Modules\HRManagement\Services\GroupService;
-use Modules\HRManagement\Http\Requests\StoreGroupRequest;
-use Modules\HRManagement\Http\Requests\UpdateGroupRequest;
+
 use Modules\HRManagement\Transformers\Group\GroupResource;
+use Modules\HRManagement\Http\Requests\Group\StoreGroupRequest;
+use Modules\HRManagement\Http\Requests\Group\UpdateGroupRequest;
 //php artisan scribe:generate
 /**
  * Contrôleur pour la gestion des groupes

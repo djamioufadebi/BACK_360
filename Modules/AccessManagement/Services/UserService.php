@@ -51,7 +51,7 @@ class UserService
 
             // Préparer les données pour l'employé
             $employeeData = [
-                'department_id' => $data['department_id'],
+                'department_uuid' => $data['department_uuid'],
                 'matricule' => $data['matricule'],
                 'cnss_number' => $data['cnss_number'],
                 'last_name' => $data['last_name'],
@@ -102,43 +102,6 @@ class UserService
             return $user;
         });
     }
-
-    /*public function storeUser($data): User
-    {
-
-        if ($this->user_repository->existsByEmail($data['email'])) {
-            throw new BusinessRuleException('Cette adresse mail est déjà utilisée.', Response::HTTP_UNPROCESSABLE_ENTITY);
-        }
-
-        return DB::transaction(function () use ($data) {
-            // Création de l'employé
-            $employee = $this->employee_repository->createEmployee($data);
-
-            // Génération et hashage du mot de passe temporaire
-            $temp_pwd = generateRandomString();
-            $hashed_pwd = Hash::make($temp_pwd);
-
-            // Préparation des données utilisateur
-            $user_data = [
-                ...$data,
-                'password' => $hashed_pwd,
-                'temp_pwd' => $temp_pwd,
-                'is_true_password' => false,
-                'target_id' => $employee->id,
-                'target_type' => get_class($employee),
-                'email_verified_at' => Carbon::now()
-            ];
-
-            // Création de l'utilisateur et attribution du rôle
-            $user = $this->user_repository->createUser($user_data);
-            $user->syncRoles($data['roles']);
-
-            // Ajout du mot de passe temporaire pour retour
-            $user->temp_pwd = $temp_pwd;
-
-            return $user;
-        });
-    }*/
 
     public function getUserByUuid($uuid): User
     {

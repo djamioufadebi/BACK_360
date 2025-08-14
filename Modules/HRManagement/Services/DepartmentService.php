@@ -2,8 +2,9 @@
 
 namespace Modules\HRManagement\Services;
 
-use Illuminate\Http\Request;
+use Exception;
 
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Log;
 use Symfony\Component\HttpFoundation\Response;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
@@ -23,7 +24,7 @@ class DepartmentService
         try {
             $department = $this->department_repository->createDepartment($data);
 
-            return $department;
+            return $department->load('employees');
         } catch (\RuntimeException $e) {
             Log::error('Service : Erreur lors de la création du département: '.$e->getMessage());
             throw new \RuntimeException('Une erreur est survenue lors de la création du département.', Response::HTTP_INTERNAL_SERVER_ERROR);
@@ -40,7 +41,7 @@ class DepartmentService
         try {
             $department = $this->department_repository->getDepartmentByUuid($uuid);
             $department->update($data);
-            return $department;
+            return $department->load('employees');
         } catch (\Throwable $e) {
             Log::error('Service : Erreur lors de la mise à jour du département: ' . $e->getMessage());
             throw $e;
