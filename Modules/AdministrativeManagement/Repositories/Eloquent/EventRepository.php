@@ -16,17 +16,31 @@ class EventRepository implements EventInterface
     public function getAllEvents(Request $request): AnonymousResourceCollection
     {
         $query = Event::query();
-        $events = customMultipleResearch(
-            $query,
-            $request->only([
-            'q', 'filter_by_id', 'sort_by', 'sort_order', 'per_page'
-            ]),
-            [
-            'title', 'description', 'location', 'start_date', 'end_date',
-            'organizer', 'status', 'type', 'uuid', 'created_by', 'updated_by'
-            ],
-            'id'
-        );
+
+        // Recherche personnalisée
+        $searchFields = ['title', 'description', 'location', 'status', 'type', 'uuid', 'created_by', 'updated_by'];
+        $searchTerm = $request->input('q');
+        if ($searchTerm) {
+            $query->where(function ($q) use ($searchFields, $searchTerm) {
+                foreach ($searchFields as $field) {
+                    $q->orWhere($field, 'LIKE', "%{$searchTerm}%");
+                }
+            });
+        }
+
+        // Filtres
+        if ($request->has('filter_by_id')) {
+            $query->where('id', $request->input('filter_by_id'));
+        }
+
+        // Tri
+        $sortBy = $request->input('sort_by', 'created_at');
+        $sortOrder = $request->input('sort_order', 'desc');
+        $query->orderBy($sortBy, $sortOrder);
+
+        // Pagination
+        $perPage = $request->input('per_page', 10);
+        $events = $query->with(['recipients.employee', 'host'])->paginate($perPage);
 
         if ($events->isEmpty()) {
             Log::warning('Aucune donnée d\'événement trouvée avec les filtres appliqués: ' . json_encode($request->only(['q', 'filter_by_id', 'sort_by', 'sort_order', 'per_page'])));

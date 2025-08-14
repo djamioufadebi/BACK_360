@@ -40,6 +40,12 @@ class UpdateEventRequest extends FormRequest
             'created_by' => ['nullable', 'integer', 'exists:users,id'],
             'employee_ids' => ['nullable', 'array', 'exists:employees,id'],
             'employee_ids.*' => ['integer'],
+            'is_started' => ['nullable', 'boolean'],
+            'is_published' => ['nullable', 'boolean'],
+            'is_active' => ['nullable', 'boolean'],
+            'is_archived' => ['nullable', 'boolean'],
+            'archived_at' => ['nullable', 'date'],
+            'archived_by' => ['nullable', 'integer', 'exists:employees,id']
         ];
     }
 

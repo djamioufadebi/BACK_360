@@ -4,6 +4,7 @@ namespace Modules\AdministrativeManagement\Services;
 
 use Exception;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Log;
 use Modules\AdministrativeManagement\Entities\Event;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Modules\AdministrativeManagement\Repositories\Eloquent\EventRepository;
@@ -24,11 +25,16 @@ class EventService
 
     public function createEvent(array $data)
     {
-        $event = $this->repository->createEvent($data);
-        if (isset($data['employee_ids']) && !empty($data['employee_ids'])) {
-            $this->addParticipants($event, $data['employee_ids']);
+        try {
+            $event = $this->repository->createEvent($data);
+            if (isset($data['employee_ids']) && !empty($data['employee_ids'])) {
+                $this->addParticipants($event, $data['employee_ids']);
+            }
+            return $event->load('recipients.employee');
+        } catch (Exception $e) {
+            Log::error('Erreur lors de la création de l\'événement: ' . $e->getMessage());
+            throw $e;
         }
-        return $event->load('recipients');
     }
 
     public function findEventByUuid($uuid)
@@ -39,11 +45,23 @@ class EventService
     /**
      * Ajouter des participants à un événement.
      */
-    public function addParticipants(Event $event, array $employeeIds)
+   public function addParticipants(Event $event, array $employeeIds)
     {
-        // Utilise syncWithoutDetaching pour éviter de supprimer les existants
-        $event->recipients()->syncWithoutDetaching($employeeIds);
-        return $event->load('recipients');
+        try {
+            // Récupérer les employee_ids existants pour éviter les doublons
+            $existingEmployeeIds = $event->recipients()->pluck('employee_id')->toArray();
+            $newEmployeeIds = array_diff($employeeIds, $existingEmployeeIds);
+
+            if (!empty($newEmployeeIds)) {
+                $recipientsData = array_map(fn($employeeId) => ['employee_id' => $employeeId], $newEmployeeIds);
+                $event->recipients()->createMany($recipientsData); // Insérer uniquement les nouveaux
+            }
+
+            return $event->load('recipients.employee');
+        } catch (Exception $e) {
+            Log::error('Erreur lors de l\'ajout des participants: ' . $e->getMessage());
+            throw new Exception('Impossible d\'ajouter les participants.');
+        }
     }
 
     /**
@@ -53,60 +71,153 @@ class EventService
     {
         if ($event->recipients()->where('employee_id', $participantId)->exists()) {
             $event->recipients()->detach($participantId);
-            return $event->load('recipients');
+            return $event->load('recipients.employee');
         }
         throw new Exception('Participant non trouvé.');
     }
 
     public function updateEvent($uuid, array $data)
     {
-        $event = $this->findEventByUuid($uuid);
-        $event->update($data);
-        if (isset($data['employee_ids']) && !empty($data['employee_ids'])) {
-            $this->addParticipants($event, $data['employee_ids']);
+        try {
+            $event = $this->findEventByUuid($uuid);
+            $event->update($data);
+            if (isset($data['employee_ids']) && !empty($data['employee_ids'])) {
+                $this->addParticipants($event, $data['employee_ids']);
+            }
+            return $event->load('recipients.employee');
+        } catch (Exception $e) {
+            Log::error('Erreur lors de la mise à jour de l\'événement: ' . $e->getMessage());
+            throw $e;
         }
-        return $event->load('recipients');
     }
 
     public function deleteEvent($uuid)
     {
-        $event = $this->findEventByUuid($uuid);
-        $event->recipients()->detach();
-        $event->delete();
+        try {
+            $event = $this->findEventByUuid($uuid);
+            $event->recipients()->detach();
+            $event->delete();
+        } catch (Exception $e) {
+            Log::error('Erreur lors de la suppression de l\'événement: ' . $e->getMessage());
+            throw $e;
+        }
     }
 
     public function createReport($uuid, array $data)
     {
-        $event = $this->findEventByUuid($uuid);
-        return $this->repository->createReport($event->id, $data);
+        try {
+            $event = $this->findEventByUuid($uuid);
+            return $this->repository->createReport($event->id, $data);
+        } catch (Exception $e) {
+            Log::error('Erreur lors de la création du rapport: ' . $e->getMessage());
+            throw $e;
+        }
     }
 
     public function publishEvent($uuid)
     {
-        $event = $this->findEventByUuid($uuid);
-        $event->update([
-            'published_by' => auth()->id(),
-            'start_time' => now(),
-            'status' => 'published'
-        ]);
-        return $event;
+        try {
+            $event = $this->findEventByUuid($uuid);
+            $event->update([
+                'published_by' => auth()->id(),
+                'status' => 'published'
+            ]);
+            return $event->load('recipients.employee');
+        } catch (Exception $e) {
+            Log::error('Erreur lors de la publication de l\'événement: ' . $e->getMessage());
+            throw $e;
+        }
     }
 
     public function disableEvent($uuid)
     {
-        $event = $this->findEventByUuid($uuid);
-        $event->update([
-            'is_active' => false,
-            'status' => 'disabled'
-        ]);
-        return $event;
+        try {
+            $event = $this->findEventByUuid($uuid);
+            $event->update([
+                'is_active' => false,
+                'status' => 'disabled'
+            ]);
+            return $event->load('recipients.employee');
+        } catch (Exception $e) {
+            Log::error('Erreur lors de la désactivation de l\'événement: ' . $e->getMessage());
+            throw $e;
+        }
+    }
+
+    public function getEventParticipants($uuid)
+    {
+        try {
+            $event = $this->findEventByUuid($uuid);
+            return $event->recipients()->with('employee')->get();
+        } catch (Exception $e) {
+            Log::error('Erreur lors de la récupération des participants de l\'événement: ' . $e->getMessage());
+            throw $e;
+        }
+    }
+
+
+    //enable event
+    public function enableEvent($uuid)
+    {
+        try {
+            $event = $this->findEventByUuid($uuid);
+            $event->update([
+                'is_active' => true,
+                'status' => 'enabled'
+            ]);
+            return $event->load('recipients.employee');
+        } catch (Exception $e) {
+            Log::error('Erreur lors de l\'activation de l\'événement: ' . $e->getMessage());
+            throw $e;
+        }
+    }
+
+    public function startEvent($uuid)
+    {
+        try {
+            $event = $this->findEventByUuid($uuid);
+            $event->update([
+                'is_active' => true,
+                'is_started' => true,
+                'start_time' => now(),
+                'status' => 'started'
+            ]);
+            return $event->load('recipients.employee');
+        } catch (Exception $e) {
+            Log::error('Erreur lors du démarrage de l\'événement: ' . $e->getMessage());
+            throw $e;
+        }
+    }
+
+    public function archiveEvent($uuid)
+    {
+        try {
+            $event = $this->findEventByUuid($uuid);
+            $event->update([
+                'is_archived' => true,
+                'archived_at' => now(),
+                'archived_by' => auth()->id()
+            ]);
+            return $event->load('recipients.employee');
+        } catch (Exception $e) {
+            Log::error('Erreur lors de l\'archivage de l\'événement: ' . $e->getMessage());
+            throw $e;
+        }
     }
 
     public function completeEvent($uuid)
     {
-        $event = $this->findEventByUuid($uuid);
-        $event->update(['status' => 'completed']);
-        return $event;
+        try {
+            $event = $this->findEventByUuid($uuid);
+            $event->update([
+                'is_active' => false,
+                'end_time' => now(),
+                'completed_by' => auth()->id()
+            ]);
+            return $event->load('recipients.employee');
+        } catch (Exception $e) {
+            Log::error('Erreur lors de la complétion de l\'événement: ' . $e->getMessage());
+            throw $e;
+        }
     }
-
 }

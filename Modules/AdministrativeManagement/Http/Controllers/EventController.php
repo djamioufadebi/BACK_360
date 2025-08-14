@@ -495,6 +495,76 @@ class EventController extends Controller
     /**
      * @group Administration - Événements
      *
+     * Démarrer un événement
+     *
+     * Démarre un événement en mettant is_started à true.
+     *
+     * @authenticated
+     * @urlParam uuid string required L'UUID de l'événement. Exemple: 550e8400-e29b-41d4-a716-446655440000
+     *
+     * @response 200 {
+     *   "success": true,
+     *   "message": "Événement démarré avec succès",
+     *   "data": {
+     *     "uuid": "550e8400-e29b-41d4-a716-446655440000",
+     *     "is_started": true,
+     *     "start_time": "2025-08-12T15:20:00Z",
+     *     "status": "started"
+     *   }
+     * }
+     * @response 404 {
+     *   "success": false,
+     *   "message": "Événement non trouvé."
+     * }
+     */
+    public function start($uuid)
+    {
+        try {
+            $event = $this->service->startEvent($uuid);
+            return successResponse('Événement démarré avec succès', new EventResource($event));
+       } catch (\Throwable $e) {
+           Log::error('Erreur lors du démarrage de l\'événement: ' . $e->getMessage());
+           return response()->json(['success' => false, 'message' => 'Événement non trouvé.'], Response::HTTP_NOT_FOUND);
+       }
+   }
+
+    /**
+     * @group Administration - Événements
+     *
+     * Archiver un événement
+     *
+     * Archive un événement en mettant is_archived à true.
+     *
+     * @authenticated
+     * @urlParam uuid string required L'UUID de l'événement. Exemple: 550e8400-e29b-41d4-a716-446655440000
+     *
+     * @response 200 {
+     *   "success": true,
+     *   "message": "Événement archivé avec succès",
+     *   "data": {
+     *     "uuid": "550e8400-e29b-41d4-a716-446655440000",
+     *     "is_archived": true
+     *   }
+     * }
+     * @response 404 {
+     *   "success": false,
+     *   "message": "Événement non trouvé."
+     * }
+     */
+    public function archive($uuid)
+    {
+        try {
+            $event = $this->service->archiveEvent($uuid);
+            return successResponse('Événement archivé avec succès', new EventResource($event));
+        } catch (\Throwable $e) {
+            Log::error('Erreur lors de l\'archivage de l\'événement: ' . $e->getMessage());
+            return response()->json(['success' => false, 'message' => 'Événement non trouvé.'], Response::HTTP_NOT_FOUND);
+        }
+    }
+
+    /**
+     * @group Administration - Événements
+     *
      * Désactiver un événement
      *
      * Désactive un événement en mettant is_active à false.
@@ -522,6 +592,39 @@ class EventController extends Controller
             return successResponse('Événement désactivé avec succès', new EventResource($event));
         } catch (\Throwable $e) {
             Log::error('Erreur lors de la désactivation de l\'événement: ' . $e->getMessage());
+            return response()->json(['success' => false, 'message' => 'Événement non trouvé.'], Response::HTTP_NOT_FOUND);
+        }
+    }
+
+
+    /**
+     * Activer un événement
+     *
+     * Active un événement en mettant is_active à true.
+     *
+     * @authenticated
+     * @urlParam uuid string required L'UUID de l'événement. Exemple: 550e8400-e29b-41d4-a716-446655440000
+     *
+     * @response 200 {
+     *   "success": true,
+     *   "message": "Événement activé avec succès",
+     *   "data": {
+     *     "uuid": "550e8400-e29b-41d4-a716-446655440000",
+     *     "is_active": true
+     *   }
+     * }
+     * @response 404 {
+     *   "success": false,
+     *   "message": "Événement non trouvé."
+     * }
+     */
+    public function enable($uuid)
+    {
+        try {
+            $event = $this->service->enableEvent($uuid);
+            return successResponse('Événement activé avec succès', new EventResource($event));
+        } catch (\Throwable $e) {
+            Log::error('Erreur lors de l\'activation de l\'événement: ' . $e->getMessage());
             return response()->json(['success' => false, 'message' => 'Événement non trouvé.'], Response::HTTP_NOT_FOUND);
         }
     }

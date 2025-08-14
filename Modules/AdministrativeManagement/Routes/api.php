@@ -30,6 +30,7 @@ Route::prefix('v1')->middleware('auth:api')->group(function () {
     Route::get('announces/{uuid}', [AnnounceController::class, 'show'])->name('announces.show');
     Route::put('announces/{uuid}/publish', [AnnounceController::class, 'publish'])->name('announces.publish');
     Route::put('announces/{uuid}/disable', [AnnounceController::class, 'disable'])->name('announces.disable');
+    Route::put('announces/{uuid}/enable', [AnnounceController::class, 'enable'])->name('announces.enable');
     Route::put('announces/{uuid}/archive', [AnnounceController::class, 'archive'])->name('announces.archive');
 
     // Événements
@@ -39,6 +40,7 @@ Route::prefix('v1')->middleware('auth:api')->group(function () {
     Route::apiResource('events/{uuid}/reports', EventReportController::class)->only(['index', 'show', 'update', 'destroy']);
     Route::put('events/{uuid}/publish', [EventController::class, 'publish'])->name('events.publish');
     Route::put('events/{uuid}/disable', [EventController::class, 'disable'])->name('events.disable');
+    Route::put('events/{uuid}/enable', [EventController::class, 'enable'])->name('events.enable');
     Route::put('events/{uuid}/complete', [EventController::class, 'complete'])->name('events.complete');
 
     //ajout des participants

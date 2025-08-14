@@ -54,6 +54,7 @@ class AnnounceService
         $announce->update([
             'published_by' => auth()->id(),
             'is_published' => true,
+            'is_active' => true,
             'publish_at' => now(),
             'status' => 'published'
         ]);
@@ -70,12 +71,25 @@ class AnnounceService
         return $announce;
     }
 
+    public function enableAnnounce($uuid)
+    {
+        $announce = $this->findAnnounceByUuid($uuid);
+        $announce->update([
+            'is_active' => true,
+            'status' => 'enabled'
+        ]);
+        return $announce;
+    }
+
     public function archiveAnnounce($uuid)
     {
         $announce = $this->findAnnounceByUuid($uuid);
         $announce->update([
             'is_archived' => true,
+            'archived_by' => auth()->id(),
             'archived_at' => now(),
+            'is_active' => false,
+            'is_published' => false,
             'status' => 'archived'
         ]);
         return $announce;

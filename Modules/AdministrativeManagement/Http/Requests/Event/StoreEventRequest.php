@@ -31,14 +31,20 @@ class StoreEventRequest extends FormRequest
             'type' => ['required', 'string'],
             'status' => ['required', 'string'],
             'location' => ['required', 'string'],
-            'start_time' => ['required', 'date'],
-            'end_time' => ['required', 'date', 'after:start_time'],
+            'start_time' => ['nullable', 'date'],
+            'end_time' => ['nullable', 'date', 'after:start_time'],
             'duration_minutes' => ['nullable', 'integer'],
             'participants_limit' => ['nullable', 'integer'],
             'host_id' => ['nullable', 'integer', 'exists:users,id'],
             'event_tags' => ['nullable', 'array'],
             'employee_ids' => ['nullable', 'array', 'exists:employees,id'],
             'employee_ids.*' => ['integer'],
+            'is_started' => ['nullable', 'boolean'],
+            'is_published' => ['nullable', 'boolean'],
+            'is_active' => ['nullable', 'boolean'],
+            'is_archived' => ['nullable', 'boolean'],
+            'archived_at' => ['nullable', 'date'],
+            'archived_by' => ['nullable', 'integer', 'exists:employees,id']
         ];
     }
 

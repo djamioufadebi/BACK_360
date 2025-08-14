@@ -31,11 +31,11 @@ return new class extends Migration
     {
         Schema::table('announces', function (Blueprint $table) {
             // Revenir à l'état précédent
-            $table->timestamp('publish_at')->nullable(false)->change();
-            $table->string('category')->nullable(false)->change();
+            DB::statement('ALTER TABLE announces ALTER COLUMN publish_at SET NOT NULL');
+            DB::statement('ALTER TABLE announces ALTER COLUMN category SET NOT NULL');
 
             // Supprimer les colonnes ajoutées
-            $table->dropColumn(['is_published', 'is_active', 'is_archived']);
+            $table->dropColumn(['is_published', 'is_active']);
         });
     }
 };

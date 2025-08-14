@@ -299,6 +299,8 @@ class AnnounceController extends Controller
         }
     }
 
+
+
     /**
      * @group Administration - Annonces
      *
@@ -363,6 +365,17 @@ class AnnounceController extends Controller
             return successResponse('Annonce désactivée avec succès', new AnnounceResource($announce));
         } catch (\Throwable $e) {
             Log::error('Erreur lors de la désactivation de l\'annonce: ' . $e->getMessage());
+            return response()->json(['success' => false, 'message' => 'Annonce non trouvée.'], Response::HTTP_NOT_FOUND);
+        }
+    }
+
+    public function enable($uuid)
+    {
+        try {
+            $announce = $this->service->enableAnnounce($uuid);
+            return successResponse('Annonce activée avec succès', new AnnounceResource($announce));
+        } catch (\Throwable $e) {
+            Log::error('Erreur lors de l\'activation de l\'annonce: ' . $e->getMessage());
             return response()->json(['success' => false, 'message' => 'Annonce non trouvée.'], Response::HTTP_NOT_FOUND);
         }
     }
