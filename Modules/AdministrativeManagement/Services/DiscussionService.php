@@ -118,6 +118,68 @@ class DiscussionService
     }
 
 
+    public function addParticipants(string $discussionUuid, array $employeeIds)
+    {
+        try {
+            $discussion = $this->repository->findByUuid($discussionUuid);
+            if (!$discussion) {
+                throw new Exception('Discussion non trouvée.');
+            }
+            $discussion->employees()->syncWithoutDetaching($employeeIds);
+            return $discussion->load('employees');
+        } catch (Exception $e) {
+            Log::error('Erreur lors de l\'ajout des participants: ' . $e->getMessage());
+            throw new Exception('Impossible d\'ajouter les participants.');
+        }
+    }
+
+    public function removeParticipant(string $discussionUuid, int $employeeId)
+    {
+        try {
+            $discussion = $this->repository->findByUuid($discussionUuid);
+            if (!$discussion) {
+                throw new Exception('Discussion non trouvée.');
+            }
+            $discussion->employees()->detach($employeeId);
+            return $discussion->load('employees');
+        } catch (Exception $e) {
+            Log::error('Erreur lors de la suppression du participant: ' . $e->getMessage());
+            throw new Exception('Impossible de supprimer le participant.');
+        }
+    }
+
+    public function searchMessages(string $discussionUuid, string $query)
+    {
+        try {
+            $discussion = $this->repository->findByUuid($discussionUuid);
+            if (!$discussion) {
+                throw new Exception('Discussion non trouvée.');
+            }
+            return $discussion->messages()
+                ->where('content', 'like', "%{$query}%")
+                ->get();
+        } catch (Exception $e) {
+            Log::error('Erreur lors de la recherche des messages: ' . $e->getMessage());
+            throw new Exception('Impossible de rechercher les messages.');
+        }
+    }
+
+    public function archiveDiscussion(string $uuid)
+    {
+        try {
+            $discussion = $this->repository->findByUuid($uuid);
+            if (!$discussion) {
+                throw new Exception('Discussion non trouvée.');
+            }
+            $discussion->update(['is_archived' => true, 'archived_at' => now()]);
+            return $discussion;
+        } catch (Exception $e) {
+            Log::error('Erreur lors de l\'archivage de la discussion: ' . $e->getMessage());
+            throw new Exception('Impossible d\'archiver la discussion.');
+        }
+    }
+
+
 
 
 }

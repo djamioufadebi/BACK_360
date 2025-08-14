@@ -9,6 +9,8 @@ use Illuminate\Contracts\Support\Renderable;
 use Symfony\Component\HttpFoundation\Response;
 use Modules\AdministrativeManagement\Services\DiscussionService;
 use Modules\AdministrativeManagement\Transformers\DiscussionResource;
+use Modules\AdministrativeManagement\Http\Requests\SearchMessagesRequest;
+use Modules\AdministrativeManagement\Http\Requests\AddParticipantsRequest;
 use Modules\AdministrativeManagement\Http\Requests\Discussion\StoreDiscussionRequest;
 
 class DiscussionController extends Controller
@@ -133,7 +135,8 @@ class DiscussionController extends Controller
      */
     public function getMessages(Request $request, string $discussion)
     {
-        $messages = $this->service->getMessages($discussion);
+        $perPage = $request->input('per_page', 10);
+        $messages = $this->service->getMessages($discussion, $perPage);
         return successResponse('Liste des messages', $messages);
     }
 
@@ -157,4 +160,89 @@ class DiscussionController extends Controller
             return response()->json(['success' => false, 'message' => 'Une erreur est survenue.'], Response::HTTP_INTERNAL_SERVER_ERROR);
         }
     }
+
+
+     /**
+     * @group Administration - Discussions
+     * @subgroup Gestion des participants
+     * Ajouter des participants à une discussion
+     * @authenticated
+     * @urlParam discussion string required L'UUID de la discussion. Exemple: 550e8400-e29b-41d4-a716-446655440000
+     * @bodyParam employee_ids array required IDs des employés à ajouter. Exemple: [1, 2]
+     * @response 200 { "success": true, "message": "Participants ajoutés", "data": {...} }
+     * @response 404 { "success": false, "message": "Discussion non trouvée." }
+     */
+    public function addParticipants(AddParticipantsRequest $request, string $discussion)
+    {
+        try {
+            $discussion = $this->service->addParticipants($discussion, $request->validated('employee_ids'));
+            return successResponse('Participants ajoutés', new DiscussionResource($discussion));
+        } catch (\Throwable $e) {
+            Log::error('Erreur lors de l\'ajout des participants: ' . $e->getMessage());
+            return response()->json(['success' => false, 'message' => 'Une erreur est survenue.'], Response::HTTP_INTERNAL_SERVER_ERROR);
+        }
+    }
+
+    /**
+     * @group Administration - Discussions
+     * @subgroup Gestion des participants
+     * Supprimer un participant d'une discussion
+     * @authenticated
+     * @urlParam discussion string required L'UUID de la discussion. Exemple: 550e8400-e29b-41d4-a716-446655440000
+     * @urlParam employeeId int required L'ID de l\'employé à supprimer. Exemple: 1
+     * @response 200 { "success": true, "message": "Participant supprimé", "data": {...} }
+     * @response 404 { "success": false, "message": "Discussion ou participant non trouvé." }
+     */
+    public function removeParticipant(string $discussion, int $employeeId)
+    {
+        try {
+            $discussion = $this->service->removeParticipant($discussion, $employeeId);
+            return successResponse('Participant supprimé', new DiscussionResource($discussion));
+        } catch (\Throwable $e) {
+            Log::error('Erreur lors de la suppression du participant: ' . $e->getMessage());
+            return response()->json(['success' => false, 'message' => 'Une erreur est survenue.'], Response::HTTP_INTERNAL_SERVER_ERROR);
+        }
+    }
+
+    /**
+     * @group Administration - Discussions
+     * @subgroup Recherche
+     * Rechercher des messages dans une discussion
+     * @authenticated
+     * @urlParam discussion string required L'UUID de la discussion. Exemple: 550e8400-e29b-41d4-a716-446655440000
+     * @queryParam query string required Terme de recherche dans les messages. Exemple: réunion
+     * @response 200 { "success": true, "message": "Résultats de recherche", "data": [...] }
+     * @response 404 { "success": false, "message": "Discussion non trouvée." }
+     */
+    public function searchMessages(SearchMessagesRequest $request, string $discussion)
+    {
+        try {
+            $messages = $this->service->searchMessages($discussion, $request->validated('query'));
+            return successResponse('Résultats de recherche', $messages);
+        } catch (\Throwable $e) {
+            Log::error('Erreur lors de la recherche des messages: ' . $e->getMessage());
+            return response()->json(['success' => false, 'message' => 'Une erreur est survenue.'], Response::HTTP_INTERNAL_SERVER_ERROR);
+        }
+    }
+
+    /**
+     * @group Administration - Discussions
+     * @subgroup Gestion
+     * Archiver une discussion
+     * @authenticated
+     * @urlParam discussion string required L'UUID de la discussion. Exemple: 550e8400-e29b-41d4-a716-446655440000
+     * @response 200 { "success": true, "message": "Discussion archivée", "data": {...} }
+     * @response 404 { "success": false, "message": "Discussion non trouvée." }
+     */
+    public function archive(string $discussion)
+    {
+        try {
+            $discussion = $this->service->archiveDiscussion($discussion);
+            return successResponse('Discussion archivée', new DiscussionResource($discussion));
+        } catch (\Throwable $e) {
+            Log::error('Erreur lors de l\'archivage de la discussion: ' . $e->getMessage());
+            return response()->json(['success' => false, 'message' => 'Une erreur est survenue.'], Response::HTTP_INTERNAL_SERVER_ERROR);
+        }
+    }
+
 }

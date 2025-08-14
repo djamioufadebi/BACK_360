@@ -66,11 +66,20 @@ Route::prefix('v1')->middleware('auth:api')->group(function () {
 
     Route::post('discussions/{discussion}/messages', [DiscussionController::class, 'sendMessage'])->name('discussions.messages.send');
 
+    Route::post('discussions/{discussion}/participants', [DiscussionController::class, 'addParticipants'])->name('discussions.add_participants');
+
+    Route::delete('discussions/{discussion}/participants/{employeeId}', [DiscussionController::class, 'removeParticipant'])->name('discussions.remove_participant');
+
+
+    Route::get('discussions/{discussion}/search', [DiscussionController::class, 'searchMessages'])->name('discussions.search_messages');
+
+    Route::put('discussions/{discussion}/archive', [DiscussionController::class, 'archive'])->name('discussions.archive');
+
     Route::put('discussions/{discussion}/messages/{message}/mark-as-read', [MessageController::class, 'markMessageAsRead'])->name('discussions.messages.mark_as_read');
+
     Route::get('discussions/{discussion}/unread-messages', [MessageController::class, 'getUnreadMessages'])->name('discussions.unread_messages');
 
-
-
     Route::apiResource('messages', MessageController::class)->only(['show', 'update', 'destroy']);
+
 
 });

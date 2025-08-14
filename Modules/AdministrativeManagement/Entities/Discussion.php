@@ -21,7 +21,9 @@ class Discussion extends Model
         'description',
         'status',
         'is_active',
-        'updated_by'
+        'updated_by',
+        'is_archived',
+        'archived_at',
     ];
 
     protected $casts = [
@@ -31,6 +33,8 @@ class Discussion extends Model
         'status' => 'string',
         'is_active' => 'boolean',
         'updated_by' => 'integer',
+        'is_archived' => 'boolean',
+        'archived_at' => 'datetime',
     ];
 
     public function creator()
