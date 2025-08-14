@@ -2,7 +2,109 @@
 
 namespace Modules\AdministrativeManagement\Services;
 
-class MessagesService 
+use Exception;
+use Illuminate\Support\Facades\Log;
+use Modules\AdministrativeManagement\Transformers\MessagesResource;
+use Modules\AdministrativeManagement\Repositories\MessagesRepository;
+
+class MessagesService
 {
-    //
+    protected MessagesRepository $repository;
+
+    public function __construct(MessagesRepository $repository)
+    {
+        $this->repository = $repository;
+    }
+
+    /**
+     * Récupérer un message par son UUID
+     */
+    public function findByUuid(string $uuid)
+    {
+        try {
+            $message = $this->repository->findByUuid($uuid);
+            if (!$message) {
+                throw new Exception('Message non trouvé.');
+            }
+            return new MessagesResource($message);
+        } catch (Exception $e) {
+            Log::error('Erreur lors de la récupération du message ' . $uuid . ': ' . $e->getMessage());
+            throw new Exception('Impossible de récupérer le message.');
+        }
+    }
+
+    /**
+     * Mettre à jour un message
+     */
+    public function updateMessage(string $uuid, array $data)
+    {
+        try {
+            $message = $this->repository->findByUuid($uuid);
+            if (!$message) {
+                throw new Exception('Message non trouvé.');
+            }
+            if ($message->sender_id !== auth()->id()) {
+                throw new Exception('Vous n\'êtes pas autorisé à modifier ce message.');
+            }
+            $updatedMessage = $this->repository->update($uuid, $data);
+            return new MessagesResource($updatedMessage);
+        } catch (Exception $e) {
+            Log::error('Erreur lors de la mise à jour du message ' . $uuid . ': ' . $e->getMessage());
+            throw new Exception('Impossible de mettre à jour le message.');
+        }
+    }
+
+    /**
+     * Supprimer un message
+     */
+    public function deleteMessage(string $uuid)
+    {
+        try {
+            $message = $this->repository->findByUuid($uuid);
+            if (!$message) {
+                throw new Exception('Message non trouvé.');
+            }
+            if ($message->sender_id !== auth()->id()) {
+                throw new Exception('Vous n\'êtes pas autorisé à supprimer ce message.');
+            }
+            if ($this->repository->delete($uuid)) {
+                return true;
+            }
+            throw new Exception('Impossible de supprimer le message.');
+        } catch (Exception $e) {
+            Log::error('Erreur lors de la suppression du message ' . $uuid . ': ' . $e->getMessage());
+            throw new Exception('Impossible de supprimer le message.');
+        }
+    }
+
+
+    public function markMessageAsRead(string $uuid)
+    {
+        try {
+            $message = $this->repository->markAsRead($uuid);
+            if (!$message) {
+                throw new Exception('Message non trouvé ou déjà lu.');
+            }
+            return new MessagesResource($message);
+        } catch (Exception $e) {
+            Log::error('Erreur lors de la marque comme lu du message ' . $uuid . ': ' . $e->getMessage());
+            throw new Exception('Impossible de marquer comme lu.');
+        }
+    }
+
+    public function getUnreadMessages(string $discussionUuid)
+    {
+        try {
+            $unreadMessages = $this->repository->getUnreadMessages($discussionUuid);
+            return $unreadMessages;
+        } catch (Exception $e) {
+            $unreadMessages = $this->repository->getUnreadMessages($discussionUuid);
+            return $unreadMessages;
+        } catch (Exception $e) {
+            Log::error('Erreur lors de la récupération des messages non lus: ' . $e->getMessage());
+            throw new Exception('Impossible de récupérer les messages non lus.');
+        }
+    }
+
+
 }

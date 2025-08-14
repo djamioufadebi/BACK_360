@@ -15,6 +15,48 @@ class DiscussionService
         $this->repository = $repository;
     }
 
+    public function getAllDiscussions(int $perPage, string $sortBy, string $sortOrder)
+    {
+        try {
+            return $this->repository->getAll($perPage, $sortBy, $sortOrder);
+        } catch (Exception $e) {
+            Log::error('Erreur lors de la récupération des discussions: ' . $e->getMessage());
+            throw new Exception('Impossible de récupérer les discussions.');
+        }
+    }
+
+    public function findByUuid(string $uuid)
+    {
+        try {
+            $discussion = $this->repository->findByUuid($uuid);
+            if (!$discussion) {
+                throw new Exception('Discussion non trouvée.');
+            }
+            return $discussion->load('employees', 'messages.attachments');
+        } catch (Exception $e) {
+            Log::error('Erreur lors de la récupération de la discussion: ' . $e->getMessage());
+            throw new Exception('Discussion non trouvée.');
+        }
+    }
+
+    public function updateDiscussion(string $uuid, array $data)
+    {
+        try {
+            $discussion = $this->repository->findByUuid($uuid);
+            if (!$discussion) {
+                throw new Exception('Discussion non trouvée.');
+            }
+            $discussion->update(['title' => $data['title'] ?? $discussion->title]);
+            if (isset($data['employee_ids'])) {
+                $this->repository->syncEmployees($uuid, $data['employee_ids']);
+            }
+            return $discussion->load('employees');
+        } catch (Exception $e) {
+            Log::error('Erreur lors de la mise à jour de la discussion: ' . $e->getMessage());
+            throw new Exception('Impossible de mettre à jour la discussion.');
+        }
+    }
+
     public function createDiscussion(array $data)
     {
         try {
@@ -24,20 +66,6 @@ class DiscussionService
         } catch (Exception $e) {
             Log::error('Erreur lors de la création de la discussion: ' . $e->getMessage());
             throw new Exception('Impossible de créer la discussion.');
-        }
-    }
-
-    public function getMessages(string $discussionUuid)
-    {
-        try {
-            $discussion = $this->repository->findByUuid($discussionUuid);
-            if (!$discussion) {
-                throw new Exception('Discussion non trouvée.');
-            }
-            return $discussion->messages;
-        } catch (Exception $e) {
-            Log::error('Erreur lors de la récupération des messages: ' . $e->getMessage());
-            throw new Exception('Impossible de récupérer les messages.');
         }
     }
 
@@ -59,4 +87,37 @@ class DiscussionService
             throw new Exception('Impossible d\'envoyer le message.');
         }
     }
+
+
+    public function deleteDiscussion(string $uuid)
+    {
+        try {
+            $discussion = $this->repository->findByUuid($uuid);
+            if (!$discussion) {
+                throw new Exception('Discussion non trouvée.');
+            }
+            $discussion->delete();
+        } catch (Exception $e) {
+            Log::error('Erreur lors de la suppression de la discussion: ' . $e->getMessage());
+            throw new Exception('Impossible de supprimer la discussion.');
+        }
+    }
+
+    public function getMessages(string $discussionUuid, int $perPage)
+    {
+        try {
+            $discussion = $this->repository->findByUuid($discussionUuid);
+            if (!$discussion) {
+                throw new Exception('Discussion non trouvée.');
+            }
+            return $discussion->messages()->paginate($perPage);
+        } catch (Exception $e) {
+            Log::error('Erreur lors de la récupération des messages: ' . $e->getMessage());
+            throw new Exception('Impossible de récupérer les messages.');
+        }
+    }
+
+
+
+
 }

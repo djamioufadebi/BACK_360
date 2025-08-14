@@ -13,7 +13,7 @@ class UpdateEmployeeRequest extends FormRequest
         return true;
     }
 
-        public function rules(): array
+    public function rules(): array
         {
            $employeeId = $this->employee ? $this->employee->id : null;
         return [
@@ -36,7 +36,7 @@ class UpdateEmployeeRequest extends FormRequest
             'active' => 'nullable|boolean',
             'system_access' => 'nullable|boolean',
         ];
-        }
+    }
 
     /**
      * Obtient les messages d'erreur personnalisés pour les règles de validation.

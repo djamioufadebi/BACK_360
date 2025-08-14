@@ -3,6 +3,7 @@
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 use Modules\AdministrativeManagement\Http\Controllers\EventController;
+use Modules\AdministrativeManagement\Http\Controllers\MessageController;
 use Modules\AdministrativeManagement\Http\Controllers\AnnounceController;
 use Modules\AdministrativeManagement\Http\Controllers\DiscussionController;
 use Modules\AdministrativeManagement\Http\Controllers\EventReportController;
@@ -65,5 +66,11 @@ Route::prefix('v1')->middleware('auth:api')->group(function () {
 
     Route::post('discussions/{discussion}/messages', [DiscussionController::class, 'sendMessage'])->name('discussions.messages.send');
 
+    Route::put('discussions/{discussion}/messages/{message}/mark-as-read', [MessageController::class, 'markMessageAsRead'])->name('discussions.messages.mark_as_read');
+    Route::get('discussions/{discussion}/unread-messages', [MessageController::class, 'getUnreadMessages'])->name('discussions.unread_messages');
+
+
+
+    Route::apiResource('messages', MessageController::class)->only(['show', 'update', 'destroy']);
 
 });

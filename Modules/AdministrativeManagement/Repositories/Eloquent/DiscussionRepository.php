@@ -9,6 +9,11 @@ use Modules\AdministrativeManagement\Repositories\Contracts\DiscussionInterface;
 
 class DiscussionRepository implements DiscussionInterface
 {
+    public function getAll(int $perPage, string $sortBy, string $sortOrder)
+    {
+        return Discussion::with('employees')->orderBy($sortBy, $sortOrder)->paginate($perPage);
+    }
+
     public function create(array $data)
     {
         return Discussion::create($data);
@@ -40,6 +45,5 @@ class DiscussionRepository implements DiscussionInterface
             MessageAttachment::create(['message_id' => $messageId, 'file_path' => $path]);
         }
     }
-
 
 }
