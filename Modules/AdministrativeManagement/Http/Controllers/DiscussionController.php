@@ -2,78 +2,159 @@
 
 namespace Modules\AdministrativeManagement\Http\Controllers;
 
-use Illuminate\Contracts\Support\Renderable;
 use Illuminate\Http\Request;
 use Illuminate\Routing\Controller;
+use Illuminate\Support\Facades\Log;
+use Illuminate\Contracts\Support\Renderable;
+use Symfony\Component\HttpFoundation\Response;
+use Modules\AdministrativeManagement\Services\DiscussionService;
+use Modules\AdministrativeManagement\Transformers\DiscussionResource;
+use Modules\AdministrativeManagement\Http\Requests\Discussion\StoreDiscussionRequest;
 
 class DiscussionController extends Controller
 {
-    /**
-     * Display a listing of the resource.
-     * @return Renderable
-     */
-    public function index()
+    protected DiscussionService $service;
+
+    public function __construct(DiscussionService $service)
     {
-        return view('administrativemanagement::index');
+        $this->service = $service;
     }
 
     /**
-     * Show the form for creating a new resource.
-     * @return Renderable
+     * @group Administration - Discussions
+     * @subgroup Gestion des discussions
+     * Obtenir la liste des discussions
+     * @authenticated
+     * @queryParam per_page int Nombre d'éléments par page. Valeur par défaut: 10. Exemple: 15
+     * @queryParam sort_by string Champ de tri. Valeurs possibles: created_at, updated_at. Par défaut: created_at
+     * @queryParam sort_order string Ordre de tri. Valeurs possibles: asc, desc. Par défaut: desc
+     * @response 200 { "success": true, "message": "Liste des discussions", "data": {...} }
      */
-    public function create()
+    public function index(Request $request)
     {
-        return view('administrativemanagement::create');
+        $perPage = $request->input('per_page', 10);
+        $sortBy = $request->input('sort_by', 'created_at');
+        $sortOrder = $request->input('sort_order', 'desc');
+
+        $discussions = $this->service->getAllDiscussions($perPage, $sortBy, $sortOrder);
+        return successResponse('Liste des discussions', DiscussionResource::collection($discussions));
     }
 
     /**
-     * Store a newly created resource in storage.
-     * @param Request $request
-     * @return Renderable
+     * @group Administration - Discussions
+     * @subgroup Gestion des discussions
+     * Créer une discussion
+     * @authenticated
+     * @bodyParam title string required Titre de la discussion. Exemple: Réunion d'équipe
+     * @bodyParam employee_ids array required IDs des employés participants. Exemple: [1, 2]
+     * @response 201 { "success": true, "message": "Discussion créée", "data": {...} }
+     * @response 422 { "success": false, "message": "Validation échouée", "errors": {...} }
      */
-    public function store(Request $request)
+    public function store(StoreDiscussionRequest $request)
     {
-        //
+        try {
+            $discussion = $this->service->createDiscussion($request->validated());
+            return successResponse('Discussion créée', new DiscussionResource($discussion), Response::HTTP_CREATED);
+        } catch (\Throwable $e) {
+            Log::error('Erreur lors de la création de la discussion: ' . $e->getMessage());
+            return response()->json(['success' => false, 'message' => 'Une erreur est survenue.'], Response::HTTP_INTERNAL_SERVER_ERROR);
+        }
     }
 
     /**
-     * Show the specified resource.
-     * @param int $id
-     * @return Renderable
+     * @group Administration - Discussions
+     * @subgroup Gestion des discussions
+     * Afficher une discussion
+     * @authenticated
+     * @urlParam discussion string required L'UUID de la discussion. Exemple: 550e8400-e29b-41d4-a716-446655440000
+     * @response 200 { "success": true, "message": "Détails de la discussion", "data": {...} }
+     * @response 404 { "success": false, "message": "Discussion non trouvée." }
      */
-    public function show($id)
+    public function show(string $discussion)
     {
-        return view('administrativemanagement::show');
+        try {
+            $discussion = $this->service->findByUuid($discussion);
+            return successResponse('Détails de la discussion', new DiscussionResource($discussion));
+        } catch (\Throwable $e) {
+            Log::error('Erreur lors de la récupération de la discussion: ' . $e->getMessage());
+            return response()->json(['success' => false, 'message' => 'Discussion non trouvée.'], Response::HTTP_NOT_FOUND);
+        }
     }
 
     /**
-     * Show the form for editing the specified resource.
-     * @param int $id
-     * @return Renderable
+     * @group Administration - Discussions
+     * @subgroup Gestion des discussions
+     * Mettre à jour une discussion
+     * @authenticated
+     * @urlParam discussion string required L'UUID de la discussion. Exemple: 550e8400-e29b-41d4-a716-446655440000
+     * @bodyParam title string nullable Nouveau titre. Exemple: Réunion d'équipe v2
+     * @bodyParam employee_ids array nullable Nouveaux IDs des employés. Exemple: [1, 3]
+     * @response 200 { "success": true, "message": "Discussion mise à jour", "data": {...} }
+     * @response 422 { "success": false, "message": "Validation échouée", "errors": {...} }
      */
-    public function edit($id)
+    public function update(StoreDiscussionRequest $request, string $discussion)
     {
-        return view('administrativemanagement::edit');
+        try {
+            $updatedDiscussion = $this->service->updateDiscussion($discussion, $request->validated());
+            return successResponse('Discussion mise à jour', new DiscussionResource($updatedDiscussion));
+        } catch (\Throwable $e) {
+            Log::error('Erreur lors de la mise à jour de la discussion: ' . $e->getMessage());
+            return response()->json(['success' => false, 'message' => 'Une erreur est survenue.'], Response::HTTP_INTERNAL_SERVER_ERROR);
+        }
     }
 
     /**
-     * Update the specified resource in storage.
-     * @param Request $request
-     * @param int $id
-     * @return Renderable
+     * @group Administration - Discussions
+     * @subgroup Gestion des discussions
+     * Supprimer une discussion
+     * @authenticated
+     * @urlParam discussion string required L'UUID de la discussion. Exemple: 550e8400-e29b-41d4-a716-446655440000
+     * @response 204
+     * @response 404 { "success": false, "message": "Discussion non trouvée." }
      */
-    public function update(Request $request, $id)
+    public function destroy(string $discussion)
     {
-        //
+        try {
+            $this->service->deleteDiscussion($discussion);
+            return response()->json(['success' => true, 'message' => 'Discussion supprimée.'], Response::HTTP_NO_CONTENT);
+        } catch (\Throwable $e) {
+            Log::error('Erreur lors de la suppression de la discussion: ' . $e->getMessage());
+            return response()->json(['success' => false, 'message' => 'Une erreur est survenue.'], Response::HTTP_INTERNAL_SERVER_ERROR);
+        }
     }
 
     /**
-     * Remove the specified resource from storage.
-     * @param int $id
-     * @return Renderable
+     * @group Administration - Discussions
+     * @subgroup Gestion des discussions
+     * Obtenir tous les messages d'une discussion
+     * @authenticated
+     * @urlParam discussion string required L'UUID de la discussion. Exemple: 550e8400-e29b-41d4-a716-446655440000
+     * @response 200 { "success": true, "message": "Liste des messages", "data": {...} }
      */
-    public function destroy($id)
+    public function getMessages(Request $request, string $discussion)
     {
-        //
+        $messages = $this->service->getMessages($discussion);
+        return successResponse('Liste des messages', $messages);
+    }
+
+    /**
+     * @group Administration - Discussions
+     * @subgroup Gestion des messages
+     * Envoyer un message
+     * @authenticated
+     * @urlParam discussion string required L'UUID de la discussion. Exemple: 550e8400-e29b-41d4-a716-446655440000
+     * @bodyParam content string required Contenu du message. Exemple: Bonjour tout le monde
+     * @bodyParam attachments array nullable Chemins des pièces jointes. Exemple: ["/uploads/file1.pdf"]
+     * @response 201 { "success": true, "message": "Message envoyé", "data": {...} }
+     */
+    public function sendMessage(Request $request, string $discussion)
+    {
+        try {
+            $message = $this->service->sendMessage($discussion, $request->all());
+            return successResponse('Message envoyé', $message, Response::HTTP_CREATED);
+        } catch (\Throwable $e) {
+            Log::error('Erreur lors de l\'envoi du message: ' . $e->getMessage());
+            return response()->json(['success' => false, 'message' => 'Une erreur est survenue.'], Response::HTTP_INTERNAL_SERVER_ERROR);
+        }
     }
 }

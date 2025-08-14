@@ -4,6 +4,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 use Modules\AdministrativeManagement\Http\Controllers\EventController;
 use Modules\AdministrativeManagement\Http\Controllers\AnnounceController;
+use Modules\AdministrativeManagement\Http\Controllers\DiscussionController;
 use Modules\AdministrativeManagement\Http\Controllers\EventReportController;
 use Modules\AdministrativeManagement\Http\Controllers\ServiceNoteController;
 
@@ -48,13 +49,21 @@ Route::prefix('v1')->middleware('auth:api')->group(function () {
     Route::put('events/{uuid}/enable', [EventController::class, 'enable'])->name('events.enable');
     Route::put('events/{uuid}/complete', [EventController::class, 'complete'])->name('events.complete');
 
+
     //ajout des participants
     Route::post('events/{uuid}/participants', [EventController::class, 'addParticipants'])->name('events.participants.add');
 
+
     Route::delete('events/{uuid}/participants/{participantId}', [EventController::class, 'removeParticipant'])->name('events.participants.remove');
 
-    // Middleware d'authentification si nécessaire
-    Route::middleware('auth:sanctum')->group(function () {
-        // Routes protégées ici si besoin
-    });
+
+    Route::apiResource('discussions', DiscussionController::class)->only(['store']);
+
+
+    Route::get('discussions/{discussion}/messages', [DiscussionController::class, 'getMessages'])->name('discussions.messages');
+
+
+    Route::post('discussions/{discussion}/messages', [DiscussionController::class, 'sendMessage'])->name('discussions.messages.send');
+
+
 });

@@ -1,10 +1,10 @@
 <?php
 
-namespace Modules\AdministrativeManagement\Http\Requests;
+namespace Modules\AdministrativeManagement\Http\Requests\Discussion;
 
 use Illuminate\Foundation\Http\FormRequest;
 
-class DiscussionRequest extends FormRequest
+class UpdateDiscussionRequest extends FormRequest
 {
     public function authorize(): bool
     {

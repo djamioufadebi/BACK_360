@@ -33,7 +33,7 @@ class StoreEmployeeRequest extends FormRequest
                 'nationality' => 'nullable|string|max:50',
                 'contact_person' => 'nullable|string|max:100',
                 'active' => 'required|boolean',
-                'system_access' => 'required|boolean',
+                'system_access' => 'nullable|boolean',
                 'birthday' => 'nullable|date|before:today|after:1900-01-01'
             ];
         }

@@ -20,7 +20,6 @@ return new class extends Migration
             $table->string('file_path');
             $table->foreign('message_id')->references('id')->on('messages')->onDelete('cascade');
             $table->timestamps();
-            $table->softDeletes();
         });
     }
 

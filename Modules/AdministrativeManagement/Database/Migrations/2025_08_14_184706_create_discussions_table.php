@@ -19,9 +19,13 @@ return new class extends Migration
             $table->string('title')->nullable();
             $table->unsignedBigInteger('created_by')->nullable();
             $table->foreign('created_by')->references('id')->on('employees')->onDelete('set null');
+            $table->text('description')->nullable();
+            $table->string('status')->default('active');
+            $table->boolean('is_active')->default(true);
             //updated_by
             $table->unsignedBigInteger('updated_by')->nullable();
             $table->foreign('updated_by')->references('id')->on('employees')->onDelete('set null');
+
             $table->timestamps();
         });
     }

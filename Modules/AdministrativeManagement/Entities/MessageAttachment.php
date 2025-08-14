@@ -6,6 +6,7 @@ use App\Traits\HasUuid;
 use App\Traits\TrackUser;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Modules\AdministrativeManagement\Entities\Message;
 
 class MessageAttachment extends Model
 {
@@ -17,6 +18,8 @@ class MessageAttachment extends Model
         'uuid' => 'string',
         'message_id' => 'integer',
         'file_path' => 'string',
+        'created_at' => 'datetime',
+        'updated_at' => 'datetime',
     ];
 
     public function message()

@@ -21,6 +21,7 @@ return new class extends Migration
             $table->text('content');
             $table->timestamp('sent_at')->useCurrent();
             $table->timestamp('read_at')->nullable();
+            $table->string('status')->default('unread');
             $table->foreign('discussion_id')->references('uuid')->on('discussions')->onDelete('cascade');
             $table->foreign('sender_id')->references('id')->on('users')->onDelete('set null');
             //created_by , updated_by

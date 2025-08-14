@@ -21,7 +21,7 @@ return new class extends Migration
             $table->foreign('discussion_id')->references('uuid')->on('discussions')->onDelete('cascade');
             $table->foreign('employee_id')->references('id')->on('employees')->onDelete('cascade');
             $table->timestamps();
-            $table->unique(['discussion_id', 'employee_id']); // Clé unique pour éviter les doublons
+            $table->unique(['discussion_id', 'employee_id']);
         });
     }
 

@@ -4,7 +4,7 @@ namespace Modules\AdministrativeManagement\Http\Requests;
 
 use Illuminate\Foundation\Http\FormRequest;
 
-class UpdateDiscussionRequest extends FormRequest
+class SendMessageRequest extends FormRequest
 {
     public function authorize(): bool
     {
