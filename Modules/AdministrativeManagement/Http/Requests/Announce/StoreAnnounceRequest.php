@@ -28,11 +28,12 @@ class StoreAnnounceRequest extends FormRequest
         return [
             'title' => ['required', 'string', 'max:255'],
             'content' => ['required', 'string'],
-            'priority' => ['required', 'string', 'in:low,medium,high'], // Ajout de 'required' et contrainte 'in'
-            'category' => ['nullable', 'string'], // Ajout de 'required'
-            'visibility_scope' => ['nullable', 'string', 'in:public,internal,department'], // Ajout de 'required' et contrainte 'in'
+            'priority' => ['required', 'string', 'in:low,medium,high'],
+            'category' => ['nullable', 'string'],
+            'visibility_scope' => ['nullable', 'string', 'in:public,internal,department'],
             'target_departments' => ['nullable', 'array'],
-            'publish_at' => ['nullable', 'date'], // Ajout de 'required'
+            'publish_at' => ['nullable', 'date'],
+            'is_active' => ['nullable', 'boolean'],
             'expiration_date' => ['nullable', 'date', 'after_or_equal:publish_at'],
             'is_archived' => ['nullable', 'boolean'],
             'file_path' => ['nullable', 'string'],
