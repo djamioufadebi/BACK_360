@@ -30,7 +30,7 @@ class UpdateUserRequest extends FormRequest
                 'max:100',
                 Rule::unique('users', 'email')->ignore($ignore_id),
             ],
-            'department_id' => 'required',
+            'department_uuid' => 'required',
             'email_verified_at' => 'nullable'
         ];
     }
@@ -52,6 +52,7 @@ class UpdateUserRequest extends FormRequest
             'email.required' => 'Adresse mail obligatoire.',
             'email.email' => 'L\'adresse mail doit être valide.',
             'email.unique' => 'L\'adresse mail est déjà utilisée.',
+            'department_uuid.required' => 'Le département est obligatoire.',
         ];
     }
 }

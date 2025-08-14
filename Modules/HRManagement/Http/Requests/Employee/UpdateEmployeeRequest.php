@@ -13,7 +13,6 @@ class UpdateEmployeeRequest extends FormRequest
         return true;
     }
 
-
         public function rules(): array
         {
            $employeeId = $this->employee ? $this->employee->id : null;
@@ -48,8 +47,8 @@ class UpdateEmployeeRequest extends FormRequest
     {
         return [
 
-            'department_id.required' => 'Le département est obligatoire.',
-            'department_id.exists' => 'Le département sélectionné n\'existe pas.',
+            'department_uuid.required' => 'Le département est obligatoire.',
+            'department_uuid.exists' => 'Le département sélectionné n\'existe pas.',
 
             'matricule.required' => 'Le matricule est obligatoire.',
             'matricule.string' => 'Le matricule doit être une chaîne de caractères.',
