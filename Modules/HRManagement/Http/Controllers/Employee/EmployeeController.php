@@ -115,6 +115,7 @@ class EmployeeController extends Controller
     */
     public function store(StoreEmployeeRequest $employee_request)
     {
+
         try {
             $employee = $this->employee_service->storeEmployee($employee_request->validated());
             Log::info('Employé créé avec succès');

@@ -22,6 +22,7 @@ return new class extends Migration
             //evitons les "enum"
             $table->string('audience_type')->default('public');
             $table->timestamp('published_at')->nullable();
+            $table->boolean('is_published')->default(false);
             $table->timestamp('expiration_date')->nullable();
             $table->unsignedBigInteger('created_by')->nullable();
             $table->unsignedBigInteger('updated_by')->nullable();

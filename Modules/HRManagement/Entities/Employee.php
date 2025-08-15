@@ -94,6 +94,8 @@ class Employee extends Model
         return $this->belongsTo(Department::class);
     }*/
 
+
+
     public function department(): BelongsTo
     {
         return $this->belongsTo(Department::class, 'department_uuid', 'uuid');
