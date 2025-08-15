@@ -4,8 +4,8 @@ namespace Modules\AdministrativeManagement\Services;
 
 use Exception;
 use Illuminate\Support\Facades\Log;
-use Modules\AdministrativeManagement\Transformers\MessagesResource;
-use Modules\AdministrativeManagement\Repositories\MessagesRepository;
+use Modules\AdministrativeManagement\Transformers\Message\MessagesResource;
+use Modules\AdministrativeManagement\Repositories\Eloquent\MessagesRepository;
 
 class MessagesService
 {
@@ -14,6 +14,20 @@ class MessagesService
     public function __construct(MessagesRepository $repository)
     {
         $this->repository = $repository;
+    }
+
+    /**
+     * Récupérer tous les messages
+     */
+    public function getAllMessages(array $filters = [])
+    {
+        try {
+            $messages = $this->repository->getAll($filters);
+            return MessagesResource::collection($messages);
+        } catch (Exception $e) {
+            Log::error('Erreur lors de la récupération des messages: ' . $e->getMessage());
+            throw new Exception('Impossible de récupérer les messages.');
+        }
     }
 
     /**

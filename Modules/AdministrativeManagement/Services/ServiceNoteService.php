@@ -48,7 +48,11 @@ class ServiceNoteService
     public function publishNote($uuid)
     {
         $note = $this->findNoteByUuid($uuid);
-        $note->update(['published_at' => now(), 'status' => 'published']);
+        $note->update([
+            'published_at' => now(),
+            'status' => 'published',
+            'is_published' => true
+        ]);
         return $note;
     }
 

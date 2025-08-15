@@ -23,6 +23,7 @@ class ServiceNoteResource extends JsonResource
             'content' => $this->content,
             'audience_type' => $this->audience_type,
             'published_at' => $this->published_at,
+            'is_published' => $this->is_published,
             'expiration_date' => $this->expiration_date,
             'status' => $this->status,
             'recipients' => EmployeeResource::collection($this->whenLoaded('recipients')),

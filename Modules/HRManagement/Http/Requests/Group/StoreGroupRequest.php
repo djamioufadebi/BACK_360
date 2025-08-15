@@ -15,7 +15,7 @@ class StoreGroupRequest extends FormRequest
 
     public function rules(): array
     {
-       return [
+        return [
             'name' => 'required|string|unique:groups,name',
             'description' => 'nullable|string',
         ];

@@ -1,6 +1,6 @@
 <?php
 
-namespace Modules\AdministrativeManagement\Repositories;
+namespace Modules\AdministrativeManagement\Repositories\Eloquent;
 
 use Illuminate\Support\Str;
 use Modules\AdministrativeManagement\Entities\Message;
@@ -9,6 +9,19 @@ use Modules\AdministrativeManagement\Repositories\Contracts\MessageInterface;
 
 class MessagesRepository implements MessageInterface
 {
+
+    public function getAll(array $filters = [])
+    {
+        $query = Message::with(['attachments', 'sender', 'discussion']);
+
+        if (isset($filters['discussion_id'])) {
+            $query->where('discussion_id', $filters['discussion_id']);
+        }
+
+        return $query->orderBy('sent_at', 'desc')->paginate(10);
+    }
+
+
     /**
      * Créer un nouveau message
      */

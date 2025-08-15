@@ -15,10 +15,9 @@ return new class extends Migration
     {
         Schema::create('employees_discussions', function (Blueprint $table) {
             $table->id();
-            $table->uuid('uuid')->unique();
-            $table->uuid('discussion_id');
+            $table->unsignedBigInteger('discussion_id');
             $table->unsignedBigInteger('employee_id');
-            $table->foreign('discussion_id')->references('uuid')->on('discussions')->onDelete('cascade');
+            $table->foreign('discussion_id')->references('id')->on('discussions')->onDelete('cascade');
             $table->foreign('employee_id')->references('id')->on('employees')->onDelete('cascade');
             $table->timestamps();
             $table->unique(['discussion_id', 'employee_id']);

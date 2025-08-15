@@ -8,9 +8,9 @@ use Illuminate\Support\Facades\Log;
 use Illuminate\Contracts\Support\Renderable;
 use Symfony\Component\HttpFoundation\Response;
 use Modules\AdministrativeManagement\Services\DiscussionService;
-use Modules\AdministrativeManagement\Transformers\DiscussionResource;
 use Modules\AdministrativeManagement\Http\Requests\SearchMessagesRequest;
 use Modules\AdministrativeManagement\Http\Requests\AddParticipantsRequest;
+use Modules\AdministrativeManagement\Transformers\Discussion\DiscussionResource;
 use Modules\AdministrativeManagement\Http\Requests\Discussion\StoreDiscussionRequest;
 
 class DiscussionController extends Controller
@@ -34,11 +34,8 @@ class DiscussionController extends Controller
      */
     public function index(Request $request)
     {
-        $perPage = $request->input('per_page', 10);
-        $sortBy = $request->input('sort_by', 'created_at');
-        $sortOrder = $request->input('sort_order', 'desc');
 
-        $discussions = $this->service->getAllDiscussions($perPage, $sortBy, $sortOrder);
+        $discussions = $this->service->getAllDiscussions($request);
         return successResponse('Liste des discussions', DiscussionResource::collection($discussions));
     }
 

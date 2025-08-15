@@ -22,6 +22,8 @@ return new class extends Migration
             $table->text('description')->nullable();
             $table->string('status')->default('active');
             $table->boolean('is_active')->default(true);
+            $table->boolean('is_archived')->default(false);
+            $table->timestamp('archived_at')->nullable();
             //updated_by
             $table->unsignedBigInteger('updated_by')->nullable();
             $table->foreign('updated_by')->references('id')->on('employees')->onDelete('set null');

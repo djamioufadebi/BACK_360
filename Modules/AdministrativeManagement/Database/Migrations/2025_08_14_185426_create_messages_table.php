@@ -20,6 +20,7 @@ return new class extends Migration
             $table->unsignedBigInteger('sender_id');
             $table->text('content');
             $table->timestamp('sent_at')->useCurrent();
+            $table->boolean('read')->default(false);
             $table->timestamp('read_at')->nullable();
             $table->string('status')->default('unread');
             $table->foreign('discussion_id')->references('uuid')->on('discussions')->onDelete('cascade');

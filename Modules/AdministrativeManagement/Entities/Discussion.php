@@ -27,7 +27,6 @@ class Discussion extends Model
     ];
 
     protected $casts = [
-        'uuid' => 'string',
         'created_by' => 'integer',
         'description' => 'string',
         'status' => 'string',
@@ -49,7 +48,8 @@ class Discussion extends Model
 
     public function employees()
     {
-        return $this->belongsToMany(Employee::class, 'employees_discussions', 'discussion_id', 'employee_id');
+        return $this->belongsToMany(Employee::class, 'employees_discussions', 'discussion_id', 'employee_id')
+            ->withTimestamps();
     }
 
     public function messages()

@@ -1,0 +1,46 @@
+<?php
+
+namespace Modules\AdministrativeManagement\Transformers\Discussion;
+
+use Illuminate\Http\Resources\Json\JsonResource;
+use Modules\AdministrativeManagement\Entities\Discussion;
+use Modules\HRManagement\Transformers\Employee\EmployeeResource;
+use Modules\AdministrativeManagement\Transformers\Message\MessagesResource;
+
+class DiscussionResource extends JsonResource
+{
+    /**
+     * Transform the resource into an array.
+     *
+     * @param \Illuminate\Http\Request
+     * @return array
+     */
+    public function toArray($request)
+    {
+
+        return [
+            'id' => $this->id,
+            'uuid' => $this->uuid,
+            'title' => $this->title,
+            'description' => $this->description,
+            'status' => $this->status,
+            'is_active' => $this->is_active,
+            'is_archived' => $this->is_archived,
+            'archived_at' => $this->archived_at,
+            'created_at' => $this->created_at,
+            'updated_at' => $this->updated_at,
+            'employees' => $this->when(
+                $this->relationLoaded('employees'),
+                fn () => EmployeeResource::collection($this->employees)
+            ),
+            'messages' => $this->when(
+                $this->relationLoaded('messages'),
+                fn () => MessagesResource::collection($this->messages)
+            ),
+            'message_count' => $this->messages()->count(),
+            'unread_message_count' => $this->messages()->where('read', false)->count(),
+            'created_by' => $this->when(auth()->check() && auth()->user()->hasRole('admin'), $this->created_by),
+            'updated_by' => $this->when(auth()->check() && auth()->user()->hasRole('admin'), $this->updated_by),
+        ];
+    }
+}

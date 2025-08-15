@@ -20,7 +20,7 @@ return new class extends Migration
             $table->string('title', 255);
             $table->text('content');
             //evitons les "enum"
-            $table->string('audience_type')->default('all');
+            $table->string('audience_type')->default('public');
             $table->timestamp('published_at')->nullable();
             $table->timestamp('expiration_date')->nullable();
             $table->unsignedBigInteger('created_by')->nullable();

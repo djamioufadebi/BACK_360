@@ -8,8 +8,8 @@ use Illuminate\Support\Facades\Log;
 use Illuminate\Contracts\Support\Renderable;
 use Symfony\Component\HttpFoundation\Response;
 use Modules\AdministrativeManagement\Services\MessagesService;
-use Modules\AdministrativeManagement\Transformers\MessagesResource;
 use Modules\AdministrativeManagement\Http\Requests\SendMessageRequest;
+use Modules\AdministrativeManagement\Transformers\Message\MessagesResource;
 
 class MessageController extends Controller
 {
@@ -19,6 +19,19 @@ class MessageController extends Controller
     {
         $this->service = $service;
     }
+
+    //index
+    public function index(Request $request)
+    {
+        try {
+            $messages = $this->service->getAllMessages();
+            return successResponse('Liste des messages', MessagesResource::collection($messages));
+        } catch (\Throwable $e) {
+            Log::error('Erreur lors de la récupération des messages: ' . $e->getMessage());
+            return response()->json(['success' => false, 'message' => 'Une erreur est survenue.'], Response::HTTP_INTERNAL_SERVER_ERROR);
+        }
+    }
+
     /**
      * @group Administration - Messages
      * @subgroup Gestion des messages

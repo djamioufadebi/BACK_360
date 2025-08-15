@@ -3,11 +3,14 @@
 namespace Modules\AdministrativeManagement\Services;
 
 use Exception;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Log;
-use Modules\AdministrativeManagement\Repositories\DiscussionRepository;
+use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
+use Modules\AdministrativeManagement\Repositories\Eloquent\DiscussionRepository;
 
 class DiscussionService
 {
+
     protected DiscussionRepository $repository;
 
     public function __construct(DiscussionRepository $repository)
@@ -15,10 +18,10 @@ class DiscussionService
         $this->repository = $repository;
     }
 
-    public function getAllDiscussions(int $perPage, string $sortBy, string $sortOrder)
+    public function getAllDiscussions(Request $request): AnonymousResourceCollection
     {
         try {
-            return $this->repository->getAll($perPage, $sortBy, $sortOrder);
+            return $this->repository->getAll($request);
         } catch (Exception $e) {
             Log::error('Erreur lors de la récupération des discussions: ' . $e->getMessage());
             throw new Exception('Impossible de récupérer les discussions.');
@@ -50,7 +53,7 @@ class DiscussionService
             if (isset($data['employee_ids'])) {
                 $this->repository->syncEmployees($uuid, $data['employee_ids']);
             }
-            return $discussion->load('employees');
+            return $discussion->load('employees', 'messages.attachments');
         } catch (Exception $e) {
             Log::error('Erreur lors de la mise à jour de la discussion: ' . $e->getMessage());
             throw new Exception('Impossible de mettre à jour la discussion.');
@@ -61,8 +64,11 @@ class DiscussionService
     {
         try {
             $discussion = $this->repository->create($data);
-            $this->repository->syncEmployees($discussion->uuid, $data['employee_ids']);
-            return $discussion->load('employees');
+            Log::debug('Created discussion', ['uuid' => $discussion->uuid, 'data' => $data]);
+            if (isset($data['employee_ids'])) {
+                $this->repository->syncEmployees($discussion->uuid, $data['employee_ids']);
+            }
+            return $discussion->load('employees', 'messages.attachments');
         } catch (Exception $e) {
             Log::error('Erreur lors de la création de la discussion: ' . $e->getMessage());
             throw new Exception('Impossible de créer la discussion.');
@@ -178,8 +184,6 @@ class DiscussionService
             throw new Exception('Impossible d\'archiver la discussion.');
         }
     }
-
-
 
 
 }

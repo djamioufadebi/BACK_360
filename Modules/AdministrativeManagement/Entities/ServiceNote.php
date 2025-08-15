@@ -16,13 +16,13 @@ class ServiceNote extends Model
     protected $fillable = [
         'title',
         'content',
-        'status',
+        'is_published',
         'audience_type',
         'published_at',
+        'status',
         'expiration_date',
         'created_by',
-        'updated_by',
-        'status'
+        'updated_by'
     ];
 
     public function recipients()

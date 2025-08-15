@@ -58,7 +58,7 @@ Route::prefix('v1')->middleware('auth:api')->group(function () {
     Route::delete('events/{uuid}/participants/{participantId}', [EventController::class, 'removeParticipant'])->name('events.participants.remove');
 
 
-    Route::apiResource('discussions', DiscussionController::class)->only(['store']);
+    Route::apiResource('discussions', DiscussionController::class)->except(['create']);
 
 
     Route::get('discussions/{discussion}/messages', [DiscussionController::class, 'getMessages'])->name('discussions.messages');
@@ -79,7 +79,7 @@ Route::prefix('v1')->middleware('auth:api')->group(function () {
 
     Route::get('discussions/{discussion}/unread-messages', [MessageController::class, 'getUnreadMessages'])->name('discussions.unread_messages');
 
-    Route::apiResource('messages', MessageController::class)->only(['show', 'update', 'destroy']);
+    Route::apiResource('messages', MessageController::class)->except(['create']);
 
 
 });

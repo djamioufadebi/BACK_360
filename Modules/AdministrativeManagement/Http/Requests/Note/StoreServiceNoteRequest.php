@@ -30,6 +30,7 @@ class StoreServiceNoteRequest extends FormRequest
             'content' => ['required', 'string'],
             'audience_type' => ['nullable', 'string'],
             'published_at' => ['nullable', 'date'],
+            'is_published' => ['nullable', 'boolean'],
             'expiration_date' => ['nullable', 'date', 'after_or_equal:published_at'],
         ];
     }
