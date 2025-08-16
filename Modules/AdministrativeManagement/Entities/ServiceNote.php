@@ -28,8 +28,8 @@ class ServiceNote extends Model
     public function recipients()
     {
         return $this->belongsToMany(Employee::class, 'services_note_recipients', 'note_id', 'employee_id')
-                    ->withPivot('seen_at')
-                    ->withTimestamps();
+            ->withPivot('seen_at')
+            ->withTimestamps();
     }
 
     /**
@@ -42,5 +42,4 @@ class ServiceNote extends Model
     {
         return 'uuid';
     }
-
 }

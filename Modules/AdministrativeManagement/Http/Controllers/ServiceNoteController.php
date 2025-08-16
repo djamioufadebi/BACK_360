@@ -92,7 +92,7 @@ class ServiceNoteController extends Controller
      * @authenticated
      * @bodyParam title string required Le titre de la note. Max 255 caractères. Exemple: Note hebdo
      * @bodyParam content string required Le contenu de la note. Exemple: Réunion à 10h
-     * @bodyParam audience_type string required Type d'audience. Valeurs possibles: all, department, specific. Exemple: all
+    * @bodyParam audience_type string nullable Type d'audience. Valeurs possibles: all, department, specific. Par défaut: all. Exemple: all
      * @bodyParam published_at timestamp nullable Date de publication. Exemple: 2025-08-12T10:00:00Z
      * @bodyParam expiration_date timestamp nullable Date d'expiration. Exemple: 2025-08-15T00:00:00Z
      * @bodyParam employee_ids array nullable IDs des employés pour audience_type=specific. Exemple: [1, 2]
@@ -104,7 +104,14 @@ class ServiceNoteController extends Controller
      * @response 422 {
      *   "success": false,
      *   "message": "Les données fournies ne sont pas valides.",
-     *   "errors": {...}
+    *   "errors": {
+    *     "title": [
+    *       "Le champ titre est obligatoire."
+    *     ],
+    *     "content": [
+    *       "Le champ contenu est obligatoire."
+    *     ]
+    *   }
      * }
      * @response 500 {
      *   "success": false,
