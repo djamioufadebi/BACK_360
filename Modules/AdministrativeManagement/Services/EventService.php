@@ -95,8 +95,18 @@ class EventService
     {
         try {
             $event = $this->findEventByUuid($uuid);
-            $event->recipients()->detach();
+            if (!$event) {
+                throw new Exception('Événement non trouvé');
+            }
+
+            // Supprimer les enregistrements liés dans event_recipients
+            $event->recipients()->delete();
+
+            // Supprimer l'événement lui-même
             $event->delete();
+
+            Log::info('Événement supprimé avec succès', ['uuid' => $uuid]);
+            return true;
         } catch (Exception $e) {
             Log::error('Erreur lors de la suppression de l\'événement: ' . $e->getMessage());
             throw $e;

@@ -36,6 +36,8 @@ class Event extends Model
         'archived_by' => 'integer',
     ];
 
+
+
     public function recipients(): HasMany
     {
         return $this->hasMany(EventRecipient::class, 'event_id', 'uuid');
