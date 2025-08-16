@@ -91,8 +91,6 @@ class MessageController extends Controller
         }
     }
 
-
-
     public function markMessageAsRead(string $discussion, string $message)
     {
         try {
@@ -114,5 +112,28 @@ class MessageController extends Controller
             return response()->json(['success' => false, 'message' => 'Une erreur est survenue.'], Response::HTTP_INTERNAL_SERVER_ERROR);
         }
     }
+
+    public function disableMessage(string $discussion, string $message)
+    {
+        try {
+            $disabledMessage = $this->service->disableMessage($message);
+            return successResponse('Message désactivé', new MessagesResource($disabledMessage));
+        } catch (\Throwable $e) {
+            Log::error('Erreur lors de la désactivation du message: ' . $e->getMessage());
+            return response()->json(['success' => false, 'message' => 'Une erreur est survenue.'], Response::HTTP_INTERNAL_SERVER_ERROR);
+        }
+    }
+
+    public function enableMessage(string $discussion, string $message)
+    {
+        try {
+            $enabledMessage = $this->service->enableMessage($message);
+            return successResponse('Message activé', new MessagesResource($enabledMessage));
+        } catch (\Throwable $e) {
+            Log::error('Erreur lors de l\'activation du message: ' . $e->getMessage());
+            return response()->json(['success' => false, 'message' => 'Une erreur est survenue.'], Response::HTTP_INTERNAL_SERVER_ERROR);
+        }
+    }
+
 
 }

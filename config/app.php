@@ -126,6 +126,9 @@ return [
 
     'cipher' => 'AES-256-CBC',
 
+    //pagination
+    'pagination_per_page' => env('PAGINATION_PER_PAGE', 10),
+
     /*
     |--------------------------------------------------------------------------
     | Maintenance Mode Driver
