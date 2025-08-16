@@ -413,4 +413,26 @@ class ServiceNoteController extends Controller
         }
     }
 
+
+    /**
+    * @group Administration - Notes de service
+    * Vérifier et désactiver les notes expirées manuellement
+    * @authenticated
+    * @response 200 {
+    *   "success": true,
+    *   "message": "Vérification terminée",
+    *   "data": { "expired_count": 0 }
+    * }
+    */
+    public function checkExpiredNotes()
+    {
+        try {
+            $count = $this->service_note->checkExpiredNotes();
+            return successResponse('Vérification terminée', ['expired_count' => $count]);
+        } catch (\Throwable $e) {
+            Log::error('Erreur lors de la vérification manuelle des notes expirées: ' . $e->getMessage());
+            return response()->json(['success' => false, 'message' => 'Une erreur est survenue.'], Response::HTTP_INTERNAL_SERVER_ERROR);
+        }
+    }
+
 }

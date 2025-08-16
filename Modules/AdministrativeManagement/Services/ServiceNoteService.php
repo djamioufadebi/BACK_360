@@ -107,6 +107,62 @@ class ServiceNoteService
         return $note;
     }
 
+    /**
+     * Vérifie et désactive les notes expirées.
+     */
+    public function checkExpiredNotes()
+    {
+        try {
+            $expiredNotes = ServiceNote::where('is_published', true)
+                ->where('is_active', true)
+                ->whereNotNull('expiration_date')
+                ->where('expiration_date', '<', now())
+                ->get();
+
+            foreach ($expiredNotes as $note) {
+                $note->update([
+                    'is_active' => false,
+                    'status' => 'expired',
+                    'is_published' => false
+                ]);
+                Log::info('Note expirée désactivée', ['uuid' => $note->uuid, 'expiration_date' => $note->expiration_date]);
+            }
+
+            return count($expiredNotes);
+        } catch (Exception $e) {
+            Log::error('Erreur lors de la vérification des notes expirées: ' . $e->getMessage());
+            throw $e;
+        }
+    }
+
+    /**
+     * Désactive automatiquement les notes dont la date d'expiration est dépassée.
+     */
+    public function disableExpiredNotes()
+    {
+        try {
+            $expiredNotes = ServiceNote::where('is_published', true)
+                ->where('is_active', true)
+                ->whereNotNull('expiration_date')
+                ->where('expiration_date', '<', now())
+                ->get();
+
+            foreach ($expiredNotes as $note) {
+                $note->update([
+                    'is_active' => false,
+                    'status' => 'expired',
+                    'updated_at' => now()
+                ]);
+                Log::info('Note expirée désactivée automatiquement', ['uuid' => $note->uuid, 'expiration_date' => $note->expiration_date]);
+            }
+
+            return count($expiredNotes);
+        } catch (Exception $e) {
+            Log::error('Erreur lors de la désactivation des notes expirées: ' . $e->getMessage());
+            throw $e;
+        }
+    }
+
     public function addParticipants(ServiceNote $note, array $employeeIds)
     {
         try {

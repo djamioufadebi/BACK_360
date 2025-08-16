@@ -33,6 +33,9 @@ Route::prefix('v1')->middleware('auth:api')->group(function () {
     Route::put('services-notes/{uuid}/publish', [ServiceNoteController::class, 'publish'])->name('services-notes.publish');
     Route::put('services-notes/{uuid}/disable', [ServiceNoteController::class, 'disable'])->name('services-notes.disable');
     Route::put('services-notes/{uuid}/enable', [ServiceNoteController::class, 'enable'])->name('services-notes.enable');
+    Route::put('services-notes/{uuid}/archive', [ServiceNoteController::class, 'archive'])->name('services-notes.archive');
+    ///api/services-notes/check-expired
+    Route::put('services-notes/check-expired', [ServiceNoteController::class, 'checkExpiredNotes'])->name('services-notes.check-expired');
 
     // Annonces
     Route::apiResource('announces', AnnounceController::class)->except(['show']);

@@ -1,3 +1,126 @@
 [2025-08-16 09:40:29] local.ERROR: Erreur lors de la publication de la note: SQLSTATE[42703]: Undefined column: 7 ERREUR:  la colonne « status » de la relation « service_notes » n'existe pas
 LINE 1: ...es" set "published_at" = $1, "is_published" = $2, "status" =...
                                                              ^ (Connection: pgsql, SQL: update "service_notes" set "published_at" = 2025-08-16 09:40:29, "is_published" = 1, "status" = published, "updated_at" = 2025-08-16 09:40:29 where "id" = 7)  
+[2025-08-16 10:27:04] local.ERROR: There are no commands defined in the "notes" namespace. {"exception":"[object] (Symfony\\Component\\Console\\Exception\\NamespaceNotFoundException(code: 0): There are no commands defined in the \"notes\" namespace. at C:\\laragon\\www\\BnT-GROUP\\backend\\vendor\\symfony\\console\\Application.php:669)
+[stacktrace]
+#0 C:\\laragon\\www\\BnT-GROUP\\backend\\vendor\\symfony\\console\\Application.php(720): Symfony\\Component\\Console\\Application->findNamespace('notes')
+#1 C:\\laragon\\www\\BnT-GROUP\\backend\\vendor\\symfony\\console\\Application.php(266): Symfony\\Component\\Console\\Application->find('notes:disable-e...')
+#2 C:\\laragon\\www\\BnT-GROUP\\backend\\vendor\\symfony\\console\\Application.php(175): Symfony\\Component\\Console\\Application->doRun(Object(Symfony\\Component\\Console\\Input\\ArgvInput), Object(Symfony\\Component\\Console\\Output\\ConsoleOutput))
+#3 C:\\laragon\\www\\BnT-GROUP\\backend\\vendor\\laravel\\framework\\src\\Illuminate\\Foundation\\Console\\Kernel.php(201): Symfony\\Component\\Console\\Application->run(Object(Symfony\\Component\\Console\\Input\\ArgvInput), Object(Symfony\\Component\\Console\\Output\\ConsoleOutput))
+#4 C:\\laragon\\www\\BnT-GROUP\\backend\\artisan(35): Illuminate\\Foundation\\Console\\Kernel->handle(Object(Symfony\\Component\\Console\\Input\\ArgvInput), Object(Symfony\\Component\\Console\\Output\\ConsoleOutput))
+#5 {main}
+"} 
+[2025-08-16 10:27:21] local.ERROR: There are no commands defined in the "notes" namespace. {"exception":"[object] (Symfony\\Component\\Console\\Exception\\NamespaceNotFoundException(code: 0): There are no commands defined in the \"notes\" namespace. at C:\\laragon\\www\\BnT-GROUP\\backend\\vendor\\symfony\\console\\Application.php:669)
+[stacktrace]
+#0 C:\\laragon\\www\\BnT-GROUP\\backend\\vendor\\symfony\\console\\Application.php(720): Symfony\\Component\\Console\\Application->findNamespace('notes')
+#1 C:\\laragon\\www\\BnT-GROUP\\backend\\vendor\\symfony\\console\\Application.php(266): Symfony\\Component\\Console\\Application->find('notes:disable-e...')
+#2 C:\\laragon\\www\\BnT-GROUP\\backend\\vendor\\symfony\\console\\Application.php(175): Symfony\\Component\\Console\\Application->doRun(Object(Symfony\\Component\\Console\\Input\\ArgvInput), Object(Symfony\\Component\\Console\\Output\\ConsoleOutput))
+#3 C:\\laragon\\www\\BnT-GROUP\\backend\\vendor\\laravel\\framework\\src\\Illuminate\\Foundation\\Console\\Kernel.php(201): Symfony\\Component\\Console\\Application->run(Object(Symfony\\Component\\Console\\Input\\ArgvInput), Object(Symfony\\Component\\Console\\Output\\ConsoleOutput))
+#4 C:\\laragon\\www\\BnT-GROUP\\backend\\artisan(35): Illuminate\\Foundation\\Console\\Kernel->handle(Object(Symfony\\Component\\Console\\Input\\ArgvInput), Object(Symfony\\Component\\Console\\Output\\ConsoleOutput))
+#5 {main}
+"} 
+[2025-08-16 10:39:35] local.ERROR: Erreur lors de la désactivation des notes expirées: SQLSTATE[42703]: Undefined column: 7 ERREUR:  la colonne « is_active » n'existe pas
+LINE 1: ...rom "service_notes" where "is_published" = $1 and "is_active...
+                                                             ^ (Connection: pgsql, SQL: select * from "service_notes" where "is_published" = 1 and "is_active" = 1 and "expiration_date" is not null and "expiration_date" < 2025-08-16 10:39:35)  
+[2025-08-16 10:39:35] local.ERROR: SQLSTATE[42703]: Undefined column: 7 ERREUR:  la colonne « is_active » n'existe pas
+LINE 1: ...rom "service_notes" where "is_published" = $1 and "is_active...
+                                                             ^ (Connection: pgsql, SQL: select * from "service_notes" where "is_published" = 1 and "is_active" = 1 and "expiration_date" is not null and "expiration_date" < 2025-08-16 10:39:35) {"exception":"[object] (Illuminate\\Database\\QueryException(code: 42703): SQLSTATE[42703]: Undefined column: 7 ERREUR:  la colonne « is_active » n'existe pas
+LINE 1: ...rom \"service_notes\" where \"is_published\" = $1 and \"is_active...
+                                                             ^ (Connection: pgsql, SQL: select * from \"service_notes\" where \"is_published\" = 1 and \"is_active\" = 1 and \"expiration_date\" is not null and \"expiration_date\" < 2025-08-16 10:39:35) at C:\\laragon\\www\\BnT-GROUP\\backend\\vendor\\laravel\\framework\\src\\Illuminate\\Database\\Connection.php:829)
+[stacktrace]
+#0 C:\\laragon\\www\\BnT-GROUP\\backend\\vendor\\laravel\\framework\\src\\Illuminate\\Database\\Connection.php(783): Illuminate\\Database\\Connection->runQueryCallback('select * from \"...', Array, Object(Closure))
+#1 C:\\laragon\\www\\BnT-GROUP\\backend\\vendor\\laravel\\framework\\src\\Illuminate\\Database\\Connection.php(414): Illuminate\\Database\\Connection->run('select * from \"...', Array, Object(Closure))
+#2 C:\\laragon\\www\\BnT-GROUP\\backend\\vendor\\laravel\\framework\\src\\Illuminate\\Database\\Query\\Builder.php(2913): Illuminate\\Database\\Connection->select('select * from \"...', Array, true)
+#3 C:\\laragon\\www\\BnT-GROUP\\backend\\vendor\\laravel\\framework\\src\\Illuminate\\Database\\Query\\Builder.php(2902): Illuminate\\Database\\Query\\Builder->runSelect()
+#4 C:\\laragon\\www\\BnT-GROUP\\backend\\vendor\\laravel\\framework\\src\\Illuminate\\Database\\Query\\Builder.php(3456): Illuminate\\Database\\Query\\Builder->Illuminate\\Database\\Query\\{closure}()
+#5 C:\\laragon\\www\\BnT-GROUP\\backend\\vendor\\laravel\\framework\\src\\Illuminate\\Database\\Query\\Builder.php(2901): Illuminate\\Database\\Query\\Builder->onceWithColumns(Array, Object(Closure))
+#6 C:\\laragon\\www\\BnT-GROUP\\backend\\vendor\\laravel\\framework\\src\\Illuminate\\Database\\Eloquent\\Builder.php(739): Illuminate\\Database\\Query\\Builder->get(Array)
+#7 C:\\laragon\\www\\BnT-GROUP\\backend\\vendor\\laravel\\framework\\src\\Illuminate\\Database\\Eloquent\\Builder.php(723): Illuminate\\Database\\Eloquent\\Builder->getModels(Array)
+#8 C:\\laragon\\www\\BnT-GROUP\\backend\\Modules\\AdministrativeManagement\\Services\\ServiceNoteService.php(148): Illuminate\\Database\\Eloquent\\Builder->get()
+#9 C:\\laragon\\www\\BnT-GROUP\\backend\\app\\Console\\Commands\\DisableExpiredNotes.php(23): Modules\\AdministrativeManagement\\Services\\ServiceNoteService->disableExpiredNotes()
+#10 C:\\laragon\\www\\BnT-GROUP\\backend\\vendor\\laravel\\framework\\src\\Illuminate\\Container\\BoundMethod.php(36): App\\Console\\Commands\\DisableExpiredNotes->handle()
+#11 C:\\laragon\\www\\BnT-GROUP\\backend\\vendor\\laravel\\framework\\src\\Illuminate\\Container\\Util.php(41): Illuminate\\Container\\BoundMethod::Illuminate\\Container\\{closure}()
+#12 C:\\laragon\\www\\BnT-GROUP\\backend\\vendor\\laravel\\framework\\src\\Illuminate\\Container\\BoundMethod.php(93): Illuminate\\Container\\Util::unwrapIfClosure(Object(Closure))
+#13 C:\\laragon\\www\\BnT-GROUP\\backend\\vendor\\laravel\\framework\\src\\Illuminate\\Container\\BoundMethod.php(35): Illuminate\\Container\\BoundMethod::callBoundMethod(Object(Illuminate\\Foundation\\Application), Array, Object(Closure))
+#14 C:\\laragon\\www\\BnT-GROUP\\backend\\vendor\\laravel\\framework\\src\\Illuminate\\Container\\Container.php(662): Illuminate\\Container\\BoundMethod::call(Object(Illuminate\\Foundation\\Application), Array, Array, NULL)
+#15 C:\\laragon\\www\\BnT-GROUP\\backend\\vendor\\laravel\\framework\\src\\Illuminate\\Console\\Command.php(211): Illuminate\\Container\\Container->call(Array)
+#16 C:\\laragon\\www\\BnT-GROUP\\backend\\vendor\\symfony\\console\\Command\\Command.php(326): Illuminate\\Console\\Command->execute(Object(Symfony\\Component\\Console\\Input\\ArgvInput), Object(Illuminate\\Console\\OutputStyle))
+#17 C:\\laragon\\www\\BnT-GROUP\\backend\\vendor\\laravel\\framework\\src\\Illuminate\\Console\\Command.php(180): Symfony\\Component\\Console\\Command\\Command->run(Object(Symfony\\Component\\Console\\Input\\ArgvInput), Object(Illuminate\\Console\\OutputStyle))
+#18 C:\\laragon\\www\\BnT-GROUP\\backend\\vendor\\symfony\\console\\Application.php(1096): Illuminate\\Console\\Command->run(Object(Symfony\\Component\\Console\\Input\\ArgvInput), Object(Symfony\\Component\\Console\\Output\\ConsoleOutput))
+#19 C:\\laragon\\www\\BnT-GROUP\\backend\\vendor\\symfony\\console\\Application.php(324): Symfony\\Component\\Console\\Application->doRunCommand(Object(App\\Console\\Commands\\DisableExpiredNotes), Object(Symfony\\Component\\Console\\Input\\ArgvInput), Object(Symfony\\Component\\Console\\Output\\ConsoleOutput))
+#20 C:\\laragon\\www\\BnT-GROUP\\backend\\vendor\\symfony\\console\\Application.php(175): Symfony\\Component\\Console\\Application->doRun(Object(Symfony\\Component\\Console\\Input\\ArgvInput), Object(Symfony\\Component\\Console\\Output\\ConsoleOutput))
+#21 C:\\laragon\\www\\BnT-GROUP\\backend\\vendor\\laravel\\framework\\src\\Illuminate\\Foundation\\Console\\Kernel.php(201): Symfony\\Component\\Console\\Application->run(Object(Symfony\\Component\\Console\\Input\\ArgvInput), Object(Symfony\\Component\\Console\\Output\\ConsoleOutput))
+#22 C:\\laragon\\www\\BnT-GROUP\\backend\\artisan(35): Illuminate\\Foundation\\Console\\Kernel->handle(Object(Symfony\\Component\\Console\\Input\\ArgvInput), Object(Symfony\\Component\\Console\\Output\\ConsoleOutput))
+#23 {main}
+
+[previous exception] [object] (PDOException(code: 42703): SQLSTATE[42703]: Undefined column: 7 ERREUR:  la colonne « is_active » n'existe pas
+LINE 1: ...rom \"service_notes\" where \"is_published\" = $1 and \"is_active...
+                                                             ^ at C:\\laragon\\www\\BnT-GROUP\\backend\\vendor\\laravel\\framework\\src\\Illuminate\\Database\\Connection.php:428)
+[stacktrace]
+#0 C:\\laragon\\www\\BnT-GROUP\\backend\\vendor\\laravel\\framework\\src\\Illuminate\\Database\\Connection.php(428): PDOStatement->execute()
+#1 C:\\laragon\\www\\BnT-GROUP\\backend\\vendor\\laravel\\framework\\src\\Illuminate\\Database\\Connection.php(816): Illuminate\\Database\\Connection->Illuminate\\Database\\{closure}('select * from \"...', Array)
+#2 C:\\laragon\\www\\BnT-GROUP\\backend\\vendor\\laravel\\framework\\src\\Illuminate\\Database\\Connection.php(783): Illuminate\\Database\\Connection->runQueryCallback('select * from \"...', Array, Object(Closure))
+#3 C:\\laragon\\www\\BnT-GROUP\\backend\\vendor\\laravel\\framework\\src\\Illuminate\\Database\\Connection.php(414): Illuminate\\Database\\Connection->run('select * from \"...', Array, Object(Closure))
+#4 C:\\laragon\\www\\BnT-GROUP\\backend\\vendor\\laravel\\framework\\src\\Illuminate\\Database\\Query\\Builder.php(2913): Illuminate\\Database\\Connection->select('select * from \"...', Array, true)
+#5 C:\\laragon\\www\\BnT-GROUP\\backend\\vendor\\laravel\\framework\\src\\Illuminate\\Database\\Query\\Builder.php(2902): Illuminate\\Database\\Query\\Builder->runSelect()
+#6 C:\\laragon\\www\\BnT-GROUP\\backend\\vendor\\laravel\\framework\\src\\Illuminate\\Database\\Query\\Builder.php(3456): Illuminate\\Database\\Query\\Builder->Illuminate\\Database\\Query\\{closure}()
+#7 C:\\laragon\\www\\BnT-GROUP\\backend\\vendor\\laravel\\framework\\src\\Illuminate\\Database\\Query\\Builder.php(2901): Illuminate\\Database\\Query\\Builder->onceWithColumns(Array, Object(Closure))
+#8 C:\\laragon\\www\\BnT-GROUP\\backend\\vendor\\laravel\\framework\\src\\Illuminate\\Database\\Eloquent\\Builder.php(739): Illuminate\\Database\\Query\\Builder->get(Array)
+#9 C:\\laragon\\www\\BnT-GROUP\\backend\\vendor\\laravel\\framework\\src\\Illuminate\\Database\\Eloquent\\Builder.php(723): Illuminate\\Database\\Eloquent\\Builder->getModels(Array)
+#10 C:\\laragon\\www\\BnT-GROUP\\backend\\Modules\\AdministrativeManagement\\Services\\ServiceNoteService.php(148): Illuminate\\Database\\Eloquent\\Builder->get()
+#11 C:\\laragon\\www\\BnT-GROUP\\backend\\app\\Console\\Commands\\DisableExpiredNotes.php(23): Modules\\AdministrativeManagement\\Services\\ServiceNoteService->disableExpiredNotes()
+#12 C:\\laragon\\www\\BnT-GROUP\\backend\\vendor\\laravel\\framework\\src\\Illuminate\\Container\\BoundMethod.php(36): App\\Console\\Commands\\DisableExpiredNotes->handle()
+#13 C:\\laragon\\www\\BnT-GROUP\\backend\\vendor\\laravel\\framework\\src\\Illuminate\\Container\\Util.php(41): Illuminate\\Container\\BoundMethod::Illuminate\\Container\\{closure}()
+#14 C:\\laragon\\www\\BnT-GROUP\\backend\\vendor\\laravel\\framework\\src\\Illuminate\\Container\\BoundMethod.php(93): Illuminate\\Container\\Util::unwrapIfClosure(Object(Closure))
+#15 C:\\laragon\\www\\BnT-GROUP\\backend\\vendor\\laravel\\framework\\src\\Illuminate\\Container\\BoundMethod.php(35): Illuminate\\Container\\BoundMethod::callBoundMethod(Object(Illuminate\\Foundation\\Application), Array, Object(Closure))
+#16 C:\\laragon\\www\\BnT-GROUP\\backend\\vendor\\laravel\\framework\\src\\Illuminate\\Container\\Container.php(662): Illuminate\\Container\\BoundMethod::call(Object(Illuminate\\Foundation\\Application), Array, Array, NULL)
+#17 C:\\laragon\\www\\BnT-GROUP\\backend\\vendor\\laravel\\framework\\src\\Illuminate\\Console\\Command.php(211): Illuminate\\Container\\Container->call(Array)
+#18 C:\\laragon\\www\\BnT-GROUP\\backend\\vendor\\symfony\\console\\Command\\Command.php(326): Illuminate\\Console\\Command->execute(Object(Symfony\\Component\\Console\\Input\\ArgvInput), Object(Illuminate\\Console\\OutputStyle))
+#19 C:\\laragon\\www\\BnT-GROUP\\backend\\vendor\\laravel\\framework\\src\\Illuminate\\Console\\Command.php(180): Symfony\\Component\\Console\\Command\\Command->run(Object(Symfony\\Component\\Console\\Input\\ArgvInput), Object(Illuminate\\Console\\OutputStyle))
+#20 C:\\laragon\\www\\BnT-GROUP\\backend\\vendor\\symfony\\console\\Application.php(1096): Illuminate\\Console\\Command->run(Object(Symfony\\Component\\Console\\Input\\ArgvInput), Object(Symfony\\Component\\Console\\Output\\ConsoleOutput))
+#21 C:\\laragon\\www\\BnT-GROUP\\backend\\vendor\\symfony\\console\\Application.php(324): Symfony\\Component\\Console\\Application->doRunCommand(Object(App\\Console\\Commands\\DisableExpiredNotes), Object(Symfony\\Component\\Console\\Input\\ArgvInput), Object(Symfony\\Component\\Console\\Output\\ConsoleOutput))
+#22 C:\\laragon\\www\\BnT-GROUP\\backend\\vendor\\symfony\\console\\Application.php(175): Symfony\\Component\\Console\\Application->doRun(Object(Symfony\\Component\\Console\\Input\\ArgvInput), Object(Symfony\\Component\\Console\\Output\\ConsoleOutput))
+#23 C:\\laragon\\www\\BnT-GROUP\\backend\\vendor\\laravel\\framework\\src\\Illuminate\\Foundation\\Console\\Kernel.php(201): Symfony\\Component\\Console\\Application->run(Object(Symfony\\Component\\Console\\Input\\ArgvInput), Object(Symfony\\Component\\Console\\Output\\ConsoleOutput))
+#24 C:\\laragon\\www\\BnT-GROUP\\backend\\artisan(35): Illuminate\\Foundation\\Console\\Kernel->handle(Object(Symfony\\Component\\Console\\Input\\ArgvInput), Object(Symfony\\Component\\Console\\Output\\ConsoleOutput))
+#25 {main}
+"} 
+[2025-08-16 11:36:32] local.ERROR: Command "module-make-module" is not defined.
+
+Did you mean one of these?
+    module:make-job
+    module:make-mail
+    module:make-model
+    module:make-policy
+    module:make-rule {"exception":"[object] (Symfony\\Component\\Console\\Exception\\CommandNotFoundException(code: 0): Command \"module-make-module\" is not defined.
+
+Did you mean one of these?
+    module:make-job
+    module:make-mail
+    module:make-model
+    module:make-policy
+    module:make-rule at C:\\laragon\\www\\BnT-GROUP\\backend\\vendor\\symfony\\console\\Application.php:737)
+[stacktrace]
+#0 C:\\laragon\\www\\BnT-GROUP\\backend\\vendor\\symfony\\console\\Application.php(266): Symfony\\Component\\Console\\Application->find('module-make-mod...')
+#1 C:\\laragon\\www\\BnT-GROUP\\backend\\vendor\\symfony\\console\\Application.php(175): Symfony\\Component\\Console\\Application->doRun(Object(Symfony\\Component\\Console\\Input\\ArgvInput), Object(Symfony\\Component\\Console\\Output\\ConsoleOutput))
+#2 C:\\laragon\\www\\BnT-GROUP\\backend\\vendor\\laravel\\framework\\src\\Illuminate\\Foundation\\Console\\Kernel.php(201): Symfony\\Component\\Console\\Application->run(Object(Symfony\\Component\\Console\\Input\\ArgvInput), Object(Symfony\\Component\\Console\\Output\\ConsoleOutput))
+#3 C:\\laragon\\www\\BnT-GROUP\\backend\\artisan(35): Illuminate\\Foundation\\Console\\Kernel->handle(Object(Symfony\\Component\\Console\\Input\\ArgvInput), Object(Symfony\\Component\\Console\\Output\\ConsoleOutput))
+#4 {main}
+"} 
+[2025-08-16 11:36:50] local.ERROR: Command "module-make-migration" is not defined.
+
+Did you mean one of these?
+    module:make-mail
+    module:make-migration
+    module:make-notification {"exception":"[object] (Symfony\\Component\\Console\\Exception\\CommandNotFoundException(code: 0): Command \"module-make-migration\" is not defined.
+
+Did you mean one of these?
+    module:make-mail
+    module:make-migration
+    module:make-notification at C:\\laragon\\www\\BnT-GROUP\\backend\\vendor\\symfony\\console\\Application.php:737)
+[stacktrace]
+#0 C:\\laragon\\www\\BnT-GROUP\\backend\\vendor\\symfony\\console\\Application.php(266): Symfony\\Component\\Console\\Application->find('module-make-mig...')
+#1 C:\\laragon\\www\\BnT-GROUP\\backend\\vendor\\symfony\\console\\Application.php(175): Symfony\\Component\\Console\\Application->doRun(Object(Symfony\\Component\\Console\\Input\\ArgvInput), Object(Symfony\\Component\\Console\\Output\\ConsoleOutput))
+#2 C:\\laragon\\www\\BnT-GROUP\\backend\\vendor\\laravel\\framework\\src\\Illuminate\\Foundation\\Console\\Kernel.php(201): Symfony\\Component\\Console\\Application->run(Object(Symfony\\Component\\Console\\Input\\ArgvInput), Object(Symfony\\Component\\Console\\Output\\ConsoleOutput))
+#3 C:\\laragon\\www\\BnT-GROUP\\backend\\artisan(35): Illuminate\\Foundation\\Console\\Kernel->handle(Object(Symfony\\Component\\Console\\Input\\ArgvInput), Object(Symfony\\Component\\Console\\Output\\ConsoleOutput))
+#4 {main}
+"} 
