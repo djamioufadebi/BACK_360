@@ -18,7 +18,7 @@ class UpdateDepartmentRequest extends FormRequest
         return [
             'name' => 'required|string|max:100|unique:departments,name,' . $this->department->id,
             'description' => 'nullable|string',
-            'department_manager' => 'nullable|string|max:100',
+            'code' => 'required|string|max:100|unique:departments,code,' . $this->department->id,
         ];
     }
 
@@ -30,8 +30,9 @@ class UpdateDepartmentRequest extends FormRequest
             'name.max' => 'Le nom ne doit pas dépasser 100 caractères.',
             'name.unique' => 'Ce nom de département est déjà utilisé.',
             'description.string' => 'La description doit être une chaîne de caractères.',
-            'department_manager.string' => 'Le gestionnaire doit être une chaîne de caractères.',
-            'department_manager.max' => 'Le nom du gestionnaire ne doit pas dépasser 100 caractères.',
+            'code.string' => 'Le code doit être une chaîne de caractères.',
+            'code.max' => 'Le code ne doit pas dépasser 100 caractères.',
+            'code.unique' => 'Ce code de département est déjà utilisé.',
         ];
     }
 
@@ -45,4 +46,6 @@ class UpdateDepartmentRequest extends FormRequest
             'errorsList' => $validator->errors(),
         ]));
     }
+
+
 }

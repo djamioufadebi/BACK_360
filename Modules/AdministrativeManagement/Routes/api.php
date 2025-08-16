@@ -73,6 +73,8 @@ Route::prefix('v1')->middleware('auth:api')->group(function () {
 
     Route::get('discussions/{discussion}/messages', [DiscussionController::class, 'getMessages'])->name('discussions.messages');
 
+    //un message de discussion
+    Route::get('discussions/{discussion}/messages/{message}', [DiscussionController::class, 'getMessage'])->name('discussions.messages.show');
 
     Route::post('discussions/{discussion}/messages', [DiscussionController::class, 'sendMessage'])->name('discussions.messages.send');
 
@@ -80,6 +82,7 @@ Route::prefix('v1')->middleware('auth:api')->group(function () {
 
     //disable & enable messages
     Route::put('discussions/{discussion}/messages/{message}/disable', [MessageController::class, 'disableMessage'])->name('discussions.messages.disable');
+
     Route::put('discussions/{discussion}/messages/{message}/enable', [MessageController::class, 'enableMessage'])->name('discussions.messages.enable');
 
     Route::post('discussions/{discussion}/participants', [DiscussionController::class, 'addParticipants'])->name('discussions.add_participants');

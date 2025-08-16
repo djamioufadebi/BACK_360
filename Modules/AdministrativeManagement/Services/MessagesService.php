@@ -30,6 +30,7 @@ class MessagesService
         }
     }
 
+
     /**
      * Récupérer un message par son UUID
      */
@@ -120,5 +121,47 @@ class MessagesService
         }
     }
 
+    public function disableMessage(string $uuid)
+    {
+        try {
+            $message = $this->repository->findByUuid($uuid);
+            if (!$message) {
+                throw new Exception('Message non trouvé.');
+            }
+            if ($message->sender_id !== auth()->id()) {
+                throw new Exception('Vous n\'êtes pas autorisé à désactiver ce message.');
+            }
+            $message->update([
+                'status' => 'disabled',
+                'is_active' => false
+            ]);
+            return new MessagesResource($message);
+        } catch (Exception $e) {
+            Log::error('Erreur lors de la désactivation du message ' . $uuid . ': ' . $e->getMessage());
+            throw new Exception('Impossible de désactiver le message.');
+        }
+    }
+
+
+    public function enableMessage(string $uuid)
+    {
+        try {
+            $message = $this->repository->findByUuid($uuid);
+            if (!$message) {
+                throw new Exception('Message non trouvé.');
+            }
+            if ($message->sender_id !== auth()->id()) {
+                throw new Exception('Vous n\'êtes pas autorisé à activer ce message.');
+            }
+            $message->update([
+                'status' => 'enabled',
+                'is_active' => true
+            ]);
+            return new MessagesResource($message);
+        } catch (Exception $e) {
+            Log::error('Erreur lors de l\'activation du message ' . $uuid . ': ' . $e->getMessage());
+            throw new Exception('Impossible d\'activer le message.');
+        }
+    }
 
 }

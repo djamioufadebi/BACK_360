@@ -21,6 +21,7 @@ class MessageController extends Controller
     }
 
     //index
+    //index
     public function index(Request $request)
     {
         try {
@@ -31,6 +32,7 @@ class MessageController extends Controller
             return response()->json(['success' => false, 'message' => 'Une erreur est survenue.'], Response::HTTP_INTERNAL_SERVER_ERROR);
         }
     }
+
 
     /**
      * @group Administration - Messages
@@ -134,6 +136,5 @@ class MessageController extends Controller
             return response()->json(['success' => false, 'message' => 'Une erreur est survenue.'], Response::HTTP_INTERNAL_SERVER_ERROR);
         }
     }
-
 
 }

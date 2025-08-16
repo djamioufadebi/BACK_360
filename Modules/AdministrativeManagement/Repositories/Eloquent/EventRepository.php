@@ -3,6 +3,7 @@
 namespace Modules\AdministrativeManagement\Repositories\Eloquent;
 
 use Illuminate\Http\Request;
+use App\Traits\DynamicQueryTrait;
 use Illuminate\Support\Facades\Log;
 use Modules\AdministrativeManagement\Entities\Event;
 use Modules\AdministrativeManagement\Entities\EventReport;
@@ -13,40 +14,31 @@ use Modules\AdministrativeManagement\Repositories\Contracts\EventInterface;
 
 class EventRepository implements EventInterface
 {
+    use DynamicQueryTrait;
     public function getAllEvents(Request $request): AnonymousResourceCollection
     {
         $query = Event::with(['recipients.employee', 'host', 'reports']);
 
-        // Recherche personnalisée
-        $searchFields = ['title', 'description', 'location', 'status', 'type', 'uuid', 'created_by', 'updated_by'];
-        $searchTerm = $request->input('q');
-        if ($searchTerm) {
-            $query->where(function ($q) use ($searchFields, $searchTerm) {
-                foreach ($searchFields as $field) {
-                    $q->orWhere($field, 'LIKE', "%{$searchTerm}%");
-                }
-            });
-        }
+        // Définir les colonnes recherchables
+        $searchableColumns = [
+            'title', 'description', 'type', 'status', 'location', 'start_time',
+        'end_time', 'duration_minutes', 'participants_limit', 'host_id',
+        'event_tags', 'created_by', 'updated_by', 'status', 'is_started', 'is_published', 'is_active',
+        'is_archived', 'archived_by', 'archived_at'
+        ];
 
-        // Filtres
-        if ($request->has('filter_by_id')) {
-            $query->where('id', $request->input('filter_by_id'));
-        }
+        // Appliquer la recherche dynamique
+        $query = $this->applyDynamicSearch($query, $request, $searchableColumns);
 
-        // Tri
-        $sortBy = $request->input('sort_by', 'created_at');
-        $sortOrder = $request->input('sort_order', 'desc');
-        $query->orderBy($sortBy, $sortOrder);
-
-        // Pagination
-        $perPage = $request->input('per_page', 10);
-        $events = $query->with(['recipients.employee', 'host'])->paginate($perPage);
+        // Appliquer la pagination et le tri
+        $events = $this->applyDynamicPagination($query, $request, $searchableColumns);
 
         if ($events->isEmpty()) {
-            Log::warning('Aucune donnée d\'événement trouvée avec les filtres appliqués: ' . json_encode($request->only(['q', 'filter_by_id', 'sort_by', 'sort_order', 'per_page'])));
+            Log::warning('Aucune donnée d\'événement trouvée avec les filtres appliqués.');
         }
 
         return EventResource::collection($events);
+
     }
 
     public function createEvent(array $data)

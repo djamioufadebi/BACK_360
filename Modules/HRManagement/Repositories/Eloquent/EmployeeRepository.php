@@ -17,7 +17,7 @@ class EmployeeRepository implements EmployeeRepositoryInterface
     public function getAllEmployees(Request $request): AnonymousResourceCollection
     {
 
-        $query = Employee::query();
+        $query = Employee::with('department');
 
         // Définir les colonnes recherchables
         $searchableColumns = [

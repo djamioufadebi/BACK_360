@@ -1,1 +1,2 @@
-[2025-08-16 15:20:42] local.INFO: Événement supprimé avec succès {"uuid":"7f4ee18f-068e-4075-a827-94ba76e6ad62"} 
+[2025-08-16 19:08:31] local.ERROR: Service : Erreur lors de la création de l'employé: There is no role named `employee` for guard `api`.  
+[2025-08-16 19:08:31] local.ERROR: Erreur lors de la création de l'employé: Une erreur est survenue lors de la création de l'employé.  

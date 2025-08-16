@@ -137,6 +137,23 @@ class DiscussionController extends Controller
         return successResponse('Liste des messages', $messages);
     }
 
+
+
+    /**
+     * @group Administration - Discussions
+     * @subgroup Gestion des messages
+     * Obtenir un message de discussion
+     * @authenticated
+     * @urlParam discussion string required L'UUID de la discussion. Exemple: 550e8400-e29b-41d4-a716-446655440000
+     * @urlParam message string required L'UUID du message. Exemple: 550e8400-e29b-41d4-a716-446655440000
+     * @response 200 { "success": true, "message": "Message récupéré", "data": {...} }
+     */
+    public function getMessage(string $discussion, string $message)
+    {
+        $message = $this->service->getMessage($discussion, $message);
+        return successResponse('Message récupéré', $message);
+    }
+
     /**
      * @group Administration - Discussions
      * @subgroup Gestion des messages

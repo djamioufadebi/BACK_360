@@ -123,6 +123,23 @@ class DiscussionService
         }
     }
 
+    public function getMessage(string $discussionUuid, string $messageUuid)
+    {
+        try {
+            $discussion = $this->repository->findByUuid($discussionUuid);
+            if (!$discussion) {
+                throw new Exception('Discussion non trouvée.');
+            }
+            $message = $discussion->messages()->find($messageUuid);
+            if (!$message) {
+                throw new Exception('Message non trouvé.');
+            }
+            return $message->load('attachments');
+        } catch (Exception $e) {
+            Log::error('Erreur lors de la récupération du message: ' . $e->getMessage());
+            throw new Exception('Impossible de récupérer le message.');
+        }
+    }
 
     public function addParticipants(string $discussionUuid, array $employeeIds)
     {

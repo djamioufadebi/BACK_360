@@ -28,7 +28,7 @@ class StoreDepartmentRequest extends FormRequest
         return [
             'name' => 'required|string|max:100|unique:departments,name',
             'description' => 'nullable|string',
-            'department_manager' => 'nullable|string|max:100',
+            'code' => 'required|string|max:100|unique:departments,code',
         ];
     }
 
@@ -44,9 +44,12 @@ class StoreDepartmentRequest extends FormRequest
             'name.string' => 'Le nom doit être une chaîne de caractères.',
             'name.max' => 'Le nom ne doit pas dépasser 100 caractères.',
             'name.unique' => 'Ce nom de département est déjà utilisé.',
+            'description.nullable' => 'La description est facultative.',
             'description.string' => 'La description doit être une chaîne de caractères.',
-            'department_manager.string' => 'Le gestionnaire doit être une chaîne de caractères.',
-            'department_manager.max' => 'Le nom du gestionnaire ne doit pas dépasser 100 caractères.',
+            'code.required' => 'Le code du département est obligatoire.',
+            'code.string' => 'Le code doit être une chaîne de caractères.',
+            'code.max' => 'Le code ne doit pas dépasser 100 caractères.',
+            'code.unique' => 'Ce code de département est déjà utilisé.',
             'created_by.exists' => 'L\'utilisateur créateur n\'existe pas.',
             'updated_by.exists' => 'L\'utilisateur modificateur n\'existe pas.',
         ];

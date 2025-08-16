@@ -22,7 +22,7 @@ class Department extends Model
     protected $fillable = [
         'name',
         'description',
-        'department_manager',
+        'code',
         'created_by',
         'updated_by',
     ];
@@ -35,7 +35,7 @@ class Department extends Model
     protected $casts = [
         'name' => 'string',
         'description' => 'string',
-        'department_manager' => 'string',
+        'code' => 'string',
         'created_by' => 'integer',
         'updated_by' => 'integer',
     ];
