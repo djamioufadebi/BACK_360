@@ -15,7 +15,7 @@ class Kernel extends ConsoleKernel
         $schedule->command('notes:check-expired')
                  ->hourly();
         $schedule->command('notes:disable-expired')
-                 ->everyMinute();
+                 ->hourly();
     }
 
     /**
