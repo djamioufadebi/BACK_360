@@ -28,7 +28,6 @@ class ServiceNoteService
     public function createNote(array $data)
     {
         try {
-            $data['created_by'] = auth()->id(); // Ajout automatique du créateur
             $note = $this->repository->createNote($data);
 
             // Gestion des destinataires selon audience_type
