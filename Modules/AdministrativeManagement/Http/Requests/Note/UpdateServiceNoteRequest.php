@@ -31,7 +31,10 @@ class UpdateServiceNoteRequest extends FormRequest
             'audience_type' => ['nullable', 'string'],
             'published_at' => ['nullable', 'date'],
             'expiration_date' => ['nullable', 'date', 'after_or_equal:published_at'],
-            'created_by' => ['nullable', 'integer', 'exists:users,id'],
+            'employee_ids' => ['nullable', 'array'],
+            'employee_ids.*' => ['exists:employees,id'],
+            'employee_ids_to_remove' => ['sometimes', 'array'],
+            'employee_ids_to_remove.*' => ['exists:employees,id'],
         ];
     }
 
@@ -53,9 +56,18 @@ class UpdateServiceNoteRequest extends FormRequest
     {
         return [
             'title.max' => 'Le titre ne doit pas dépasser 255 caractères.',
+
             'audience_type.in' => 'Le type d\'audience doit être "all", "department" ou "specific".',
+
             'expiration_date.after_or_equal' => 'La date d\'expiration doit être postérieure ou égale à la date de publication.',
+
             'created_by.exists' => 'L\'utilisateur spécifié n\'existe pas.',
+
+            'employee_ids.required_if' => 'Les identifiants des employés sont requis pour un audience_type "specific".',
+
+            'employee_ids.*.exists' => 'L\'identifiant de l\'employé spécifié n\'existe pas.',
+
+            'employee_ids_to_remove.*.exists' => 'L\'identifiant de l\'employé à retirer n\'existe pas.',
         ];
     }
 }

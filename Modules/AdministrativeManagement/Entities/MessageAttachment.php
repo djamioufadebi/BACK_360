@@ -11,7 +11,7 @@ use Modules\AdministrativeManagement\Entities\Message;
 class MessageAttachment extends Model
 {
 
-    use HasFactory, HasUuid, TrackUser;
+    use HasFactory, HasUuid;
 
     protected $fillable = ['uuid', 'message_id', 'file_path', 'file_name'];
 

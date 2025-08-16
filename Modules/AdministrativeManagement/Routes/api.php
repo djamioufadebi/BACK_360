@@ -23,6 +23,13 @@ Route::prefix('v1')->middleware('auth:api')->group(function () {
     // Notes de service
     Route::apiResource('services-notes', ServiceNoteController::class)->except(['show']);
     Route::get('services-notes/{uuid}', [ServiceNoteController::class, 'show'])->name('services-notes.show');
+
+    //add recipients to service_note
+    Route::put('services-notes/{uuid}/add-recipients', [ServiceNoteController::class, 'addRecipients'])->name('services-notes.add-recipients');
+    //remove recipient
+    Route::put('services-notes/{uuid}/remove-recipients', [ServiceNoteController::class, 'removeRecipients'])->name('services-notes.remove-recipients');
+
+
     Route::put('services-notes/{uuid}/publish', [ServiceNoteController::class, 'publish'])->name('services-notes.publish');
     Route::put('services-notes/{uuid}/disable', [ServiceNoteController::class, 'disable'])->name('services-notes.disable');
     Route::put('services-notes/{uuid}/enable', [ServiceNoteController::class, 'enable'])->name('services-notes.enable');

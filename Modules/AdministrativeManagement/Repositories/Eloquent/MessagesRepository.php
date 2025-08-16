@@ -89,8 +89,11 @@ class MessagesRepository implements MessageInterface
     public function markAsRead(string $uuid)
     {
         $message = $this->findByUuid($uuid);
-        if ($message && !$message->read) {
-            $message->update(['read' => true, 'read_at' => now()]);
+        if ($message) {
+            $message->update([
+                'read' => true,
+                'read_at' => now()
+                ]);
             return $message;
         }
         return $message;

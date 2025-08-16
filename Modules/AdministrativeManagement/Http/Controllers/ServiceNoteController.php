@@ -8,7 +8,9 @@ use Illuminate\Support\Facades\Log;
 use Illuminate\Contracts\Support\Renderable;
 use Symfony\Component\HttpFoundation\Response;
 use Modules\AdministrativeManagement\Services\ServiceNoteService;
+use Modules\AdministrativeManagement\Http\Requests\AddRecipientRequest;
 
+use Modules\AdministrativeManagement\Http\Requests\RemoveRecipientRequest;
 use Modules\AdministrativeManagement\Http\Requests\Note\StoreServiceNoteRequest;
 use Modules\AdministrativeManagement\Http\Requests\Note\UpdateServiceNoteRequest;
 use Modules\AdministrativeManagement\Transformers\ServiceNote\ServiceNoteResource;
@@ -85,42 +87,24 @@ class ServiceNoteController extends Controller
 
     /**
      * @group Administration - Notes de service
-     *
      * Créer une note
-     *
-     * Crée une nouvelle note avec les données fournies, en validant les entrées via un FormRequest.
-     * L'UUID est généré automatiquement par le modèle.
-     *
+     * Crée une nouvelle note avec les données fournies, en gérant les destinataires selon audience_type.
      * @authenticated
      * @bodyParam title string required Le titre de la note. Max 255 caractères. Exemple: Note hebdo
      * @bodyParam content string required Le contenu de la note. Exemple: Réunion à 10h
      * @bodyParam audience_type string required Type d'audience. Valeurs possibles: all, department, specific. Exemple: all
      * @bodyParam published_at timestamp nullable Date de publication. Exemple: 2025-08-12T10:00:00Z
      * @bodyParam expiration_date timestamp nullable Date d'expiration. Exemple: 2025-08-15T00:00:00Z
-     * @bodyParam created_by int required L'ID de l'utilisateur créateur. Doit exister dans la table users. Exemple: 1
-     *
+     * @bodyParam employee_ids array nullable IDs des employés pour audience_type=specific. Exemple: [1, 2]
      * @response 201 {
      *   "success": true,
      *   "message": "Note créée avec succès",
-     *   "data": {
-     *     "uuid": "550e8400-e29b-41d4-a716-446655440000",
-     *     "id": 1,
-     *     "title": "Note hebdo",
-     *     "content": "Réunion à 10h",
-     *     "audience_type": "all",
-     *     "published_at": "2025-08-12T10:00:00Z",
-     *     "expiration_date": "2025-08-15T00:00:00Z",
-     *     "created_by": 1,
-     *     "created_at": "2025-08-12T09:00:00Z",
-     *     "updated_at": "2025-08-12T09:00:00Z"
-     *   }
+     *   "data": ServiceNoteResource
      * }
      * @response 422 {
      *   "success": false,
      *   "message": "Les données fournies ne sont pas valides.",
-     *   "errors": {
-     *     "title": ["Le champ titre est requis."]
-     *   }
+     *   "errors": {...}
      * }
      * @response 500 {
      *   "success": false,
@@ -188,11 +172,8 @@ class ServiceNoteController extends Controller
 
     /**
      * @group Administration - Notes de service
-     *
      * Mettre à jour une note
-     *
-     * Met à jour les informations d'une note existante par son UUID.
-     *
+     * Met à jour les informations d'une note existante par son UUID, en gérant les destinataires.
      * @authenticated
      * @urlParam uuid string required L'UUID de la note. Exemple: 550e8400-e29b-41d4-a716-446655440000
      * @bodyParam title string nullable Le nouveau titre de la note. Max 255 caractères. Exemple: Note hebdo mise à jour
@@ -200,30 +181,17 @@ class ServiceNoteController extends Controller
      * @bodyParam audience_type string nullable Nouveau type d'audience. Valeurs possibles: all, department, specific. Exemple: department
      * @bodyParam published_at timestamp nullable Nouvelle date de publication. Exemple: 2025-08-12T11:00:00Z
      * @bodyParam expiration_date timestamp nullable Nouvelle date d'expiration. Exemple: 2025-08-16T00:00:00Z
-     * @bodyParam created_by int nullable L'ID de l'utilisateur créateur. Exemple: 1
-     *
+     * @bodyParam employee_ids array nullable IDs des employés à ajouter pour audience_type=specific. Exemple: [1, 2]
+     * @bodyParam employee_ids_to_remove array nullable IDs des employés à retirer. Exemple: [3]
      * @response 200 {
      *   "success": true,
      *   "message": "Note mise à jour avec succès",
-     *   "data": {
-     *     "uuid": "550e8400-e29b-41d4-a716-446655440000",
-     *     "id": 1,
-     *     "title": "Note hebdo mise à jour",
-     *     "content": "Réunion reportée à 11h",
-     *     "audience_type": "department",
-     *     "published_at": "2025-08-12T11:00:00Z",
-     *     "expiration_date": "2025-08-16T00:00:00Z",
-     *     "created_by": 1,
-     *     "created_at": "2025-08-12T09:00:00Z",
-     *     "updated_at": "2025-08-12T09:05:00Z"
-     *   }
+     *   "data": ServiceNoteResource
      * }
      * @response 422 {
      *   "success": false,
      *   "message": "Les données fournies ne sont pas valides.",
-     *   "errors": {
-     *     "title": ["Le champ titre doit être une chaîne de caractères."]
-     *   }
+     *   "errors": {...}
      * }
      * @response 500 {
      *   "success": false,
@@ -240,6 +208,7 @@ class ServiceNoteController extends Controller
             return response()->json(['success' => false, 'message' => 'Une erreur est survenue.'], Response::HTTP_INTERNAL_SERVER_ERROR);
         }
     }
+
 
     /**
      * @group Administration - Notes de service
@@ -377,5 +346,64 @@ class ServiceNoteController extends Controller
         }
     }
 
+    /**
+     * @group Administration - Notes de service
+     * Ajouter des destinataires à une note
+     * Ajoute de nouveaux destinataires à une note existante.
+     * @authenticated
+     * @urlParam uuid string required L'UUID de la note. Exemple: 550e8400-e29b-41d4-a716-446655440000
+     * @bodyParam employee_ids array required IDs des employés à ajouter. Exemple: [1, 2]
+     * @response 200 {
+     *   "success": true,
+     *   "message": "Participants ajoutés avec succès",
+     *   "data": ServiceNoteResource
+     * }
+     * @response 500 {
+     *   "success": false,
+     *   "message": "Impossible d'ajouter les participants."
+     * }
+     */
+    public function addRecipients(AddRecipientRequest $request, $uuid)
+    {
+        try {
+            $note = $this->service_note->findNoteByUuid($uuid);
+            $data = $request->validated();
+            $note = $this->service_note->addParticipants($note, $data['employee_ids']);
+            return successResponse('Participants ajoutés avec succès', new ServiceNoteResource($note));
+        } catch (\Throwable $e) {
+            Log::error('Erreur lors de l\'ajout des participants: ' . $e->getMessage());
+            return response()->json(['success' => false, 'message' => 'Impossible d\'ajouter les participants.'], Response::HTTP_INTERNAL_SERVER_ERROR);
+        }
+    }
+
+    /**
+     * @group Administration - Notes de service
+     * Retirer des destinataires d'une note
+     * Retire des destinataires spécifiques d'une note existante.
+     * @authenticated
+     * @urlParam uuid string required L'UUID de la note. Exemple: 550e8400-e29b-41d4-a716-446655440000
+     * @bodyParam employee_ids array required IDs des employés à retirer. Exemple: [1, 2]
+     * @response 200 {
+     *   "success": true,
+     *   "message": "Participants retirés avec succès",
+     *   "data": ServiceNoteResource
+     * }
+     * @response 500 {
+     *   "success": false,
+     *   "message": "Impossible de retirer les participants."
+     * }
+     */
+    public function removeRecipients(RemoveRecipientRequest $request, $uuid)
+    {
+        try {
+            $note = $this->service_note->findNoteByUuid($uuid);
+            $data = $request->validated();
+            $note = $this->service_note->removeParticipants($note, $data['employee_ids']);
+            return successResponse('Participants retirés avec succès', new ServiceNoteResource($note));
+        } catch (\Throwable $e) {
+            Log::error('Erreur lors du retrait des participants: ' . $e->getMessage());
+            return response()->json(['success' => false, 'message' => 'Impossible de retirer les participants.'], Response::HTTP_INTERNAL_SERVER_ERROR);
+        }
+    }
 
 }

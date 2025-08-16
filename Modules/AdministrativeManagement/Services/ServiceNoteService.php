@@ -2,7 +2,11 @@
 
 namespace Modules\AdministrativeManagement\Services;
 
+use Exception;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Log;
+use Modules\HRManagement\Entities\Employee;
+use Modules\AdministrativeManagement\Entities\ServiceNote;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Modules\AdministrativeManagement\Repositories\Eloquent\ServiceNoteRepository;
 
@@ -23,7 +27,23 @@ class ServiceNoteService
 
     public function createNote(array $data)
     {
-        return $this->repository->createNote($data);
+        try {
+            $data['created_by'] = auth()->id(); // Ajout automatique du créateur
+            $note = $this->repository->createNote($data);
+
+            // Gestion des destinataires selon audience_type
+            if ( isset($data['employee_ids']) && !empty($data['employee_ids'])) {
+                $this->addParticipants($note, $data['employee_ids']);
+            } else  {
+                $allEmployees = Employee::pluck('id')->toArray();
+                $this->addParticipants($note, $allEmployees);
+            }
+
+            return $note->load('recipients');
+        } catch (Exception $e) {
+            Log::error('Erreur lors de la création de la note de service: ' . $e->getMessage());
+            throw $e;
+        }
     }
 
     public function findNoteByUuid($uuid)
@@ -33,15 +53,32 @@ class ServiceNoteService
 
     public function updateNote($uuid, array $data)
     {
-        $note = $this->findNoteByUuid($uuid);
-        $note->update($data);
-        return $note;
+        try {
+            $note = $this->findNoteByUuid($uuid);
+            if ( isset($data['employee_ids']) && !empty($data['employee_ids'])) {
+                $this->addParticipants($note, $data['employee_ids']);
+            }
+            else {
+                $allEmployees = Employee::pluck('id')->toArray();
+                $note->recipients()->sync($allEmployees);
+            }
+
+            if (isset($data['employee_ids_to_remove']) && !empty($data['employee_ids_to_remove'])) {
+                $this->removeParticipants($note, $data['employee_ids_to_remove']);
+            }
+
+            $note->update($data);
+            return $note->load('recipients');
+        } catch (Exception $e) {
+            Log::error('Erreur lors de la mise à jour de la note de service: ' . $e->getMessage());
+            throw $e;
+        }
     }
 
     public function deleteNote($uuid)
     {
         $note = $this->findNoteByUuid($uuid);
-        $note->recipients()->detach(); // Supprime les associations
+        $note->recipients()->detach();
         $note->delete();
     }
 
@@ -69,4 +106,33 @@ class ServiceNoteService
         $note->update(['is_active' => true]);
         return $note;
     }
+
+    public function addParticipants(ServiceNote $note, array $employeeIds)
+    {
+        try {
+            $existingEmployeeIds = $note->recipients()->pluck('employee_id')->toArray();
+            $newEmployeeIds = array_diff($employeeIds, $existingEmployeeIds);
+
+            if (!empty($newEmployeeIds)) {
+                // Utilisation de attach pour lier les employés existants
+                $note->recipients()->attach($newEmployeeIds);
+            }
+
+            return $note->load('recipients');
+        } catch (Exception $e) {
+            Log::error('Erreur lors de l\'ajout des participants: ' . $e->getMessage());
+            throw new Exception('Impossible d\'ajouter les participants.');
+        }
+    }
+
+    public function removeParticipants(ServiceNote $note, array $participantIds)
+    {
+        $existingParticipants = $note->recipients()->whereIn('employee_id', $participantIds)->pluck('employee_id');
+        if ($existingParticipants->isNotEmpty()) {
+            $note->recipients()->detach($existingParticipants);
+            return $note->load('recipients');
+        }
+        throw new Exception('Participant non trouvé.');
+    }
+
 }

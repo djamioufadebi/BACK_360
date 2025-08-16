@@ -15,40 +15,27 @@ class MessagesResource extends JsonResource
      */
     public function toArray($request)
     {
-        /** @var Message $message */
-        $message = $this->resource;
+
 
         return [
-            'id' => $message->uuid,
-            'discussion_id' => $message->discussion_id,
-            'sender' => $message->sender ? [
-                'id' => $message->sender->id,
-                'name' => $message->sender->name ?? 'Inconnu',
+            'uuid' => $this->uuid,
+            'id' => $this->id,
+            'discussion_id' => $this->discussion_id,
+            'sender' => $this->sender ? [
+                'id' => $this->sender->id,
+                'name' => $this->sender->first_name ?? 'Inconnu',
+                'last_name' => $this->sender->last_name ?? 'Inconnu',
             ] : null,
-            'content' => $message->content,
-            'read' => $message->read,
-            'read_at' => $message->read_at,
-            'sent_at' => $message->sent_at,
-            'created_at' => $message->created_at,
-            'updated_at' => $message->updated_at,
-
-            'attachments' => AttachmentResource::collection($message->whenLoaded('attachments')),
+            'content' => $this->content,
+            'read' => $this->read,
+            'read_at' => $this->read_at,
+            'sent_at' => $this->sent_at,
+            'created_at' => $this->created_at,
+            'updated_at' => $this->updated_at,
+            'attachments' => AttachmentResource::collection($this->whenLoaded('attachments')),
             'created_by' => $this->when(auth()->check() && auth()->user()->hasRole('admin'), $this->created_by),
             'updated_by' => $this->when(auth()->check() && auth()->user()->hasRole('admin'), $this->updated_by),
         ];
     }
 
-    /**
-     * Customize the response when the resource is a collection.
-     *
-     * @param  \Illuminate\Http\Request  $request
-     * @return array
-     */
-    public function with($request)
-    {
-        return [
-            'success' => true,
-            'message' => 'Données du message récupérées avec succès',
-        ];
-    }
 }

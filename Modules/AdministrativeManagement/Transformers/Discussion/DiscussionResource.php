@@ -29,16 +29,19 @@ class DiscussionResource extends JsonResource
             'archived_at' => $this->archived_at,
             'created_at' => $this->created_at,
             'updated_at' => $this->updated_at,
+            // Nombre des employés associés à la discussion
+            'employee_count' => $this->whenLoaded('employees', fn() => $this->employees->count()),
             'employees' => $this->when(
                 $this->relationLoaded('employees'),
                 fn () => EmployeeResource::collection($this->employees)
             ),
-            'messages' => $this->when(
+            'message_count' => $this->messages()->count(),
+            'unread_message_count' => $this->messages()->where('read', false)->count(),
+            'unread_messages' => $this->whenLoaded('messages', fn () => MessagesResource::collection($this->messages()->where('read', false)->get())),
+            'all_messages' => $this->when(
                 $this->relationLoaded('messages'),
                 fn () => MessagesResource::collection($this->messages)
             ),
-            'message_count' => $this->messages()->count(),
-            'unread_message_count' => $this->messages()->where('read', false)->count(),
             'created_by' => $this->when(auth()->check() && auth()->user()->hasRole('admin'), $this->created_by),
             'updated_by' => $this->when(auth()->check() && auth()->user()->hasRole('admin'), $this->updated_by),
         ];

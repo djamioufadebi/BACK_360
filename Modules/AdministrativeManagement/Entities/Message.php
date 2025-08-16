@@ -19,6 +19,7 @@ class Message extends Model
         'discussion_id',
         'sender_id',
         'content',
+        'read',
          'read_at',
          'sent_at',
          'status',

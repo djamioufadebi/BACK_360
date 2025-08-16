@@ -32,6 +32,8 @@ class StoreServiceNoteRequest extends FormRequest
             'published_at' => ['nullable', 'date'],
             'is_published' => ['nullable', 'boolean'],
             'expiration_date' => ['nullable', 'date', 'after_or_equal:published_at'],
+            'employee_ids' => ['nullable', 'array'],
+            'employee_ids.*' => ['exists:employees,id'],
         ];
     }
 
@@ -48,6 +50,8 @@ class StoreServiceNoteRequest extends FormRequest
             'audience_type.in' => 'Le type d\'audience doit être "all", "department" ou "specific".',
             'expiration_date.after_or_equal' => 'La date d\'expiration doit être postérieure ou égale à la date de publication.',
             'created_by.exists' => 'L\'utilisateur spécifié n\'existe pas.',
+            'employee_ids.required_if' => 'Les identifiants des employés sont requis pour un audience_type "specific".',
+            'employee_ids.*.exists' => 'L\'identifiant de l\'employé spécifié n\'existe pas.',
         ];
     }
 }
