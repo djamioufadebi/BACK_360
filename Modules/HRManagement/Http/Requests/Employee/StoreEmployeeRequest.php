@@ -14,29 +14,31 @@ class StoreEmployeeRequest extends FormRequest
         return true;
     }
 
-        public function rules(): array
-        {
-            return [
-                'department_uuid' => 'required|exists:departments,uuid',
-                'matricule' => 'required|string|max:100|unique:employees,matricule',
-                'cnss_number' => 'required|string|max:100|unique:employees,cnss_number',
-                'last_name' => 'required|string|max:30',
-                'first_name' => 'required|string|max:50',
-                'email' => 'required|email|max:100|unique:employees,email',
-                'phone' => 'required|string|max:30',
-                'ifu' => 'required|string|max:50|unique:employees,ifu',
-                'marital_status' => 'nullable',
-                'sex' => 'nullable|in:M,F',
-                'address' => 'nullable|string',
-                'seniority' => 'nullable|date',
-                'picture_path' => 'nullable|string|max:255',
-                'nationality' => 'nullable|string|max:50',
-                'contact_person' => 'nullable|string|max:100',
-                'active' => 'required|boolean',
-                'system_access' => 'nullable|boolean',
-                'birthday' => 'nullable|date|before:today|after:1900-01-01'
-            ];
-        }
+    public function rules(): array
+    {
+        return [
+            'department_uuid' => 'required|exists:departments,uuid',
+            'matricule' => 'required|string|max:100|unique:employees,matricule',
+            'cnss_number' => 'required|string|max:100|unique:employees,cnss_number',
+            'last_name' => 'required|string|max:30',
+            'first_name' => 'required|string|max:50',
+            'email' => 'required|email|max:100|unique:employees,email',
+            'phone' => 'required|string|max:30',
+            'ifu' => 'required|string|max:50|unique:employees,ifu',
+            'marital_status' => 'nullable',
+            'sex' => 'nullable|in:M,F',
+            'address' => 'nullable|string',
+            'seniority' => 'nullable|date',
+            'picture_path' => 'nullable|string|max:255',
+            'nationality' => 'nullable|string|max:50',
+            'roles' => 'nullable|array',
+            'roles.*' => 'exists:roles,name',
+            'contact_person' => 'nullable|string|max:100',
+            'active' => 'required|boolean',
+            'system_access' => 'nullable|boolean',
+            'birthday' => 'nullable|date|before:today|after:1900-01-01'
+        ];
+    }
 
     /**
      * Obtient les messages d'erreur personnalisés pour les règles de validation.
@@ -67,6 +69,7 @@ class StoreEmployeeRequest extends FormRequest
             'last_name.string' => 'Le nom doit être une chaîne de caractères.',
             'last_name.max' => 'Le nom ne doit pas dépasser 30 caractères.',
 
+
             'first_name.required' => 'Le prénom est obligatoire.',
             'first_name.string' => 'Le prénom doit être une chaîne de caractères.',
             'first_name.max' => 'Le prénom ne doit pas dépasser 50 caractères',
@@ -83,7 +86,8 @@ class StoreEmployeeRequest extends FormRequest
             'ifu.string' => 'Le numéro IFU doit être une chaîne de caractères.',
             'ifu.max' => 'Le numéro IFU ne doit pas dépasser 50 caractères.',
             'ifu.unique' => 'Ce numéro IFU est déjà utilisé.',
-
+            'roles.array' => 'Les rôles doivent être des valeurs valides, tableau',
+            'roles.*.exists' => 'Les rôles n\'existent pas',
             'marital_status.in' => 'Le statut marital doit être : single, married, divorced, ou widowed.',
             'sex.in' => 'Le sexe doit être M ou F.',
             'address.string' => 'L\'adresse doit être une chaîne de caractères.',

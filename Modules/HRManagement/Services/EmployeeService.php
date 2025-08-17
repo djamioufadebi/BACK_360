@@ -43,7 +43,7 @@ class EmployeeService
                         'roles' => $data['roles'] ?? ['employee'],
                     ]);
                     // Synchroniser les rôles si nécessaire
-                    $user->syncRoles(['employee']); // Ajustez selon vos besoins
+                    $user->syncRoles($data['roles']); // Ajustez selon vos besoins
                 }
 
                 return $employee; // Retourner l'employé (avec user si créé)
@@ -89,7 +89,7 @@ class EmployeeService
                         ]);
 
                         // Synchroniser les rôles
-                        $user->syncRoles(['employee']); // Ajustez selon vos besoins
+                        $user->syncRoles($data['roles']); // Ajustez selon vos besoins
                     }
                 } elseif (!$newSystemAccess && $currentSystemAccess) {
                     // Passer de 1 à 0 : supprimer ou désactiver l'utilisateur
@@ -126,5 +126,4 @@ class EmployeeService
             throw $e;
         }
     }
-
 }
