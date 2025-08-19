@@ -1,8 +1,10 @@
 <?php
 
-namespace Modules\AdministrativeManagement\Http\Requests;
+namespace Modules\AdministrativeManagement\Http\Requests\Message;
 
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Contracts\Validation\Validator;
+use Illuminate\Http\Exceptions\HttpResponseException;
 
 class StoreMessagesRequest extends FormRequest
 {
@@ -14,7 +16,29 @@ class StoreMessagesRequest extends FormRequest
     public function rules(): array
     {
         return [
-            // Ajoute tes règles ici
+            'content' => ['required', 'string'],
+            'attachments' => ['nullable', 'array'],
+            'attachments.*' => ['string'],
         ];
+    }
+
+    public function messages(): array
+    {
+        return [
+            'content.required' => 'Le contenu du message est requis.',
+            'content.string' => 'Le contenu doit être une chaîne de caractères.',
+            'attachments.array' => 'Les pièces jointes doivent être un tableau.',
+            'attachments.*.string' => 'Les pièces jointes doivent être des chaînes de caractères.',
+        ];
+    }
+
+    public function failedValidation(Validator $validator)
+    {
+        throw new HttpResponseException(response()->json([
+            'success' => false,
+            'error' => true,
+            'message' => "Erreur de validation",
+            'errorsList' => $validator->errors(),
+        ]));
     }
 }

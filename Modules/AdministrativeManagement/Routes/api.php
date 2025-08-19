@@ -19,6 +19,7 @@ use Modules\AdministrativeManagement\Http\Controllers\ServiceNoteController;
 | is assigned the "api" middleware group. Enjoy building your API!
 |
 */
+
 Route::prefix('v1')->middleware('auth:api')->group(function () {
     // Notes de service
     Route::apiResource('services-notes', ServiceNoteController::class)->except(['show']);
@@ -70,25 +71,30 @@ Route::prefix('v1')->middleware('auth:api')->group(function () {
 
     Route::apiResource('discussions', DiscussionController::class)->except(['create']);
 
-
+    //Get messages of a discussion
     Route::get('discussions/{discussion}/messages', [DiscussionController::class, 'getMessages'])->name('discussions.messages');
 
     //un message de discussion
     Route::get('discussions/{discussion}/messages/{message}', [DiscussionController::class, 'getMessage'])->name('discussions.messages.show');
 
+    //send message
     Route::post('discussions/{discussion}/messages', [DiscussionController::class, 'sendMessage'])->name('discussions.messages.send');
+    //update message
+    Route::put('discussions/{discussion}/messages/{message}/update', [DiscussionController::class, 'updateMessage'])->name('discussions.messages.update');
+    //delete message
+    Route::delete('discussions/{discussion}/messages/{message}/delete', [DiscussionController::class, 'deleteMessage'])->name('discussions.messages.delete');
 
-     Route::put('discussions/{discussion}/messages/{message}/mark-as-read', [MessageController::class, 'markMessageAsRead'])->name('discussions.messages.mark_as_read');
-
-    //disable & enable messages
-    Route::put('discussions/{discussion}/messages/{message}/disable', [MessageController::class, 'disableMessage'])->name('discussions.messages.disable');
-
-    Route::put('discussions/{discussion}/messages/{message}/enable', [MessageController::class, 'enableMessage'])->name('discussions.messages.enable');
-
+    //add participants
     Route::post('discussions/{discussion}/participants', [DiscussionController::class, 'addParticipants'])->name('discussions.add_participants');
-
+    //remove participant
     Route::delete('discussions/{discussion}/participants/{employeeId}', [DiscussionController::class, 'removeParticipant'])->name('discussions.remove_participant');
 
+    //mark message as read
+    Route::put('discussions/{discussion}/messages/{message}/mark-as-read', [MessageController::class, 'markMessageAsRead'])->name('discussions.messages.mark_as_read');
+    //disable & enable messages
+    Route::put('discussions/{discussion}/messages/{message}/disable', [MessageController::class, 'disableMessage'])->name('discussions.messages.disable');
+    //enable message
+    Route::put('discussions/{discussion}/messages/{message}/enable', [MessageController::class, 'enableMessage'])->name('discussions.messages.enable');
 
     Route::get('discussions/{discussion}/search', [DiscussionController::class, 'searchMessages'])->name('discussions.search_messages');
 
@@ -97,6 +103,4 @@ Route::prefix('v1')->middleware('auth:api')->group(function () {
     Route::get('discussions/{discussion}/unread-messages', [MessageController::class, 'getUnreadMessages'])->name('discussions.unread_messages');
 
     Route::apiResource('messages', MessageController::class)->except(['create']);
-
-
 });

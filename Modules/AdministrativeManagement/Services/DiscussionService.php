@@ -94,6 +94,45 @@ class DiscussionService
         }
     }
 
+    public function updateMessage(string $uuid, array $data)
+    {
+        try {
+            $message = $this->repository->findMessageByUuid($uuid);
+            if (!$message) {
+                throw new Exception('Message non trouvé.');
+            }
+            if ($message->sender_id !== auth()->id()) {
+                throw new Exception('Vous n\'êtes pas autorisé à modifier ce message.');
+            }
+            $updatedMessage = $this->repository->updateMessage($uuid, $data);
+            if (isset($data['attachments'])) {
+                $this->repository->attachFiles($updatedMessage->id, $data['attachments']);
+            }
+            return $updatedMessage->load('attachments');
+        } catch (Exception $e) {
+            Log::error('Erreur lors de la mise à jour du message: ' . $e->getMessage());
+            throw new Exception('Impossible de mettre à jour le message.');
+        }
+    }
+
+    public function deleteMessage(string $discussionUuid, string $messageUuid)
+    {
+        try {
+            $message = $this->repository->findMessageByUuid($messageUuid);
+            if (!$message) {
+                throw new Exception('Message non trouvé.');
+            }
+            if ($message->sender_id !== auth()->id()) {
+                throw new Exception('Vous n\'êtes pas autorisé à supprimer ce message.');
+            }
+            $message->delete();
+            return $message;
+        } catch (Exception $e) {
+            Log::error('Erreur lors de la suppression du message: ' . $e->getMessage());
+            throw new Exception('Impossible de supprimer le message.');
+        }
+    }
+
 
     public function deleteDiscussion(string $uuid)
     {
@@ -201,6 +240,4 @@ class DiscussionService
             throw new Exception('Impossible d\'archiver la discussion.');
         }
     }
-
-
 }

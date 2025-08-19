@@ -2,8 +2,9 @@
 
 namespace Modules\AdministrativeManagement\Repositories\Eloquent;
 
+use Exception;
+
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Modules\AdministrativeManagement\Entities\Message;
 use Modules\AdministrativeManagement\Entities\Discussion;
@@ -21,7 +22,11 @@ class DiscussionRepository implements DiscussionInterface
         $discussions = customMultipleResearch(
             $query,
             $request->only([
-            'q', 'filter_by_id', 'sort_by', 'sort_order', 'per_page'
+                'q',
+                'filter_by_id',
+                'sort_by',
+                'sort_order',
+                'per_page'
             ]),
             [
                 'uuid',
@@ -44,6 +49,8 @@ class DiscussionRepository implements DiscussionInterface
         return DiscussionResource::collection($discussions);
     }
 
+
+
     public function create(array $data)
     {
         return Discussion::create($data);
@@ -51,7 +58,20 @@ class DiscussionRepository implements DiscussionInterface
 
     public function findByUuid(string $uuid)
     {
-        return Discussion::with(['employees', 'messages.attachments'])->where('uuid', $uuid)->first();
+        $discussion = Discussion::with(['employees', 'messages.attachments'])->where('uuid', $uuid)->first();
+        if (!$discussion) {
+            throw new Exception('Discussion non trouvée.');
+        }
+        return $discussion;
+    }
+
+    public function findMessageByUuid(string $uuid)
+    {
+        $message = Message::with(['attachments'])->where('uuid', $uuid)->first();
+        if (!$message) {
+            throw new Exception('Message non trouvé.');
+        }
+        return $message;
     }
 
     // Update an existing discussion.
@@ -112,13 +132,38 @@ class DiscussionRepository implements DiscussionInterface
         ]);
     }
 
+
+    public function updateMessage(string $uuid, array $data)
+    {
+        $message = $this->findMessageByUuid($uuid);
+        if (!$message) {
+            throw new Exception('Message non trouvé.');
+        }
+        if ($message->sender_id !== auth()->id()) {
+            throw new Exception('Vous n\'êtes pas autorisé à modifier ce message.');
+        }
+        $message->update($data);
+        return $message;
+    }
+
+    public function deleteMessage(string $uuid)
+    {
+        $message = $this->findMessageByUuid($uuid);
+        if (!$message) {
+            throw new Exception('Message non trouvé.');
+        }
+        if ($message->sender_id !== auth()->id()) {
+            throw new Exception('Vous n\'êtes pas autorisé à supprimer ce message.');
+        }
+        $message->delete();
+        return $message;
+    }
+
+
     public function attachFiles(int $messageId, array $filePaths)
     {
         foreach ($filePaths as $path) {
             MessageAttachment::create(['message_id' => $messageId, 'file_path' => $path]);
         }
     }
-
-
-
 }

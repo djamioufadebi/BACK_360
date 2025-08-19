@@ -5,12 +5,13 @@ namespace Modules\AdministrativeManagement\Http\Controllers;
 use Illuminate\Http\Request;
 use Illuminate\Routing\Controller;
 use Illuminate\Support\Facades\Log;
-use Illuminate\Contracts\Support\Renderable;
 use Symfony\Component\HttpFoundation\Response;
 use Modules\AdministrativeManagement\Services\DiscussionService;
 use Modules\AdministrativeManagement\Http\Requests\SearchMessagesRequest;
 use Modules\AdministrativeManagement\Http\Requests\AddParticipantsRequest;
+use Modules\AdministrativeManagement\Http\Requests\Message\SendMessageRequest;
 use Modules\AdministrativeManagement\Transformers\Discussion\DiscussionResource;
+use Modules\AdministrativeManagement\Http\Requests\Message\UpdateMessagesRequest;
 use Modules\AdministrativeManagement\Http\Requests\Discussion\StoreDiscussionRequest;
 
 class DiscussionController extends Controller
@@ -164,10 +165,10 @@ class DiscussionController extends Controller
      * @bodyParam attachments array nullable Chemins des pièces jointes. Exemple: ["/uploads/file1.pdf"]
      * @response 201 { "success": true, "message": "Message envoyé", "data": {...} }
      */
-    public function sendMessage(Request $request, string $discussion)
+    public function sendMessage(SendMessageRequest $request, string $discussion)
     {
         try {
-            $message = $this->service->sendMessage($discussion, $request->all());
+            $message = $this->service->sendMessage($discussion, $request->validated());
             return successResponse('Message envoyé', $message, Response::HTTP_CREATED);
         } catch (\Throwable $e) {
             Log::error('Erreur lors de l\'envoi du message: ' . $e->getMessage());
@@ -176,7 +177,51 @@ class DiscussionController extends Controller
     }
 
 
-     /**
+    /**
+     * @group Administration - Discussions
+     * @subgroup Gestion des messages
+     * Mettre à jour un message
+     * @authenticated
+     * @urlParam discussion string required L'UUID de la discussion. Exemple: 550e8400-e29b-41d4-a716-446655440000
+     * @urlParam message string required L'UUID du message. Exemple: 550e8400-e29b-41d4-a716-446655440000
+     * @bodyParam content string nullable Nouveau contenu. Exemple: Message modifié
+     * @bodyParam attachments array nullable Nouveaux chemins des pièces jointes. Exemple: ["/uploads/file2.pdf"]
+     * @response 200 { "success": true, "message": "Message mis à jour", "data": {...} }
+     */
+
+    public function updateMessage(UpdateMessagesRequest $request, string $discussion, string $message)
+    {
+        try {
+            $message = $this->service->updateMessage($message, $request->validated());
+            return successResponse('Message mis à jour', $message);
+        } catch (\Throwable $e) {
+            Log::error('Erreur lors de la mise à jour du message: ' . $e->getMessage());
+            return response()->json(['success' => false, 'message' => 'Une erreur est survenue.'], Response::HTTP_INTERNAL_SERVER_ERROR);
+        }
+    }
+
+    /**
+     * @group Administration - Discussions
+     * @subgroup Gestion des messages
+     * Supprimer un message de discussion
+     * @authenticated
+     * @urlParam discussion string required L'UUID de la discussion. Exemple: 550e8400-e29b-41d4-a716-446655440000
+     * @urlParam message string required L'UUID du message. Exemple: 550e8400-e29b-41d4-a716-446655440000
+     * @response 200 { "success": true, "message": "Message récupéré", "data": {...} }
+     */
+    public function deleteMessage(string $discussion, string $message)
+    {
+        try {
+            $message = $this->service->deleteMessage($discussion, $message);
+            return successResponse('Message supprimé', $message);
+        } catch (\Throwable $e) {
+            Log::error('Erreur lors de la suppression du message: ' . $e->getMessage());
+            return response()->json(['success' => false, 'message' => 'Une erreur est survenue.'], Response::HTTP_INTERNAL_SERVER_ERROR);
+        }
+    }
+
+
+    /**
      * @group Administration - Discussions
      * @subgroup Gestion des participants
      * Ajouter des participants à une discussion
@@ -258,5 +303,4 @@ class DiscussionController extends Controller
             return response()->json(['success' => false, 'message' => 'Une erreur est survenue.'], Response::HTTP_INTERNAL_SERVER_ERROR);
         }
     }
-
 }
