@@ -15,6 +15,7 @@ use Modules\HRManagement\Services\GroupService;
 
 use Modules\HRManagement\Transformers\Group\GroupResource;
 use Modules\HRManagement\Http\Requests\Group\StoreGroupRequest;
+use Modules\HRManagement\Http\Requests\Group\AddEmployeeRequest;
 use Modules\HRManagement\Http\Requests\Group\UpdateGroupRequest;
 //php artisan scribe:generate
 /**
@@ -305,10 +306,10 @@ class GroupController extends Controller
      *   "message": "L'employé est déjà dans ce groupe."
      * }
      */
-    public function addEmployeeToGroup(Request $request, Group $group)
+    public function addEmployeeToGroup(AddEmployeeRequest $request, Group $group)
     {
         try {
-            $employeeId = $request->input('employee_id');
+            $employeeId = $request->employee_uuids;
             $group = $this->group_service->addEmployeeToGroup($group->id, $employeeId);
             return successResponse('Employé ajouté au groupe avec succès', new GroupResource($group));
         } catch (\Throwable $e) {
@@ -348,7 +349,7 @@ class GroupController extends Controller
     public function removeEmployeeFromGroup(Group $group, Employee $employee)
     {
         try {
-            $this->group_service->removeEmployeeFromGroup($group->id, $employee->id);
+            $this->group_service->removeEmployeeFromGroup($group->id, $employee->uuid);
             return successResponse('Employé supprimé du groupe avec succès');
         } catch (\Throwable $e) {
             Log::error('Erreur lors de la suppression de l\'employé du groupe: ' . $e->getMessage());
@@ -358,5 +359,4 @@ class GroupController extends Controller
             return response()->json(['success' => false, 'message' => 'Une erreur est survenue.'], Response::HTTP_INTERNAL_SERVER_ERROR);
         }
     }
-
 }

@@ -16,8 +16,8 @@ class AddParticipantsRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'employee_ids' => ['required', 'array', 'exists:employees,id'],
-            'employee_ids.*' => ['integer'],
+            'employee_uuids' => ['required', 'array', 'exists:employees,uuid'],
+            'employee_uuids.*' => ['string'],
         ];
     }
 
@@ -29,10 +29,10 @@ class AddParticipantsRequest extends FormRequest
     public function messages()
     {
         return [
-            'employee_ids.required' => 'La liste des IDs des employés est requise.',
-            'employee_ids.array' => 'Les IDs doivent être fournis sous forme de tableau.',
-            'employee_ids.exists' => 'Un ou plusieurs IDs d\'employés n\'existent pas.',
-            'employee_ids.*.integer' => 'Chaque ID doit être un entier.',
+            'employee_uuids.required' => 'La liste des UUID des employés est requise.',
+            'employee_uuids.array' => 'Les UUID doivent être fournis sous forme de tableau.',
+            'employee_uuids.exists' => 'Un ou plusieurs UUID d\'employés n\'existent pas.',
+            'employee_uuids.*.string' => 'Chaque UUID doit être une chaîne de caractères.',
         ];
     }
 
@@ -52,5 +52,4 @@ class AddParticipantsRequest extends FormRequest
             'errors' => $validator->errors(),
         ], 422));
     }
-
 }

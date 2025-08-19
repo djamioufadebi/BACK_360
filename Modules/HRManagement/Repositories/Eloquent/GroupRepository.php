@@ -38,30 +38,41 @@ class GroupRepository implements GroupRepositoryInterface
 
     public function createGroup(array $data): Group
     {
-        return Group::create($data);
+        $group = Group::create($data);
+        //chargé les données de l'employé
+        $group->load('employees');
+        return $group;
     }
 
     public function findGroupByUuid($uuid): ?Group
     {
-        return Group::where('uuid', $uuid)->first();
+        //chargé les données de l'employé
+        $group = Group::where('uuid', $uuid)->first();
+        $group->load('employees');
+        return $group;
     }
 
     public function findGroupById($id): ?Group
     {
-        return Group::find($id);
+        //chargé les données de l'employé
+        $group = Group::find($id);
+        $group->load('employees');
+        return $group;
     }
 
     public function updateGroup($id, array $data): ?Group
     {
         $group = $this->findGroupById($id);
         $group->update($data);
+        //chargé les données de l'employé
+        $group->load('employees');
         return $group;
     }
 
     public function deleteGroup($id): bool
     {
         $group = $this->findGroupById($id);
+        $group->employees()->detach();
         return $group ? $group->delete() : false;
     }
-
 }

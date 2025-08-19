@@ -234,7 +234,7 @@ class DiscussionController extends Controller
     public function addParticipants(AddParticipantsRequest $request, string $discussion)
     {
         try {
-            $discussion = $this->service->addParticipants($discussion, $request->validated('employee_ids'));
+            $discussion = $this->service->addParticipants($discussion, $request->validated('employee_uuids'));
             return successResponse('Participants ajoutés', new DiscussionResource($discussion));
         } catch (\Throwable $e) {
             Log::error('Erreur lors de l\'ajout des participants: ' . $e->getMessage());
@@ -252,10 +252,10 @@ class DiscussionController extends Controller
      * @response 200 { "success": true, "message": "Participant supprimé", "data": {...} }
      * @response 404 { "success": false, "message": "Discussion ou participant non trouvé." }
      */
-    public function removeParticipant(string $discussion, int $employeeId)
+    public function removeParticipant(string $discussion, array $employeeUuid)
     {
         try {
-            $discussion = $this->service->removeParticipant($discussion, $employeeId);
+            $discussion = $this->service->removeParticipant($discussion, $employeeUuid);
             return successResponse('Participant supprimé', new DiscussionResource($discussion));
         } catch (\Throwable $e) {
             Log::error('Erreur lors de la suppression du participant: ' . $e->getMessage());

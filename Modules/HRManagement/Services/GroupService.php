@@ -2,18 +2,18 @@
 
 namespace Modules\HRManagement\Services;
 
+use Exception;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Log;
 use Modules\HRManagement\Entities\Employee;
-use Symfony\Component\HttpFoundation\Response;
 
+use Symfony\Component\HttpFoundation\Response;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Modules\HRManagement\Repositories\Eloquent\GroupRepository;
 
 class GroupService
 {
     protected $groupRepository;
-
 
     public function __construct(GroupRepository $groupRepository)
     {
@@ -30,7 +30,12 @@ class GroupService
     public function createGroup(array $data)
     {
         try {
-            return $this->groupRepository->createGroup($data);
+
+            $group = $this->groupRepository->createGroup($data);
+            if (isset($data['employee_uuids']) && !empty($data['employee_uuids'])) {
+                $this->addEmployeeToGroup($group->id, $data['employee_uuids']);
+            }
+            return $group;
         } catch (\Throwable $e) {
             Log::error('Service : Erreur lors de la création du groupe: ' . $e->getMessage());
             throw new \RuntimeException('Une erreur est survenue lors de la création du groupe.', Response::HTTP_INTERNAL_SERVER_ERROR);
@@ -53,7 +58,13 @@ class GroupService
     {
         try {
             $group = $this->groupRepository->findGroupById($id);
+            if (isset($data['employee_uuids']) && !empty($data['employee_uuids'])) {
+                $this->removeEmployeeFromGroup($group->id, $data['employee_uuids']);
+            }
             $group->update($data);
+            if (isset($data['employee_uuids']) && !empty($data['employee_uuids'])) {
+                $this->addEmployeeToGroup($group->id, $data['employee_uuids']);
+            }
             return $group;
         } catch (\Throwable $e) {
             Log::error('Service : Erreur lors de la mise à jour du groupe: ' . $e->getMessage());
@@ -66,6 +77,7 @@ class GroupService
     {
         try {
             $group = $this->groupRepository->findGroupById($id);
+            $group->employees()->detach();
             $group->delete();
         } catch (\Throwable $e) {
             Log::error('Service : Erreur lors de la suppression du groupe: ' . $e->getMessage());
@@ -73,12 +85,26 @@ class GroupService
         }
     }
 
+    public function findEmployeeIds(array $employeeUuids)
+    {
+        try {
+            $employees = Employee::whereIn('uuid', $employeeUuids)->get();
+            if ($employees->count() != count($employeeUuids)) {
+                throw new Exception('Un ou plusieurs employés non trouvés.');
+            }
+            return $employees->pluck('id')->toArray();
+        } catch (Exception $e) {
+            Log::error('Erreur lors de la récupération des identifiants des employés: ' . $e->getMessage());
+            throw new Exception('Impossible de récupérer les identifiants des employés.');
+        }
+    }
 
-    public function addEmployeeToGroup($groupId, $employeeId)
+
+    public function addEmployeeToGroup($groupId, $employeeUuid)
     {
         try {
             $group = $this->groupRepository->findGroupById($groupId);
-            $employee = Employee::findOrFail($employeeId);
+            $employeeId = $this->findEmployeeIds($employeeUuid);
             if ($group->employees()->where('employee_id', $employeeId)->exists()) {
                 throw new \Exception('L\'employé est déjà dans ce groupe.', Response::HTTP_UNPROCESSABLE_ENTITY);
             }
@@ -91,10 +117,11 @@ class GroupService
     }
 
 
-    public function removeEmployeeFromGroup($groupId, $employeeId)
+    public function removeEmployeeFromGroup($groupId, $employeeUuid)
     {
         try {
             $group = $this->groupRepository->findGroupById($groupId);
+            $employeeId = $this->findEmployeeIds($employeeUuid);
             if (!$group->employees()->where('employee_id', $employeeId)->exists()) {
                 throw new \Exception('L\'employé n\'est pas dans ce groupe.', Response::HTTP_NOT_FOUND);
             }
@@ -104,6 +131,4 @@ class GroupService
             throw $e;
         }
     }
-
-
 }

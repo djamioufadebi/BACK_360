@@ -18,13 +18,31 @@ class AnnounceRepository implements AnnounceInterface
         $announces = customMultipleResearch(
             $query,
             $request->only([
-            'q', 'filter_by_id', 'sort_by', 'sort_order', 'per_page'
+                'q',
+                'filter_by_id',
+                'sort_by',
+                'sort_order',
+                'per_page'
             ]),
             [
-            'name', 'description', 'department_manager',
-            'title', 'slug', 'content', 'priority', 'category', 'visibility_scope',
-            'target_departments', 'published_by', 'publish_at', 'expiration_date',
-            'is_archived', 'file_path', 'created_by', 'updated_by', 'status'
+                'name',
+                'description',
+                'department_manager',
+                'title',
+                'slug',
+                'content',
+                'priority',
+                'category',
+                'visibility_scope',
+                'target_departments',
+                'published_by',
+                'publish_at',
+                'expiration_date',
+                'is_archived',
+                'file_path',
+                'created_by',
+                'updated_by',
+                'status'
             ],
             'id'
         );

@@ -12,11 +12,12 @@ use Modules\AdministrativeManagement\Transformers\Event\EventResource;
 use Modules\AdministrativeManagement\Http\Requests\Event\StoreEventRequest;
 use Modules\AdministrativeManagement\Http\Requests\Event\UpdateEventRequest;
 use Modules\AdministrativeManagement\Http\Requests\Event\AddParticipantsRequest;
+use Modules\AdministrativeManagement\Http\Requests\Event\PublishEventRequest;
 use Modules\AdministrativeManagement\Transformers\EventReport\EventReportResource;
 
 class EventController extends Controller
 {
-   protected EventService $service;
+    protected EventService $service;
 
     public function __construct(EventService $service)
     {
@@ -196,7 +197,7 @@ class EventController extends Controller
     {
         try {
             $event = $this->service->findEventByUuid($uuid);
-            $event = $this->service->addParticipants($event, $request->validated('employee_ids'));
+            $event = $this->service->addParticipants($event, $request->validated('employee_uuids'));
             Log::info('Participants ajoutés avec succès');
             return successResponse('Participants ajoutés avec succès', new EventResource($event));
         } catch (\Throwable $e) {
@@ -225,11 +226,11 @@ class EventController extends Controller
      *   "message": "Événement ou participant non trouvé."
      * }
      */
-    public function removeParticipant($uuid, $participantId)
+    public function removeParticipant($uuid, array $participantUuid)
     {
         try {
             $event = $this->service->findEventByUuid($uuid);
-            $this->service->removeParticipant($event, $participantId);
+            $this->service->removeParticipant($event, $participantUuid);
             return successResponse('Participant supprimé avec succès');
         } catch (\Throwable $e) {
             Log::error('Erreur lors de la suppression du participant: ' . $e->getMessage());
@@ -481,10 +482,10 @@ class EventController extends Controller
      *   "message": "Événement non trouvé."
      * }
      */
-    public function publish($uuid)
+    public function publish(PublishEventRequest $request, $uuid)
     {
         try {
-            $event = $this->service->publishEvent($uuid);
+            $event = $this->service->publishEvent($uuid, $request->validated());
             return successResponse('Événement publié avec succès', new EventResource($event));
         } catch (\Throwable $e) {
             Log::error('Erreur lors de la publication de l\'événement: ' . $e->getMessage());
@@ -522,11 +523,11 @@ class EventController extends Controller
         try {
             $event = $this->service->startEvent($uuid);
             return successResponse('Événement démarré avec succès', new EventResource($event));
-       } catch (\Throwable $e) {
-           Log::error('Erreur lors du démarrage de l\'événement: ' . $e->getMessage());
-           return response()->json(['success' => false, 'message' => 'Événement non trouvé.'], Response::HTTP_NOT_FOUND);
-       }
-   }
+        } catch (\Throwable $e) {
+            Log::error('Erreur lors du démarrage de l\'événement: ' . $e->getMessage());
+            return response()->json(['success' => false, 'message' => 'Événement non trouvé.'], Response::HTTP_NOT_FOUND);
+        }
+    }
 
     /**
      * @group Administration - Événements
@@ -662,5 +663,4 @@ class EventController extends Controller
             return response()->json(['success' => false, 'message' => 'Événement non trouvé.'], Response::HTTP_NOT_FOUND);
         }
     }
-
 }

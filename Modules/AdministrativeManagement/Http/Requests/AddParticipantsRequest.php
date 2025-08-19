@@ -11,19 +11,19 @@ class AddParticipantsRequest extends FormRequest
         return true;
     }
 
-   public function rules()
+    public function rules()
     {
         return [
-            'employee_ids' => ['required', 'array', 'min:1'],
-            'employee_ids.*' => ['exists:employees,id'],
+            'employee_uuids' => ['required', 'array', 'min:1'],
+            'employee_uuids.*' => ['exists:employees,uuid'],
         ];
     }
 
     public function messages()
     {
         return [
-            'employee_ids.required' => 'Au moins un employé doit être sélectionné.',
-            'employee_ids.*.exists' => 'Un ou plusieurs employés spécifiés n\'existent pas.',
+            'employee_uuids.required' => 'Au moins un employé doit être sélectionné.',
+            'employee_uuids.*.exists' => 'Un ou plusieurs employés spécifiés n\'existent pas.',
         ];
     }
 }

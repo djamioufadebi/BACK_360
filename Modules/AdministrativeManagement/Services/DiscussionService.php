@@ -5,6 +5,7 @@ namespace Modules\AdministrativeManagement\Services;
 use Exception;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Log;
+use Modules\HRManagement\Entities\Employee;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Modules\AdministrativeManagement\Repositories\Eloquent\DiscussionRepository;
 
@@ -180,13 +181,29 @@ class DiscussionService
         }
     }
 
-    public function addParticipants(string $discussionUuid, array $employeeIds)
+    public function findEmployeeIds(array $employeeUuids)
+    {
+        try {
+            $employees = Employee::whereIn('uuid', $employeeUuids)->get();
+            if ($employees->count() != count($employeeUuids)) {
+                throw new Exception('Un ou plusieurs employés non trouvés.');
+            }
+            return $employees->pluck('id')->toArray();
+        } catch (Exception $e) {
+            Log::error('Erreur lors de la récupération des identifiants des employés: ' . $e->getMessage());
+            throw new Exception('Impossible de récupérer les identifiants des employés.');
+        }
+    }
+
+    public function addParticipants(string $discussionUuid, array $employeeUuids)
     {
         try {
             $discussion = $this->repository->findByUuid($discussionUuid);
             if (!$discussion) {
                 throw new Exception('Discussion non trouvée.');
             }
+            //utiliser les ids des employés ici
+            $employeeIds = $this->findEmployeeIds($employeeUuids);
             $discussion->employees()->syncWithoutDetaching($employeeIds);
             return $discussion->load('employees');
         } catch (Exception $e) {
@@ -195,14 +212,16 @@ class DiscussionService
         }
     }
 
-    public function removeParticipant(string $discussionUuid, int $employeeId)
+    public function removeParticipant(string $discussionUuid, array $employeeUuids)
     {
         try {
             $discussion = $this->repository->findByUuid($discussionUuid);
             if (!$discussion) {
                 throw new Exception('Discussion non trouvée.');
             }
-            $discussion->employees()->detach($employeeId);
+            //utiliser les ids des employés ici
+            $employeeIds = $this->findEmployeeIds($employeeUuids);
+            $discussion->employees()->detach($employeeIds);
             return $discussion->load('employees');
         } catch (Exception $e) {
             Log::error('Erreur lors de la suppression du participant: ' . $e->getMessage());

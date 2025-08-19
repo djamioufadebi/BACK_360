@@ -18,6 +18,7 @@ class EmployeeResource extends JsonResource
     {
         return [
             'uuid' => $this->uuid,
+            'id'   => $this->id,
             'matricule' => $this->matricule,
             // Champs sensibles masqués sauf pour les admins
             'cnss_number' => $this->when(auth()->check() && auth()->user()->hasRole('admin'), $this->cnss_number),

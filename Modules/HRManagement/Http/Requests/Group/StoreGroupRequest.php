@@ -8,7 +8,7 @@ use Illuminate\Http\Exceptions\HttpResponseException;
 
 class StoreGroupRequest extends FormRequest
 {
-       public function authorize(): bool
+    public function authorize(): bool
     {
         return true;
     }
@@ -18,6 +18,8 @@ class StoreGroupRequest extends FormRequest
         return [
             'name' => 'required|string|unique:groups,name',
             'description' => 'nullable|string',
+            'employee_uuids' => 'nullable|array',
+            'employee_uuids.*' => 'exists:employees,uuid',
         ];
     }
 
@@ -29,12 +31,13 @@ class StoreGroupRequest extends FormRequest
             'name.max' => 'Le nom du groupe ne peut pas dépasser 100 caractères.',
             'name.unique' => 'Un groupe avec ce nom existe déjà.',
             'description.string' => 'La description doit être une chaîne de caractères.',
-            'created_by.required' => 'L\'ID de l\'utilisateur créateur est requis.',
-            'created_by.exists' => 'L\'ID de l\'utilisateur créateur doit exister.',
+            'employee_uuids.array' => 'Les identifiants des employés doivent être un tableau.',
+            'employee_uuids.*.exists' => 'Un des identifiants des employés n\'existe pas.',
         ];
     }
 
-    public function failedValidation(Validator $validator){
+    public function failedValidation(Validator $validator)
+    {
         throw new HttpResponseException(response()->json([
             'success' => false,
             'error' => true,
@@ -42,5 +45,4 @@ class StoreGroupRequest extends FormRequest
             'errorsList' => $validator->errors(),
         ]));
     }
-
 }

@@ -5,6 +5,7 @@ namespace Modules\AdministrativeManagement\Services;
 use Exception;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Log;
+use Modules\HRManagement\Entities\Employee;
 use Modules\AdministrativeManagement\Entities\Event;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Modules\AdministrativeManagement\Repositories\Eloquent\EventRepository;
@@ -42,21 +43,35 @@ class EventService
         return $this->repository->findEventByUuid($uuid);
     }
 
+    public function findEmployeeIds(array $employeeUuids)
+    {
+        try {
+            $employees = Employee::whereIn('uuid', $employeeUuids)->get();
+            if ($employees->count() != count($employeeUuids)) {
+                throw new Exception('Un ou plusieurs employés non trouvés.');
+            }
+            return $employees->pluck('id')->toArray();
+        } catch (Exception $e) {
+            Log::error('Erreur lors de la récupération des identifiants des employés: ' . $e->getMessage());
+            throw new Exception('Impossible de récupérer les identifiants des employés.');
+        }
+    }
+
     /**
      * Ajouter des participants à un événement.
      */
-   public function addParticipants(Event $event, array $employeeIds)
+    public function addParticipants(Event $event, array $employeeUuids)
     {
         try {
+
             // Récupérer les employee_ids existants pour éviter les doublons
             $existingEmployeeIds = $event->recipients()->pluck('employee_id')->toArray();
-            $newEmployeeIds = array_diff($employeeIds, $existingEmployeeIds);
+            $newEmployeeIds = array_diff($this->findEmployeeIds($employeeUuids), $existingEmployeeIds);
 
             if (!empty($newEmployeeIds)) {
                 $recipientsData = array_map(fn($employeeId) => ['employee_id' => $employeeId], $newEmployeeIds);
                 $event->recipients()->createMany($recipientsData); // Insérer uniquement les nouveaux
             }
-
             return $event->load('recipients.employee');
         } catch (Exception $e) {
             Log::error('Erreur lors de l\'ajout des participants: ' . $e->getMessage());
@@ -67,13 +82,19 @@ class EventService
     /**
      * Supprimer un participant d'un événement.
      */
-    public function removeParticipant(Event $event, int $participantId)
+    public function removeParticipant(Event $event, array $participantUuids)
     {
-        if ($event->recipients()->where('employee_id', $participantId)->exists()) {
-            $event->recipients()->detach($participantId);
-            return $event->load('recipients.employee');
+        try {
+            $participantId = $this->findEmployeeIds($participantUuids);
+            if ($event->recipients()->where('employee_id', $participantId)->exists()) {
+                $event->recipients()->detach($participantId);
+                return $event->load('recipients.employee');
+            }
+            throw new Exception('Participant non trouvé.');
+        } catch (Exception $e) {
+            Log::error('Erreur lors de la suppression du participant: ' . $e->getMessage());
+            throw new Exception('Impossible de supprimer le participant.');
         }
-        throw new Exception('Participant non trouvé.');
     }
 
     public function updateEvent($uuid, array $data)
@@ -81,8 +102,8 @@ class EventService
         try {
             $event = $this->findEventByUuid($uuid);
             $event->update($data);
-            if (isset($data['employee_ids']) && !empty($data['employee_ids'])) {
-                $this->addParticipants($event, $data['employee_ids']);
+            if (isset($data['employee_uuids']) && !empty($data['employee_uuids'])) {
+                $this->addParticipants($event, $data['employee_uuids']);
             }
             return $event->load('recipients.employee');
         } catch (Exception $e) {
@@ -124,7 +145,7 @@ class EventService
         }
     }
 
-    public function publishEvent($uuid)
+    public function publishEvent($uuid, array $data)
     {
         try {
             $event = $this->findEventByUuid($uuid);
@@ -132,6 +153,9 @@ class EventService
                 'published_by' => auth()->id(),
                 'status' => 'published'
             ]);
+            if (isset($data['employee_uuids']) && !empty($data['employee_uuids'])) {
+                $this->addParticipants($event, $data['employee_uuids']);
+            }
             return $event->load('recipients.employee');
         } catch (Exception $e) {
             Log::error('Erreur lors de la publication de l\'événement: ' . $e->getMessage());

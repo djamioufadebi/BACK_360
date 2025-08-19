@@ -16,21 +16,22 @@ class AddRecipientRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'employee_ids' => ['required', 'array'],
-            'employee_ids.*' => ['exists:employees,id'],
+            'employee_uuids' => ['required', 'array'],
+            'employee_uuids.*' => ['exists:employees,uuid'],
         ];
     }
 
     public function messages(): array
     {
         return [
-            'employee_ids.required' => 'Le champ des identifiants des employés est requis.',
-            'employee_ids.array' => 'Les identifiants des employés doivent être un tableau.',
-            'employee_ids.*.exists' => 'L\'identifiant de l\'employé spécifié n\'existe pas.',
+            'employee_uuids.required' => 'Le champ des identifiants des employés est requis.',
+            'employee_uuids.array' => 'Les identifiants des employés doivent être un tableau.',
+            'employee_uuids.*.exists' => 'L\'identifiant de l\'employé spécifié n\'existe pas.',
         ];
     }
 
-     public function failedValidation(Validator $validator){
+    public function failedValidation(Validator $validator)
+    {
         throw new HttpResponseException(response()->json([
             'success' => false,
             'error' => true,
@@ -38,5 +39,4 @@ class AddRecipientRequest extends FormRequest
             'errorsList' => $validator->errors(),
         ]));
     }
-
 }
