@@ -31,11 +31,8 @@ class ServiceNoteService
             $note = $this->repository->createNote($data);
 
             // Gestion des destinataires selon audience_type
-            if ( isset($data['employee_ids']) && !empty($data['employee_ids'])) {
-                $this->addParticipants($note, $data['employee_ids']);
-            } else  {
-                $allEmployees = Employee::pluck('id')->toArray();
-                $this->addParticipants($note, $allEmployees);
+            if (isset($data['employee_uuids']) && !empty($data['employee_uuids'])) {
+                $this->addParticipants($note, $data['employee_uuids']);
             }
 
             return $note->load('recipients');
@@ -44,6 +41,22 @@ class ServiceNoteService
             throw $e;
         }
     }
+
+
+    public function findEmployeeIds(array $employeeUuids)
+    {
+        try {
+            $employees = Employee::whereIn('uuid', $employeeUuids)->get();
+            if ($employees->count() != count($employeeUuids)) {
+                throw new Exception('Un ou plusieurs employés non trouvés.');
+            }
+            return $employees->pluck('id')->toArray();
+        } catch (Exception $e) {
+            Log::error('Erreur lors de la récupération des identifiants des employés: ' . $e->getMessage());
+            throw new Exception('Impossible de récupérer les identifiants des employés.');
+        }
+    }
+
 
     public function findNoteByUuid($uuid)
     {
@@ -54,16 +67,12 @@ class ServiceNoteService
     {
         try {
             $note = $this->findNoteByUuid($uuid);
-            if ( isset($data['employee_ids']) && !empty($data['employee_ids'])) {
-                $this->addParticipants($note, $data['employee_ids']);
-            }
-            else {
-                $allEmployees = Employee::pluck('id')->toArray();
-                $note->recipients()->sync($allEmployees);
+            if (isset($data['employee_uuids']) && !empty($data['employee_uuids'])) {
+                $this->addParticipants($note, $data['employee_uuids']);
             }
 
-            if (isset($data['employee_ids_to_remove']) && !empty($data['employee_ids_to_remove'])) {
-                $this->removeParticipants($note, $data['employee_ids_to_remove']);
+            if (isset($data['employee_uuids_to_remove']) && !empty($data['employee_uuids_to_remove'])) {
+                $this->removeParticipants($note, $data['employee_uuids_to_remove']);
             }
 
             $note->update($data);
@@ -81,15 +90,17 @@ class ServiceNoteService
         $note->delete();
     }
 
-    public function publishNote($uuid)
+    public function publishNote($uuid, array $data)
     {
         $note = $this->findNoteByUuid($uuid);
+        $employeeIds = $this->findEmployeeIds($data['employee_uuids']);
         $note->update([
             'published_at' => now(),
             'status' => 'published',
             'is_published' => true
         ]);
-        return $note;
+        $this->addParticipants($note, $employeeIds);
+        return $note->load('recipients');
     }
 
     public function disableNote($uuid)
@@ -162,11 +173,11 @@ class ServiceNoteService
         }
     }
 
-    public function addParticipants(ServiceNote $note, array $employeeIds)
+    public function addParticipants(ServiceNote $note, array $employeeUuids)
     {
         try {
             $existingEmployeeIds = $note->recipients()->pluck('employee_id')->toArray();
-            $newEmployeeIds = array_diff($employeeIds, $existingEmployeeIds);
+            $newEmployeeIds = array_diff($employeeUuids, $existingEmployeeIds);
 
             if (!empty($newEmployeeIds)) {
                 // Utilisation de attach pour lier les employés existants
@@ -180,8 +191,9 @@ class ServiceNoteService
         }
     }
 
-    public function removeParticipants(ServiceNote $note, array $participantIds)
+    public function removeParticipants(ServiceNote $note, array $participantUuids)
     {
+        $participantIds = $this->findEmployeeIds($participantUuids);
         $existingParticipants = $note->recipients()->whereIn('employee_id', $participantIds)->pluck('employee_id');
         if ($existingParticipants->isNotEmpty()) {
             $note->recipients()->detach($existingParticipants);
@@ -189,5 +201,4 @@ class ServiceNoteService
         }
         throw new Exception('Participant non trouvé.');
     }
-
 }

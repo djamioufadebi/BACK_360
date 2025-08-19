@@ -109,9 +109,9 @@ class EventController extends Controller
      * @bodyParam end_time timestamp required Date et heure de fin. Exemple: 2025-08-12T11:00:00Z
      * @bodyParam duration_minutes int nullable Durée en minutes. Exemple: 60
      * @bodyParam participants_limit int nullable Limite de participants. Exemple: 10
-     * @bodyParam host_id int required ID de l'hôte. Exemple: 1
+     * @bodyParam host_id string required ID de l'hôte. Exemple: "550e8400-e29b-41d4-a716-446655440000"
      * @bodyParam event_tags json nullable Tags. Exemple: ["projet", "équipe"]
-     * @bodyParam created_by int required L'ID de l'utilisateur créateur. Exemple: 1
+     * @bodyParam employee_uuids array nullable Liste des UUID des employés à ajouter. Exemple: ["550e8400-e29b-41d4-a716-446655440001", "550e8400-e29b-41d4-a716-446655440002"]
      *
      * @response 201 {
      *   "success": true,
@@ -170,7 +170,7 @@ class EventController extends Controller
      *
      * @authenticated
      * @urlParam uuid string required L'UUID de l'événement. Exemple: 550e8400-e29b-41d4-a716-446655440000
-     * @bodyParam employee_ids array required Liste des IDs des employés à ajouter. Exemple: [1, 2]
+     * @bodyParam employee_uuids array required Liste des UUID des employés à ajouter. Exemple: ["550e8400-e29b-41d4-a716-446655440001", "550e8400-e29b-41d4-a716-446655440002"]
      *
      * @response 200 {
      *   "success": true,
@@ -190,7 +190,7 @@ class EventController extends Controller
      * @response 422 {
      *   "success": false,
      *   "message": "Les données fournies ne sont pas valides.",
-     *   "errors": {"employee_ids": ["La liste des IDs est requise."]}
+     *   "errors": {"employee_uuids": ["La liste des UUID est requise."]}
      * }
      */
     public function addParticipants(AddParticipantsRequest $request, $uuid)
@@ -215,7 +215,7 @@ class EventController extends Controller
      *
      * @authenticated
      * @urlParam uuid string required L'UUID de l'événement. Exemple: 550e8400-e29b-41d4-a716-446655440000
-     * @urlParam participantId int required L'ID de l'employé à supprimer. Exemple: 1
+     * @urlParam participantUuid string required L'UUID de l'employé à supprimer. Exemple: "550e8400-e29b-41d4-a716-446655440001"
      *
      * @response 200 {
      *   "success": true,

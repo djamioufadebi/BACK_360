@@ -31,14 +31,15 @@ class UpdateServiceNoteRequest extends FormRequest
             'audience_type' => ['nullable', 'string', 'in:public,private,specific'],
             'published_at' => ['nullable', 'date'],
             'expiration_date' => ['nullable', 'date', 'after_or_equal:published_at'],
-            'employee_ids' => ['nullable', 'array', 'required_if:audience_type,private'],
-            'employee_ids.*' => ['exists:employees,id'],
-            'employee_ids_to_remove' => ['sometimes', 'array'],
-            'employee_ids_to_remove.*' => ['exists:employees,id'],
+            'employee_uuids' => ['nullable', 'array', 'required_if:audience_type,private'],
+            'employee_uuids.*' => ['exists:employees,uuid'],
+            'employee_uuids_to_remove' => ['sometimes', 'array'],
+            'employee_uuids_to_remove.*' => ['exists:employees,uuid'],
         ];
     }
 
-    public function failedValidation(Validator $validator){
+    public function failedValidation(Validator $validator)
+    {
         throw new HttpResponseException(response()->json([
             'success' => false,
             'error' => true,
@@ -66,11 +67,11 @@ class UpdateServiceNoteRequest extends FormRequest
 
             'created_by.exists' => 'L\'utilisateur spécifié n\'existe pas.',
 
-            'employee_ids.required_if' => 'Les identifiants des employés sont requis pour un audience_type "private".',
+            'employee_uuids.required_if' => 'Les identifiants des employés sont requis pour un audience_type "private".',
 
-            'employee_ids.*.exists' => 'L\'identifiant de l\'employé spécifié n\'existe pas.',
+            'employee_uuids.*.exists' => 'L\'identifiant de l\'employé spécifié n\'existe pas.',
 
-            'employee_ids_to_remove.*.exists' => 'L\'identifiant de l\'employé à retirer n\'existe pas.',
+            'employee_uuids_to_remove.*.exists' => 'L\'identifiant de l\'employé à retirer n\'existe pas.',
         ];
     }
 }

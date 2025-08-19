@@ -11,13 +11,14 @@ use Modules\AdministrativeManagement\Services\ServiceNoteService;
 use Modules\AdministrativeManagement\Http\Requests\AddRecipientRequest;
 
 use Modules\AdministrativeManagement\Http\Requests\RemoveRecipientRequest;
+use Modules\AdministrativeManagement\Http\Requests\Note\PublishNoteRequest;
 use Modules\AdministrativeManagement\Http\Requests\Note\StoreServiceNoteRequest;
 use Modules\AdministrativeManagement\Http\Requests\Note\UpdateServiceNoteRequest;
 use Modules\AdministrativeManagement\Transformers\ServiceNote\ServiceNoteResource;
 
 class ServiceNoteController extends Controller
 {
-   protected ServiceNoteService $service_note;
+    protected ServiceNoteService $service_note;
 
     public function __construct(ServiceNoteService $service_note)
     {
@@ -92,7 +93,7 @@ class ServiceNoteController extends Controller
      * @authenticated
      * @bodyParam title string required Le titre de la note. Max 255 caractères. Exemple: Note hebdo
      * @bodyParam content string required Le contenu de la note. Exemple: Réunion à 10h
-    * @bodyParam audience_type string nullable Type d'audience. Valeurs possibles: all, department, specific. Par défaut: all. Exemple: all
+     * @bodyParam audience_type string nullable Type d'audience. Valeurs possibles: all, department, specific. Par défaut: all. Exemple: all
      * @bodyParam published_at timestamp nullable Date de publication. Exemple: 2025-08-12T10:00:00Z
      * @bodyParam expiration_date timestamp nullable Date d'expiration. Exemple: 2025-08-15T00:00:00Z
      * @bodyParam employee_ids array nullable IDs des employés pour audience_type=specific. Exemple: [1, 2]
@@ -104,14 +105,14 @@ class ServiceNoteController extends Controller
      * @response 422 {
      *   "success": false,
      *   "message": "Les données fournies ne sont pas valides.",
-    *   "errors": {
-    *     "title": [
-    *       "Le champ titre est obligatoire."
-    *     ],
-    *     "content": [
-    *       "Le champ contenu est obligatoire."
-    *     ]
-    *   }
+     *   "errors": {
+     *     "title": [
+     *       "Le champ titre est obligatoire."
+     *     ],
+     *     "content": [
+     *       "Le champ contenu est obligatoire."
+     *     ]
+     *   }
      * }
      * @response 500 {
      *   "success": false,
@@ -188,8 +189,8 @@ class ServiceNoteController extends Controller
      * @bodyParam audience_type string nullable Nouveau type d'audience. Valeurs possibles: all, department, specific. Exemple: department
      * @bodyParam published_at timestamp nullable Nouvelle date de publication. Exemple: 2025-08-12T11:00:00Z
      * @bodyParam expiration_date timestamp nullable Nouvelle date d'expiration. Exemple: 2025-08-16T00:00:00Z
-     * @bodyParam employee_ids array nullable IDs des employés à ajouter pour audience_type=specific. Exemple: [1, 2]
-     * @bodyParam employee_ids_to_remove array nullable IDs des employés à retirer. Exemple: [3]
+     * @bodyParam employee_uuids array nullable IDs des employés à ajouter pour audience_type=specific. Exemple: ["550e8400-e29b-41d4-a716-446655440001", "550e8400-e29b-41d4-a716-446655440002"]
+     * @bodyParam employee_uuids_to_remove array nullable IDs des employés à retirer. Exemple: ["550e8400-e29b-41d4-a716-446655440003"]
      * @response 200 {
      *   "success": true,
      *   "message": "Note mise à jour avec succès",
@@ -260,6 +261,7 @@ class ServiceNoteController extends Controller
      *
      * @authenticated
      * @urlParam uuid string required L'UUID de la note. Exemple: 550e8400-e29b-41d4-a716-446655440000
+     * @bodyParam employee_uuids array nullable Les identifiants des employés à publier. Exemple: ["550e8400-e29b-41d4-a716-446655440001", "550e8400-e29b-41d4-a716-446655440002"]
      *
      * @response 200 {
      *   "success": true,
@@ -274,10 +276,10 @@ class ServiceNoteController extends Controller
      *   "message": "Note non trouvée."
      * }
      */
-    public function publish($uuid)
+    public function publish(PublishNoteRequest $request, $uuid)
     {
         try {
-            $note = $this->service_note->publishNote($uuid);
+            $note = $this->service_note->publishNote($uuid, $request->validated());
             return successResponse('Note publiée avec succès', new ServiceNoteResource($note));
         } catch (\Throwable $e) {
             Log::error('Erreur lors de la publication de la note: ' . $e->getMessage());
@@ -375,7 +377,7 @@ class ServiceNoteController extends Controller
         try {
             $note = $this->service_note->findNoteByUuid($uuid);
             $data = $request->validated();
-            $note = $this->service_note->addParticipants($note, $data['employee_ids']);
+            $note = $this->service_note->addParticipants($note, $data['employee_uuids']);
             return successResponse('Participants ajoutés avec succès', new ServiceNoteResource($note));
         } catch (\Throwable $e) {
             Log::error('Erreur lors de l\'ajout des participants: ' . $e->getMessage());
@@ -405,7 +407,7 @@ class ServiceNoteController extends Controller
         try {
             $note = $this->service_note->findNoteByUuid($uuid);
             $data = $request->validated();
-            $note = $this->service_note->removeParticipants($note, $data['employee_ids']);
+            $note = $this->service_note->removeParticipants($note, $data['employee_uuids']);
             return successResponse('Participants retirés avec succès', new ServiceNoteResource($note));
         } catch (\Throwable $e) {
             Log::error('Erreur lors du retrait des participants: ' . $e->getMessage());
@@ -415,15 +417,15 @@ class ServiceNoteController extends Controller
 
 
     /**
-    * @group Administration - Notes de service
-    * Vérifier et désactiver les notes expirées manuellement
-    * @authenticated
-    * @response 200 {
-    *   "success": true,
-    *   "message": "Vérification terminée",
-    *   "data": { "expired_count": 0 }
-    * }
-    */
+     * @group Administration - Notes de service
+     * Vérifier et désactiver les notes expirées manuellement
+     * @authenticated
+     * @response 200 {
+     *   "success": true,
+     *   "message": "Vérification terminée",
+     *   "data": { "expired_count": 0 }
+     * }
+     */
     public function checkExpiredNotes()
     {
         try {
@@ -434,5 +436,4 @@ class ServiceNoteController extends Controller
             return response()->json(['success' => false, 'message' => 'Une erreur est survenue.'], Response::HTTP_INTERNAL_SERVER_ERROR);
         }
     }
-
 }

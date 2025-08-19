@@ -35,7 +35,7 @@ class GroupService
             if (isset($data['employee_uuids']) && !empty($data['employee_uuids'])) {
                 $this->addEmployeeToGroup($group->id, $data['employee_uuids']);
             }
-            return $group;
+            return $group->load('employees');
         } catch (\Throwable $e) {
             Log::error('Service : Erreur lors de la création du groupe: ' . $e->getMessage());
             throw new \RuntimeException('Une erreur est survenue lors de la création du groupe.', Response::HTTP_INTERNAL_SERVER_ERROR);
@@ -65,7 +65,7 @@ class GroupService
             if (isset($data['employee_uuids']) && !empty($data['employee_uuids'])) {
                 $this->addEmployeeToGroup($group->id, $data['employee_uuids']);
             }
-            return $group;
+            return $group->load('employees');
         } catch (\Throwable $e) {
             Log::error('Service : Erreur lors de la mise à jour du groupe: ' . $e->getMessage());
             throw $e;
@@ -126,6 +126,7 @@ class GroupService
                 throw new \Exception('L\'employé n\'est pas dans ce groupe.', Response::HTTP_NOT_FOUND);
             }
             $group->employees()->detach($employeeId);
+            return $group->load('employees');
         } catch (\Throwable $e) {
             Log::error('Service : Erreur lors de la suppression de l\'employé du groupe: ' . $e->getMessage());
             throw $e;

@@ -28,8 +28,8 @@ class EventService
     {
         try {
             $event = $this->repository->createEvent($data);
-            if (isset($data['employee_ids']) && !empty($data['employee_ids'])) {
-                $this->addParticipants($event, $data['employee_ids']);
+            if (isset($data['employee_uuids']) && !empty($data['employee_uuids'])) {
+                $this->addParticipants($event, $data['employee_uuids']);
             }
             return $event->load('recipients.employee');
         } catch (Exception $e) {

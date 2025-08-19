@@ -37,8 +37,8 @@ class StoreEventRequest extends FormRequest
             'participants_limit' => ['nullable', 'integer'],
             'host_id' => ['nullable', 'integer', 'exists:users,id'],
             'event_tags' => ['nullable', 'array'],
-            'employee_ids' => ['nullable', 'array', 'exists:employees,id'],
-            'employee_ids.*' => ['integer'],
+            'employee_uuids' => ['nullable', 'array', 'exists:employees,uuid'],
+            'employee_uuids.*' => ['string'],
             'is_started' => ['nullable', 'boolean'],
             'is_published' => ['nullable', 'boolean'],
             'is_active' => ['nullable', 'boolean'],
@@ -69,9 +69,9 @@ class StoreEventRequest extends FormRequest
             'created_by.exists' => 'L\'utilisateur créateur n\'existe pas.',
             'event_tags.array' => 'Les tags de l\'événement doivent être un tableau.',
             'event_tags.*.string' => 'Chaque tag doit être une chaîne de caractères.',
-            'employee_ids.array' => 'Les IDs des employés doivent être fournis sous forme de tableau.',
-            'employee_ids.exists' => 'Un ou plusieurs IDs d\'employés n\'existent pas.',
-            'employee_ids.*.integer' => 'Chaque ID d\'employé doit être un entier.',
+            'employee_uuids.array' => 'Les IDs des employés doivent être fournis sous forme de tableau.',
+            'employee_uuids.exists' => 'Un ou plusieurs employés n\'existent pas.',
+            'employee_uuids.*.integer' => 'Chaque ID d\'employé doit être un entier.',
         ];
     }
 
