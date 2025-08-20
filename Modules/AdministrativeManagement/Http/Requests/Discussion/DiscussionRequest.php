@@ -3,6 +3,8 @@
 namespace Modules\AdministrativeManagement\Http\Requests\Discussion;
 
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Contracts\Validation\Validator;
+use Illuminate\Http\Exceptions\HttpResponseException;
 
 class DiscussionRequest extends FormRequest
 {
@@ -29,5 +31,15 @@ class DiscussionRequest extends FormRequest
             'attachments.*.max' => 'La taille d\'une pièce jointe ne doit pas dépasser 2 Mo.',
 
         ];
+    }
+
+    public function failedValidation(Validator $validator)
+    {
+        throw new HttpResponseException(response()->json([
+            'success' => false,
+            'error' => true,
+            'message' => "Erreur de validation",
+            'errorsList' => $validator->errors(),
+        ]));
     }
 }

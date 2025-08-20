@@ -43,6 +43,21 @@ class DiscussionService
         }
     }
 
+    public function createDiscussion(array $data)
+    {
+        try {
+            $discussion = $this->repository->create($data);
+            Log::debug('Created discussion', ['uuid' => $discussion->uuid, 'data' => $data]);
+            if (isset($data['employee_uuids']) && !empty($data['employee_uuids'])) {
+                $this->addParticipants($discussion->uuid, $data['employee_uuids']);
+            }
+            return $discussion->load('employees', 'messages.attachments');
+        } catch (Exception $e) {
+            Log::error('Erreur lors de la création de la discussion: ' . $e->getMessage());
+            throw new Exception('Impossible de créer la discussion.');
+        }
+    }
+
     public function updateDiscussion(string $uuid, array $data)
     {
         try {
@@ -50,29 +65,14 @@ class DiscussionService
             if (!$discussion) {
                 throw new Exception('Discussion non trouvée.');
             }
-            $discussion->update(['title' => $data['title'] ?? $discussion->title]);
-            if (isset($data['employee_ids'])) {
-                $this->repository->syncEmployees($uuid, $data['employee_ids']);
+            if (isset($data['employee_uuids']) && !empty($data['employee_uuids'])) {
+                $this->addParticipants($discussion->uuid, $data['employee_uuids']);
             }
+            $discussion->update(['title' => $data['title'] ?? $discussion->title]);
             return $discussion->load('employees', 'messages.attachments');
         } catch (Exception $e) {
             Log::error('Erreur lors de la mise à jour de la discussion: ' . $e->getMessage());
             throw new Exception('Impossible de mettre à jour la discussion.');
-        }
-    }
-
-    public function createDiscussion(array $data)
-    {
-        try {
-            $discussion = $this->repository->create($data);
-            Log::debug('Created discussion', ['uuid' => $discussion->uuid, 'data' => $data]);
-            if (isset($data['employee_ids'])) {
-                $this->repository->syncEmployees($discussion->uuid, $data['employee_ids']);
-            }
-            return $discussion->load('employees', 'messages.attachments');
-        } catch (Exception $e) {
-            Log::error('Erreur lors de la création de la discussion: ' . $e->getMessage());
-            throw new Exception('Impossible de créer la discussion.');
         }
     }
 
@@ -202,6 +202,21 @@ class DiscussionService
             if (!$discussion) {
                 throw new Exception('Discussion non trouvée.');
             }
+            $employeeIds = $this->findEmployeeIds($employeeUuids); // Converte les UUIDs en IDs
+            $discussion->employees()->syncWithoutDetaching($employeeIds);
+            return $discussion->load('employees');
+        } catch (Exception $e) {
+            Log::error('Erreur lors de l\'ajout des participants: ' . $e->getMessage());
+            throw new Exception('Impossible d\'ajouter les participants.');
+        }
+    }
+    /*public function addParticipants(string $discussionUuid, array $employeeUuids)
+    {
+        try {
+            $discussion = $this->repository->findByUuid($discussionUuid);
+            if (!$discussion) {
+                throw new Exception('Discussion non trouvée.');
+            }
             //utiliser les ids des employés ici
             $employeeIds = $this->findEmployeeIds($employeeUuids);
             $discussion->employees()->syncWithoutDetaching($employeeIds);
@@ -210,7 +225,7 @@ class DiscussionService
             Log::error('Erreur lors de l\'ajout des participants: ' . $e->getMessage());
             throw new Exception('Impossible d\'ajouter les participants.');
         }
-    }
+    }*/
 
     public function removeParticipant(string $discussionUuid, array $employeeUuids)
     {

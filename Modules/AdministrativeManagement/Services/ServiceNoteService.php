@@ -173,15 +173,15 @@ class ServiceNoteService
         }
     }
 
-    public function addParticipants(ServiceNote $note, array $employeeUuids)
+    public function addParticipants(ServiceNote $note, array $employeeUuids): ServiceNote
     {
         try {
             $existingEmployeeIds = $note->recipients()->pluck('employee_id')->toArray();
-            $newEmployeeIds = array_diff($employeeUuids, $existingEmployeeIds);
+            $employeeIds = $this->findEmployeeIds($employeeUuids); // Convertit UUIDs en IDs
+            $newEmployeeIds = array_diff($employeeIds, $existingEmployeeIds);
 
             if (!empty($newEmployeeIds)) {
-                // Utilisation de attach pour lier les employés existants
-                $note->recipients()->attach($newEmployeeIds);
+                $note->recipients()->attach($newEmployeeIds, ['created_at' => now(), 'updated_at' => now()]);
             }
 
             return $note->load('recipients');
@@ -190,6 +190,7 @@ class ServiceNoteService
             throw new Exception('Impossible d\'ajouter les participants.');
         }
     }
+
 
     public function removeParticipants(ServiceNote $note, array $participantUuids)
     {

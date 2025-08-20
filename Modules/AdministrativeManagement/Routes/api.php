@@ -87,7 +87,10 @@ Route::prefix('v1')->middleware('auth:api')->group(function () {
     //add participants
     Route::post('discussions/{discussion}/participants', [DiscussionController::class, 'addParticipants'])->name('discussions.add_participants');
     //remove participant
-    Route::delete('discussions/{discussion}/participants/{employeeId}', [DiscussionController::class, 'removeParticipant'])->name('discussions.remove_participant');
+    Route::delete('discussions/{discussion}/participants/{employee}', [DiscussionController::class, 'removeParticipant'])->name('discussions.remove_participant');
+    //remove participants
+    Route::delete('discussions/{discussion}/participants', [DiscussionController::class, 'removeParticipants'])
+        ->name('discussions.remove_participants');
 
     //mark message as read
     Route::put('discussions/{discussion}/messages/{message}/mark-as-read', [MessageController::class, 'markMessageAsRead'])->name('discussions.messages.mark_as_read');

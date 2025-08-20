@@ -55,4 +55,14 @@ class StoreServiceNoteRequest extends FormRequest
             'employee_uuids.*.exists' => 'L\'identifiant de l\'employé spécifié n\'existe pas.',
         ];
     }
+
+    public function failedValidation(Validator $validator)
+    {
+        throw new HttpResponseException(response()->json([
+            'success' => false,
+            'error' => true,
+            'message' => "Erreur de validation",
+            'errorsList' => $validator->errors(),
+        ]));
+    }
 }

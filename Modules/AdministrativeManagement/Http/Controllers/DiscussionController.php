@@ -13,6 +13,7 @@ use Modules\AdministrativeManagement\Http\Requests\Message\SendMessageRequest;
 use Modules\AdministrativeManagement\Transformers\Discussion\DiscussionResource;
 use Modules\AdministrativeManagement\Http\Requests\Message\UpdateMessagesRequest;
 use Modules\AdministrativeManagement\Http\Requests\Discussion\StoreDiscussionRequest;
+use Modules\AdministrativeManagement\Http\Requests\Discussion\RemoveFromDiscussionRequest;
 
 class DiscussionController extends Controller
 {
@@ -31,11 +32,24 @@ class DiscussionController extends Controller
      * @queryParam per_page int Nombre d'éléments par page. Valeur par défaut: 10. Exemple: 15
      * @queryParam sort_by string Champ de tri. Valeurs possibles: created_at, updated_at. Par défaut: created_at
      * @queryParam sort_order string Ordre de tri. Valeurs possibles: asc, desc. Par défaut: desc
-     * @response 200 { "success": true, "message": "Liste des discussions", "data": {...} }
+     * @response 200 { "success": true, "message": "Liste des discussions", "data": {
+     * "data": [
+     * {
+     * "uuid": "550e8400-e29b-41d4-a716-446655440000",
+     * "title": "Réunion d'équipe",
+     * "employees": [
+     * {
+     * "uuid": "550e8400-e29b-41d4-a716-446655440000",
+     * "first_name": "John",
+     * "last_name": "Doe"
+     * }
+     * ]
+     * }
+     * ]
+     * } }
      */
     public function index(Request $request)
     {
-
         $discussions = $this->service->getAllDiscussions($request);
         return successResponse('Liste des discussions', DiscussionResource::collection($discussions));
     }
@@ -46,8 +60,18 @@ class DiscussionController extends Controller
      * Créer une discussion
      * @authenticated
      * @bodyParam title string required Titre de la discussion. Exemple: Réunion d'équipe
-     * @bodyParam employee_ids array required IDs des employés participants. Exemple: [1, 2]
-     * @response 201 { "success": true, "message": "Discussion créée", "data": {...} }
+     * @bodyParam employee_uuids array required UUID des employés participants. Exemple: [1, 2]
+     * @response 201 { "success": true, "message": "Discussion créée", "data": {
+     * "uuid": "550e8400-e29b-41d4-a716-446655440000",
+     * "title": "Réunion d'équipe",
+     * "employees": [
+     * {
+     * "uuid": "550e8400-e29b-41d4-a716-446655440000",
+     * "first_name": "John",
+     * "last_name": "Doe"
+     * }
+     * ]
+     * } }
      * @response 422 { "success": false, "message": "Validation échouée", "errors": {...} }
      */
     public function store(StoreDiscussionRequest $request)
@@ -67,7 +91,17 @@ class DiscussionController extends Controller
      * Afficher une discussion
      * @authenticated
      * @urlParam discussion string required L'UUID de la discussion. Exemple: 550e8400-e29b-41d4-a716-446655440000
-     * @response 200 { "success": true, "message": "Détails de la discussion", "data": {...} }
+     * @response 200 { "success": true, "message": "Détails de la discussion", "data": {
+     * "uuid": "550e8400-e29b-41d4-a716-446655440000",
+     * "title": "Réunion d'équipe",
+     * "employees": [
+     * {
+     * "uuid": "550e8400-e29b-41d4-a716-446655440000",
+     * "first_name": "John",
+     * "last_name": "Doe"
+     * }
+     * ]
+     * } }
      * @response 404 { "success": false, "message": "Discussion non trouvée." }
      */
     public function show(string $discussion)
@@ -88,9 +122,22 @@ class DiscussionController extends Controller
      * @authenticated
      * @urlParam discussion string required L'UUID de la discussion. Exemple: 550e8400-e29b-41d4-a716-446655440000
      * @bodyParam title string nullable Nouveau titre. Exemple: Réunion d'équipe v2
-     * @bodyParam employee_ids array nullable Nouveaux IDs des employés. Exemple: [1, 3]
-     * @response 200 { "success": true, "message": "Discussion mise à jour", "data": {...} }
-     * @response 422 { "success": false, "message": "Validation échouée", "errors": {...} }
+     * @bodyParam employee_uuids array nullable Nouveaux UUID des employés. Exemple: ["550e8400-e29b-41d4-a716-446655440000", "550e8400-e29b-41d4-a716-446655440000"]
+     * @response 200 { "success": true, "message": "Discussion mise à jour", "data": {
+     * "uuid": "550e8400-e29b-41d4-a716-446655440000",
+     * "title": "Réunion d'équipe v2",
+     * "employees": [
+     * {
+     * "uuid": "550e8400-e29b-41d4-a716-446655440000",
+     * "first_name": "John",
+     * "last_name": "Doe"
+     * }
+     * ]
+     * } }
+     * @response 422 { "success": false, "message": "Validation échouée", "errors": {
+     * "title": ["Le titre est requis."],
+     * "employee_uuids": ["Les UUID des employés sont requis."]
+     * } }
      */
     public function update(StoreDiscussionRequest $request, string $discussion)
     {
@@ -116,7 +163,7 @@ class DiscussionController extends Controller
     {
         try {
             $this->service->deleteDiscussion($discussion);
-            return response()->json(['success' => true, 'message' => 'Discussion supprimée.'], Response::HTTP_NO_CONTENT);
+            return successResponse('Discussion supprimée');
         } catch (\Throwable $e) {
             Log::error('Erreur lors de la suppression de la discussion: ' . $e->getMessage());
             return response()->json(['success' => false, 'message' => 'Une erreur est survenue.'], Response::HTTP_INTERNAL_SERVER_ERROR);
@@ -129,7 +176,20 @@ class DiscussionController extends Controller
      * Obtenir tous les messages d'une discussion
      * @authenticated
      * @urlParam discussion string required L'UUID de la discussion. Exemple: 550e8400-e29b-41d4-a716-446655440000
-     * @response 200 { "success": true, "message": "Liste des messages", "data": {...} }
+     * @response 200 { "success": true, "message": "Liste des messages", "data": {
+     * "data": [
+     * {
+     * "uuid": "550e8400-e29b-41d4-a716-446655440000",
+     * "content": "Message de test",
+     * "sender": {
+     * "uuid": "550e8400-e29b-41d4-a716-446655440000",
+     * "first_name": "John",
+     * "last_name": "Doe"
+     * },
+     * "created_at": "2022-01-01T00:00:00.000000Z"
+     * }
+     * ]
+     * } }
      */
     public function getMessages(Request $request, string $discussion)
     {
@@ -147,7 +207,17 @@ class DiscussionController extends Controller
      * @authenticated
      * @urlParam discussion string required L'UUID de la discussion. Exemple: 550e8400-e29b-41d4-a716-446655440000
      * @urlParam message string required L'UUID du message. Exemple: 550e8400-e29b-41d4-a716-446655440000
-     * @response 200 { "success": true, "message": "Message récupéré", "data": {...} }
+     * @response 200 { "success": true, "message": "Message récupéré", "data": {
+     * "uuid": "550e8400-e29b-41d4-a716-446655440000",
+     * "content": "Message de test",
+     * "sender": {
+     * "uuid": "550e8400-e29b-41d4-a716-446655440000",
+     * "first_name": "John",
+     * "last_name": "Doe"
+     * },
+     * "created_at": "2022-01-01T00:00:00.000000Z"
+     * } }
+     * @response 404 { "success": false, "message": "Message non trouvé." }
      */
     public function getMessage(string $discussion, string $message)
     {
@@ -163,7 +233,16 @@ class DiscussionController extends Controller
      * @urlParam discussion string required L'UUID de la discussion. Exemple: 550e8400-e29b-41d4-a716-446655440000
      * @bodyParam content string required Contenu du message. Exemple: Bonjour tout le monde
      * @bodyParam attachments array nullable Chemins des pièces jointes. Exemple: ["/uploads/file1.pdf"]
-     * @response 201 { "success": true, "message": "Message envoyé", "data": {...} }
+     * @response 201 { "success": true, "message": "Message envoyé", "data": {
+     * "uuid": "550e8400-e29b-41d4-a716-446655440000",
+     * "content": "Message de test",
+     * "sender": {
+     * "uuid": "550e8400-e29b-41d4-a716-446655440000",
+     * "first_name": "John",
+     * "last_name": "Doe"
+     * },
+     * "created_at": "2022-01-01T00:00:00.000000Z"
+     * } }
      */
     public function sendMessage(SendMessageRequest $request, string $discussion)
     {
@@ -186,7 +265,8 @@ class DiscussionController extends Controller
      * @urlParam message string required L'UUID du message. Exemple: 550e8400-e29b-41d4-a716-446655440000
      * @bodyParam content string nullable Nouveau contenu. Exemple: Message modifié
      * @bodyParam attachments array nullable Nouveaux chemins des pièces jointes. Exemple: ["/uploads/file2.pdf"]
-     * @response 200 { "success": true, "message": "Message mis à jour", "data": {...} }
+     * @response 200 { "success": true, "message": "Message mis à jour", "data": { "uuid": "550e8400-e29b-41d4-a716-446655440000", "content": "Message modifié", "sender": { "uuid": "550e8400-e29b-41d4-a716-446655440000", "first_name": "John", "last_name": "Doe" }, "created_at": "2022-01-01T00:00:00.000000Z" } }
+     * @response 404 { "success": false, "message": "Message non trouvé." }
      */
 
     public function updateMessage(UpdateMessagesRequest $request, string $discussion, string $message)
@@ -207,7 +287,8 @@ class DiscussionController extends Controller
      * @authenticated
      * @urlParam discussion string required L'UUID de la discussion. Exemple: 550e8400-e29b-41d4-a716-446655440000
      * @urlParam message string required L'UUID du message. Exemple: 550e8400-e29b-41d4-a716-446655440000
-     * @response 200 { "success": true, "message": "Message récupéré", "data": {...} }
+     * @response 200 { "success": true, "message": "Message récupéré", "data": { "uuid": "550e8400-e29b-41d4-a716-446655440000", "content": "Message de test", "sender": { "uuid": "550e8400-e29b-41d4-a716-446655440000", "first_name": "John", "last_name": "Doe" }, "created_at": "2022-01-01T00:00:00.000000Z" } }
+     * @response 404 { "success": false, "message": "Message non trouvé." }
      */
     public function deleteMessage(string $discussion, string $message)
     {
@@ -227,8 +308,8 @@ class DiscussionController extends Controller
      * Ajouter des participants à une discussion
      * @authenticated
      * @urlParam discussion string required L'UUID de la discussion. Exemple: 550e8400-e29b-41d4-a716-446655440000
-     * @bodyParam employee_ids array required IDs des employés à ajouter. Exemple: [1, 2]
-     * @response 200 { "success": true, "message": "Participants ajoutés", "data": {...} }
+     * @bodyParam employee_uuids array required UUID des employés à ajouter. Exemple: ["550e8400-e29b-41d4-a716-446655440000", "550e8400-e29b-41d4-a716-446655440000"]
+     * @response 200 { "success": true, "message": "Participants ajoutés", "data": { "uuid": "550e8400-e29b-41d4-a716-446655440000", "title": "Discussion de test", "employees": [{ "uuid": "550e8400-e29b-41d4-a716-446655440000", "first_name": "John", "last_name": "Doe" }] } }
      * @response 404 { "success": false, "message": "Discussion non trouvée." }
      */
     public function addParticipants(AddParticipantsRequest $request, string $discussion)
@@ -242,23 +323,89 @@ class DiscussionController extends Controller
         }
     }
 
+
     /**
      * @group Administration - Discussions
      * @subgroup Gestion des participants
-     * Supprimer un participant d'une discussion
+     *
+     * Supprimer un ou plusieurs participants d'une discussion
+     *
+     * Supprime un ou plusieurs participants d'une discussion en utilisant leurs UUIDs.
+     *
      * @authenticated
      * @urlParam discussion string required L'UUID de la discussion. Exemple: 550e8400-e29b-41d4-a716-446655440000
-     * @urlParam employeeId int required L'ID de l\'employé à supprimer. Exemple: 1
-     * @response 200 { "success": true, "message": "Participant supprimé", "data": {...} }
-     * @response 404 { "success": false, "message": "Discussion ou participant non trouvé." }
+     * @bodyParam employee_uuids array required Les UUIDs des employés à supprimer. Exemple: ["550e8400-e29b-41d4-a716-446655440001", "2d8833aa-9fab-4..."]
+     *
+     * @response 200 {
+     * "success": true,
+     * "message": "Participant supprimé",
+     * "data": { "uuid": "550e8400-e29b-41d4-a716-446655440000", "title": "Discussion de test", "employees": [{ "uuid": "550e8400-e29b-41d4-a716-446655440000", "first_name": "John", "last_name": "Doe" }] }
+     * }
+     * @response 404 {
+     * "success": false,
+     * "message": "Discussion ou participant non trouvé."
+     * }
+     * @response 401 {
+     * "success": false,
+     * "message": "Non autorisé."
+     * }
+     * @response 422 {
+     * "success": false,
+     * "message": "Validation error",
+     * "errors": {...}
+     * }
      */
-    public function removeParticipant(string $discussion, array $employeeUuid)
+    public function removeParticipant(string $discussion, RemoveFromDiscussionRequest $request)
     {
         try {
-            $discussion = $this->service->removeParticipant($discussion, $employeeUuid);
+            $discussion = $this->service->removeParticipant($discussion, $request->validated()['employee_uuids']);
             return successResponse('Participant supprimé', new DiscussionResource($discussion));
         } catch (\Throwable $e) {
             Log::error('Erreur lors de la suppression du participant: ' . $e->getMessage());
+            if ($e->getMessage() === 'Le participant n\'est pas dans cette discussion.') {
+                return response()->json(['success' => false, 'message' => 'Discussion ou participant non trouvé.'], Response::HTTP_NOT_FOUND);
+            }
+            return response()->json(['success' => false, 'message' => 'Une erreur est survenue.'], Response::HTTP_INTERNAL_SERVER_ERROR);
+        }
+    }
+
+
+    /**
+     * @group Administration - Discussions
+     * @subgroup Gestion des participants
+     * Supprimer un ou plusieurs participants d'une discussion
+     * @authenticated
+     * @urlParam discussion string required L'UUID de la discussion. Exemple: 550e8400-e29b-41d4-a716-446655440000
+     * @bodyParam employee_uuids array required Les UUIDs des employés à supprimer. Exemple: ["550e8400-e29b-41d4-a716-446655440001", "2d8833aa-9fab-4..."]
+     * @response 200 {
+     * "success": true,
+     * "message": "Participant supprimé",
+     * "data": { "uuid": "550e8400-e29b-41d4-a716-446655440000", "title": "Discussion de test", "employees": [{ "uuid": "550e8400-e29b-41d4-a716-446655440000", "first_name": "John", "last_name": "Doe" }] }
+     * }
+     * @response 404 {
+     * "success": false,
+     * "message": "Discussion ou participant non trouvé."
+     * }
+     * @response 401 {
+     * "success": false,
+     * "message": "Non autorisé."
+     * }
+     * @response 422 {
+     * "success": false,
+     * "message": "Validation error",
+     * "errors": {...}
+     * }
+     */
+    public function removeParticipants(string $discussion, RemoveFromDiscussionRequest $request)
+    {
+        try {
+            $discussion = $this->service->removeParticipant($discussion, $request->validated()['employee_uuids']);
+            return successResponse('Participants supprimés', new DiscussionResource($discussion));
+        } catch (\Throwable $e) {
+            Log::error('Erreur lors de la suppression des participants: ' . $e->getMessage());
+            if ($e->getMessage() === 'Le participant n\'est pas dans cette discussion.') {
+                return response()->json(['success' => false, 'message' => 'Discussion ou participant non trouvé.'], Response::HTTP_NOT_FOUND);
+            }
             return response()->json(['success' => false, 'message' => 'Une erreur est survenue.'], Response::HTTP_INTERNAL_SERVER_ERROR);
         }
     }
@@ -270,7 +417,7 @@ class DiscussionController extends Controller
      * @authenticated
      * @urlParam discussion string required L'UUID de la discussion. Exemple: 550e8400-e29b-41d4-a716-446655440000
      * @queryParam query string required Terme de recherche dans les messages. Exemple: réunion
-     * @response 200 { "success": true, "message": "Résultats de recherche", "data": [...] }
+     * @response 200 { "success": true, "message": "Résultats de recherche", "data": [{ "uuid": "550e8400-e29b-41d4-a716-446655440000", "content": "Message de test", "sender": { "uuid": "550e8400-e29b-41d4-a716-446655440000", "first_name": "John", "last_name": "Doe" }, "created_at": "2022-01-01T00:00:00.000000Z" } ] }
      * @response 404 { "success": false, "message": "Discussion non trouvée." }
      */
     public function searchMessages(SearchMessagesRequest $request, string $discussion)
@@ -290,7 +437,7 @@ class DiscussionController extends Controller
      * Archiver une discussion
      * @authenticated
      * @urlParam discussion string required L'UUID de la discussion. Exemple: 550e8400-e29b-41d4-a716-446655440000
-     * @response 200 { "success": true, "message": "Discussion archivée", "data": {...} }
+     * @response 200 { "success": true, "message": "Discussion archivée", "data": { "uuid": "550e8400-e29b-41d4-a716-446655440000", "title": "Discussion de test", "employees": [{ "uuid": "550e8400-e29b-41d4-a716-446655440000", "first_name": "John", "last_name": "Doe" }] } }
      * @response 404 { "success": false, "message": "Discussion non trouvée." }
      */
     public function archive(string $discussion)
