@@ -151,7 +151,9 @@ class EventService
             $event = $this->findEventByUuid($uuid);
             $event->update([
                 'published_by' => auth()->id(),
-                'status' => 'published'
+                'is_published' => true,
+                'status' => 'published',
+                'published_at' => now()
             ]);
             if (isset($data['employee_uuids']) && !empty($data['employee_uuids'])) {
                 $this->addParticipants($event, $data['employee_uuids']);

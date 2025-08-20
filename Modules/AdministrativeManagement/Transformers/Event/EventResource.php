@@ -26,6 +26,9 @@ class EventResource extends JsonResource
             'status' => $this->status,
             'is_started' => $this->is_started,
             'is_published' => $this->is_published,
+            'published_at' => $this->published_at ? $this->published_at->format('Y-m-d H:i:s') : null,
+            'published_by' => $this->published_by,
+
             'is_active' => $this->is_active,
             'is_archived' => $this->is_archived,
             'archived_by' => $this->archived_by,

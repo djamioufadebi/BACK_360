@@ -16,7 +16,6 @@ class PublishEventRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'uuid' => 'required|exists:events,uuid',
             'employee_uuids' => 'required|array',
             'employee_uuids.*' => 'required|string|exists:employees,uuid',
         ];
@@ -25,8 +24,6 @@ class PublishEventRequest extends FormRequest
     public function messages(): array
     {
         return [
-            'uuid.required' => 'L\'UUID de l\'événement est requis.',
-            'uuid.exists' => 'L\'événement n\'existe pas.',
             'employee_uuids.required' => 'La liste des UUID des employés est requise.',
             'employee_uuids.array' => 'Les UUID doivent être fournis sous forme de tableau.',
             'employee_uuids.*.string' => 'Chaque UUID doit être une chaîne de caractères.',
@@ -37,7 +34,6 @@ class PublishEventRequest extends FormRequest
     public function attributes(): array
     {
         return [
-            'uuid' => 'UUID de l\'événement',
             'employee_uuids' => 'Liste des UUID des employés',
         ];
     }

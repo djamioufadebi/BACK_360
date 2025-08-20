@@ -1,4 +1,5 @@
 <?php
+
 namespace Modules\AdministrativeManagement\Entities;
 
 use App\Traits\HasUuid;
@@ -15,10 +16,28 @@ class Event extends Model
     use HasFactory, HasUuid, TrackUser;
 
     protected $fillable = [
-        'title', 'description', 'type', 'status', 'location', 'start_time',
-        'end_time', 'duration_minutes', 'participants_limit', 'host_id',
-        'event_tags', 'created_by', 'updated_by', 'status', 'is_started', 'is_published', 'is_active',
-        'is_archived', 'archived_by', 'archived_at'
+        'title',
+        'description',
+        'type',
+        'status',
+        'location',
+        'start_time',
+        'end_time',
+        'duration_minutes',
+        'participants_limit',
+        'host_id',
+        'event_tags',
+        'created_by',
+        'updated_by',
+        'status',
+        'is_started',
+        'is_published',
+        'is_active',
+        'is_archived',
+        'archived_by',
+        'archived_at',
+        'published_by',
+        'published_at'
     ];
 
     protected $casts = [
@@ -34,6 +53,8 @@ class Event extends Model
         'is_active' => 'boolean',
         'is_archived' => 'boolean',
         'archived_by' => 'integer',
+        'published_by' => 'integer',
+        'published_at' => 'datetime',
     ];
 
 
