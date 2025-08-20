@@ -199,7 +199,7 @@ endpoints:
         type: string
         enumValues: []
         exampleWasSpecified: false
-        nullable: false
+        nullable: true
         custom: []
       visibility_scope:
         name: visibility_scope
@@ -209,7 +209,7 @@ endpoints:
         type: string
         enumValues: []
         exampleWasSpecified: false
-        nullable: false
+        nullable: true
         custom: []
       target_departments:
         name: target_departments
@@ -219,7 +219,57 @@ endpoints:
         type: json
         enumValues: []
         exampleWasSpecified: false
-        nullable: false
+        nullable: true
+        custom: []
+      publish_at:
+        name: publish_at
+        description: 'Date de publication. Exemple: 2025-08-12T14:00:00Z'
+        required: true
+        example: consequatur
+        type: timestamp
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: true
+        custom: []
+      is_active:
+        name: is_active
+        description: ''
+        required: false
+        example: true
+        type: boolean
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: true
+        custom: []
+      expiration_date:
+        name: expiration_date
+        description: "nullable Date d'expiration. Exemple: 2025-08-15T00:00:00Z"
+        required: false
+        example: consequatur
+        type: timestamp
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: true
+        custom: []
+      is_archived:
+        name: is_archived
+        description: 'nullable Statut archivé. Par défaut: false. Exemple: false'
+        required: false
+        example: false
+        type: boolean
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: true
+        custom: []
+      file_path:
+        name: file_path
+        description: 'nullable Chemin du fichier joint. Exemple: /uploads/file.pdf'
+        required: false
+        example: consequatur
+        type: string
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: true
         custom: []
       published_by:
         name: published_by
@@ -231,46 +281,6 @@ endpoints:
         exampleWasSpecified: false
         nullable: false
         custom: []
-      publish_at:
-        name: publish_at
-        description: 'Date de publication. Exemple: 2025-08-12T14:00:00Z'
-        required: true
-        example: consequatur
-        type: timestamp
-        enumValues: []
-        exampleWasSpecified: false
-        nullable: false
-        custom: []
-      expiration_date:
-        name: expiration_date
-        description: "nullable Date d'expiration. Exemple: 2025-08-15T00:00:00Z"
-        required: false
-        example: consequatur
-        type: timestamp
-        enumValues: []
-        exampleWasSpecified: false
-        nullable: false
-        custom: []
-      is_archived:
-        name: is_archived
-        description: 'nullable Statut archivé. Par défaut: false. Exemple: false'
-        required: false
-        example: false
-        type: boolean
-        enumValues: []
-        exampleWasSpecified: false
-        nullable: false
-        custom: []
-      file_path:
-        name: file_path
-        description: 'nullable Chemin du fichier joint. Exemple: /uploads/file.pdf'
-        required: false
-        example: consequatur
-        type: string
-        enumValues: []
-        exampleWasSpecified: false
-        nullable: false
-        custom: []
     cleanBodyParameters:
       title: consequatur
       content: consequatur
@@ -278,11 +288,12 @@ endpoints:
       category: consequatur
       visibility_scope: consequatur
       target_departments: consequatur
-      published_by: 17
       publish_at: consequatur
+      is_active: true
       expiration_date: consequatur
       is_archived: false
       file_path: consequatur
+      published_by: 17
     fileParameters: []
     responses:
       -
@@ -449,6 +460,26 @@ endpoints:
         exampleWasSpecified: false
         nullable: true
         custom: []
+      is_published:
+        name: is_published
+        description: ''
+        required: false
+        example: false
+        type: boolean
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: true
+        custom: []
+      is_active:
+        name: is_active
+        description: ''
+        required: false
+        example: true
+        type: boolean
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: true
+        custom: []
       published_by:
         name: published_by
         description: "nullable L'ID de l'utilisateur publiant. Exemple: 1"
@@ -506,6 +537,8 @@ endpoints:
       category: consequatur
       visibility_scope: consequatur
       target_departments: consequatur
+      is_published: false
+      is_active: true
       published_by: 17
       publish_at: consequatur
       expiration_date: consequatur
@@ -658,7 +691,7 @@ endpoints:
   -
     httpMethods:
       - GET
-    uri: 'api/v1/announces/{slug}'
+    uri: 'api/v1/announces/{uuid}'
     metadata:
       groupName: 'Administration - Annonces'
       groupDescription: ''
@@ -675,6 +708,16 @@ endpoints:
       Content-Type: application/json
       Accept: application/json
     urlParameters:
+      uuid:
+        name: uuid
+        description: ''
+        required: true
+        example: 66529e01-d113-3473-8d6f-9e11e09332ea
+        type: string
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        custom: []
       slug:
         name: slug
         description: "Le slug de l'annonce. Exemple: mise-a-jour-systeme"
@@ -686,6 +729,7 @@ endpoints:
         nullable: false
         custom: []
     cleanUrlParameters:
+      uuid: 66529e01-d113-3473-8d6f-9e11e09332ea
       slug: consequatur
     queryParameters: []
     cleanQueryParameters: []
@@ -716,6 +760,243 @@ endpoints:
               "file_path": null,
               "created_at": "2025-08-12T09:00:00Z",
               "updated_at": "2025-08-12T09:00:00Z"
+            }
+          }
+        headers: []
+        description: ''
+        custom: []
+      -
+        status: 404
+        content: |-
+          {
+            "success": false,
+            "message": "Annonce non trouvée."
+          }
+        headers: []
+        description: ''
+        custom: []
+    responseFields: []
+    auth: []
+    controller: null
+    method: null
+    route: null
+    custom: []
+  -
+    httpMethods:
+      - PUT
+    uri: 'api/v1/announces/{uuid}/publish'
+    metadata:
+      groupName: 'Administration - Annonces'
+      groupDescription: ''
+      subgroup: ''
+      subgroupDescription: ''
+      title: |-
+        Publier une annonce
+
+        Publie une annonce en définissant la date de publication à maintenant.
+      description: ''
+      authenticated: true
+      custom: []
+    headers:
+      Content-Type: application/json
+      Accept: application/json
+    urlParameters:
+      uuid:
+        name: uuid
+        description: ''
+        required: true
+        example: 66529e01-d113-3473-8d6f-9e11e09332ea
+        type: string
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        custom: []
+      slug:
+        name: slug
+        description: "Le slug de l'annonce. Exemple: mise-a-jour-systeme"
+        required: true
+        example: consequatur
+        type: string
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        custom: []
+    cleanUrlParameters:
+      uuid: 66529e01-d113-3473-8d6f-9e11e09332ea
+      slug: consequatur
+    queryParameters: []
+    cleanQueryParameters: []
+    bodyParameters: []
+    cleanBodyParameters: []
+    fileParameters: []
+    responses:
+      -
+        status: 200
+        content: |-
+          {
+            "success": true,
+            "message": "Annonce publiée avec succès",
+            "data": {
+              "slug": "mise-a-jour-systeme",
+              "publish_at": "2025-08-12T15:20:00Z"
+            }
+          }
+        headers: []
+        description: ''
+        custom: []
+      -
+        status: 404
+        content: |-
+          {
+            "success": false,
+            "message": "Annonce non trouvée."
+          }
+        headers: []
+        description: ''
+        custom: []
+    responseFields: []
+    auth: []
+    controller: null
+    method: null
+    route: null
+    custom: []
+  -
+    httpMethods:
+      - PUT
+    uri: 'api/v1/announces/{uuid}/disable'
+    metadata:
+      groupName: 'Administration - Annonces'
+      groupDescription: ''
+      subgroup: ''
+      subgroupDescription: ''
+      title: |-
+        Désactiver une annonce
+
+        Désactive une annonce en mettant is_active à false.
+      description: ''
+      authenticated: true
+      custom: []
+    headers:
+      Content-Type: application/json
+      Accept: application/json
+    urlParameters:
+      uuid:
+        name: uuid
+        description: ''
+        required: true
+        example: 66529e01-d113-3473-8d6f-9e11e09332ea
+        type: string
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        custom: []
+      slug:
+        name: slug
+        description: "Le slug de l'annonce. Exemple: mise-a-jour-systeme"
+        required: true
+        example: consequatur
+        type: string
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        custom: []
+    cleanUrlParameters:
+      uuid: 66529e01-d113-3473-8d6f-9e11e09332ea
+      slug: consequatur
+    queryParameters: []
+    cleanQueryParameters: []
+    bodyParameters: []
+    cleanBodyParameters: []
+    fileParameters: []
+    responses:
+      -
+        status: 200
+        content: |-
+          {
+            "success": true,
+            "message": "Annonce désactivée avec succès",
+            "data": {
+              "slug": "mise-a-jour-systeme",
+              "is_active": false
+            }
+          }
+        headers: []
+        description: ''
+        custom: []
+      -
+        status: 404
+        content: |-
+          {
+            "success": false,
+            "message": "Annonce non trouvée."
+          }
+        headers: []
+        description: ''
+        custom: []
+    responseFields: []
+    auth: []
+    controller: null
+    method: null
+    route: null
+    custom: []
+  -
+    httpMethods:
+      - PUT
+    uri: 'api/v1/announces/{uuid}/archive'
+    metadata:
+      groupName: 'Administration - Annonces'
+      groupDescription: ''
+      subgroup: ''
+      subgroupDescription: ''
+      title: |-
+        Archiver une annonce
+
+        Archive une annonce en mettant is_archived à true.
+      description: ''
+      authenticated: true
+      custom: []
+    headers:
+      Content-Type: application/json
+      Accept: application/json
+    urlParameters:
+      uuid:
+        name: uuid
+        description: ''
+        required: true
+        example: 66529e01-d113-3473-8d6f-9e11e09332ea
+        type: string
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        custom: []
+      slug:
+        name: slug
+        description: "Le slug de l'annonce. Exemple: mise-a-jour-systeme"
+        required: true
+        example: consequatur
+        type: string
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        custom: []
+    cleanUrlParameters:
+      uuid: 66529e01-d113-3473-8d6f-9e11e09332ea
+      slug: consequatur
+    queryParameters: []
+    cleanQueryParameters: []
+    bodyParameters: []
+    cleanBodyParameters: []
+    fileParameters: []
+    responses:
+      -
+        status: 200
+        content: |-
+          {
+            "success": true,
+            "message": "Annonce archivée avec succès",
+            "data": {
+              "slug": "mise-a-jour-systeme",
+              "is_archived": true
             }
           }
         headers: []

@@ -222,7 +222,7 @@ endpoints:
         type: timestamp
         enumValues: []
         exampleWasSpecified: false
-        nullable: false
+        nullable: true
         custom: []
       end_time:
         name: end_time
@@ -232,7 +232,7 @@ endpoints:
         type: timestamp
         enumValues: []
         exampleWasSpecified: false
-        nullable: false
+        nullable: true
         custom: []
       duration_minutes:
         name: duration_minutes
@@ -242,7 +242,7 @@ endpoints:
         type: integer
         enumValues: []
         exampleWasSpecified: false
-        nullable: false
+        nullable: true
         custom: []
       participants_limit:
         name: participants_limit
@@ -252,17 +252,17 @@ endpoints:
         type: integer
         enumValues: []
         exampleWasSpecified: false
-        nullable: false
+        nullable: true
         custom: []
       host_id:
         name: host_id
-        description: "ID de l'hôte. Exemple: 1"
+        description: 'ID de l''hôte. Exemple: "550e8400-e29b-41d4-a716-446655440000"'
         required: true
-        example: 17
-        type: integer
+        example: consequatur
+        type: string
         enumValues: []
         exampleWasSpecified: false
-        nullable: false
+        nullable: true
         custom: []
       event_tags:
         name: event_tags
@@ -272,17 +272,78 @@ endpoints:
         type: json
         enumValues: []
         exampleWasSpecified: false
+        nullable: true
+        custom: []
+      employee_uuids:
+        name: employee_uuids
+        description: 'nullable Liste des UUID des employés à ajouter. Exemple: ["550e8400-e29b-41d4-a716-446655440001", "550e8400-e29b-41d4-a716-446655440002"]'
+        required: false
+        example:
+          - consequatur
+        type: 'string[]'
+        enumValues: []
+        exampleWasSpecified: false
         nullable: false
         custom: []
-      created_by:
-        name: created_by
-        description: "L'ID de l'utilisateur créateur. Exemple: 1"
-        required: true
+      is_started:
+        name: is_started
+        description: ''
+        required: false
+        example: false
+        type: boolean
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: true
+        custom: []
+      is_published:
+        name: is_published
+        description: ''
+        required: false
+        example: true
+        type: boolean
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: true
+        custom: []
+      is_active:
+        name: is_active
+        description: ''
+        required: false
+        example: false
+        type: boolean
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: true
+        custom: []
+      is_archived:
+        name: is_archived
+        description: ''
+        required: false
+        example: true
+        type: boolean
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: true
+        custom: []
+      archived_at:
+        name: archived_at
+        description: validation.date.
+        required: false
+        example: '2025-08-20T10:22:49'
+        type: string
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: true
+        custom: []
+      archived_by:
+        name: archived_by
+        description: 'The <code>id</code> of an existing record in the employees table.'
+        required: false
         example: 17
         type: integer
         enumValues: []
         exampleWasSpecified: false
-        nullable: false
+        nullable: true
         custom: []
     cleanBodyParameters:
       title: consequatur
@@ -294,9 +355,16 @@ endpoints:
       end_time: consequatur
       duration_minutes: 17
       participants_limit: 17
-      host_id: 17
+      host_id: consequatur
       event_tags: consequatur
-      created_by: 17
+      employee_uuids:
+        - consequatur
+      is_started: false
+      is_published: true
+      is_active: false
+      is_archived: true
+      archived_at: '2025-08-20T10:22:49'
+      archived_by: 17
     fileParameters: []
     responses:
       -
@@ -320,6 +388,7 @@ endpoints:
               "host_id": 1,
               "event_tags": ["projet", "équipe"],
               "created_by": 1,
+              "updated_by": 1,
               "created_at": "2025-08-12T09:00:00Z",
               "updated_at": "2025-08-12T09:00:00Z"
             }
@@ -411,7 +480,7 @@ endpoints:
         type: string
         enumValues: []
         exampleWasSpecified: false
-        nullable: false
+        nullable: true
         custom: []
       description:
         name: description
@@ -421,7 +490,7 @@ endpoints:
         type: string
         enumValues: []
         exampleWasSpecified: false
-        nullable: false
+        nullable: true
         custom: []
       type:
         name: type
@@ -431,7 +500,7 @@ endpoints:
         type: string
         enumValues: []
         exampleWasSpecified: false
-        nullable: false
+        nullable: true
         custom: []
       status:
         name: status
@@ -441,7 +510,7 @@ endpoints:
         type: string
         enumValues: []
         exampleWasSpecified: false
-        nullable: false
+        nullable: true
         custom: []
       location:
         name: location
@@ -451,7 +520,7 @@ endpoints:
         type: string
         enumValues: []
         exampleWasSpecified: false
-        nullable: false
+        nullable: true
         custom: []
       start_time:
         name: start_time
@@ -461,7 +530,7 @@ endpoints:
         type: timestamp
         enumValues: []
         exampleWasSpecified: false
-        nullable: false
+        nullable: true
         custom: []
       end_time:
         name: end_time
@@ -471,7 +540,7 @@ endpoints:
         type: timestamp
         enumValues: []
         exampleWasSpecified: false
-        nullable: false
+        nullable: true
         custom: []
       duration_minutes:
         name: duration_minutes
@@ -481,7 +550,7 @@ endpoints:
         type: integer
         enumValues: []
         exampleWasSpecified: false
-        nullable: false
+        nullable: true
         custom: []
       participants_limit:
         name: participants_limit
@@ -491,7 +560,7 @@ endpoints:
         type: integer
         enumValues: []
         exampleWasSpecified: false
-        nullable: false
+        nullable: true
         custom: []
       host_id:
         name: host_id
@@ -501,7 +570,7 @@ endpoints:
         type: integer
         enumValues: []
         exampleWasSpecified: false
-        nullable: false
+        nullable: true
         custom: []
       event_tags:
         name: event_tags
@@ -511,7 +580,7 @@ endpoints:
         type: json
         enumValues: []
         exampleWasSpecified: false
-        nullable: false
+        nullable: true
         custom: []
       created_by:
         name: created_by
@@ -521,7 +590,78 @@ endpoints:
         type: integer
         enumValues: []
         exampleWasSpecified: false
+        nullable: true
+        custom: []
+      employee_ids:
+        name: employee_ids
+        description: ''
+        required: false
+        example:
+          - 17
+        type: 'integer[]'
+        enumValues: []
+        exampleWasSpecified: false
         nullable: false
+        custom: []
+      is_started:
+        name: is_started
+        description: ''
+        required: false
+        example: false
+        type: boolean
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: true
+        custom: []
+      is_published:
+        name: is_published
+        description: ''
+        required: false
+        example: true
+        type: boolean
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: true
+        custom: []
+      is_active:
+        name: is_active
+        description: ''
+        required: false
+        example: false
+        type: boolean
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: true
+        custom: []
+      is_archived:
+        name: is_archived
+        description: ''
+        required: false
+        example: true
+        type: boolean
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: true
+        custom: []
+      archived_at:
+        name: archived_at
+        description: validation.date.
+        required: false
+        example: '2025-08-20T10:22:49'
+        type: string
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: true
+        custom: []
+      archived_by:
+        name: archived_by
+        description: 'The <code>id</code> of an existing record in the employees table.'
+        required: false
+        example: 17
+        type: integer
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: true
         custom: []
     cleanBodyParameters:
       title: consequatur
@@ -536,6 +676,14 @@ endpoints:
       host_id: 17
       event_tags: consequatur
       created_by: 17
+      employee_ids:
+        - 17
+      is_started: false
+      is_published: true
+      is_active: false
+      is_archived: true
+      archived_at: '2025-08-20T10:22:49'
+      archived_by: 17
     fileParameters: []
     responses:
       -
@@ -990,7 +1138,7 @@ endpoints:
   -
     httpMethods:
       - GET
-    uri: 'api/v1/events/{event}/reports'
+    uri: 'api/v1/events/{uuid}/reports'
     metadata:
       groupName: 'Administration - Événements'
       groupDescription: ''
@@ -1009,6 +1157,16 @@ endpoints:
       Content-Type: application/json
       Accept: application/json
     urlParameters:
+      uuid:
+        name: uuid
+        description: ''
+        required: true
+        example: 66529e01-d113-3473-8d6f-9e11e09332ea
+        type: string
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        custom: []
       event:
         name: event
         description: "L'UUID de l'événement. Exemple: 550e8400-e29b-41d4-a716-446655440000"
@@ -1020,6 +1178,7 @@ endpoints:
         nullable: false
         custom: []
     cleanUrlParameters:
+      uuid: 66529e01-d113-3473-8d6f-9e11e09332ea
       event: consequatur
     queryParameters:
       per_page:
@@ -1125,7 +1284,7 @@ endpoints:
   -
     httpMethods:
       - GET
-    uri: 'api/v1/events/{event}/reports/{id}'
+    uri: 'api/v1/events/{uuid}/reports/{id}'
     metadata:
       groupName: 'Administration - Événements'
       groupDescription: ''
@@ -1144,11 +1303,11 @@ endpoints:
       Content-Type: application/json
       Accept: application/json
     urlParameters:
-      event:
-        name: event
-        description: "L'UUID de l'événement. Exemple: 550e8400-e29b-41d4-a716-446655440000"
+      uuid:
+        name: uuid
+        description: ''
         required: true
-        example: consequatur
+        example: 66529e01-d113-3473-8d6f-9e11e09332ea
         type: string
         enumValues: []
         exampleWasSpecified: false
@@ -1157,6 +1316,16 @@ endpoints:
       id:
         name: id
         description: 'The ID of the report.'
+        required: true
+        example: consequatur
+        type: string
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        custom: []
+      event:
+        name: event
+        description: "L'UUID de l'événement. Exemple: 550e8400-e29b-41d4-a716-446655440000"
         required: true
         example: consequatur
         type: string
@@ -1175,8 +1344,9 @@ endpoints:
         nullable: false
         custom: []
     cleanUrlParameters:
-      event: consequatur
+      uuid: 66529e01-d113-3473-8d6f-9e11e09332ea
       id: consequatur
+      event: consequatur
       report: 17
     queryParameters: []
     cleanQueryParameters: []
@@ -1231,7 +1401,7 @@ endpoints:
     httpMethods:
       - PUT
       - PATCH
-    uri: 'api/v1/events/{event}/reports/{id}'
+    uri: 'api/v1/events/{uuid}/reports/{id}'
     metadata:
       groupName: 'Administration - Événements'
       groupDescription: ''
@@ -1250,11 +1420,11 @@ endpoints:
       Content-Type: application/json
       Accept: application/json
     urlParameters:
-      event:
-        name: event
-        description: "L'UUID de l'événement. Exemple: 550e8400-e29b-41d4-a716-446655440000"
+      uuid:
+        name: uuid
+        description: ''
         required: true
-        example: consequatur
+        example: 66529e01-d113-3473-8d6f-9e11e09332ea
         type: string
         enumValues: []
         exampleWasSpecified: false
@@ -1263,6 +1433,16 @@ endpoints:
       id:
         name: id
         description: 'The ID of the report.'
+        required: true
+        example: consequatur
+        type: string
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        custom: []
+      event:
+        name: event
+        description: "L'UUID de l'événement. Exemple: 550e8400-e29b-41d4-a716-446655440000"
         required: true
         example: consequatur
         type: string
@@ -1281,8 +1461,9 @@ endpoints:
         nullable: false
         custom: []
     cleanUrlParameters:
-      event: consequatur
+      uuid: 66529e01-d113-3473-8d6f-9e11e09332ea
       id: consequatur
+      event: consequatur
       report: 17
     queryParameters: []
     cleanQueryParameters: []
@@ -1395,7 +1576,7 @@ endpoints:
         type: integer
         enumValues: []
         exampleWasSpecified: false
-        nullable: true
+        nullable: false
         custom: []
     cleanBodyParameters:
       summary: consequatur
@@ -1413,51 +1594,19 @@ endpoints:
     responses:
       -
         status: 200
-        content: |-
-          {
-            "success": true,
-            "message": "Rapport mis à jour avec succès",
-            "data": {
-              "id": 1,
-              "event_id": 1,
-              "summary": "Réunion productive v2",
-              "agenda_items": ["Point 1", "Point 3"],
-              "decisions": ["Décision 2"],
-              "participants_list": [1, 3],
-              "satisfaction_rating": 5,
-              "feedback_summary": "Retours très positifs",
-              "follow_up_actions": ["Action 2"],
-              "tags": ["projet", "urgence"],
-              "document_path": "/uploads/report_v2.pdf",
-              "attendance_sheet": "/uploads/attendance_v2.pdf",
-              "created_by": 1,
-              "created_at": "2025-08-12T09:10:00Z",
-              "updated_at": "2025-08-12T09:15:00Z"
-            }
-          }
+        content: '{ ... }'
         headers: []
         description: ''
         custom: []
       -
         status: 422
-        content: |-
-          {
-            "success": false,
-            "message": "Les données fournies ne sont pas valides.",
-            "errors": {
-              "summary": ["Le champ résumé doit être une chaîne de caractères."]
-            }
-          }
+        content: '{ ... }'
         headers: []
         description: ''
         custom: []
       -
         status: 500
-        content: |-
-          {
-            "success": false,
-            "message": "Une erreur est survenue."
-          }
+        content: '{ ... }'
         headers: []
         description: ''
         custom: []
@@ -1470,7 +1619,7 @@ endpoints:
   -
     httpMethods:
       - DELETE
-    uri: 'api/v1/events/{event}/reports/{id}'
+    uri: 'api/v1/events/{uuid}/reports/{id}'
     metadata:
       groupName: 'Administration - Événements'
       groupDescription: ''
@@ -1489,11 +1638,11 @@ endpoints:
       Content-Type: application/json
       Accept: application/json
     urlParameters:
-      event:
-        name: event
-        description: "L'UUID de l'événement. Exemple: 550e8400-e29b-41d4-a716-446655440000"
+      uuid:
+        name: uuid
+        description: ''
         required: true
-        example: consequatur
+        example: 66529e01-d113-3473-8d6f-9e11e09332ea
         type: string
         enumValues: []
         exampleWasSpecified: false
@@ -1502,6 +1651,16 @@ endpoints:
       id:
         name: id
         description: 'The ID of the report.'
+        required: true
+        example: consequatur
+        type: string
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        custom: []
+      event:
+        name: event
+        description: "L'UUID de l'événement. Exemple: 550e8400-e29b-41d4-a716-446655440000"
         required: true
         example: consequatur
         type: string
@@ -1520,8 +1679,106 @@ endpoints:
         nullable: false
         custom: []
     cleanUrlParameters:
-      event: consequatur
+      uuid: 66529e01-d113-3473-8d6f-9e11e09332ea
       id: consequatur
+      event: consequatur
+      report: 17
+    queryParameters: []
+    cleanQueryParameters: []
+    bodyParameters: []
+    cleanBodyParameters: []
+    fileParameters: []
+    responses:
+      -
+        status: 204
+        content: '{}'
+        headers: []
+        description: ''
+        custom: []
+      -
+        status: 401
+        content: '{ "success": false, "message": "Non autorisé." }'
+        headers: []
+        description: ''
+        custom: []
+      -
+        status: 404
+        content: '{ "success": false, "message": "Rapport non trouvé." }'
+        headers: []
+        description: ''
+        custom: []
+    responseFields: []
+    auth: []
+    controller: null
+    method: null
+    route: null
+    custom: []
+  -
+    httpMethods:
+      - PUT
+    uri: 'api/v1/events/{uuid}/reports/{reportId}/validate'
+    metadata:
+      groupName: 'Administration - Événements'
+      groupDescription: ''
+      subgroup: |-
+        Gestion des rapports
+
+        Valider un rapport
+
+        Permet de valider un rapport d'événement par son ID.
+      subgroupDescription: ''
+      title: ''
+      description: ''
+      authenticated: true
+      custom: []
+    headers:
+      Content-Type: application/json
+      Accept: application/json
+    urlParameters:
+      uuid:
+        name: uuid
+        description: ''
+        required: true
+        example: 66529e01-d113-3473-8d6f-9e11e09332ea
+        type: string
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        custom: []
+      reportId:
+        name: reportId
+        description: ''
+        required: true
+        example: consequatur
+        type: string
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        custom: []
+      event:
+        name: event
+        description: "L'UUID de l'événement. Exemple: 550e8400-e29b-41d4-a716-446655440000"
+        required: true
+        example: consequatur
+        type: string
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        custom: []
+      report:
+        name: report
+        description: "L'ID du rapport. Exemple: 1"
+        required: true
+        example: 17
+        type: integer
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        custom: []
+    cleanUrlParameters:
+      uuid: 66529e01-d113-3473-8d6f-9e11e09332ea
+      reportId: consequatur
+      event: consequatur
       report: 17
     queryParameters: []
     cleanQueryParameters: []
@@ -1534,17 +1791,100 @@ endpoints:
         content: |-
           {
             "success": true,
-            "message": "Rapport supprimé avec succès"
+            "message": "Rapport validé avec succès",
+            "data": {
+              "id": 1,
+              "validated": true
+            }
           }
         headers: []
         description: ''
         custom: []
       -
-        status: 401
+        status: 404
+        content: '{ "success": false, "message": "Rapport non trouvé." }'
+        headers: []
+        description: ''
+        custom: []
+    responseFields: []
+    auth: []
+    controller: null
+    method: null
+    route: null
+    custom: []
+  -
+    httpMethods:
+      - PUT
+    uri: 'api/v1/events/{uuid}/publish'
+    metadata:
+      groupName: 'Administration - Événements'
+      groupDescription: ''
+      subgroup: ''
+      subgroupDescription: ''
+      title: |-
+        Publier un événement
+
+        Publie un événement en définissant la date de début à maintenant et le statut à "published".
+      description: ''
+      authenticated: true
+      custom: []
+    headers:
+      Content-Type: application/json
+      Accept: application/json
+    urlParameters:
+      uuid:
+        name: uuid
+        description: "L'UUID de l'événement. Exemple: 550e8400-e29b-41d4-a716-446655440000"
+        required: true
+        example: 66529e01-d113-3473-8d6f-9e11e09332ea
+        type: string
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        custom: []
+    cleanUrlParameters:
+      uuid: 66529e01-d113-3473-8d6f-9e11e09332ea
+    queryParameters: []
+    cleanQueryParameters: []
+    bodyParameters:
+      uuid:
+        name: uuid
+        description: 'The <code>uuid</code> of an existing record in the events table.'
+        required: true
+        example: consequatur
+        type: string
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        custom: []
+      employee_uuids:
+        name: employee_uuids
+        description: 'The <code>uuid</code> of an existing record in the employees table.'
+        required: true
+        example:
+          - consequatur
+        type: 'string[]'
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        custom: []
+    cleanBodyParameters:
+      uuid: consequatur
+      employee_uuids:
+        - consequatur
+    fileParameters: []
+    responses:
+      -
+        status: 200
         content: |-
           {
-            "success": false,
-            "message": "Non autorisé."
+            "success": true,
+            "message": "Événement publié avec succès",
+            "data": {
+              "uuid": "550e8400-e29b-41d4-a716-446655440000",
+              "start_time": "2025-08-12T15:20:00Z",
+              "status": "published"
+            }
           }
         headers: []
         description: ''
@@ -1554,7 +1894,324 @@ endpoints:
         content: |-
           {
             "success": false,
-            "message": "Rapport non trouvé."
+            "message": "Événement non trouvé."
+          }
+        headers: []
+        description: ''
+        custom: []
+    responseFields: []
+    auth: []
+    controller: null
+    method: null
+    route: null
+    custom: []
+  -
+    httpMethods:
+      - PUT
+    uri: 'api/v1/events/{uuid}/disable'
+    metadata:
+      groupName: 'Administration - Événements'
+      groupDescription: ''
+      subgroup: ''
+      subgroupDescription: ''
+      title: |-
+        Désactiver un événement
+
+        Désactive un événement en mettant is_active à false.
+      description: ''
+      authenticated: true
+      custom: []
+    headers:
+      Content-Type: application/json
+      Accept: application/json
+    urlParameters:
+      uuid:
+        name: uuid
+        description: "L'UUID de l'événement. Exemple: 550e8400-e29b-41d4-a716-446655440000"
+        required: true
+        example: 66529e01-d113-3473-8d6f-9e11e09332ea
+        type: string
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        custom: []
+    cleanUrlParameters:
+      uuid: 66529e01-d113-3473-8d6f-9e11e09332ea
+    queryParameters: []
+    cleanQueryParameters: []
+    bodyParameters: []
+    cleanBodyParameters: []
+    fileParameters: []
+    responses:
+      -
+        status: 200
+        content: |-
+          {
+            "success": true,
+            "message": "Événement désactivé avec succès",
+            "data": {
+              "uuid": "550e8400-e29b-41d4-a716-446655440000",
+              "is_active": false
+            }
+          }
+        headers: []
+        description: ''
+        custom: []
+      -
+        status: 404
+        content: |-
+          {
+            "success": false,
+            "message": "Événement non trouvé."
+          }
+        headers: []
+        description: ''
+        custom: []
+    responseFields: []
+    auth: []
+    controller: null
+    method: null
+    route: null
+    custom: []
+  -
+    httpMethods:
+      - PUT
+    uri: 'api/v1/events/{uuid}/complete'
+    metadata:
+      groupName: 'Administration - Événements'
+      groupDescription: ''
+      subgroup: ''
+      subgroupDescription: ''
+      title: |-
+        Compléter un événement
+
+        Marque un événement comme terminé en mettant le statut à "completed".
+      description: ''
+      authenticated: true
+      custom: []
+    headers:
+      Content-Type: application/json
+      Accept: application/json
+    urlParameters:
+      uuid:
+        name: uuid
+        description: "L'UUID de l'événement. Exemple: 550e8400-e29b-41d4-a716-446655440000"
+        required: true
+        example: 66529e01-d113-3473-8d6f-9e11e09332ea
+        type: string
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        custom: []
+    cleanUrlParameters:
+      uuid: 66529e01-d113-3473-8d6f-9e11e09332ea
+    queryParameters: []
+    cleanQueryParameters: []
+    bodyParameters: []
+    cleanBodyParameters: []
+    fileParameters: []
+    responses:
+      -
+        status: 200
+        content: |-
+          {
+            "success": true,
+            "message": "Événement complété avec succès",
+            "data": {
+              "uuid": "550e8400-e29b-41d4-a716-446655440000",
+              "status": "completed"
+            }
+          }
+        headers: []
+        description: ''
+        custom: []
+      -
+        status: 404
+        content: |-
+          {
+            "success": false,
+            "message": "Événement non trouvé."
+          }
+        headers: []
+        description: ''
+        custom: []
+    responseFields: []
+    auth: []
+    controller: null
+    method: null
+    route: null
+    custom: []
+  -
+    httpMethods:
+      - POST
+    uri: 'api/v1/events/{uuid}/participants'
+    metadata:
+      groupName: 'Administration - Événements'
+      groupDescription: ''
+      subgroup: ''
+      subgroupDescription: ''
+      title: |-
+        Ajouter des participants à un événement
+
+        Ajoute un ou plusieurs participants (employés) à un événement spécifique.
+      description: ''
+      authenticated: true
+      custom: []
+    headers:
+      Content-Type: application/json
+      Accept: application/json
+    urlParameters:
+      uuid:
+        name: uuid
+        description: "L'UUID de l'événement. Exemple: 550e8400-e29b-41d4-a716-446655440000"
+        required: true
+        example: 66529e01-d113-3473-8d6f-9e11e09332ea
+        type: string
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        custom: []
+    cleanUrlParameters:
+      uuid: 66529e01-d113-3473-8d6f-9e11e09332ea
+    queryParameters: []
+    cleanQueryParameters: []
+    bodyParameters:
+      employee_uuids:
+        name: employee_uuids
+        description: 'Liste des UUID des employés à ajouter. Exemple: ["550e8400-e29b-41d4-a716-446655440001", "550e8400-e29b-41d4-a716-446655440002"]'
+        required: true
+        example:
+          - consequatur
+        type: 'string[]'
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        custom: []
+    cleanBodyParameters:
+      employee_uuids:
+        - consequatur
+    fileParameters: []
+    responses:
+      -
+        status: 200
+        content: |-
+          {
+            "success": true,
+            "message": "Participants ajoutés avec succès",
+            "data": {
+              "uuid": "550e8400-e29b-41d4-a716-446655440000",
+              "recipients": [
+                {"id": 1, "uuid": "550e8400-e29b-41d4-a716-446655440001", "last_name": "Doe", "first_name": "John"},
+                {"id": 2, "uuid": "550e8400-e29b-41d4-a716-446655440002", "last_name": "Smith", "first_name": "Jane"}
+              ]
+            }
+          }
+        headers: []
+        description: ''
+        custom: []
+      -
+        status: 404
+        content: |-
+          {
+            "success": false,
+            "message": "Événement non trouvé."
+          }
+        headers: []
+        description: ''
+        custom: []
+      -
+        status: 422
+        content: |-
+          {
+            "success": false,
+            "message": "Les données fournies ne sont pas valides.",
+            "errors": {"employee_uuids": ["La liste des UUID est requise."]}
+          }
+        headers: []
+        description: ''
+        custom: []
+    responseFields: []
+    auth: []
+    controller: null
+    method: null
+    route: null
+    custom: []
+  -
+    httpMethods:
+      - DELETE
+    uri: 'api/v1/events/{uuid}/participants/{participantId}'
+    metadata:
+      groupName: 'Administration - Événements'
+      groupDescription: ''
+      subgroup: ''
+      subgroupDescription: ''
+      title: |-
+        Supprimer un participant d'un événement
+
+        Supprime un participant spécifique d'un événement.
+      description: ''
+      authenticated: true
+      custom: []
+    headers:
+      Content-Type: application/json
+      Accept: application/json
+    urlParameters:
+      uuid:
+        name: uuid
+        description: "L'UUID de l'événement. Exemple: 550e8400-e29b-41d4-a716-446655440000"
+        required: true
+        example: 66529e01-d113-3473-8d6f-9e11e09332ea
+        type: string
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        custom: []
+      participantId:
+        name: participantId
+        description: ''
+        required: true
+        example: consequatur
+        type: string
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        custom: []
+      participantUuid:
+        name: participantUuid
+        description: 'L''UUID de l''employé à supprimer. Exemple: "550e8400-e29b-41d4-a716-446655440001"'
+        required: true
+        example: 66529e01-d113-3473-8d6f-9e11e09332ea
+        type: string
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        custom: []
+    cleanUrlParameters:
+      uuid: 66529e01-d113-3473-8d6f-9e11e09332ea
+      participantId: consequatur
+      participantUuid: 66529e01-d113-3473-8d6f-9e11e09332ea
+    queryParameters: []
+    cleanQueryParameters: []
+    bodyParameters: []
+    cleanBodyParameters: []
+    fileParameters: []
+    responses:
+      -
+        status: 200
+        content: |-
+          {
+            "success": true,
+            "message": "Participant supprimé avec succès"
+          }
+        headers: []
+        description: ''
+        custom: []
+      -
+        status: 404
+        content: |-
+          {
+            "success": false,
+            "message": "Événement ou participant non trouvé."
           }
         headers: []
         description: ''

@@ -276,7 +276,7 @@ endpoints:
         name: user_uuid
         description: ''
         required: true
-        example: 48b91bc3-83bf-4757-9260-8cb0ebef1bb5
+        example: 2603e409-5607-4ac4-979e-76980a2df2f5
         type: string
         enumValues: []
         exampleWasSpecified: false
@@ -293,7 +293,7 @@ endpoints:
         nullable: false
         custom: []
     cleanUrlParameters:
-      user_uuid: 48b91bc3-83bf-4757-9260-8cb0ebef1bb5
+      user_uuid: 2603e409-5607-4ac4-979e-76980a2df2f5
       user: consequatur
     queryParameters: []
     cleanQueryParameters: []
@@ -356,7 +356,7 @@ endpoints:
         name: user_uuid
         description: ''
         required: true
-        example: 48b91bc3-83bf-4757-9260-8cb0ebef1bb5
+        example: 2603e409-5607-4ac4-979e-76980a2df2f5
         type: string
         enumValues: []
         exampleWasSpecified: false
@@ -373,7 +373,7 @@ endpoints:
         nullable: false
         custom: []
     cleanUrlParameters:
-      user_uuid: 48b91bc3-83bf-4757-9260-8cb0ebef1bb5
+      user_uuid: 2603e409-5607-4ac4-979e-76980a2df2f5
       user: consequatur
     queryParameters: []
     cleanQueryParameters: []
@@ -412,7 +412,7 @@ endpoints:
         name: birthday
         description: 'validation.before validation.after.'
         required: false
-        example: '2082-12-04'
+        example: '2082-12-11'
         type: string
         enumValues: []
         exampleWasSpecified: false
@@ -428,8 +428,8 @@ endpoints:
         exampleWasSpecified: false
         nullable: false
         custom: []
-      department_id:
-        name: department_id
+      department_uuid:
+        name: department_uuid
         description: ''
         required: true
         example: consequatur
@@ -463,9 +463,9 @@ endpoints:
       last_name: consequatur
       first_name: consequatur
       phone: consequatur
-      birthday: '2082-12-04'
+      birthday: '2082-12-11'
       email: qkunze@example.com
-      department_id: consequatur
+      department_uuid: consequatur
       roles:
         - consequatur
     fileParameters: []
@@ -515,7 +515,7 @@ endpoints:
         name: user_uuid
         description: ''
         required: true
-        example: 48b91bc3-83bf-4757-9260-8cb0ebef1bb5
+        example: 2603e409-5607-4ac4-979e-76980a2df2f5
         type: string
         enumValues: []
         exampleWasSpecified: false
@@ -532,7 +532,7 @@ endpoints:
         nullable: false
         custom: []
     cleanUrlParameters:
-      user_uuid: 48b91bc3-83bf-4757-9260-8cb0ebef1bb5
+      user_uuid: 2603e409-5607-4ac4-979e-76980a2df2f5
       user: consequatur
     queryParameters: []
     cleanQueryParameters: []
@@ -701,8 +701,8 @@ endpoints:
         exampleWasSpecified: false
         nullable: false
         custom: []
-      department_id:
-        name: department_id
+      department_uuid:
+        name: department_uuid
         description: ''
         required: true
         example: consequatur
@@ -802,7 +802,7 @@ endpoints:
         name: seniority
         description: validation.date.
         required: false
-        example: '2025-08-12T10:21:51'
+        example: '2025-08-20T10:22:48'
         type: string
         enumValues: []
         exampleWasSpecified: false
@@ -864,7 +864,7 @@ endpoints:
       phone: consequatur
       birthday: consequatur
       email: qkunze@example.com
-      department_id: consequatur
+      department_uuid: consequatur
       roles:
         - consequatur
       matricule: mqeopfuudtdsufvyvddqa
@@ -873,7 +873,7 @@ endpoints:
       marital_status: married
       sex: F
       address: consequatur
-      seniority: '2025-08-12T10:21:51'
+      seniority: '2025-08-20T10:22:48'
       picture_path: mqeopfuudtdsufvyvddqa
       nationality: mniihfqcoynlazghdtqtq
       contact_person: xbajwbpilpmufinllwloa

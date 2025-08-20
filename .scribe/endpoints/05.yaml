@@ -142,9 +142,7 @@ endpoints:
       subgroupDescription: ''
       title: |-
         Créer une note
-
-        Crée une nouvelle note avec les données fournies, en validant les entrées via un FormRequest.
-        L'UUID est généré automatiquement par le modèle.
+        Crée une nouvelle note avec les données fournies, en gérant les destinataires selon audience_type.
       description: ''
       authenticated: true
       custom: []
@@ -178,13 +176,13 @@ endpoints:
         custom: []
       audience_type:
         name: audience_type
-        description: "Type d'audience. Valeurs possibles: all, department, specific. Exemple: all"
-        required: true
+        description: "nullable Type d'audience. Valeurs possibles: all, department, specific. Par défaut: all. Exemple: all"
+        required: false
         example: consequatur
         type: string
         enumValues: []
         exampleWasSpecified: false
-        nullable: false
+        nullable: true
         custom: []
       published_at:
         name: published_at
@@ -194,7 +192,17 @@ endpoints:
         type: timestamp
         enumValues: []
         exampleWasSpecified: false
-        nullable: false
+        nullable: true
+        custom: []
+      is_published:
+        name: is_published
+        description: ''
+        required: false
+        example: true
+        type: boolean
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: true
         custom: []
       expiration_date:
         name: expiration_date
@@ -204,14 +212,25 @@ endpoints:
         type: timestamp
         enumValues: []
         exampleWasSpecified: false
+        nullable: true
+        custom: []
+      employee_uuids:
+        name: employee_uuids
+        description: 'The <code>uuid</code> of an existing record in the employees table.'
+        required: false
+        example: null
+        type: 'string[]'
+        enumValues: []
+        exampleWasSpecified: false
         nullable: false
         custom: []
-      created_by:
-        name: created_by
-        description: "L'ID de l'utilisateur créateur. Doit exister dans la table users. Exemple: 1"
-        required: true
-        example: 17
-        type: integer
+      employee_ids:
+        name: employee_ids
+        description: 'nullable IDs des employés pour audience_type=specific. Exemple: [1, 2]'
+        required: false
+        example:
+          - consequatur
+        type: 'string[]'
         enumValues: []
         exampleWasSpecified: false
         nullable: false
@@ -221,8 +240,10 @@ endpoints:
       content: consequatur
       audience_type: consequatur
       published_at: consequatur
+      is_published: true
       expiration_date: consequatur
-      created_by: 17
+      employee_ids:
+        - consequatur
     fileParameters: []
     responses:
       -
@@ -231,18 +252,7 @@ endpoints:
           {
             "success": true,
             "message": "Note créée avec succès",
-            "data": {
-              "uuid": "550e8400-e29b-41d4-a716-446655440000",
-              "id": 1,
-              "title": "Note hebdo",
-              "content": "Réunion à 10h",
-              "audience_type": "all",
-              "published_at": "2025-08-12T10:00:00Z",
-              "expiration_date": "2025-08-15T00:00:00Z",
-              "created_by": 1,
-              "created_at": "2025-08-12T09:00:00Z",
-              "updated_at": "2025-08-12T09:00:00Z"
-            }
+            "data": ServiceNoteResource
           }
         headers: []
         description: ''
@@ -254,7 +264,12 @@ endpoints:
             "success": false,
             "message": "Les données fournies ne sont pas valides.",
             "errors": {
-              "title": ["Le champ titre est requis."]
+              "title": [
+                "Le champ titre est obligatoire."
+              ],
+              "content": [
+                "Le champ contenu est obligatoire."
+              ]
             }
           }
         headers: []
@@ -288,8 +303,7 @@ endpoints:
       subgroupDescription: ''
       title: |-
         Mettre à jour une note
-
-        Met à jour les informations d'une note existante par son UUID.
+        Met à jour les informations d'une note existante par son UUID, en gérant les destinataires.
       description: ''
       authenticated: true
       custom: []
@@ -331,7 +345,7 @@ endpoints:
         type: string
         enumValues: []
         exampleWasSpecified: false
-        nullable: false
+        nullable: true
         custom: []
       content:
         name: content
@@ -341,7 +355,7 @@ endpoints:
         type: string
         enumValues: []
         exampleWasSpecified: false
-        nullable: false
+        nullable: true
         custom: []
       audience_type:
         name: audience_type
@@ -351,7 +365,7 @@ endpoints:
         type: string
         enumValues: []
         exampleWasSpecified: false
-        nullable: false
+        nullable: true
         custom: []
       published_at:
         name: published_at
@@ -361,7 +375,7 @@ endpoints:
         type: timestamp
         enumValues: []
         exampleWasSpecified: false
-        nullable: false
+        nullable: true
         custom: []
       expiration_date:
         name: expiration_date
@@ -371,14 +385,26 @@ endpoints:
         type: timestamp
         enumValues: []
         exampleWasSpecified: false
+        nullable: true
+        custom: []
+      employee_uuids:
+        name: employee_uuids
+        description: 'nullable IDs des employés à ajouter pour audience_type=specific. Exemple: ["550e8400-e29b-41d4-a716-446655440001", "550e8400-e29b-41d4-a716-446655440002"]'
+        required: false
+        example:
+          - consequatur
+        type: 'string[]'
+        enumValues: []
+        exampleWasSpecified: false
         nullable: false
         custom: []
-      created_by:
-        name: created_by
-        description: "nullable L'ID de l'utilisateur créateur. Exemple: 1"
+      employee_uuids_to_remove:
+        name: employee_uuids_to_remove
+        description: 'nullable IDs des employés à retirer. Exemple: ["550e8400-e29b-41d4-a716-446655440003"]'
         required: false
-        example: 17
-        type: integer
+        example:
+          - consequatur
+        type: 'string[]'
         enumValues: []
         exampleWasSpecified: false
         nullable: false
@@ -389,7 +415,10 @@ endpoints:
       audience_type: consequatur
       published_at: consequatur
       expiration_date: consequatur
-      created_by: 17
+      employee_uuids:
+        - consequatur
+      employee_uuids_to_remove:
+        - consequatur
     fileParameters: []
     responses:
       -
@@ -398,18 +427,7 @@ endpoints:
           {
             "success": true,
             "message": "Note mise à jour avec succès",
-            "data": {
-              "uuid": "550e8400-e29b-41d4-a716-446655440000",
-              "id": 1,
-              "title": "Note hebdo mise à jour",
-              "content": "Réunion reportée à 11h",
-              "audience_type": "department",
-              "published_at": "2025-08-12T11:00:00Z",
-              "expiration_date": "2025-08-16T00:00:00Z",
-              "created_by": 1,
-              "created_at": "2025-08-12T09:00:00Z",
-              "updated_at": "2025-08-12T09:05:00Z"
-            }
+            "data": ServiceNoteResource
           }
         headers: []
         description: ''
@@ -420,9 +438,7 @@ endpoints:
           {
             "success": false,
             "message": "Les données fournies ne sont pas valides.",
-            "errors": {
-              "title": ["Le champ titre doit être une chaîne de caractères."]
-            }
+            "errors": {...}
           }
         headers: []
         description: ''
@@ -603,6 +619,438 @@ endpoints:
           {
             "success": false,
             "message": "Note non trouvée."
+          }
+        headers: []
+        description: ''
+        custom: []
+    responseFields: []
+    auth: []
+    controller: null
+    method: null
+    route: null
+    custom: []
+  -
+    httpMethods:
+      - PUT
+    uri: 'api/v1/services-notes/{uuid}/add-recipients'
+    metadata:
+      groupName: 'Administration - Notes de service'
+      groupDescription: ''
+      subgroup: ''
+      subgroupDescription: ''
+      title: |-
+        Ajouter des destinataires à une note
+        Ajoute de nouveaux destinataires à une note existante.
+      description: ''
+      authenticated: true
+      custom: []
+    headers:
+      Content-Type: application/json
+      Accept: application/json
+    urlParameters:
+      uuid:
+        name: uuid
+        description: "L'UUID de la note. Exemple: 550e8400-e29b-41d4-a716-446655440000"
+        required: true
+        example: 66529e01-d113-3473-8d6f-9e11e09332ea
+        type: string
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        custom: []
+    cleanUrlParameters:
+      uuid: 66529e01-d113-3473-8d6f-9e11e09332ea
+    queryParameters: []
+    cleanQueryParameters: []
+    bodyParameters:
+      employee_uuids:
+        name: employee_uuids
+        description: 'The <code>uuid</code> of an existing record in the employees table.'
+        required: false
+        example: null
+        type: 'string[]'
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        custom: []
+      employee_ids:
+        name: employee_ids
+        description: 'IDs des employés à ajouter. Exemple: [1, 2]'
+        required: true
+        example:
+          - consequatur
+        type: 'string[]'
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        custom: []
+    cleanBodyParameters:
+      employee_ids:
+        - consequatur
+    fileParameters: []
+    responses:
+      -
+        status: 200
+        content: |-
+          {
+            "success": true,
+            "message": "Participants ajoutés avec succès",
+            "data": ServiceNoteResource
+          }
+        headers: []
+        description: ''
+        custom: []
+      -
+        status: 500
+        content: |-
+          {
+            "success": false,
+            "message": "Impossible d'ajouter les participants."
+          }
+        headers: []
+        description: ''
+        custom: []
+    responseFields: []
+    auth: []
+    controller: null
+    method: null
+    route: null
+    custom: []
+  -
+    httpMethods:
+      - PUT
+    uri: 'api/v1/services-notes/{uuid}/remove-recipients'
+    metadata:
+      groupName: 'Administration - Notes de service'
+      groupDescription: ''
+      subgroup: ''
+      subgroupDescription: ''
+      title: |-
+        Retirer des destinataires d'une note
+        Retire des destinataires spécifiques d'une note existante.
+      description: ''
+      authenticated: true
+      custom: []
+    headers:
+      Content-Type: application/json
+      Accept: application/json
+    urlParameters:
+      uuid:
+        name: uuid
+        description: "L'UUID de la note. Exemple: 550e8400-e29b-41d4-a716-446655440000"
+        required: true
+        example: 66529e01-d113-3473-8d6f-9e11e09332ea
+        type: string
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        custom: []
+    cleanUrlParameters:
+      uuid: 66529e01-d113-3473-8d6f-9e11e09332ea
+    queryParameters: []
+    cleanQueryParameters: []
+    bodyParameters:
+      employee_uuids:
+        name: employee_uuids
+        description: 'The <code>uuid</code> of an existing record in the employees table.'
+        required: false
+        example: null
+        type: 'string[]'
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        custom: []
+      employee_ids:
+        name: employee_ids
+        description: 'IDs des employés à retirer. Exemple: [1, 2]'
+        required: true
+        example:
+          - consequatur
+        type: 'string[]'
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        custom: []
+    cleanBodyParameters:
+      employee_ids:
+        - consequatur
+    fileParameters: []
+    responses:
+      -
+        status: 200
+        content: |-
+          {
+            "success": true,
+            "message": "Participants retirés avec succès",
+            "data": ServiceNoteResource
+          }
+        headers: []
+        description: ''
+        custom: []
+      -
+        status: 500
+        content: |-
+          {
+            "success": false,
+            "message": "Impossible de retirer les participants."
+          }
+        headers: []
+        description: ''
+        custom: []
+    responseFields: []
+    auth: []
+    controller: null
+    method: null
+    route: null
+    custom: []
+  -
+    httpMethods:
+      - PUT
+    uri: 'api/v1/services-notes/{uuid}/publish'
+    metadata:
+      groupName: 'Administration - Notes de service'
+      groupDescription: ''
+      subgroup: ''
+      subgroupDescription: ''
+      title: |-
+        Publier une note
+
+        Publie une note en définissant la date de publication à maintenant.
+      description: ''
+      authenticated: true
+      custom: []
+    headers:
+      Content-Type: application/json
+      Accept: application/json
+    urlParameters:
+      uuid:
+        name: uuid
+        description: "L'UUID de la note. Exemple: 550e8400-e29b-41d4-a716-446655440000"
+        required: true
+        example: 66529e01-d113-3473-8d6f-9e11e09332ea
+        type: string
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        custom: []
+    cleanUrlParameters:
+      uuid: 66529e01-d113-3473-8d6f-9e11e09332ea
+    queryParameters: []
+    cleanQueryParameters: []
+    bodyParameters:
+      employee_uuids:
+        name: employee_uuids
+        description: 'nullable Les identifiants des employés à publier. Exemple: ["550e8400-e29b-41d4-a716-446655440001", "550e8400-e29b-41d4-a716-446655440002"]'
+        required: false
+        example:
+          - consequatur
+        type: 'string[]'
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        custom: []
+    cleanBodyParameters:
+      employee_uuids:
+        - consequatur
+    fileParameters: []
+    responses:
+      -
+        status: 200
+        content: |-
+          {
+            "success": true,
+            "message": "Note publiée avec succès",
+            "data": {
+              "uuid": "550e8400-e29b-41d4-a716-446655440000",
+              "published_at": "2025-08-12T15:20:00Z"
+            }
+          }
+        headers: []
+        description: ''
+        custom: []
+      -
+        status: 404
+        content: |-
+          {
+            "success": false,
+            "message": "Note non trouvée."
+          }
+        headers: []
+        description: ''
+        custom: []
+    responseFields: []
+    auth: []
+    controller: null
+    method: null
+    route: null
+    custom: []
+  -
+    httpMethods:
+      - PUT
+    uri: 'api/v1/services-notes/{uuid}/disable'
+    metadata:
+      groupName: 'Administration - Notes de service'
+      groupDescription: ''
+      subgroup: ''
+      subgroupDescription: ''
+      title: |-
+        Désactiver une note
+
+        Désactive une note en mettant is_active à false.
+      description: ''
+      authenticated: true
+      custom: []
+    headers:
+      Content-Type: application/json
+      Accept: application/json
+    urlParameters:
+      uuid:
+        name: uuid
+        description: "L'UUID de la note. Exemple: 550e8400-e29b-41d4-a716-446655440000"
+        required: true
+        example: 66529e01-d113-3473-8d6f-9e11e09332ea
+        type: string
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        custom: []
+    cleanUrlParameters:
+      uuid: 66529e01-d113-3473-8d6f-9e11e09332ea
+    queryParameters: []
+    cleanQueryParameters: []
+    bodyParameters: []
+    cleanBodyParameters: []
+    fileParameters: []
+    responses:
+      -
+        status: 200
+        content: |-
+          {
+            "success": true,
+            "message": "Note désactivée avec succès",
+            "data": {
+              "uuid": "550e8400-e29b-41d4-a716-446655440000",
+              "is_active": false
+            }
+          }
+        headers: []
+        description: ''
+        custom: []
+      -
+        status: 404
+        content: |-
+          {
+            "success": false,
+            "message": "Note non trouvée."
+          }
+        headers: []
+        description: ''
+        custom: []
+    responseFields: []
+    auth: []
+    controller: null
+    method: null
+    route: null
+    custom: []
+  -
+    httpMethods:
+      - PUT
+    uri: 'api/v1/services-notes/{uuid}/enable'
+    metadata:
+      groupName: 'Administration - Notes de service'
+      groupDescription: ''
+      subgroup: ''
+      subgroupDescription: ''
+      title: |-
+        Activer une note
+
+        Active une note en mettant is_active à true.
+      description: ''
+      authenticated: true
+      custom: []
+    headers:
+      Content-Type: application/json
+      Accept: application/json
+    urlParameters:
+      uuid:
+        name: uuid
+        description: "L'UUID de la note. Exemple: 550e8400-e29b-41d4-a716-446655440000"
+        required: true
+        example: 66529e01-d113-3473-8d6f-9e11e09332ea
+        type: string
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        custom: []
+    cleanUrlParameters:
+      uuid: 66529e01-d113-3473-8d6f-9e11e09332ea
+    queryParameters: []
+    cleanQueryParameters: []
+    bodyParameters: []
+    cleanBodyParameters: []
+    fileParameters: []
+    responses:
+      -
+        status: 200
+        content: |-
+          {
+            "success": true,
+            "message": "Note activée avec succès",
+            "data": {
+              "uuid": "550e8400-e29b-41d4-a716-446655440000",
+              "is_active": true
+            }
+          }
+        headers: []
+        description: ''
+        custom: []
+      -
+        status: 404
+        content: |-
+          {
+            "success": false,
+            "message": "Note non trouvée."
+          }
+        headers: []
+        description: ''
+        custom: []
+    responseFields: []
+    auth: []
+    controller: null
+    method: null
+    route: null
+    custom: []
+  -
+    httpMethods:
+      - PUT
+    uri: api/v1/services-notes/check-expired
+    metadata:
+      groupName: 'Administration - Notes de service'
+      groupDescription: ''
+      subgroup: ''
+      subgroupDescription: ''
+      title: 'Vérifier et désactiver les notes expirées manuellement'
+      description: ''
+      authenticated: true
+      custom: []
+    headers:
+      Content-Type: application/json
+      Accept: application/json
+    urlParameters: []
+    cleanUrlParameters: []
+    queryParameters: []
+    cleanQueryParameters: []
+    bodyParameters: []
+    cleanBodyParameters: []
+    fileParameters: []
+    responses:
+      -
+        status: 200
+        content: |-
+          {
+            "success": true,
+            "message": "Vérification terminée",
+            "data": { "expired_count": 0 }
           }
         headers: []
         description: ''

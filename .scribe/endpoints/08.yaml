@@ -1,19 +1,16 @@
-name: 'Administration - Départements'
+name: 'Administration - Discussions'
 description: ''
 endpoints:
   -
     httpMethods:
       - GET
-    uri: 'api/v1/admin/departments/{department_uuid}'
+    uri: api/v1/discussions
     metadata:
-      groupName: 'Administration - Départements'
+      groupName: 'Administration - Discussions'
       groupDescription: ''
       subgroup: |-
-        Gestion des départements
-
-        Afficher un département
-
-        Récupère les détails d'un département spécifique par son UUID.
+        Gestion des discussions
+        Obtenir la liste des discussions
       subgroupDescription: ''
       title: ''
       description: ''
@@ -22,139 +19,22 @@ endpoints:
     headers:
       Content-Type: application/json
       Accept: application/json
-    urlParameters:
-      department_uuid:
-        name: department_uuid
-        description: ''
-        required: true
-        example: 16f0d136-fe97-4f38-8edf-12bf7c35366e
-        type: string
-        enumValues: []
-        exampleWasSpecified: false
-        nullable: false
-        custom: []
-      department:
-        name: department
-        description: "L'UUID du département. Exemple: 550e8400-e29b-41d4-a716-446655440000"
-        required: true
-        example: consequatur
-        type: string
-        enumValues: []
-        exampleWasSpecified: false
-        nullable: false
-        custom: []
-    cleanUrlParameters:
-      department_uuid: 16f0d136-fe97-4f38-8edf-12bf7c35366e
-      department: consequatur
-    queryParameters: []
-    cleanQueryParameters: []
-    bodyParameters: []
-    cleanBodyParameters: []
-    fileParameters: []
-    responses:
-      -
-        status: 200
-        content: |-
-          {
-            "success": true,
-            "message": "Département trouvé.",
-            "data": {
-              "id": 1,
-              "uuid": "550e8400-e29b-41d4-a716-446655440000",
-              "name": "IT Department",
-              "description": "Département informatique",
-              "department_manager": "Alice Smith"
-            }
-          }
-        headers: []
-        description: ''
-        custom: []
-      -
-        status: 404
-        content: |-
-          {
-            "message": "Département non trouvé."
-          }
-        headers: []
-        description: ''
-        custom: []
-    responseFields: []
-    auth: []
-    controller: null
-    method: null
-    route: null
-    custom: []
-  -
-    httpMethods:
-      - PUT
-    uri: 'api/v1/admin/departments/{department_uuid}'
-    metadata:
-      groupName: 'Administration - Départements'
-      groupDescription: ''
-      subgroup: |-
-        Gestion des départements
-
-        Mettre à jour un département
-
-        Met à jour les informations d'un département existant.
-      subgroupDescription: ''
-      title: ''
-      description: ''
-      authenticated: true
-      custom: []
-    headers:
-      Content-Type: application/json
-      Accept: application/json
-    urlParameters:
-      department_uuid:
-        name: department_uuid
-        description: ''
-        required: true
-        example: 16f0d136-fe97-4f38-8edf-12bf7c35366e
-        type: string
-        enumValues: []
-        exampleWasSpecified: false
-        nullable: false
-        custom: []
-      department:
-        name: department
-        description: "L'UUID du département. Exemple: 550e8400-e29b-41d4-a716-446655440000"
-        required: true
-        example: consequatur
-        type: string
-        enumValues: []
-        exampleWasSpecified: false
-        nullable: false
-        custom: []
-    cleanUrlParameters:
-      department_uuid: 16f0d136-fe97-4f38-8edf-12bf7c35366e
-      department: consequatur
-    queryParameters: []
-    cleanQueryParameters: []
-    bodyParameters:
-      name:
-        name: name
-        description: 'Le nouveau nom du département. Exemple: IT Department Updated'
-        required: true
-        example: consequatur
-        type: string
-        enumValues: []
-        exampleWasSpecified: false
-        nullable: false
-        custom: []
-      description:
-        name: description
-        description: 'nullable La nouvelle description. Exemple: Département informatique mis à jour'
+    urlParameters: []
+    cleanUrlParameters: []
+    queryParameters:
+      per_page:
+        name: per_page
+        description: "Nombre d'éléments par page. Valeur par défaut: 10. Exemple: 15"
         required: false
-        example: 'Dolores dolorum amet iste laborum eius est dolor.'
-        type: string
+        example: 17
+        type: integer
         enumValues: []
         exampleWasSpecified: false
         nullable: false
         custom: []
-      department_manager:
-        name: department_manager
-        description: 'nullable Le nouveau gestionnaire. Exemple: Bob Johnson'
+      sort_by:
+        name: sort_by
+        description: 'Champ de tri. Valeurs possibles: created_at, updated_at. Par défaut: created_at'
         required: false
         example: consequatur
         type: string
@@ -162,111 +42,27 @@ endpoints:
         exampleWasSpecified: false
         nullable: false
         custom: []
-    cleanBodyParameters:
-      name: consequatur
-      description: 'Dolores dolorum amet iste laborum eius est dolor.'
-      department_manager: consequatur
-    fileParameters: []
-    responses:
-      -
-        status: 200
-        content: |-
-          {
-            "success": true,
-            "message": "Département mis à jour avec succès.",
-            "data": {
-              "id": 1,
-              "uuid": "550e8400-e29b-41d4-a716-446655440000",
-              "name": "IT Department Updated",
-              "description": "Département informatique mis à jour",
-              "department_manager": "Bob Johnson"
-            }
-          }
-        headers: []
-        description: ''
-        custom: []
-      -
-        status: 422
-        content: |-
-          {
-            "message": "Les données fournies ne sont pas valides."
-          }
-        headers: []
-        description: ''
-        custom: []
-    responseFields: []
-    auth: []
-    controller: null
-    method: null
-    route: null
-    custom: []
-  -
-    httpMethods:
-      - DELETE
-    uri: 'api/v1/admin/departments/{department_uuid}'
-    metadata:
-      groupName: 'Administration - Départements'
-      groupDescription: ''
-      subgroup: |-
-        Gestion des départements
-
-        Supprimer un département
-
-        Supprime un département spécifique par son UUID.
-      subgroupDescription: ''
-      title: ''
-      description: ''
-      authenticated: true
-      custom: []
-    headers:
-      Content-Type: application/json
-      Accept: application/json
-    urlParameters:
-      department_uuid:
-        name: department_uuid
-        description: ''
-        required: true
-        example: 16f0d136-fe97-4f38-8edf-12bf7c35366e
-        type: string
-        enumValues: []
-        exampleWasSpecified: false
-        nullable: false
-        custom: []
-      department:
-        name: department
-        description: "L'UUID du département. Exemple: 550e8400-e29b-41d4-a716-446655440000"
-        required: true
+      sort_order:
+        name: sort_order
+        description: 'Ordre de tri. Valeurs possibles: asc, desc. Par défaut: desc'
+        required: false
         example: consequatur
         type: string
         enumValues: []
         exampleWasSpecified: false
         nullable: false
         custom: []
-    cleanUrlParameters:
-      department_uuid: 16f0d136-fe97-4f38-8edf-12bf7c35366e
-      department: consequatur
-    queryParameters: []
-    cleanQueryParameters: []
+    cleanQueryParameters:
+      per_page: 17
+      sort_by: consequatur
+      sort_order: consequatur
     bodyParameters: []
     cleanBodyParameters: []
     fileParameters: []
     responses:
       -
         status: 200
-        content: |-
-          {
-            "success": true,
-            "message": "Département supprimé avec succès."
-          }
-        headers: []
-        description: ''
-        custom: []
-      -
-        status: 404
-        content: |-
-          {
-            "message": "Département non trouvé."
-          }
+        content: '{ "success": true, "message": "Liste des discussions", "data": {...} }'
         headers: []
         description: ''
         custom: []
@@ -279,16 +75,13 @@ endpoints:
   -
     httpMethods:
       - POST
-    uri: api/v1/admin/departments
+    uri: api/v1/discussions
     metadata:
-      groupName: 'Administration - Départements'
+      groupName: 'Administration - Discussions'
       groupDescription: ''
       subgroup: |-
-        Gestion des départements
-
-        Créer un département
-
-        Crée un nouveau département avec les données fournies.
+        Gestion des discussions
+        Créer une discussion
       subgroupDescription: ''
       title: ''
       description: ''
@@ -302,9 +95,9 @@ endpoints:
     queryParameters: []
     cleanQueryParameters: []
     bodyParameters:
-      name:
-        name: name
-        description: 'Le nom du département. Exemple: IT Department'
+      title:
+        name: title
+        description: "Titre de la discussion. Exemple: Réunion d'équipe"
         required: true
         example: consequatur
         type: string
@@ -314,7 +107,7 @@ endpoints:
         custom: []
       description:
         name: description
-        description: 'nullable La description du département. Exemple: Département informatique'
+        description: ''
         required: false
         example: 'Dolores dolorum amet iste laborum eius est dolor.'
         type: string
@@ -322,45 +115,33 @@ endpoints:
         exampleWasSpecified: false
         nullable: true
         custom: []
-      department_manager:
-        name: department_manager
-        description: 'nullable Le nom du gestionnaire. Exemple: Alice Smith'
-        required: false
-        example: consequatur
-        type: string
+      employee_ids:
+        name: employee_ids
+        description: 'IDs des employés participants. Exemple: [1, 2]'
+        required: true
+        example:
+          - consequatur
+        type: 'string[]'
         enumValues: []
         exampleWasSpecified: false
-        nullable: true
+        nullable: false
         custom: []
     cleanBodyParameters:
-      name: consequatur
+      title: consequatur
       description: 'Dolores dolorum amet iste laborum eius est dolor.'
-      department_manager: consequatur
+      employee_ids:
+        - consequatur
     fileParameters: []
     responses:
       -
         status: 201
-        content: |-
-          {
-            "success": true,
-            "message": "Département créé avec succès.",
-            "data": {
-              "id": 1,
-              "uuid": "550e8400-e29b-41d4-a716-446655440000",
-              "name": "IT Department",
-              "description": "Département informatique",
-              "department_manager": "Alice Smith"
-            }
-          }
+        content: '{ "success": true, "message": "Discussion créée", "data": {...} }'
         headers: []
         description: ''
         custom: []
       -
         status: 422
-        content: |-
-          {
-            "message": "Les données fournies ne sont pas valides."
-          }
+        content: '{ "success": false, "message": "Validation échouée", "errors": {...} }'
         headers: []
         description: ''
         custom: []
@@ -373,16 +154,13 @@ endpoints:
   -
     httpMethods:
       - GET
-    uri: api/v1/admin/departments
+    uri: 'api/v1/discussions/{id}'
     metadata:
-      groupName: 'Administration - Départements'
+      groupName: 'Administration - Discussions'
       groupDescription: ''
       subgroup: |-
-        Gestion des départements
-
-        Afficher la liste des départements
-
-        Récupère la liste paginée des départements.
+        Gestion des discussions
+        Afficher une discussion
       subgroupDescription: ''
       title: ''
       description: ''
@@ -391,12 +169,103 @@ endpoints:
     headers:
       Content-Type: application/json
       Accept: application/json
-    urlParameters: []
-    cleanUrlParameters: []
-    queryParameters:
-      search:
-        name: search
-        description: 'Recherche par nom. Exemple: IT'
+    urlParameters:
+      id:
+        name: id
+        description: 'The ID of the discussion.'
+        required: true
+        example: consequatur
+        type: string
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        custom: []
+      discussion:
+        name: discussion
+        description: "L'UUID de la discussion. Exemple: 550e8400-e29b-41d4-a716-446655440000"
+        required: true
+        example: consequatur
+        type: string
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        custom: []
+    cleanUrlParameters:
+      id: consequatur
+      discussion: consequatur
+    queryParameters: []
+    cleanQueryParameters: []
+    bodyParameters: []
+    cleanBodyParameters: []
+    fileParameters: []
+    responses:
+      -
+        status: 200
+        content: '{ "success": true, "message": "Détails de la discussion", "data": {...} }'
+        headers: []
+        description: ''
+        custom: []
+      -
+        status: 404
+        content: '{ "success": false, "message": "Discussion non trouvée." }'
+        headers: []
+        description: ''
+        custom: []
+    responseFields: []
+    auth: []
+    controller: null
+    method: null
+    route: null
+    custom: []
+  -
+    httpMethods:
+      - PUT
+      - PATCH
+    uri: 'api/v1/discussions/{id}'
+    metadata:
+      groupName: 'Administration - Discussions'
+      groupDescription: ''
+      subgroup: |-
+        Gestion des discussions
+        Mettre à jour une discussion
+      subgroupDescription: ''
+      title: ''
+      description: ''
+      authenticated: true
+      custom: []
+    headers:
+      Content-Type: application/json
+      Accept: application/json
+    urlParameters:
+      id:
+        name: id
+        description: 'The ID of the discussion.'
+        required: true
+        example: consequatur
+        type: string
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        custom: []
+      discussion:
+        name: discussion
+        description: "L'UUID de la discussion. Exemple: 550e8400-e29b-41d4-a716-446655440000"
+        required: true
+        example: consequatur
+        type: string
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        custom: []
+    cleanUrlParameters:
+      id: consequatur
+      discussion: consequatur
+    queryParameters: []
+    cleanQueryParameters: []
+    bodyParameters:
+      title:
+        name: title
+        description: "nullable Nouveau titre. Exemple: Réunion d'équipe v2"
         required: false
         example: consequatur
         type: string
@@ -404,43 +273,755 @@ endpoints:
         exampleWasSpecified: false
         nullable: false
         custom: []
-      per_page:
-        name: per_page
-        description: "Nombre d'éléments par page. Exemple: 10"
+      description:
+        name: description
+        description: ''
         required: false
-        example: 17
-        type: integer
+        example: 'Dolores dolorum amet iste laborum eius est dolor.'
+        type: string
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: true
+        custom: []
+      employee_ids:
+        name: employee_ids
+        description: 'nullable Nouveaux IDs des employés. Exemple: [1, 3]'
+        required: false
+        example:
+          - consequatur
+        type: 'string[]'
         enumValues: []
         exampleWasSpecified: false
         nullable: false
         custom: []
-    cleanQueryParameters:
-      search: consequatur
-      per_page: 17
+    cleanBodyParameters:
+      title: consequatur
+      description: 'Dolores dolorum amet iste laborum eius est dolor.'
+      employee_ids:
+        - consequatur
+    fileParameters: []
+    responses:
+      -
+        status: 200
+        content: '{ "success": true, "message": "Discussion mise à jour", "data": {...} }'
+        headers: []
+        description: ''
+        custom: []
+      -
+        status: 422
+        content: '{ "success": false, "message": "Validation échouée", "errors": {...} }'
+        headers: []
+        description: ''
+        custom: []
+    responseFields: []
+    auth: []
+    controller: null
+    method: null
+    route: null
+    custom: []
+  -
+    httpMethods:
+      - DELETE
+    uri: 'api/v1/discussions/{id}'
+    metadata:
+      groupName: 'Administration - Discussions'
+      groupDescription: ''
+      subgroup: |-
+        Gestion des discussions
+        Supprimer une discussion
+      subgroupDescription: ''
+      title: ''
+      description: ''
+      authenticated: true
+      custom: []
+    headers:
+      Content-Type: application/json
+      Accept: application/json
+    urlParameters:
+      id:
+        name: id
+        description: 'The ID of the discussion.'
+        required: true
+        example: consequatur
+        type: string
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        custom: []
+      discussion:
+        name: discussion
+        description: "L'UUID de la discussion. Exemple: 550e8400-e29b-41d4-a716-446655440000"
+        required: true
+        example: consequatur
+        type: string
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        custom: []
+    cleanUrlParameters:
+      id: consequatur
+      discussion: consequatur
+    queryParameters: []
+    cleanQueryParameters: []
+    bodyParameters: []
+    cleanBodyParameters: []
+    fileParameters: []
+    responses:
+      -
+        status: 204
+        content: '{}'
+        headers: []
+        description: ''
+        custom: []
+      -
+        status: 404
+        content: '{ "success": false, "message": "Discussion non trouvée." }'
+        headers: []
+        description: ''
+        custom: []
+    responseFields: []
+    auth: []
+    controller: null
+    method: null
+    route: null
+    custom: []
+  -
+    httpMethods:
+      - GET
+    uri: 'api/v1/discussions/{discussion}/messages'
+    metadata:
+      groupName: 'Administration - Discussions'
+      groupDescription: ''
+      subgroup: |-
+        Gestion des discussions
+        Obtenir tous les messages d'une discussion
+      subgroupDescription: ''
+      title: ''
+      description: ''
+      authenticated: true
+      custom: []
+    headers:
+      Content-Type: application/json
+      Accept: application/json
+    urlParameters:
+      discussion:
+        name: discussion
+        description: "L'UUID de la discussion. Exemple: 550e8400-e29b-41d4-a716-446655440000"
+        required: true
+        example: consequatur
+        type: string
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        custom: []
+    cleanUrlParameters:
+      discussion: consequatur
+    queryParameters: []
+    cleanQueryParameters: []
     bodyParameters: []
     cleanBodyParameters: []
     fileParameters: []
     responses:
       -
         status: 200
-        content: |-
-          {
-            "success": true,
-            "message": "Liste des départements.",
-            "data": {
-              "data": [
-                {
-                  "id": 1,
-                  "uuid": "550e8400-e29b-41d4-a716-446655440000",
-                  "name": "IT Department",
-                  "description": "Département informatique",
-                  "department_manager": "Alice Smith"
-                }
-              ],
-              "links": {...},
-              "meta": {...}
-            }
-          }
+        content: '{ "success": true, "message": "Liste des messages", "data": {...} }'
+        headers: []
+        description: ''
+        custom: []
+    responseFields: []
+    auth: []
+    controller: null
+    method: null
+    route: null
+    custom: []
+  -
+    httpMethods:
+      - GET
+    uri: 'api/v1/discussions/{discussion_id}/messages/{id}'
+    metadata:
+      groupName: 'Administration - Discussions'
+      groupDescription: ''
+      subgroup: |-
+        Gestion des messages
+        Obtenir un message de discussion
+      subgroupDescription: ''
+      title: ''
+      description: ''
+      authenticated: true
+      custom: []
+    headers:
+      Content-Type: application/json
+      Accept: application/json
+    urlParameters:
+      discussion_id:
+        name: discussion_id
+        description: 'The ID of the discussion.'
+        required: true
+        example: consequatur
+        type: string
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        custom: []
+      id:
+        name: id
+        description: 'The ID of the message.'
+        required: true
+        example: consequatur
+        type: string
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        custom: []
+      discussion:
+        name: discussion
+        description: "L'UUID de la discussion. Exemple: 550e8400-e29b-41d4-a716-446655440000"
+        required: true
+        example: consequatur
+        type: string
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        custom: []
+      message:
+        name: message
+        description: "L'UUID du message. Exemple: 550e8400-e29b-41d4-a716-446655440000"
+        required: true
+        example: consequatur
+        type: string
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        custom: []
+    cleanUrlParameters:
+      discussion_id: consequatur
+      id: consequatur
+      discussion: consequatur
+      message: consequatur
+    queryParameters: []
+    cleanQueryParameters: []
+    bodyParameters: []
+    cleanBodyParameters: []
+    fileParameters: []
+    responses:
+      -
+        status: 200
+        content: '{ "success": true, "message": "Message récupéré", "data": {...} }'
+        headers: []
+        description: ''
+        custom: []
+    responseFields: []
+    auth: []
+    controller: null
+    method: null
+    route: null
+    custom: []
+  -
+    httpMethods:
+      - POST
+    uri: 'api/v1/discussions/{discussion}/messages'
+    metadata:
+      groupName: 'Administration - Discussions'
+      groupDescription: ''
+      subgroup: |-
+        Gestion des messages
+        Envoyer un message
+      subgroupDescription: ''
+      title: ''
+      description: ''
+      authenticated: true
+      custom: []
+    headers:
+      Content-Type: application/json
+      Accept: application/json
+    urlParameters:
+      discussion:
+        name: discussion
+        description: "L'UUID de la discussion. Exemple: 550e8400-e29b-41d4-a716-446655440000"
+        required: true
+        example: consequatur
+        type: string
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        custom: []
+    cleanUrlParameters:
+      discussion: consequatur
+    queryParameters: []
+    cleanQueryParameters: []
+    bodyParameters:
+      content:
+        name: content
+        description: 'Contenu du message. Exemple: Bonjour tout le monde'
+        required: true
+        example: consequatur
+        type: string
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        custom: []
+      attachments:
+        name: attachments
+        description: 'nullable Chemins des pièces jointes. Exemple: ["/uploads/file1.pdf"]'
+        required: false
+        example:
+          - consequatur
+        type: 'string[]'
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        custom: []
+    cleanBodyParameters:
+      content: consequatur
+      attachments:
+        - consequatur
+    fileParameters: []
+    responses:
+      -
+        status: 201
+        content: '{ "success": true, "message": "Message envoyé", "data": {...} }'
+        headers: []
+        description: ''
+        custom: []
+    responseFields: []
+    auth: []
+    controller: null
+    method: null
+    route: null
+    custom: []
+  -
+    httpMethods:
+      - PUT
+    uri: 'api/v1/discussions/{discussion_id}/messages/{id}/update'
+    metadata:
+      groupName: 'Administration - Discussions'
+      groupDescription: ''
+      subgroup: |-
+        Gestion des messages
+        Mettre à jour un message
+      subgroupDescription: ''
+      title: ''
+      description: ''
+      authenticated: true
+      custom: []
+    headers:
+      Content-Type: application/json
+      Accept: application/json
+    urlParameters:
+      discussion_id:
+        name: discussion_id
+        description: 'The ID of the discussion.'
+        required: true
+        example: consequatur
+        type: string
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        custom: []
+      id:
+        name: id
+        description: 'The ID of the message.'
+        required: true
+        example: consequatur
+        type: string
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        custom: []
+      discussion:
+        name: discussion
+        description: "L'UUID de la discussion. Exemple: 550e8400-e29b-41d4-a716-446655440000"
+        required: true
+        example: consequatur
+        type: string
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        custom: []
+      message:
+        name: message
+        description: "L'UUID du message. Exemple: 550e8400-e29b-41d4-a716-446655440000"
+        required: true
+        example: consequatur
+        type: string
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        custom: []
+    cleanUrlParameters:
+      discussion_id: consequatur
+      id: consequatur
+      discussion: consequatur
+      message: consequatur
+    queryParameters: []
+    cleanQueryParameters: []
+    bodyParameters:
+      content:
+        name: content
+        description: 'nullable Nouveau contenu. Exemple: Message modifié'
+        required: false
+        example: consequatur
+        type: string
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        custom: []
+      attachments:
+        name: attachments
+        description: 'nullable Nouveaux chemins des pièces jointes. Exemple: ["/uploads/file2.pdf"]'
+        required: false
+        example:
+          - consequatur
+        type: 'string[]'
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        custom: []
+    cleanBodyParameters:
+      content: consequatur
+      attachments:
+        - consequatur
+    fileParameters: []
+    responses:
+      -
+        status: 200
+        content: '{ "success": true, "message": "Message mis à jour", "data": {...} }'
+        headers: []
+        description: ''
+        custom: []
+    responseFields: []
+    auth: []
+    controller: null
+    method: null
+    route: null
+    custom: []
+  -
+    httpMethods:
+      - DELETE
+    uri: 'api/v1/discussions/{discussion}/messages/{message}/delete'
+    metadata:
+      groupName: 'Administration - Discussions'
+      groupDescription: ''
+      subgroup: |-
+        Gestion des messages
+        Supprimer un message de discussion
+      subgroupDescription: ''
+      title: ''
+      description: ''
+      authenticated: true
+      custom: []
+    headers:
+      Content-Type: application/json
+      Accept: application/json
+    urlParameters:
+      discussion:
+        name: discussion
+        description: "L'UUID de la discussion. Exemple: 550e8400-e29b-41d4-a716-446655440000"
+        required: true
+        example: consequatur
+        type: string
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        custom: []
+      message:
+        name: message
+        description: "L'UUID du message. Exemple: 550e8400-e29b-41d4-a716-446655440000"
+        required: true
+        example: consequatur
+        type: string
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        custom: []
+    cleanUrlParameters:
+      discussion: consequatur
+      message: consequatur
+    queryParameters: []
+    cleanQueryParameters: []
+    bodyParameters: []
+    cleanBodyParameters: []
+    fileParameters: []
+    responses:
+      -
+        status: 200
+        content: '{ "success": true, "message": "Message récupéré", "data": {...} }'
+        headers: []
+        description: ''
+        custom: []
+    responseFields: []
+    auth: []
+    controller: null
+    method: null
+    route: null
+    custom: []
+  -
+    httpMethods:
+      - POST
+    uri: 'api/v1/discussions/{discussion}/participants'
+    metadata:
+      groupName: 'Administration - Discussions'
+      groupDescription: ''
+      subgroup: |-
+        Gestion des participants
+        Ajouter des participants à une discussion
+      subgroupDescription: ''
+      title: ''
+      description: ''
+      authenticated: true
+      custom: []
+    headers:
+      Content-Type: application/json
+      Accept: application/json
+    urlParameters:
+      discussion:
+        name: discussion
+        description: "L'UUID de la discussion. Exemple: 550e8400-e29b-41d4-a716-446655440000"
+        required: true
+        example: consequatur
+        type: string
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        custom: []
+    cleanUrlParameters:
+      discussion: consequatur
+    queryParameters: []
+    cleanQueryParameters: []
+    bodyParameters:
+      employee_uuids:
+        name: employee_uuids
+        description: 'The <code>uuid</code> of an existing record in the employees table.'
+        required: false
+        example: null
+        type: 'string[]'
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        custom: []
+      employee_ids:
+        name: employee_ids
+        description: 'IDs des employés à ajouter. Exemple: [1, 2]'
+        required: true
+        example:
+          - consequatur
+        type: 'string[]'
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        custom: []
+    cleanBodyParameters:
+      employee_ids:
+        - consequatur
+    fileParameters: []
+    responses:
+      -
+        status: 200
+        content: '{ "success": true, "message": "Participants ajoutés", "data": {...} }'
+        headers: []
+        description: ''
+        custom: []
+      -
+        status: 404
+        content: '{ "success": false, "message": "Discussion non trouvée." }'
+        headers: []
+        description: ''
+        custom: []
+    responseFields: []
+    auth: []
+    controller: null
+    method: null
+    route: null
+    custom: []
+  -
+    httpMethods:
+      - DELETE
+    uri: 'api/v1/discussions/{discussion}/participants/{employeeId}'
+    metadata:
+      groupName: 'Administration - Discussions'
+      groupDescription: ''
+      subgroup: |-
+        Gestion des participants
+        Supprimer un participant d'une discussion
+      subgroupDescription: ''
+      title: ''
+      description: ''
+      authenticated: true
+      custom: []
+    headers:
+      Content-Type: application/json
+      Accept: application/json
+    urlParameters:
+      discussion:
+        name: discussion
+        description: "L'UUID de la discussion. Exemple: 550e8400-e29b-41d4-a716-446655440000"
+        required: true
+        example: consequatur
+        type: string
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        custom: []
+      employeeId:
+        name: employeeId
+        description: "L'ID de l\\'employé à supprimer. Exemple: 1"
+        required: true
+        example: 17
+        type: integer
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        custom: []
+    cleanUrlParameters:
+      discussion: consequatur
+      employeeId: 17
+    queryParameters: []
+    cleanQueryParameters: []
+    bodyParameters: []
+    cleanBodyParameters: []
+    fileParameters: []
+    responses:
+      -
+        status: 200
+        content: '{ "success": true, "message": "Participant supprimé", "data": {...} }'
+        headers: []
+        description: ''
+        custom: []
+      -
+        status: 404
+        content: '{ "success": false, "message": "Discussion ou participant non trouvé." }'
+        headers: []
+        description: ''
+        custom: []
+    responseFields: []
+    auth: []
+    controller: null
+    method: null
+    route: null
+    custom: []
+  -
+    httpMethods:
+      - GET
+    uri: 'api/v1/discussions/{discussion}/search'
+    metadata:
+      groupName: 'Administration - Discussions'
+      groupDescription: ''
+      subgroup: |-
+        Recherche
+        Rechercher des messages dans une discussion
+      subgroupDescription: ''
+      title: ''
+      description: ''
+      authenticated: true
+      custom: []
+    headers:
+      Content-Type: application/json
+      Accept: application/json
+    urlParameters:
+      discussion:
+        name: discussion
+        description: "L'UUID de la discussion. Exemple: 550e8400-e29b-41d4-a716-446655440000"
+        required: true
+        example: consequatur
+        type: string
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        custom: []
+    cleanUrlParameters:
+      discussion: consequatur
+    queryParameters:
+      query:
+        name: query
+        description: 'Terme de recherche dans les messages. Exemple: réunion'
+        required: true
+        example: consequatur
+        type: string
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        custom: []
+    cleanQueryParameters:
+      query: consequatur
+    bodyParameters:
+      query:
+        name: query
+        description: validation.max.
+        required: true
+        example: vmqeopfuudtdsufvyvddq
+        type: string
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        custom: []
+    cleanBodyParameters:
+      query: vmqeopfuudtdsufvyvddq
+    fileParameters: []
+    responses:
+      -
+        status: 200
+        content: '{ "success": true, "message": "Résultats de recherche", "data": [...] }'
+        headers: []
+        description: ''
+        custom: []
+      -
+        status: 404
+        content: '{ "success": false, "message": "Discussion non trouvée." }'
+        headers: []
+        description: ''
+        custom: []
+    responseFields: []
+    auth: []
+    controller: null
+    method: null
+    route: null
+    custom: []
+  -
+    httpMethods:
+      - PUT
+    uri: 'api/v1/discussions/{discussion}/archive'
+    metadata:
+      groupName: 'Administration - Discussions'
+      groupDescription: ''
+      subgroup: |-
+        Gestion
+        Archiver une discussion
+      subgroupDescription: ''
+      title: ''
+      description: ''
+      authenticated: true
+      custom: []
+    headers:
+      Content-Type: application/json
+      Accept: application/json
+    urlParameters:
+      discussion:
+        name: discussion
+        description: "L'UUID de la discussion. Exemple: 550e8400-e29b-41d4-a716-446655440000"
+        required: true
+        example: consequatur
+        type: string
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        custom: []
+    cleanUrlParameters:
+      discussion: consequatur
+    queryParameters: []
+    cleanQueryParameters: []
+    bodyParameters: []
+    cleanBodyParameters: []
+    fileParameters: []
+    responses:
+      -
+        status: 200
+        content: '{ "success": true, "message": "Discussion archivée", "data": {...} }'
+        headers: []
+        description: ''
+        custom: []
+      -
+        status: 404
+        content: '{ "success": false, "message": "Discussion non trouvée." }'
         headers: []
         description: ''
         custom: []

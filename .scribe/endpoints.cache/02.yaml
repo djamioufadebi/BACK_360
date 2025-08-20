@@ -97,12 +97,12 @@ endpoints:
       label:
         name: label
         description: validation.max.
-        required: true
+        required: false
         example: vmqeopfuudtdsufvyvddq
         type: string
         enumValues: []
         exampleWasSpecified: false
-        nullable: false
+        nullable: true
         custom: []
       guard_name:
         name: guard_name

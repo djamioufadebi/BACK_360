@@ -16,9 +16,9 @@ class UpdateDepartmentRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'name' => 'required|string|max:100|unique:departments,name,' . $this->department->id,
+            'name' => 'required|string|max:100|unique:departments,name',
             'description' => 'nullable|string',
-            'code' => 'required|string|max:100|unique:departments,code,' . $this->department->id,
+            'code' => 'required|string|max:100|unique:departments,code',
         ];
     }
 
@@ -46,6 +46,4 @@ class UpdateDepartmentRequest extends FormRequest
             'errorsList' => $validator->errors(),
         ]));
     }
-
-
 }

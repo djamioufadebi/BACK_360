@@ -1,255 +1,19 @@
-name: 'Administration - Groupes'
+name: 'Administration - Départements'
 description: ''
 endpoints:
   -
     httpMethods:
       - GET
-    uri: api/v1/admin/groups
+    uri: 'api/v1/admin/departments/{department_uuid}'
     metadata:
-      groupName: 'Administration - Groupes'
-      groupDescription: ''
-      subgroup: ''
-      subgroupDescription: ''
-      title: |-
-        Obtenir tous les groupes
-
-        Récupère la liste paginée des groupes avec une recherche optionnelle par nom et une personnalisation de la pagination.
-        L'endpoint prend en compte les paramètres de recherche et de tri définis dans le repository.
-      description: ''
-      authenticated: true
-      custom: []
-    headers:
-      Content-Type: application/json
-      Accept: application/json
-    urlParameters: []
-    cleanUrlParameters: []
-    queryParameters:
-      search:
-        name: search
-        description: 'Recherche par nom ou description. Exemple: IT'
-        required: false
-        example: consequatur
-        type: string
-        enumValues: []
-        exampleWasSpecified: false
-        nullable: false
-        custom: []
-      per_page:
-        name: per_page
-        description: "Nombre d'éléments par page. Valeur par défaut: 10. Exemple: 15"
-        required: false
-        example: 17
-        type: integer
-        enumValues: []
-        exampleWasSpecified: false
-        nullable: false
-        custom: []
-      sort_by:
-        name: sort_by
-        description: 'Champ de tri. Valeurs possibles: name, created_at, updated_at. Par défaut: created_at'
-        required: false
-        example: consequatur
-        type: string
-        enumValues: []
-        exampleWasSpecified: false
-        nullable: false
-        custom: []
-      sort_order:
-        name: sort_order
-        description: 'Ordre de tri. Valeurs possibles: asc, desc. Par défaut: desc'
-        required: false
-        example: consequatur
-        type: string
-        enumValues: []
-        exampleWasSpecified: false
-        nullable: false
-        custom: []
-    cleanQueryParameters:
-      search: consequatur
-      per_page: 17
-      sort_by: consequatur
-      sort_order: consequatur
-    bodyParameters: []
-    cleanBodyParameters: []
-    fileParameters: []
-    responses:
-      -
-        status: 200
-        content: |-
-          {
-            "success": true,
-            "message": "Liste des groupes",
-            "data": {
-              "data": [
-                {
-                  "uuid": "550e8400-e29b-41d4-a716-446655440000",
-                  "id": 1,
-                  "name": "IT Team",
-                  "description": "Équipe informatique",
-                  "created_by": 1,
-                  "created_at": "2025-08-11T06:00:00Z",
-                  "updated_at": "2025-08-11T06:00:00Z",
-                  "employees": []
-                }
-              ],
-              "links": {
-                "first": "http://your-app.test/api/groups?page=1",
-                "last": "http://your-app.test/api/groups?page=2",
-                "prev": null,
-                "next": "http://your-app.test/api/groups?page=2"
-              },
-              "meta": {
-                "current_page": 1,
-                "from": 1,
-                "last_page": 2,
-                "path": "http://your-app.test/api/groups",
-                "per_page": 10,
-                "to": 10,
-                "total": 15
-              }
-            }
-          }
-        headers: []
-        description: ''
-        custom: []
-      -
-        status: 401
-        content: |-
-          {
-            "success": false,
-            "message": "Non autorisé."
-          }
-        headers: []
-        description: ''
-        custom: []
-    responseFields: []
-    auth: []
-    controller: null
-    method: null
-    route: null
-    custom: []
-  -
-    httpMethods:
-      - POST
-    uri: api/v1/admin/groups
-    metadata:
-      groupName: 'Administration - Groupes'
-      groupDescription: ''
-      subgroup: ''
-      subgroupDescription: ''
-      title: |-
-        Créer un groupe
-
-        Crée un nouveau groupe avec les données fournies, en validant les entrées via un FormRequest.
-        L'UUID est généré automatiquement par le modèle.
-      description: ''
-      authenticated: true
-      custom: []
-    headers:
-      Content-Type: application/json
-      Accept: application/json
-    urlParameters: []
-    cleanUrlParameters: []
-    queryParameters: []
-    cleanQueryParameters: []
-    bodyParameters:
-      name:
-        name: name
-        description: 'Le nom du groupe. Max 100 caractères. Exemple: IT Team'
-        required: true
-        example: consequatur
-        type: string
-        enumValues: []
-        exampleWasSpecified: false
-        nullable: false
-        custom: []
-      description:
-        name: description
-        description: 'nullable La description du groupe. Exemple: Équipe informatique'
-        required: false
-        example: 'Dolores dolorum amet iste laborum eius est dolor.'
-        type: string
-        enumValues: []
-        exampleWasSpecified: false
-        nullable: true
-        custom: []
-      created_by:
-        name: created_by
-        description: "L'ID de l'utilisateur créateur. Doit exister dans la table users. Exemple: 1"
-        required: true
-        example: 17
-        type: integer
-        enumValues: []
-        exampleWasSpecified: false
-        nullable: false
-        custom: []
-    cleanBodyParameters:
-      name: consequatur
-      description: 'Dolores dolorum amet iste laborum eius est dolor.'
-      created_by: 17
-    fileParameters: []
-    responses:
-      -
-        status: 201
-        content: |-
-          {
-            "success": true,
-            "message": "Groupe créé avec succès",
-            "data": {
-              "uuid": "550e8400-e29b-41d4-a716-446655440000",
-              "id": 1,
-              "name": "IT Team",
-              "description": "Équipe informatique",
-              "created_by": 1,
-              "created_at": "2025-08-11T06:00:00Z",
-              "updated_at": "2025-08-11T06:00:00Z"
-            }
-          }
-        headers: []
-        description: ''
-        custom: []
-      -
-        status: 422
-        content: |-
-          {
-            "success": false,
-            "message": "Les données fournies ne sont pas valides.",
-            "errors": {
-              "name": ["Le champ nom est requis."]
-            }
-          }
-        headers: []
-        description: ''
-        custom: []
-      -
-        status: 500
-        content: |-
-          {
-            "success": false,
-            "message": "Une erreur est survenue."
-          }
-        headers: []
-        description: ''
-        custom: []
-    responseFields: []
-    auth: []
-    controller: null
-    method: null
-    route: null
-    custom: []
-  -
-    httpMethods:
-      - GET
-    uri: 'api/v1/admin/groups/{uuid}'
-    metadata:
-      groupName: 'Administration - Groupes'
+      groupName: 'Administration - Départements'
       groupDescription: ''
       subgroup: |-
-        Gestion des groupes
+        Gestion des départements
 
-        Afficher un groupe
+        Afficher un département
 
-        Récupère les détails d'un groupe spécifique par son ID.
+        Récupère les détails d'un département spécifique par son UUID.
       subgroupDescription: ''
       title: ''
       description: ''
@@ -259,29 +23,29 @@ endpoints:
       Content-Type: application/json
       Accept: application/json
     urlParameters:
-      uuid:
-        name: uuid
+      department_uuid:
+        name: department_uuid
         description: ''
         required: true
-        example: be39c772-7554-4b94-bc0a-14f822fe9b5d
+        example: f49ee6e0-8914-43b4-aae7-b1532d18557d
         type: string
         enumValues: []
         exampleWasSpecified: false
         nullable: false
         custom: []
-      group:
-        name: group
-        description: "L'ID du groupe. Exemple: 1"
+      department:
+        name: department
+        description: "L'UUID du département. Exemple: 550e8400-e29b-41d4-a716-446655440000"
         required: true
-        example: 17
-        type: integer
+        example: consequatur
+        type: string
         enumValues: []
         exampleWasSpecified: false
         nullable: false
         custom: []
     cleanUrlParameters:
-      uuid: be39c772-7554-4b94-bc0a-14f822fe9b5d
-      group: 17
+      department_uuid: f49ee6e0-8914-43b4-aae7-b1532d18557d
+      department: consequatur
     queryParameters: []
     cleanQueryParameters: []
     bodyParameters: []
@@ -293,22 +57,13 @@ endpoints:
         content: |-
           {
             "success": true,
-            "message": "Détails du groupe",
+            "message": "Département trouvé.",
             "data": {
               "id": 1,
-              "name": "IT Team",
-              "description": "Équipe informatique",
-              "created_by": 1,
-              "created_at": "2025-08-11T06:00:00Z",
-              "updated_at": "2025-08-11T06:00:00Z",
-              "employees": [
-                {
-                  "id": 1,
-                  "uuid": "550e8400-e29b-41d4-a716-446655440001",
-                  "last_name": "Doe",
-                  "first_name": "John"
-                }
-              ]
+              "uuid": "550e8400-e29b-41d4-a716-446655440000",
+              "name": "IT Department",
+              "description": "Département informatique",
+              "department_manager": "Alice Smith"
             }
           }
         headers: []
@@ -318,8 +73,7 @@ endpoints:
         status: 404
         content: |-
           {
-            "success": false,
-            "message": "Groupe non trouvé."
+            "message": "Département non trouvé."
           }
         headers: []
         description: ''
@@ -333,17 +87,16 @@ endpoints:
   -
     httpMethods:
       - PUT
-      - PATCH
-    uri: 'api/v1/admin/groups/{uuid}'
+    uri: 'api/v1/admin/departments/{department_uuid}'
     metadata:
-      groupName: 'Administration - Groupes'
+      groupName: 'Administration - Départements'
       groupDescription: ''
       subgroup: |-
-        Gestion des groupes
+        Gestion des départements
 
-        Mettre à jour un groupe
+        Mettre à jour un département
 
-        Met à jour les informations d'un groupe existant par son UUID.
+        Met à jour les informations d'un département existant.
       subgroupDescription: ''
       title: ''
       description: ''
@@ -353,19 +106,19 @@ endpoints:
       Content-Type: application/json
       Accept: application/json
     urlParameters:
-      uuid:
-        name: uuid
+      department_uuid:
+        name: department_uuid
         description: ''
         required: true
-        example: be39c772-7554-4b94-bc0a-14f822fe9b5d
+        example: f49ee6e0-8914-43b4-aae7-b1532d18557d
         type: string
         enumValues: []
         exampleWasSpecified: false
         nullable: false
         custom: []
-      group:
-        name: group
-        description: "L'UUID du groupe. Exemple: 550e8400-e29b-41d4-a716-446655440000"
+      department:
+        name: department
+        description: "L'UUID du département. Exemple: 550e8400-e29b-41d4-a716-446655440000"
         required: true
         example: consequatur
         type: string
@@ -374,24 +127,24 @@ endpoints:
         nullable: false
         custom: []
     cleanUrlParameters:
-      uuid: be39c772-7554-4b94-bc0a-14f822fe9b5d
-      group: consequatur
+      department_uuid: f49ee6e0-8914-43b4-aae7-b1532d18557d
+      department: consequatur
     queryParameters: []
     cleanQueryParameters: []
     bodyParameters:
       name:
         name: name
-        description: 'nullable Le nouveau nom du groupe. Max 100 caractères. Exemple: IT Team Updated'
-        required: false
+        description: 'Le nouveau nom du département. Exemple: IT Department Updated'
+        required: true
         example: consequatur
         type: string
         enumValues: []
         exampleWasSpecified: false
-        nullable: true
+        nullable: false
         custom: []
       description:
         name: description
-        description: 'nullable La nouvelle description. Exemple: Équipe informatique mise à jour'
+        description: 'nullable La nouvelle description. Exemple: Département informatique mis à jour'
         required: false
         example: 'Dolores dolorum amet iste laborum eius est dolor.'
         type: string
@@ -399,12 +152,22 @@ endpoints:
         exampleWasSpecified: false
         nullable: true
         custom: []
-      created_by:
-        name: created_by
-        description: "nullable L'ID de l'utilisateur créateur. Doit exister dans la table users. Exemple: 1"
+      code:
+        name: code
+        description: validation.max.
+        required: true
+        example: dtdsufvyvddqamniihfqc
+        type: string
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        custom: []
+      department_manager:
+        name: department_manager
+        description: 'nullable Le nouveau gestionnaire. Exemple: Bob Johnson'
         required: false
-        example: 17
-        type: integer
+        example: consequatur
+        type: string
         enumValues: []
         exampleWasSpecified: false
         nullable: false
@@ -412,7 +175,8 @@ endpoints:
     cleanBodyParameters:
       name: consequatur
       description: 'Dolores dolorum amet iste laborum eius est dolor.'
-      created_by: 17
+      code: dtdsufvyvddqamniihfqc
+      department_manager: consequatur
     fileParameters: []
     responses:
       -
@@ -420,15 +184,13 @@ endpoints:
         content: |-
           {
             "success": true,
-            "message": "Groupe mis à jour avec succès",
+            "message": "Département mis à jour avec succès.",
             "data": {
-              "uuid": "550e8400-e29b-41d4-a716-446655440000",
               "id": 1,
-              "name": "IT Team Updated",
-              "description": "Équipe informatique mise à jour",
-              "created_by": 1,
-              "created_at": "2025-08-11T06:00:00Z",
-              "updated_at": "2025-08-11T06:00:01Z"
+              "uuid": "550e8400-e29b-41d4-a716-446655440000",
+              "name": "IT Department Updated",
+              "description": "Département informatique mis à jour",
+              "department_manager": "Bob Johnson"
             }
           }
         headers: []
@@ -438,21 +200,7 @@ endpoints:
         status: 422
         content: |-
           {
-            "success": false,
-            "message": "Les données fournies ne sont pas valides.",
-            "errors": {
-              "name": ["Le champ nom doit être une chaîne de caractères."]
-            }
-          }
-        headers: []
-        description: ''
-        custom: []
-      -
-        status: 500
-        content: |-
-          {
-            "success": false,
-            "message": "Une erreur est survenue."
+            "message": "Les données fournies ne sont pas valides."
           }
         headers: []
         description: ''
@@ -466,16 +214,16 @@ endpoints:
   -
     httpMethods:
       - DELETE
-    uri: 'api/v1/admin/groups/{uuid}'
+    uri: 'api/v1/admin/departments/{department_uuid}'
     metadata:
-      groupName: 'Administration - Groupes'
+      groupName: 'Administration - Départements'
       groupDescription: ''
       subgroup: |-
-        Gestion des groupes
+        Gestion des départements
 
-        Supprimer un groupe
+        Supprimer un département
 
-        Supprime un groupe spécifique par son UUID, en supprimant également les associations avec les employés.
+        Supprime un département spécifique par son UUID.
       subgroupDescription: ''
       title: ''
       description: ''
@@ -485,19 +233,19 @@ endpoints:
       Content-Type: application/json
       Accept: application/json
     urlParameters:
-      uuid:
-        name: uuid
+      department_uuid:
+        name: department_uuid
         description: ''
         required: true
-        example: be39c772-7554-4b94-bc0a-14f822fe9b5d
+        example: f49ee6e0-8914-43b4-aae7-b1532d18557d
         type: string
         enumValues: []
         exampleWasSpecified: false
         nullable: false
         custom: []
-      group:
-        name: group
-        description: "L'UUID du groupe. Exemple: 550e8400-e29b-41d4-a716-446655440000"
+      department:
+        name: department
+        description: "L'UUID du département. Exemple: 550e8400-e29b-41d4-a716-446655440000"
         required: true
         example: consequatur
         type: string
@@ -506,8 +254,8 @@ endpoints:
         nullable: false
         custom: []
     cleanUrlParameters:
-      uuid: be39c772-7554-4b94-bc0a-14f822fe9b5d
-      group: consequatur
+      department_uuid: f49ee6e0-8914-43b4-aae7-b1532d18557d
+      department: consequatur
     queryParameters: []
     cleanQueryParameters: []
     bodyParameters: []
@@ -519,17 +267,7 @@ endpoints:
         content: |-
           {
             "success": true,
-            "message": "Groupe supprimé avec succès"
-          }
-        headers: []
-        description: ''
-        custom: []
-      -
-        status: 401
-        content: |-
-          {
-            "success": false,
-            "message": "Non autorisé."
+            "message": "Département supprimé avec succès."
           }
         headers: []
         description: ''
@@ -538,8 +276,7 @@ endpoints:
         status: 404
         content: |-
           {
-            "success": false,
-            "message": "Groupe non trouvé."
+            "message": "Département non trouvé."
           }
         headers: []
         description: ''
@@ -553,16 +290,16 @@ endpoints:
   -
     httpMethods:
       - POST
-    uri: 'api/v1/admin/groups/{group_uuid}/employees'
+    uri: api/v1/admin/departments
     metadata:
-      groupName: 'Administration - Groupes'
+      groupName: 'Administration - Départements'
       groupDescription: ''
       subgroup: |-
-        Gestion des employés dans les groupes
+        Gestion des départements
 
-        Ajouter un employé à un groupe
+        Créer un département
 
-        Ajoute un employé spécifique à un groupe.
+        Crée un nouveau département avec les données fournies.
       subgroupDescription: ''
       title: ''
       description: ''
@@ -571,75 +308,71 @@ endpoints:
     headers:
       Content-Type: application/json
       Accept: application/json
-    urlParameters:
-      group_uuid:
-        name: group_uuid
-        description: ''
+    urlParameters: []
+    cleanUrlParameters: []
+    queryParameters: []
+    cleanQueryParameters: []
+    bodyParameters:
+      name:
+        name: name
+        description: 'Le nom du département. Exemple: IT Department'
         required: true
-        example: be39c772-7554-4b94-bc0a-14f822fe9b5d
+        example: consequatur
         type: string
         enumValues: []
         exampleWasSpecified: false
         nullable: false
         custom: []
-      group:
-        name: group
-        description: "L'ID du groupe. Exemple: 1"
+      description:
+        name: description
+        description: 'nullable La description du département. Exemple: Département informatique'
+        required: false
+        example: 'Dolores dolorum amet iste laborum eius est dolor.'
+        type: string
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: true
+        custom: []
+      code:
+        name: code
+        description: validation.max.
         required: true
-        example: 17
-        type: integer
+        example: dtdsufvyvddqamniihfqc
+        type: string
         enumValues: []
         exampleWasSpecified: false
         nullable: false
         custom: []
-    cleanUrlParameters:
-      group_uuid: be39c772-7554-4b94-bc0a-14f822fe9b5d
-      group: 17
-    queryParameters: []
-    cleanQueryParameters: []
-    bodyParameters:
-      employee_id:
-        name: employee_id
-        description: "L'ID de l'employé. Exemple: 1"
-        required: true
-        example: 17
-        type: integer
+      department_manager:
+        name: department_manager
+        description: 'nullable Le nom du gestionnaire. Exemple: Alice Smith'
+        required: false
+        example: consequatur
+        type: string
         enumValues: []
         exampleWasSpecified: false
         nullable: false
         custom: []
     cleanBodyParameters:
-      employee_id: 17
+      name: consequatur
+      description: 'Dolores dolorum amet iste laborum eius est dolor.'
+      code: dtdsufvyvddqamniihfqc
+      department_manager: consequatur
     fileParameters: []
     responses:
       -
-        status: 200
+        status: 201
         content: |-
           {
             "success": true,
-            "message": "Employé ajouté au groupe avec succès",
+            "message": "Département créé avec succès.",
             "data": {
               "id": 1,
-              "name": "IT Team",
-              "employees": [
-                {
-                  "id": 1,
-                  "uuid": "550e8400-e29b-41d4-a716-446655440001",
-                  "last_name": "Doe",
-                  "first_name": "John"
-                }
-              ]
+              "uuid": "550e8400-e29b-41d4-a716-446655440000",
+              "name": "IT Department",
+              "description": "Département informatique",
+              "department_manager": "Alice Smith"
             }
-          }
-        headers: []
-        description: ''
-        custom: []
-      -
-        status: 404
-        content: |-
-          {
-            "success": false,
-            "message": "Groupe ou employé non trouvé."
           }
         headers: []
         description: ''
@@ -648,8 +381,7 @@ endpoints:
         status: 422
         content: |-
           {
-            "success": false,
-            "message": "L'employé est déjà dans ce groupe."
+            "message": "Les données fournies ne sont pas valides."
           }
         headers: []
         description: ''
@@ -662,17 +394,17 @@ endpoints:
     custom: []
   -
     httpMethods:
-      - DELETE
-    uri: 'api/v1/admin/groups/{group_uuid}/employees/{employee_uuid}'
+      - GET
+    uri: api/v1/admin/departments
     metadata:
-      groupName: 'Administration - Groupes'
+      groupName: 'Administration - Départements'
       groupDescription: ''
       subgroup: |-
-        Gestion des employés dans les groupes
+        Gestion des départements
 
-        Supprimer un employé d'un groupe
+        Afficher la liste des départements
 
-        Supprime un employé spécifique d'un groupe en utilisant les UUID respectifs.
+        Récupère la liste paginée des départements.
       subgroupDescription: ''
       title: ''
       description: ''
@@ -681,54 +413,32 @@ endpoints:
     headers:
       Content-Type: application/json
       Accept: application/json
-    urlParameters:
-      group_uuid:
-        name: group_uuid
-        description: ''
-        required: true
-        example: be39c772-7554-4b94-bc0a-14f822fe9b5d
-        type: string
-        enumValues: []
-        exampleWasSpecified: false
-        nullable: false
-        custom: []
-      employee_uuid:
-        name: employee_uuid
-        description: ''
-        required: true
-        example: 62dfa31c-a58a-44be-8b6e-d761f05b5b39
-        type: string
-        enumValues: []
-        exampleWasSpecified: false
-        nullable: false
-        custom: []
-      group:
-        name: group
-        description: "L'UUID du groupe. Exemple: 550e8400-e29b-41d4-a716-446655440000"
-        required: true
+    urlParameters: []
+    cleanUrlParameters: []
+    queryParameters:
+      search:
+        name: search
+        description: 'Recherche par nom. Exemple: IT'
+        required: false
         example: consequatur
         type: string
         enumValues: []
         exampleWasSpecified: false
         nullable: false
         custom: []
-      employee:
-        name: employee
-        description: "L'UUID de l'employé. Exemple: 550e8400-e29b-41d4-a716-446655440001"
-        required: true
-        example: consequatur
-        type: string
+      per_page:
+        name: per_page
+        description: "Nombre d'éléments par page. Exemple: 10"
+        required: false
+        example: 17
+        type: integer
         enumValues: []
         exampleWasSpecified: false
         nullable: false
         custom: []
-    cleanUrlParameters:
-      group_uuid: be39c772-7554-4b94-bc0a-14f822fe9b5d
-      employee_uuid: 62dfa31c-a58a-44be-8b6e-d761f05b5b39
-      group: consequatur
-      employee: consequatur
-    queryParameters: []
-    cleanQueryParameters: []
+    cleanQueryParameters:
+      search: consequatur
+      per_page: 17
     bodyParameters: []
     cleanBodyParameters: []
     fileParameters: []
@@ -738,27 +448,20 @@ endpoints:
         content: |-
           {
             "success": true,
-            "message": "Employé supprimé du groupe avec succès"
-          }
-        headers: []
-        description: ''
-        custom: []
-      -
-        status: 401
-        content: |-
-          {
-            "success": false,
-            "message": "Non autorisé."
-          }
-        headers: []
-        description: ''
-        custom: []
-      -
-        status: 404
-        content: |-
-          {
-            "success": false,
-            "message": "Groupe ou employé non trouvé."
+            "message": "Liste des départements.",
+            "data": {
+              "data": [
+                {
+                  "id": 1,
+                  "uuid": "550e8400-e29b-41d4-a716-446655440000",
+                  "name": "IT Department",
+                  "description": "Département informatique",
+                  "department_manager": "Alice Smith"
+                }
+              ],
+              "links": {...},
+              "meta": {...}
+            }
           }
         headers: []
         description: ''
