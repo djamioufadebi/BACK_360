@@ -17,6 +17,7 @@ use Modules\HRManagement\Transformers\Group\GroupResource;
 use Modules\HRManagement\Http\Requests\Group\StoreGroupRequest;
 use Modules\HRManagement\Http\Requests\Group\AddEmployeeRequest;
 use Modules\HRManagement\Http\Requests\Group\UpdateGroupRequest;
+use Modules\HRManagement\Http\Requests\Group\RemoveEmployeesFromGroupRequest;
 //php artisan scribe:generate
 /**
  * Contrôleur pour la gestion des groupes
@@ -346,13 +347,60 @@ class GroupController extends Controller
      *   "message": "Non autorisé."
      * }
      */
-    public function removeEmployeeFromGroup(Group $group, Employee $employee)
+    public function removeEmployeeFromGroup(Group $group, string $employeeUuid)
     {
         try {
-            $this->group_service->removeEmployeeFromGroup($group->id, $employee->uuid);
-            return successResponse('Employé supprimé du groupe avec succès');
+            // Convertir l'UUID unique en tableau pour correspondre à l'interface du service
+            $employeeUuids = [$employeeUuid];
+            $this->group_service->removeEmployeeFromGroup($group->id, $employeeUuids);
+            return successResponse('Employé supprimé du groupe avec succès', new GroupResource($group));
         } catch (\Throwable $e) {
             Log::error('Erreur lors de la suppression de l\'employé du groupe: ' . $e->getMessage());
+            if ($e->getMessage() === 'L\'employé n\'est pas dans ce groupe.') {
+                return response()->json(['success' => false, 'message' => $e->getMessage()], Response::HTTP_NOT_FOUND);
+            }
+            return response()->json(['success' => false, 'message' => 'Une erreur est survenue.'], Response::HTTP_INTERNAL_SERVER_ERROR);
+        }
+    }
+
+    /**
+     * @group Administration - Groupes
+     * @subgroup Gestion des employés dans les groupes
+     *
+     * Supprimer plusieurs employés d'un groupe
+     *
+     * Supprime plusieurs employés d'un groupe en utilisant leurs UUIDs.
+     *
+     * @authenticated
+     * @urlParam group string required L'UUID du groupe. Exemple: 550e8400-e29b-41d4-a716-446655440000
+     * @bodyParam employee_uuids array required Les UUIDs des employés à supprimer. Exemple: ["550e8400-e29b-41d4-a716-446655440001", "2d8833aa-9fab-4..."]
+     *
+     * @response 200 {
+     * "success": true,
+     * "message": "Employés supprimés du groupe avec succès"
+     * }
+     * @response 404 {
+     * "success": false,
+     * "message": "Groupe ou employé(s) non trouvé(s)."
+     * }
+     * @response 401 {
+     * "success": false,
+     * "message": "Non autorisé."
+     * }
+     * @response 422 {
+     * "success": false,
+     * "message": "Validation error",
+     * "errors": {...}
+     * }
+     */
+    public function removeEmployeesFromGroup(Group $group, RemoveEmployeesFromGroupRequest $request)
+    {
+        try {
+            $employeeUuids = $request->validated()['employee_uuids'];
+            $this->group_service->removeEmployeeFromGroup($group->id, $employeeUuids);
+            return successResponse('Employés supprimés du groupe avec succès', new GroupResource($group));
+        } catch (\Throwable $e) {
+            Log::error('Erreur lors de la suppression des employés du groupe: ' . $e->getMessage());
             if ($e->getMessage() === 'L\'employé n\'est pas dans ce groupe.') {
                 return response()->json(['success' => false, 'message' => $e->getMessage()], Response::HTTP_NOT_FOUND);
             }

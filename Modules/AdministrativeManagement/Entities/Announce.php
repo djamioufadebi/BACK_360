@@ -61,6 +61,4 @@ class Announce extends Model
     {
         return 'uuid';
     }
-
-
 }

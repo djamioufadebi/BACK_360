@@ -15,6 +15,7 @@ use Modules\HRManagement\Http\Controllers\Employee\EmployeeController;
 | is assigned the "api" middleware group. Enjoy building your API!
 |
 */
+
 Route::prefix('v1/admin')->group(function () {
 
     Route::get('/departments/{department}', [DepartmentController::class, 'show']);
@@ -24,7 +25,7 @@ Route::prefix('v1/admin')->group(function () {
 
     Route::post('/departments', [DepartmentController::class, 'store']);
     Route::get('/departments', [DepartmentController::class, 'index']);
-        //addemployee to department
+    //addemployee to department
     Route::post('/departments/{department}/employees', [DepartmentController::class, 'addEmployee']);
 
     // Routes pour les employés
@@ -43,6 +44,7 @@ Route::prefix('v1/admin')->group(function () {
     // Gestion des employés dans les groupes
     Route::post('/groups/{group}/employees', [GroupController::class, 'addEmployeeToGroup']);
 
-    Route::delete('/groups/{group}/employees/{employee}', [GroupController::class, 'removeEmployeeFromGroup']);
+    Route::delete('/groups/{group}/employees/{employee}', [GroupController::class, 'removeEmployeeFromGroup'])->name('groups.remove-employee');
 
+    Route::delete('/groups/{group}/employees', [GroupController::class, 'removeEmployeesFromGroup'])->name('groups.remove-employees');
 });

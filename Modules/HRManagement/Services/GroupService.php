@@ -132,4 +132,20 @@ class GroupService
             throw $e;
         }
     }
+
+    public function removeEmployeesFromGroup($groupId, $employeeUuids)
+    {
+        try {
+            $group = $this->groupRepository->findGroupById($groupId);
+            $employeeIds = $this->findEmployeeIds($employeeUuids);
+            if (!$group->employees()->where('employee_id', $employeeIds)->exists()) {
+                throw new \Exception('L\'employé n\'est pas dans ce groupe.', Response::HTTP_NOT_FOUND);
+            }
+            $group->employees()->detach($employeeIds);
+            return $group->load('employees');
+        } catch (\Throwable $e) {
+            Log::error('Service : Erreur lors de la suppression des employés du groupe: ' . $e->getMessage());
+            throw $e;
+        }
+    }
 }
