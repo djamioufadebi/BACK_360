@@ -4,6 +4,7 @@ namespace Modules\AdministrativeManagement\Services;
 
 use Exception;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Modules\HRManagement\Entities\Employee;
 use Modules\AdministrativeManagement\Entities\ServiceNote;
@@ -63,21 +64,32 @@ class ServiceNoteService
         return $this->repository->findNoteByUuid($uuid);
     }
 
-    public function updateNote($uuid, array $data)
+    public function updateNote($uuid, array $data): ServiceNote
     {
         try {
             $note = $this->findNoteByUuid($uuid);
-            if (isset($data['employee_uuids']) && !empty($data['employee_uuids'])) {
-                $this->addParticipants($note, $data['employee_uuids']);
+            DB::beginTransaction();
+            $note->update(array_filter($data, function ($key) {
+                return !in_array($key, ['employee_uuids', 'employee_uuids_to_remove']);
+            }, ARRAY_FILTER_USE_KEY));
+
+            // Gestion des destinataires selon audience_type
+            if (isset($data['audience_type'])) {
+                if ($data['audience_type'] === 'public') {
+                    $note->recipients()->detach(); // Supprime tous les destinataires spécifiques
+                } elseif ($data['audience_type'] === 'private' && isset($data['employee_uuids'])) {
+                    $this->syncParticipants($note, $data['employee_uuids'], $data['employee_uuids_to_remove'] ?? []);
+                }
+            } elseif (isset($data['employee_uuids']) || isset($data['employee_uuids_to_remove'])) {
+                // Si audience_type n'est pas modifié mais qu'on ajuste les destinataires
+                $this->syncParticipants($note, $data['employee_uuids'] ?? [], $data['employee_uuids_to_remove'] ?? []);
             }
 
-            if (isset($data['employee_uuids_to_remove']) && !empty($data['employee_uuids_to_remove'])) {
-                $this->removeParticipants($note, $data['employee_uuids_to_remove']);
-            }
+            DB::commit();
 
-            $note->update($data);
             return $note->load('recipients');
         } catch (Exception $e) {
+            DB::rollBack();
             Log::error('Erreur lors de la mise à jour de la note de service: ' . $e->getMessage());
             throw $e;
         }
@@ -90,17 +102,26 @@ class ServiceNoteService
         $note->delete();
     }
 
-    public function publishNote($uuid, array $data)
+    public function publishNote($uuid, array $data): ServiceNote
     {
-        $note = $this->findNoteByUuid($uuid);
-        $employeeIds = $this->findEmployeeIds($data['employee_uuids']);
-        $note->update([
-            'published_at' => now(),
-            'status' => 'published',
-            'is_published' => true
-        ]);
-        $this->addParticipants($note, $employeeIds);
-        return $note->load('recipients');
+        try {
+            $note = $this->findNoteByUuid($uuid);
+            $employeeIds = !empty($data['employee_uuids']) ? $this->findEmployeeIds($data['employee_uuids']) : [];
+            $note->update([
+                'published_at' => now(),
+                'status' => 'published',
+                'is_published' => true
+            ]);
+
+            if (!empty($employeeIds)) {
+                $this->addParticipants($note, $data['employee_uuids']);
+            }
+
+            return $note->load('recipients');
+        } catch (Exception $e) {
+            Log::error('Erreur lors de la publication de la note: ' . $e->getMessage());
+            throw $e;
+        }
     }
 
     public function disableNote($uuid)
@@ -192,14 +213,56 @@ class ServiceNoteService
     }
 
 
-    public function removeParticipants(ServiceNote $note, array $participantUuids)
+    /**
+     * Supprime un ou plusieurs participants d'une note.
+     *
+     * @param ServiceNote $note La note concernée.
+     * @param array $participantUuids Les UUIDs des participants à supprimer.
+     * @return ServiceNote La note mise à jour sans les participants supprimés.
+     * @throws Exception Si aucun participant n'est trouvé.
+     */
+    public function removeParticipants(ServiceNote $note, array $participantUuids): ServiceNote
     {
-        $participantIds = $this->findEmployeeIds($participantUuids);
-        $existingParticipants = $note->recipients()->whereIn('employee_id', $participantIds)->pluck('employee_id');
-        if ($existingParticipants->isNotEmpty()) {
+        try {
+            $participantIds = $this->findEmployeeIds($participantUuids);
+            $existingParticipants = $note->recipients()->whereIn('employee_id', $participantIds)->pluck('employee_id')->toArray();
+
+            if (empty($existingParticipants)) {
+                throw new Exception('Aucun participant trouvé pour suppression.');
+            }
+
             $note->recipients()->detach($existingParticipants);
             return $note->load('recipients');
+        } catch (Exception $e) {
+            Log::error('Erreur lors de la suppression des participants: ' . $e->getMessage());
+            throw new Exception('Impossible de supprimer les participants.');
         }
-        throw new Exception('Participant non trouvé.');
+    }
+
+    /**
+     * Synchronise les destinataires d'une note (ajout et suppression).
+     *
+     * @param ServiceNote $note La note concernée.
+     * @param array $employeeUuids Les UUIDs des employés à ajouter.
+     * @param array $employeeUuidsToRemove Les UUIDs des employés à supprimer.
+     * @return void
+     */
+    protected function syncParticipants(ServiceNote $note, array $employeeUuids, array $employeeUuidsToRemove): void
+    {
+        $existingEmployeeIds = $note->recipients()->pluck('employee_id')->toArray();
+        $employeeIds = $this->findEmployeeIds($employeeUuids);
+        $employeeIdsToRemove = $this->findEmployeeIds($employeeUuidsToRemove);
+
+        // Calcul des nouveaux IDs à ajouter
+        $newEmployeeIds = array_diff($employeeIds, $existingEmployeeIds);
+        if (!empty($newEmployeeIds)) {
+            $note->recipients()->attach($newEmployeeIds, ['created_at' => now(), 'updated_at' => now()]);
+        }
+
+        // Calcul des IDs à supprimer
+        $idsToRemove = array_intersect($employeeIdsToRemove, $existingEmployeeIds);
+        if (!empty($idsToRemove)) {
+            $note->recipients()->detach($idsToRemove);
+        }
     }
 }

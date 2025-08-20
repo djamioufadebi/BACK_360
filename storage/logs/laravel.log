@@ -1,5 +1,4 @@
-[2025-08-20 11:30:02] local.ERROR: Erreur lors de l'ajout des participants: SQLSTATE[22P02]: Invalid text representation: 7 ERREUR:  syntaxe en entrée invalide pour le type bigint : « 032b0047-8c03-430e-92f9-6fe3c8f261f3 »
-CONTEXT:  paramètre de portail non nommé $2 = '...' (Connection: pgsql, SQL: insert into "services_note_recipients" ("created_at", "employee_id", "note_id", "updated_at") values (2025-08-20 11:30:02, 032b0047-8c03-430e-92f9-6fe3c8f261f3, 10, 2025-08-20 11:30:02), (2025-08-20 11:30:02, 2d8833aa-9fab-4af9-8176-f6afde88f647, 10, 2025-08-20 11:30:02))  
-[2025-08-20 11:30:02] local.ERROR: Erreur lors de la création de la note de service: Impossible d'ajouter les participants.  
-[2025-08-20 11:30:02] local.ERROR: Erreur lors de la création de la note: Impossible d'ajouter les participants.  
-[2025-08-20 11:38:18] local.INFO: Note créée avec succès  
+[2025-08-20 12:13:05] local.ERROR: Erreur lors de la récupération des identifiants des employés: SQLSTATE[22P02]: Invalid text representation: 7 ERREUR:  syntaxe en entrée invalide pour le type uuid : « 17 »
+CONTEXT:  paramètre de portail non nommé $1 = '...' (Connection: pgsql, SQL: select * from "employees" where "uuid" in (17))  
+[2025-08-20 12:13:05] local.ERROR: Erreur lors de l'ajout des participants: Impossible de récupérer les identifiants des employés.  
+[2025-08-20 12:13:05] local.ERROR: Erreur lors de la publication de la note: Impossible d'ajouter les participants.  
