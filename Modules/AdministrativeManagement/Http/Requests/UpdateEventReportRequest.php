@@ -8,61 +8,50 @@ use Illuminate\Http\Exceptions\HttpResponseException;
 
 class UpdateEventReportRequest extends FormRequest
 {
-    /**
-     * Determine if the user is authorized to make this request.
-     *
-     * @return bool
-     */
-    public function authorize()
+    public function authorize(): bool
     {
         return true;
     }
 
-    /**
-     * Get the validation rules that apply to the request.
-     *
-     * @return array
-     */
-    public function rules()
+    public function rules(): array
     {
         return [
-            'summary' => ['nullable', 'string'],
-            'agenda_items' => ['nullable', 'array'],
-            'decisions' => ['nullable', 'array'],
-            'participants_list' => ['nullable', 'array'],
-            'satisfaction_rating' => ['nullable', 'integer', 'between:1,5'],
-            'feedback_summary' => ['nullable', 'string'],
-            'follow_up_actions' => ['nullable', 'array'],
-            'tags' => ['nullable', 'array'],
-            'document_path' => ['nullable', 'string'],
-            'attendance_sheet' => ['nullable', 'string'],
+            'summary' => ['required', 'string', 'max:255'],
+            'agenda_items' => ['required', 'string'],
+            'decisions' => ['required', 'string'],
+            'participants_list' => ['required', 'string'],
+            'satisfaction_rating' => ['nullable', 'integer', 'min:1', 'max:5'],
+            'feedback_summary' => ['nullable', 'string', 'max:255'],
+            'follow_up_actions' => ['nullable', 'string'],
+            'tags' => ['nullable', 'string'],
+            'document_path' => 'nullable|file|mimes:pdf|max:10240',
+            'attendance_sheet' => 'nullable|file|mimes:pdf|max:10240',
+            'status' => ['nullable', 'string']
         ];
     }
 
-    /**
-     * Get custom messages for validator errors.
-     *
-     * @return array
-     */
-    public function messages()
+    public function messages(): array
     {
         return [
-            'satisfaction_rating.between' => 'La note de satisfaction doit être entre 1 et 5.',
-            'created_by.exists' => 'L\'utilisateur spécifié n\'existe pas.',
-            'document_path.string' => 'Le chemin du document doit être une chaîne de caractères.',
-            'attendance_sheet.string' => 'Le chemin de la feuille de présence doit être une chaîne de caractères.',
-            'agenda_items.array' => 'Les éléments de l\'ordre du jour doivent être un tableau.',
-            'decisions.array' => 'Les décisions doivent être un tableau.',
-            'participants_list.array' => 'La liste des participants doit être un tableau.',
-            'follow_up_actions.array' => 'Les actions de suivi doivent être un tableau.',
-            'tags.array' => 'Les tags doivent être un tableau.',
-            'summary.string' => 'Le résumé doit être une chaîne de caractères.',
+            'summary.required' => 'Le résumé est requis.',
+            'agenda_items.required' => 'Les points de l\'ordre du jour sont requis.',
+            'decisions.required' => 'Les décisions sont requises.',
+            'participants_list.required' => 'La liste des participants est requise.',
+            'satisfaction_rating.integer' => 'La note de satisfaction doit être un entier.',
             'feedback_summary.string' => 'Le résumé des retours doit être une chaîne de caractères.',
-            'satisfaction_rating.integer' => 'La note de satisfaction doit être un nombre entier.',
-
-
+            'follow_up_actions.string' => 'Les actions à suivre doivent être une chaîne de caractères.',
+            'tags.string' => 'Les tags doivent être une chaîne de caractères.',
+            'document_path.string' => 'Le chemin du document doit être une chaîne de caractères.',
+            'attendance_sheet.string' => 'Le feuille de présence doit être une chaîne de caractères.',
+            'document_path.mimes' => 'Le document doit être un fichier PDF.',
+            'attendance_sheet.mimes' => 'Le feuille de présence doit être un fichier PDF.',
+            'document_path.max' => 'Le document doit être inférieur à 10 Mo.',
+            'attendance_sheet.max' => 'Le feuille de présence doit être inférieur à 10 Mo.',
+            'status.string' => 'Le statut doit être une chaîne de caractères.',
+            'status.in' => 'Le statut doit être "draft", "published" ou "completed".',
         ];
     }
+
 
     public function failedValidation(Validator $validator)
     {
@@ -73,6 +62,4 @@ class UpdateEventReportRequest extends FormRequest
             'errorsList' => $validator->errors(),
         ]));
     }
-
-
 }

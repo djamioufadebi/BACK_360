@@ -11,9 +11,11 @@ use Modules\AdministrativeManagement\Services\EventService;
 use Modules\AdministrativeManagement\Transformers\Event\EventResource;
 use Modules\AdministrativeManagement\Http\Requests\Event\StoreEventRequest;
 use Modules\AdministrativeManagement\Http\Requests\Event\UpdateEventRequest;
-use Modules\AdministrativeManagement\Http\Requests\Event\AddParticipantsRequest;
 use Modules\AdministrativeManagement\Http\Requests\Event\PublishEventRequest;
+use Modules\AdministrativeManagement\Http\Requests\Event\AddParticipantsRequest;
 use Modules\AdministrativeManagement\Transformers\EventReport\EventReportResource;
+use Modules\AdministrativeManagement\Http\Requests\EventReport\StoreEventReportRequest;
+use Modules\AdministrativeManagement\Http\Requests\UpdateEventReportRequest;
 
 class EventController extends Controller
 {
@@ -446,7 +448,7 @@ class EventController extends Controller
      *   "message": "Une erreur est survenue."
      * }
      */
-    public function storeReport(Request $request, $uuid)
+    public function storeReport(StoreEventReportRequest $request, $uuid)
     {
         try {
             $report = $this->service->createReport($uuid, $request->all());
@@ -457,6 +459,43 @@ class EventController extends Controller
             return response()->json(['success' => false, 'message' => 'Une erreur est survenue.'], Response::HTTP_INTERNAL_SERVER_ERROR);
         }
     }
+
+    /**
+     * @group Administration - Événements
+     *
+     * Mettre à jour un rapport
+     *
+     * Met à jour un rapport en définissant le statut à "published".
+     *
+     * @authenticated
+     * @urlParam uuid string required L'UUID du rapport. Exemple: 550e8400-e29b-41d4-a716-446655440000
+     *
+     * @response 200 {
+     *   "success": true,
+     *   "message": "Rapport mis à jour avec succès",
+     *   "data": {
+     *     "uuid": "550e8400-e29b-41d4-a716-446655440000",
+     *     "status": "published"
+     *   }
+     * }
+     * @response 404 {
+     *   "success": false,
+     *   "message": "Rapport non trouvé."
+     * }
+     */
+    public function updateReport(UpdateEventReportRequest $request, $uuid)
+    {
+        try {
+            $report = $this->service->updateReport($uuid, $request->all());
+            Log::info('Rapport mis à jour avec succès');
+            return successResponse('Rapport mis à jour avec succès', new EventReportResource($report));
+        } catch (\Throwable $e) {
+            Log::error('Erreur lors de la mise à jour du rapport: ' . $e->getMessage());
+            return response()->json(['success' => false, 'message' => 'Une erreur est survenue.'], Response::HTTP_INTERNAL_SERVER_ERROR);
+        }
+    }
+
+
 
     /**
      * @group Administration - Événements

@@ -1,4 +1,5 @@
 <?php
+
 namespace Modules\AdministrativeManagement\Entities;
 
 use App\Traits\HasUuid;
@@ -13,9 +14,21 @@ class EventReport extends Model
     use HasFactory, HasUuid, TrackUser;
 
     protected $fillable = [
-        'uuid', 'event_uuid', 'summary', 'agenda_items', 'decisions', 'participants_list',
-        'satisfaction_rating', 'feedback_summary', 'follow_up_actions', 'tags',
-        'document_path', 'attendance_sheet', 'created_by', 'updated_by', 'status'
+        'uuid',
+        'event_uuid',
+        'summary',
+        'agenda_items',
+        'decisions',
+        'participants_list',
+        'satisfaction_rating',
+        'feedback_summary',
+        'follow_up_actions',
+        'tags',
+        'document_path',
+        'attendance_sheet',
+        'created_by',
+        'updated_by',
+        'status'
     ];
 
     protected $casts = [

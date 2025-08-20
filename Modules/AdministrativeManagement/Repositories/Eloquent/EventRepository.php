@@ -21,10 +21,26 @@ class EventRepository implements EventInterface
 
         // Définir les colonnes recherchables
         $searchableColumns = [
-            'title', 'description', 'type', 'status', 'location', 'start_time',
-        'end_time', 'duration_minutes', 'participants_limit', 'host_id',
-        'event_tags', 'created_by', 'updated_by', 'status', 'is_started', 'is_published', 'is_active',
-        'is_archived', 'archived_by', 'archived_at'
+            'title',
+            'description',
+            'type',
+            'status',
+            'location',
+            'start_time',
+            'end_time',
+            'duration_minutes',
+            'participants_limit',
+            'host_id',
+            'event_tags',
+            'created_by',
+            'updated_by',
+            'status',
+            'is_started',
+            'is_published',
+            'is_active',
+            'is_archived',
+            'archived_by',
+            'archived_at'
         ];
 
         // Appliquer la recherche dynamique
@@ -38,7 +54,6 @@ class EventRepository implements EventInterface
         }
 
         return EventResource::collection($events);
-
     }
 
     public function createEvent(array $data)
@@ -67,5 +82,12 @@ class EventRepository implements EventInterface
     public function createReport($eventId, array $data)
     {
         return EventReport::create(array_merge(['event_id' => $eventId], $data));
+    }
+
+    public function updateReport($eventId, array $data)
+    {
+        $eventReport = EventReport::where('event_id', $eventId)->firstOrFail();
+        $eventReport->update($data);
+        return $eventReport;
     }
 }

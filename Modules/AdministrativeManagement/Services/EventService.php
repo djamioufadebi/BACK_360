@@ -4,9 +4,13 @@ namespace Modules\AdministrativeManagement\Services;
 
 use Exception;
 use Illuminate\Http\Request;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Storage;
 use Modules\HRManagement\Entities\Employee;
 use Modules\AdministrativeManagement\Entities\Event;
+use Modules\AdministrativeManagement\Entities\EventReport;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Modules\AdministrativeManagement\Repositories\Eloquent\EventRepository;
 
@@ -138,10 +142,165 @@ class EventService
     {
         try {
             $event = $this->findEventByUuid($uuid);
-            return $this->repository->createReport($event->id, $data);
+            DB::beginTransaction();
+
+            $reportData = $data;
+            $reportData['event_uuid'] = $event->uuid;
+
+            // Conversion des chaînes séparées par des virgules en tableaux
+            $arrayFields = ['agenda_items', 'decisions', 'participants_list', 'follow_up_actions', 'tags'];
+            foreach ($arrayFields as $field) {
+                if (isset($data[$field]) && is_string($data[$field])) {
+                    $reportData[$field] = array_filter(array_map('trim', explode(',', $data[$field])));
+                }
+            }
+
+            // Gestion des fichiers
+            if (isset($data['document_path']) && $data['document_path'] instanceof UploadedFile) {
+                $reportData['document_path'] = $this->storeFile($data['document_path'], 'reports/documents');
+            }
+            if (isset($data['attendance_sheet']) && $data['attendance_sheet'] instanceof UploadedFile) {
+                $reportData['attendance_sheet'] = $this->storeFile($data['attendance_sheet'], 'reports/attendance');
+            }
+
+            $report = $this->repository->createReport($event->id, $reportData);
+            DB::commit();
+
+            return $report->load('event');
         } catch (Exception $e) {
+            DB::rollBack();
             Log::error('Erreur lors de la création du rapport: ' . $e->getMessage());
             throw $e;
+        }
+    }
+
+    public function updateReport($uuid, array $data)
+    {
+        try {
+            // Vérification explicite de l'existence du rapport
+            $report = EventReport::where('uuid', $uuid)->firstOrFail();
+            if (!$report) {
+                throw new Exception('Rapport non trouvé');
+            }
+
+            DB::beginTransaction();
+
+            $updateData = $data;
+
+            // Conversion des chaînes séparées par des virgules en tableaux
+            $arrayFields = ['agenda_items', 'decisions', 'participants_list', 'follow_up_actions', 'tags'];
+            foreach ($arrayFields as $field) {
+                if (isset($data[$field]) && is_string($data[$field])) {
+                    $updateData[$field] = array_filter(array_map('trim', explode(',', $data[$field])));
+                }
+            }
+
+            // Gestion des fichiers : remplacement ou suppression si vide
+            if (isset($data['document_path'])) {
+                if ($data['document_path'] instanceof UploadedFile) {
+                    $this->deleteFileIfExists($report->document_path);
+                    $updateData['document_path'] = $this->storeFile($data['document_path'], 'reports/documents');
+                } elseif (empty($data['document_path'])) {
+                    $this->deleteFileIfExists($report->document_path);
+                    $updateData['document_path'] = null;
+                }
+            }
+
+            if (isset($data['attendance_sheet'])) {
+                if ($data['attendance_sheet'] instanceof UploadedFile) {
+                    $this->deleteFileIfExists($report->attendance_sheet);
+                    $updateData['attendance_sheet'] = $this->storeFile($data['attendance_sheet'], 'reports/attendance');
+                } elseif (empty($data['attendance_sheet'])) {
+                    $this->deleteFileIfExists($report->attendance_sheet);
+                    $updateData['attendance_sheet'] = null;
+                }
+            }
+
+            // Mise à jour du rapport
+            $report->update($updateData);
+            DB::commit();
+
+            Log::info('Rapport mis à jour avec succès', ['uuid' => $uuid]);
+            return $report->load('event');
+        } catch (Exception $e) {
+            DB::rollBack();
+            Log::error('Erreur lors de la mise à jour du rapport: ' . $e->getMessage());
+            throw $e;
+        }
+    }
+
+    /*public function updateReport($uuid, array $data)
+    {
+        try {
+            $report = EventReport::where('uuid', $uuid)->firstOrFail();
+            DB::beginTransaction();
+
+            $updateData = array_filter($data, function ($key) {
+                return !in_array($key, ['document_path', 'attendance_sheet']);
+            }, ARRAY_FILTER_USE_KEY);
+
+            // Gestion des fichiers
+            if (isset($data['document_path']) && $data['document_path'] instanceof UploadedFile) {
+                $this->deleteFileIfExists($report->document_path);
+                $updateData['document_path'] = $this->storeFile($data['document_path'], 'reports/documents');
+            }
+            if (isset($data['attendance_sheet']) && $data['attendance_sheet'] instanceof UploadedFile) {
+                $this->deleteFileIfExists($report->attendance_sheet);
+                $updateData['attendance_sheet'] = $this->storeFile($data['attendance_sheet'], 'reports/attendance');
+            }
+
+            $report->update($updateData);
+            DB::commit();
+
+            return $report->load('event');
+        } catch (Exception $e) {
+            DB::rollBack();
+            Log::error('Erreur lors de la mise à jour du rapport: ' . $e->getMessage());
+            throw $e;
+        }
+    }*/
+
+    /*public function createReport($uuid, array $data)
+    {
+        try {
+            $event = $this->findEventByUuid($uuid);
+            DB::beginTransaction();
+
+            $reportData = $data;
+            $reportData['event_uuid'] = $event->uuid;
+
+            // Gestion des fichiers
+            if (isset($data['document_path']) && $data['document_path'] instanceof UploadedFile) {
+                $reportData['document_path'] = $this->storeFile($data['document_path'], 'reports/documents');
+            }
+            if (isset($data['attendance_sheet']) && $data['attendance_sheet'] instanceof UploadedFile) {
+                $reportData['attendance_sheet'] = $this->storeFile($data['attendance_sheet'], 'reports/attendance');
+            }
+
+            $report = $this->repository->createReport($event->id, $reportData);
+            DB::commit();
+
+            return $report->load('event');
+        } catch (Exception $e) {
+            DB::rollBack();
+            Log::error('Erreur lors de la création du rapport: ' . $e->getMessage());
+            throw $e;
+        }
+    }*/
+
+
+
+    protected function storeFile($file, $directory)
+    {
+        $fileName = time() . '_' . uniqid() . '.' . $file->getClientOriginalExtension();
+        $path = $file->storeAs($directory, $fileName, 'public');
+        return '/storage/' . $path;
+    }
+
+    protected function deleteFileIfExists($path)
+    {
+        if ($path && Storage::disk('public')->exists(ltrim($path, '/storage/'))) {
+            Storage::disk('public')->delete(ltrim($path, '/storage/'));
         }
     }
 
