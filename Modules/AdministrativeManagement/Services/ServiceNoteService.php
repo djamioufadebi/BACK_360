@@ -127,14 +127,22 @@ class ServiceNoteService
     public function disableNote($uuid)
     {
         $note = $this->findNoteByUuid($uuid);
-        $note->update(['is_active' => false]);
+        $note->update([
+            'is_active' => false,
+            'status' => 'disabled',
+            'is_published' => false
+        ]);
         return $note;
     }
 
     public function enableNote($uuid)
     {
         $note = $this->findNoteByUuid($uuid);
-        $note->update(['is_active' => true]);
+        $note->update([
+            'is_active' => true,
+            'status' => 'enabled',
+            'is_published' => false
+        ]);
         return $note;
     }
 
@@ -153,7 +161,7 @@ class ServiceNoteService
             foreach ($expiredNotes as $note) {
                 $note->update([
                     'is_active' => false,
-                    'status' => 'expired',
+                    'status' => 'disabled',
                     'is_published' => false
                 ]);
                 Log::info('Note expirée désactivée', ['uuid' => $note->uuid, 'expiration_date' => $note->expiration_date]);
@@ -181,7 +189,7 @@ class ServiceNoteService
             foreach ($expiredNotes as $note) {
                 $note->update([
                     'is_active' => false,
-                    'status' => 'expired',
+                    'status' => 'disabled',
                     'updated_at' => now()
                 ]);
                 Log::info('Note expirée désactivée automatiquement', ['uuid' => $note->uuid, 'expiration_date' => $note->expiration_date]);

@@ -55,5 +55,4 @@ class DepartmentRepository implements DepartmentRepositoryInterface
         $department = $this->getDepartmentByUuid($uuid);
         return $department->delete();
     }
-
 }

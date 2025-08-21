@@ -17,12 +17,10 @@ use Modules\AdministrativeManagement\Http\Requests\Discussion\RemoveFromDiscussi
 
 class DiscussionController extends Controller
 {
-    protected DiscussionService $service;
 
-    public function __construct(DiscussionService $service)
-    {
-        $this->service = $service;
-    }
+
+    public function __construct(protected DiscussionService $service) {}
+
 
     /**
      * @group Administration - Discussions
@@ -51,8 +49,9 @@ class DiscussionController extends Controller
     public function index(Request $request)
     {
         $discussions = $this->service->getAllDiscussions($request);
-        return successResponse('Liste des discussions', DiscussionResource::collection($discussions));
+        return successResponse('Liste des discussions', $discussions);
     }
+
 
     /**
      * @group Administration - Discussions
@@ -76,14 +75,10 @@ class DiscussionController extends Controller
      */
     public function store(StoreDiscussionRequest $request)
     {
-        try {
-            $discussion = $this->service->createDiscussion($request->validated());
-            return successResponse('Discussion créée', new DiscussionResource($discussion), Response::HTTP_CREATED);
-        } catch (\Throwable $e) {
-            Log::error('Erreur lors de la création de la discussion: ' . $e->getMessage());
-            return response()->json(['success' => false, 'message' => 'Une erreur est survenue.'], Response::HTTP_INTERNAL_SERVER_ERROR);
-        }
+        $discussion = $this->service->createDiscussion($request->validated());
+        return successResponse('Discussion créée', new DiscussionResource($discussion));
     }
+
 
     /**
      * @group Administration - Discussions
@@ -106,14 +101,10 @@ class DiscussionController extends Controller
      */
     public function show(string $discussion)
     {
-        try {
-            $discussion = $this->service->findByUuid($discussion);
-            return successResponse('Détails de la discussion', new DiscussionResource($discussion));
-        } catch (\Throwable $e) {
-            Log::error('Erreur lors de la récupération de la discussion: ' . $e->getMessage());
-            return response()->json(['success' => false, 'message' => 'Discussion non trouvée.'], Response::HTTP_NOT_FOUND);
-        }
+        $discussion = $this->service->findByUuid($discussion);
+        return successResponse('Détails de la discussion', new DiscussionResource($discussion));
     }
+
 
     /**
      * @group Administration - Discussions
@@ -141,14 +132,10 @@ class DiscussionController extends Controller
      */
     public function update(StoreDiscussionRequest $request, string $discussion)
     {
-        try {
-            $updatedDiscussion = $this->service->updateDiscussion($discussion, $request->validated());
-            return successResponse('Discussion mise à jour', new DiscussionResource($updatedDiscussion));
-        } catch (\Throwable $e) {
-            Log::error('Erreur lors de la mise à jour de la discussion: ' . $e->getMessage());
-            return response()->json(['success' => false, 'message' => 'Une erreur est survenue.'], Response::HTTP_INTERNAL_SERVER_ERROR);
-        }
+        $updatedDiscussion = $this->service->updateDiscussion($discussion, $request->validated());
+        return successResponse('Discussion mise à jour', new DiscussionResource($updatedDiscussion));
     }
+
 
     /**
      * @group Administration - Discussions
@@ -161,14 +148,10 @@ class DiscussionController extends Controller
      */
     public function destroy(string $discussion)
     {
-        try {
-            $this->service->deleteDiscussion($discussion);
-            return successResponse('Discussion supprimée');
-        } catch (\Throwable $e) {
-            Log::error('Erreur lors de la suppression de la discussion: ' . $e->getMessage());
-            return response()->json(['success' => false, 'message' => 'Une erreur est survenue.'], Response::HTTP_INTERNAL_SERVER_ERROR);
-        }
+        $this->service->deleteDiscussion($discussion);
+        return successResponse('Discussion supprimée');
     }
+
 
     /**
      * @group Administration - Discussions
@@ -199,7 +182,6 @@ class DiscussionController extends Controller
     }
 
 
-
     /**
      * @group Administration - Discussions
      * @subgroup Gestion des messages
@@ -225,6 +207,7 @@ class DiscussionController extends Controller
         return successResponse('Message récupéré', $message);
     }
 
+
     /**
      * @group Administration - Discussions
      * @subgroup Gestion des messages
@@ -246,13 +229,9 @@ class DiscussionController extends Controller
      */
     public function sendMessage(SendMessageRequest $request, string $discussion)
     {
-        try {
-            $message = $this->service->sendMessage($discussion, $request->validated());
-            return successResponse('Message envoyé', $message, Response::HTTP_CREATED);
-        } catch (\Throwable $e) {
-            Log::error('Erreur lors de l\'envoi du message: ' . $e->getMessage());
-            return response()->json(['success' => false, 'message' => 'Une erreur est survenue.'], Response::HTTP_INTERNAL_SERVER_ERROR);
-        }
+
+        $message = $this->service->sendMessage($discussion, $request->validated());
+        return successResponse('Message envoyé', $message);
     }
 
 
@@ -271,14 +250,10 @@ class DiscussionController extends Controller
 
     public function updateMessage(UpdateMessagesRequest $request, string $discussion, string $message)
     {
-        try {
-            $message = $this->service->updateMessage($message, $request->validated());
-            return successResponse('Message mis à jour', $message);
-        } catch (\Throwable $e) {
-            Log::error('Erreur lors de la mise à jour du message: ' . $e->getMessage());
-            return response()->json(['success' => false, 'message' => 'Une erreur est survenue.'], Response::HTTP_INTERNAL_SERVER_ERROR);
-        }
+        $message = $this->service->updateMessage($message, $request->validated());
+        return successResponse('Message mis à jour', $message);
     }
+
 
     /**
      * @group Administration - Discussions
@@ -292,13 +267,8 @@ class DiscussionController extends Controller
      */
     public function deleteMessage(string $discussion, string $message)
     {
-        try {
-            $message = $this->service->deleteMessage($discussion, $message);
-            return successResponse('Message supprimé', $message);
-        } catch (\Throwable $e) {
-            Log::error('Erreur lors de la suppression du message: ' . $e->getMessage());
-            return response()->json(['success' => false, 'message' => 'Une erreur est survenue.'], Response::HTTP_INTERNAL_SERVER_ERROR);
-        }
+        $message = $this->service->deleteMessage($discussion, $message);
+        return successResponse('Message supprimé', $message);
     }
 
 
@@ -314,13 +284,8 @@ class DiscussionController extends Controller
      */
     public function addParticipants(AddParticipantsRequest $request, string $discussion)
     {
-        try {
-            $discussion = $this->service->addParticipants($discussion, $request->validated('employee_uuids'));
-            return successResponse('Participants ajoutés', new DiscussionResource($discussion));
-        } catch (\Throwable $e) {
-            Log::error('Erreur lors de l\'ajout des participants: ' . $e->getMessage());
-            return response()->json(['success' => false, 'message' => 'Une erreur est survenue.'], Response::HTTP_INTERNAL_SERVER_ERROR);
-        }
+        $discussion = $this->service->addParticipants($discussion, $request->validated('employee_uuids'));
+        return successResponse('Participants ajoutés', new DiscussionResource($discussion));
     }
 
 
@@ -357,16 +322,8 @@ class DiscussionController extends Controller
      */
     public function removeParticipant(string $discussion, RemoveFromDiscussionRequest $request)
     {
-        try {
-            $discussion = $this->service->removeParticipant($discussion, $request->validated()['employee_uuids']);
-            return successResponse('Participant supprimé', new DiscussionResource($discussion));
-        } catch (\Throwable $e) {
-            Log::error('Erreur lors de la suppression du participant: ' . $e->getMessage());
-            if ($e->getMessage() === 'Le participant n\'est pas dans cette discussion.') {
-                return response()->json(['success' => false, 'message' => 'Discussion ou participant non trouvé.'], Response::HTTP_NOT_FOUND);
-            }
-            return response()->json(['success' => false, 'message' => 'Une erreur est survenue.'], Response::HTTP_INTERNAL_SERVER_ERROR);
-        }
+        $discussion = $this->service->removeParticipant($discussion, $request->validated()['employee_uuids']);
+        return successResponse('Participant supprimé', new DiscussionResource($discussion));
     }
 
 
@@ -398,17 +355,10 @@ class DiscussionController extends Controller
      */
     public function removeParticipants(string $discussion, RemoveFromDiscussionRequest $request)
     {
-        try {
-            $discussion = $this->service->removeParticipant($discussion, $request->validated()['employee_uuids']);
-            return successResponse('Participants supprimés', new DiscussionResource($discussion));
-        } catch (\Throwable $e) {
-            Log::error('Erreur lors de la suppression des participants: ' . $e->getMessage());
-            if ($e->getMessage() === 'Le participant n\'est pas dans cette discussion.') {
-                return response()->json(['success' => false, 'message' => 'Discussion ou participant non trouvé.'], Response::HTTP_NOT_FOUND);
-            }
-            return response()->json(['success' => false, 'message' => 'Une erreur est survenue.'], Response::HTTP_INTERNAL_SERVER_ERROR);
-        }
+        $discussion = $this->service->removeParticipant($discussion, $request->validated()['employee_uuids']);
+        return successResponse('Participants supprimés', new DiscussionResource($discussion));
     }
+
 
     /**
      * @group Administration - Discussions
@@ -422,14 +372,10 @@ class DiscussionController extends Controller
      */
     public function searchMessages(SearchMessagesRequest $request, string $discussion)
     {
-        try {
-            $messages = $this->service->searchMessages($discussion, $request->validated('query'));
-            return successResponse('Résultats de recherche', $messages);
-        } catch (\Throwable $e) {
-            Log::error('Erreur lors de la recherche des messages: ' . $e->getMessage());
-            return response()->json(['success' => false, 'message' => 'Une erreur est survenue.'], Response::HTTP_INTERNAL_SERVER_ERROR);
-        }
+        $messages = $this->service->searchMessages($discussion, $request->validated('query'));
+        return successResponse('Résultats de recherche', $messages);
     }
+
 
     /**
      * @group Administration - Discussions
@@ -442,12 +388,7 @@ class DiscussionController extends Controller
      */
     public function archive(string $discussion)
     {
-        try {
-            $discussion = $this->service->archiveDiscussion($discussion);
-            return successResponse('Discussion archivée', new DiscussionResource($discussion));
-        } catch (\Throwable $e) {
-            Log::error('Erreur lors de l\'archivage de la discussion: ' . $e->getMessage());
-            return response()->json(['success' => false, 'message' => 'Une erreur est survenue.'], Response::HTTP_INTERNAL_SERVER_ERROR);
-        }
+        $discussion = $this->service->archiveDiscussion($discussion);
+        return successResponse('Discussion archivée', new DiscussionResource($discussion));
     }
 }

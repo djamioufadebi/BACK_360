@@ -5,12 +5,13 @@ namespace App\Exceptions;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Database\QueryException;
 use Illuminate\Foundation\Exceptions\Handler as ExceptionHandler;
-use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Log;
+use Illuminate\Http\Client\RequestException;
 use Illuminate\Validation\ValidationException;
 use Spatie\Permission\Exceptions\UnauthorizedException;
 use Symfony\Component\HttpFoundation\Response;
 use Throwable;
+use Illuminate\Auth\AuthenticationException;
+
 
 class Handler extends ExceptionHandler
 {
@@ -25,9 +26,21 @@ class Handler extends ExceptionHandler
         'password_confirmation',
     ];
 
+    protected function unauthenticated($request, \Illuminate\Auth\AuthenticationException $exception)
+    {
+        return response()->json(['message' => 'Accès non autorisé. Veuillez vous authentifier.'], Response::HTTP_UNAUTHORIZED);
+    }
+
     public function render($request, Throwable $exception)
     {
         if ($request->is('api/*')) {
+
+            if ($exception instanceof AuthenticationException) {
+                displayLog('error', $exception);
+                return response()->json([
+                    'message' => 'Accès non autorisé. Veuillez vous authentifier.',
+                ], Response::HTTP_UNAUTHORIZED);
+            }
 
             // Exceptions métiers
             if ($exception instanceof BusinessRuleException) {
@@ -59,6 +72,13 @@ class Handler extends ExceptionHandler
                 displayLog('error', $exception);
                 return response()->json([
                     'message' => 'Vous n\'êtes pas autorisé(e) à accéder à ces informations. Veuillez contacter l\'administrateur.',
+                ], Response::HTTP_UNAUTHORIZED);
+            }
+
+            if ($exception instanceof RequestException) {
+                displayLog('error', $exception);
+                return response()->json([
+                    'message' => 'Token invalide ou expiré',
                 ], Response::HTTP_UNAUTHORIZED);
             }
 

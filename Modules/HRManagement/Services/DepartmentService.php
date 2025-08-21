@@ -6,6 +6,7 @@ use Exception;
 
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Log;
+use Modules\HRManagement\Entities\Department;
 use Symfony\Component\HttpFoundation\Response;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Modules\HRManagement\Repositories\Eloquent\DepartmentRepository;
@@ -21,14 +22,9 @@ class DepartmentService
 
     public function storeDepartment(array $data)
     {
-        try {
-            $department = $this->department_repository->createDepartment($data);
+        $department = $this->department_repository->createDepartment($data);
 
-            return $department->load('employees');
-        } catch (\RuntimeException $e) {
-            Log::error('Service : Erreur lors de la création du département: '.$e->getMessage());
-            throw new \RuntimeException('Une erreur est survenue lors de la création du département.', Response::HTTP_INTERNAL_SERVER_ERROR);
-        }
+        return $department->load('employees');
     }
 
     public function getAllDepartments(Request $request): AnonymousResourceCollection
@@ -38,25 +34,14 @@ class DepartmentService
 
     public function updateDepartment($uuid, array $data)
     {
-        try {
-            $department = $this->department_repository->getDepartmentByUuid($uuid);
-            $department->update($data);
-            return $department->load('employees');
-        } catch (\Throwable $e) {
-            Log::error('Service : Erreur lors de la mise à jour du département: ' . $e->getMessage());
-            throw $e;
-        }
+        $department = $this->department_repository->getDepartmentByUuid($uuid);
+        $department->update($data);
+        return $department->load('employees');
     }
 
     public function deleteDepartment($uuid)
     {
-        try {
-            $department = $this->department_repository->getDepartmentByUuid($uuid);
-            $department->delete();
-        } catch (\Throwable $e) {
-            Log::error('Service : Erreur lors de la suppression du département: ' . $e->getMessage());
-            throw $e;
-        }
+        $department = $this->department_repository->getDepartmentByUuid($uuid);
+        return $department->delete();
     }
-
 }

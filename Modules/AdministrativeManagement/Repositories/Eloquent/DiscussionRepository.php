@@ -7,6 +7,7 @@ use Exception;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Log;
 use Modules\AdministrativeManagement\Entities\Message;
+use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Modules\AdministrativeManagement\Entities\Discussion;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Modules\AdministrativeManagement\Entities\MessageAttachment;
@@ -17,7 +18,7 @@ class DiscussionRepository implements DiscussionInterface
 {
     public function getAll(Request $request): AnonymousResourceCollection
     {
-        $query = Discussion::with('employees');
+        $query = Discussion::with('employees', 'messages.attachments');
 
         $discussions = customMultipleResearch(
             $query,
@@ -60,7 +61,7 @@ class DiscussionRepository implements DiscussionInterface
     {
         $discussion = Discussion::with(['employees', 'messages.attachments'])->where('uuid', $uuid)->first();
         if (!$discussion) {
-            throw new Exception('Discussion non trouvée.');
+            throw new ModelNotFoundException('Discussion non trouvée.');
         }
         return $discussion;
     }
@@ -69,7 +70,7 @@ class DiscussionRepository implements DiscussionInterface
     {
         $message = Message::with(['attachments'])->where('uuid', $uuid)->first();
         if (!$message) {
-            throw new Exception('Message non trouvé.');
+            throw new ModelNotFoundException('Message non trouvé.');
         }
         return $message;
     }
@@ -129,6 +130,15 @@ class DiscussionRepository implements DiscussionInterface
             'discussion_id' => $discussionUuid,
             'sender_id' => $data['sender_id'],
             'content' => $data['content'],
+        ]);
+    }
+
+    public function attachFile(int $messageId, string $filePath, string $fileName)
+    {
+        MessageAttachment::create([
+            'message_id' => $messageId,
+            'file_path' => $filePath,
+            'file_name' => $fileName,
         ]);
     }
 

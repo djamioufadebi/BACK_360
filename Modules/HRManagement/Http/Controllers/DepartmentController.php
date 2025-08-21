@@ -59,8 +59,7 @@ class DepartmentController extends Controller
     public function index(Request $request)
     {
         $departments = $this->department_service->getAllDepartments($request);
-        return successResponse('Liste des départements.', DepartmentResource::collection($departments));
-
+        return successResponse('Liste des départements.', $departments);
     }
 
     /**
@@ -93,14 +92,8 @@ class DepartmentController extends Controller
      */
     public function store(StoreDepartmentRequest $department_request)
     {
-        try {
-            $department = $this->department_service->storeDepartment($department_request->validated());
-            Log::info('Département créé avec succès');
-            return createdResponse('Département créé avec succès.', new DepartmentResource($department));
-        } catch (\Throwable $e) {
-            Log::error('Erreur lors de la création du département: ' . $e->getMessage());
-            return response()->json(['success' => false, 'message' => 'Une erreur est survenue.'], Response::HTTP_INTERNAL_SERVER_ERROR);
-        }
+        $department = $this->department_service->storeDepartment($department_request->validated());
+        return createdResponse('Département créé avec succès.', new DepartmentResource($department));
     }
 
     /**
