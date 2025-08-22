@@ -37,7 +37,6 @@ class DiscussionService
         }
     }
 
-
     public function findByUuid(string $uuid)
     {
         try {
@@ -90,33 +89,27 @@ class DiscussionService
 
     public function sendMessage(string $discussionUuid, array $data)
     {
-        try {
-            $discussion = $this->repository->findByUuid($discussionUuid);
-            if (!$discussion) {
-                throw new ModelNotFoundException('Discussion non trouvée.');
-            }
-
-            DB::beginTransaction();
-
-            $data['sender_id'] = auth()->id();
-            $message = $this->repository->createMessage($discussionUuid, [
-                'sender_id' => $data['sender_id'],
-                'content' => $data['content'],
-            ]);
-
-            // Gestion des fichiers joints
-            if (isset($data['attachments']) && is_array($data['attachments'])) {
-                $this->handleAttachments($message->id, $data['attachments']);
-            }
-
-            DB::commit();
-
-            return $message->load('attachments');
-        } catch (Exception $e) {
-            DB::rollBack();
-            Log::error('Erreur lors de l\'envoi du message: ' . $e->getMessage());
-            throw new Exception('Impossible d\'envoyer le message.');
+        $discussion = $this->repository->findByUuid($discussionUuid);
+        if (!$discussion) {
+            throw new ModelNotFoundException('Discussion non trouvée.');
         }
+
+        DB::beginTransaction();
+
+        $data['sender_id'] = auth()->id();
+        $message = $this->repository->createMessage($discussionUuid, [
+            'sender_id' => $data['sender_id'],
+            'content' => $data['content'],
+        ]);
+
+        // Gestion des fichiers joints
+        if (isset($data['attachments']) && is_array($data['attachments'])) {
+            $this->handleAttachments($message->id, $data['attachments']);
+        }
+
+        DB::commit();
+
+        return $message->load('attachments');
     }
 
 
