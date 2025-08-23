@@ -10,11 +10,10 @@ use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 interface GroupRepositoryInterface
 {
 
-    public function getAllGroups(Request $request): AnonymousResourceCollection;
-    public function createGroup(array $data): Group;
-    public function findGroupById($id): ?Group;
-    public function findGroupByUuid($uuid): ?Group;
-    public function updateGroup($id, array $data): ?Group;
-    public function deleteGroup($id): bool;
-
+    public function create(array $data): Group;
+    public function all(Request $request): AnonymousResourceCollection;
+    public function findByUuid($uuid): Group;
+    public function findById($id): Group;
+    public function update(Group $group, array $data): Group;
+    public function delete(Group $group): bool;
 }

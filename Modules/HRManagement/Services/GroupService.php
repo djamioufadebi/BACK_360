@@ -5,147 +5,84 @@ namespace Modules\HRManagement\Services;
 use Exception;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Log;
-use Modules\HRManagement\Entities\Employee;
+use Modules\HRManagement\Entities\Group;
 
+use Modules\HRManagement\Entities\Employee;
 use Symfony\Component\HttpFoundation\Response;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Modules\HRManagement\Repositories\Eloquent\GroupRepository;
 
 class GroupService
 {
-    protected $groupRepository;
-
-    public function __construct(GroupRepository $groupRepository)
-    {
-        $this->groupRepository = $groupRepository;
-    }
+    public function __construct(protected GroupRepository $groupRepository) {}
 
 
     public function getAllGroups(Request $request): AnonymousResourceCollection
     {
-        return $this->groupRepository->getAllGroups($request);
+        return $this->groupRepository->all($request);
     }
 
 
-    public function createGroup(array $data)
+    public function createGroup(array $data): Group
     {
-        try {
-
-            $group = $this->groupRepository->createGroup($data);
-            if (isset($data['employee_uuids']) && !empty($data['employee_uuids'])) {
-                $this->addEmployeeToGroup($group->id, $data['employee_uuids']);
-            }
-            return $group->load('employees');
-        } catch (\Throwable $e) {
-            Log::error('Service : Erreur lors de la création du groupe: ' . $e->getMessage());
-            throw new \RuntimeException('Une erreur est survenue lors de la création du groupe.', Response::HTTP_INTERNAL_SERVER_ERROR);
-        }
+        $group = $this->groupRepository->create($data);
+        return $group;
     }
 
 
-    public function findGroupById($id)
+    public function updateGroup(Group $group, array $data): Group
     {
-        try {
-            return $this->groupRepository->findGroupById($id);
-        } catch (\Throwable $e) {
-            Log::error('Service : Erreur lors de la recherche du groupe: ' . $e->getMessage());
-            throw $e;
-        }
+        $group->update($data);
+        return $group;
     }
 
 
-    public function updateGroup($id, array $data)
+    public function deleteGroup(Group $group): bool
     {
-        try {
-            $group = $this->groupRepository->findGroupById($id);
-            if (isset($data['employee_uuids']) && !empty($data['employee_uuids'])) {
-                $this->removeEmployeeFromGroup($group->id, $data['employee_uuids']);
-            }
-            $group->update($data);
-            if (isset($data['employee_uuids']) && !empty($data['employee_uuids'])) {
-                $this->addEmployeeToGroup($group->id, $data['employee_uuids']);
-            }
-            return $group->load('employees');
-        } catch (\Throwable $e) {
-            Log::error('Service : Erreur lors de la mise à jour du groupe: ' . $e->getMessage());
-            throw $e;
-        }
+        return $group->delete();
     }
 
-
-    public function deleteGroup($id)
+    /*public function findEmployeeIds(array $employeeUuids)
     {
-        try {
-            $group = $this->groupRepository->findGroupById($id);
-            $group->employees()->detach();
-            $group->delete();
-        } catch (\Throwable $e) {
-            Log::error('Service : Erreur lors de la suppression du groupe: ' . $e->getMessage());
-            throw $e;
+        $employees = Employee::whereIn('uuid', $employeeUuids)->get();
+        if ($employees->count() != count($employeeUuids)) {
+            throw new Exception('Un ou plusieurs employés non trouvés.');
         }
-    }
+        return $employees->pluck('id')->toArray();
+    }*/
 
-    public function findEmployeeIds(array $employeeUuids)
+
+    /*public function addEmployeeToGroup($groupId, $employeeUuid)
     {
-        try {
-            $employees = Employee::whereIn('uuid', $employeeUuids)->get();
-            if ($employees->count() != count($employeeUuids)) {
-                throw new Exception('Un ou plusieurs employés non trouvés.');
-            }
-            return $employees->pluck('id')->toArray();
-        } catch (Exception $e) {
-            Log::error('Erreur lors de la récupération des identifiants des employés: ' . $e->getMessage());
-            throw new Exception('Impossible de récupérer les identifiants des employés.');
+        $group = $this->groupRepository->findById($groupId);
+        $employeeId = $this->findEmployeeIds($employeeUuid);
+        if ($group->employees()->where('employee_id', $employeeId)->exists()) {
+            throw new \Exception('L\'employé est déjà dans ce groupe.', Response::HTTP_UNPROCESSABLE_ENTITY);
         }
-    }
-
-
-    public function addEmployeeToGroup($groupId, $employeeUuid)
-    {
-        try {
-            $group = $this->groupRepository->findGroupById($groupId);
-            $employeeId = $this->findEmployeeIds($employeeUuid);
-            if ($group->employees()->where('employee_id', $employeeId)->exists()) {
-                throw new \Exception('L\'employé est déjà dans ce groupe.', Response::HTTP_UNPROCESSABLE_ENTITY);
-            }
-            $group->employees()->attach($employeeId);
-            return $group->load('employees');
-        } catch (\Throwable $e) {
-            Log::error('Service : Erreur lors de l\'ajout de l\'employé au groupe: ' . $e->getMessage());
-            throw $e;
-        }
+        $group->employees()->attach($employeeId);
+        return $group->load('employees');
     }
 
 
     public function removeEmployeeFromGroup($groupId, $employeeUuid)
     {
-        try {
-            $group = $this->groupRepository->findGroupById($groupId);
-            $employeeId = $this->findEmployeeIds($employeeUuid);
-            if (!$group->employees()->where('employee_id', $employeeId)->exists()) {
-                throw new \Exception('L\'employé n\'est pas dans ce groupe.', Response::HTTP_NOT_FOUND);
-            }
-            $group->employees()->detach($employeeId);
-            return $group->load('employees');
-        } catch (\Throwable $e) {
-            Log::error('Service : Erreur lors de la suppression de l\'employé du groupe: ' . $e->getMessage());
-            throw $e;
+        $group = $this->groupRepository->findById($groupId);
+        $employeeId = $this->findEmployeeIds($employeeUuid);
+        if (!$group->employees()->where('employee_id', $employeeId)->exists()) {
+            throw new \Exception('L\'employé n\'est pas dans ce groupe.', Response::HTTP_NOT_FOUND);
         }
+        $group->employees()->detach($employeeId);
+        return $group->load('employees');
     }
 
     public function removeEmployeesFromGroup($groupId, $employeeUuids)
     {
-        try {
-            $group = $this->groupRepository->findGroupById($groupId);
-            $employeeIds = $this->findEmployeeIds($employeeUuids);
-            if (!$group->employees()->where('employee_id', $employeeIds)->exists()) {
-                throw new \Exception('L\'employé n\'est pas dans ce groupe.', Response::HTTP_NOT_FOUND);
-            }
-            $group->employees()->detach($employeeIds);
-            return $group->load('employees');
-        } catch (\Throwable $e) {
-            Log::error('Service : Erreur lors de la suppression des employés du groupe: ' . $e->getMessage());
-            throw $e;
+        $group = $this->groupRepository->findById($groupId);
+        $employeeIds = $this->findEmployeeIds($employeeUuids);
+        if (!$group->employees()->where('employee_id', $employeeIds)->exists()) {
+            throw new \Exception('L\'employé n\'est pas dans ce groupe.', Response::HTTP_NOT_FOUND);
         }
-    }
+        $group->employees()->detach($employeeIds);
+        return $group->load('employees');
+    }*/
 }

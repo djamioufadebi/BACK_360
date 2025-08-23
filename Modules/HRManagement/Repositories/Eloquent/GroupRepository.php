@@ -5,13 +5,14 @@ namespace Modules\HRManagement\Repositories\Eloquent;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Log;
 use Modules\HRManagement\Entities\Group;
+use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Modules\HRManagement\Transformers\Group\GroupResource;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Modules\HRManagement\Repositories\Contracts\GroupRepositoryInterface;
 
 class GroupRepository implements GroupRepositoryInterface
 {
-    public function getAllGroups(Request $request): AnonymousResourceCollection
+    public function all(Request $request): AnonymousResourceCollection
     {
         $query = Group::with('employees');
 
@@ -36,43 +37,37 @@ class GroupRepository implements GroupRepositoryInterface
     }
 
 
-    public function createGroup(array $data): Group
+    public function create($data): Group
     {
-        $group = Group::create($data);
-        //chargé les données de l'employé
-        $group->load('employees');
-        return $group;
+        return Group::create($data);
     }
 
-    public function findGroupByUuid($uuid): ?Group
+    public function findByUuid($uuid): Group
     {
-        //chargé les données de l'employé
         $group = Group::where('uuid', $uuid)->first();
-        $group->load('employees');
+        if (!$group) {
+            throw new ModelNotFoundException('Groupe non trouvé');
+        }
         return $group;
     }
 
-    public function findGroupById($id): ?Group
+    public function findById($id): Group
     {
-        //chargé les données de l'employé
         $group = Group::find($id);
-        $group->load('employees');
+        if (!$group) {
+            throw new ModelNotFoundException('Groupe non trouvé');
+        }
         return $group;
     }
 
-    public function updateGroup($id, array $data): ?Group
+    public function update(Group $group, array $data): Group
     {
-        $group = $this->findGroupById($id);
         $group->update($data);
-        //chargé les données de l'employé
-        $group->load('employees');
         return $group;
     }
 
-    public function deleteGroup($id): bool
+    public function delete(Group $group): bool
     {
-        $group = $this->findGroupById($id);
-        $group->employees()->detach();
-        return $group ? $group->delete() : false;
+        return $group->delete();
     }
 }

@@ -28,6 +28,9 @@ Route::prefix('v1/admin')
                 'permission:edit departments',
                 'permission:delete departments',
             ]);*/
+
+        // Groupes
+        Route::apiResource('groups', GroupController::class);
     });
 
 

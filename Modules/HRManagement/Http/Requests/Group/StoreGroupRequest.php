@@ -27,7 +27,7 @@ class StoreGroupRequest extends FormRequest
             'name.required' => 'Le nom du groupe est requis.',
             'name.string' => 'Le nom du groupe doit être une chaîne de caractères.',
             'name.max' => 'Le nom du groupe ne peut pas dépasser 100 caractères.',
-            'name.unique' => 'Un groupe avec ce nom existe déjà.',
+            'name.unique' => 'Ce groupe existe déjà.',
             'description.string' => 'La description doit être une chaîne de caractères.',
             'employee_uuids.array' => 'Les identifiants des employés doivent être un tableau.',
             'employee_uuids.*.exists' => 'Un des identifiants des employés n\'existe pas.',

@@ -12,10 +12,6 @@ use Modules\HRManagement\Repositories\Contracts\DepartmentRepositoryInterface;
 
 class DepartmentRepository implements DepartmentRepositoryInterface
 {
-    public function create($data): Department
-    {
-        return Department::create($data);
-    }
 
     public function all(Request $request): AnonymousResourceCollection
     {
@@ -33,6 +29,11 @@ class DepartmentRepository implements DepartmentRepositoryInterface
         $departments = $query->paginate($perPage);
 
         return DepartmentResource::collection($departments);
+    }
+
+    public function create($data): Department
+    {
+        return Department::create($data);
     }
 
     public function findByUuid($uuid): Department

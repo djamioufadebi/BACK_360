@@ -28,12 +28,7 @@ use Modules\HRManagement\Http\Requests\Group\RemoveEmployeesFromGroupRequest;
 class GroupController extends Controller
 {
 
-    protected GroupService $group_service;
-
-    public function __construct(GroupService $group_service)
-    {
-        $this->group_service = $group_service;
-    }
+    public function __construct(protected GroupService $group_service) {}
 
     /**
      * @group Administration - Groupes
@@ -90,7 +85,7 @@ class GroupController extends Controller
     public function index(Request $request)
     {
         $groups = $this->group_service->getAllGroups($request);
-        return successResponse('Liste des groupes', GroupResource::collection($groups));
+        return successResponse('Liste des groupes', $groups);
     }
 
     /**
@@ -133,15 +128,10 @@ class GroupController extends Controller
      */
     public function store(StoreGroupRequest $request)
     {
-        try {
-            $group = $this->group_service->createGroup($request->validated());
-            Log::info('Groupe créé avec succès');
-            return createdResponse('Groupe créé avec succès', new GroupResource($group));
-        } catch (\Throwable $e) {
-            Log::error('Erreur lors de la création du groupe: ' . $e->getMessage());
-            return response()->json(['success' => false, 'message' => 'Une erreur est survenue.'], Response::HTTP_INTERNAL_SERVER_ERROR);
-        }
+        $group = $this->group_service->createGroup($request->validated());
+        return createdResponse('Groupe créé avec succès', new GroupResource($group));
     }
+
 
     /**
      * @group Administration - Groupes
@@ -181,7 +171,6 @@ class GroupController extends Controller
      */
     public function show(Group $group)
     {
-        $group->load('employees');
         return successResponse('Détails du groupe', new GroupResource($group));
     }
 
@@ -226,13 +215,8 @@ class GroupController extends Controller
      */
     public function update(UpdateGroupRequest $request, Group $group)
     {
-        try {
-            $updatedGroup = $this->group_service->updateGroup($group->id, $request->validated());
-            return successResponse('Groupe mis à jour avec succès', new GroupResource($updatedGroup));
-        } catch (\Throwable $e) {
-            Log::error('Erreur lors de la mise à jour du groupe: ' . $e->getMessage());
-            return response()->json(['success' => false, 'message' => 'Une erreur est survenue.'], Response::HTTP_INTERNAL_SERVER_ERROR);
-        }
+        $updatedGroup = $this->group_service->updateGroup($group, $request->validated());
+        return successResponse('Groupe mis à jour avec succès', new GroupResource($updatedGroup));
     }
 
     /**
@@ -261,13 +245,8 @@ class GroupController extends Controller
      */
     public function destroy(Group $group)
     {
-        try {
-            $this->group_service->deleteGroup($group->id);
-            return successResponse('Groupe supprimé avec succès');
-        } catch (\Throwable $e) {
-            Log::error('Erreur lors de la suppression du groupe: ' . $e->getMessage());
-            return response()->json(['success' => false, 'message' => 'Groupe non trouvé.'], Response::HTTP_NOT_FOUND);
-        }
+        $this->group_service->deleteGroup($group);
+        return successResponse('Groupe supprimé avec succès');
     }
 
     /**
@@ -309,17 +288,9 @@ class GroupController extends Controller
      */
     public function addEmployeeToGroup(AddEmployeeRequest $request, Group $group)
     {
-        try {
-            $employeeId = $request->employee_uuids;
-            $group = $this->group_service->addEmployeeToGroup($group->id, $employeeId);
-            return successResponse('Employé ajouté au groupe avec succès', new GroupResource($group));
-        } catch (\Throwable $e) {
-            Log::error('Erreur lors de l\'ajout de l\'employé au groupe: ' . $e->getMessage());
-            if ($e->getMessage() === 'L\'employé est déjà dans ce groupe.') {
-                return response()->json(['success' => false, 'message' => $e->getMessage()], Response::HTTP_UNPROCESSABLE_ENTITY);
-            }
-            return response()->json(['success' => false, 'message' => 'Une erreur est survenue.'], Response::HTTP_BAD_REQUEST);
-        }
+        $employeeUuids = $request->validated()['employee_uuids'];
+        $group = $this->group_service->addEmployeeToGroup($group, $employeeUuids);
+        return successResponse('Employé ajouté au groupe avec succès', new GroupResource($group));
     }
 
     /**
@@ -347,20 +318,11 @@ class GroupController extends Controller
      *   "message": "Non autorisé."
      * }
      */
-    public function removeEmployeeFromGroup(Group $group, string $employeeUuid)
+    public function removeEmployeeFromGroup(Group $group, RemoveEmployeesFromGroupRequest $request)
     {
-        try {
-            // Convertir l'UUID unique en tableau pour correspondre à l'interface du service
-            $employeeUuids = [$employeeUuid];
-            $this->group_service->removeEmployeeFromGroup($group->id, $employeeUuids);
-            return successResponse('Employé supprimé du groupe avec succès', new GroupResource($group));
-        } catch (\Throwable $e) {
-            Log::error('Erreur lors de la suppression de l\'employé du groupe: ' . $e->getMessage());
-            if ($e->getMessage() === 'L\'employé n\'est pas dans ce groupe.') {
-                return response()->json(['success' => false, 'message' => $e->getMessage()], Response::HTTP_NOT_FOUND);
-            }
-            return response()->json(['success' => false, 'message' => 'Une erreur est survenue.'], Response::HTTP_INTERNAL_SERVER_ERROR);
-        }
+        $employeeUuids = $request->validated()['employee_uuids'];
+        $this->group_service->removeEmployeeFromGroup($group, $employeeUuids);
+        return successResponse('Employé supprimé du groupe avec succès', new GroupResource($group));
     }
 
     /**
@@ -395,16 +357,8 @@ class GroupController extends Controller
      */
     public function removeEmployeesFromGroup(Group $group, RemoveEmployeesFromGroupRequest $request)
     {
-        try {
-            $employeeUuids = $request->validated()['employee_uuids'];
-            $this->group_service->removeEmployeeFromGroup($group->id, $employeeUuids);
-            return successResponse('Employés supprimés du groupe avec succès', new GroupResource($group));
-        } catch (\Throwable $e) {
-            Log::error('Erreur lors de la suppression des employés du groupe: ' . $e->getMessage());
-            if ($e->getMessage() === 'L\'employé n\'est pas dans ce groupe.') {
-                return response()->json(['success' => false, 'message' => $e->getMessage()], Response::HTTP_NOT_FOUND);
-            }
-            return response()->json(['success' => false, 'message' => 'Une erreur est survenue.'], Response::HTTP_INTERNAL_SERVER_ERROR);
-        }
+        $employeeUuids = $request->validated()['employee_uuids'];
+        $this->group_service->removeEmployeeFromGroup($group, $employeeUuids);
+        return successResponse('Employés supprimés du groupe avec succès', new GroupResource($group));
     }
 }

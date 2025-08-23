@@ -2,6 +2,7 @@
 
 namespace Modules\HRManagement\Entities;
 
+use App\Models\User;
 use App\Traits\HasUuid;
 use App\Traits\TrackUser;
 use Illuminate\Database\Eloquent\Model;
@@ -19,6 +20,16 @@ class Group extends Model
         'updated_by',
     ];
 
+    public function creator()
+    {
+        return $this->belongsTo(User::class, 'created_by');
+    }
+
+    public function editor()
+    {
+        return $this->belongsTo(User::class, 'updated_by');
+    }
+
     public function employees(): BelongsToMany
     {
         return $this->belongsToMany(Employee::class, 'employees_groups', 'group_id', 'employee_id');
@@ -29,5 +40,4 @@ class Group extends Model
     {
         return 'uuid';
     }
-
 }
