@@ -1,0 +1,11 @@
+{
+    "name": "MailManagement",
+    "alias": "mailmanagement",
+    "description": "",
+    "keywords": [],
+    "priority": 0,
+    "providers": [
+        "Modules\\MailManagement\\Providers\\MailManagementServiceProvider"
+    ],
+    "files": []
+}
