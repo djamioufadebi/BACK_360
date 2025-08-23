@@ -2,8 +2,7 @@
 
 namespace Modules\HRManagement\Repositories\Eloquent;
 
-
-
+use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Support\Facades\Log;
 use Modules\HRManagement\Entities\Department;
 use Illuminate\Http\Request;
@@ -13,12 +12,12 @@ use Modules\HRManagement\Repositories\Contracts\DepartmentRepositoryInterface;
 
 class DepartmentRepository implements DepartmentRepositoryInterface
 {
-    public function createDepartment($data)
+    public function create($data): Department
     {
         return Department::create($data);
     }
 
-    public function getAllDepartments(Request $request): AnonymousResourceCollection
+    public function all(Request $request): AnonymousResourceCollection
     {
 
         $query = Department::with('employees');
@@ -31,28 +30,36 @@ class DepartmentRepository implements DepartmentRepositoryInterface
         $perPage = $request->input('per_page', 10);
         $departments = $query->paginate($perPage);
 
-        if ($departments->isEmpty()) {
-            Log::warning('Aucune donnée de département trouvée avec les filtres appliqués: ' . json_encode($request->only(['search', 'per_page'])));
-        }
-
         return DepartmentResource::collection($departments);
     }
 
-    public function getDepartmentByUuid($uuid)
+    public function findByUuid($uuid): Department
     {
-        return Department::where('uuid', $uuid)->firstOrFail();
+        $department = Department::where('uuid', $uuid)->first();
+        if (!$department) {
+            throw new ModelNotFoundException('Département non trouvé');
+        }
+        return $department;
     }
 
-    public function updateDepartment($uuid, array $data)
+    public function findById($id): Department
     {
-        $department = $this->getDepartmentByUuid($uuid);
+        $department = Department::find($id);
+        if (!$department) {
+            throw new ModelNotFoundException('Département non trouvé');
+        }
+        return $department;
+    }
+
+    public function update(Department $department, array $data): Department
+    {
         $department->update($data);
-        return $department->load('employees');
+        $department->load('employees');
+        return $department;
     }
 
-    public function deleteDepartment($uuid)
+    public function delete(Department $department): bool
     {
-        $department = $this->getDepartmentByUuid($uuid);
         return $department->delete();
     }
 }

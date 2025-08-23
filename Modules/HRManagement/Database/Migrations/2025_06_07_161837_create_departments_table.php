@@ -19,6 +19,7 @@ return new class extends Migration
             $table->string('name', 100);
             $table->string('description', 300)->nullable();
             $table->string('department_manager', 300)->nullable();
+            $table->unsignedBigInteger('parent_id')->nullable();
             $table->unsignedBigInteger('created_by')->nullable();
             $table->unsignedBigInteger('updated_by')->nullable();
             $table->timestamps();

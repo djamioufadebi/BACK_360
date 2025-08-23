@@ -19,12 +19,7 @@ use Modules\HRManagement\Http\Requests\Department\UpdateDepartmentRequest;
 
 class DepartmentController extends Controller
 {
-    protected DepartmentService $department_service;
-
-    public function __construct(DepartmentService $department_service)
-    {
-        $this->department_service = $department_service;
-    }
+    public function __construct(protected DepartmentService $department_service) {}
 
     /**
      * @group Administration - Départements
@@ -59,7 +54,7 @@ class DepartmentController extends Controller
     public function index(Request $request)
     {
         $departments = $this->department_service->getAllDepartments($request);
-        return successResponse('Liste des départements.', $departments);
+        return successResponse('Liste des départements.', DepartmentResource::collection($departments));
     }
 
     /**
@@ -124,7 +119,7 @@ class DepartmentController extends Controller
      */
     public function show(Department $department)
     {
-        return successResponse('Département trouvé.', new DepartmentResource($department));
+        return successResponse('Détail du département.', new DepartmentResource($department));
     }
 
 
@@ -159,13 +154,8 @@ class DepartmentController extends Controller
      */
     public function update(UpdateDepartmentRequest $request, Department $department)
     {
-        try {
-            $updatedDepartment = $this->department_service->updateDepartment($department->uuid, $request->validated());
-            return successResponse('Département mis à jour avec succès.', new DepartmentResource($updatedDepartment));
-        } catch (\Throwable $e) {
-            Log::error('Erreur lors de la mise à jour du département: ' . $e->getMessage());
-            return response()->json(['success' => false, 'message' => 'Une erreur est survenue.'], Response::HTTP_INTERNAL_SERVER_ERROR);
-        }
+        $updated_department = $this->department_service->updateDepartment($department, $request->validated());
+        return successResponse('Département mis à jour avec succès.', new DepartmentResource($updated_department));
     }
 
     /**
@@ -189,12 +179,7 @@ class DepartmentController extends Controller
      */
     public function destroy(Department $department)
     {
-        try {
-            $this->department_service->deleteDepartment($department->uuid);
-            return successResponse('Département supprimé avec succès.');
-        } catch (\Throwable $e) {
-            Log::error('Erreur lors de la suppression du département: ' . $e->getMessage());
-            return response()->json(['success' => false, 'message' => 'Département non trouvé.'], Response::HTTP_NOT_FOUND);
-        }
+        $this->department_service->deleteDepartment($department);
+        return successResponse('Département supprimé avec succès.');
     }
 }

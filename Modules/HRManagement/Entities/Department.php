@@ -2,13 +2,13 @@
 
 namespace Modules\HRManagement\Entities;
 
+use App\Models\User;
 use App\Traits\HasUuid;
 use App\Traits\TrackUser;
 use Illuminate\Database\Eloquent\Model;
 use Modules\HRManagement\Entities\Employee;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
-use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 
 class Department extends Model
 {
@@ -23,28 +23,10 @@ class Department extends Model
         'name',
         'description',
         'code',
+        'parent_id',
         'created_by',
         'updated_by',
     ];
-
-    /**
-     * casts
-     *
-     * @var array
-     */
-    protected $casts = [
-        'name' => 'string',
-        'description' => 'string',
-        'code' => 'string',
-        'created_by' => 'integer',
-        'updated_by' => 'integer',
-    ];
-
-    //Hasmany employees
-    public function employees(): HasMany
-    {
-        return $this->hasMany(Employee::class, 'department_uuid', 'uuid');
-    }
 
     /**
      * Obtenir le nom de la colonne pour la résolution implicite du modèle de route.
@@ -55,5 +37,53 @@ class Department extends Model
     public function getRouteKeyName(): string
     {
         return 'uuid';
+    }
+
+
+    /**
+     * Obtenir la catégorie parente
+     *
+     * @return void
+     */
+    public function parent()
+    {
+        return $this->belongsTo(Department::class, 'parent_id');
+    }
+
+
+    /**
+     * Obtenir les départements enfant
+     *
+     * @return void
+     */
+    public function children()
+    {
+        return $this->hasMany(Department::class, 'parent_id');
+    }
+
+    /**
+     * Pour charger toute la hiérarchie récursive
+     *
+     * @return HasMany
+     */
+    public function childrenRecursive(): HasMany
+    {
+        return $this->children()->with('childrenRecursive', 'employees');
+    }
+
+    public function employees(): HasMany
+    {
+        return $this->hasMany(Employee::class);
+    }
+
+
+    public function creator()
+    {
+        return $this->belongsTo(User::class, 'created_by');
+    }
+
+    public function editor()
+    {
+        return $this->belongsTo(User::class, 'updated_by');
     }
 }

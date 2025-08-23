@@ -19,13 +19,6 @@ class Group extends Model
         'updated_by',
     ];
 
-    protected $casts = [
-        'created_at' => 'datetime',
-        'updated_at' => 'datetime',
-        'created_by' => 'integer',
-        'updated_by' => 'integer',
-    ];
-
     public function employees(): BelongsToMany
     {
         return $this->belongsToMany(Employee::class, 'employees_groups', 'group_id', 'employee_id');
@@ -37,8 +30,4 @@ class Group extends Model
         return 'uuid';
     }
 
-    /*protected static function newFactory()
-    {
-        return \Modules\HRManagement\Database\factories\GroupFactory::new();
-    }*/
 }

@@ -16,35 +16,45 @@ use Modules\HRManagement\Http\Controllers\Employee\EmployeeController;
 |
 */
 
-Route::prefix('v1/admin')->group(function () {
+Route::prefix('v1/admin')
+    ->middleware('auth:api')
+    ->group(function () {
 
-    Route::get('/departments/{department}', [DepartmentController::class, 'show']);
-    Route::get('/departments/{department}/edit', [DepartmentController::class, 'edit']);
-    Route::put('/departments/{department}', [DepartmentController::class, 'update']);
-    Route::delete('/departments/{department}', [DepartmentController::class, 'destroy']);
+        // Départements
+        Route::apiResource('departments', DepartmentController::class)
+            ->middleware([
+                'permission:view departments',
+                'permission:create departments',
+                'permission:edit departments',
+                'permission:delete departments',
+            ]);
 
-    Route::post('/departments', [DepartmentController::class, 'store']);
-    Route::get('/departments', [DepartmentController::class, 'index']);
-    //addemployee to department
-    Route::post('/departments/{department}/employees', [DepartmentController::class, 'addEmployee']);
-
-    // Routes pour les employés
-    Route::get('/employees', [EmployeeController::class, 'index']);
-    Route::post('/employees', [EmployeeController::class, 'store']);
-    Route::get('/employees/{employee}', [EmployeeController::class, 'show']);
-    Route::get('/employees/{employee}/edit', [EmployeeController::class, 'edit']);
-    Route::put('/employees/{employee}', [EmployeeController::class, 'update']);
-    Route::delete('/employees/{employee}', [EmployeeController::class, 'destroy']);
-
-
-
-    // Routes existantes pour departments et employees...
-    Route::apiResource('groups', GroupController::class);
-
-    // Gestion des employés dans les groupes
-    Route::post('/groups/{group}/employees', [GroupController::class, 'addEmployeeToGroup']);
-
-    Route::delete('/groups/{group}/employees/{employee}', [GroupController::class, 'removeEmployeeFromGroup'])->name('groups.remove-employee');
-
-    Route::delete('/groups/{group}/employees', [GroupController::class, 'removeEmployeesFromGroup'])->name('groups.remove-employees');
 });
+
+
+
+// Route::prefix('v1/admin')->group(function () {
+
+//     //addemployee to department
+//     Route::post('/departments/{department}/employees', [DepartmentController::class, 'addEmployee']);
+
+//     // Routes pour les employés
+//     Route::get('/employees', [EmployeeController::class, 'index']);
+//     Route::post('/employees', [EmployeeController::class, 'store']);
+//     Route::get('/employees/{employee}', [EmployeeController::class, 'show']);
+//     Route::get('/employees/{employee}/edit', [EmployeeController::class, 'edit']);
+//     Route::put('/employees/{employee}', [EmployeeController::class, 'update']);
+//     Route::delete('/employees/{employee}', [EmployeeController::class, 'destroy']);
+
+
+
+//     // Routes existantes pour departments et employees...
+//     Route::apiResource('groups', GroupController::class);
+
+//     // Gestion des employés dans les groupes
+//     Route::post('/groups/{group}/employees', [GroupController::class, 'addEmployeeToGroup']);
+
+//     Route::delete('/groups/{group}/employees/{employee}', [GroupController::class, 'removeEmployeeFromGroup'])->name('groups.remove-employee');
+
+//     Route::delete('/groups/{group}/employees', [GroupController::class, 'removeEmployeesFromGroup'])->name('groups.remove-employees');
+// });

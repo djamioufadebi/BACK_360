@@ -17,19 +17,22 @@ class DepartmentResource extends JsonResource
     public function toArray($request)
     {
         return [
-            'id' => $this->id,
             'uuid' => $this->uuid,
             'name' => $this->name,
             'code' => $this->code,
             'description' => $this->description,
-            'created_at' => $this->created_at ? Carbon::parse($this->created_at)->format('Y-m-d H:i:s') : null,
-            'updated_at' => $this->updated_at ? Carbon::parse($this->updated_at)->format('Y-m-d H:i:s') : null,
+            'created_at' => $this->created_at ? $this->created_at->format('Y-m-d H:i:s') : null,
             'employees' => EmployeeResource::collection($this->whenLoaded('employees')),
-            // Champs sensibles masqués sauf pour les admins
-            'created_by' => $this->when(auth()->check() && auth()->user()->hasRole('admin'), $this->created_by),
-            'updated_by' => $this->when(auth()->check() && auth()->user()->hasRole('admin'), $this->updated_by),
+            'created_by' => new EmployeeResource($this->whenLoaded('creator')),
+            'parent' => $this->whenLoaded('parent', function () {
+                return [
+                    'uuid' => $this->parent->uuid,
+                    'name' => $this->parent->name,
+                    'code' => $this->parent->code,
+                ];
+            }),
+            // 'created_by' => $this->when(auth()->check() && auth()->user()->hasRole('admin'), $this->created_by),
+            // 'updated_by' => $this->when(auth()->check() && auth()->user()->hasRole('admin'), $this->updated_by),
         ];
     }
 }
-
-
