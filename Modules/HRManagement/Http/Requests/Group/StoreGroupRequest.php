@@ -3,8 +3,6 @@
 namespace Modules\HRManagement\Http\Requests\Group;
 
 use Illuminate\Foundation\Http\FormRequest;
-use Illuminate\Contracts\Validation\Validator;
-use Illuminate\Http\Exceptions\HttpResponseException;
 
 class StoreGroupRequest extends FormRequest
 {
@@ -34,15 +32,5 @@ class StoreGroupRequest extends FormRequest
             'employee_uuids.array' => 'Les identifiants des employés doivent être un tableau.',
             'employee_uuids.*.exists' => 'Un des identifiants des employés n\'existe pas.',
         ];
-    }
-
-    public function failedValidation(Validator $validator)
-    {
-        throw new HttpResponseException(response()->json([
-            'success' => false,
-            'error' => true,
-            'message' => "Erreur de validation",
-            'errorsList' => $validator->errors(),
-        ]));
     }
 }
