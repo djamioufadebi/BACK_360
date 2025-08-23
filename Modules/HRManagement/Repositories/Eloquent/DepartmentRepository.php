@@ -19,8 +19,10 @@ class DepartmentRepository implements DepartmentRepositoryInterface
 
     public function all(Request $request): AnonymousResourceCollection
     {
+        $query = Department::with(['childrenRecursive.parent', 'parent']);
 
-        $query = Department::with('employees');
+
+        //$query = Department::with('employees', 'parent');
 
         $searchTerm = $request->input('search');
         if ($searchTerm) {
@@ -54,7 +56,7 @@ class DepartmentRepository implements DepartmentRepositoryInterface
     public function update(Department $department, array $data): Department
     {
         $department->update($data);
-        $department->load('employees');
+        $department->load('employees', 'parent');
         return $department;
     }
 

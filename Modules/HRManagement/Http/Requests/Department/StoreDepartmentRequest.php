@@ -21,13 +21,13 @@ class StoreDepartmentRequest extends FormRequest
 
     protected function prepareForValidation()
     {
-        $parent_id_from_request = $this->input('parent_id');
+        $parent_uuid_from_request = $this->input('parent_uuid');
 
         // Seulement si parent_id est fourni et est une chaîne (potentiellement un UUID)
-        if ($parent_id_from_request !== null && is_string($parent_id_from_request)) {
+        if ($parent_uuid_from_request !== null && is_string($parent_uuid_from_request)) {
 
             // Cherche le département par son UUID
-            $department = Department::where('uuid', $parent_id_from_request)->first();
+            $department = Department::where('uuid', $parent_uuid_from_request)->first();
 
             if ($department) {
                 // Si le département est trouvée

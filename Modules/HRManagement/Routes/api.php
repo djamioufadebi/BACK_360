@@ -21,15 +21,14 @@ Route::prefix('v1/admin')
     ->group(function () {
 
         // Départements
-        Route::apiResource('departments', DepartmentController::class)
-            ->middleware([
+        Route::apiResource('departments', DepartmentController::class);
+        /*->middleware([
                 'permission:view departments',
                 'permission:create departments',
                 'permission:edit departments',
                 'permission:delete departments',
-            ]);
-
-});
+            ]);*/
+    });
 
 
 

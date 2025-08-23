@@ -15,7 +15,6 @@ return new class extends Migration
     {
         Schema::create('employees_groups', function (Blueprint $table) {
             $table->id();
-            $table->uuid('uuid')->unique();
             $table->unsignedBigInteger('employee_id');
             $table->unsignedBigInteger('group_id');
             $table->timestamps();

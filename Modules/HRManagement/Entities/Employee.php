@@ -81,7 +81,7 @@ class Employee extends Model
 
     public function department(): BelongsTo
     {
-        return $this->belongsTo(Department::class, 'department_uuid', 'uuid');
+        return $this->belongsTo(Department::class);
     }
 
 
@@ -94,6 +94,4 @@ class Employee extends Model
     {
         return $this->morphOne(User::class, 'target');
     }
-
-
 }

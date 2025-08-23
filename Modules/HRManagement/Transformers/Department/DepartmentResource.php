@@ -22,7 +22,7 @@ class DepartmentResource extends JsonResource
             'code' => $this->code,
             'description' => $this->description,
             'created_at' => $this->created_at ? $this->created_at->format('Y-m-d H:i:s') : null,
-            'employees' => EmployeeResource::collection($this->whenLoaded('employees')),
+            //'employees' => EmployeeResource::collection($this->whenLoaded('employees')),
             'created_by' => new EmployeeResource($this->whenLoaded('creator')),
             'parent' => $this->whenLoaded('parent', function () {
                 return [
