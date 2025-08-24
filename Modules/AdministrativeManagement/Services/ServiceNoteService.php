@@ -62,6 +62,7 @@ class ServiceNoteService
         if ($note->is_published) {
             $note->update([
                 'published_at' => null,
+                'expiration_date' => null,
                 'status' => 'unpublished',
                 'is_published' => false
             ]);
@@ -69,6 +70,7 @@ class ServiceNoteService
         }
         $note->update([
             'published_at' => now(),
+            'expiration_date' => $data['expiration_date'],
             'status' => 'published',
             'is_published' => true
         ]);

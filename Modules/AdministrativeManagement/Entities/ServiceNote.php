@@ -21,8 +21,8 @@ class ServiceNote extends Model
         'is_published',
         'audience_type',
         'published_at',
-        'status',
         'expiration_date',
+        'status',
         'created_by',
         'updated_by',
         'document_path'

@@ -47,35 +47,7 @@ class EmployeeRepository implements EmployeeRepositoryInterface
 
         return EmployeeResource::collection($employees);
     }
-    /*public function getAllEmployees(Request $request): AnonymousResourceCollection
-    {
-        $query = Employee::query();
 
-        // Appliquer la recherche personnalisée sur les champs pertinents
-        $employee = customMultipleResearch(
-            $query,
-            $request->all(),
-            [
-                'last_name',
-                'first_name','phone',
-                'birthday',
-                'email',
-                'department_id',
-                'matricule',
-                'cnss_number',
-                'ifu',
-                'marital_status',
-                'address',
-                'seniority',
-                'nationality'],
-            ''
-        );
-
-        if ($employee->isEmpty()) {
-            Log::warning('Aucune donnée de département trouvée avec les filtres appliqués.');
-        }
-        return EmployeeResource::collection($employee);
-    }*/
 
     public function create($data): Employee
     {

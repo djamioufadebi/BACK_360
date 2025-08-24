@@ -40,7 +40,7 @@ class UserService
      * @param  mixed  $data
      * @return void
      */
-     public function storeUser($data): User
+    public function storeUser($data): User
     {
         if ($this->user_repository->existsByEmail($data['email'])) {
             throw new BusinessRuleException('Cette adresse mail est déjà utilisée.', Response::HTTP_UNPROCESSABLE_ENTITY);
@@ -72,7 +72,7 @@ class UserService
             ];
 
             // Création de l'employé
-            $employee = $this->employee_repository->createEmployee($employeeData);
+            $employee = $this->employee_repository->create($employeeData);
 
             // Génération et hashage du mot de passe temporaire
             $temp_pwd = generateRandomString();
@@ -201,9 +201,7 @@ class UserService
             // Envoyer la notification à chaque administrateur trouvé
             foreach ($admins as $admin) {
                 $admin->notify(new AdminPasswordResetRequestNotification($user));
-
             }
         }
     }
-
 }

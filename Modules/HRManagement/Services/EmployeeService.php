@@ -17,7 +17,6 @@ class EmployeeService
 
     public function storeEmployee(array $data)
     {
-
         return DB::transaction(function () use ($data) {
             // Créer l'employé avec department_uuid
             $employee = $this->employee_repository->create($data);
@@ -96,7 +95,6 @@ class EmployeeService
             return $employee; // Retourner l'employé mis à jour
         });
     }
-
 
     public function deleteEmployee(Employee $employee)
     {
