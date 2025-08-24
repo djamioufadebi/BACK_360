@@ -78,4 +78,17 @@ class ServiceNoteRepository implements ServiceNoteInterface
     {
         return $service_note->delete();
     }
+
+
+    public function attachRecipients(ServiceNote $service_note, array $employees): ServiceNote
+    {
+        $service_note->recipients()->attach($employees);
+        return $service_note;
+    }
+
+    public function detachRecipients(ServiceNote $service_note, array $employees): ServiceNote
+    {
+        $service_note->recipients()->detach($employees);
+        return $service_note;
+    }
 }

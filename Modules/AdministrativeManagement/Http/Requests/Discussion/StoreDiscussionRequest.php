@@ -3,14 +3,27 @@
 namespace Modules\AdministrativeManagement\Http\Requests\Discussion;
 
 use Illuminate\Foundation\Http\FormRequest;
-use Illuminate\Contracts\Validation\Validator;
-use Illuminate\Http\Exceptions\HttpResponseException;
+use Modules\HRManagement\Entities\Employee;
 
 class StoreDiscussionRequest extends FormRequest
 {
     public function authorize(): bool
     {
-        return true; // Ajustez selon votre logique d'autorisation
+        return true;
+    }
+
+    protected function prepareForValidation()
+    {
+        if ($this->has('employees') && is_array($this->employees)) {
+            // On récupère les IDs des employés en fonction des UUIDs fournis
+            $employees = Employee::whereIn('uuid', $this->employees)
+                ->pluck('id')
+                ->toArray();
+
+            $this->merge([
+                'employees' => $employees,
+            ]);
+        }
     }
 
     public function rules()
@@ -18,8 +31,8 @@ class StoreDiscussionRequest extends FormRequest
         return [
             'title' => ['required', 'string', 'max:255'],
             'description' => ['nullable', 'string'],
-            'employee_uuids' => ['required', 'array', 'min:1'],
-            'employee_uuids.*' => ['required', 'string', 'uuid', 'exists:employees,uuid'], // Changé de 'id' à 'uuid'
+            'employees' => ['required', 'array', 'min:1'],
+            'employees.*' => ['required', 'integer', 'exists:employees,id'],
         ];
     }
 
@@ -30,23 +43,12 @@ class StoreDiscussionRequest extends FormRequest
             'title.string' => 'Le titre doit être une chaîne de caractères.',
             'title.max' => 'Le titre ne peut pas dépasser 255 caractères.',
             'description.string' => 'La description doit être une chaîne de caractères.',
-            'employee_uuids.required' => 'Au moins un employé doit être sélectionné.',
-            'employee_uuids.array' => 'Les UUIDs des employés doivent être fournis sous forme de tableau.',
-            'employee_uuids.min' => 'Au moins un employé doit être spécifié.',
-            'employee_uuids.*.required' => 'Chaque UUID d\'employé est requis.',
-            'employee_uuids.*.string' => 'Chaque UUID d\'employé doit être une chaîne.',
-            'employee_uuids.*.uuid' => 'Chaque UUID d\'employé doit être un UUID valide.',
-            'employee_uuids.*.exists' => 'Un ou plusieurs employés spécifiés n\'existent pas.',
+            'employees.required' => 'Au moins un employé doit être sélectionné.',
+            'employees.array' => 'Les employés doivent être fournis sous forme de tableau.',
+            'employees.min' => 'Au moins un employé doit être spécifié.',
+            'employees.*.required' => 'Chaque employé est requis.',
+            'employees.*.integer' => 'Chaque employé doit être un entier.',
+            'employees.*.exists' => 'Un ou plusieurs employés n\'existent pas.',
         ];
-    }
-
-    public function failedValidation(Validator $validator)
-    {
-        throw new HttpResponseException(response()->json([
-            'success' => false,
-            'error' => true,
-            'message' => 'Erreur de validation',
-            'errorsList' => $validator->errors(),
-        ]));
     }
 }

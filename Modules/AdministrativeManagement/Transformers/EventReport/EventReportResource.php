@@ -5,6 +5,7 @@ namespace Modules\AdministrativeManagement\Transformers\EventReport;
 use Carbon\Carbon;
 use Illuminate\Http\Resources\Json\JsonResource;
 use Modules\AdministrativeManagement\Transformers\Event\EventResource;
+use Modules\AccessManagement\Transformers\UserResource;
 
 class EventReportResource extends JsonResource
 {
@@ -31,7 +32,9 @@ class EventReportResource extends JsonResource
             'status' => $this->status ?? null,
             'document_path' => $this->document_path ?? null,
             'attendance_sheet' => $this->attendance_sheet ?? null,
-            'created_at' => $this->created_at ? $this->created_at->format('Y-m-d H:i:s') : null,
+            'created_at' => $this->created_at?->format('Y-m-d H:i:s'),
+            'updated_at' => $this->updated_at?->format('Y-m-d H:i:s'),
+            'created_by' => new UserResource($this->whenLoaded('creator')),
         ];
     }
 }

@@ -16,10 +16,6 @@ class MessageAttachment extends Model
     protected $fillable = ['uuid', 'message_id', 'file_path', 'file_name'];
 
     protected $casts = [
-        'uuid' => 'string',
-        'message_id' => 'integer',
-        'file_path' => 'string',
-        'file_name' => 'string',
         'created_at' => 'datetime',
         'updated_at' => 'datetime',
     ];
@@ -28,5 +24,4 @@ class MessageAttachment extends Model
     {
         return $this->belongsTo(Message::class, 'message_id');
     }
-
 }

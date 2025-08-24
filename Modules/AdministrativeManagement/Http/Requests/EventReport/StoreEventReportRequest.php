@@ -19,7 +19,7 @@ class StoreEventReportRequest extends FormRequest
             'summary' => 'required|string',
             'agenda_items' => 'required|string',
             'decisions' => 'required|string',
-            'participants_list' => 'required|string',
+            'participants_list' => 'nullable|string',
             'satisfaction_rating' => 'nullable|integer|between:1,10',
             'feedback_summary' => 'nullable|string',
             'follow_up_actions' => 'nullable|string',
@@ -35,7 +35,7 @@ class StoreEventReportRequest extends FormRequest
             'summary.required' => 'Le résumé est requis.',
             'agenda_items.required' => 'Les points de l\'ordre du jour sont requis.',
             'decisions.required' => 'Les décisions sont requises.',
-            'participants_list.required' => 'La liste des participants est requise.',
+            'participants_list.required' => 'La liste des participants est optionnelle.',
             'satisfaction_rating.between' => 'La note de satisfaction doit être entre 1 et 10.',
             'document_path.file' => 'Le document doit être un fichier valide.',
             'document_path.mimes' => 'Le document doit être un fichier PDF.',
@@ -44,15 +44,5 @@ class StoreEventReportRequest extends FormRequest
             'attendance_sheet.mimes' => 'La feuille de présence doit être un fichier PDF.',
             'attendance_sheet.max' => 'La feuille de présence ne doit pas dépasser 10Mo.',
         ];
-    }
-
-    public function failedValidation(Validator $validator)
-    {
-        throw new HttpResponseException(response()->json([
-            'success' => false,
-            'error' => true,
-            'message' => "Erreur de validation",
-            'errorsList' => $validator->errors(),
-        ]));
     }
 }

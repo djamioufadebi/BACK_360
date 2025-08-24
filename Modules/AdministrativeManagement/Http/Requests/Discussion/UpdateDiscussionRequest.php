@@ -3,8 +3,7 @@
 namespace Modules\AdministrativeManagement\Http\Requests\Discussion;
 
 use Illuminate\Foundation\Http\FormRequest;
-use Illuminate\Contracts\Validation\Validator;
-use Illuminate\Http\Exceptions\HttpResponseException;
+use Modules\HRManagement\Entities\Employee;
 
 class UpdateDiscussionRequest extends FormRequest
 {
@@ -13,13 +12,28 @@ class UpdateDiscussionRequest extends FormRequest
         return true;
     }
 
+    protected function prepareForValidation()
+    {
+        if ($this->has('employees') && is_array($this->employees)) {
+            // On récupère les IDs des employés en fonction des UUIDs fournis
+            $employees = Employee::whereIn('uuid', $this->employees)
+                ->pluck('id')
+                ->toArray();
+
+            $this->merge([
+                'employees' => $employees,
+            ]);
+        }
+    }
+
+
     public function rules(): array
     {
         return [
             'title' => ['required', 'string', 'max:255'],
             'description' => ['nullable', 'string'],
-            'employee_ids' => ['required', 'array', 'min:1'],
-            'employee_ids.*' => ['exists:employees,id'],
+            'employees' => ['required', 'array', 'min:1'],
+            'employees.*' => ['exists:employees,id'],
         ];
     }
 
@@ -30,18 +44,8 @@ class UpdateDiscussionRequest extends FormRequest
             'title.string' => 'Le titre doit être une chaîne de caractères.',
             'title.max' => 'Le titre ne peut pas dépasser 255 caractères.',
             'description.string' => 'La description doit être une chaîne de caractères.',
-            'employee_ids.required' => 'Au moins un employé doit être sélectionné.',
-            'employee_ids.*.exists' => 'Un ou plusieurs employés spécifiés n\'existent pas.',
+            'employees.required' => 'Au moins un employé doit être sélectionné.',
+            'employees.*.exists' => 'Un ou plusieurs employés spécifiés n\'existent pas.',
         ];
-    }
-
-    public function failedValidation(Validator $validator)
-    {
-        throw new HttpResponseException(response()->json([
-            'success' => false,
-            'error' => true,
-            'message' => "Erreur de validation",
-            'errorsList' => $validator->errors(),
-        ]));
     }
 }

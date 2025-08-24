@@ -19,8 +19,8 @@ return new class extends Migration
             $table->unsignedBigInteger('employee_id');
             $table->timestamps();
             // Clés étrangères
-            $table->foreign('event_id')->references('uuid')->on('events')->onDelete('cascade');
-            $table->foreign('employee_id')->references('id')->on('employees')->onDelete('cascade');
+            $table->foreign('event_id')->references('uuid')->on('events');
+            $table->foreign('employee_id')->references('id')->on('employees');
             // Index unique pour éviter les doublons
             $table->unique(['event_id', 'employee_id']);
         });

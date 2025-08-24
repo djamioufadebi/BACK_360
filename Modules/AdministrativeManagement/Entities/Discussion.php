@@ -15,7 +15,6 @@ class Discussion extends Model
     use HasFactory, HasUuid, TrackUser;
 
     protected $fillable = [
-        'uuid',
         'title',
         'created_by',
         'description',

@@ -14,12 +14,12 @@ return new class extends Migration
     public function up()
     {
         Schema::create('message_attachments', function (Blueprint $table) {
-           $table->id();
+            $table->id();
             $table->uuid('uuid')->unique();
             $table->unsignedBigInteger('message_id');
             $table->string('file_path');
             $table->string('file_name')->nullable();
-            $table->foreign('message_id')->references('id')->on('messages')->onDelete('cascade');
+            $table->foreign('message_id')->references('id')->on('messages');
             $table->timestamps();
         });
     }

@@ -36,9 +36,9 @@ return new class extends Migration
             $table->boolean('is_published')->default(false);
             $table->boolean('is_active')->default(false);
             $table->string('file_path')->nullable();
-            $table->foreign('published_by')->references('id')->on('users')->onDelete('cascade');
-            $table->foreign('created_by')->references('id')->on('users')->onDelete('cascade');
-            $table->foreign('updated_by')->references('id')->on('users')->onDelete('cascade');
+            $table->foreign('published_by')->references('id')->on('users');
+            $table->foreign('created_by')->references('id')->on('users');
+            $table->foreign('updated_by')->references('id')->on('users');
 
             $table->timestamps();
         });

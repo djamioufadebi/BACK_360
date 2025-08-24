@@ -23,13 +23,13 @@ return new class extends Migration
             $table->boolean('read')->default(false);
             $table->timestamp('read_at')->nullable();
             $table->string('status')->default('unread');
-            $table->foreign('discussion_id')->references('uuid')->on('discussions')->onDelete('cascade');
-            $table->foreign('sender_id')->references('id')->on('users')->onDelete('set null');
+            $table->foreign('discussion_id')->references('uuid')->on('discussions');
+            $table->foreign('sender_id')->references('id')->on('users');
             //created_by , updated_by
             $table->unsignedBigInteger('created_by')->nullable();
-            $table->foreign('created_by')->references('id')->on('employees')->onDelete('set null');
+            $table->foreign('created_by')->references('id')->on('employees');
             $table->unsignedBigInteger('updated_by')->nullable();
-            $table->foreign('updated_by')->references('id')->on('employees')->onDelete('set null');
+            $table->foreign('updated_by')->references('id')->on('employees');
             $table->timestamps();
         });
     }

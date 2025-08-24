@@ -24,7 +24,19 @@ class ServiceNote extends Model
         'status',
         'expiration_date',
         'created_by',
-        'updated_by'
+        'updated_by',
+        'document_path'
+    ];
+
+
+    protected $casts = [
+        'is_active' => 'boolean',
+        'is_published' => 'boolean',
+        'audience_type' => 'string',
+        'published_at' => 'datetime',
+        'expiration_date' => 'datetime',
+        'created_at' => 'datetime',
+        'updated_at' => 'datetime'
     ];
 
     public function recipients()

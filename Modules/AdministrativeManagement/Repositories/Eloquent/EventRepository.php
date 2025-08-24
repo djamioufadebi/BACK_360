@@ -6,6 +6,7 @@ use Illuminate\Http\Request;
 use App\Traits\DynamicQueryTrait;
 use Illuminate\Support\Facades\Log;
 use Modules\AdministrativeManagement\Entities\Event;
+use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Modules\AdministrativeManagement\Entities\EventReport;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Modules\HRManagement\Repositories\EventRepositoryInterface;
@@ -15,7 +16,7 @@ use Modules\AdministrativeManagement\Repositories\Contracts\EventInterface;
 class EventRepository implements EventInterface
 {
     use DynamicQueryTrait;
-    public function getAllEvents(Request $request): AnonymousResourceCollection
+    public function all(Request $request): AnonymousResourceCollection
     {
         $query = Event::with(['recipients.employee', 'host', 'reports']);
 
@@ -56,38 +57,50 @@ class EventRepository implements EventInterface
         return EventResource::collection($events);
     }
 
-    public function createEvent(array $data)
+    public function create(array $data): Event
     {
         return Event::create($data);
     }
 
-    public function findEventByUuid($uuid)
+    public function findByUuid($uuid): Event
     {
-        return Event::where('uuid', $uuid)->with(['recipients', 'host', 'reports'])->firstOrFail();
+        $event = Event::where('uuid', $uuid)->with(['recipients', 'host', 'reports'])->first();
+        if (!$event) {
+            throw new ModelNotFoundException('Evenement non trouvé');
+        }
+        return $event;
     }
 
-    public function updateEvent($uuid, array $data)
+    public function update(Event $event, array $data): Event
     {
-        $event = $this->findEventByUuid($uuid);
         $event->update($data);
         return $event;
     }
 
-    public function deleteEvent($uuid)
+    public function delete(Event $event): bool
     {
-        $event = $this->findEventByUuid($uuid);
         $event->delete();
+        return true;
     }
 
-    public function createReport($eventId, array $data)
+    public function createReport(Event $event, array $data): EventReport
     {
-        return EventReport::create(array_merge(['event_id' => $eventId], $data));
+        return EventReport::create(array_merge(['event_id' => $event->id], $data));
     }
 
-    public function updateReport($eventId, array $data)
+    public function updateReport(EventReport $eventReport, array $data): EventReport
     {
-        $eventReport = EventReport::where('event_id', $eventId)->firstOrFail();
         $eventReport->update($data);
         return $eventReport;
+    }
+
+    public function attachRecipient(Event $event, array $employees)
+    {
+        $event->recipients()->attach($employees);
+    }
+
+    public function detachRecipient(Event $event, array $employees)
+    {
+        $event->recipients()->detach($employees);
     }
 }

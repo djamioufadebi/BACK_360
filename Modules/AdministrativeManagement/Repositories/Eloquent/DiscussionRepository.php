@@ -16,7 +16,7 @@ use Modules\AdministrativeManagement\Transformers\Discussion\DiscussionResource;
 
 class DiscussionRepository implements DiscussionInterface
 {
-    public function getAll(Request $request): AnonymousResourceCollection
+    public function all(Request $request): AnonymousResourceCollection
     {
         $query = Discussion::with('employees', 'messages.attachments');
 
@@ -43,30 +43,33 @@ class DiscussionRepository implements DiscussionInterface
             'id'
         );
 
-        if ($discussions->isEmpty()) {
-            Log::warning('Aucune donnée de discussion trouvée avec les filtres appliqués: ' . json_encode($request->only(['q', 'filter_by_id', 'sort_by', 'sort_order', 'per_page'])));
-        }
-
         return DiscussionResource::collection($discussions);
     }
 
-
-
-    public function create(array $data)
+    public function create(array $data): Discussion
     {
         return Discussion::create($data);
     }
 
-    public function findByUuid(string $uuid)
+    public function findByUuid($uuid): Discussion
     {
-        $discussion = Discussion::with(['employees', 'messages.attachments'])->where('uuid', $uuid)->first();
+        $discussion = Discussion::where('uuid', $uuid)->first();
         if (!$discussion) {
             throw new ModelNotFoundException('Discussion non trouvée.');
         }
         return $discussion;
     }
 
-    public function findMessageByUuid(string $uuid)
+    public function findById($id): Discussion
+    {
+        $discussion = Discussion::where('id', $id)->first();
+        if (!$discussion) {
+            throw new ModelNotFoundException('Discussion non trouvée.');
+        }
+        return $discussion;
+    }
+
+    public function findMessageByUuid($uuid): Message
     {
         $message = Message::with(['attachments'])->where('uuid', $uuid)->first();
         if (!$message) {
@@ -75,15 +78,17 @@ class DiscussionRepository implements DiscussionInterface
         return $message;
     }
 
-    // Update an existing discussion.
-    public function update(string $uuid, array $data)
+    public function update(Discussion $discussion, array $data): Discussion
     {
-        $discussion = $this->findByUuid($uuid);
-        if ($discussion) {
-            $discussion->update($data);
-            return $discussion;
-        }
-        return null;
+        $discussion->update($data);
+        return $discussion;
+    }
+
+
+    public function delete(Discussion $discussion): bool
+    {
+        $discussion->delete();
+        return true;
     }
 
     /**
@@ -93,62 +98,47 @@ class DiscussionRepository implements DiscussionInterface
      * @param array $employeeIds The array of employee IDs to add
      * @param array|null $employeeIdsToRemove The array of employee IDs to remove (optional)
      */
-    public function syncEmployees(string $discussionUuid, array $employeeIds, array $employeeIdsToRemove = null)
+    /*public function syncEmployees(Discussion $discussion, array $data): Discussion
     {
-        $discussion = $this->findByUuid($discussionUuid);
-        if ($discussion) {
-            $discussionId = $discussion->id;
-            Log::debug('Syncing employees for discussion ID: ' . $discussionId, [
-                'employee_ids' => $employeeIds,
-                'employee_ids_to_remove' => $employeeIdsToRemove,
-            ]);
 
-            // Récupérer les employés actuels
-            $currentEmployeeIds = $discussion->employees()->pluck('employee_id')->toArray();
+        // Identifier les nouveaux employés à ajouter (ceux qui ne sont pas déjà présents)
+        $employeesToAdd = array_diff($data['employee_ids'], $discussion->employees()->pluck('employee_id')->toArray());
 
-            // Identifier les nouveaux employés à ajouter (ceux qui ne sont pas déjà présents)
-            $employeesToAdd = array_diff($employeeIds, $currentEmployeeIds);
+        // Ajouter les nouveaux employés sans détacher les existants
+        if (!empty($employeesToAdd)) {
+            $discussion->employees()->syncWithoutDetaching(array_fill_keys($employeesToAdd, []));
+        }
 
-            // Ajouter les nouveaux employés sans détacher les existants
-            if (!empty($employeesToAdd)) {
-                $discussion->employees()->syncWithoutDetaching(array_fill_keys($employeesToAdd, []));
-            }
-
-            // Retirer les employés spécifiés (si un tableau de suppression est fourni)
-            if ($employeeIdsToRemove !== null && !empty($employeeIdsToRemove)) {
-                $employeesToRemove = array_intersect($employeeIdsToRemove, $currentEmployeeIds);
-                if (!empty($employeesToRemove)) {
-                    $discussion->employees()->detach($employeesToRemove);
-                }
+        // Retirer les employés spécifiés (si un tableau de suppression est fourni)
+        if ($employeeIdsToRemove !== null && !empty($employeeIdsToRemove)) {
+            $employeesToRemove = array_intersect($data['employee_ids_to_remove'], $currentEmployeeIds);
+            if (!empty($employeesToRemove)) {
+                $discussion->employees()->detach($employeesToRemove);
             }
         }
-    }
+    }*/
 
-    public function createMessage(string $discussionUuid, array $data)
+    public function createMessage(Discussion $discussion, array $data): Message
     {
         return Message::create([
-            'discussion_id' => $discussionUuid,
+            'discussion_id' => $discussion->id,
             'sender_id' => $data['sender_id'],
             'content' => $data['content'],
         ]);
     }
 
-    public function attachFile(int $messageId, string $filePath, string $fileName)
+    public function attachFile(Message $message, string $filePath, string $fileName): MessageAttachment
     {
-        MessageAttachment::create([
-            'message_id' => $messageId,
+        return MessageAttachment::create([
+            'message_id' => $message->id,
             'file_path' => $filePath,
             'file_name' => $fileName,
         ]);
     }
 
 
-    public function updateMessage(string $uuid, array $data)
+    public function updateMessage(Message $message, array $data)
     {
-        $message = $this->findMessageByUuid($uuid);
-        if (!$message) {
-            throw new Exception('Message non trouvé.');
-        }
         if ($message->sender_id !== auth()->id()) {
             throw new Exception('Vous n\'êtes pas autorisé à modifier ce message.');
         }
@@ -156,12 +146,8 @@ class DiscussionRepository implements DiscussionInterface
         return $message;
     }
 
-    public function deleteMessage(string $uuid)
+    public function deleteMessage(Message $message)
     {
-        $message = $this->findMessageByUuid($uuid);
-        if (!$message) {
-            throw new Exception('Message non trouvé.');
-        }
         if ($message->sender_id !== auth()->id()) {
             throw new Exception('Vous n\'êtes pas autorisé à supprimer ce message.');
         }
@@ -170,10 +156,11 @@ class DiscussionRepository implements DiscussionInterface
     }
 
 
-    public function attachFiles(int $messageId, array $filePaths)
+    public function attachFiles(Message $message, array $filePaths): Message
     {
         foreach ($filePaths as $path) {
-            MessageAttachment::create(['message_id' => $messageId, 'file_path' => $path]);
+            MessageAttachment::create(['message_id' => $message->id, 'file_path' => $path]);
         }
+        return $message;
     }
 }

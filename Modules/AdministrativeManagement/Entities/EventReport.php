@@ -2,6 +2,7 @@
 
 namespace Modules\AdministrativeManagement\Entities;
 
+use App\Models\User;
 use App\Traits\HasUuid;
 use App\Traits\TrackUser;
 use Illuminate\Database\Eloquent\Model;
@@ -14,8 +15,7 @@ class EventReport extends Model
     use HasFactory, HasUuid, TrackUser;
 
     protected $fillable = [
-        'uuid',
-        'event_uuid',
+        'event_id',
         'summary',
         'agenda_items',
         'decisions',
@@ -32,8 +32,6 @@ class EventReport extends Model
     ];
 
     protected $casts = [
-        'uuid' => 'string',
-        'event_uuid' => 'string',
         'agenda_items' => 'array',
         'decisions' => 'array',
         'participants_list' => 'array',
@@ -49,7 +47,17 @@ class EventReport extends Model
 
     public function event(): BelongsTo
     {
-        return $this->belongsTo(Event::class, 'event_uuid', 'uuid');
+        return $this->belongsTo(Event::class, 'event_id', 'id');
+    }
+
+    public function creator()
+    {
+        return $this->belongsTo(User::class, 'created_by');
+    }
+
+    public function editor()
+    {
+        return $this->belongsTo(User::class, 'updated_by');
     }
 
     public function getRouteKeyName(): string

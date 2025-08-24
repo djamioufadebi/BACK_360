@@ -17,8 +17,8 @@ return new class extends Migration
             $table->id();
             $table->unsignedBigInteger('discussion_id');
             $table->unsignedBigInteger('employee_id');
-            $table->foreign('discussion_id')->references('id')->on('discussions')->onDelete('cascade');
-            $table->foreign('employee_id')->references('id')->on('employees')->onDelete('cascade');
+            $table->foreign('discussion_id')->references('id')->on('discussions');
+            $table->foreign('employee_id')->references('id')->on('employees');
             $table->timestamps();
             $table->unique(['discussion_id', 'employee_id']);
         });

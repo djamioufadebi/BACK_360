@@ -3,6 +3,7 @@
 namespace Modules\AdministrativeManagement\Transformers\Discussion;
 
 use Illuminate\Http\Resources\Json\JsonResource;
+use Modules\AccessManagement\Transformers\UserResource;
 use Modules\AdministrativeManagement\Entities\Discussion;
 use Modules\HRManagement\Transformers\Employee\EmployeeResource;
 use Modules\AdministrativeManagement\Transformers\Message\MessagesResource;
@@ -26,8 +27,8 @@ class DiscussionResource extends JsonResource
             'status' => $this->status,
             'is_active' => $this->is_active,
             'is_archived' => $this->is_archived,
-            'archived_at' => $this->archived_at,
-            'created_at' => $this->created_at ? $this->created_at->format('Y-m-d H:i:s') : null,
+            'archived_at' => $this->archived_at?->format('Y-m-d H:i:s'),
+            'created_at' => $this->created_at?->format('Y-m-d H:i:s'),
             'employee_count' => $this->whenLoaded('employees', fn() => $this->employees->count()),
             'employees' => $this->when(
                 $this->relationLoaded('employees'),
@@ -41,6 +42,9 @@ class DiscussionResource extends JsonResource
                 fn() => MessagesResource::collection($this->messages)
             ),
             'attachments' => AttachmentResource::collection($this->messages->attachments),
+            'created_at' => $this->created_at?->format('Y-m-d H:i:s'),
+            'updated_at' => $this->updated_at?->format('Y-m-d H:i:s'),
+            'created_by' => new UserResource($this->whenLoaded('creator'))
         ];
     }
 }

@@ -19,16 +19,19 @@ class ServiceNoteResource extends JsonResource
         return [
             'uuid' => $this->uuid,
             'title' => $this->title,
+            'description' => $this->description,
             'content' => $this->content,
             'audience_type' => $this->audience_type,
-            'published_at' => $this->published_at,
+            'published_at' => $this->published_at?->format('Y-m-d H:i:s'),
             'is_published' => $this->is_published,
-            'expiration_date' => $this->expiration_date,
+            'expiration_date' => $this->expiration_date?->format('Y-m-d H:i:s'),
             'status' => $this->status,
+            'document_path' => $this->document_path,
             'recipients' => EmployeeResource::collection($this->whenLoaded('recipients')),
-            'created_at' => $this->created_at ? $this->created_at->format('Y-m-d H:i:s') : null,
-            'updated_at' => $this->updated_at ? $this->updated_at->format('Y-m-d H:i:s') : null,
+            'created_at' => $this->created_at?->format('Y-m-d H:i:s'),
+            'updated_at' => $this->updated_at?->format('Y-m-d H:i:s'),
             'created_by' => new EmployeeResource($this->whenLoaded('creator')),
+            'updated_by' => new EmployeeResource($this->whenLoaded('updater')),
         ];
     }
 }

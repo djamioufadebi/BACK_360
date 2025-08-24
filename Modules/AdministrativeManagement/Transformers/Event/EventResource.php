@@ -6,6 +6,7 @@ use Carbon\Carbon;
 use Illuminate\Http\Resources\Json\JsonResource;
 use Modules\HRManagement\Transformers\Employee\EmployeeResource;
 use Modules\AdministrativeManagement\Transformers\EventRecipientResource;
+use Modules\AccessManagement\Transformers\UserResource;
 
 class EventResource extends JsonResource
 {
@@ -19,14 +20,13 @@ class EventResource extends JsonResource
     {
         return [
             'uuid' => $this->uuid,
-
             'title' => $this->title,
             'description' => $this->description,
             'type' => $this->type,
             'status' => $this->status,
             'is_started' => $this->is_started,
             'is_published' => $this->is_published,
-            'published_at' => $this->published_at ? $this->published_at->format('Y-m-d H:i:s') : null,
+            'published_at' => $this->published_at?->format('Y-m-d H:i:s'),
             'published_by' => $this->published_by,
 
             'is_active' => $this->is_active,
@@ -34,8 +34,8 @@ class EventResource extends JsonResource
             'archived_by' => $this->archived_by,
             'location' => $this->location,
             // Utilisation de start_time et end_time conformes à la migration
-            'start_time' => $this->start_time ? $this->start_time->format('Y-m-d H:i:s') : null,
-            'end_time' => $this->end_time ? $this->end_time->format('Y-m-d H:i:s') : null,
+            'start_time' => $this->start_time?->format('Y-m-d H:i:s'),
+            'end_time' => $this->end_time?->format('Y-m-d H:i:s'),
             'duration_minutes' => $this->duration_minutes,
             'participants_limit' => $this->participants_limit,
             'host_id' => $this->host_id,
@@ -44,9 +44,9 @@ class EventResource extends JsonResource
             // Gestion explicite du cas sans participants
             'recipients' => EventRecipientResource::collection($this->whenLoaded('recipients')),
 
-            'created_at' => $this->created_at ? $this->created_at->format('Y-m-d H:i:s') : null,
-            'created_by' => $this->when(auth()->check() && auth()->user()->hasRole('admin'), $this->created_by),
-
+            'created_at' => $this->created_at?->format('Y-m-d H:i:s'),
+            'updated_at' => $this->updated_at?->format('Y-m-d H:i:s'),
+            'created_by' => new UserResource($this->whenLoaded('creator')),
         ];
     }
 }

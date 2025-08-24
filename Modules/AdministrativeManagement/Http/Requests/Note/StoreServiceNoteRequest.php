@@ -48,6 +48,7 @@ class StoreServiceNoteRequest extends FormRequest
             'is_published' => ['nullable', 'boolean'],
             'expiration_date' => ['nullable', 'after_or_equal:published_at'],
             'employees' => ['nullable', 'array', 'required_if:audience_type,private', 'exists:employees,id'],
+            'document_path' => ['nullable'],
             'employees.*' => ['exists:employees,id'],
         ];
     }

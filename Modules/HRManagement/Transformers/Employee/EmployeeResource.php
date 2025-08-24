@@ -35,6 +35,7 @@ class EmployeeResource extends JsonResource
             'contact_person' => $this->contact_person,
             'active' => $this->active,
             'system_access' => $this->system_access,
+            'role' => $this->role,
             'birthday' => $this->birthday?->format('Y-m-d H:i:s'),
             'department' => new DepartmentResource($this->whenLoaded('department')),
             'created_at' => $this->created_at?->format('Y-m-d H:i:s'),

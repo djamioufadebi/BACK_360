@@ -7,15 +7,17 @@ use Illuminate\Routing\Controller;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Contracts\Support\Renderable;
 use Symfony\Component\HttpFoundation\Response;
+use Modules\AdministrativeManagement\Entities\Event;
+use Modules\AdministrativeManagement\Entities\EventReport;
 use Modules\AdministrativeManagement\Services\EventService;
 use Modules\AdministrativeManagement\Transformers\Event\EventResource;
 use Modules\AdministrativeManagement\Http\Requests\Event\StoreEventRequest;
 use Modules\AdministrativeManagement\Http\Requests\Event\UpdateEventRequest;
+use Modules\AdministrativeManagement\Http\Requests\UpdateEventReportRequest;
 use Modules\AdministrativeManagement\Http\Requests\Event\PublishEventRequest;
 use Modules\AdministrativeManagement\Http\Requests\Event\AddParticipantsRequest;
 use Modules\AdministrativeManagement\Transformers\EventReport\EventReportResource;
 use Modules\AdministrativeManagement\Http\Requests\EventReport\StoreEventReportRequest;
-use Modules\AdministrativeManagement\Http\Requests\UpdateEventReportRequest;
 
 class EventController extends Controller
 {
@@ -113,7 +115,7 @@ class EventController extends Controller
      * @bodyParam participants_limit int nullable Limite de participants. Exemple: 10
      * @bodyParam host_id string required ID de l'hôte. Exemple: "550e8400-e29b-41d4-a716-446655440000"
      * @bodyParam event_tags json nullable Tags. Exemple: ["projet", "équipe"]
-     * @bodyParam employee_uuids array nullable Liste des UUID des employés à ajouter. Exemple: ["550e8400-e29b-41d4-a716-446655440001", "550e8400-e29b-41d4-a716-446655440002"]
+     * @bodyParam employees array nullable Liste des UUID des employés à ajouter. Exemple: ["550e8400-e29b-41d4-a716-446655440001", "550e8400-e29b-41d4-a716-446655440002"]
      *
      * @response 201 {
      *   "success": true,
@@ -171,8 +173,8 @@ class EventController extends Controller
      * Ajoute un ou plusieurs participants (employés) à un événement spécifique.
      *
      * @authenticated
-     * @urlParam uuid string required L'UUID de l'événement. Exemple: 550e8400-e29b-41d4-a716-446655440000
-     * @bodyParam employee_uuids array required Liste des UUID des employés à ajouter. Exemple: ["550e8400-e29b-41d4-a716-446655440001", "550e8400-e29b-41d4-a716-446655440002"]
+     * @urlParam event string required L'UUID de l'événement. Exemple: 550e8400-e29b-41d4-a716-446655440000
+     * @bodyParam employees array required Liste des UUID des employés à ajouter. Exemple: ["550e8400-e29b-41d4-a716-446655440001", "550e8400-e29b-41d4-a716-446655440002"]
      *
      * @response 200 {
      *   "success": true,
@@ -195,17 +197,10 @@ class EventController extends Controller
      *   "errors": {"employee_uuids": ["La liste des UUID est requise."]}
      * }
      */
-    public function addParticipants(AddParticipantsRequest $request, $uuid)
+    public function addParticipants(AddParticipantsRequest $request, Event $event)
     {
-        try {
-            $event = $this->service->findEventByUuid($uuid);
-            $event = $this->service->addParticipants($event, $request->validated('employee_uuids'));
-            Log::info('Participants ajoutés avec succès');
-            return successResponse('Participants ajoutés avec succès', new EventResource($event));
-        } catch (\Throwable $e) {
-            Log::error('Erreur lors de l\'ajout des participants: ' . $e->getMessage());
-            return response()->json(['success' => false, 'message' => 'Une erreur est survenue.'], Response::HTTP_INTERNAL_SERVER_ERROR);
-        }
+        $event = $this->service->addParticipants($event, $request->validated('employees'));
+        return successResponse('Participants ajoutés avec succès', new EventResource($event));
     }
 
     /**
@@ -216,8 +211,8 @@ class EventController extends Controller
      * Supprime un participant spécifique d'un événement.
      *
      * @authenticated
-     * @urlParam uuid string required L'UUID de l'événement. Exemple: 550e8400-e29b-41d4-a716-446655440000
-     * @urlParam participantUuid string required L'UUID de l'employé à supprimer. Exemple: "550e8400-e29b-41d4-a716-446655440001"
+     * @urlParam event string required L'UUID de l'événement. Exemple: 550e8400-e29b-41d4-a716-446655440000
+     * @urlParam employees string required L'UUID de l'employé à supprimer. Exemple: "550e8400-e29b-41d4-a716-446655440001"
      *
      * @response 200 {
      *   "success": true,
@@ -228,16 +223,11 @@ class EventController extends Controller
      *   "message": "Événement ou participant non trouvé."
      * }
      */
-    public function removeParticipant($uuid, array $participantUuid)
+    public function removeParticipant(StoreEventRequest $request, Event $event)
     {
-        try {
-            $event = $this->service->findEventByUuid($uuid);
-            $this->service->removeParticipant($event, $participantUuid);
-            return successResponse('Participant supprimé avec succès');
-        } catch (\Throwable $e) {
-            Log::error('Erreur lors de la suppression du participant: ' . $e->getMessage());
-            return response()->json(['success' => false, 'message' => 'Événement ou participant non trouvé.'], Response::HTTP_NOT_FOUND);
-        }
+
+        $this->service->removeParticipant($event, $request->validated('employees'));
+        return successResponse('Participant supprimé avec succès');
     }
 
     /**
@@ -248,7 +238,7 @@ class EventController extends Controller
      * Récupère les détails d'un événement spécifique par son UUID, incluant les participants.
      *
      * @authenticated
-     * @urlParam uuid string required L'UUID de l'événement. Exemple: 550e8400-e29b-41d4-a716-446655440000
+     * @urlParam event string required L'UUID de l'événement. Exemple: 550e8400-e29b-41d4-a716-446655440000
      *
      * @response 200 {
      *   "success": true,
@@ -285,10 +275,9 @@ class EventController extends Controller
      *   "message": "Événement non trouvé."
      * }
      */
-    public function show($uuid)
+    public function show(Event $event)
     {
-        $event = $this->service->findEventByUuid($uuid);
-        $event->load('recipients');
+        $event->loadMissing('recipients');
         return successResponse('Détails de l\'événement', new EventResource($event));
     }
 
@@ -300,7 +289,7 @@ class EventController extends Controller
      * Met à jour les informations d'un événement existant par son UUID.
      *
      * @authenticated
-     * @urlParam uuid string required L'UUID de l'événement. Exemple: 550e8400-e29b-41d4-a716-446655440000
+     * @urlParam event string required L'UUID de l'événement. Exemple: 550e8400-e29b-41d4-a716-446655440000
      * @bodyParam title string nullable Le nouveau titre. Max 255 caractères. Exemple: Réunion hebdo v2
      * @bodyParam description string nullable Nouvelle description. Exemple: Point sur les projets v2
      * @bodyParam type string nullable Nouveau type. Valeurs possibles: meeting, training. Exemple: training
@@ -348,15 +337,11 @@ class EventController extends Controller
      *   "message": "Une erreur est survenue."
      * }
      */
-    public function update(UpdateEventRequest $request, $uuid)
+    public function update(UpdateEventRequest $request, Event $event)
     {
-        try {
-            $updatedEvent = $this->service->updateEvent($uuid, $request->validated());
-            return successResponse('Événement mis à jour avec succès', new EventResource($updatedEvent));
-        } catch (\Throwable $e) {
-            Log::error('Erreur lors de la mise à jour de l\'événement: ' . $e->getMessage());
-            return response()->json(['success' => false, 'message' => 'Une erreur est survenue.'], Response::HTTP_INTERNAL_SERVER_ERROR);
-        }
+        $updatedEvent = $this->service->updateEvent($event, $request->validated());
+        $updatedEvent->loadMissing('recipients');
+        return successResponse('Événement mis à jour avec succès', new EventResource($updatedEvent));
     }
 
     /**
@@ -367,7 +352,7 @@ class EventController extends Controller
      * Supprime un événement spécifique par son UUID, en supprimant également les associations avec les participants.
      *
      * @authenticated
-     * @urlParam uuid string required L'UUID de l'événement. Exemple: 550e8400-e29b-41d4-a716-446655440000
+     * @urlParam event string required L'UUID de l'événement. Exemple: 550e8400-e29b-41d4-a716-446655440000
      *
      * @response 200 {
      *   "success": true,
@@ -382,15 +367,10 @@ class EventController extends Controller
      *   "message": "Non autorisé."
      * }
      */
-    public function destroy($uuid)
+    public function destroy(Event $event)
     {
-        try {
-            $this->service->deleteEvent($uuid);
-            return successResponse('Événement supprimé avec succès');
-        } catch (\Throwable $e) {
-            Log::error('Erreur lors de la suppression de l\'événement: ' . $e->getMessage());
-            return response()->json(['success' => false, 'message' => 'Événement non trouvé.'], Response::HTTP_NOT_FOUND);
-        }
+        $this->service->deleteEvent($event);
+        return successResponse('Événement supprimé avec succès');
     }
 
     /**
@@ -402,7 +382,7 @@ class EventController extends Controller
      * Crée un nouveau rapport pour un événement spécifique.
      *
      * @authenticated
-     * @urlParam uuid string required L'UUID de l'événement. Exemple: 550e8400-e29b-41d4-a716-446655440000
+     * @urlParam event string required L'UUID de l'événement. Exemple: 550e8400-e29b-41d4-a716-446655440000
      * @bodyParam summary string required Résumé. Exemple: Réunion productive
      * @bodyParam agenda_items json required Points de l'ordre du jour. Exemple: ["Point 1", "Point 2"]
      * @bodyParam decisions json required Décisions. Exemple: ["Décision 1"]
@@ -448,16 +428,10 @@ class EventController extends Controller
      *   "message": "Une erreur est survenue."
      * }
      */
-    public function storeReport(StoreEventReportRequest $request, $uuid)
+    public function storeReport(StoreEventReportRequest $request, Event $event)
     {
-        try {
-            $report = $this->service->createReport($uuid, $request->all());
-            Log::info('Rapport créé avec succès');
-            return createdResponse('Rapport créé avec succès', new EventReportResource($report));
-        } catch (\Throwable $e) {
-            Log::error('Erreur lors de la création du rapport: ' . $e->getMessage());
-            return response()->json(['success' => false, 'message' => 'Une erreur est survenue.'], Response::HTTP_INTERNAL_SERVER_ERROR);
-        }
+        $report = $this->service->createReport($event, $request->all());
+        return createdResponse('Rapport créé avec succès', new EventReportResource($report));
     }
 
     /**
@@ -468,7 +442,7 @@ class EventController extends Controller
      * Met à jour un rapport en définissant le statut à "published".
      *
      * @authenticated
-     * @urlParam uuid string required L'UUID du rapport. Exemple: 550e8400-e29b-41d4-a716-446655440000
+     * @urlParam report string required L'UUID du rapport. Exemple: 550e8400-e29b-41d4-a716-446655440000
      *
      * @response 200 {
      *   "success": true,
@@ -483,16 +457,10 @@ class EventController extends Controller
      *   "message": "Rapport non trouvé."
      * }
      */
-    public function updateReport(UpdateEventReportRequest $request, $uuid)
+    public function updateReport(UpdateEventReportRequest $request, EventReport $report)
     {
-        try {
-            $report = $this->service->updateReport($uuid, $request->all());
-            Log::info('Rapport mis à jour avec succès');
-            return successResponse('Rapport mis à jour avec succès', new EventReportResource($report));
-        } catch (\Throwable $e) {
-            Log::error('Erreur lors de la mise à jour du rapport: ' . $e->getMessage());
-            return response()->json(['success' => false, 'message' => 'Une erreur est survenue.'], Response::HTTP_INTERNAL_SERVER_ERROR);
-        }
+        $report = $this->service->updateReport($report, $request->all());
+        return successResponse('Rapport mis à jour avec succès', new EventReportResource($report));
     }
 
 
@@ -505,7 +473,7 @@ class EventController extends Controller
      * Publie un événement en définissant la date de début à maintenant et le statut à "published".
      *
      * @authenticated
-     * @urlParam uuid string required L'UUID de l'événement. Exemple: 550e8400-e29b-41d4-a716-446655440000
+     * @urlParam event string required L'UUID de l'événement. Exemple: 550e8400-e29b-41d4-a716-446655440000
      *
      * @response 200 {
      *   "success": true,
@@ -521,15 +489,11 @@ class EventController extends Controller
      *   "message": "Événement non trouvé."
      * }
      */
-    public function publish(PublishEventRequest $request, $uuid)
+    public function publish(PublishEventRequest $request, Event $event)
     {
-        try {
-            $event = $this->service->publishEvent($uuid, $request->validated());
-            return successResponse('Événement publié avec succès', new EventResource($event));
-        } catch (\Throwable $e) {
-            Log::error('Erreur lors de la publication de l\'événement: ' . $e->getMessage());
-            return response()->json(['success' => false, 'message' => 'Événement non trouvé.'], Response::HTTP_NOT_FOUND);
-        }
+
+        $event = $this->service->publishEvent($event, $request->validated());
+        return successResponse('Événement publié avec succès', new EventResource($event));
     }
 
     /**
@@ -540,7 +504,7 @@ class EventController extends Controller
      * Démarre un événement en mettant is_started à true.
      *
      * @authenticated
-     * @urlParam uuid string required L'UUID de l'événement. Exemple: 550e8400-e29b-41d4-a716-446655440000
+     * @urlParam event string required L'UUID de l'événement. Exemple: 550e8400-e29b-41d4-a716-446655440000
      *
      * @response 200 {
      *   "success": true,
@@ -557,15 +521,10 @@ class EventController extends Controller
      *   "message": "Événement non trouvé."
      * }
      */
-    public function start($uuid)
+    public function start(Event $event)
     {
-        try {
-            $event = $this->service->startEvent($uuid);
-            return successResponse('Événement démarré avec succès', new EventResource($event));
-        } catch (\Throwable $e) {
-            Log::error('Erreur lors du démarrage de l\'événement: ' . $e->getMessage());
-            return response()->json(['success' => false, 'message' => 'Événement non trouvé.'], Response::HTTP_NOT_FOUND);
-        }
+        $event = $this->service->startEvent($event);
+        return successResponse('Événement démarré avec succès', new EventResource($event));
     }
 
     /**
@@ -576,7 +535,7 @@ class EventController extends Controller
      * Archive un événement en mettant is_archived à true.
      *
      * @authenticated
-     * @urlParam uuid string required L'UUID de l'événement. Exemple: 550e8400-e29b-41d4-a716-446655440000
+     * @urlParam event string required L'UUID de l'événement. Exemple: 550e8400-e29b-41d4-a716-446655440000
      *
      * @response 200 {
      *   "success": true,
@@ -591,15 +550,10 @@ class EventController extends Controller
      *   "message": "Événement non trouvé."
      * }
      */
-    public function archive($uuid)
+    public function archive(Event $event)
     {
-        try {
-            $event = $this->service->archiveEvent($uuid);
-            return successResponse('Événement archivé avec succès', new EventResource($event));
-        } catch (\Throwable $e) {
-            Log::error('Erreur lors de l\'archivage de l\'événement: ' . $e->getMessage());
-            return response()->json(['success' => false, 'message' => 'Événement non trouvé.'], Response::HTTP_NOT_FOUND);
-        }
+        $event = $this->service->archiveEvent($event);
+        return successResponse('Événement archivé avec succès', new EventResource($event));
     }
 
     /**
@@ -610,7 +564,7 @@ class EventController extends Controller
      * Désactive un événement en mettant is_active à false.
      *
      * @authenticated
-     * @urlParam uuid string required L'UUID de l'événement. Exemple: 550e8400-e29b-41d4-a716-446655440000
+     * @urlParam event string required L'UUID de l'événement. Exemple: 550e8400-e29b-41d4-a716-446655440000
      *
      * @response 200 {
      *   "success": true,
@@ -625,15 +579,10 @@ class EventController extends Controller
      *   "message": "Événement non trouvé."
      * }
      */
-    public function disable($uuid)
+    public function disable(Event $event)
     {
-        try {
-            $event = $this->service->disableEvent($uuid);
-            return successResponse('Événement désactivé avec succès', new EventResource($event));
-        } catch (\Throwable $e) {
-            Log::error('Erreur lors de la désactivation de l\'événement: ' . $e->getMessage());
-            return response()->json(['success' => false, 'message' => 'Événement non trouvé.'], Response::HTTP_NOT_FOUND);
-        }
+        $event = $this->service->disableEvent($event);
+        return successResponse('Événement désactivé avec succès', new EventResource($event));
     }
 
 
@@ -643,7 +592,7 @@ class EventController extends Controller
      * Active un événement en mettant is_active à true.
      *
      * @authenticated
-     * @urlParam uuid string required L'UUID de l'événement. Exemple: 550e8400-e29b-41d4-a716-446655440000
+     * @urlParam event string required L'UUID de l'événement. Exemple: 550e8400-e29b-41d4-a716-446655440000
      *
      * @response 200 {
      *   "success": true,
@@ -658,15 +607,10 @@ class EventController extends Controller
      *   "message": "Événement non trouvé."
      * }
      */
-    public function enable($uuid)
+    public function enable(Event $event)
     {
-        try {
-            $event = $this->service->enableEvent($uuid);
-            return successResponse('Événement activé avec succès', new EventResource($event));
-        } catch (\Throwable $e) {
-            Log::error('Erreur lors de l\'activation de l\'événement: ' . $e->getMessage());
-            return response()->json(['success' => false, 'message' => 'Événement non trouvé.'], Response::HTTP_NOT_FOUND);
-        }
+        $event = $this->service->enableEvent($event);
+        return successResponse('Événement activé avec succès', new EventResource($event));
     }
 
     /**
@@ -677,7 +621,7 @@ class EventController extends Controller
      * Marque un événement comme terminé en mettant le statut à "completed".
      *
      * @authenticated
-     * @urlParam uuid string required L'UUID de l'événement. Exemple: 550e8400-e29b-41d4-a716-446655440000
+     * @urlParam event string required L'UUID de l'événement. Exemple: 550e8400-e29b-41d4-a716-446655440000
      *
      * @response 200 {
      *   "success": true,
@@ -692,14 +636,9 @@ class EventController extends Controller
      *   "message": "Événement non trouvé."
      * }
      */
-    public function complete($uuid)
+    public function complete(Event $event)
     {
-        try {
-            $event = $this->service->completeEvent($uuid);
-            return successResponse('Événement complété avec succès', new EventResource($event));
-        } catch (\Throwable $e) {
-            Log::error('Erreur lors de la complétion de l\'événement: ' . $e->getMessage());
-            return response()->json(['success' => false, 'message' => 'Événement non trouvé.'], Response::HTTP_NOT_FOUND);
-        }
+        $event = $this->service->completeEvent($event);
+        return successResponse('Événement complété avec succès', new EventResource($event));
     }
 }

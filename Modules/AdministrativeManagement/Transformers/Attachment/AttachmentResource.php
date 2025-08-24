@@ -21,7 +21,7 @@ class AttachmentResource extends JsonResource
             'message_id' => $this->message_id,
             'file_path' => $this->file_path,
             'file_name' => $this->file_name ?? '',
-            'created_at' => $this->created_at ? $this->created_at->format('Y-m-d H:i:s') : null,
+            'created_at' => $this->created_at?->format('Y-m-d H:i:s'),
         ];
     }
 

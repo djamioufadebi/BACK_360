@@ -4,6 +4,9 @@ namespace Modules\AdministrativeManagement\Services;
 
 use Exception;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Database\Eloquent\Collection;
+use Modules\AdministrativeManagement\Entities\Message;
+use Modules\AdministrativeManagement\Entities\Discussion;
 use Modules\AdministrativeManagement\Transformers\Message\MessagesResource;
 use Modules\AdministrativeManagement\Repositories\Eloquent\MessagesRepository;
 
@@ -19,149 +22,93 @@ class MessagesService
     /**
      * Récupérer tous les messages
      */
-    public function getAllMessages(array $filters = [])
+    public function getAllMessages($request)
     {
-        try {
-            $messages = $this->repository->getAll($filters);
-            return MessagesResource::collection($messages);
-        } catch (Exception $e) {
-            Log::error('Erreur lors de la récupération des messages: ' . $e->getMessage());
-            throw new Exception('Impossible de récupérer les messages.');
-        }
+        $messages = $this->repository->all($request);
+        return MessagesResource::collection($messages);
     }
 
 
     /**
      * Récupérer un message par son UUID
      */
-    public function findByUuid(string $uuid)
+    public function findByUuid($uuid): Message
     {
-        try {
-            $message = $this->repository->findByUuid($uuid);
-            if (!$message) {
-                throw new Exception('Message non trouvé.');
-            }
-            return new MessagesResource($message);
-        } catch (Exception $e) {
-            Log::error('Erreur lors de la récupération du message ' . $uuid . ': ' . $e->getMessage());
-            throw new Exception('Impossible de récupérer le message.');
+
+        $message = $this->repository->findByUuid($uuid);
+        if (!$message) {
+            throw new Exception('Message non trouvé.');
         }
+        return $message;
     }
 
     /**
      * Mettre à jour un message
      */
-    public function updateMessage(string $uuid, array $data)
+    public function updateMessage(Message $message, array $data): Message
     {
-        try {
-            $message = $this->repository->findByUuid($uuid);
-            if (!$message) {
-                throw new Exception('Message non trouvé.');
-            }
-            if ($message->sender_id !== auth()->id()) {
-                throw new Exception('Vous n\'êtes pas autorisé à modifier ce message.');
-            }
-            $updatedMessage = $this->repository->update($uuid, $data);
-            return new MessagesResource($updatedMessage);
-        } catch (Exception $e) {
-            Log::error('Erreur lors de la mise à jour du message ' . $uuid . ': ' . $e->getMessage());
-            throw new Exception('Impossible de mettre à jour le message.');
+        if ($message->sender_id !== auth()->id()) {
+            throw new Exception('Vous n\'êtes pas autorisé à modifier ce message.');
         }
+        $updatedMessage = $this->repository->update($message->uuid, $data);
+        return $updatedMessage;
     }
 
     /**
      * Supprimer un message
      */
-    public function deleteMessage(string $uuid)
+    public function deleteMessage(Message $message): bool
     {
-        try {
-            $message = $this->repository->findByUuid($uuid);
-            if (!$message) {
-                throw new Exception('Message non trouvé.');
-            }
-            if ($message->sender_id !== auth()->id()) {
-                throw new Exception('Vous n\'êtes pas autorisé à supprimer ce message.');
-            }
-            if ($this->repository->delete($uuid)) {
-                return true;
-            }
-            throw new Exception('Impossible de supprimer le message.');
-        } catch (Exception $e) {
-            Log::error('Erreur lors de la suppression du message ' . $uuid . ': ' . $e->getMessage());
-            throw new Exception('Impossible de supprimer le message.');
+        if ($message->sender_id !== auth()->id()) {
+            throw new Exception('Vous n\'êtes pas autorisé à supprimer ce message.');
         }
+        if ($this->repository->delete($message->uuid)) {
+            return true;
+        }
+        throw new Exception('Impossible de supprimer le message.');
     }
 
 
-    public function markMessageAsRead(string $uuid)
+    public function markMessageAsRead(Message $message): Message
     {
-        try {
-            $message = $this->repository->markAsRead($uuid);
-            if (!$message) {
-                throw new Exception('Message non trouvé ou déjà lu.');
-            }
-            return new MessagesResource($message);
-        } catch (Exception $e) {
-            Log::error('Erreur lors de la marque comme lu du message ' . $uuid . ': ' . $e->getMessage());
-            throw new Exception('Impossible de marquer comme lu.');
+        if ($message->sender_id !== auth()->id()) {
+            throw new Exception('Vous n\'êtes pas autorisé à marquer ce message comme lu.');
         }
+        $message = $this->repository->markAsRead($message->uuid);
+        if (!$message) {
+            throw new Exception('Message non trouvé ou déjà lu.');
+        }
+        return $message;
     }
 
-    public function getUnreadMessages(string $discussionUuid)
+    public function getUnreadMessages(Discussion $discussion): Collection
     {
-        try {
-            $unreadMessages = $this->repository->getUnreadMessages($discussionUuid);
-            return $unreadMessages;
-        } catch (Exception $e) {
-            $unreadMessages = $this->repository->getUnreadMessages($discussionUuid);
-            return $unreadMessages;
-        } catch (Exception $e) {
-            Log::error('Erreur lors de la récupération des messages non lus: ' . $e->getMessage());
-            throw new Exception('Impossible de récupérer les messages non lus.');
-        }
+        $unreadMessages = $this->repository->getUnreadMessages($discussion->uuid);
+        return $unreadMessages;
     }
 
-    public function disableMessage(string $uuid)
+    public function disableMessage(Message $message): Message
     {
-        try {
-            $message = $this->repository->findByUuid($uuid);
-            if (!$message) {
-                throw new Exception('Message non trouvé.');
-            }
-            if ($message->sender_id !== auth()->id()) {
-                throw new Exception('Vous n\'êtes pas autorisé à désactiver ce message.');
-            }
-            $message->update([
-                'status' => 'disabled',
-                'is_active' => false
-            ]);
-            return new MessagesResource($message);
-        } catch (Exception $e) {
-            Log::error('Erreur lors de la désactivation du message ' . $uuid . ': ' . $e->getMessage());
-            throw new Exception('Impossible de désactiver le message.');
+        if ($message->sender_id !== auth()->id()) {
+            throw new Exception('Vous n\'êtes pas autorisé à désactiver ce message.');
         }
+        $message->update([
+            'status' => 'disabled',
+            'is_active' => false
+        ]);
+        return $message;
     }
 
 
-    public function enableMessage(string $uuid)
+    public function enableMessage(Message $message): Message
     {
-        try {
-            $message = $this->repository->findByUuid($uuid);
-            if (!$message) {
-                throw new Exception('Message non trouvé.');
-            }
-            if ($message->sender_id !== auth()->id()) {
-                throw new Exception('Vous n\'êtes pas autorisé à activer ce message.');
-            }
-            $message->update([
-                'status' => 'enabled',
-                'is_active' => true
-            ]);
-            return new MessagesResource($message);
-        } catch (Exception $e) {
-            Log::error('Erreur lors de l\'activation du message ' . $uuid . ': ' . $e->getMessage());
-            throw new Exception('Impossible d\'activer le message.');
+        if ($message->sender_id !== auth()->id()) {
+            throw new Exception('Vous n\'êtes pas autorisé à activer ce message.');
         }
+        $message->update([
+            'status' => 'enabled',
+            'is_active' => true
+        ]);
+        return $message;
     }
-
 }

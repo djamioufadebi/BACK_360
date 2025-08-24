@@ -118,6 +118,7 @@ class ServiceNoteController extends Controller
     public function store(StoreServiceNoteRequest $request)
     {
         $note = $this->service_note->createNote($request->validated());
+        $note->loadMissing('recipients');
         return createdResponse('Note créée avec succès', new ServiceNoteResource($note));
     }
 
@@ -163,7 +164,7 @@ class ServiceNoteController extends Controller
      */
     public function show(ServiceNote $service_note)
     {
-        $service_note->load('recipients');
+        $service_note->loadMissing('recipients');
         return successResponse('Détails de la note', new ServiceNoteResource($service_note));
     }
 
@@ -197,8 +198,8 @@ class ServiceNoteController extends Controller
      */
     public function update(UpdateServiceNoteRequest $request, ServiceNote $service_note)
     {
-
         $serviceNote = $this->service_note->updateNote($service_note, $request->validated());
+        $serviceNote->loadMissing('recipients');
         return successResponse('Note mise à jour avec succès', new ServiceNoteResource($serviceNote));
     }
 
@@ -262,32 +263,6 @@ class ServiceNoteController extends Controller
         return successResponse('Note publiée avec succès', new ServiceNoteResource($note));
     }
 
-    /**
-     * @group Administration - Notes de service
-     *
-     * Dépublie une note en définissant la date de publication à null.
-     *
-     * @authenticated
-     * @urlParam uuid string required L'UUID de la note. Exemple: 550e8400-e29b-41d4-a716-446655440000
-     *
-     * @response 200 {
-     *   "success": true,
-     *   "message": "Note dépubliée avec succès",
-     *   "data": {
-     *     "uuid": "550e8400-e29b-41d4-a716-446655440000",
-     *     "published_at": null
-     *   }
-     * }
-     * @response 404 {
-     *   "success": false,
-     *   "message": "Note non trouvée."
-     * }
-     */
-    public function dispublish(ServiceNote $service_note)
-    {
-        $note = $this->service_note->dispublishNote($service_note);
-        return successResponse('Note dépubliée avec succès', new ServiceNoteResource($note));
-    }
 
 
     /**
@@ -367,7 +342,7 @@ class ServiceNoteController extends Controller
      */
     public function addRecipients(AddRecipientRequest $request, ServiceNote $service_note)
     {
-        $note = $this->service_note->addParticipants($service_note, $request->validated());
+        $note = $this->service_note->addRecipients($service_note, $request->validated());
         return successResponse('Participants ajoutés avec succès', new ServiceNoteResource($note));
     }
 
@@ -390,7 +365,7 @@ class ServiceNoteController extends Controller
      */
     public function removeRecipients(RemoveRecipientRequest $request, ServiceNote $service_note)
     {
-        $note = $this->service_note->removeParticipants($service_note, $request->validated());
+        $note = $this->service_note->removeRecipients($service_note, $request->validated());
         return successResponse('Participants retirés avec succès', new ServiceNoteResource($note));
     }
 

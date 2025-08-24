@@ -15,6 +15,11 @@ class EventRecipient extends Model
     protected $fillable = ['event_id', 'employee_id'];
     public $timestamps = true;
 
+    protected $casts = [
+        'created_at' => 'datetime',
+        'updated_at' => 'datetime',
+    ];
+
     public function employee(): BelongsTo
     {
         return $this->belongsTo(Employee::class, 'employee_id', 'id');

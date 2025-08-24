@@ -3,6 +3,7 @@
 namespace Modules\AdministrativeManagement\Http\Requests\Event;
 
 use Illuminate\Foundation\Http\FormRequest;
+use Modules\HRManagement\Entities\Employee;
 use Illuminate\Contracts\Validation\Validator;
 use Illuminate\Http\Exceptions\HttpResponseException;
 
@@ -13,11 +14,26 @@ class AddParticipantsRequest extends FormRequest
         return true;
     }
 
+    protected function prepareForValidation()
+    {
+        if ($this->has('employees') && is_array($this->employees)) {
+            // On récupère les IDs des employés en fonction des UUIDs fournis
+            $employees = Employee::whereIn('uuid', $this->employees)
+                ->pluck('id')
+                ->toArray();
+
+            $this->merge([
+                'employees' => $employees,
+
+            ]);
+        }
+    }
+
     public function rules(): array
     {
         return [
-            'employee_uuids' => ['required', 'array', 'exists:employees,uuid'],
-            'employee_uuids.*' => ['string'],
+            'employees' => ['required', 'array', 'exists:employees,id'],
+            'employees.*' => ['integer', 'exists:employees,id'],
         ];
     }
 
@@ -29,10 +45,10 @@ class AddParticipantsRequest extends FormRequest
     public function messages()
     {
         return [
-            'employee_uuids.required' => 'La liste des UUID des employés est requise.',
-            'employee_uuids.array' => 'Les UUID doivent être fournis sous forme de tableau.',
-            'employee_uuids.exists' => 'Un ou plusieurs UUID d\'employés n\'existent pas.',
-            'employee_uuids.*.string' => 'Chaque UUID doit être une chaîne de caractères.',
+            'employees.required' => 'La liste des employés est requise.',
+            'employees.array' => 'Les employés doivent être fournis sous forme de tableau.',
+            'employees.exists' => 'Un ou plusieurs employés n\'existent pas.',
+            'employees.*.integer' => 'Chaque employé doit être un entier.',
         ];
     }
 
