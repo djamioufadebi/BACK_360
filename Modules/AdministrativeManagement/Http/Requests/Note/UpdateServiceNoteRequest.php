@@ -25,10 +25,11 @@ class UpdateServiceNoteRequest extends FormRequest
      */
     public function rules()
     {
+
         return [
-            'title' => ['nullable', 'string', 'max:255'],
-            'content' => ['nullable', 'string'],
-            'audience_type' => ['nullable', 'string', 'in:public,private,specific'],
+            'title' => ['required', 'string', 'max:255'],
+            'content' => ['required', 'string'],
+            'audience_type' => ['nullable', 'string', 'in:public,private'],
             'published_at' => ['nullable', 'date'],
             'expiration_date' => ['nullable', 'date', 'after_or_equal:published_at'],
             'employee_uuids' => ['nullable', 'array', 'required_if:audience_type,private'],
@@ -36,16 +37,6 @@ class UpdateServiceNoteRequest extends FormRequest
             'employee_uuids_to_remove' => ['sometimes', 'array'],
             'employee_uuids_to_remove.*' => ['exists:employees,uuid'],
         ];
-    }
-
-    public function failedValidation(Validator $validator)
-    {
-        throw new HttpResponseException(response()->json([
-            'success' => false,
-            'error' => true,
-            'message' => "Erreur de validation",
-            'errorsList' => $validator->errors(),
-        ]));
     }
 
     /**
@@ -58,7 +49,7 @@ class UpdateServiceNoteRequest extends FormRequest
         return [
             'title.max' => 'Le titre ne doit pas dépasser 255 caractères.',
 
-            'audience_type.in' => 'Le type d\'audience doit être "all", "department" ou "specific".',
+            'audience_type.in' => 'Le type d\'audience doit être "public", "private".',
 
             'expiration_date.after_or_equal' => 'La date d\'expiration doit être postérieure ou égale à la date de publication.',
 

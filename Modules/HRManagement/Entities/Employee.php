@@ -81,6 +81,8 @@ class Employee extends Model
     }
 
 
+
+
     /**
      * Obtenir l'utilisateur associé à l'employé
      *

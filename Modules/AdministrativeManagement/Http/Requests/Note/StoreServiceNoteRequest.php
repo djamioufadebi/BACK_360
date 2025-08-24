@@ -28,7 +28,7 @@ class StoreServiceNoteRequest extends FormRequest
         return [
             'title' => ['required', 'string', 'max:255'],
             'content' => ['required', 'string'],
-            'audience_type' => ['nullable', 'string', 'in:public,private,specific'],
+            'audience_type' => ['nullable', 'string', 'in:public,private'],
             'published_at' => ['nullable', 'date'],
             'is_published' => ['nullable', 'boolean'],
             'expiration_date' => ['nullable', 'date', 'after_or_equal:published_at'],
@@ -54,15 +54,5 @@ class StoreServiceNoteRequest extends FormRequest
             'employee_uuids.required_if' => 'Les identifiants des employés sont requis pour un audience_type "private".',
             'employee_uuids.*.exists' => 'L\'identifiant de l\'employé spécifié n\'existe pas.',
         ];
-    }
-
-    public function failedValidation(Validator $validator)
-    {
-        throw new HttpResponseException(response()->json([
-            'success' => false,
-            'error' => true,
-            'message' => "Erreur de validation",
-            'errorsList' => $validator->errors(),
-        ]));
     }
 }

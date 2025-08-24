@@ -14,119 +14,109 @@ use Modules\AdministrativeManagement\Repositories\Eloquent\ServiceNoteRepository
 
 class ServiceNoteService
 {
-    protected ServiceNoteRepository $repository;
 
-    public function __construct(ServiceNoteRepository $repository)
-    {
-        $this->repository = $repository;
-    }
+
+    public function __construct(protected ServiceNoteRepository $repository) {}
 
     public function getAllNotes(Request $request): AnonymousResourceCollection
     {
-        return $this->repository->getAllNotes($request);
+        return $this->repository->all($request);
     }
 
     public function createNote(array $data)
     {
-        try {
-            $note = $this->repository->createNote($data);
-
-            // Gestion des destinataires selon audience_type
-            if (isset($data['employee_uuids']) && !empty($data['employee_uuids'])) {
-                $this->addParticipants($note, $data['employee_uuids']);
-            }
-
-            return $note->load('recipients');
-        } catch (Exception $e) {
-            Log::error('Erreur lors de la création de la note de service: ' . $e->getMessage());
-            throw $e;
+        $note = $this->repository->create($data);
+        // Gestion des destinataires selon audience_type
+        if (isset($data['employee_uuids']) && !empty($data['employee_uuids'])) {
+            $this->addParticipants($note, $data['employee_uuids']);
         }
+        return $note->load('recipients');
     }
 
 
-    public function findEmployeeIds(array $employeeUuids)
+    public function findEmployeeIds(array $employeeUuids): array
     {
-        try {
-            $employees = Employee::whereIn('uuid', $employeeUuids)->get();
-            if ($employees->count() != count($employeeUuids)) {
-                throw new Exception('Un ou plusieurs employés non trouvés.');
-            }
-            return $employees->pluck('id')->toArray();
-        } catch (Exception $e) {
-            Log::error('Erreur lors de la récupération des identifiants des employés: ' . $e->getMessage());
-            throw new Exception('Impossible de récupérer les identifiants des employés.');
+        $employees = Employee::whereIn('uuid', $employeeUuids)->get();
+        if ($employees->count() != count($employeeUuids)) {
+            throw new Exception('Un ou plusieurs employés non trouvés.');
         }
+        return $employees->pluck('id')->toArray();
     }
 
 
-    public function findNoteByUuid($uuid)
-    {
-        return $this->repository->findNoteByUuid($uuid);
-    }
 
-    public function updateNote($uuid, array $data): ServiceNote
+    public function updateNote(ServiceNote $note, array $data): ServiceNote
     {
-        try {
-            $note = $this->findNoteByUuid($uuid);
-            DB::beginTransaction();
-            $note->update(array_filter($data, function ($key) {
-                return !in_array($key, ['employee_uuids', 'employee_uuids_to_remove']);
-            }, ARRAY_FILTER_USE_KEY));
 
-            // Gestion des destinataires selon audience_type
-            if (isset($data['audience_type'])) {
-                if ($data['audience_type'] === 'public') {
-                    $note->recipients()->detach(); // Supprime tous les destinataires spécifiques
-                } elseif ($data['audience_type'] === 'private' && isset($data['employee_uuids'])) {
-                    $this->syncParticipants($note, $data['employee_uuids'], $data['employee_uuids_to_remove'] ?? []);
-                }
-            } elseif (isset($data['employee_uuids']) || isset($data['employee_uuids_to_remove'])) {
-                // Si audience_type n'est pas modifié mais qu'on ajuste les destinataires
-                $this->syncParticipants($note, $data['employee_uuids'] ?? [], $data['employee_uuids_to_remove'] ?? []);
+        DB::beginTransaction();
+        $note->update(array_filter($data, function ($key) {
+            return !in_array($key, ['employee_uuids', 'employee_uuids_to_remove']);
+        }, ARRAY_FILTER_USE_KEY));
+
+        // Gestion des destinataires selon audience_type
+        if (isset($data['audience_type'])) {
+            if ($data['audience_type'] === 'public') {
+                $note->recipients()->detach();
+            } elseif ($data['audience_type'] === 'private' && isset($data['employee_uuids'])) {
+                $this->syncParticipants($note, $data['employee_uuids'], $data['employee_uuids_to_remove'] ?? []);
             }
-
-            DB::commit();
-
-            return $note->load('recipients');
-        } catch (Exception $e) {
-            DB::rollBack();
-            Log::error('Erreur lors de la mise à jour de la note de service: ' . $e->getMessage());
-            throw $e;
+        } elseif (isset($data['employee_uuids']) || isset($data['employee_uuids_to_remove'])) {
+            // Si audience_type n'est pas modifié mais qu'on ajuste les destinataires
+            $this->syncParticipants($note, $data['employee_uuids'] ?? [], $data['employee_uuids_to_remove'] ?? []);
         }
+
+        DB::commit();
+
+        return $note->load('recipients');
     }
 
-    public function deleteNote($uuid)
+    public function deleteNote(ServiceNote $note): bool
     {
-        $note = $this->findNoteByUuid($uuid);
         $note->recipients()->detach();
-        $note->delete();
+        return $note->delete();
     }
 
-    public function publishNote($uuid, array $data): ServiceNote
+    /**
+     * Publie une note.
+     *
+     * @param ServiceNote $note La note à publier.
+     * @param array $data Les données de la note.
+     * @return ServiceNote La note publiée.
+     */
+    public function publishNote(ServiceNote $note, array $data): ServiceNote
     {
-        try {
-            $note = $this->findNoteByUuid($uuid);
-            $employeeIds = !empty($data['employee_uuids']) ? $this->findEmployeeIds($data['employee_uuids']) : [];
-            $note->update([
-                'published_at' => now(),
-                'status' => 'published',
-                'is_published' => true
-            ]);
 
-            if (!empty($employeeIds)) {
-                $this->addParticipants($note, $data['employee_uuids']);
-            }
+        $employeeIds = !empty($data['employee_uuids']) ? $this->findEmployeeIds($data['employee_uuids']) : [];
+        $note->update([
+            'published_at' => now(),
+            'status' => 'published',
+            'is_published' => true
+        ]);
 
-            return $note->load('recipients');
-        } catch (Exception $e) {
-            Log::error('Erreur lors de la publication de la note: ' . $e->getMessage());
-            throw $e;
+        if (!empty($employeeIds)) {
+            $this->addParticipants($note, $data['employee_uuids']);
         }
+        return $note->load('recipients');
     }
 
-    public function disableNote($uuid)
+    /**
+     * Dépublie une note.
+     */
+    public function dispublishNote(ServiceNote $note): ServiceNote
     {
-        $note = $this->findNoteByUuid($uuid);
+        $note->update([
+            'published_at' => null,
+            'status' => 'unpublished',
+            'is_published' => false
+        ]);
+        return $note;
+    }
+
+    /**
+     * Désactive une note.
+     */
+    public function disableNote(ServiceNote $note): ServiceNote
+    {
         $note->update([
             'is_active' => false,
             'status' => 'disabled',
@@ -135,9 +125,11 @@ class ServiceNoteService
         return $note;
     }
 
-    public function enableNote($uuid)
+    /**
+     * Active une note.
+     */
+    public function enableNote(ServiceNote $note): ServiceNote
     {
-        $note = $this->findNoteByUuid($uuid);
         $note->update([
             'is_active' => true,
             'status' => 'enabled',
@@ -151,27 +143,22 @@ class ServiceNoteService
      */
     public function checkExpiredNotes()
     {
-        try {
-            $expiredNotes = ServiceNote::where('is_published', true)
-                ->where('is_active', true)
-                ->whereNotNull('expiration_date')
-                ->where('expiration_date', '<', now())
-                ->get();
+        $expiredNotes = ServiceNote::where('is_published', true)
+            ->where('is_active', true)
+            ->whereNotNull('expiration_date')
+            ->where('expiration_date', '<', now())
+            ->get();
 
-            foreach ($expiredNotes as $note) {
-                $note->update([
-                    'is_active' => false,
-                    'status' => 'disabled',
-                    'is_published' => false
-                ]);
-                Log::info('Note expirée désactivée', ['uuid' => $note->uuid, 'expiration_date' => $note->expiration_date]);
-            }
-
-            return count($expiredNotes);
-        } catch (Exception $e) {
-            Log::error('Erreur lors de la vérification des notes expirées: ' . $e->getMessage());
-            throw $e;
+        foreach ($expiredNotes as $note) {
+            $note->update([
+                'is_active' => false,
+                'status' => 'disabled',
+                'is_published' => false
+            ]);
+            Log::info('Note expirée désactivée', ['uuid' => $note->uuid, 'expiration_date' => $note->expiration_date]);
         }
+
+        return count($expiredNotes);
     }
 
     /**
@@ -179,45 +166,43 @@ class ServiceNoteService
      */
     public function disableExpiredNotes()
     {
-        try {
-            $expiredNotes = ServiceNote::where('is_published', true)
-                ->where('is_active', true)
-                ->whereNotNull('expiration_date')
-                ->where('expiration_date', '<', now())
-                ->get();
 
-            foreach ($expiredNotes as $note) {
-                $note->update([
-                    'is_active' => false,
-                    'status' => 'disabled',
-                    'updated_at' => now()
-                ]);
-                Log::info('Note expirée désactivée automatiquement', ['uuid' => $note->uuid, 'expiration_date' => $note->expiration_date]);
-            }
+        $expiredNotes = ServiceNote::where('is_published', true)
+            ->where('is_active', true)
+            ->whereNotNull('expiration_date')
+            ->where('expiration_date', '<', now())
+            ->get();
 
-            return count($expiredNotes);
-        } catch (Exception $e) {
-            Log::error('Erreur lors de la désactivation des notes expirées: ' . $e->getMessage());
-            throw $e;
+        foreach ($expiredNotes as $note) {
+            $note->update([
+                'is_active' => false,
+                'status' => 'disabled',
+                'updated_at' => now()
+            ]);
+            Log::info('Note expirée désactivée automatiquement', ['uuid' => $note->uuid, 'expiration_date' => $note->expiration_date]);
         }
+
+        return count($expiredNotes);
     }
 
+    /**
+     * Ajoute des participants à une note.
+     *
+     * @param ServiceNote $note La note concernée.
+     * @param array $employeeUuids Les UUIDs des employés à ajouter.
+     * @return ServiceNote La note mise à jour avec les nouveaux participants.
+     */
     public function addParticipants(ServiceNote $note, array $employeeUuids): ServiceNote
     {
-        try {
-            $existingEmployeeIds = $note->recipients()->pluck('employee_id')->toArray();
-            $employeeIds = $this->findEmployeeIds($employeeUuids); // Convertit UUIDs en IDs
-            $newEmployeeIds = array_diff($employeeIds, $existingEmployeeIds);
+        $existingEmployeeIds = $note->recipients()->pluck('employee_id')->toArray();
+        $employeeIds = $this->findEmployeeIds($employeeUuids); // Convertit UUIDs en IDs
+        $newEmployeeIds = array_diff($employeeIds, $existingEmployeeIds);
 
-            if (!empty($newEmployeeIds)) {
-                $note->recipients()->attach($newEmployeeIds, ['created_at' => now(), 'updated_at' => now()]);
-            }
-
-            return $note->load('recipients');
-        } catch (Exception $e) {
-            Log::error('Erreur lors de l\'ajout des participants: ' . $e->getMessage());
-            throw new Exception('Impossible d\'ajouter les participants.');
+        if (!empty($newEmployeeIds)) {
+            $note->recipients()->attach($newEmployeeIds, ['created_at' => now(), 'updated_at' => now()]);
         }
+
+        return $note->load('recipients');
     }
 
 
@@ -231,20 +216,15 @@ class ServiceNoteService
      */
     public function removeParticipants(ServiceNote $note, array $participantUuids): ServiceNote
     {
-        try {
-            $participantIds = $this->findEmployeeIds($participantUuids);
-            $existingParticipants = $note->recipients()->whereIn('employee_id', $participantIds)->pluck('employee_id')->toArray();
+        $participantIds = $this->findEmployeeIds($participantUuids);
+        $existingParticipants = $note->recipients()->whereIn('employee_id', $participantIds)->pluck('employee_id')->toArray();
 
-            if (empty($existingParticipants)) {
-                throw new Exception('Aucun participant trouvé pour suppression.');
-            }
-
-            $note->recipients()->detach($existingParticipants);
-            return $note->load('recipients');
-        } catch (Exception $e) {
-            Log::error('Erreur lors de la suppression des participants: ' . $e->getMessage());
-            throw new Exception('Impossible de supprimer les participants.');
+        if (empty($existingParticipants)) {
+            throw new Exception('Aucun participant trouvé pour suppression.');
         }
+
+        $note->recipients()->detach($existingParticipants);
+        return $note->load('recipients');
     }
 
     /**
@@ -266,7 +246,6 @@ class ServiceNoteService
         if (!empty($newEmployeeIds)) {
             $note->recipients()->attach($newEmployeeIds, ['created_at' => now(), 'updated_at' => now()]);
         }
-
         // Calcul des IDs à supprimer
         $idsToRemove = array_intersect($employeeIdsToRemove, $existingEmployeeIds);
         if (!empty($idsToRemove)) {

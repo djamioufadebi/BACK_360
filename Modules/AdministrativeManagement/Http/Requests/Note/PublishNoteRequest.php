@@ -18,6 +18,7 @@ class PublishNoteRequest extends FormRequest
         return [
             'employee_uuids' => ['nullable', 'array'],
             'employee_uuids.*' => ['exists:employees,uuid'],
+            'expiration_date' => ['nullable', 'date', 'after_or_equal:today'],
         ];
     }
 
@@ -25,6 +26,7 @@ class PublishNoteRequest extends FormRequest
     {
         return [
             'employee_uuids.*.exists' => 'L\'employé spécifié n\'existe pas.',
+            'expiration_date.after_or_equal' => 'La date d\'expiration doit être postérieure ou égale à aujourd\'hui.',
         ];
     }
 
