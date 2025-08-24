@@ -5,6 +5,8 @@ namespace Modules\AdministrativeManagement\Http\Requests\Announce;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Contracts\Validation\Validator;
 use Illuminate\Http\Exceptions\HttpResponseException;
+use Modules\AdministrativeManagement\Entities\Announce;
+use Illuminate\Database\Eloquent\ModelNotFoundException;
 
 class StoreAnnounceRequest extends FormRequest
 {
@@ -18,6 +20,14 @@ class StoreAnnounceRequest extends FormRequest
         return true;
     }
 
+    protected function prepareForValidation()
+    {
+
+        $this->merge([
+            'is_active' => filter_var($this->is_active, FILTER_VALIDATE_BOOLEAN),
+            'is_archived' => filter_var($this->is_archived, FILTER_VALIDATE_BOOLEAN),
+        ]);
+    }
     /**
      * Get the validation rules that apply to the request.
      *
@@ -26,15 +36,15 @@ class StoreAnnounceRequest extends FormRequest
     public function rules()
     {
         return [
-            'title' => ['required', 'string', 'max:255'],
+            'title' => ['required', 'string', 'max:255', 'unique:announces,title'],
             'content' => ['required', 'string'],
             'priority' => ['required', 'string', 'in:low,medium,high'],
             'category' => ['nullable', 'string'],
             'visibility_scope' => ['nullable', 'string', 'in:public,internal,department'],
             'target_departments' => ['nullable', 'array'],
-            'publish_at' => ['nullable', 'date'],
+            'publish_at' => ['nullable'],
             'is_active' => ['nullable', 'boolean'],
-            'expiration_date' => ['nullable', 'date', 'after_or_equal:publish_at'],
+            'expiration_date' => ['nullable', 'after_or_equal:publish_at'],
             'is_archived' => ['nullable', 'boolean'],
             'file_path' => ['nullable', 'string'],
         ];
@@ -49,6 +59,7 @@ class StoreAnnounceRequest extends FormRequest
     {
         return [
             'title.required' => 'Le champ titre est requis.',
+            'title.unique' => 'Le titre de l\'annonce doit être unique.',
             'content.required' => 'Le champ contenu est requis.',
             'priority.required' => 'Le champ priorité est requis.',
             'priority.in' => 'La priorité doit être "low", "medium" ou "high".',
@@ -63,22 +74,5 @@ class StoreAnnounceRequest extends FormRequest
             'published_by.required' => 'Le champ utilisateur publiant est requis.',
             'published_by.exists' => 'L\'utilisateur spécifié n\'existe pas.',
         ];
-    }
-
-    /**
-     * Handle a failed validation attempt.
-     *
-     * @param  \Illuminate\Contracts\Validation\Validator  $validator
-     * @return void
-     *
-     * @throws \Illuminate\Http\Exceptions\HttpResponseException
-     */
-    protected function failedValidation(Validator $validator)
-    {
-        throw new HttpResponseException(response()->json([
-            'success' => false,
-            'message' => 'Les données fournies ne sont pas valides.',
-            'errors' => $validator->errors(),
-        ], 422));
     }
 }

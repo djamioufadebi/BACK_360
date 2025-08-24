@@ -4,6 +4,7 @@ namespace Modules\AdministrativeManagement\Transformers\Announce;
 
 use Carbon\Carbon;
 use Illuminate\Http\Resources\Json\JsonResource;
+use Modules\HRManagement\Transformers\Employee\EmployeeResource;
 
 class AnnounceResource extends JsonResource
 {
@@ -31,11 +32,10 @@ class AnnounceResource extends JsonResource
             'published_by' => $this->published_by,
             'status' => $this->status,
             'file_path' => $this->file_path,
-            'publish_at' => $this->publish_at ? Carbon::parse($this->publish_at)->format('Y-m-d H:i:s') : null,
-            'expiration_date' => $this->expiration_date ? Carbon::parse($this->expiration_date)->format('Y-m-d H:i:s') : null,
-            'created_at' => $this->created_at ? $this->created_at->format('Y-m-d H:i:s') : null,
-            /* 'created_by' => $this->when(auth()->check() && auth()->user()->hasRole('admin'), $this->created_by),
-            'updated_by' => $this->when(auth()->check() && auth()->user()->hasRole('admin'), $this->updated_by), */
+            'publish_at' => $this->publish_at?->format('Y-m-d H:i:s'),
+            'expiration_date' => $this->expiration_date?->format('Y-m-d H:i:s'),
+            'created_at' => $this->created_at?->format('Y-m-d H:i:s'),
+            'created_by' => new EmployeeResource($this->whenLoaded('creator'))
         ];
     }
 }

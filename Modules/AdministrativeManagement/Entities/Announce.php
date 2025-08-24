@@ -49,6 +49,16 @@ class Announce extends Model
         return $this->belongsTo(User::class, 'published_by');
     }
 
+    public function creator()
+    {
+        return $this->belongsTo(User::class, 'created_by');
+    }
+
+    public function editor()
+    {
+        return $this->belongsTo(User::class, 'updated_by');
+    }
+
     /**
      * Obtenir le nom de la colonne pour la résolution implicite du modèle de route.
      * C'est la méthode clé pour le Route Model Binding par UUID.

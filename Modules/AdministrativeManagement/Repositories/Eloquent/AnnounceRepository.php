@@ -2,6 +2,7 @@
 
 namespace Modules\AdministrativeManagement\Repositories\Eloquent;
 
+use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Log;
 use Modules\AdministrativeManagement\Entities\Announce;
@@ -61,17 +62,29 @@ class AnnounceRepository implements AnnounceInterface
 
     public function findByUuid($uuid): Announce
     {
-        return Announce::where('uuid', $uuid)->first();
+        $announce = Announce::where('uuid', $uuid)->first();
+        if (!$announce) {
+            throw new ModelNotFoundException('Annonce non trouvée');
+        }
+        return $announce;
     }
 
     public function findById($id): Announce
     {
-        return Announce::find($id);
+        $announce = Announce::find($id);
+        if (!$announce) {
+            throw new ModelNotFoundException('Annonce non trouvée');
+        }
+        return $announce;
     }
 
     public function findBySlug(string $slug): Announce
     {
-        return Announce::where('slug', $slug)->first();
+        $announce = Announce::where('slug', $slug)->first();
+        if (!$announce) {
+            throw new ModelNotFoundException('Annonce non trouvée');
+        }
+        return $announce;
     }
 
     public function update(Announce $announce, array $data): Announce

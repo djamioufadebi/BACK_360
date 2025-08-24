@@ -18,7 +18,7 @@ return new class extends Migration
             $table->uuid('uuid')->unique();
             $table->string('title', 255);
             $table->string('slug')->unique();
-            $table->text('content');
+            $table->longText('content');
             $table->string('priority')->default('medium');
             $table->string('category');
             //evitons les "enum"
@@ -32,6 +32,9 @@ return new class extends Migration
             //status
             $table->string('status')->default('draft');
             $table->boolean('is_archived')->default(false);
+            //  les nouvelles colonnes avec valeurs par défaut
+            $table->boolean('is_published')->default(false);
+            $table->boolean('is_active')->default(false);
             $table->string('file_path')->nullable();
             $table->foreign('published_by')->references('id')->on('users')->onDelete('cascade');
             $table->foreign('created_by')->references('id')->on('users')->onDelete('cascade');
