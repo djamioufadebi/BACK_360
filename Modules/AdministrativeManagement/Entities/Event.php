@@ -45,16 +45,13 @@ class Event extends Model
         'start_time' => 'datetime',
         'end_time' => 'datetime',
         'archived_at' => 'datetime',
-        'host_id' => 'integer',
-        'created_by' => 'integer',
-        'updated_by' => 'integer',
         'is_started' => 'boolean',
         'is_published' => 'boolean',
         'is_active' => 'boolean',
         'is_archived' => 'boolean',
-        'archived_by' => 'integer',
-        'published_by' => 'integer',
         'published_at' => 'datetime',
+        'created_at' => 'datetime',
+        'updated_at' => 'datetime'
     ];
 
 

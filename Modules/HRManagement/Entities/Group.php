@@ -20,6 +20,16 @@ class Group extends Model
         'updated_by',
     ];
 
+    protected $casts = [
+        'created_at' => 'datetime',
+        'updated_at' => 'datetime'
+    ];
+
+    public function employees(): BelongsToMany
+    {
+        return $this->belongsToMany(Employee::class);
+    }
+
     public function creator()
     {
         return $this->belongsTo(User::class, 'created_by');
@@ -29,12 +39,6 @@ class Group extends Model
     {
         return $this->belongsTo(User::class, 'updated_by');
     }
-
-    public function employees(): BelongsToMany
-    {
-        return $this->belongsToMany(Employee::class, 'employees_groups', 'group_id', 'employee_id');
-    }
-
 
     public function getRouteKeyName(): string
     {

@@ -6,12 +6,27 @@ use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Contracts\Validation\Validator;
 use Illuminate\Http\Exceptions\HttpResponseException;
 use Illuminate\Validation\Rule;
+use Modules\HRManagement\Entities\Employee;
 
 class UpdateGroupRequest extends FormRequest
 {
     public function authorize(): bool
     {
         return true;
+    }
+
+    protected function prepareForValidation()
+    {
+        if ($this->has('employees') && is_array($this->employees)) {
+            // On récupère les IDs des employés en fonction des UUIDs fournis
+            $employees = Employee::whereIn('uuid', $this->employees)
+                ->pluck('id')
+                ->toArray();
+
+            $this->merge([
+                'employees' => $employees,
+            ]);
+        }
     }
 
     public function rules(): array
@@ -27,8 +42,8 @@ class UpdateGroupRequest extends FormRequest
                 Rule::unique('groups')->ignore($ignore_id),
             ],
             'description' => 'nullable|string',
-            'employee_uuids' => 'nullable|array',
-            'employee_uuids.*' => 'exists:employees,uuid',
+            'employees' => 'nullable|array',
+            'employees.*' => 'required|integer|exists:employees,id',
         ];
     }
 
@@ -39,18 +54,9 @@ class UpdateGroupRequest extends FormRequest
             'name.max' => 'Le nom du groupe ne peut pas dépasser 100 caractères.',
             'name.unique' => 'Ce groupe existe déjà.',
             'description.string' => 'La description doit être une chaîne de caractères.',
-            'employee_uuids.array' => 'Les identifiants des employés doivent être un tableau.',
-            'employee_uuids.*.exists' => 'Un des identifiants des employés n\'existe pas.',
+            'employees.*.exists' => 'L\'un des employés sélectionnés n\'existe pas.',
         ];
     }
 
-    public function failedValidation(Validator $validator)
-    {
-        throw new HttpResponseException(response()->json([
-            'success' => false,
-            'error' => true,
-            'message' => "Erreur de validation",
-            'errorsList' => $validator->errors(),
-        ]));
-    }
+
 }

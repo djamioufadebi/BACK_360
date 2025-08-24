@@ -13,13 +13,13 @@ return new class extends Migration
      */
     public function up()
     {
-        Schema::create('employees_groups', function (Blueprint $table) {
+        Schema::create('employee_group', function (Blueprint $table) {
             $table->id();
             $table->unsignedBigInteger('employee_id');
             $table->unsignedBigInteger('group_id');
             $table->timestamps();
-            $table->foreign('employee_id')->references('id')->on('employees')->onDelete('cascade');
-            $table->foreign('group_id')->references('id')->on('groups')->onDelete('cascade');
+            $table->foreign('employee_id')->references('id')->on('employees');
+            $table->foreign('group_id')->references('id')->on('groups');
             $table->unique(['employee_id', 'group_id']);
         });
     }
@@ -31,6 +31,6 @@ return new class extends Migration
      */
     public function down()
     {
-        Schema::dropIfExists('employees_groups');
+        Schema::dropIfExists('employee_group');
     }
 };

@@ -4,7 +4,9 @@ namespace Modules\HRManagement\Http\Requests\Employee;
 
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Contracts\Validation\Validator;
+use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Http\Exceptions\HttpResponseException;
+use Modules\HRManagement\Entities\Department;
 
 class UpdateEmployeeRequest extends FormRequest
 {
@@ -13,19 +15,34 @@ class UpdateEmployeeRequest extends FormRequest
         return true;
     }
 
+    protected function prepareForValidation()
+    {
+        $department_id = Department::where('uuid', $this->input('department_uuid'))->value('id');
+
+        if (!$department_id) {
+            throw new ModelNotFoundException("Département non trouvé");
+        }
+
+        $this->merge([
+            'department_id' => $department_id,
+            'system_access' => filter_var($this->system_access, FILTER_VALIDATE_BOOLEAN),
+            'active' => filter_var($this->active, FILTER_VALIDATE_BOOLEAN),
+        ]);
+    }
+
     public function rules(): array
-        {
-           $employeeId = $this->employee ? $this->employee->id : null;
+    {
+        $employee_id = $this->employee ? $this->employee->id : null;
         return [
             'last_name' => 'nullable|string|max:50',
             'first_name' => 'nullable|string|max:50',
             'phone' => 'nullable|string|max:20',
-            'birthday' => 'nullable|date',
-            'email' => 'nullable|email|unique:employees,email,' . $employeeId . '|unique:users,email,' . ($this->employee->user?->id ?? ''),
+            'birthday' => 'nullable',
+            'email' => 'nullable|email|unique:employees,email,' . $employee_id . '|unique:users,email,' . ($this->employee->user?->id ?? ''),
             'department_uuid' => 'required|exists:departments,uuid',
-            'matricule' => 'nullable|string|max:20|unique:employees,matricule,' . $employeeId,
-            'cnss_number' => 'nullable|string|max:20|unique:employees,cnss_number,' . $employeeId,
-            'ifu' => 'nullable|string|max:20|unique:employees,ifu,' . $employeeId,
+            'matricule' => 'nullable|string|max:20|unique:employees,matricule,' . $employee_id,
+            'cnss_number' => 'nullable|string|max:20|unique:employees,cnss_number,' . $employee_id,
+            'ifu' => 'nullable|string|max:20|unique:employees,ifu,' . $employee_id,
             'marital_status' => 'nullable',
             'sex' => 'nullable|in:M,F',
             'address' => 'nullable|string|max:255',
@@ -114,5 +131,4 @@ class UpdateEmployeeRequest extends FormRequest
             'errorsList' => $validator->errors(),
         ]));
     }
-
 }

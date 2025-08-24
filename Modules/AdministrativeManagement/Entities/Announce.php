@@ -37,13 +37,11 @@ class Announce extends Model
         'publish_at' => 'datetime',
         'target_departments' => 'array',
         'expiration_date' => 'datetime',
-        'file_path' => 'string',
-        'created_by' => 'integer',
-        'updated_by' => 'integer',
-        'status' => 'string',
         'is_published' => 'boolean',
         'is_active' => 'boolean',
-        'is_archived' => 'boolean'
+        'is_archived' => 'boolean',
+        'created_at' => 'datetime',
+        'updated_at' => 'datetime'
     ];
 
     public function publishedBy()

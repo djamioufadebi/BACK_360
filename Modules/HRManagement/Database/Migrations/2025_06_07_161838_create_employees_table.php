@@ -34,7 +34,7 @@ return new class extends Migration
 
             $table->string('ifu', 50)->unique();
 
-            $table->enum('marital_status', ['single', 'married', 'divorced', 'widowed'])->nullable();
+            $table->string('marital_status', 40)->nullable();
 
             $table->enum('sex', ['M', 'F'])->nullable();
 
@@ -67,9 +67,9 @@ return new class extends Migration
 
             $table->foreign('department_id')->references('id')->on('departments')->onDelete('restrict');
 
-            $table->foreign('created_by')->references('id')->on('users')->onDelete('set null');
+            $table->foreign('created_by')->references('id')->on('users');
 
-            $table->foreign('updated_by')->references('id')->on('users')->onDelete('set null');
+            $table->foreign('updated_by')->references('id')->on('users');
         });
     }
 

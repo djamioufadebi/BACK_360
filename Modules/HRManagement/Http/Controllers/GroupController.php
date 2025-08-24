@@ -288,9 +288,9 @@ class GroupController extends Controller
      */
     public function addEmployeeToGroup(AddEmployeeRequest $request, Group $group)
     {
-        $employeeUuids = $request->validated()['employee_uuids'];
-        $group = $this->group_service->addEmployeeToGroup($group, $employeeUuids);
-        return successResponse('Employé ajouté au groupe avec succès', new GroupResource($group));
+        $employees = $request->validated()['employees'];
+        $group = $this->group_service->addEmployeesToGroup($group, $employees);
+        return successResponse('Employé(s) ajouté(s) au groupe avec succès', new GroupResource($group));
     }
 
     /**
@@ -318,47 +318,11 @@ class GroupController extends Controller
      *   "message": "Non autorisé."
      * }
      */
-    public function removeEmployeeFromGroup(Group $group, RemoveEmployeesFromGroupRequest $request)
+    public function removeEmployeeFromGroup(RemoveEmployeesFromGroupRequest $request, Group $group)
     {
-        $employeeUuids = $request->validated()['employee_uuids'];
-        $this->group_service->removeEmployeeFromGroup($group, $employeeUuids);
-        return successResponse('Employé supprimé du groupe avec succès', new GroupResource($group));
+        $employees = $request->validated()['employees'];
+        $this->group_service->removeEmployeesFromGroup($group, $employees);
+        return successResponse('Employé(s) supprimé(s) du groupe avec succès', new GroupResource($group));
     }
 
-    /**
-     * @group Administration - Groupes
-     * @subgroup Gestion des employés dans les groupes
-     *
-     * Supprimer plusieurs employés d'un groupe
-     *
-     * Supprime plusieurs employés d'un groupe en utilisant leurs UUIDs.
-     *
-     * @authenticated
-     * @urlParam group string required L'UUID du groupe. Exemple: 550e8400-e29b-41d4-a716-446655440000
-     * @bodyParam employee_uuids array required Les UUIDs des employés à supprimer. Exemple: ["550e8400-e29b-41d4-a716-446655440001", "2d8833aa-9fab-4..."]
-     *
-     * @response 200 {
-     * "success": true,
-     * "message": "Employés supprimés du groupe avec succès"
-     * }
-     * @response 404 {
-     * "success": false,
-     * "message": "Groupe ou employé(s) non trouvé(s)."
-     * }
-     * @response 401 {
-     * "success": false,
-     * "message": "Non autorisé."
-     * }
-     * @response 422 {
-     * "success": false,
-     * "message": "Validation error",
-     * "errors": {...}
-     * }
-     */
-    public function removeEmployeesFromGroup(Group $group, RemoveEmployeesFromGroupRequest $request)
-    {
-        $employeeUuids = $request->validated()['employee_uuids'];
-        $this->group_service->removeEmployeeFromGroup($group, $employeeUuids);
-        return successResponse('Employés supprimés du groupe avec succès', new GroupResource($group));
-    }
 }

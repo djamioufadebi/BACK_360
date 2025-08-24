@@ -27,13 +27,13 @@ class Discussion extends Model
     ];
 
     protected $casts = [
-        'created_by' => 'integer',
-        'description' => 'string',
-        'status' => 'string',
         'is_active' => 'boolean',
-        'updated_by' => 'integer',
         'is_archived' => 'boolean',
         'archived_at' => 'datetime',
+        'created_at' => 'datetime',
+        'updated_at' => 'datetime',
+        'created_at' => 'datetime',
+        'updated_at' => 'datetime'
     ];
 
     public function creator()
