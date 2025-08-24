@@ -3,14 +3,15 @@
 namespace Modules\AdministrativeManagement\Repositories\Contracts;
 
 use Illuminate\Http\Request;
+use Modules\AdministrativeManagement\Entities\Announce;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 
 interface AnnounceInterface
 {
-    public function getAllAnnounces(Request $request): AnonymousResourceCollection;
-    public function createAnnounce(array $data);
-    public function findAnnounceByUuid($uuid);
-    public function findAnnounceBySlug($slug);
-    public function updateAnnounce($uuid, array $data);
-    public function deleteAnnounce($uuid);
+    public function create(array $data): Announce;
+    public function all(Request $request): AnonymousResourceCollection;
+    public function findByUuid($uuid): Announce;
+    public function findById($id): Announce;
+    public function update(Announce $announce, array $data): Announce;
+    public function delete(Announce $announce): bool;
 }

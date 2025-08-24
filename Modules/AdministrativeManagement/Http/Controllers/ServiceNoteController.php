@@ -6,6 +6,7 @@ use Illuminate\Http\Request;
 use Illuminate\Routing\Controller;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Contracts\Support\Renderable;
+use Modules\AdministrativeManagement\Entities\ServiceNote;
 use Symfony\Component\HttpFoundation\Response;
 use Modules\AdministrativeManagement\Services\ServiceNoteService;
 use Modules\AdministrativeManagement\Http\Requests\AddRecipientRequest;
@@ -18,12 +19,7 @@ use Modules\AdministrativeManagement\Transformers\ServiceNote\ServiceNoteResourc
 
 class ServiceNoteController extends Controller
 {
-    protected ServiceNoteService $service_note;
-
-    public function __construct(ServiceNoteService $service_note)
-    {
-        $this->service_note = $service_note;
-    }
+    public function __construct(protected ServiceNoteService $service_note) {}
 
     /**
      * @group Administration - Notes de service
@@ -121,14 +117,8 @@ class ServiceNoteController extends Controller
      */
     public function store(StoreServiceNoteRequest $request)
     {
-        try {
-            $note = $this->service_note->createNote($request->validated());
-            Log::info('Note créée avec succès');
-            return createdResponse('Note créée avec succès', new ServiceNoteResource($note));
-        } catch (\Throwable $e) {
-            Log::error('Erreur lors de la création de la note: ' . $e->getMessage());
-            return response()->json(['success' => false, 'message' => 'Une erreur est survenue.'], Response::HTTP_INTERNAL_SERVER_ERROR);
-        }
+        $note = $this->service_note->createNote($request->validated());
+        return createdResponse('Note créée avec succès', new ServiceNoteResource($note));
     }
 
     /**
@@ -171,11 +161,10 @@ class ServiceNoteController extends Controller
      *   "message": "Note non trouvée."
      * }
      */
-    public function show($uuid)
+    public function show(ServiceNote $service_note)
     {
-        $note = $this->service_note->findNoteByUuid($uuid);
-        $note->load('recipients');
-        return successResponse('Détails de la note', new ServiceNoteResource($note));
+        $service_note->load('recipients');
+        return successResponse('Détails de la note', new ServiceNoteResource($service_note));
     }
 
     /**
@@ -206,15 +195,11 @@ class ServiceNoteController extends Controller
      *   "message": "Une erreur est survenue."
      * }
      */
-    public function update(UpdateServiceNoteRequest $request, $uuid)
+    public function update(UpdateServiceNoteRequest $request, ServiceNote $service_note)
     {
-        try {
-            $updatedNote = $this->service_note->updateNote($uuid, $request->validated());
-            return successResponse('Note mise à jour avec succès', new ServiceNoteResource($updatedNote));
-        } catch (\Throwable $e) {
-            Log::error('Erreur lors de la mise à jour de la note: ' . $e->getMessage());
-            return response()->json(['success' => false, 'message' => 'Une erreur est survenue.'], Response::HTTP_INTERNAL_SERVER_ERROR);
-        }
+
+        $serviceNote = $this->service_note->updateNote($service_note, $request->validated());
+        return successResponse('Note mise à jour avec succès', new ServiceNoteResource($serviceNote));
     }
 
 
@@ -241,15 +226,10 @@ class ServiceNoteController extends Controller
      *   "message": "Non autorisé."
      * }
      */
-    public function destroy($uuid)
+    public function destroy(ServiceNote $service_note)
     {
-        try {
-            $this->service_note->deleteNote($uuid);
-            return successResponse('Note supprimée avec succès');
-        } catch (\Throwable $e) {
-            Log::error('Erreur lors de la suppression de la note: ' . $e->getMessage());
-            return response()->json(['success' => false, 'message' => 'Note non trouvée.'], Response::HTTP_NOT_FOUND);
-        }
+        $this->service_note->deleteNote($service_note);
+        return successResponse('Note supprimée avec succès');
     }
 
     /**
@@ -276,16 +256,39 @@ class ServiceNoteController extends Controller
      *   "message": "Note non trouvée."
      * }
      */
-    public function publish(PublishNoteRequest $request, $uuid)
+    public function publish(PublishNoteRequest $request, ServiceNote $service_note)
     {
-        try {
-            $note = $this->service_note->publishNote($uuid, $request->validated());
-            return successResponse('Note publiée avec succès', new ServiceNoteResource($note));
-        } catch (\Throwable $e) {
-            Log::error('Erreur lors de la publication de la note: ' . $e->getMessage());
-            return response()->json(['success' => false, 'message' => 'Note non trouvée.'], Response::HTTP_NOT_FOUND);
-        }
+        $note = $this->service_note->publishNote($service_note, $request->validated());
+        return successResponse('Note publiée avec succès', new ServiceNoteResource($note));
     }
+
+    /**
+     * @group Administration - Notes de service
+     *
+     * Dépublie une note en définissant la date de publication à null.
+     *
+     * @authenticated
+     * @urlParam uuid string required L'UUID de la note. Exemple: 550e8400-e29b-41d4-a716-446655440000
+     *
+     * @response 200 {
+     *   "success": true,
+     *   "message": "Note dépubliée avec succès",
+     *   "data": {
+     *     "uuid": "550e8400-e29b-41d4-a716-446655440000",
+     *     "published_at": null
+     *   }
+     * }
+     * @response 404 {
+     *   "success": false,
+     *   "message": "Note non trouvée."
+     * }
+     */
+    public function dispublish(ServiceNote $service_note)
+    {
+        $note = $this->service_note->dispublishNote($service_note);
+        return successResponse('Note dépubliée avec succès', new ServiceNoteResource($note));
+    }
+
 
     /**
      * @group Administration - Notes de service
@@ -310,15 +313,10 @@ class ServiceNoteController extends Controller
      *   "message": "Note non trouvée."
      * }
      */
-    public function disable($uuid)
+    public function disable(ServiceNote $service_note)
     {
-        try {
-            $note = $this->service_note->disableNote($uuid);
-            return successResponse('Note désactivée avec succès', new ServiceNoteResource($note));
-        } catch (\Throwable $e) {
-            Log::error('Erreur lors de la désactivation de la note: ' . $e->getMessage());
-            return response()->json(['success' => false, 'message' => 'Note non trouvée.'], Response::HTTP_NOT_FOUND);
-        }
+        $serviceNote = $this->service_note->disableNote($service_note);
+        return successResponse('Note désactivée avec succès', new ServiceNoteResource($serviceNote));
     }
 
     /**
@@ -344,15 +342,10 @@ class ServiceNoteController extends Controller
      *   "message": "Note non trouvée."
      * }
      */
-    public function enable($uuid)
+    public function enable(ServiceNote $service_note)
     {
-        try {
-            $note = $this->service_note->enableNote($uuid);
-            return successResponse('Note activée avec succès', new ServiceNoteResource($note));
-        } catch (\Throwable $e) {
-            Log::error('Erreur lors de l\'activation de la note: ' . $e->getMessage());
-            return response()->json(['success' => false, 'message' => 'Note non trouvée.'], Response::HTTP_NOT_FOUND);
-        }
+        $note = $this->service_note->enableNote($service_note);
+        return successResponse('Note activée avec succès', new ServiceNoteResource($note));
     }
 
     /**
@@ -372,17 +365,10 @@ class ServiceNoteController extends Controller
      *   "message": "Impossible d'ajouter les participants."
      * }
      */
-    public function addRecipients(AddRecipientRequest $request, $uuid)
+    public function addRecipients(AddRecipientRequest $request, ServiceNote $service_note)
     {
-        try {
-            $note = $this->service_note->findNoteByUuid($uuid);
-            $data = $request->validated();
-            $note = $this->service_note->addParticipants($note, $data['employee_uuids']);
-            return successResponse('Participants ajoutés avec succès', new ServiceNoteResource($note));
-        } catch (\Throwable $e) {
-            Log::error('Erreur lors de l\'ajout des participants: ' . $e->getMessage());
-            return response()->json(['success' => false, 'message' => 'Impossible d\'ajouter les participants.'], Response::HTTP_INTERNAL_SERVER_ERROR);
-        }
+        $note = $this->service_note->addParticipants($service_note, $request->validated());
+        return successResponse('Participants ajoutés avec succès', new ServiceNoteResource($note));
     }
 
     /**
@@ -402,19 +388,11 @@ class ServiceNoteController extends Controller
      *   "message": "Impossible de retirer les participants."
      * }
      */
-    public function removeRecipients(RemoveRecipientRequest $request, $uuid)
+    public function removeRecipients(RemoveRecipientRequest $request, ServiceNote $service_note)
     {
-        try {
-            $note = $this->service_note->findNoteByUuid($uuid);
-            $data = $request->validated();
-            $note = $this->service_note->removeParticipants($note, $data['employee_uuids']);
-            return successResponse('Participants retirés avec succès', new ServiceNoteResource($note));
-        } catch (\Throwable $e) {
-            Log::error('Erreur lors du retrait des participants: ' . $e->getMessage());
-            return response()->json(['success' => false, 'message' => 'Impossible de retirer les participants.'], Response::HTTP_INTERNAL_SERVER_ERROR);
-        }
+        $note = $this->service_note->removeParticipants($service_note, $request->validated());
+        return successResponse('Participants retirés avec succès', new ServiceNoteResource($note));
     }
-
 
     /**
      * @group Administration - Notes de service
@@ -428,12 +406,7 @@ class ServiceNoteController extends Controller
      */
     public function checkExpiredNotes()
     {
-        try {
-            $count = $this->service_note->checkExpiredNotes();
-            return successResponse('Vérification terminée', ['expired_count' => $count]);
-        } catch (\Throwable $e) {
-            Log::error('Erreur lors de la vérification manuelle des notes expirées: ' . $e->getMessage());
-            return response()->json(['success' => false, 'message' => 'Une erreur est survenue.'], Response::HTTP_INTERNAL_SERVER_ERROR);
-        }
+        $count = $this->service_note->checkExpiredNotes();
+        return successResponse('Vérification terminée', ['expired_count' => $count]);
     }
 }

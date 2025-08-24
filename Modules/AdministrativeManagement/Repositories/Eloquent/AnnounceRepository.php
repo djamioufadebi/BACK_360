@@ -12,7 +12,7 @@ use Modules\AdministrativeManagement\Repositories\Contracts\AnnounceInterface;
 
 class AnnounceRepository implements AnnounceInterface
 {
-    public function getAllAnnounces(Request $request): AnonymousResourceCollection
+    public function all(Request $request): AnonymousResourceCollection
     {
         $query = Announce::query();
         $announces = customMultipleResearch(
@@ -54,31 +54,34 @@ class AnnounceRepository implements AnnounceInterface
         return AnnounceResource::collection($announces);
     }
 
-    public function createAnnounce(array $data)
+    public function create(array $data): Announce
     {
         return Announce::create($data);
     }
 
-    public function findAnnounceByUuid($uuid)
+    public function findByUuid($uuid): Announce
     {
-        return Announce::where('uuid', $uuid)->firstOrFail();
+        return Announce::where('uuid', $uuid)->first();
     }
 
-    public function findAnnounceBySlug($slug)
+    public function findById($id): Announce
     {
-        return Announce::where('slug', $slug)->firstOrFail();
+        return Announce::find($id);
     }
 
-    public function updateAnnounce($uuid, array $data)
+    public function findBySlug(string $slug): Announce
     {
-        $announce = $this->findAnnounceByUuid($uuid);
+        return Announce::where('slug', $slug)->first();
+    }
+
+    public function update(Announce $announce, array $data): Announce
+    {
         $announce->update($data);
         return $announce;
     }
 
-    public function deleteAnnounce($uuid)
+    public function delete(Announce $announce): bool
     {
-        $announce = $this->findAnnounceByUuid($uuid);
-        $announce->delete();
+        return $announce->delete();
     }
 }

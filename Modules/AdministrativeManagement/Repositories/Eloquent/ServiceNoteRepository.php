@@ -1,9 +1,11 @@
 <?php
 
 namespace Modules\AdministrativeManagement\Repositories\Eloquent;
+
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Log;
 
+use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Modules\AdministrativeManagement\Entities\ServiceNote;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Modules\AdministrativeManagement\Repositories\Contracts\ServiceNoteInterface;
@@ -11,16 +13,27 @@ use Modules\AdministrativeManagement\Transformers\ServiceNote\ServiceNoteResourc
 
 class ServiceNoteRepository implements ServiceNoteInterface
 {
-    public function getAllNotes(Request $request): AnonymousResourceCollection
+    public function all(Request $request): AnonymousResourceCollection
     {
-        $query = ServiceNote::query();
+        $query = ServiceNote::with(['recipients']);
         $notes = customMultipleResearch(
             $query,
             $request->only([
-            'q', 'filter_by_id', 'sort_by', 'sort_order', 'per_page'
+                'q',
+                'filter_by_id',
+                'sort_by',
+                'sort_order',
+                'per_page'
             ]),
             [
-            'title', 'description', 'content', 'status', 'created_by', 'updated_by', 'created_at', 'updated_at'
+                'title',
+                'description',
+                'content',
+                'status',
+                'created_by',
+                'updated_by',
+                'created_at',
+                'updated_at'
             ],
             'id'
         );
@@ -32,26 +45,37 @@ class ServiceNoteRepository implements ServiceNoteInterface
         return ServiceNoteResource::collection($notes);
     }
 
-    public function createNote(array $data)
+    public function create(array $data): ServiceNote
     {
         return ServiceNote::create($data);
     }
 
-    public function findNoteByUuid($uuid)
+    public function findByUuid($uuid): ServiceNote
     {
-        return ServiceNote::where('uuid', $uuid)->firstOrFail();
+        $service_note = ServiceNote::where('uuid', $uuid)->first();
+        if (!$service_note) {
+            throw new ModelNotFoundException('Note de service non trouvée');
+        }
+        return $service_note;
     }
 
-    public function updateNote($uuid, array $data)
+    public function findById($id): ServiceNote
     {
-        $note = $this->findNoteByUuid($uuid);
-        $note->update($data);
-        return $note;
+        $service_note = ServiceNote::find($id);
+        if (!$service_note) {
+            throw new ModelNotFoundException('Note de service non trouvée');
+        }
+        return $service_note;
     }
 
-    public function deleteNote($uuid)
+    public function update(ServiceNote $service_note, array $data): ServiceNote
     {
-        $note = $this->findNoteByUuid($uuid);
-        $note->delete();
+        $service_note->update($data);
+        return $service_note;
+    }
+
+    public function delete(ServiceNote $service_note): bool
+    {
+        return $service_note->delete();
     }
 }

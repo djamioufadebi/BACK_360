@@ -4,37 +4,33 @@ namespace Modules\AdministrativeManagement\Services;
 
 use Illuminate\Support\Str;
 use Illuminate\Http\Request;
+use Modules\AdministrativeManagement\Entities\Announce;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Modules\AdministrativeManagement\Repositories\Eloquent\AnnounceRepository;
 
 class AnnounceService
 {
-    protected AnnounceRepository $repository;
 
-    public function __construct(AnnounceRepository $repository)
-    {
-        $this->repository = $repository;
-    }
+    public function __construct(protected AnnounceRepository $repository) {}
 
     public function getAllAnnounces(Request $request): AnonymousResourceCollection
     {
-        return $this->repository->getAllAnnounces($request);
+        return $this->repository->all($request);
     }
 
-    public function createAnnounce(array $data)
+    public function createAnnounce(array $data): Announce
     {
         $data['slug'] = Str::slug($data['title']);
-        return $this->repository->createAnnounce($data);
+        return $this->repository->create($data);
     }
 
-    public function findAnnounceByUuid($uuid)
+    public function findById($id): Announce
     {
-        return $this->repository->findAnnounceByUuid($uuid);
+        return $this->repository->findById($id);
     }
 
-    public function updateAnnounce($uuid, array $data)
+    public function updateAnnounce(Announce $announce, array $data): Announce
     {
-        $announce = $this->findAnnounceByUuid($uuid);
         if (isset($data['title'])) {
             $data['slug'] = Str::slug($data['title']);
         }
@@ -42,15 +38,13 @@ class AnnounceService
         return $announce;
     }
 
-    public function deleteAnnounce($uuid)
+    public function deleteAnnounce(Announce $announce): bool
     {
-        $announce = $this->findAnnounceByUuid($uuid);
-        $announce->delete();
+        return $announce->delete();
     }
 
-    public function publishAnnounce($uuid)
+    public function publishAnnounce(Announce $announce)
     {
-        $announce = $this->findAnnounceByUuid($uuid);
         $announce->update([
             'published_by' => auth()->id(),
             'is_published' => true,
@@ -61,9 +55,19 @@ class AnnounceService
         return $announce;
     }
 
-    public function disableAnnounce($uuid)
+    public function unpublishAnnounce(Announce $announce)
     {
-        $announce = $this->findAnnounceByUuid($uuid);
+        $announce->update([
+            'published_by' => null,
+            'is_published' => false,
+            'publish_at' => null,
+            'status' => 'unpublished'
+        ]);
+        return $announce;
+    }
+
+    public function disableAnnounce(Announce $announce)
+    {
         $announce->update([
             'is_active' => false,
             'status' => 'disabled'
@@ -71,9 +75,8 @@ class AnnounceService
         return $announce;
     }
 
-    public function enableAnnounce($uuid)
+    public function enableAnnounce(Announce $announce)
     {
-        $announce = $this->findAnnounceByUuid($uuid);
         $announce->update([
             'is_active' => true,
             'status' => 'enabled'
@@ -81,9 +84,8 @@ class AnnounceService
         return $announce;
     }
 
-    public function archiveAnnounce($uuid)
+    public function archiveAnnounce(Announce $announce)
     {
-        $announce = $this->findAnnounceByUuid($uuid);
         $announce->update([
             'is_archived' => true,
             'archived_by' => auth()->id(),
