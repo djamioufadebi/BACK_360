@@ -17,7 +17,6 @@ class EventReportResource extends JsonResource
     public function toArray($request)
     {
         return [
-            'id' => $this->id,
             'uuid' => $this->uuid,
             'event_id' => $this->event_id,
             'event' => new EventResource($this->whenLoaded('event')),
@@ -33,9 +32,7 @@ class EventReportResource extends JsonResource
             'document_path' => $this->document_path ?? null,
             'attendance_sheet' => $this->attendance_sheet ?? null,
             'created_at' => $this->created_at ? $this->created_at->format('Y-m-d H:i:s') : null,
-            'updated_at' => $this->updated_at ? $this->updated_at->format('Y-m-d H:i:s') : null,
-            'created_by' => $this->when(auth()->check() && auth()->user()->hasRole('admin'), $this->created_by),
-            'updated_by' => $this->when(auth()->check() && auth()->user()->hasRole('admin'), $this->updated_by),
+            'created_by' => $this->when(auth()->check() && auth()->user()->hasRole('admin'), $this->created_by)
         ];
     }
 }

@@ -604,3 +604,5 @@ Stack trace:
 #32 C:\laragon\www\BnT-GROUP\backend\vendor\laravel\framework\src\Illuminate\Foundation\resources\server.php(16): require_once('C:\\laragon\\www\\...')
 #33 {main}  
 [2025-08-23 21:25:03] local.WARNING: Aucune donnée de note de service trouvée avec les filtres appliqués: []  
+[2025-08-24 08:44:59] local.INFO: Connexion réussie pour admin@inov360.com  
+[2025-08-24 08:45:52] local.WARNING: Aucune donnée d'annonce trouvée avec les filtres appliqués: []  

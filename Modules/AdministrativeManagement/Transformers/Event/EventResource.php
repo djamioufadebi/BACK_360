@@ -19,7 +19,7 @@ class EventResource extends JsonResource
     {
         return [
             'uuid' => $this->uuid,
-            'id' => $this->id,
+
             'title' => $this->title,
             'description' => $this->description,
             'type' => $this->type,
@@ -45,12 +45,8 @@ class EventResource extends JsonResource
             'recipients' => EventRecipientResource::collection($this->whenLoaded('recipients')),
 
             'created_at' => $this->created_at ? $this->created_at->format('Y-m-d H:i:s') : null,
-            'updated_at' => $this->updated_at ? $this->updated_at->format('Y-m-d H:i:s') : null,
             'created_by' => $this->when(auth()->check() && auth()->user()->hasRole('admin'), $this->created_by),
             'updated_by' => $this->when(auth()->check() && auth()->user()->hasRole('admin'), $this->updated_by),
         ];
-        /**'recipients' => $this->whenLoaded('recipients', function () {
-                return $this->recipients->isEmpty() ? [] : EmployeeResource::collection($this->recipients);
-            }, []), */
     }
 }

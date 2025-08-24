@@ -17,7 +17,7 @@ class AnnounceResource extends JsonResource
     {
         return [
             'uuid' => $this->uuid,
-            'id' => $this->id,
+
             'title' => $this->title,
             'slug' => $this->slug,
             'content' => $this->content,
@@ -33,10 +33,9 @@ class AnnounceResource extends JsonResource
             'file_path' => $this->file_path,
             'publish_at' => $this->publish_at ? Carbon::parse($this->publish_at)->format('Y-m-d H:i:s') : null,
             'expiration_date' => $this->expiration_date ? Carbon::parse($this->expiration_date)->format('Y-m-d H:i:s') : null,
-            'created_at' => $this->created_at ? Carbon::parse($this->created_at)->format('Y-m-d H:i:s') : null,
-            'updated_at' => $this->updated_at ? Carbon::parse($this->updated_at)->format('Y-m-d H:i:s') : null,
-            'created_by' => $this->when(auth()->check() && auth()->user()->hasRole('admin'), $this->created_by),
-            'updated_by' => $this->when(auth()->check() && auth()->user()->hasRole('admin'), $this->updated_by),
+            'created_at' => $this->created_at ? $this->created_at->format('Y-m-d H:i:s') : null,
+            /* 'created_by' => $this->when(auth()->check() && auth()->user()->hasRole('admin'), $this->created_by),
+            'updated_by' => $this->when(auth()->check() && auth()->user()->hasRole('admin'), $this->updated_by), */
         ];
     }
 }

@@ -20,7 +20,6 @@ class DiscussionResource extends JsonResource
     {
 
         return [
-            'id' => $this->id,
             'uuid' => $this->uuid,
             'title' => $this->title,
             'description' => $this->description,
@@ -28,8 +27,7 @@ class DiscussionResource extends JsonResource
             'is_active' => $this->is_active,
             'is_archived' => $this->is_archived,
             'archived_at' => $this->archived_at,
-            'created_at' => $this->created_at,
-            'updated_at' => $this->updated_at,
+            'created_at' => $this->created_at ? $this->created_at->format('Y-m-d H:i:s') : null,
             'employee_count' => $this->whenLoaded('employees', fn() => $this->employees->count()),
             'employees' => $this->when(
                 $this->relationLoaded('employees'),
@@ -43,8 +41,6 @@ class DiscussionResource extends JsonResource
                 fn() => MessagesResource::collection($this->messages)
             ),
             'attachments' => AttachmentResource::collection($this->messages->attachments),
-            'created_by' => $this->when(auth()->check() && auth()->user()->hasRole('admin'), $this->created_by),
-            'updated_by' => $this->when(auth()->check() && auth()->user()->hasRole('admin'), $this->updated_by)
         ];
     }
 }
