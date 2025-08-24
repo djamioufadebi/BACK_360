@@ -23,33 +23,37 @@ class GroupService
     public function createGroup(array $data): Group
     {
         $group = $this->groupRepository->create($data);
-        if($data['employees']){
+        if ($data['employees']) {
             $this->addEmployeesToGroup($group, $data['employees']);
         }
-        return $group;
+        return $group->fresh(['employees']);
     }
-
 
     public function updateGroup(Group $group, array $data): Group
     {
         $group->update($data);
-        return $group;
+        if (isset($data['employees'])) {
+            $group->employees()->sync($data['employees']);
+        }
+        return $group->fresh(['employees']);
     }
 
 
     public function deleteGroup(Group $group): bool
     {
+        $group->employees()->detach();
         return $group->delete();
     }
 
 
-    public function addEmployeesToGroup(Group $group, array $employees): Group
+    private function addEmployeesToGroup(Group $group, array $employees): Group
     {
         $this->groupRepository->attachEmployees($group, $employees);
+
         return $group->fresh(['employees']);
     }
 
-    public function removeEmployeesFromGroup(Group $group, array $employees): Group
+    private function removeEmployeesFromGroup(Group $group, array $employees): Group
     {
         $this->groupRepository->detachEmployees($group, $employees);
         return $group->fresh(['employees']);

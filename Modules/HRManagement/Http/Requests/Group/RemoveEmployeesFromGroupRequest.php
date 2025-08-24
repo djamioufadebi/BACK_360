@@ -3,8 +3,7 @@
 namespace Modules\HRManagement\Http\Requests\Group;
 
 use Illuminate\Foundation\Http\FormRequest;
-use Illuminate\Contracts\Validation\Validator;
-use Illuminate\Http\Exceptions\HttpResponseException;
+use Modules\HRManagement\Entities\Employee;
 
 class RemoveEmployeesFromGroupRequest extends FormRequest
 {
@@ -13,38 +12,43 @@ class RemoveEmployeesFromGroupRequest extends FormRequest
         return true;
     }
 
+    protected function prepareForValidation()
+    {
+        if ($this->has('employees') && is_array($this->employees)) {
+            // On récupère les IDs des employés en fonction des UUIDs fournis
+            $employees = Employee::whereIn('uuid', $this->employees)
+                ->pluck('id')
+                ->toArray();
+
+            $this->merge([
+                'employees' => $employees,
+            ]);
+        }
+    }
+
     public function rules(): array
     {
         return [
-            'employee_uuids' => 'required|array',
-            'employee_uuids.*' => 'required|string',
+            'employees' => 'required|array',
+            'employees.*' => 'required|integer|exists:employees,id',
         ];
     }
 
     public function messages(): array
     {
         return [
-            'employee_uuids.required' => 'L\'identifiant des employés est requis.',
-            'employee_uuids.array' => 'L\'identifiant des employés doit être un tableau.',
-            'employee_uuids.*.required' => 'L\'identifiant des employés est requis.',
-            'employee_uuids.*.string' => 'L\'identifiant des employés doit être une chaîne de caractères.',
+            'employees.required' => 'L\'identifiant des employés est requis.',
+            'employees.array' => 'L\'identifiant des employés doit être un tableau.',
+            'employees.*.required' => 'L\'identifiant des employés est requis.',
+            'employees.*.integer' => 'L\'identifiant des employés doit être un entier.',
+            'employees.*.exists' => 'L\'identifiant des employés doit exister.',
         ];
     }
 
     public function attributes(): array
     {
         return [
-            'employee_uuids' => 'identifiant des employés',
+            'employees' => 'identifiant des employés',
         ];
-    }
-
-    public function failedValidation(Validator $validator)
-    {
-        throw new HttpResponseException(response()->json([
-            'success' => false,
-            'error' => true,
-            'message' => "Erreur de validation",
-            'errorsList' => $validator->errors(),
-        ]));
     }
 }

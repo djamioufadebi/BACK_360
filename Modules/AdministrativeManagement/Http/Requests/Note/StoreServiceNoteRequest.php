@@ -3,6 +3,7 @@
 namespace Modules\AdministrativeManagement\Http\Requests\Note;
 
 use Illuminate\Foundation\Http\FormRequest;
+use Modules\HRManagement\Entities\Employee;
 use Illuminate\Contracts\Validation\Validator;
 use Illuminate\Http\Exceptions\HttpResponseException;
 
@@ -18,6 +19,20 @@ class StoreServiceNoteRequest extends FormRequest
         return true;
     }
 
+    protected function prepareForValidation()
+    {
+        if ($this->has('employees') && is_array($this->employees)) {
+            // On récupère les IDs des employés en fonction des UUIDs fournis
+            $employees = Employee::whereIn('uuid', $this->employees)
+                ->pluck('id')
+                ->toArray();
+
+            $this->merge([
+                'employees' => $employees,
+            ]);
+        }
+    }
+
     /**
      * Get the validation rules that apply to the request.
      *
@@ -29,11 +44,11 @@ class StoreServiceNoteRequest extends FormRequest
             'title' => ['required', 'string', 'max:255'],
             'content' => ['required', 'string'],
             'audience_type' => ['nullable', 'string', 'in:public,private'],
-            'published_at' => ['nullable', 'date'],
+            'published_at' => ['nullable'],
             'is_published' => ['nullable', 'boolean'],
-            'expiration_date' => ['nullable', 'date', 'after_or_equal:published_at'],
-            'employee_uuids' => ['nullable', 'array', 'required_if:audience_type,private'],
-            'employee_uuids.*' => ['exists:employees,uuid'],
+            'expiration_date' => ['nullable', 'after_or_equal:published_at'],
+            'employees' => ['nullable', 'array', 'required_if:audience_type,private', 'exists:employees,id'],
+            'employees.*' => ['exists:employees,id'],
         ];
     }
 
@@ -49,10 +64,9 @@ class StoreServiceNoteRequest extends FormRequest
             'content.required' => 'Le champ contenu est requis.',
             'audience_type.in' => 'Le type d\'audience doit être "public", "privé" ou "specific".',
             'expiration_date.after_or_equal' => 'La date d\'expiration doit être postérieure ou égale à la date de publication.',
-            'published_at.date' => 'La date de publication doit être une date valide.',
             'published_at.required_if' => 'La date de publication est requise pour un audience_type "private".',
-            'employee_uuids.required_if' => 'Les identifiants des employés sont requis pour un audience_type "private".',
-            'employee_uuids.*.exists' => 'L\'identifiant de l\'employé spécifié n\'existe pas.',
+            'employees.required_if' => 'Les identifiants des employés sont requis pour un audience_type "private".',
+            'employees.*.exists' => 'L\'employé spécifié n\'existe pas.',
         ];
     }
 }

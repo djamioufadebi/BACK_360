@@ -23,50 +23,51 @@ use Modules\AdministrativeManagement\Http\Controllers\ServiceNoteController;
 Route::prefix('v1')->middleware('auth:api')->group(function () {
     // Notes de service
     Route::apiResource('services-notes', ServiceNoteController::class)->except(['show']);
-    Route::get('services-notes/{uuid}', [ServiceNoteController::class, 'show'])->name('services-notes.show');
+    Route::get('services-notes/{serviceNote}/reports', [ServiceNoteController::class, 'show'])->name('services-notes.show');
 
     //add recipients to service_note
-    Route::put('services-notes/{uuid}/add-recipients', [ServiceNoteController::class, 'addRecipients'])->name('services-notes.add-recipients');
+    Route::put('services-notes/{serviceNote}/add-recipients', [ServiceNoteController::class, 'addRecipients'])->name('services-notes.add-recipients');
+
     //remove recipient
-    Route::put('services-notes/{uuid}/remove-recipients', [ServiceNoteController::class, 'removeRecipients'])->name('services-notes.remove-recipients');
+    Route::put('services-notes/{serviceNote}/remove-recipients', [ServiceNoteController::class, 'removeRecipients'])->name('services-notes.remove-recipients');
 
 
-    Route::put('services-notes/{uuid}/publish', [ServiceNoteController::class, 'publish'])->name('services-notes.publish');
-    Route::put('services-notes/{uuid}/disable', [ServiceNoteController::class, 'disable'])->name('services-notes.disable');
-    Route::put('services-notes/{uuid}/enable', [ServiceNoteController::class, 'enable'])->name('services-notes.enable');
-    Route::put('services-notes/{uuid}/archive', [ServiceNoteController::class, 'archive'])->name('services-notes.archive');
+    Route::put('services-notes/{serviceNote}/publish', [ServiceNoteController::class, 'publish'])->name('services-notes.publish');
+    Route::put('services-notes/{serviceNote}/disable', [ServiceNoteController::class, 'disable'])->name('services-notes.disable');
+    Route::put('services-notes/{serviceNote}/enable', [ServiceNoteController::class, 'enable'])->name('services-notes.enable');
+    Route::put('services-notes/{serviceNote}/archive', [ServiceNoteController::class, 'archive'])->name('services-notes.archive');
     ///api/services-notes/check-expired
     Route::put('services-notes/check-expired', [ServiceNoteController::class, 'checkExpiredNotes'])->name('services-notes.check-expired');
 
     // Annonces
     Route::apiResource('announces', AnnounceController::class)->except(['show']);
-    Route::get('announces/{uuid}', [AnnounceController::class, 'show'])->name('announces.show');
-    Route::put('announces/{uuid}/publish', [AnnounceController::class, 'publish'])->name('announces.publish');
-    Route::put('announces/{uuid}/disable', [AnnounceController::class, 'disable'])->name('announces.disable');
-    Route::put('announces/{uuid}/enable', [AnnounceController::class, 'enable'])->name('announces.enable');
-    Route::put('announces/{uuid}/archive', [AnnounceController::class, 'archive'])->name('announces.archive');
+    Route::get('announces/{announce}/reports', [AnnounceController::class, 'show'])->name('announces.show');
+    Route::put('announces/{announce}/publish', [AnnounceController::class, 'publish'])->name('announces.publish');
+    Route::put('announces/{announce}/disable', [AnnounceController::class, 'disable'])->name('announces.disable');
+    Route::put('announces/{announce}/enable', [AnnounceController::class, 'enable'])->name('announces.enable');
+    Route::put('announces/{announce}/archive', [AnnounceController::class, 'archive'])->name('announces.archive');
 
     // Événements
     Route::apiResource('events', EventController::class)->except(['show']);
-    Route::get('events/{uuid}', [EventController::class, 'show'])->name('events.show');
-    Route::post('events/{uuid}/reports', [EventController::class, 'storeReport']);
+    Route::get('events/{event}/reports', [EventController::class, 'show'])->name('events.show');
+    Route::post('events/{event}/reports', [EventController::class, 'storeReport']);
 
-    Route::apiResource('events/{uuid}/reports', EventReportController::class)->only(['index', 'show', 'update', 'destroy']);
+    Route::apiResource('events/{event}/reports', EventReportController::class)->only(['index', 'show', 'update', 'destroy']);
     //Event report validated
-    Route::put('events/{uuid}/reports/{reportId}/validate', [EventReportController::class, 'validateReport'])->name('events.reports.validate');
+    Route::put('events/{event}/reports/{reportId}/validate', [EventReportController::class, 'validateReport'])->name('events.reports.validate');
 
 
-    Route::put('events/{uuid}/publish', [EventController::class, 'publish'])->name('events.publish');
-    Route::put('events/{uuid}/disable', [EventController::class, 'disable'])->name('events.disable');
-    Route::put('events/{uuid}/enable', [EventController::class, 'enable'])->name('events.enable');
-    Route::put('events/{uuid}/complete', [EventController::class, 'complete'])->name('events.complete');
+    Route::put('events/{event}/publish', [EventController::class, 'publish'])->name('events.publish');
+    Route::put('events/{event}/disable', [EventController::class, 'disable'])->name('events.disable');
+    Route::put('events/{event}/enable', [EventController::class, 'enable'])->name('events.enable');
+    Route::put('events/{event}/complete', [EventController::class, 'complete'])->name('events.complete');
 
 
     //ajout des participants
-    Route::post('events/{uuid}/participants', [EventController::class, 'addParticipants'])->name('events.participants.add');
+    Route::post('events/{event}/participants', [EventController::class, 'addParticipants'])->name('events.participants.add');
 
 
-    Route::delete('events/{uuid}/participants/{participantId}', [EventController::class, 'removeParticipant'])->name('events.participants.remove');
+    Route::delete('events/{event}/participants/{participantId}', [EventController::class, 'removeParticipant'])->name('events.participants.remove');
 
 
     Route::apiResource('discussions', DiscussionController::class)->except(['create']);

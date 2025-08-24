@@ -3,6 +3,7 @@
 namespace Modules\AdministrativeManagement\Http\Requests\Note;
 
 use Illuminate\Foundation\Http\FormRequest;
+use Modules\HRManagement\Entities\Employee;
 use Illuminate\Contracts\Validation\Validator;
 use Illuminate\Http\Exceptions\HttpResponseException;
 
@@ -18,6 +19,20 @@ class UpdateServiceNoteRequest extends FormRequest
         return true;
     }
 
+    protected function prepareForValidation()
+    {
+        if ($this->has('employees') && is_array($this->employees)) {
+            // On récupère les IDs des employés en fonction des UUIDs fournis
+            $employees = Employee::whereIn('uuid', $this->employees)
+                ->pluck('id')
+                ->toArray();
+
+            $this->merge([
+                'employees' => $employees,
+            ]);
+        }
+    }
+
     /**
      * Get the validation rules that apply to the request.
      *
@@ -30,12 +45,12 @@ class UpdateServiceNoteRequest extends FormRequest
             'title' => ['required', 'string', 'max:255'],
             'content' => ['required', 'string'],
             'audience_type' => ['nullable', 'string', 'in:public,private'],
-            'published_at' => ['nullable', 'date'],
-            'expiration_date' => ['nullable', 'date', 'after_or_equal:published_at'],
-            'employee_uuids' => ['nullable', 'array', 'required_if:audience_type,private'],
-            'employee_uuids.*' => ['exists:employees,uuid'],
-            'employee_uuids_to_remove' => ['sometimes', 'array'],
-            'employee_uuids_to_remove.*' => ['exists:employees,uuid'],
+            'published_at' => ['nullable'],
+            'expiration_date' => ['nullable', 'after_or_equal:published_at'],
+            'employees' => ['nullable', 'array', 'required_if:audience_type,private'],
+            'employees.*' => ['exists:employees,id'],
+            'employees_to_remove' => ['sometimes', 'array'],
+            'employees_to_remove.*' => ['exists:employees,id'],
         ];
     }
 
@@ -53,16 +68,15 @@ class UpdateServiceNoteRequest extends FormRequest
 
             'expiration_date.after_or_equal' => 'La date d\'expiration doit être postérieure ou égale à la date de publication.',
 
-            'published_at.date' => 'La date de publication doit être une date valide.',
             'published_at.required_if' => 'La date de publication est requise pour un audience_type "private".',
 
             'created_by.exists' => 'L\'utilisateur spécifié n\'existe pas.',
 
-            'employee_uuids.required_if' => 'Les identifiants des employés sont requis pour un audience_type "private".',
+            'employees.required_if' => 'Les identifiants des employés sont requis pour un audience_type "private".',
 
-            'employee_uuids.*.exists' => 'L\'identifiant de l\'employé spécifié n\'existe pas.',
+            'employees.*.exists' => 'L\'employé spécifié n\'existe pas.',
 
-            'employee_uuids_to_remove.*.exists' => 'L\'identifiant de l\'employé à retirer n\'existe pas.',
+            'employees_to_remove.*.exists' => 'L\'employé à retirer n\'existe pas.',
         ];
     }
 }

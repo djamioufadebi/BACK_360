@@ -23,7 +23,8 @@ Route::prefix('v1/admin')
         Route::post('groups/{group}/employees', [GroupController::class, 'addEmployeeToGroup']);
 
         // Gestion des employés dans les groupes
-        Route::post('groups/{group}/employees', [GroupController::class, 'addEmployeeToGroup']);
+        //Route::post('groups/{group}/employees', [GroupController::class, 'addEmployeeToGroup']);
+        //Route::delete('groups/{group}/employees', [GroupController::class, 'removeEmployeesFromGroup']);
 
         // Départements
         Route::apiResource('departments', DepartmentController::class);
@@ -56,8 +57,6 @@ Route::prefix('v1/admin')
 //     Route::get('/employees/{employee}/edit', [EmployeeController::class, 'edit']);
 //     Route::put('/employees/{employee}', [EmployeeController::class, 'update']);
 //     Route::delete('/employees/{employee}', [EmployeeController::class, 'destroy']);
-
-
 
 //     // Routes existantes pour departments et employees...
 //     Route::apiResource('groups', GroupController::class);

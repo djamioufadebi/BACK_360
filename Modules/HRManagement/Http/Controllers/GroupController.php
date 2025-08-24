@@ -99,6 +99,7 @@ class GroupController extends Controller
      * @authenticated
      * @bodyParam name string required Le nom du groupe. Max 100 caractères. Exemple: IT Team
      * @bodyParam description string nullable La description du groupe. Exemple: Équipe informatique
+     * @bodyParam employees array nullable L'UUID des employés. Exemple: ["550e8400-e29b-41d4-a716-446655440000", "550e8400-e29b-41d4-a716-446655440001"]
      * @bodyParam created_by int required L'ID de l'utilisateur créateur. Doit exister dans la table users. Exemple: 1
      *
      * @response 201 {
@@ -109,6 +110,14 @@ class GroupController extends Controller
      *     "id": 1,
      *     "name": "IT Team",
      *     "description": "Équipe informatique",
+     *     "employees": [
+     *       {
+     *         "id": 1,
+     *         "uuid": "550e8400-e29b-41d4-a716-446655440001",
+     *         "last_name": "Doe",
+     *         "first_name": "John"
+     *       }
+     *     ],
      *     "created_by": 1,
      *     "created_at": "2025-08-11T06:00:00Z",
      *     "updated_at": "2025-08-11T06:00:00Z"
@@ -129,6 +138,7 @@ class GroupController extends Controller
     public function store(StoreGroupRequest $request)
     {
         $group = $this->group_service->createGroup($request->validated());
+        $group->loadMissing('employees');
         return createdResponse('Groupe créé avec succès', new GroupResource($group));
     }
 
@@ -171,6 +181,7 @@ class GroupController extends Controller
      */
     public function show(Group $group)
     {
+        $group->loadMissing('employees');
         return successResponse('Détails du groupe', new GroupResource($group));
     }
 
@@ -186,7 +197,7 @@ class GroupController extends Controller
      * @urlParam group string required L'UUID du groupe. Exemple: 550e8400-e29b-41d4-a716-446655440000
      * @bodyParam name string nullable Le nouveau nom du groupe. Max 100 caractères. Exemple: IT Team Updated
      * @bodyParam description string nullable La nouvelle description. Exemple: Équipe informatique mise à jour
-     * @bodyParam created_by int nullable L'ID de l'utilisateur créateur. Doit exister dans la table users. Exemple: 1
+     * @bodyParam employees array nullable L'UUID des employés. Exemple: ["550e8400-e29b-41d4-a716-446655440000", "550e8400-e29b-41d4-a716-446655440001"]
      *
      * @response 200 {
      *   "success": true,
@@ -196,7 +207,14 @@ class GroupController extends Controller
      *     "id": 1,
      *     "name": "IT Team Updated",
      *     "description": "Équipe informatique mise à jour",
-     *     "created_by": 1,
+     *     "employees": [
+     *       {
+     *         "id": 1,
+     *         "uuid": "550e8400-e29b-41d4-a716-446655440001",
+     *         "last_name": "Doe",
+     *         "first_name": "John"
+     *       }
+     *     ],
      *     "created_at": "2025-08-11T06:00:00Z",
      *     "updated_at": "2025-08-11T06:00:01Z"
      *   }
@@ -216,6 +234,7 @@ class GroupController extends Controller
     public function update(UpdateGroupRequest $request, Group $group)
     {
         $updatedGroup = $this->group_service->updateGroup($group, $request->validated());
+        $updatedGroup->loadMissing('employees');
         return successResponse('Groupe mis à jour avec succès', new GroupResource($updatedGroup));
     }
 
@@ -259,7 +278,7 @@ class GroupController extends Controller
      *
      * @authenticated
      * @urlParam group int required L'ID du groupe. Exemple: 1
-     * @bodyParam employee_id int required L'ID de l'employé. Exemple: 1
+     * @bodyParam employees array required L'UUID des employés. Exemple: ["550e8400-e29b-41d4-a716-446655440000", "550e8400-e29b-41d4-a716-446655440001"]
      *
      * @response 200 {
      *   "success": true,
@@ -286,12 +305,12 @@ class GroupController extends Controller
      *   "message": "L'employé est déjà dans ce groupe."
      * }
      */
-    public function addEmployeeToGroup(AddEmployeeRequest $request, Group $group)
+    /*public function addEmployeeToGroup(AddEmployeeRequest $request, Group $group)
     {
         $employees = $request->validated()['employees'];
         $group = $this->group_service->addEmployeesToGroup($group, $employees);
         return successResponse('Employé(s) ajouté(s) au groupe avec succès', new GroupResource($group));
-    }
+    }*/
 
     /**
      * @group Administration - Groupes
@@ -303,7 +322,7 @@ class GroupController extends Controller
      *
      * @authenticated
      * @urlParam group string required L'UUID du groupe. Exemple: 550e8400-e29b-41d4-a716-446655440000
-     * @urlParam employee string required L'UUID de l'employé. Exemple: 550e8400-e29b-41d4-a716-446655440001
+     * @urlParam employees array required L'UUID des employés. Exemple: ["550e8400-e29b-41d4-a716-446655440000", "550e8400-e29b-41d4-a716-446655440001"]
      *
      * @response 200 {
      *   "success": true,
@@ -318,11 +337,10 @@ class GroupController extends Controller
      *   "message": "Non autorisé."
      * }
      */
-    public function removeEmployeeFromGroup(RemoveEmployeesFromGroupRequest $request, Group $group)
+    /*public function removeEmployeesFromGroup(RemoveEmployeesFromGroupRequest $request, Group $group)
     {
-        $employees = $request->validated()['employees'];
+        $employees = $request->validated(['employees']);
         $this->group_service->removeEmployeesFromGroup($group, $employees);
         return successResponse('Employé(s) supprimé(s) du groupe avec succès', new GroupResource($group));
-    }
-
+    }*/
 }

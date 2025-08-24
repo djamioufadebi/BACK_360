@@ -19,7 +19,6 @@ class StoreGroupRequest extends FormRequest
             $employees = Employee::whereIn('uuid', $this->employees)
                 ->pluck('id')
                 ->toArray();
-
             $this->merge([
                 'employees' => $employees,
             ]);

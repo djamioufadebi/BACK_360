@@ -68,7 +68,8 @@ class DepartmentController extends Controller
      * @authenticated
      * @bodyParam name string required Le nom du département. Exemple: IT Department
      * @bodyParam description string nullable La description du département. Exemple: Département informatique
-     * @bodyParam department_manager string nullable Le nom du gestionnaire. Exemple: Alice Smith
+     * @bodyParam code string required Le code du département. Exemple: DEP-IT
+     * @bodyParam parent_uuid string nullable L'UUID du département parent. Exemple: 550e8400-e29b-41d4-a716-446655440000
      *
      * @response 201 {
      *   "success": true,
@@ -78,7 +79,8 @@ class DepartmentController extends Controller
      *     "uuid": "550e8400-e29b-41d4-a716-446655440000",
      *     "name": "IT Department",
      *     "description": "Département informatique",
-     *     "department_manager": "Alice Smith"
+     *     "code": "IT",
+     *     "parent_uuid": "550e8400-e29b-41d4-a716-446655440000"
      *   }
      * }
      * @response 422 {
@@ -110,7 +112,7 @@ class DepartmentController extends Controller
      *     "uuid": "550e8400-e29b-41d4-a716-446655440000",
      *     "name": "IT Department",
      *     "description": "Département informatique",
-     *     "department_manager": "Alice Smith"
+     *     "code": "DEP-IT"
      *   }
      * }
      * @response 404 {
@@ -119,6 +121,7 @@ class DepartmentController extends Controller
      */
     public function show(Department $department)
     {
+        $department->loadMissing('employees', 'parent', 'childrenRecursive');
         return successResponse('Détail du département.', new DepartmentResource($department));
     }
 
