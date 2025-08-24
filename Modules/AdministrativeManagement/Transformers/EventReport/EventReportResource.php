@@ -32,7 +32,6 @@ class EventReportResource extends JsonResource
             'document_path' => $this->document_path ?? null,
             'attendance_sheet' => $this->attendance_sheet ?? null,
             'created_at' => $this->created_at ? $this->created_at->format('Y-m-d H:i:s') : null,
-            'created_by' => $this->when(auth()->check() && auth()->user()->hasRole('admin'), $this->created_by)
         ];
     }
 }
