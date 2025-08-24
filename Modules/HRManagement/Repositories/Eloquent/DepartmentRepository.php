@@ -15,15 +15,14 @@ class DepartmentRepository implements DepartmentRepositoryInterface
 
     public function all(Request $request): AnonymousResourceCollection
     {
-        $query = Department::with(['childrenRecursive.parent', 'parent']);
-
-
-        //$query = Department::with('employees', 'parent');
+        $query = Department::with(['childrenRecursive.parent', 'parent', 'employees']);
 
         $searchTerm = $request->input('search');
         if ($searchTerm) {
             $query->where('name', 'LIKE', "%{$searchTerm}%");
         }
+
+        $query->orderByDesc('created_at');
 
         $perPage = $request->input('per_page', 10);
         $departments = $query->paginate($perPage);

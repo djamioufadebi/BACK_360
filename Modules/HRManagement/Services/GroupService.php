@@ -4,11 +4,8 @@ namespace Modules\HRManagement\Services;
 
 use Exception;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Log;
 use Modules\HRManagement\Entities\Group;
 
-use Modules\HRManagement\Entities\Employee;
-use Symfony\Component\HttpFoundation\Response;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Modules\HRManagement\Repositories\Eloquent\GroupRepository;
 
@@ -26,6 +23,9 @@ class GroupService
     public function createGroup(array $data): Group
     {
         $group = $this->groupRepository->create($data);
+        if($data['employees']){
+            $this->addEmployeesToGroup($group, $data['employees']);
+        }
         return $group;
     }
 
@@ -42,47 +42,16 @@ class GroupService
         return $group->delete();
     }
 
-    /*public function findEmployeeIds(array $employeeUuids)
-    {
-        $employees = Employee::whereIn('uuid', $employeeUuids)->get();
-        if ($employees->count() != count($employeeUuids)) {
-            throw new Exception('Un ou plusieurs employés non trouvés.');
-        }
-        return $employees->pluck('id')->toArray();
-    }*/
 
-
-    /*public function addEmployeeToGroup($groupId, $employeeUuid)
+    public function addEmployeesToGroup(Group $group, array $employees): Group
     {
-        $group = $this->groupRepository->findById($groupId);
-        $employeeId = $this->findEmployeeIds($employeeUuid);
-        if ($group->employees()->where('employee_id', $employeeId)->exists()) {
-            throw new \Exception('L\'employé est déjà dans ce groupe.', Response::HTTP_UNPROCESSABLE_ENTITY);
-        }
-        $group->employees()->attach($employeeId);
-        return $group->load('employees');
+        $this->groupRepository->attachEmployees($group, $employees);
+        return $group->fresh(['employees']);
     }
 
-
-    public function removeEmployeeFromGroup($groupId, $employeeUuid)
+    public function removeEmployeesFromGroup(Group $group, array $employees): Group
     {
-        $group = $this->groupRepository->findById($groupId);
-        $employeeId = $this->findEmployeeIds($employeeUuid);
-        if (!$group->employees()->where('employee_id', $employeeId)->exists()) {
-            throw new \Exception('L\'employé n\'est pas dans ce groupe.', Response::HTTP_NOT_FOUND);
-        }
-        $group->employees()->detach($employeeId);
-        return $group->load('employees');
+        $this->groupRepository->detachEmployees($group, $employees);
+        return $group->fresh(['employees']);
     }
-
-    public function removeEmployeesFromGroup($groupId, $employeeUuids)
-    {
-        $group = $this->groupRepository->findById($groupId);
-        $employeeIds = $this->findEmployeeIds($employeeUuids);
-        if (!$group->employees()->where('employee_id', $employeeIds)->exists()) {
-            throw new \Exception('L\'employé n\'est pas dans ce groupe.', Response::HTTP_NOT_FOUND);
-        }
-        $group->employees()->detach($employeeIds);
-        return $group->load('employees');
-    }*/
 }

@@ -14,7 +14,7 @@ use Modules\HRManagement\Repositories\Contracts\EmployeeRepositoryInterface;
 class EmployeeRepository implements EmployeeRepositoryInterface
 {
     use DynamicQueryTrait;
-    public function getAllEmployees(Request $request): AnonymousResourceCollection
+    public function all(Request $request): AnonymousResourceCollection
     {
 
         $query = Employee::with('department');
@@ -37,16 +37,13 @@ class EmployeeRepository implements EmployeeRepositoryInterface
             'sex',
             'system_access'
         ];
+        $query->orderByDesc('created_at');
 
         // Appliquer la recherche dynamique
         $query = $this->applyDynamicSearch($query, $request, $searchableColumns);
 
         // Appliquer la pagination et le tri
         $employees = $this->applyDynamicPagination($query, $request, $searchableColumns);
-
-        if ($employees->isEmpty()) {
-            Log::warning('Aucune donnée d\'employé trouvée avec les filtres appliqués.');
-        }
 
         return EmployeeResource::collection($employees);
     }
@@ -80,42 +77,38 @@ class EmployeeRepository implements EmployeeRepositoryInterface
         return EmployeeResource::collection($employee);
     }*/
 
-    public function createEmployee($data): Employee
+    public function create($data): Employee
     {
         return Employee::create($data);
     }
 
-    public function getEmployeeByUuid($uuid): Employee
+    public function findByUuid($uuid): Employee
     {
-        return Employee::where('uuid', $uuid)->firstOrFail();
-    }
-
-    public function getEmployeeById($id): Employee
-    {
-        return Employee::findOrFail($id);
-    }
-
-    public function updateEmployee($uuid, $data): Employee
-    {
-        $employee = $this->getEmployeeByUuid($uuid);
-
-        if (! $employee) {
+        $employee = Employee::where('uuid', $uuid)->first();
+        if (!$employee) {
             throw new ModelNotFoundException('Employé non trouvé');
         }
+        return $employee;
+    }
+
+    public function findById($id): Employee
+    {
+        $employee = Employee::find($id);
+        if (!$employee) {
+            throw new ModelNotFoundException('Employé non trouvé');
+        }
+        return $employee;
+    }
+
+    public function update(Employee $employee, $data): Employee
+    {
         $employee->update($data);
 
         return $employee;
     }
 
-    public function deleteEmployee($uuid): bool
+    public function delete(Employee $employee): bool
     {
-        $employee = $this->getEmployeeByUuid($uuid);
-
-        if (! $employee) {
-            throw new ModelNotFoundException('Employé non trouvé');
-        }
-        $deleted = $employee->delete();
-
-        return $deleted;
+        return $employee->delete();
     }
 }

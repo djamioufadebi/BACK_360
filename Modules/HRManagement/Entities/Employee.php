@@ -50,10 +50,12 @@ class Employee extends Model
      * @var array
      */
     protected $casts = [
-        'birthday' => 'date',
-        'seniority' => 'date',
+        'birthday' => 'datetime',
+        'seniority' => 'datetime',
         'active' => 'boolean',
         'system_access' => 'boolean',
+        'created_at' => 'datetime',
+        'updated_at' => 'datetime'
     ];
 
     /**
@@ -67,21 +69,15 @@ class Employee extends Model
         return 'uuid';
     }
 
-    /**
-     * department
-     *
-     * @return void
-     */
-    /*public function department(): BelongsTo
-    {
-        return $this->belongsTo(Department::class);
-    }*/
-
-
 
     public function department(): BelongsTo
     {
         return $this->belongsTo(Department::class);
+    }
+
+    public function groups(): BelongsToMany
+    {
+        return $this->belongsToMany(Group::class);
     }
 
 
@@ -93,5 +89,15 @@ class Employee extends Model
     public function user(): MorphOne
     {
         return $this->morphOne(User::class, 'target');
+    }
+
+    public function creator()
+    {
+        return $this->belongsTo(User::class, 'created_by');
+    }
+
+    public function editor()
+    {
+        return $this->belongsTo(User::class, 'updated_by');
     }
 }

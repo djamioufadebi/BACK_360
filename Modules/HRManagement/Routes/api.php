@@ -20,6 +20,11 @@ Route::prefix('v1/admin')
     ->middleware('auth:api')
     ->group(function () {
 
+        Route::post('groups/{group}/employees', [GroupController::class, 'addEmployeeToGroup']);
+
+        // Gestion des employés dans les groupes
+        Route::post('groups/{group}/employees', [GroupController::class, 'addEmployeeToGroup']);
+
         // Départements
         Route::apiResource('departments', DepartmentController::class);
         /*->middleware([
@@ -30,6 +35,10 @@ Route::prefix('v1/admin')
             ]);*/
 
         // Groupes
+        Route::apiResource('groups', GroupController::class);
+
+        Route::apiResource('employees', EmployeeController::class);
+
         Route::apiResource('groups', GroupController::class);
     });
 

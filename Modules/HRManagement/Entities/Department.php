@@ -28,6 +28,11 @@ class Department extends Model
         'updated_by',
     ];
 
+    protected $casts = [
+        'created_at' => 'datetime',
+        'updated_at' => 'datetime'
+    ];
+
     /**
      * Obtenir le nom de la colonne pour la résolution implicite du modèle de route.
      * C'est la méthode clé pour le Route Model Binding par UUID.

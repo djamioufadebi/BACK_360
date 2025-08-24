@@ -5,7 +5,9 @@ namespace Modules\HRManagement\Http\Requests\Employee;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Contracts\Validation\Validator;
+use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Http\Exceptions\HttpResponseException;
+use Modules\HRManagement\Entities\Department;
 
 class StoreEmployeeRequest extends FormRequest
 {
@@ -14,10 +16,25 @@ class StoreEmployeeRequest extends FormRequest
         return true;
     }
 
+    protected function prepareForValidation()
+    {
+        $department_id = Department::where('uuid', $this->input('department_uuid'))->value('id');
+
+        if (!$department_id) {
+            throw new ModelNotFoundException("Département non trouvé");
+        }
+
+        $this->merge([
+            'department_id' => $department_id,
+            'system_access' => filter_var($this->system_access, FILTER_VALIDATE_BOOLEAN),
+            'active' => filter_var($this->active, FILTER_VALIDATE_BOOLEAN),
+        ]);
+    }
+
     public function rules(): array
     {
         return [
-            'department_uuid' => 'required|exists:departments,uuid',
+            'department_id' => 'required|exists:departments,id',
             'matricule' => 'required|string|max:100|unique:employees,matricule',
             'cnss_number' => 'required|string|max:100|unique:employees,cnss_number',
             'last_name' => 'required|string|max:30',
@@ -28,7 +45,7 @@ class StoreEmployeeRequest extends FormRequest
             'marital_status' => 'nullable',
             'sex' => 'nullable|in:M,F',
             'address' => 'nullable|string',
-            'seniority' => 'nullable|date',
+            'seniority' => 'nullable',
             'picture_path' => 'nullable|string|max:255',
             'nationality' => 'nullable|string|max:50',
             'roles' => 'nullable|array',
@@ -36,7 +53,7 @@ class StoreEmployeeRequest extends FormRequest
             'contact_person' => 'nullable|string|max:100',
             'active' => 'required|boolean',
             'system_access' => 'nullable|boolean',
-            'birthday' => 'nullable|date|before:today|after:1900-01-01'
+            'birthday' => 'nullable|before:today|after:1900-01-01'
         ];
     }
 
@@ -48,10 +65,6 @@ class StoreEmployeeRequest extends FormRequest
     public function messages(): array
     {
         return [
-            /*'uuid.required' => 'L\'identifiant UUID est obligatoire.',
-            'uuid.uuid' => 'L\'UUID doit être un identifiant valide.',
-            'uuid.unique' => 'Cet UUID est déjà utilisé.',*/
-
             'department_uuid.required' => 'Le département est obligatoire.',
             'department_uuid.exists' => 'Le département sélectionné n\'existe pas.',
 
@@ -102,11 +115,8 @@ class StoreEmployeeRequest extends FormRequest
             'active.boolean' => 'Le statut actif doit être un booléen (true/false).',
             'system_access.required' => 'L\'accès système est obligatoire.',
             'system_access.boolean' => 'L\'accès système doit être un booléen (true/false).',
-            'birthday.date' => 'La date de naissance doit être une date valide.',
             'birthday.before' => 'La date de naissance doit être antérieure à aujourd\'hui.',
             'birthday.after' => 'La date de naissance doit être postérieure au 1er janvier 1900.',
-            'created_by.exists' => 'L\'utilisateur créateur n\'existe pas.',
-            'updated_by.exists' => 'L\'utilisateur modificateur n\'existe pas.',
         ];
     }
 

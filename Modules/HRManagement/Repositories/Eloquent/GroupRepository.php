@@ -15,6 +15,7 @@ class GroupRepository implements GroupRepositoryInterface
     public function all(Request $request): AnonymousResourceCollection
     {
         $query = Group::with('employees');
+        $query->orderByDesc('created_at');
 
         // Appliquer la recherche personnalisée sur les champs pertinents
         $groups = customMultipleResearch(
@@ -28,10 +29,6 @@ class GroupRepository implements GroupRepositoryInterface
             ],
             'id'
         );
-
-        if ($groups->isEmpty()) {
-            Log::warning('Aucune donnée de groupe trouvée avec les filtres appliqués: ' . json_encode($request->only(['q', 'filter_by_id', 'sort_by', 'sort_order', 'per_page'])));
-        }
 
         return GroupResource::collection($groups);
     }
@@ -69,5 +66,15 @@ class GroupRepository implements GroupRepositoryInterface
     public function delete(Group $group): bool
     {
         return $group->delete();
+    }
+
+    public function attachEmployees(Group $group, array $employee_ids): void
+    {
+        $group->employees()->syncWithoutDetaching($employee_ids);
+    }
+
+    public function detachEmployees(Group $group, array $employee_ids): void
+    {
+        $group->employees()->detach($employee_ids);
     }
 }

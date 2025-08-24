@@ -3,8 +3,7 @@
 namespace Modules\HRManagement\Http\Requests\Group;
 
 use Illuminate\Foundation\Http\FormRequest;
-use Illuminate\Contracts\Validation\Validator;
-use Illuminate\Http\Exceptions\HttpResponseException;
+use Modules\HRManagement\Entities\Employee;
 
 class AddEmployeeRequest extends FormRequest
 {
@@ -13,30 +12,33 @@ class AddEmployeeRequest extends FormRequest
         return true;
     }
 
+    protected function prepareForValidation()
+    {
+        if ($this->has('employees') && is_array($this->employees)) {
+            // On récupère les IDs des employés en fonction des UUIDs fournis
+            $employees = Employee::whereIn('uuid', $this->employees)
+                ->pluck('id')
+                ->toArray();
+
+            $this->merge([
+                'employees' => $employees,
+            ]);
+        }
+    }
+      
     public function rules(): array
     {
         return [
-            'employee_uuids' => 'required|array',
-            'employee_uuids.*' => 'exists:employees,uuid',
+            'employees' => 'required|array',
+            'employees.*' => 'required|integer|exists:employees,id',
         ];
     }
 
     public function messages(): array
     {
         return [
-            'employee_uuids.required' => 'Les identifiants des employés sont requis.',
-            'employee_uuids.array' => 'Les identifiants des employés doivent être un tableau.',
-            'employee_uuids.*.exists' => 'Un des identifiants des employés n\'existe pas.',
+            'employees.required' => 'Un employé au moins est obligatoire.',
+            'employees.*.exists' => 'L\'un des employés sélectionnés n\'existe pas.',
         ];
-    }
-
-    public function failedValidation(Validator $validator)
-    {
-        throw new HttpResponseException(response()->json([
-            'success' => false,
-            'error' => true,
-            'message' => "Erreur de validation",
-            'errorsList' => $validator->errors(),
-        ]));
     }
 }

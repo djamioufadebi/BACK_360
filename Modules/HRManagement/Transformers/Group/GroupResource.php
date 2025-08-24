@@ -19,11 +19,9 @@ class GroupResource extends JsonResource
             'uuid' => $this->uuid,
             'name' => $this->name,
             'description' => $this->description,
-            'created_at' => $this->created_at ? $this->created_at->format('Y-m-d H:i:s') : null,
-            //'employees' => EmployeeResource::collection($this->whenLoaded('employees')),
+            'employees' => EmployeeResource::collection($this->whenLoaded('employees')),
+            'created_at' => $this->created_at?->format('Y-m-d H:i:s'),           
             'created_by' => new EmployeeResource($this->whenLoaded('creator')),
-
-            //'employee_count' => $this->whenLoaded('employees', fn() => $this->employees->count()),
         ];
     }
 }
