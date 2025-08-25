@@ -12,6 +12,7 @@ use Modules\HRManagement\Repositories\Contracts\GroupRepositoryInterface;
 
 class GroupRepository implements GroupRepositoryInterface
 {
+    
     public function all(Request $request): AnonymousResourceCollection
     {
         $query = Group::with('employees');
@@ -32,7 +33,6 @@ class GroupRepository implements GroupRepositoryInterface
 
         return GroupResource::collection($groups);
     }
-
 
     public function create($data): Group
     {
