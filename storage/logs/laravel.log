@@ -42,3 +42,5 @@ Stack trace:
 #39 C:\laragon\www\BnT-GROUP\backend\public\index.php(51): Illuminate\Foundation\Http\Kernel->handle(Object(Illuminate\Http\Request))
 #40 C:\laragon\www\BnT-GROUP\backend\vendor\laravel\framework\src\Illuminate\Foundation\resources\server.php(16): require_once('C:\\laragon\\www\\...')
 #41 {main}  
+[2025-08-25 16:09:08] local.INFO: Rôles et permissions chargés avec succès  
+[2025-08-25 16:09:09] local.INFO: Administrateur créé avec succès : admin@inov360.com  
