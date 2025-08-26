@@ -47,7 +47,7 @@ class StoreServiceNoteRequest extends FormRequest
             'published_at' => ['nullable'],
             'is_published' => ['nullable', 'boolean'],
             'expiration_date' => ['nullable', 'after_or_equal:published_at'],
-            'employees' => ['nullable', 'array', 'required_if:audience_type,private', 'exists:employees,id'],
+            'employees' => ['nullable', 'array', 'exists:employees,id'],
             'document_path' => ['nullable'],
             'employees.*' => ['exists:employees,id'],
         ];
@@ -66,7 +66,6 @@ class StoreServiceNoteRequest extends FormRequest
             'audience_type.in' => 'Le type d\'audience doit être "public", "privé" ou "specific".',
             'expiration_date.after_or_equal' => 'La date d\'expiration doit être postérieure ou égale à la date de publication.',
             'published_at.required_if' => 'La date de publication est requise pour un audience_type "private".',
-            'employees.required_if' => 'Les identifiants des employés sont requis pour un audience_type "private".',
             'employees.*.exists' => 'L\'employé spécifié n\'existe pas.',
         ];
     }

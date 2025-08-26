@@ -78,10 +78,8 @@ class Employee extends Model
 
     public function groups(): BelongsToMany
     {
-        return $this->belongsToMany(Group::class);
+        return $this->belongsToMany(Group::class, 'employee_group', 'employee_id', 'group_id');
     }
-
-
 
 
     /**

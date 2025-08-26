@@ -47,7 +47,7 @@ class UpdateServiceNoteRequest extends FormRequest
             'audience_type' => ['nullable', 'string', 'in:public,private'],
             'published_at' => ['nullable'],
             'expiration_date' => ['nullable', 'after_or_equal:published_at'],
-            'employees' => ['nullable', 'array', 'required_if:audience_type,private'],
+            'employees' => ['nullable', 'array', 'exists:employees,id'],
             'employees.*' => ['exists:employees,id'],
             'document_path' => ['nullable'],
             'employees_to_remove' => ['sometimes', 'array'],
@@ -72,8 +72,6 @@ class UpdateServiceNoteRequest extends FormRequest
             'published_at.required_if' => 'La date de publication est requise pour un audience_type "private".',
 
             'created_by.exists' => 'L\'utilisateur spécifié n\'existe pas.',
-
-            'employees.required_if' => 'Les identifiants des employés sont requis pour un audience_type "private".',
 
             'employees.*.exists' => 'L\'employé spécifié n\'existe pas.',
 

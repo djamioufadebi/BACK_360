@@ -31,7 +31,7 @@ class StoreGroupRequest extends FormRequest
             'name' => 'required|string|unique:groups,name',
             'description' => 'nullable|string',
             'employees' => 'nullable|array',
-            'employees.*' => 'nullable|integer|exists:employees,id',
+            'employees.*' => 'nullable|exists:employees,id',
         ];
     }
 
@@ -44,7 +44,6 @@ class StoreGroupRequest extends FormRequest
             'name.unique' => 'Ce groupe existe déjà.',
             'description.string' => 'La description doit être une chaîne de caractères.',
             'employees.*.exists' => 'L\'un des employés sélectionnés n\'existe pas.',
-            'employees.*.integer' => 'Les employés doivent être des entiers.',
             'employees.*.required' => 'Les employés sont requis.',
         ];
     }

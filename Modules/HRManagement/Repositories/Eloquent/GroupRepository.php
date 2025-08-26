@@ -68,13 +68,13 @@ class GroupRepository implements GroupRepositoryInterface
         return $group->delete();
     }
 
-    public function attachEmployees(Group $group, array $employee_ids): void
+    public function attachEmployees(Group $group, array $employees): void
     {
-        $group->employees()->syncWithoutDetaching($employee_ids);
+        $group->employees()->syncWithoutDetaching($employees);
     }
 
-    public function detachEmployees(Group $group, array $employee_ids): void
+    public function detachEmployees(Group $group, array $employees): void
     {
-        $group->employees()->detach($employee_ids);
+        $group->employees()->detach($employees);
     }
 }
