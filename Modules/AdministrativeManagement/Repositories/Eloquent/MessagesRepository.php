@@ -4,13 +4,16 @@ namespace Modules\AdministrativeManagement\Repositories\Eloquent;
 
 use Illuminate\Support\Str;
 use Modules\AdministrativeManagement\Entities\Message;
+use Modules\AdministrativeManagement\Entities\Discussion;
+use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Modules\AdministrativeManagement\Entities\MessageAttachment;
+use Modules\AdministrativeManagement\Transformers\Message\MessagesResource;
 use Modules\AdministrativeManagement\Repositories\Contracts\MessageInterface;
 
 class MessagesRepository implements MessageInterface
 {
 
-    public function getAll(array $filters = [])
+    public function all(array $filters = []) : AnonymousResourceCollection
     {
         $query = Message::with(['attachments', 'sender', 'discussion']);
 
@@ -18,14 +21,14 @@ class MessagesRepository implements MessageInterface
             $query->where('discussion_id', $filters['discussion_id']);
         }
 
-        return $query->orderBy('sent_at', 'desc')->paginate(10);
+        return MessagesResource::collection($query->orderBy('sent_at', 'desc')->paginate(10));
     }
 
 
     /**
      * Créer un nouveau message
      */
-     public function create(array $data)
+     public function create(array $data) : Message
     {
         return Message::create([
             'uuid' => Str::uuid(),
@@ -40,7 +43,7 @@ class MessagesRepository implements MessageInterface
     /**
      * Récupérer un message par son UUID
      */
-    public function findByUuid(string $uuid)
+    public function findByUuid($uuid) : Message
     {
         return Message::with(['attachments', 'sender', 'discussion'])->where('uuid', $uuid)->first();
     }
@@ -48,7 +51,7 @@ class MessagesRepository implements MessageInterface
     /**
      * Mettre à jour un message
      */
-    public function update(string $uuid, array $data)
+    public function update($uuid, array $data) : ?Message
     {
         $message = $this->findByUuid($uuid);
         if ($message) {
@@ -61,9 +64,8 @@ class MessagesRepository implements MessageInterface
     /**
      * Supprimer un message
      */
-    public function delete(string $uuid)
+    public function delete(Message $message) : bool
     {
-        $message = $this->findByUuid($uuid);
         if ($message) {
             $message->delete();
             return true;
@@ -74,21 +76,20 @@ class MessagesRepository implements MessageInterface
     /**
      * Ajouter des pièces jointes à un message
      */
-    public function attachFiles(int $messageId, array $filePaths)
+    public function attachFiles(Message $message, array $filePaths)
     {
         foreach ($filePaths as $path) {
             MessageAttachment::create([
                 'uuid' => Str::uuid(),
-                'message_id' => $messageId,
+                'message_id' => $message->id,
                 'file_path' => $path,
             ]);
         }
     }
 
 
-    public function markAsRead(string $uuid)
+    public function markAsRead(Message $message)
     {
-        $message = $this->findByUuid($uuid);
         if ($message) {
             $message->update([
                 'read' => true,
@@ -99,9 +100,9 @@ class MessagesRepository implements MessageInterface
         return $message;
     }
 
-    public function getUnreadMessages(string $discussionUuid)
+    public function getUnreadMessages(Discussion $discussion)
     {
-        return Message::where('discussion_id', $discussionUuid)
+        return Message::where('discussion_id', $discussion->id)
             ->where('read', false)
             ->orderBy('sent_at', 'desc')
             ->get();
