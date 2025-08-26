@@ -4012,7 +4012,7 @@ Créer un nouveau courriel</h2>
     --form "assigned_to=16"\
     --form "status=architecto"\
     --form "deadline=architecto"\
-    --form "attachments=@C:\Users\pc\AppData\Local\Temp\phpDBA7.tmp" </code></pre></div>
+    --form "attachments=@C:\Users\pc\AppData\Local\Temp\php32C5.tmp" </code></pre></div>
 
 
 <div class="javascript-example">
@@ -4254,7 +4254,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
                value=""
                data-component="body">
     <br>
-<p>nullable Pièces jointes (PDF, DOC, DOCX, JPG, JPEG, PNG, max 10MB). Exemple: file1.pdf Example: <code>C:\Users\pc\AppData\Local\Temp\phpDBA7.tmp</code></p>
+<p>nullable Pièces jointes (PDF, DOC, DOCX, JPG, JPEG, PNG, max 10MB). Exemple: file1.pdf Example: <code>C:\Users\pc\AppData\Local\Temp\php32C5.tmp</code></p>
         </div>
                 <div style=" padding-left: 28px;  clear: unset;">
             <b style="line-height: 2;"><code>assigned_to</code></b>&nbsp;&nbsp;
@@ -4323,7 +4323,7 @@ Mettre à jour un courriel</h2>
     --form "assigned_to=16"\
     --form "status=architecto"\
     --form "deadline=architecto"\
-    --form "attachments=@C:\Users\pc\AppData\Local\Temp\phpDBA8.tmp" </code></pre></div>
+    --form "attachments=@C:\Users\pc\AppData\Local\Temp\php32E5.tmp" </code></pre></div>
 
 
 <div class="javascript-example">
@@ -4595,7 +4595,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
                value=""
                data-component="body">
     <br>
-<p>nullable Pièces jointes (PDF, DOC, DOCX, JPG, JPEG, PNG, max 10MB). Exemple: file1.pdf Example: <code>C:\Users\pc\AppData\Local\Temp\phpDBA8.tmp</code></p>
+<p>nullable Pièces jointes (PDF, DOC, DOCX, JPG, JPEG, PNG, max 10MB). Exemple: file1.pdf Example: <code>C:\Users\pc\AppData\Local\Temp\php32E5.tmp</code></p>
         </div>
                 <div style=" padding-left: 28px;  clear: unset;">
             <b style="line-height: 2;"><code>assigned_to</code></b>&nbsp;&nbsp;
@@ -11180,7 +11180,7 @@ Mettre à jour un message</h2>
     --header "Content-Type: multipart/form-data" \
     --header "Accept: application/json" \
     --form "content=architecto"\
-    --form "attachments[]=@C:\Users\pc\AppData\Local\Temp\phpDA3E.tmp" </code></pre></div>
+    --form "attachments[]=@C:\Users\pc\AppData\Local\Temp\php31BA.tmp" </code></pre></div>
 
 
 <div class="javascript-example">
@@ -22584,7 +22584,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
     \"last_name\": \"architecto\",
     \"first_name\": \"architecto\",
     \"phone\": \"architecto\",
-    \"birthday\": \"2118-12-07\",
+    \"birthday\": \"2054-06-02\",
     \"email\": \"gbailey@example.net\",
     \"department_uuid\": \"architecto\",
     \"roles\": [
@@ -22608,7 +22608,7 @@ let body = {
     "last_name": "architecto",
     "first_name": "architecto",
     "phone": "architecto",
-    "birthday": "2118-12-07",
+    "birthday": "2054-06-02",
     "email": "gbailey@example.net",
     "department_uuid": "architecto",
     "roles": [
@@ -22774,10 +22774,10 @@ You can check the Dev Tools console for debugging information.</code></pre>
 <i>optional</i> &nbsp;
                 <input type="text" style="display: none"
                               name="birthday"                data-endpoint="PUTapi-v1-admin-users--user_uuid-"
-               value="2118-12-07"
+               value="2054-06-02"
                data-component="body">
     <br>
-<p>validation.before validation.after. Example: <code>2118-12-07</code></p>
+<p>validation.before validation.after. Example: <code>2054-06-02</code></p>
         </div>
                 <div style=" padding-left: 28px;  clear: unset;">
             <b style="line-height: 2;"><code>email</code></b>&nbsp;&nbsp;
@@ -23159,7 +23159,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
     \"marital_status\": \"single\",
     \"sex\": \"M\",
     \"address\": \"architecto\",
-    \"seniority\": \"2025-08-26T07:49:00\",
+    \"seniority\": \"2025-08-26T08:02:29\",
     \"picture_path\": \"n\",
     \"nationality\": \"g\",
     \"contact_person\": \"z\",
@@ -23195,7 +23195,7 @@ let body = {
     "marital_status": "single",
     "sex": "M",
     "address": "architecto",
-    "seniority": "2025-08-26T07:49:00",
+    "seniority": "2025-08-26T08:02:29",
     "picture_path": "n",
     "nationality": "g",
     "contact_person": "z",
@@ -23476,10 +23476,10 @@ Must be one of:
 <i>optional</i> &nbsp;
                 <input type="text" style="display: none"
                               name="seniority"                data-endpoint="POSTapi-v1-admin-users"
-               value="2025-08-26T07:49:00"
+               value="2025-08-26T08:02:29"
                data-component="body">
     <br>
-<p>validation.date. Example: <code>2025-08-26T07:49:00</code></p>
+<p>validation.date. Example: <code>2025-08-26T08:02:29</code></p>
         </div>
                 <div style=" padding-left: 28px;  clear: unset;">
             <b style="line-height: 2;"><code>picture_path</code></b>&nbsp;&nbsp;
