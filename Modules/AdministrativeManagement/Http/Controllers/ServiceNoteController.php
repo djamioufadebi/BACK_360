@@ -117,7 +117,7 @@ class ServiceNoteController extends Controller
      */
     public function store(StoreServiceNoteRequest $request)
     {
-        dd($request->validated());
+
         $note = $this->service_note->createNote($request->validated());
         $note->loadMissing('recipients');
         return createdResponse('Note créée avec succès', new ServiceNoteResource($note));
