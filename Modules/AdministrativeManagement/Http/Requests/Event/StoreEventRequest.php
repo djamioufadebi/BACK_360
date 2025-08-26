@@ -46,7 +46,7 @@ class StoreEventRequest extends FormRequest
     {
         return [
             'title' => ['required', 'string', 'max:255'],
-            'description' => ['required', 'string'],
+            'description' => ['nullable', 'string'],
             'type' => ['required', 'string'],
             'status' => ['nullable', 'string'],
             'location' => ['nullable', 'string'],

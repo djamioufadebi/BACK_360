@@ -27,7 +27,7 @@ class ServiceNoteService
     {
         $note = $this->service_note_repository->create($data);
 
-        if (isset($data['employees']) && !empty($data['employees'])) {
+        if (isset($data['employees']) && count($data['employees']) > 0) {
             $this->addRecipients($note, $data['employees']);
         }
         return $note->fresh(['recipients']);
