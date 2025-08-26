@@ -19,7 +19,8 @@ class GroupResource extends JsonResource
             'uuid' => $this->uuid,
             'name' => $this->name,
             'description' => $this->description,
-            'employees' => EmployeeResource::collection($this->whenLoaded('employees')),
+            //'employees' => EmployeeResource::collection($this->whenLoaded('employees')),
+            'employees' => EmployeeResource::collection($this->whenLoaded('employees') ?? []),
             'created_at' => $this->created_at?->format('Y-m-d H:i:s'),           
             'created_by' => new EmployeeResource($this->whenLoaded('creator')),
         ];
