@@ -16,9 +16,7 @@ class MailHistoryLogResource extends JsonResource
     public function toArray($request)
     {
         return [
-
             'uuid' => $this->uuid,
-            'id' => $this->id,
             'mail_id' => $this->mail_id,
             'mail' => MailItemResource::make($this->whenLoaded('mail')),
             'details' => $this->details,

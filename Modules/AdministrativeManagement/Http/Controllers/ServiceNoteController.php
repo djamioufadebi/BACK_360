@@ -4,13 +4,10 @@ namespace Modules\AdministrativeManagement\Http\Controllers;
 
 use Illuminate\Http\Request;
 use Illuminate\Routing\Controller;
-use Illuminate\Support\Facades\Log;
-use Illuminate\Contracts\Support\Renderable;
-use Modules\AdministrativeManagement\Entities\ServiceNote;
 use Symfony\Component\HttpFoundation\Response;
+use Modules\AdministrativeManagement\Entities\ServiceNote;
 use Modules\AdministrativeManagement\Services\ServiceNoteService;
 use Modules\AdministrativeManagement\Http\Requests\AddRecipientRequest;
-
 use Modules\AdministrativeManagement\Http\Requests\RemoveRecipientRequest;
 use Modules\AdministrativeManagement\Http\Requests\Note\PublishNoteRequest;
 use Modules\AdministrativeManagement\Http\Requests\Note\StoreServiceNoteRequest;
@@ -19,7 +16,7 @@ use Modules\AdministrativeManagement\Transformers\ServiceNote\ServiceNoteResourc
 
 class ServiceNoteController extends Controller
 {
-    public function __construct(protected ServiceNoteService $service_note) {}
+    public function __construct(protected ServiceNoteService $service_note_service) {}
 
     /**
      * @group Administration - Notes de service
@@ -78,7 +75,7 @@ class ServiceNoteController extends Controller
      */
     public function index(Request $request)
     {
-        $notes = $this->service_note->getAllNotes($request);
+        $notes = $this->service_note_service->getAllNotes($request);
         return successResponse('Liste des notes', ServiceNoteResource::collection($notes));
     }
 
@@ -117,8 +114,7 @@ class ServiceNoteController extends Controller
      */
     public function store(StoreServiceNoteRequest $request)
     {
-        
-        $note = $this->service_note->createNote($request->validated());
+        $note = $this->service_note_service->createNote($request->validated());
         $note->loadMissing('recipients');
         return createdResponse('Note créée avec succès', new ServiceNoteResource($note));
     }
@@ -163,12 +159,17 @@ class ServiceNoteController extends Controller
      *   "message": "Note non trouvée."
      * }
      */
-    public function show(ServiceNote $services_notes)
+    public function show(ServiceNote $service_note)
     {
-        Log::info($services_notes);
+        $service_note->loadMissing('recipients');
+        return successResponse('Détails de la note', new ServiceNoteResource($service_note));
+    }
+    /*public function show($uuid)
+    {
+        $services_notes = $this->service_note->findNoteByUuid($uuid);
         $services_notes->loadMissing('recipients');
         return successResponse('Détails de la note', new ServiceNoteResource($services_notes));
-    }
+    }*/
 
     /**
      * @group Administration - Notes de service
@@ -198,11 +199,11 @@ class ServiceNoteController extends Controller
      *   "message": "Une erreur est survenue."
      * }
      */
-    public function update(UpdateServiceNoteRequest $request, ServiceNote $serviceNote)
+    public function update(UpdateServiceNoteRequest $request, ServiceNote $service_note)
     {
-        $serviceNote = $this->service_note->updateNote($serviceNote, $request->validated());
-        $serviceNote->loadMissing('recipients');
-        return successResponse('Note mise à jour avec succès', new ServiceNoteResource($serviceNote));
+        $service_note = $this->service_note_service->updateNote($service_note, $request->validated());
+        $service_note->loadMissing('recipients');
+        return successResponse('Note mise à jour avec succès', new ServiceNoteResource($service_note));
     }
 
 
@@ -229,9 +230,10 @@ class ServiceNoteController extends Controller
      *   "message": "Non autorisé."
      * }
      */
-    public function destroy(ServiceNote $serviceNote)
+        public function destroy($uuid)
     {
-        $this->service_note->deleteNote($serviceNote);
+        $service_note = $this->service_note_service->findNoteByUuid($uuid);
+        $this->service_note_service->deleteNote($service_note);
         return successResponse('Note supprimée avec succès');
     }
 
@@ -259,9 +261,9 @@ class ServiceNoteController extends Controller
      *   "message": "Note non trouvée."
      * }
      */
-    public function publish(PublishNoteRequest $request, ServiceNote $serviceNote)
+    public function publish(PublishNoteRequest $request, ServiceNote $service_note)
     {
-        $note = $this->service_note->publishNote($serviceNote, $request->validated());
+        $note = $this->service_note_service->publishNote($service_note, $request->validated());
         return successResponse('Note publiée avec succès', new ServiceNoteResource($note));
     }
 
@@ -290,10 +292,10 @@ class ServiceNoteController extends Controller
      *   "message": "Note non trouvée."
      * }
      */
-    public function disable(ServiceNote $serviceNote)
+    public function disable(ServiceNote $service_note)
     {
-        $serviceNote = $this->service_note->disableNote($serviceNote);
-        return successResponse('Note désactivée avec succès', new ServiceNoteResource($serviceNote));
+        $service_note = $this->service_note_service->disableNote($service_note);
+        return successResponse('Note désactivée avec succès', new ServiceNoteResource($service_note));
     }
 
     /**
@@ -319,9 +321,9 @@ class ServiceNoteController extends Controller
      *   "message": "Note non trouvée."
      * }
      */
-    public function enable(ServiceNote $serviceNote)
+    public function enable(ServiceNote $service_note)
     {
-        $note = $this->service_note->enableNote($serviceNote);
+        $note = $this->service_note_service->enableNote($service_note);
         return successResponse('Note activée avec succès', new ServiceNoteResource($note));
     }
 
@@ -342,9 +344,9 @@ class ServiceNoteController extends Controller
      *   "message": "Impossible d'ajouter les participants."
      * }
      */
-    public function addRecipients(AddRecipientRequest $request, ServiceNote $serviceNote)
+    public function addRecipients(AddRecipientRequest $request, ServiceNote $service_note)
     {
-        $note = $this->service_note->addRecipients($serviceNote, $request->validated());
+        $note = $this->service_note_service->addRecipients($service_note, $request->validated());
         return successResponse('Participants ajoutés avec succès', new ServiceNoteResource($note));
     }
 
@@ -365,9 +367,9 @@ class ServiceNoteController extends Controller
      *   "message": "Impossible de retirer les participants."
      * }
      */
-    public function removeRecipients(RemoveRecipientRequest $request, ServiceNote $serviceNote)
+    public function removeRecipients(RemoveRecipientRequest $request, ServiceNote $service_note)
     {
-        $note = $this->service_note->removeRecipients($serviceNote, $request->validated());
+        $note = $this->service_note_service->removeRecipients($service_note, $request->validated());
         return successResponse('Participants retirés avec succès', new ServiceNoteResource($note));
     }
 
@@ -383,7 +385,7 @@ class ServiceNoteController extends Controller
      */
     public function checkExpiredNotes()
     {
-        $count = $this->service_note->checkExpiredNotes();
+        $count = $this->service_note_service->checkExpiredNotes();
         return successResponse('Vérification terminée', ['expired_count' => $count]);
     }
 }

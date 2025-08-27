@@ -18,7 +18,7 @@ class EventRepository implements EventInterface
     use DynamicQueryTrait;
     public function all(Request $request): AnonymousResourceCollection
     {
-        $query = Event::with([ 'host', 'reports', 'recipients.employee']);
+        $query = Event::with([ 'host', 'reports', 'recipients']);
 
         // Définir les colonnes recherchables
         $searchableColumns = [

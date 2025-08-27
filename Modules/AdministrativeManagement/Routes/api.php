@@ -23,18 +23,18 @@ use Modules\AdministrativeManagement\Http\Controllers\ServiceNoteController;
 Route::prefix('v1')->middleware('auth:api')->group(function () {
 
     // Routes pour les Notes de Service
-    Route::apiResource('services-notes', ServiceNoteController::class);
+    Route::apiResource('service-notes', ServiceNoteController::class);
 
-    Route::prefix('services-notes')->group(function () {
-        Route::put('{services_notes}/add-recipients', [ServiceNoteController::class, 'addRecipients']);
-        Route::put('{services_notes}/remove-recipients', [ServiceNoteController::class, 'removeRecipients']);
-        Route::put('{services_notes}/publish', [ServiceNoteController::class, 'publish']);
-        Route::put('{services_notes}/disable', [ServiceNoteController::class, 'disable']);
-        Route::put('{services_notes}/enable', [ServiceNoteController::class, 'enable']);
-        Route::put('{services_notes}/archive', [ServiceNoteController::class, 'archive']);
+    Route::prefix('service-notes')->group(function () {
+        Route::put('{service_notes}/add-recipients', [ServiceNoteController::class, 'addRecipients']);
+        Route::put('{service_notes}/remove-recipients', [ServiceNoteController::class, 'removeRecipients']);
+        Route::put('{service_notes}/publish', [ServiceNoteController::class, 'publish']);
+        Route::put('{service_notes}/disable', [ServiceNoteController::class, 'disable']);
+        Route::put('{service_notes}/enable', [ServiceNoteController::class, 'enable']);
+        Route::put('{service_notes}/archive', [ServiceNoteController::class, 'archive']);
     });
 
-    Route::put('services-notes/check-expired', [ServiceNoteController::class, 'checkExpiredNotes']);
+    Route::put('service-notes/check-expired', [ServiceNoteController::class, 'checkExpiredNotes']);
 
     // Routes pour les Annonces
     Route::apiResource('announces', AnnounceController::class);

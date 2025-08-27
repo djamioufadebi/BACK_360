@@ -29,7 +29,7 @@ class EventService
         if (isset($data['employees']) && !empty($data['employees'])) {
             $this->addRecipient($event, $data['employees']);
         }
-        return $event->fresh('recipients.employee');
+        return $event->fresh('recipients');
     }
 
     public function updateEvent(Event $event, array $data)

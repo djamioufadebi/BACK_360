@@ -33,7 +33,6 @@ class EventResource extends JsonResource
             'is_archived' => $this->is_archived,
             'archived_by' => $this->archived_by,
             'location' => $this->location,
-            // Utilisation de start_time et end_time conformes à la migration
             'start_time' => $this->start_time?->format('Y-m-d H:i:s'),
             'end_time' => $this->end_time?->format('Y-m-d H:i:s'),
             'duration_minutes' => $this->duration_minutes,
@@ -41,8 +40,8 @@ class EventResource extends JsonResource
             'host_id' => $this->host_id,
             'event_tags' => $this->event_tags,
             'host' => new EmployeeResource($this->whenLoaded('host')),
-            // Gestion explicite du cas sans participants
-            'recipients' => EventRecipientResource::collection($this->whenLoaded('recipients')),
+            //'recipients' => EventRecipientResource::collection($this->whenLoaded('recipients')),
+            'recipients' => $this->whenLoaded('recipients') ? EmployeeResource::collection($this->whenLoaded('recipients')) : [],
 
             'created_at' => $this->created_at?->format('Y-m-d H:i:s'),
             'updated_at' => $this->updated_at?->format('Y-m-d H:i:s'),

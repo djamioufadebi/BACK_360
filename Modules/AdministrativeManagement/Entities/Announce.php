@@ -30,7 +30,7 @@ class Announce extends Model
         'status',
         'is_published',
         'is_active',
-        'is_archived',
+        'is_archived'
     ];
 
     protected $casts = [

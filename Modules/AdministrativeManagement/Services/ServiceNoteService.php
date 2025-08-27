@@ -33,6 +33,11 @@ class ServiceNoteService
         return $note->fresh(['recipients']);
     }
 
+    public function findNoteByUuid($uuid): ServiceNote
+    {
+        return $this->service_note_repository->findByUuid($uuid);
+    }
+
 
     public function updateNote(ServiceNote $note, array $data): ServiceNote
     {

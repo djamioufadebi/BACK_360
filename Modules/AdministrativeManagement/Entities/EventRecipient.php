@@ -24,12 +24,12 @@ class EventRecipient extends Model
 
     public function employee()
     {
-        return $this->belongsTo(Employee::class, 'employee_id', 'uuid');
+        return $this->belongsTo(Employee::class, 'employee_id');
     }
 
     public function event()
     {
-        return $this->belongsTo(Event::class, 'event_id', 'uuid');
+        return $this->belongsTo(Event::class, 'event_id');
     }
 
 
