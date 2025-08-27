@@ -3,6 +3,7 @@
 namespace Modules\AdministrativeManagement\Services;
 
 use Exception;
+use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
@@ -70,20 +71,24 @@ class ServiceNoteService
                 'published_at' => null,
                 'expiration_date' => null,
                 'status' => 'unpublished',
-                'is_published' => false
+                'is_published' => false,
+                'updated_at' => now()
             ]);
+            $note->recipients()->detach();
             return $note->fresh(['recipients']);
         }
         $note->update([
             'published_at' => now(),
             'expiration_date' => $data['expiration_date'],
             'status' => 'published',
-            'is_published' => true
+            'is_published' => true,
+            'updated_at' => now()
         ]);
 
         if (!empty($data['employees'])) {
             $this->addRecipients($note, $data['employees']);
         }
+
         return $note->fresh(['recipients']);
     }
 

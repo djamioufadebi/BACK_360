@@ -19,7 +19,6 @@ class ServiceNoteResource extends JsonResource
         return [
             'uuid' => $this->uuid,
             'title' => $this->title,
-            'description' => $this->description,
             'content' => $this->content,
             'audience_type' => $this->audience_type,
             'published_at' => $this->published_at?->format('Y-m-d H:i:s'),

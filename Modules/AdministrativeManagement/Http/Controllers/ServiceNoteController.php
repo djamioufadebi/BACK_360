@@ -263,10 +263,10 @@ class ServiceNoteController extends Controller
      */
     public function publish(PublishNoteRequest $request, ServiceNote $service_note)
     {
-        $note = $this->service_note_service->publishNote($service_note, $request->validated());
-        return successResponse('Note publiée avec succès', new ServiceNoteResource($note));
+        $service_note->loadMissing('recipients');
+        $publishedNote = $this->service_note_service->publishNote($service_note, $request->validated());
+        return successResponse('Note publiée avec succès', new ServiceNoteResource($publishedNote));
     }
-
 
 
     /**
