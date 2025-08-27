@@ -298,34 +298,6 @@ class ServiceNoteController extends Controller
         return successResponse('Note désactivée avec succès', new ServiceNoteResource($service_note));
     }
 
-    /**
-     * @group Administration - Notes de service
-     *
-     * Activer une note
-     *
-     * Active une note en mettant is_active à true.
-     *
-     * @authenticated
-     * @urlParam uuid string required L'UUID de la note. Exemple: 550e8400-e29b-41d4-a716-446655440000
-     *
-     * @response 200 {
-     *   "success": true,
-     *   "message": "Note activée avec succès",
-     *   "data": {
-     *     "uuid": "550e8400-e29b-41d4-a716-446655440000",
-     *     "is_active": true
-     *   }
-     * }
-     * @response 404 {
-     *   "success": false,
-     *   "message": "Note non trouvée."
-     * }
-     */
-    public function enable(ServiceNote $service_note)
-    {
-        $note = $this->service_note_service->enableNote($service_note);
-        return successResponse('Note activée avec succès', new ServiceNoteResource($note));
-    }
 
     /**
      * @group Administration - Notes de service

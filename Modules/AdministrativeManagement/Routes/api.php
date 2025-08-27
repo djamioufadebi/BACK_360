@@ -32,7 +32,6 @@ Route::prefix('v1')->middleware('auth:api')->group(function () {
         Route::put('{service_note}/remove-recipients', [ServiceNoteController::class, 'removeRecipients']);
         Route::put('{service_note}/publish', [ServiceNoteController::class, 'publish']);
         Route::put('{service_note}/disable', [ServiceNoteController::class, 'disable']);
-        Route::put('{service_note}/enable', [ServiceNoteController::class, 'enable']);
         Route::put('{service_note}/archive', [ServiceNoteController::class, 'archive']);
     });
 
@@ -45,7 +44,6 @@ Route::prefix('v1')->middleware('auth:api')->group(function () {
         Route::get('{announce}/reports', [AnnounceController::class, 'reportList']);
         Route::put('{announce}/publish', [AnnounceController::class, 'publish']);
         Route::put('{announce}/disable', [AnnounceController::class, 'disable']);
-        Route::put('{announce}/enable', [AnnounceController::class, 'enable']);
         Route::put('{announce}/archive', [AnnounceController::class, 'archive']);
     });
 
@@ -57,7 +55,6 @@ Route::prefix('v1')->middleware('auth:api')->group(function () {
         Route::post('{event}/reports', [EventController::class, 'storeReport']);
         Route::put('{event}/publish', [EventController::class, 'publish']);
         Route::put('{event}/disable', [EventController::class, 'disable']);
-        Route::put('{event}/enable', [EventController::class, 'enable']);
         Route::put('{event}/complete', [EventController::class, 'complete']);
         Route::post('{event}/participants', [EventController::class, 'addParticipants']);
         Route::delete('{event}/participants/{participantId}', [EventController::class, 'removeParticipant']);
@@ -81,7 +78,6 @@ Route::prefix('v1')->middleware('auth:api')->group(function () {
         Route::delete('{discussion}/participants', [DiscussionController::class, 'removeParticipants']);
         Route::put('{discussion}/messages/{message}/mark-as-read', [MessageController::class, 'markMessageAsRead']);
         Route::put('{discussion}/messages/{message}/disable', [MessageController::class, 'disableMessage']);
-        Route::put('{discussion}/messages/{message}/enable', [MessageController::class, 'enableMessage']);
         Route::get('{discussion}/search', [DiscussionController::class, 'searchMessages']);
         Route::put('{discussion}/archive', [DiscussionController::class, 'archive']);
         Route::get('{discussion}/unread-messages', [MessageController::class, 'getUnreadMessages']);

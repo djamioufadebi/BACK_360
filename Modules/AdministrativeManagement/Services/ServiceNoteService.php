@@ -97,26 +97,24 @@ class ServiceNoteService
      */
     public function disableNote(ServiceNote $note): ServiceNote
     {
-        $note->update([
-            'is_active' => false,
-            'status' => 'disabled',
-            'is_published' => false
-        ]);
-        return $note;
+        if ($note->is_active) {
+            $note->update([
+                'is_active' => false,
+                'status' => 'disabled',
+                'is_published' => false
+            ]);
+            $note->recipients()->detach();
+        }
+        else {
+            $note->update([
+                'is_active' => true,
+                'status' => 'enabled',
+                'is_published' => false
+            ]);
+        }
+        return $note->fresh(['recipients']);
     }
 
-    /**
-     * Active une note.
-     */
-    public function enableNote(ServiceNote $note): ServiceNote
-    {
-        $note->update([
-            'is_active' => true,
-            'status' => 'enabled',
-            'is_published' => false
-        ]);
-        return $note;
-    }
 
     /**
      * Vérifie et désactive les notes expirées.
