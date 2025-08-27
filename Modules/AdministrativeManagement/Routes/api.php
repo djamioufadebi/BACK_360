@@ -25,13 +25,15 @@ Route::prefix('v1')->middleware('auth:api')->group(function () {
     // Routes pour les Notes de Service
     Route::apiResource('service-notes', ServiceNoteController::class);
 
+    
+
     Route::prefix('service-notes')->group(function () {
-        Route::put('{service_notes}/add-recipients', [ServiceNoteController::class, 'addRecipients']);
-        Route::put('{service_notes}/remove-recipients', [ServiceNoteController::class, 'removeRecipients']);
-        Route::put('{service_notes}/publish', [ServiceNoteController::class, 'publish']);
-        Route::put('{service_notes}/disable', [ServiceNoteController::class, 'disable']);
-        Route::put('{service_notes}/enable', [ServiceNoteController::class, 'enable']);
-        Route::put('{service_notes}/archive', [ServiceNoteController::class, 'archive']);
+        Route::put('{service_note}/add-recipients', [ServiceNoteController::class, 'addRecipients']);
+        Route::put('{service_note}/remove-recipients', [ServiceNoteController::class, 'removeRecipients']);
+        Route::put('{service_note}/publish', [ServiceNoteController::class, 'publish']);
+        Route::put('{service_note}/disable', [ServiceNoteController::class, 'disable']);
+        Route::put('{service_note}/enable', [ServiceNoteController::class, 'enable']);
+        Route::put('{service_note}/archive', [ServiceNoteController::class, 'archive']);
     });
 
     Route::put('service-notes/check-expired', [ServiceNoteController::class, 'checkExpiredNotes']);
