@@ -26,27 +26,24 @@ class EventService
     public function createEvent(array $data): Event
     {
         $event = $this->event_repository->create($data);
-        if ($data['employees']) {
+        if (isset($data['employees']) && !empty($data['employees'])) {
             $this->addRecipient($event, $data['employees']);
         }
         return $event->fresh('recipients.employee');
     }
 
-    /**
-     * Mettre à jour un événement.
-     */
     public function updateEvent(Event $event, array $data)
     {
-        $event->update($data);
-        if (isset($data['employees'])) {
+        $event->update(array_diff_key($data, ['employees' => '']));
+        if (isset($data['employees']) && !empty($data['employees'])) {
             $event->recipients()->sync($data['employees']);
         }
-        return $event->fresh('recipients.employee');
+        return $event->fresh('recipients');
     }
 
     public function deleteEvent(Event $event): bool
     {
-        $event->recipients()->delete();
+        $event->recipients()->detach();
         $event->delete();
         return true;
     }
@@ -56,21 +53,17 @@ class EventService
         return $this->event_repository->findByUuid($uuid);
     }
 
-    /**
-     * Ajouter des participants à un événement.
-     */
-    public function addRecipient(Event $event, array $employees)
+    public function addRecipient(Event $event, array $employeeIds): Event
     {
-        $this->event_repository->attachRecipient($event, $employees);
-        return $event->fresh('recipients.employee');
+        $event->recipients()->attach($employeeIds);
+        return $event->fresh('recipients');
     }
 
-    public function removeRecipient(Event $event, array $employees)
+    public function removeRecipient(Event $event, array $employeeIds): Event
     {
-        $this->event_repository->detachRecipient($event, $employees);
-        return $event->fresh('recipients.employee');
+        $event->recipients()->detach($employeeIds);
+        return $event->fresh('recipients.');
     }
-
     public function createReport(Event $event, array $data): EventReport
     {
 
@@ -167,7 +160,7 @@ class EventService
         if (isset($data['employees']) && !empty($data['employees'])) {
             $this->addRecipient($event, $data['employees']);
         }
-        return $event->fresh('recipients.employee');
+        return $event->fresh('recipients');
     }
 
     public function disableEvent(Event $event): Event
@@ -176,7 +169,7 @@ class EventService
             'is_active' => false,
             'status' => 'disabled'
         ]);
-        return $event->fresh('recipients.employee');
+        return $event->fresh('recipients');
     }
 
     public function getEventRecipients(Event $event)
@@ -190,7 +183,7 @@ class EventService
             'is_active' => true,
             'status' => 'enabled'
         ]);
-        return $event->fresh('recipients.employee');
+        return $event->fresh('recipients');
     }
 
     //enable event
@@ -202,18 +195,18 @@ class EventService
             'start_time' => now(),
             'status' => 'started'
         ]);
-        return $event->fresh('recipients.employee');
+        return $event->fresh('recipients');
     }
 
     public function stopEvent(Event $event): Event
     {
         $event->update([
             'is_active' => true,
-            'is_started' => true,
-            'start_time' => now(),
-            'status' => 'started'
+            'is_started' => false,
+            'end_time' => now(),
+            'status' => 'stopped'
         ]);
-        return $event->fresh('recipients.employee');
+        return $event->fresh('recipients');
     }
 
     public function archiveEvent(Event $event): Event

@@ -24,4 +24,9 @@ class MessageAttachment extends Model
     {
         return $this->belongsTo(Message::class, 'message_id');
     }
+
+    public function getRouteKeyName(): string
+    {
+        return 'uuid';
+    }
 }

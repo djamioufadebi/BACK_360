@@ -41,7 +41,7 @@ class DiscussionResource extends JsonResource
                 $this->relationLoaded('messages'),
                 fn() => MessagesResource::collection($this->messages)
             ),
-            'attachments' => AttachmentResource::collection($this->messages->attachments),
+            //'attachments' => AttachmentResource::collection($this->messages->attachments) ?? 
             'created_at' => $this->created_at?->format('Y-m-d H:i:s'),
             'updated_at' => $this->updated_at?->format('Y-m-d H:i:s'),
             'created_by' => new UserResource($this->whenLoaded('creator'))

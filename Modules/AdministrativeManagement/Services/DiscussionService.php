@@ -25,12 +25,7 @@ class DiscussionService
 
     public function getAllDiscussions(Request $request): AnonymousResourceCollection
     {
-        try {
-            return $this->repository->all($request);
-        } catch (Exception $e) {
-            Log::error('Erreur lors de la récupération des discussions: ' . $e->getMessage());
-            throw new Exception('Impossible de récupérer les discussions.');
-        }
+        return $this->repository->all($request);
     }
 
     public function findByUuid($uuid): Discussion
@@ -39,7 +34,7 @@ class DiscussionService
         if (!$discussion) {
             throw new Exception('Discussion non trouvée.');
         }
-        return $discussion->load('employees', 'messages.attachments');
+        return $discussion->load('employees', 'messages');
     }
 
 
@@ -49,7 +44,7 @@ class DiscussionService
         if (!$discussion) {
             throw new Exception('Discussion non trouvée.');
         }
-        return $discussion->load('employees', 'messages.attachments');
+        return $discussion->load('employees', 'messages');
     }
 
 
@@ -59,7 +54,7 @@ class DiscussionService
         if (isset($data['employees']) && !empty($data['employees'])) {
             $this->addParticipants($discussion, $data['employees']);
         }
-        return $discussion->fresh('employees', 'messages.attachments');
+        return $discussion->fresh('employees', 'messages');
     }
 
 
@@ -69,7 +64,7 @@ class DiscussionService
         if (isset($data['employees'])) {
             $discussion->employees()->sync($data['employees']);
         }
-        return $discussion->fresh('employees', 'messages.attachments');
+        return $discussion->fresh('employees', 'messages');
     }
 
 
@@ -87,7 +82,7 @@ class DiscussionService
             $this->handleAttachments($message->id, $data['attachments']);
         }
 
-        return $message->load('attachments');
+        return $message;
     }
 
 
@@ -122,7 +117,7 @@ class DiscussionService
         if (isset($data['attachments']) && is_array($data['attachments'])) {
             $this->handleMessageAttachments($message->id, $data['attachments'], $message->attachments);
         }
-        return $message->load('attachments');
+        return $message;
     }
 
 

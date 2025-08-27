@@ -163,10 +163,11 @@ class ServiceNoteController extends Controller
      *   "message": "Note non trouvée."
      * }
      */
-    public function show(ServiceNote $serviceNote)
+    public function show(ServiceNote $services_notes)
     {
-        $serviceNote->loadMissing('recipients');
-        return successResponse('Détails de la note', new ServiceNoteResource($serviceNote));
+        Log::info($services_notes);
+        $services_notes->loadMissing('recipients');
+        return successResponse('Détails de la note', new ServiceNoteResource($services_notes));
     }
 
     /**

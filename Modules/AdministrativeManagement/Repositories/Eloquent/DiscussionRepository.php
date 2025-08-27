@@ -18,7 +18,7 @@ class DiscussionRepository implements DiscussionInterface
 {
     public function all(Request $request): AnonymousResourceCollection
     {
-        $query = Discussion::with('employees', 'messages.attachments');
+        $query = Discussion::with('employees', 'messages');
 
         $discussions = customMultipleResearch(
             $query,

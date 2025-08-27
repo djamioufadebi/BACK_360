@@ -9,6 +9,7 @@ use Illuminate\Database\Eloquent\Model;
 use Modules\HRManagement\Entities\Employee;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Modules\AdministrativeManagement\Entities\EventReport;
 use Modules\AdministrativeManagement\Entities\EventRecipient;
 
@@ -66,10 +67,9 @@ class Event extends Model
         return $this->belongsTo(User::class, 'updated_by');
     }
 
-
-    public function recipients(): HasMany
+    public function recipients(): BelongsToMany
     {
-        return $this->hasMany(EventRecipient::class, 'event_id', 'id');
+        return $this->belongsToMany(Employee::class, 'event_recipients', 'event_id', 'employee_id');
     }
 
     public function host()

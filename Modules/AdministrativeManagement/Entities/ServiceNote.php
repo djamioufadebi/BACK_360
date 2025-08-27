@@ -39,18 +39,8 @@ class ServiceNote extends Model
         'updated_at' => 'datetime'
     ];
 
-        /**
-     * Obtenir le nom de la colonne pour la résolution implicite du modèle de route.
-     * C'est la méthode clé pour le Route Model Binding par UUID.
-     *
-     * @return string
-     */
-    public function getRouteKeyName(): string
-    {
-        return 'uuid';
-    }
-
     
+
 
     public function recipients()
     {
@@ -67,7 +57,16 @@ class ServiceNote extends Model
         return $this->belongsTo(User::class, 'updated_by');
     }
 
-
+    /**
+     * Obtenir le nom de la colonne pour la résolution implicite du modèle de route.
+     * C'est la méthode clé pour le Route Model Binding par UUID.
+     *
+     * @return string
+     */
+    public function getRouteKeyName(): string
+    {
+        return 'uuid';
+    }
 
 
 

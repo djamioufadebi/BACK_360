@@ -154,15 +154,10 @@ class EventController extends Controller
      */
     public function store(StoreEventRequest $request)
     {
-        try {
-            $event = $this->service->createEvent($request->validated());
-            Log::info('Événement créé avec succès');
-            return createdResponse('Événement créé avec succès', new EventResource($event));
-        } catch (\Throwable $e) {
-            Log::error('Erreur lors de la création de l\'événement: ' . $e->getMessage());
-            return response()->json(['success' => false, 'message' => 'Une erreur est survenue.'], Response::HTTP_INTERNAL_SERVER_ERROR);
-        }
+        $event = $this->service->createEvent($request->validated());
+        return createdResponse('Événement créé avec succès', new EventResource($event));
     }
+   
 
 
     /**

@@ -9,10 +9,12 @@ use Illuminate\Database\Eloquent\Model;
 use Modules\HRManagement\Entities\Group;
 use Modules\HRManagement\Entities\Department;
 use Illuminate\Database\Eloquent\Relations\MorphOne;
+use Modules\AdministrativeManagement\Entities\Event;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Modules\AdministrativeManagement\Entities\ServiceNote;
+use Modules\AdministrativeManagement\Entities\EventRecipient;
 
 class Employee extends Model
 {
@@ -80,6 +82,11 @@ class Employee extends Model
     public function groups(): BelongsToMany
     {
         return $this->belongsToMany(Group::class, 'employee_group', 'employee_id', 'group_id');
+    }
+
+    public function events(): BelongsToMany
+    {
+        return $this->belongsToMany(Event::class, 'event_recipients', 'employee_id', 'event_id');
     }
 
 

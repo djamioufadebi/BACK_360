@@ -4,18 +4,17 @@ namespace Modules\AdministrativeManagement\Services;
 
 use Exception;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Database\Eloquent\Collection;
+use Modules\AdministrativeManagement\Entities\Event;
+use Modules\AdministrativeManagement\Entities\EventReport;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Modules\AdministrativeManagement\Repositories\Eloquent\EventReportRepository;
 use Modules\AdministrativeManagement\Transformers\EventReport\EventReportResource;
 
 class EventReportService
 {
-    protected EventReportRepository $repository;
-
-    public function __construct(EventReportRepository $repository)
-    {
-        $this->repository = $repository;
-    }
+    
+    public function __construct(protected EventReportRepository $repository){}
 
     /**
      * Récupérer tous les rapports d’un événement par son UUID.
@@ -26,13 +25,9 @@ class EventReportService
      */
     public function getAllReports(string $eventUuid): AnonymousResourceCollection
     {
-        try {
-            $reports = $this->repository->getAllReports($eventUuid);
-            return EventReportResource::collection($reports); // Transformation ici
-        } catch (Exception $e) {
-            Log::error('Erreur lors de la récupération des rapports pour l\'événement ' . $eventUuid . ': ' . $e->getMessage());
-            throw new Exception('Impossible de récupérer les rapports.');
-        }
+            $event = Event::where('uuid', $eventUuid)->firstOrFail();
+            $reports = $this->repository->getAllReports($event);
+            return $reports;
     }
 
     /**
@@ -42,18 +37,19 @@ class EventReportService
      * @return \Modules\AdministrativeManagement\Entities\EventReport
      * @throws \Exception
      */
-    public function findReportById(int $id)
+    public function findReportById(int $id): EventReport
     {
-        try {
-            $report = $this->repository->findReportById($id);
-            if (!$report) {
-                throw new Exception('Rapport non trouvé.');
-            }
-            return $report;
-        } catch (Exception $e) {
-            Log::error('Erreur lors de la recherche du rapport ' . $id . ': ' . $e->getMessage());
+        $report = $this->repository->findReportById($id);
+        if (!$report) {
             throw new Exception('Rapport non trouvé.');
         }
+        return $report;
+    }
+
+
+    public function findByEventUuid(string $eventUuid): Collection
+    {
+        return $this->repository->findByEventUuid($eventUuid);
     }
 
     /**
@@ -64,45 +60,46 @@ class EventReportService
      * @return \Modules\AdministrativeManagement\Entities\EventReport
      * @throws \Exception
      */
-    public function updateReport(int $id, array $data)
+    public function updateReport(int $id, array $data): EventReport
     {
-        try {
-            $report = $this->findReportById($id);
+        $report = $this->findReportById($id);
 
-            // Validation légère des données (ex. champs JSON)
-            $validatedData = $this->validateReportData($data);
-            $report->update($validatedData);
+        // Validation légère des données (ex. champs JSON)
+        $validatedData = $this->validateReportData($data);
+        $report->update($validatedData);
 
-            return $report->load('event'); // Charge la relation event si nécessaire
-        } catch (Exception $e) {
-            Log::error('Erreur lors de la mise à jour du rapport ' . $id . ': ' . $e->getMessage());
-            throw new Exception('Impossible de mettre à jour le rapport.');
-        }
+        return $report->load('event');
+    }
+
+
+
+    /**
+     * Obtenir un rapport d'événement par son ID.
+     *
+     * @param int $id
+     * @return \Modules\AdministrativeManagement\Entities\EventReport
+     * @throws \Exception
+     */
+    public function getReportById($id): EventReport
+    {
+        return $this->repository->findReportById($id);
     }
 
     /**
-     * Valider un rapport d'événement.
-     *
-     * @param array $data
-     * @return array
-     * @throws \Exception
-     */
-    /**
-     * Valider un rapport d'événement par son ID.
+     * Supprimer un rapport d'événement par son ID.
      *
      * @param string $eventUuid
      * @param int $reportId
      * @return \Modules\AdministrativeManagement\Entities\EventReport
      * @throws \Exception
      */
-    public function validateReport(string $eventUuid, int $reportId)
+    public function validateReport(string $eventUuid, int $reportId): EventReport
     {
-        try {
-            $report = $this->repository->findReportById($reportId);
+        $report = $this->repository->findReportById($reportId);
 
-            if (!$report || $report->event_uuid !== $eventUuid) {
-                throw new Exception('Rapport non trouvé pour cet événement.');
-            }
+        if (!$report || $report->event_uuid !== $eventUuid) {
+            throw new Exception('Rapport non trouvé pour cet événement.');
+        }
 
             // Exemple de validation : on marque le rapport comme validé
             $report->update([
@@ -113,10 +110,6 @@ class EventReportService
             ]);
 
             return $report->load('event');
-        } catch (Exception $e) {
-            Log::error('Erreur lors de la validation du rapport ' . $reportId . ': ' . $e->getMessage());
-            throw new Exception('Impossible de valider le rapport.');
-        }
     }
 
     /**
@@ -128,13 +121,8 @@ class EventReportService
      */
     public function deleteReport(int $id)
     {
-        try {
-            $report = $this->findReportById($id);
-            return $report->delete();
-        } catch (Exception $e) {
-            Log::error('Erreur lors de la suppression du rapport ' . $id . ': ' . $e->getMessage());
-            throw new Exception('Impossible de supprimer le rapport.');
-        }
+        $report = $this->findReportById($id);
+        return $report->delete();
     }
 
     /**
