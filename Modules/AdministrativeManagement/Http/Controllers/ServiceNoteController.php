@@ -388,4 +388,6 @@ class ServiceNoteController extends Controller
         $count = $this->service_note_service->checkExpiredNotes();
         return successResponse('Vérification terminée', ['expired_count' => $count]);
     }
+
+    
 }
