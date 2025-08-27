@@ -199,7 +199,7 @@ class EventController extends Controller
      */
     public function addParticipants(AddParticipantsRequest $request, Event $event)
     {
-        $event = $this->service->addParticipants($event, $request->validated('employees'));
+        $event = $this->service->addRecipient($event, $request->validated('employees'));
         return successResponse('Participants ajoutés avec succès', new EventResource($event));
     }
 
@@ -223,10 +223,10 @@ class EventController extends Controller
      *   "message": "Événement ou participant non trouvé."
      * }
      */
-    public function removeParticipant(StoreEventRequest $request, Event $event)
+    public function removeParticipant(AddParticipantsRequest $request, Event $event)
     {
 
-        $this->service->removeParticipant($event, $request->validated('employees'));
+        $this->service->removeRecipient($event, $request->validated('employees'));
         return successResponse('Participant supprimé avec succès');
     }
 

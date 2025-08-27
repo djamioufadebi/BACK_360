@@ -15,11 +15,12 @@ return new class extends Migration
     {
         Schema::create('event_recipients', function (Blueprint $table) {
             $table->id();
-            $table->uuid('event_id'); // Utilise uuid comme clé étrangère
+            $table->unsignedBigInteger('event_id');
             $table->unsignedBigInteger('employee_id');
+            $table->timestamp('seen_at')->nullable();
             $table->timestamps();
             // Clés étrangères
-            $table->foreign('event_id')->references('uuid')->on('events');
+            $table->foreign('event_id')->references('id')->on('events');
             $table->foreign('employee_id')->references('id')->on('employees');
             // Index unique pour éviter les doublons
             $table->unique(['event_id', 'employee_id']);

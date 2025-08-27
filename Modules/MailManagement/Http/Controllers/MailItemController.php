@@ -2,13 +2,21 @@
 
 namespace Modules\MailManagement\Http\Controllers;
 
-use Illuminate\Contracts\Support\Renderable;
 use Illuminate\Http\Request;
 use Illuminate\Routing\Controller;
+use Modules\MailManagement\Entities\MailItem;
+use Symfony\Component\HttpFoundation\Response;
+use Modules\MailManagement\Services\MailItemService;
+use Modules\MailManagement\Http\Requests\StoreMailItemRequest;
+use Modules\MailManagement\Http\Requests\UpdateMailItemRequest;
+use Modules\MailManagement\Transformers\MailItem\MailItemResource;
+use Modules\MailManagement\Http\Requests\MailItem\StoreMailRequest;
+use Modules\MailManagement\Http\Requests\MailItem\UpdateMailRequest;
+
 
 class MailItemController extends Controller
 {
-    public function __construct(protected MailService $service) {}
+    public function __construct(protected MailItemService $service) {}
 
     /**
      * @group Administration - Courriels
@@ -26,7 +34,7 @@ class MailItemController extends Controller
     public function index(Request $request)
     {
         $mails = $this->service->getAllMails($request);
-        return successResponse('Liste des courriels', $mails);
+        return successResponse('Liste des courriels', MailItemResource::collection($mails));
     }
 
     /**
@@ -51,10 +59,10 @@ class MailItemController extends Controller
      * @response 201 { "success": true, "message": "Courriel créé avec succès", "data": { "uuid": "550e8400-e29b-41d4-a716-446655440000", "subject": "Nouveau courriel", "sender": {...}, "recipient": {...}, "attachments": [...], "assignments": [...], "historyLogs": [...] } }
      * @response 422 { "success": false, "error": true, "message": "Erreur de validation", "errorsList": {...} }
      */
-    public function store(StoreMailItemRequest $request)
+    public function store(StoreMailRequest $request)
     {
         $mail = $this->service->createMail($request->validated());
-        return successResponse('Courriel créé avec succès', new MailResource($mail));
+        return successResponse('Courriel créé avec succès', new MailItemResource($mail));
     }
 
     /**
@@ -80,10 +88,25 @@ class MailItemController extends Controller
      * @response 200 { "success": true, "message": "Courriel mis à jour avec succès", "data": {...} }
      * @response 404 { "success": false, "message": "Courriel non trouvé." }
      */
-    public function update(MailItem $mail, UpdateMailItemRequest $request)
+    public function update(MailItem $mail, UpdateMailRequest $request)
     {
         $mail = $this->service->updateMail($mail, $request->validated());
-        return successResponse('Courriel mis à jour avec succès', new MailResource($mail));
+        return successResponse('Courriel mis à jour avec succès', new MailItemResource($mail));
+    }
+
+
+    /**
+     * @group Administration - Courriels
+     * @subgroup Gestion des courriels
+     * Obtenir un courriel
+     * @authenticated
+     * @urlParam uuid string required L'UUID du courriel. Exemple: 550e8400-e29b-41d4-a716-446655440000
+     * @response 200 { "success": true, "message": "Courriel récupéré avec succès", "data": {...} }
+     * @response 404 { "success": false, "message": "Courriel non trouvé." }
+     */
+    public function show(MailItem $mail)
+    {
+        return successResponse('Courriel récupéré avec succès', new MailItemResource($mail));
     }
 
 

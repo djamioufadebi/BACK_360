@@ -12,6 +12,7 @@ use Illuminate\Database\Eloquent\Relations\MorphOne;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
+use Modules\AdministrativeManagement\Entities\ServiceNote;
 
 class Employee extends Model
 {
@@ -101,4 +102,5 @@ class Employee extends Model
     {
         return $this->belongsTo(User::class, 'updated_by');
     }
+
 }

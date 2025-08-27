@@ -20,14 +20,14 @@ return new class extends Migration
             $table->string('slug')->unique();
             $table->longText('content');
             $table->string('priority')->default('medium');
-            $table->string('category');
+            $table->string('category')->nullable();
             //evitons les "enum"
             $table->string('visibility_scope')->default('public');
             $table->json('target_departments')->nullable();
             $table->unsignedBigInteger('published_by')->nullable();
             $table->unsignedBigInteger('created_by')->nullable();
             $table->unsignedBigInteger('updated_by')->nullable();
-            $table->timestamp('publish_at');
+            $table->timestamp('publish_at')->nullable();
             $table->timestamp('expiration_date')->nullable();
             //status
             $table->string('status')->default('draft');

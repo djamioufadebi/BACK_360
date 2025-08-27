@@ -8,79 +8,77 @@ use Illuminate\Support\Facades\DB;
 use Modules\MailManagement\Entities\MailItem;
 use Modules\AccessManagement\Services\FileService;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
-use Modules\MailManagement\Repositories\MailItemRepository;
-use Modules\MailManagement\Repositories\Contracts\MailInterface;
+use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
+use Modules\MailManagement\Repositories\Eloquent\MailItemRepository;
 
 
 class MailItemService
 {
     public function __construct(protected MailItemRepository $repository, protected FileService $fileService) {}
 
-    public function getAllMails(Request $request)
+    public function getAllMails(Request $request) : AnonymousResourceCollection
     {
         return $this->repository->getAllMails($request);
     }
 
-    public function updateMail(MailItem $mail, array $data)
+    public function updateMail(MailItem $mail, array $data) : MailItem
     {
-        DB::beginTransaction();
         $mail->update($data);
         $this->logAction($mail->id, 'updated', 'Courriel mis à jour avec succès');
-        DB::commit();
-        return $mail->load(['sender', 'recipient', 'attachments', 'assignments', 'historyLogs']);
+        return $mail->load(['attachments', 'sender', 'recipient', 'assignments', 'historyLogs']);
     }
 
-    public function createMail(array $data)
+    public function createMail(array $data): MailItem
     {
-        DB::beginTransaction();
-
-        $mailData = array_merge($data, ['created_by' => auth()->id()]);
-        $mail = $this->repository->createMail($mailData);
+        $mail = $this->repository->createMail($data);
 
         if (isset($data['attachments']) && !empty($data['attachments'])) {
-            $this->handleAttachments($mail->id, $data['attachments']);
+            $mail = $this->handleAttachments($mail, $data['attachments']);
         }
 
         if (isset($data['assigned_to'])) {
-            $this->repository->createAssignment($mail->id, $data['assigned_to'], $data['status'] ?? 'pending', $data['deadline'] ?? null);
+            $mail->assignments()->create([
+                'assigned_to' => $data['assigned_to'],
+                'status' => $data['status'] ?? 'pending',
+                'deadline' => $data['deadline'] ?? null,
+            ]);
         }
 
         $this->logAction($mail->id, 'created', 'Courriel créé avec succès');
 
-        DB::commit();
-        return $mail->load(['sender', 'recipient', 'attachments', 'assignments', 'historyLogs']);
+        return $mail->load(['attachments', 'sender', 'recipient', 'assignments', 'historyLogs']);
     }
 
-    protected function handleAttachments($mailId, array $attachments)
+    protected function handleAttachments(MailItem $mail, array $attachments) : MailItem
     {
         foreach ($attachments as $attachment) {
             if ($attachment instanceof UploadedFile) {
                 $path = $this->fileService->storeFile($attachment, 'mails/attachments');
-                $this->repository->attachFile($mailId, $path, $attachment->getClientOriginalName());
+                $this->repository->attachFile($mail->id, $path, $attachment->getClientOriginalName());
             }
         }
+        return $mail;
     }
 
-    protected function logAction($mailId, string $action, string $remarks)
+    protected function logAction(int $mailId, string $action, string $remarks)
     {
         $this->repository->createHistoryLog($mailId, $action, auth()->id(), now(), $remarks);
     }
 
-    public function deleteMail(string $uuid)
+    public function deleteMail(MailItem $mail) : bool
     {
-        DB::beginTransaction();
-        $mail = $this->repository->findMailByUuid($uuid);
-        if (!$mail) {
-            throw new ModelNotFoundException("Courriel with UUID {$uuid} not found.");
-        }
         foreach ($mail->attachments as $attachment) {
             $this->fileService->deleteFile($attachment->file_path);
-            $attachment->delete();
+            $this->repository->deleteAttachment($attachment);
         }
-        $mail->assignments()->delete();
-        $mail->historyLogs()->delete();
+        foreach ($mail->assignments as $assignment) {
+            $this->repository->deleteAssignment($assignment);
+        }
+        foreach ($mail->historyLogs as $historyLog) {
+            $this->repository->deleteHistoryLog($historyLog);
+        }
         $mail->delete();
-        DB::commit();
+        $mail->delete();
         return true;
     }
 }

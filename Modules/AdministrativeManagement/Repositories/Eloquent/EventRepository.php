@@ -18,7 +18,7 @@ class EventRepository implements EventInterface
     use DynamicQueryTrait;
     public function all(Request $request): AnonymousResourceCollection
     {
-        $query = Event::with(['recipients.employee', 'host', 'reports']);
+        $query = Event::with([ 'host', 'reports']);
 
         // Définir les colonnes recherchables
         $searchableColumns = [
@@ -79,13 +79,18 @@ class EventRepository implements EventInterface
 
     public function delete(Event $event): bool
     {
+        $event->recipients()->detach();
+        $event->reports()->delete();
         $event->delete();
         return true;
     }
 
     public function createReport(Event $event, array $data): EventReport
     {
-        return EventReport::create(array_merge(['event_id' => $event->id], $data));
+        $reportData = $data;
+        $reportData['event_uuid'] = $event->uuid;
+        $report = EventReport::create($reportData);
+        return $report->fresh('event');
     }
 
     public function updateReport(EventReport $eventReport, array $data): EventReport

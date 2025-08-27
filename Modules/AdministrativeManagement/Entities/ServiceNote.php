@@ -39,14 +39,7 @@ class ServiceNote extends Model
         'updated_at' => 'datetime'
     ];
 
-    public function recipients()
-    {
-        return $this->belongsToMany(Employee::class, 'services_note_recipients', 'note_id', 'employee_id')
-            ->withPivot('seen_at')
-            ->withTimestamps();
-    }
-
-    /**
+        /**
      * Obtenir le nom de la colonne pour la résolution implicite du modèle de route.
      * C'est la méthode clé pour le Route Model Binding par UUID.
      *
@@ -57,6 +50,12 @@ class ServiceNote extends Model
         return 'uuid';
     }
 
+    
+
+    public function recipients()
+    {
+        return $this->belongsToMany(Employee::class, 'services_note_recipients', 'note_id', 'employee_id');
+    }
 
     public function creator()
     {
@@ -67,4 +66,9 @@ class ServiceNote extends Model
     {
         return $this->belongsTo(User::class, 'updated_by');
     }
+
+
+
+
+
 }

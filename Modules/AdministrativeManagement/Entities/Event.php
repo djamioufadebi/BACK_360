@@ -69,7 +69,7 @@ class Event extends Model
 
     public function recipients(): HasMany
     {
-        return $this->hasMany(EventRecipient::class, 'event_id', 'uuid');
+        return $this->hasMany(EventRecipient::class, 'event_id', 'id');
     }
 
     public function host()
@@ -79,7 +79,7 @@ class Event extends Model
 
     public function reports()
     {
-        return $this->hasMany(EventReport::class, 'event_uuid', 'uuid');
+        return $this->hasMany(EventReport::class, 'event_id', 'id');
     }
 
     public function archivedBy()

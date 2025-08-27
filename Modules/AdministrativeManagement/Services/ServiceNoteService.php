@@ -26,7 +26,7 @@ class ServiceNoteService
     public function createNote(array $data)
     {
         $note = $this->service_note_repository->create($data);
-
+        
         if (isset($data['employees']) && count($data['employees']) > 0) {
             $this->addRecipients($note, $data['employees']);
         }
@@ -47,7 +47,8 @@ class ServiceNoteService
     public function deleteNote(ServiceNote $note): bool
     {
         $note->recipients()->detach();
-        return $note->delete();
+        $note->delete();
+        return true;
     }
 
     /**

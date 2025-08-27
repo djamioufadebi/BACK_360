@@ -1,6 +1,6 @@
 <?php
 
-namespace Modules\MailManagement\Repositories;
+namespace Modules\MailManagement\Repositories\Eloquent;
 
 use Illuminate\Http\Request;
 use App\Traits\DynamicQueryTrait;
@@ -11,10 +11,10 @@ use Modules\MailManagement\Entities\MailAttachment;
 use Modules\MailManagement\Entities\MailHistoryLog;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
-use Modules\MailManagement\Repositories\Contracts\MailInterface;
 use Modules\MailManagement\Transformers\MailItem\MailItemResource;
+use Modules\MailManagement\Repositories\Contracts\MailItemInterface;
 
-class MailItemRepository implements MailInterface
+class MailItemRepository implements MailItemInterface
 {
     use DynamicQueryTrait;
 
@@ -58,37 +58,39 @@ class MailItemRepository implements MailInterface
         return MailItemResource::collection($mails);
     }
 
-    public function createMail(array $data)
+    public function createMail(array $data): MailItem
     {
-        return MailItem::create($data);
+        $mail = MailItem::create($data);
+        return $mail->load(['attachments', 'assignments', 'historyLogs', 'sender', 'recipient']);
     }
 
-    public function updateMail(MailItem $mail, array $data)
+    public function updateMail(MailItem $mail, array $data): MailItem
     {
-        return $mail->update($data);
+        $mail->update($data);
+        return $mail->load(['attachments', 'assignments', 'historyLogs', 'sender', 'recipient']);
     }
 
-    public function deleteMail(MailItem $mail)
+    public function deleteMail(MailItem $mail): bool
     {
         return $mail->delete();
     }
 
-    public function deleteAssignment(MailAssignment $assignment)
+    public function deleteAssignment(MailAssignment $assignment): bool
     {
         return $assignment->delete();
     }
 
-    public function deleteHistoryLog(MailHistoryLog $historyLog)
+    public function deleteHistoryLog(MailHistoryLog $historyLog): bool
     {
         return $historyLog->delete();
     }
 
-    public function deleteAttachment(MailAttachment $attachment)
+    public function deleteAttachment(MailAttachment $attachment): bool
     {
         return $attachment->delete();
     }
 
-    public function findMailByUuid(string $uuid)
+    public function findMailByUuid( $uuid): MailItem
     {
         try {
             return MailItem::with(['attachments', 'assignments', 'historyLogs', 'sender', 'recipient'])
@@ -98,7 +100,7 @@ class MailItemRepository implements MailInterface
         }
     }
 
-    public function createAssignment($mailId, $assignedTo, $status, $deadline)
+    public function createAssignment($mailId, $assignedTo, $status, $deadline): MailAssignment
     {
         return MailAssignment::create([
             'mail_id' => $mailId,
@@ -108,7 +110,7 @@ class MailItemRepository implements MailInterface
         ]);
     }
 
-    public function createHistoryLog($mailId, $action, $doneBy, $doneAt, $remarks)
+    public function createHistoryLog($mailId, $action, $doneBy, $doneAt, $remarks): MailHistoryLog
     {
         return MailHistoryLog::create([
             'mail_id' => $mailId,
@@ -119,7 +121,7 @@ class MailItemRepository implements MailInterface
         ]);
     }
 
-    public function attachFile($mailId, $filePath, $fileName)
+    public function attachFile($mailId, $filePath, $fileName): MailAttachment
     {
         return MailAttachment::create([
             'mail_id' => $mailId,
