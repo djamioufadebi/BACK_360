@@ -89,7 +89,7 @@ class ServiceNoteService
             $this->addRecipients($note, $data['employees']);
         }
 
-        return $note->fresh(['recipients']);
+        return $note->fresh(['recipients.employee']);
     }
 
     /**

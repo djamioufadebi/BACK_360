@@ -11,6 +11,7 @@ use Modules\AdministrativeManagement\Entities\Discussion;
 use Modules\AdministrativeManagement\Services\DiscussionService;
 use Modules\AdministrativeManagement\Http\Requests\SearchMessagesRequest;
 use Modules\AdministrativeManagement\Http\Requests\AddParticipantsRequest;
+use Modules\AdministrativeManagement\Transformers\Message\MessagesResource;
 use Modules\AdministrativeManagement\Http\Requests\Message\SendMessageRequest;
 use Modules\AdministrativeManagement\Transformers\Discussion\DiscussionResource;
 use Modules\AdministrativeManagement\Http\Requests\Message\UpdateMessagesRequest;
@@ -208,7 +209,7 @@ class DiscussionController extends Controller
     public function getMessage(Discussion $discussion, Message $message)
     {
         $message = $this->service->getMessage($discussion, $message);
-        return successResponse('Message récupéré', $message);
+        return successResponse('Message récupéré', new MessagesResource($message));
     }
 
 
@@ -397,4 +398,12 @@ class DiscussionController extends Controller
         $discussion = $this->service->archiveDiscussion($discussion);
         return successResponse('Discussion archivée', new DiscussionResource($discussion));
     }
+
+    public function disable(Discussion $discussion) 
+    {
+        $discussion = $this->service->disableDiscussion($discussion);
+        return successResponse('Discussion désactivée', new DiscussionResource($discussion));
+    }
+    
+
 }

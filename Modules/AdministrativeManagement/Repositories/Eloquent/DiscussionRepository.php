@@ -91,35 +91,9 @@ class DiscussionRepository implements DiscussionInterface
         return true;
     }
 
-    /**
-     * Synchronize employees for a discussion, adding new ones and optionally removing specified ones.
-     *
-     * @param string $discussionUuid The UUID of the discussion
-     * @param array $employeeIds The array of employee IDs to add
-     * @param array|null $employeeIdsToRemove The array of employee IDs to remove (optional)
-     */
-    /*public function syncEmployees(Discussion $discussion, array $data): Discussion
+    public function createMessage($uuid, array $data): Message
     {
-
-        // Identifier les nouveaux employés à ajouter (ceux qui ne sont pas déjà présents)
-        $employeesToAdd = array_diff($data['employee_ids'], $discussion->employees()->pluck('employee_id')->toArray());
-
-        // Ajouter les nouveaux employés sans détacher les existants
-        if (!empty($employeesToAdd)) {
-            $discussion->employees()->syncWithoutDetaching(array_fill_keys($employeesToAdd, []));
-        }
-
-        // Retirer les employés spécifiés (si un tableau de suppression est fourni)
-        if ($employeeIdsToRemove !== null && !empty($employeeIdsToRemove)) {
-            $employeesToRemove = array_intersect($data['employee_ids_to_remove'], $currentEmployeeIds);
-            if (!empty($employeesToRemove)) {
-                $discussion->employees()->detach($employeesToRemove);
-            }
-        }
-    }*/
-
-    public function createMessage(Discussion $discussion, array $data): Message
-    {
+        $discussion = $this->findByUuid($uuid);
         return Message::create([
             'discussion_id' => $discussion->id,
             'sender_id' => $data['sender_id'],
@@ -127,8 +101,9 @@ class DiscussionRepository implements DiscussionInterface
         ]);
     }
 
-    public function attachFile(Message $message, string $filePath, string $fileName): MessageAttachment
+    public function attachFile($uuid, string $filePath, string $fileName): MessageAttachment
     {
+        $message = $this->findMessageByUuid($uuid);
         return MessageAttachment::create([
             'message_id' => $message->id,
             'file_path' => $filePath,
@@ -137,7 +112,7 @@ class DiscussionRepository implements DiscussionInterface
     }
 
 
-    public function updateMessage(Message $message, array $data)
+    public function updateMessage($uuid, Message $message, array $data)
     {
         if ($message->sender_id !== auth()->id()) {
             throw new Exception('Vous n\'êtes pas autorisé à modifier ce message.');

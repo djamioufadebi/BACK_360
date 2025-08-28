@@ -73,7 +73,6 @@ class DiscussionService
 
         $data['sender_id'] = auth()->id();
         $message = $this->repository->createMessage($discussion->uuid, [
-            'sender_id' => $data['sender_id'],
             'content' => $data['content'],
         ]);
 
@@ -178,7 +177,6 @@ class DiscussionService
         return true;
     }
 
-
     public function deleteDiscussion(Discussion $discussion): bool
     {
         // Supprimer les messages associés (cascade aux attachments)
@@ -220,19 +218,6 @@ class DiscussionService
         return $message->load('attachments');
     }
 
-    public function findEmployeeIds(array $employeeUuids)
-    {
-        try {
-            $employees = Employee::whereIn('uuid', $employeeUuids)->get();
-            if ($employees->count() != count($employeeUuids)) {
-                throw new Exception('Un ou plusieurs employés non trouvés.');
-            }
-            return $employees->pluck('id')->toArray();
-        } catch (Exception $e) {
-            Log::error('Erreur lors de la récupération des identifiants des employés: ' . $e->getMessage());
-            throw new Exception('Impossible de récupérer les identifiants des employés.');
-        }
-    }
 
     public function addParticipants(Discussion $discussion, array $employees)
     {
@@ -258,4 +243,24 @@ class DiscussionService
         $discussion->update(['is_archived' => true, 'archived_at' => now()]);
         return $discussion;
     }
+
+    public function disableDiscussion(Discussion $discussion): Discussion
+    {
+
+        if ($discussion->is_disabled) {
+            $discussion->update([
+                'is_disabled' => false, 
+                'disabled_at' => null
+            ]);
+        }
+        else {
+            $discussion->update([
+                'is_disabled' => true, 
+                'disabled_at' => now()
+            ]);
+        }
+        return $discussion->fresh(['employees']);
+    }
+
+
 }

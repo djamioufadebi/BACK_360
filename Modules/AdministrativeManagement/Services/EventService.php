@@ -157,8 +157,9 @@ class EventService
             'status' => 'published',
             'published_at' => now()
         ]);
+        //il faut sync les recipients avec les employees s'ils sont fournis et s'ils existent déjà dans la table "event_recipients" dans la base de données
         if (isset($data['employees']) && !empty($data['employees'])) {
-            $this->addRecipient($event, $data['employees']);
+            $event->recipients()->sync($data['employees']);
         }
         return $event->fresh('recipients');
     }

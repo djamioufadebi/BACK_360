@@ -29,17 +29,15 @@ class PublishEventRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'employees' => 'required|array',
-            'employees.*' => 'required|string|exists:employees,id',
+            'employees' => 'nullable|array',
+            'employees.*' => 'nullable|exists:employees,id',
         ];
     }
 
     public function messages(): array
     {
         return [
-            'employees.required' => 'La liste des employés est requise.',
             'employees.array' => 'Les employés doivent être fournis sous forme de tableau.',
-            'employees.*.string' => 'Chaque employé doit être une chaîne de caractères.',
             'employees.*.exists' => 'Un ou plusieurs employés n\'existent pas.',
         ];
     }
