@@ -28,7 +28,7 @@ class Group extends Model
 
     public function employees(): BelongsToMany
     {
-        return $this->belongsToMany(Employee::class, 'employee_group', 'group_id', 'employee_id');
+        return $this->belongsToMany(Employee::class, 'employee_group',  'group_id', 'employee_id');
     }
 
     public function creator()

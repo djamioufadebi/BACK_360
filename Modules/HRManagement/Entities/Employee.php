@@ -13,8 +13,7 @@ use Modules\AdministrativeManagement\Entities\Event;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
-use Modules\AdministrativeManagement\Entities\ServiceNote;
-use Modules\AdministrativeManagement\Entities\EventRecipient;
+
 
 class Employee extends Model
 {
@@ -62,18 +61,6 @@ class Employee extends Model
         'updated_at' => 'datetime'
     ];
 
-    /**
-     * Obtenir le nom de la colonne pour la résolution implicite du modèle de route.
-     * C'est la méthode clé pour le Route Model Binding par UUID.
-     *
-     * @return string
-     */
-    public function getRouteKeyName(): string
-    {
-        return 'uuid';
-    }
-
-
     public function department(): BelongsTo
     {
         return $this->belongsTo(Department::class);
@@ -108,6 +95,17 @@ class Employee extends Model
     public function editor()
     {
         return $this->belongsTo(User::class, 'updated_by');
+    }
+
+    /**
+     * Obtenir le nom de la colonne pour la résolution implicite du modèle de route.
+     * C'est la méthode clé pour le Route Model Binding par UUID.
+     *
+     * @return string
+     */
+    public function getRouteKeyName(): string
+    {
+        return 'uuid';
     }
 
 }

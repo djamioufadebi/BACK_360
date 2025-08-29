@@ -23,7 +23,7 @@ class GroupService
     public function createGroup(array $data): Group
     {
         $group = $this->groupRepository->create($data);
-        if ($data['employees']) {
+        if (isset($data['employees']) && $data['employees']) {
             $this->addEmployeesToGroup($group, $data['employees']);
         }
         return $group->fresh(['employees']);
