@@ -2,16 +2,17 @@
 
 namespace Modules\MailManagement\Entities;
 
+use App\Models\User;
 use App\Traits\HasUuid;
 use App\Traits\TrackUser;
 use Illuminate\Database\Eloquent\Model;
-use Illuminate\Database\Eloquent\Relations\HasMany;
-use Illuminate\Database\Eloquent\Relations\BelongsTo;
-use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Modules\MailManagement\Entities\Contact;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Modules\MailManagement\Entities\MailAssignment;
 use Modules\MailManagement\Entities\MailAttachment;
 use Modules\MailManagement\Entities\MailHistoryLog;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
 
 
 class MailItem extends Model
@@ -67,6 +68,16 @@ class MailItem extends Model
     public function historyLogs(): HasMany
     {
         return $this->hasMany(MailHistoryLog::class, 'mail_id');
+    }
+
+    public function creator()
+    {
+        return $this->belongsTo(User::class, 'created_by');
+    }
+
+    public function editor()
+    {
+        return $this->belongsTo(User::class, 'updated_by');
     }
 
     /**

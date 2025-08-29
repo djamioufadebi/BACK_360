@@ -2,6 +2,7 @@
 
 namespace Modules\MailManagement\Entities;
 
+use App\Models\User;
 use App\Traits\HasUuid;
 use App\Traits\TrackUser;
 use Illuminate\Database\Eloquent\Model;
@@ -33,6 +34,16 @@ class Contact extends Model
         'created_at' => 'datetime',
         'updated_at' => 'datetime',
     ];
+
+    public function creator()
+    {
+        return $this->belongsTo(User::class, 'created_by');
+    }
+
+    public function editor()
+    {
+        return $this->belongsTo(User::class, 'updated_by');
+    }
 
     /**
      * Obtenir le nom de la colonne pour la résolution implicite du modèle de route.

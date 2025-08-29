@@ -234,7 +234,6 @@ class DiscussionController extends Controller
      */
     public function sendMessage(SendMessageRequest $request, Discussion $discussion)
     {
-
         $message = $this->service->sendMessage($discussion, $request->validated());
         return successResponse('Message envoyé', $message);
     }

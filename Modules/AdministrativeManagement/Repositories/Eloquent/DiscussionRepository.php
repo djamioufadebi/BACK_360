@@ -94,11 +94,8 @@ class DiscussionRepository implements DiscussionInterface
     public function createMessage($uuid, array $data): Message
     {
         $discussion = $this->findByUuid($uuid);
-        return Message::create([
-            'discussion_id' => $discussion->id,
-            'sender_id' => $data['sender_id'],
-            'content' => $data['content'],
-        ]);
+        $data['discussion_id'] = $discussion->id;
+        return Message::create($data);
     }
 
     public function attachFile($uuid, string $filePath, string $fileName): MessageAttachment

@@ -72,9 +72,7 @@ class DiscussionService
     {
 
         $data['sender_id'] = auth()->id();
-        $message = $this->repository->createMessage($discussion->uuid, [
-            'content' => $data['content'],
-        ]);
+        $message = $this->repository->createMessage($discussion->uuid, $data);
 
         // Gestion des fichiers joints
         if (isset($data['attachments']) && is_array($data['attachments'])) {

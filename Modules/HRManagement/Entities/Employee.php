@@ -13,6 +13,7 @@ use Modules\AdministrativeManagement\Entities\Event;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
+use Modules\AdministrativeManagement\Entities\Discussion;
 
 
 class Employee extends Model
@@ -74,6 +75,11 @@ class Employee extends Model
     public function events(): BelongsToMany
     {
         return $this->belongsToMany(Event::class, 'event_recipient', 'employee_id', 'event_id');
+    }
+
+    public function discussions(): BelongsToMany
+    {
+        return $this->belongsToMany(Discussion::class, 'employee_discussion', 'employee_id', 'discussion_id');
     }
 
 

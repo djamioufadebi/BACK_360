@@ -2,11 +2,12 @@
 
 namespace Modules\MailManagement\Entities;
 
+use App\Models\User;
+use App\Traits\HasUuid;
+use App\Traits\TrackUser;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
-use App\Traits\HasUuid;
-use App\Traits\TrackUser;
 
 class MailAttachment extends Model
 {
@@ -26,6 +27,16 @@ class MailAttachment extends Model
     public function mail(): BelongsTo
     {
         return $this->belongsTo(MailItem::class, 'mail_id');
+    }
+
+    public function creator()
+    {
+        return $this->belongsTo(User::class, 'created_by');
+    }
+
+    public function editor()
+    {
+        return $this->belongsTo(User::class, 'updated_by');
     }
 
     /**
