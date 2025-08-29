@@ -69,7 +69,7 @@ class Event extends Model
 
     public function recipients(): BelongsToMany
     {
-        return $this->belongsToMany(Employee::class, 'event_recipients', 'event_id', 'employee_id');
+        return $this->belongsToMany(Employee::class, 'event_recipient', 'event_id', 'employee_id');
     }
 
     public function host()

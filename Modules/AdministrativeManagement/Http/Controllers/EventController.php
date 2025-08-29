@@ -488,7 +488,9 @@ class EventController extends Controller
     {
 
         $event = $this->service->publishEvent($event, $request->validated());
-        return successResponse('Événement publié avec succès', new EventResource($event));
+        //personnaliser la réponse pour inclure le statut
+        $message = $event->is_published ? 'Événement publié' : 'Événement dépublié';
+        return successResponse($message, new EventResource($event));
     }
 
     /**
@@ -577,35 +579,8 @@ class EventController extends Controller
     public function disable(Event $event)
     {
         $event = $this->service->disableEvent($event);
-        return successResponse('Événement désactivé avec succès', new EventResource($event));
-    }
-
-
-    /**
-     * Activer un événement
-     *
-     * Active un événement en mettant is_active à true.
-     *
-     * @authenticated
-     * @urlParam event string required L'UUID de l'événement. Exemple: 550e8400-e29b-41d4-a716-446655440000
-     *
-     * @response 200 {
-     *   "success": true,
-     *   "message": "Événement activé avec succès",
-     *   "data": {
-     *     "uuid": "550e8400-e29b-41d4-a716-446655440000",
-     *     "is_active": true
-     *   }
-     * }
-     * @response 404 {
-     *   "success": false,
-     *   "message": "Événement non trouvé."
-     * }
-     */
-    public function enable(Event $event)
-    {
-        $event = $this->service->enableEvent($event);
-        return successResponse('Événement activé avec succès', new EventResource($event));
+        $message = $event->is_active ? 'Événement activé' : 'Événement désactivé';
+        return successResponse($message, new EventResource($event));
     }
 
     /**

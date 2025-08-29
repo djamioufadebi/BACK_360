@@ -250,13 +250,17 @@ class DiscussionService
         if ($discussion->is_disabled) {
             $discussion->update([
                 'is_disabled' => false, 
-                'disabled_at' => null
+                'disabled_at' => null,
+                'status' => 'active',   
+                'is_active' => true
             ]);
         }
         else {
             $discussion->update([
                 'is_disabled' => true, 
-                'disabled_at' => now()
+                'disabled_at' => now(),
+                'status' => 'disabled',
+                'is_active' => false
             ]);
         }
         return $discussion->fresh(['employees']);

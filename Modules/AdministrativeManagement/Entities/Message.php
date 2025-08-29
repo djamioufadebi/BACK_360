@@ -49,7 +49,7 @@ class Message extends Model
 
     public function discussion()
     {
-        return $this->belongsTo(Discussion::class, 'discussion_id', 'uuid');
+        return $this->belongsTo(Discussion::class, 'discussion_id');
     }
 
     public function sender()

@@ -16,17 +16,20 @@ return new class extends Migration
         Schema::create('mail_assignments', function (Blueprint $table) {
             $table->id();
             $table->uuid('uuid')->unique();
-            $table->foreignId('mail_id')->constrained('mail_items')->onDelete('cascade')->onUpdate('cascade');
-            $table->foreignId('assigned_to')->constrained('users')->onDelete('restrict')->onUpdate('cascade');
+            $table->unsignedBigInteger('mail_id')->nullable();
+            $table->foreign('mail_id')->references('id')->on('mail_items');
+            $table->unsignedBigInteger('assigned_to')->nullable();
+            $table->foreign('assigned_to')->references('id')->on('users');
             $table->text('instructions')->nullable();
-            $table->string('status', 50)->nullable();
+            $table->string('status')->default('pending');
             $table->dateTime('deadline')->nullable();
             $table->text('remarks')->nullable();
             $table->unsignedBigInteger('created_by')->nullable();
             $table->unsignedBigInteger('updated_by')->nullable();
-            $table->foreign('created_by')->references('id')->on('users')->onDelete('cascade');
-            $table->foreign('updated_by')->references('id')->on('users')->onDelete('cascade');
+            $table->foreign('created_by')->references('id')->on('users');
+            $table->foreign('updated_by')->references('id')->on('users');
             $table->timestamps();
+            $table->softDeletes();
         });
     }
 

@@ -20,19 +20,21 @@ class Discussion extends Model
         'description',
         'status',
         'is_active',
+        'disabled_at',
+        'is_disabled',
         'updated_by',
-        'is_archived',
         'archived_at',
+        'is_archived',
     ];
 
     protected $casts = [
         'is_active' => 'boolean',
+        'is_disabled' => 'boolean',
+        'disabled_at' => 'datetime',
         'is_archived' => 'boolean',
         'archived_at' => 'datetime',
         'created_at' => 'datetime',
         'updated_at' => 'datetime',
-        'created_at' => 'datetime',
-        'updated_at' => 'datetime'
     ];
 
     public function creator()
@@ -53,7 +55,7 @@ class Discussion extends Model
 
     public function messages()
     {
-        return $this->hasMany(Message::class, 'discussion_id', 'uuid');
+        return $this->hasMany(Message::class, 'discussion_id', 'id');
     }
 
     public function getRouteKeyName(): string

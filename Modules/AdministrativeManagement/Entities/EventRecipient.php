@@ -12,7 +12,7 @@ class EventRecipient extends Model
 {
     use HasFactory;
 
-    protected $table = 'event_recipients';
+    protected $table = 'event_recipient';
     protected $fillable = ['event_id', 'employee_id', 'seen_at'];
     public $timestamps = true;
 

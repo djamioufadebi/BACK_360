@@ -67,7 +67,7 @@ Route::prefix('v1')->middleware('auth:api')->group(function () {
     // Routes pour les Discussions
     Route::apiResource('discussions', DiscussionController::class);
     //Disable discussion
-    Route::put('{discussion}/disable', [DiscussionController::class, 'disable']);
+    Route::put('discussions/{discussion}/disable', [DiscussionController::class, 'disable']);
 
     Route::prefix('discussions')->group(function () {
         Route::get('{discussion}/messages', [DiscussionController::class, 'getMessages']);

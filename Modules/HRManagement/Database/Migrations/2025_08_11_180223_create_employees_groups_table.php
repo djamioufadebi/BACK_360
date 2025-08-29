@@ -18,6 +18,7 @@ return new class extends Migration
             $table->unsignedBigInteger('employee_id');
             $table->unsignedBigInteger('group_id');
             $table->timestamps();
+            $table->softDeletes();
             $table->foreign('employee_id')->references('id')->on('employees');
             $table->foreign('group_id')->references('id')->on('groups');
             $table->unique(['employee_id', 'group_id']);

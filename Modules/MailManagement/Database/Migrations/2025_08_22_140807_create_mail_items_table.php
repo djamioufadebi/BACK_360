@@ -21,21 +21,27 @@ return new class extends Migration
             $table->string('mail_type')->default('internal');
             $table->string('priority')->default('low');
             $table->string('confidentiality')->default('public');
-            $table->foreignId('sender_id')->constrained('contacts')->onDelete('restrict')->onUpdate('cascade');
-            $table->foreignId('recipient_id')->constrained('contacts')->onDelete('restrict')->onUpdate('cascade');
+
+            $table->unsignedBigInteger('sender_id')->nullable();
+            $table->foreign('sender_id')->references('id')->on('contacts');
+
+            $table->unsignedBigInteger('recipient_id')->nullable();
+            $table->foreign('recipient_id')->references('id')->on('contacts');
+
             $table->dateTime('date_sent')->nullable();
             $table->dateTime('date_received')->nullable();
             $table->text('content')->nullable(false);
-            $table->softDeletes();
-            $table->timestamps();
+
 
             // Futures améliorations
-            $table->string('status', 50)->nullable()->comment('État du courriel: draft, sent, archived');
-            $table->json('metadata')->nullable()->comment('Données supplémentaires comme tags ou custom fields');
+            $table->string('status', 50)->nullable()->default('draft');
+            $table->json('metadata')->nullable();
             $table->unsignedBigInteger('created_by')->nullable();
             $table->unsignedBigInteger('updated_by')->nullable();
-            $table->foreign('created_by')->references('id')->on('users')->onDelete('cascade');
-            $table->foreign('updated_by')->references('id')->on('users')->onDelete('cascade');
+            $table->foreign('created_by')->references('id')->on('users');
+            $table->foreign('updated_by')->references('id')->on('users');
+            $table->softDeletes();
+            $table->timestamps();
         });
     }
 

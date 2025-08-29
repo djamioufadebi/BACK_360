@@ -13,14 +13,20 @@ return new class extends Migration
      */
     public function up()
     {
-        Schema::create('employees_discussions', function (Blueprint $table) {
+        Schema::create('employee_discussion', function (Blueprint $table) {
             $table->id();
             $table->unsignedBigInteger('discussion_id');
             $table->unsignedBigInteger('employee_id');
             $table->foreign('discussion_id')->references('id')->on('discussions');
             $table->foreign('employee_id')->references('id')->on('employees');
+            $table->unsignedBigInteger('created_by')->nullable();
+            $table->foreign('created_by')->references('id')->on('users');
+            $table->unsignedBigInteger('updated_by')->nullable();
+            $table->foreign('updated_by')->references('id')->on('users');
             $table->timestamps();
+            $table->softDeletes();
             $table->unique(['discussion_id', 'employee_id']);
+
         });
     }
 
@@ -31,6 +37,6 @@ return new class extends Migration
      */
     public function down()
     {
-        Schema::dropIfExists('employees_discussions');
+        Schema::dropIfExists('employee_discussion');
     }
 };

@@ -16,17 +16,19 @@ return new class extends Migration
         Schema::create('mail_attachments', function (Blueprint $table) {
             $table->id();
             $table->uuid('uuid')->unique()->index();
-            $table->foreignId('mail_id')->constrained('mail_items')->onDelete('cascade')->onUpdate('cascade');
+            $table->unsignedBigInteger('mail_id')->nullable();
+            $table->foreign('mail_id')->references('id')->on('mail_items');
             $table->string('file_path', 255)->nullable(false);
             $table->string('file_name', 255)->nullable(false);
-            $table->string('file_type', 50)->nullable()->comment('Type MIME du fichier');
-            $table->integer('file_size')->nullable()->comment('Taille en octets');
-            $table->timestamps();
-
+            $table->string('file_type', 50)->nullable();
+            $table->integer('file_size')->nullable();
+            $table->string('status')->default('active');
             $table->unsignedBigInteger('created_by')->nullable();
             $table->unsignedBigInteger('updated_by')->nullable();
-            $table->foreign('created_by')->references('id')->on('users')->onDelete('cascade');
-            $table->foreign('updated_by')->references('id')->on('users')->onDelete('cascade');
+            $table->foreign('created_by')->references('id')->on('users');
+            $table->foreign('updated_by')->references('id')->on('users');
+            $table->timestamps();
+            $table->softDeletes();
         });
     }
 

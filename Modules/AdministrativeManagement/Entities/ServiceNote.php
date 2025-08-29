@@ -44,7 +44,7 @@ class ServiceNote extends Model
 
     public function recipients()
     {
-        return $this->belongsToMany(Employee::class, 'services_note_recipients', 'note_id', 'employee_id');
+        return $this->belongsToMany(Employee::class, 'service_note_recipient', 'note_id', 'employee_id');
     }
 
     public function creator()

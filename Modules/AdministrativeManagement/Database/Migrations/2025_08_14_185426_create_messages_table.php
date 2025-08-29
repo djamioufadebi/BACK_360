@@ -16,21 +16,21 @@ return new class extends Migration
         Schema::create('messages', function (Blueprint $table) {
             $table->id();
             $table->uuid('uuid')->unique();
-            $table->uuid('discussion_id');
+            $table->unsignedBigInteger('discussion_id');
             $table->unsignedBigInteger('sender_id');
             $table->text('content');
             $table->timestamp('sent_at')->useCurrent();
             $table->boolean('read')->default(false);
             $table->timestamp('read_at')->nullable();
             $table->string('status')->default('unread');
-            $table->foreign('discussion_id')->references('uuid')->on('discussions');
+            $table->foreign('discussion_id')->references('id')->on('discussions');
             $table->foreign('sender_id')->references('id')->on('users');
-            //created_by , updated_by
             $table->unsignedBigInteger('created_by')->nullable();
-            $table->foreign('created_by')->references('id')->on('employees');
+            $table->foreign('created_by')->references('id')->on('users');
             $table->unsignedBigInteger('updated_by')->nullable();
-            $table->foreign('updated_by')->references('id')->on('employees');
+            $table->foreign('updated_by')->references('id')->on('users');
             $table->timestamps();
+            $table->softDeletes();
         });
     }
 

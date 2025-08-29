@@ -86,7 +86,7 @@ class Employee extends Model
 
     public function events(): BelongsToMany
     {
-        return $this->belongsToMany(Event::class, 'event_recipients', 'employee_id', 'event_id');
+        return $this->belongsToMany(Event::class, 'event_recipient', 'employee_id', 'event_id');
     }
 
 

@@ -402,7 +402,9 @@ class DiscussionController extends Controller
     public function disable(Discussion $discussion) 
     {
         $discussion = $this->service->disableDiscussion($discussion);
-        return successResponse('Discussion désactivée', new DiscussionResource($discussion));
+        //personnaliser le message de reponse en fonction de l'etat de la discussion
+        $message = $discussion->is_disabled ? 'Discussion désactivée' : 'Discussion activée';
+        return successResponse($message, new DiscussionResource($discussion));
     }
     
 

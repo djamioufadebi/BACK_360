@@ -17,17 +17,20 @@ return new class extends Migration
             $table->id();
             $table->uuid('uuid')->unique();
             $table->string('title')->nullable();
-            $table->unsignedBigInteger('created_by')->nullable();
-            $table->foreign('created_by')->references('id')->on('employees');
             $table->text('description')->nullable();
             $table->string('status')->default('active');
-            $table->boolean('is_active')->default(true);
-            $table->boolean('is_archived')->default(false);
+            $table->timestamp('disabled_at')->nullable();
             $table->timestamp('archived_at')->nullable();
+            $table->boolean('is_active')->default(true);
+            $table->boolean('is_disabled')->default(false);
+            $table->boolean('is_archived')->default(false);
+            $table->unsignedBigInteger('created_by')->nullable();
+            $table->foreign('created_by')->references('id')->on('users');
             $table->unsignedBigInteger('updated_by')->nullable();
-            $table->foreign('updated_by')->references('id')->on('employees');
+            $table->foreign('updated_by')->references('id')->on('users');
 
             $table->timestamps();
+            $table->softDeletes();
         });
     }
 

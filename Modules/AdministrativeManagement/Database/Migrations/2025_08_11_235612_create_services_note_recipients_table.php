@@ -13,7 +13,7 @@ return new class extends Migration
      */
     public function up()
     {
-        Schema::create('services_note_recipients', function (Blueprint $table) {
+        Schema::create('service_note_recipient', function (Blueprint $table) {
             $table->id();
             $table->unsignedBigInteger('note_id');
             $table->unsignedBigInteger('employee_id');
@@ -22,6 +22,7 @@ return new class extends Migration
             $table->foreign('employee_id')->references('id')->on('employees');
             $table->unique(['note_id', 'employee_id']);
             $table->timestamps();
+            $table->softDeletes();
         });
     }
 
@@ -32,6 +33,6 @@ return new class extends Migration
      */
     public function down()
     {
-        Schema::dropIfExists('services_note_recipients');
+        Schema::dropIfExists('service_note_recipient');
     }
 };

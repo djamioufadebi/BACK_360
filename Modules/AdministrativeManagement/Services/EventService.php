@@ -166,9 +166,17 @@ class EventService
 
     public function disableEvent(Event $event): Event
     {
+        if ($event->is_active) {
+            $event->update([
+                'is_active' => false,
+                'status' => 'disabled'
+            ]);
+            return $event->fresh('recipients');
+        }
+        
         $event->update([
-            'is_active' => false,
-            'status' => 'disabled'
+            'is_active' => true,
+            'status' => 'active'
         ]);
         return $event->fresh('recipients');
     }
