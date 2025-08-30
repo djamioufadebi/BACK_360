@@ -13,16 +13,16 @@ use Modules\MailManagement\Transformers\MailItem\MailItemResource;
 use Modules\MailManagement\Http\Requests\MailItem\StoreMailRequest;
 use Modules\MailManagement\Http\Requests\MailItem\UpdateMailRequest;
 
-
+/**
+ * @group Administrative Management - Mail Items
+ * @subgroup Mail Management
+ * Gestion des courriels
+ */
 class MailItemController extends Controller
 {
-    public function __construct(protected MailItemService $service) {}
+    public function __construct(protected MailItemService $mail_service) {}
 
     /**
-     * @group Administration - Courriels
-     * @subgroup Gestion des courriels
-     * Liste des courriels
-     * @authenticated
      * @urlParam page integer nullable Page actuelle. Exemple: 1
      * @urlParam limit integer nullable Nombre d'éléments par page. Exemple: 10
      * @urlParam search string nullable Recherche. Exemple: courriel
@@ -33,41 +33,35 @@ class MailItemController extends Controller
      */
     public function index(Request $request)
     {
-        $mails = $this->service->getAllMails($request);
-        return successResponse('Liste des courriels', MailItemResource::collection($mails));
+        $mails = $this->mail_service->getAllMails($request);
+        return successResponse('Liste des courriels',$mails);
     }
 
     /**
-     * @group Administration - Courriels
-     * @subgroup Gestion des courriels
-     * Créer un nouveau courriel
      * @authenticated
+     * Créer un nouveau courriel
      * @bodyParam subject string required Titre du courriel. Exemple: Nouveau courriel
      * @bodyParam reference_code string nullable Code de référence. Exemple: REF-2025-001
      * @bodyParam mail_type string required Type de courriel. Valeurs possibles: internal, external. Exemple: internal
      * @bodyParam priority string required Priorité du courriel. Valeurs possibles: low, medium, high. Exemple: high
      * @bodyParam confidentiality string required Confidentialité. Valeurs possibles: public, confidential. Exemple: confidential
-     * @bodyParam sender_id integer required ID de l'expéditeur (Contact). Exemple: 1
-     * @bodyParam recipient_id integer required ID du destinataire (Contact). Exemple: 2
+     * @bodyParam sender_uuid string required UUID du contact expéditeur. Exemple: "550e8400-e29b-41d4-a716-446655440000"
+     * @bodyParam recipient_uuid string required UUID du contact destinataire. Exemple: "550e8400-e29b-41d4-a716-446655440001"
      * @bodyParam date_sent date nullable Date d'envoi. Exemple: 2025-08-22
      * @bodyParam date_received date nullable Date de réception. Exemple: 2025-08-22
      * @bodyParam content string required Contenu du courriel. Exemple: Contenu du message
      * @bodyParam attachments file nullable Pièces jointes (PDF, DOC, DOCX, JPG, JPEG, PNG, max 10MB). Exemple: file1.pdf
      * @bodyParam assigned_to integer nullable ID de l'utilisateur assigné. Exemple: 1
-     * @bodyParam status string nullable Statut de l'affectation. Valeurs possibles: pending, in_progress, completed. Exemple: pending
-     * @bodyParam deadline date nullable Date limite d'affectation. Exemple: 2025-08-30
      * @response 201 { "success": true, "message": "Courriel créé avec succès", "data": { "uuid": "550e8400-e29b-41d4-a716-446655440000", "subject": "Nouveau courriel", "sender": {...}, "recipient": {...}, "attachments": [...], "assignments": [...], "historyLogs": [...] } }
      * @response 422 { "success": false, "error": true, "message": "Erreur de validation", "errorsList": {...} }
      */
     public function store(StoreMailRequest $request)
     {
-        $mail = $this->service->createMail($request->validated());
+        $mail = $this->mail_service->createMail($request->validated());
         return successResponse('Courriel créé avec succès', new MailItemResource($mail));
     }
 
     /**
-     * @group Administration - Courriels
-     * @subgroup Gestion des courriels
      * Mettre à jour un courriel
      * @authenticated
      * @urlParam uuid string required L'UUID du courriel. Exemple: 550e8400-e29b-41d4-a716-446655440000
@@ -76,32 +70,28 @@ class MailItemController extends Controller
      * @bodyParam mail_type string nullable Type de courriel. Valeurs possibles: internal, external. Exemple: internal
      * @bodyParam priority string nullable Priorité du courriel. Valeurs possibles: low, medium, high. Exemple: high
      * @bodyParam confidentiality string nullable Confidentialité. Valeurs possibles: public, confidential. Exemple: confidential
-     * @bodyParam sender_id integer nullable ID de l'expéditeur (Contact). Exemple: 1
-     * @bodyParam recipient_id integer nullable ID du destinataire (Contact). Exemple: 2
+     * @bodyParam sender_uuid string nullable UUID du contact expéditeur. Exemple: "550e8400-e29b-41d4-a716-446655440000"
+     * @bodyParam recipient_uuid string nullable UUID du contact destinataire. Exemple: "550e8400-e29b-41d4-a716-446655440001"
      * @bodyParam date_sent date nullable Date d'envoi. Exemple: 2025-08-22
      * @bodyParam date_received date nullable Date de réception. Exemple: 2025-08-22
      * @bodyParam content string nullable Contenu du courriel. Exemple: Contenu du message
      * @bodyParam attachments file nullable Pièces jointes (PDF, DOC, DOCX, JPG, JPEG, PNG, max 10MB). Exemple: file1.pdf
      * @bodyParam assigned_to integer nullable ID de l'utilisateur assigné. Exemple: 1
-     * @bodyParam status string nullable Statut de l'affectation. Valeurs possibles: pending, in_progress, completed. Exemple: pending
-     * @bodyParam deadline date nullable Date limite d'affectation. Exemple: 2025-08-30
-     * @response 200 { "success": true, "message": "Courriel mis à jour avec succès", "data": {...} }
+     * @response 200 { "success": true, "message": "Courriel mis à jour avec succès", "data": {"uuid": "550e8400-e29b-41d4-a716-446655440000", "subject": "Nouveau courriel", "sender": {...}, "recipient": {...}, "attachments": [...], "assignments": [...], "historyLogs": [...] } }
      * @response 404 { "success": false, "message": "Courriel non trouvé." }
      */
     public function update(MailItem $mail, UpdateMailRequest $request)
     {
-        $mail = $this->service->updateMail($mail, $request->validated());
+        $mail = $this->mail_service->updateMail($mail, $request->validated());
         return successResponse('Courriel mis à jour avec succès', new MailItemResource($mail));
     }
 
 
     /**
-     * @group Administration - Courriels
-     * @subgroup Gestion des courriels
      * Obtenir un courriel
      * @authenticated
      * @urlParam uuid string required L'UUID du courriel. Exemple: 550e8400-e29b-41d4-a716-446655440000
-     * @response 200 { "success": true, "message": "Courriel récupéré avec succès", "data": {...} }
+     * @response 200 { "success": true, "message": "Courriel récupéré avec succès", "data": {"uuid": "550e8400-e29b-41d4-a716-446655440000", "subject": "Nouveau courriel", "sender": {...}, "recipient": {...}, "attachments": [...], "assignments": [...], "historyLogs": [...] } }
      * @response 404 { "success": false, "message": "Courriel non trouvé." }
      */
     public function show(MailItem $mail)
@@ -111,8 +101,6 @@ class MailItemController extends Controller
 
 
     /**
-     * @group Administration - Courriels
-     * @subgroup Gestion des courriels
      * Supprimer un courriel
      * @authenticated
      * @urlParam uuid string required L'UUID du courriel. Exemple: 550e8400-e29b-41d4-a716-446655440000
@@ -121,7 +109,37 @@ class MailItemController extends Controller
      */
     public function destroy(MailItem $mail)
     {
-        $this->service->deleteMail($mail);
-        return successResponse('Message supprimé');
+        $this->mail_service->deleteMail($mail);
+        return successResponse('Courriel supprimé avec succès');
     }
+
+
+    /**
+     * Désactiver un courriel
+     * @authenticated
+     * @urlParam uuid string required L'UUID du courriel. Exemple: 550e8400-e29b-41d4-a716-446655440000
+     * @response 200 { "success": true, "message": "Courriel désactivé avec succès" }
+     * @response 404 { "success": false, "message": "Courriel non trouvé." }
+     */
+    public function disable(MailItem $mail)
+    {
+        $this->mail_service->disableMail($mail);
+        $customMessage = $mail->is_active ? 'Courriel activé avec succès' : 'Courriel désactivé avec succès';
+        return successResponse($customMessage);
+    }
+
+    /**
+     * Marquer un courriel comme lu
+     * @authenticated
+     * @urlParam uuid string required L'UUID du courriel. Exemple: 550e8400-e29b-41d4-a716-446655440000
+     * @response 200 { "success": true, "message": "Courriel marqué comme lu" }
+     * @response 404 { "success": false, "message": "Courriel non trouvé." }
+     */
+    public function markAsRead(MailItem $mail)
+    {
+        $this->mail_service->markAsRead($mail);
+        $customMessage = $mail->is_read ? 'Courriel marqué comme lu' : 'Courriel marqué comme non lu';
+        return successResponse($customMessage);
+    }
+
 }

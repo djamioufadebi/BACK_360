@@ -2,78 +2,90 @@
 
 namespace Modules\MailManagement\Http\Controllers;
 
-use Illuminate\Contracts\Support\Renderable;
 use Illuminate\Http\Request;
 use Illuminate\Routing\Controller;
+use Modules\MailManagement\Entities\MailAssignment;
+use Modules\MailManagement\Entities\MailItem;
+use Modules\MailManagement\Services\MailAssignmentService;
+use Modules\MailManagement\Transformers\MailAssignment\MailAssignmentResource;
+use Modules\MailManagement\Http\Requests\MailAssignment\StoreMailAssignmentRequest;
+use Modules\MailManagement\Http\Requests\MailAssignment\UpdateMailAssignmentRequest;
 
 class MailAssignmentController extends Controller
 {
+    public function __construct(protected MailAssignmentService $service) {}
+
     /**
-     * Display a listing of the resource.
-     * @return Renderable
+     * Liste des affectations
+     * @authenticated
+     * @queryParam page integer nullable Page actuelle. Exemple: 1
+     * @queryParam limit integer nullable Nombre d'éléments par page. Exemple: 10
+     * @queryParam search string nullable Recherche. Exemple: assignment
+     * @queryParam sort string nullable Tri. Exemple: deadline
+     * @queryParam order string nullable Ordre. Valeurs possibles: asc, desc. Exemple: asc
+     * @response 200 { "success": true, "message": "Liste des affectations", "data": [...] }
+     * @response 404 { "success": false, "message": "Aucune affectation trouvée." }
      */
-    public function index()
+    public function index(Request $request)
     {
-        return view('mailmanagement::index');
+        $assignments = $this->service->getAll($request);
+        return successResponse('Liste des affectations', MailAssignmentResource::collection($assignments));
     }
 
     /**
-     * Show the form for creating a new resource.
-     * @return Renderable
+     * Détails d'une affectation
+     * @authenticated
+     * @urlParam mail MailItem required The mail item instance.
+     * @urlParam assignment MailAssignment required The mail assignment instance.
+     * @response 200 { "success": true, "message": "Détails de l>affectation", "data": {...} }
      */
-    public function create()
+    public function show(MailItem $mail, MailAssignment $assignment)
     {
-        return view('mailmanagement::create');
+        return successResponse('Détails de l>affectation', new MailAssignmentResource($assignment));
     }
 
     /**
-     * Store a newly created resource in storage.
-     * @param Request $request
-     * @return Renderable
+     * Créer une nouvelle affectation
+     * @authenticated
+     * @bodyParam mail_id integer required ID of the mail item. Exemple: 1
+     * @bodyParam assigned_to integer required ID of the user assigned. Exemple: 1
+     * @bodyParam status string required Status of assignment. Valeurs possibles: pending, in_progress, completed. Exemple: pending
+     * @bodyParam deadline date nullable Deadline for assignment. Exemple: 2025-09-05
+     * @response 201 { "success": true, "message": "Affectation créée avec succès", "data": {...} }
+     * @response 422 { "success": false, "message": "Erreur de validation", "errorsList": {...} }
      */
-    public function store(Request $request)
+    public function store(StoreMailAssignmentRequest $request, MailItem $mail)
     {
-        //
+        $assignment = $this->service->createAssignment($request->validated(), $mail);
+        return successResponse('Affectation créée avec succès', new MailAssignmentResource($assignment));
     }
 
     /**
-     * Show the specified resource.
-     * @param int $id
-     * @return Renderable
+     * Mettre à jour une affectation
+     * @authenticated
+     * @urlParam mail MailItem required The mail item instance.
+     * @urlParam assignment MailAssignment required The mail assignment instance.
+     * @bodyParam assigned_to integer nullable Updated user ID. Exemple: 1
+     * @bodyParam status string nullable Updated status. Valeurs possibles: pending, in_progress, completed. Exemple: in_progress
+     * @bodyParam deadline date nullable Updated deadline. Exemple: 2025-09-05
+     * @response 200 { "success": true, "message": "Affectation mise à jour", "data": {...} }
      */
-    public function show($id)
+    public function update(MailItem $mail, MailAssignment $assignment, UpdateMailAssignmentRequest $request)
     {
-        return view('mailmanagement::show');
+        $updatedAssignment = $this->service->updateAssignment($assignment, $request->validated());
+        return successResponse('Affectation mise à jour', new MailAssignmentResource($updatedAssignment));
     }
 
     /**
-     * Show the form for editing the specified resource.
-     * @param int $id
-     * @return Renderable
+     * Supprimer une affectation
+     * @authenticated
+     * @urlParam mail MailItem required The mail item instance.
+     * @urlParam assignment MailAssignment required The mail assignment instance.
+     * @response 204 { "success": true, "message": "Affectation supprimée" }
      */
-    public function edit($id)
+    public function destroy(MailItem $mail, MailAssignment $assignment)
     {
-        return view('mailmanagement::edit');
-    }
-
-    /**
-     * Update the specified resource in storage.
-     * @param Request $request
-     * @param int $id
-     * @return Renderable
-     */
-    public function update(Request $request, $id)
-    {
-        //
-    }
-
-    /**
-     * Remove the specified resource from storage.
-     * @param int $id
-     * @return Renderable
-     */
-    public function destroy($id)
-    {
-        //
-    }
+        $this->service->deleteAssignment($assignment);
+        return successResponse('Affectation supprimée', [], 204);
+    }   
 }

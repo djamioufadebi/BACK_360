@@ -101,7 +101,7 @@ class EventReportController extends Controller
      * @bodyParam summary string required Résumé. Exemple: Réunion productive
      * @bodyParam agenda_items json required Points de l'ordre du jour. Exemple: ["Point 1", "Point 2"]
      * @bodyParam decisions json required Décisions. Exemple: ["Décision 1"]
-     * @bodyParam participants_list json required Liste des participants. Exemple: [1, 2]
+     * @bodyParam participants_uuid json required Liste des participants. Exemple: ["550e8400-e29b-41d4-a716-446655440000", "550e8400-e29b-41d4-a716-446655440001"]
      * @bodyParam satisfaction_rating int nullable Note de satisfaction (1-5). Exemple: 4
      * @bodyParam feedback_summary string nullable Résumé des retours. Exemple: Retours positifs
      * @bodyParam follow_up_actions json nullable Actions à suivre. Exemple: ["Action 1"]

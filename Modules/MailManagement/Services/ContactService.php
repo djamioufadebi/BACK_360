@@ -15,16 +15,17 @@ class ContactService
     /**
      * Get all contacts
      *
+     * @param Request $request
      * @return AnonymousResourceCollection
      */
     public function getAllContacts(Request $request)
     {
-        return $this->contact->getAllContacts($request);
+        return $this->contact->all($request);
     }
 
     public function getContactByUuid(string $uuid): Contact
     {
-        return $this->contact->findContactByUuid($uuid);
+        return $this->contact->findByUuid($uuid);
     }
 
     /**
@@ -35,7 +36,7 @@ class ContactService
      */
     public function findContactByUuid(string $uuid): Contact
     {
-        return $this->contact->findContactByUuid($uuid);
+        return $this->contact->findByUuid($uuid);
     }
 
     /**
@@ -46,7 +47,7 @@ class ContactService
      */
     public function createContact(array $data): Contact
     {
-        return $this->contact->createContact($data);
+        return $this->contact->create($data);
     }
 
     /**
@@ -58,19 +59,19 @@ class ContactService
      */
     public function updateContact(Contact $contact, array $data): Contact
     {
-        return $this->contact->updateContact($contact, $data);
+        return $this->contact->update($contact, $data);
     }
 
     /**
      * Delete contact
      *
      * @param Contact $contact
-     * @return void
+     * @return bool
      */
-    public function deleteContact(Contact $contact)
+    public function deleteContact(Contact $contact): bool
     {
         $contact = $this->findContactByUuid($contact->uuid);
 
-        return $this->contact->deleteContact($contact);
+        return $this->contact->delete($contact);
     }
 }

@@ -20,8 +20,7 @@ class MailItem extends Model
     use HasFactory, HasUuid, TrackUser;
 
     protected $fillable = [
-        'uuid',
-        'subject',
+         'subject',
         'reference_code',
         'mail_type',
         'priority',
@@ -36,13 +35,10 @@ class MailItem extends Model
     ];
 
     protected $casts = [
-        'uuid' => 'string',
-        'sender_id' => 'integer',
-        'recipient_id' => 'integer',
         'date_sent' => 'datetime',
         'date_received' => 'datetime',
-        'priority' => 'string',
-        'confidentiality' => 'string',
+        'created_at' => 'datetime',
+        'updated_at' => 'datetime',
     ];
 
     public function sender(): BelongsTo

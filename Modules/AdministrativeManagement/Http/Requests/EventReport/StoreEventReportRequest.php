@@ -37,7 +37,7 @@ class StoreEventReportRequest extends FormRequest
             'decisions' => 'nullable|array',
             'decisions.*' => 'string|max:255',
             'participants_list' => 'nullable|array',
-            'participants_list.*' => 'nullable',
+            'participants_list.*' => 'nullable|exists:employees,id',
             'satisfaction_rating' => 'nullable',
             'feedback_summary' => 'nullable|string|max:1000',
             'follow_up_actions' => 'nullable|array',

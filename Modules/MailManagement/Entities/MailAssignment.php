@@ -6,6 +6,7 @@ use App\Models\User;
 use App\Traits\HasUuid;
 use App\Traits\TrackUser;
 use Illuminate\Database\Eloquent\Model;
+use Modules\HRManagement\Entities\Employee;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 
@@ -14,19 +15,22 @@ class MailAssignment extends Model
     use HasFactory, HasUuid, TrackUser;
 
 
-    protected $fillable = ['uuid', 'mail_id', 'assigned_to', 'status', 'deadline'];
+    protected $fillable = ['mail_id', 'assigned_to', 'status', 'deadline'];
 
     protected $casts = [
-        'uuid' => 'string',
-        'mail_id' => 'integer',
-        'assigned_to' => 'integer',
         'deadline' => 'datetime',
-        'status' => 'string',
+        'created_at' => 'datetime',
+        'updated_at' => 'datetime',
     ];
 
     public function mail(): BelongsTo
     {
         return $this->belongsTo(MailItem::class, 'mail_id');
+    }
+
+    public function assignedTo()
+    {
+        return $this->belongsTo(Employee::class, 'assigned_to');
     }
 
     public function creator()

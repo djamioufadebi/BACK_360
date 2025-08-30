@@ -5,6 +5,7 @@ namespace Modules\AdministrativeManagement\Services;
 use Exception;
 use Illuminate\Support\Str;
 use Illuminate\Support\Facades\Storage;
+use Modules\HRManagement\Entities\Employee;
 use Illuminate\Database\Eloquent\Collection;
 use Modules\AdministrativeManagement\Entities\Event;
 use Symfony\Component\HttpFoundation\File\UploadedFile;
@@ -36,9 +37,24 @@ class EventReportService
         return $this->repository->findByEventUuid($eventUuid);
     }
 
+
+    private function findEmployeesByUuids(array $uuids): Collection
+    {
+        return Employee::whereIn('uuid', $uuids)->get();
+    }
+
     public function createReport(Event $event, array $data): EventReport
     {
         $data['event_id'] = $event->id; 
+
+        if (isset($data['participants_uuid']) && !empty($data['participants_uuid']) && count($data['participants_uuid']) > 0) {
+            $employees = $this->findEmployeesByUuids($data['participants_uuid']);
+            $data['participants_list'] = $employees->pluck('id')->toArray();
+        }
+
+        if (isset($data['tags']) && !empty($data['tags']) && count($data['tags']) > 0) {
+            $data['tags'] = array_map('strtolower', $data['tags']);
+        }
 
         // Gestion des fichiers joints
         $data = $this->handleFileUploads($data);

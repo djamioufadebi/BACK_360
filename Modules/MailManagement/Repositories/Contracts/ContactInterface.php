@@ -8,9 +8,9 @@ use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 
 interface ContactInterface
 {
-    public function getAllContacts(Request $request): AnonymousResourceCollection;
-    public function createContact(array $data);
-    public function updateContact(Contact $contact, array $data);
-    public function deleteContact(Contact $contact);
-    public function findContactByUuid(string $uuid);
+    public function all(Request $request): AnonymousResourceCollection;
+    public function create(array $data): Contact;
+    public function update(Contact $contact, array $data): Contact;
+    public function delete(Contact $contact): bool;
+    public function findByUuid(string $uuid): Contact;
 }

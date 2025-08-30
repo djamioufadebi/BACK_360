@@ -1,10 +1,9 @@
 <?php
 
+use Modules\MailManagement\Http\Controllers\MailItemController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 use Modules\MailManagement\Http\Controllers\ContactController;
-use Modules\MailManagement\Http\Controllers\MailItemController;
-use Modules\MailManagement\Http\Controllers\MailAttachmentController;
 use Modules\MailManagement\Http\Controllers\MailAssignmentController;
 use Modules\MailManagement\Http\Controllers\MailHistoryLogController;
 
@@ -25,9 +24,14 @@ Route::prefix('v1')->middleware('auth:api')->group(function () {
 
     Route::apiResource('mail-items', MailItemController::class);
 
-    Route::apiResource('mail-attachments', MailAttachmentController::class);
+    Route::prefix('mail-items')->group(function () {
+        Route::put('{mailItem}/disable', [MailItemController::class, 'disable']);
+        Route::put('{mailItem}/mark-as-read', [MailItemController::class, 'markAsRead']);
 
-    Route::apiResource('mail-assignments', MailAssignmentController::class);
+        Route::apiResource('{mailItem}/assignments', MailAssignmentController::class);
+    });
 
-    Route::apiResource('mail-history-logs', MailHistoryLogController::class);
+    Route::prefix('mail-items')->group(function () {
+        Route::apiResource('{mailItem}/history-logs', MailHistoryLogController::class);
+    });
 });

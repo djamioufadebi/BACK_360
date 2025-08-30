@@ -10,30 +10,30 @@ use Illuminate\Http\Request;
 
 class ContactRepository implements ContactInterface
 {
-    public function getAllContacts(Request $request): AnonymousResourceCollection
+    public function all(Request $request): AnonymousResourceCollection
     {
         $contacts = Contact::all();
         return ContactResource::collection($contacts);
     }
 
-    public function findContactByUuid(string $uuid): Contact
+    public function findByUuid(string $uuid): Contact
     {
         return Contact::find($uuid);
     }
 
 
-    public function createContact(array $data): Contact
+    public function create(array $data): Contact
     {
         return Contact::create($data);
     }
 
-    public function updateContact(Contact $contact, array $data): Contact
+    public function update(Contact $contact, array $data): Contact
     {
         $contact->update($data);
         return $contact;
     }
 
-    public function deleteContact(Contact $contact): bool
+    public function delete(Contact $contact): bool
     {
         return $contact->delete();
     }
