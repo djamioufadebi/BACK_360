@@ -57,11 +57,10 @@ Route::prefix('v1')->middleware('auth:api')->group(function () {
         Route::put('{event}/complete', [EventController::class, 'complete']);
         Route::post('{event}/participants', [EventController::class, 'addParticipants']);
         Route::delete('{event}/participants/{participantId}', [EventController::class, 'removeParticipant']);
-
     });
 
     // Routes pour les Rapports d'Événements (ressource nestée)
-    Route::apiResource('events/{event}/reports', EventReportController::class)->only(['index', 'show', 'store', 'update', 'destroy']);
+    Route::apiResource('events/{event}/reports', EventReportController::class);
 
     Route::prefix('events/{event}/reports')->group(function () {
         Route::put('{report}/validate', [EventReportController::class, 'validateReport']);
@@ -80,7 +79,6 @@ Route::prefix('v1')->middleware('auth:api')->group(function () {
         // Routes imbriquées pour les Messages
         Route::apiResource('{discussion}/messages', MessageController::class);
 
-        
         Route::put('{discussion}/messages/{message}/mark-as-read', [MessageController::class, 'markMessageAsRead']);
         Route::put('{discussion}/messages/{message}/disable', [MessageController::class, 'disable']);
 

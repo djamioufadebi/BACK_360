@@ -97,11 +97,19 @@ class MessagesRepository implements MessageInterface
 
     public function markAsRead(Message $message) : Message
     {
-        $message->update([
-            'read' => true,
-            'read_at' => now()
-        ]);
-        return $message;
+        if(!$message->read) {
+
+            $message->update([
+                'read' => true,
+                'read_at' => now()
+            ]);
+        } else {
+            $message->update([
+                'read' => false,
+                'read_at' => null
+            ]);
+        }
+        return $message->load('sender');
     }
 
     public function getUnreadMessages(Discussion $discussion)

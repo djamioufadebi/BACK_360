@@ -4,10 +4,8 @@ namespace Modules\AdministrativeManagement\Transformers\Discussion;
 
 use Illuminate\Http\Resources\Json\JsonResource;
 use Modules\AccessManagement\Transformers\UserResource;
-use Modules\AdministrativeManagement\Entities\Discussion;
 use Modules\HRManagement\Transformers\Employee\EmployeeResource;
-use Modules\AdministrativeManagement\Transformers\Message\MessagesResource;
-use Modules\AdministrativeManagement\Transformers\Attachment\AttachmentResource;
+use Modules\AdministrativeManagement\Transformers\Message\MessageResource;
 
 class DiscussionResource extends JsonResource
 {
@@ -36,8 +34,8 @@ class DiscussionResource extends JsonResource
             ),
             'message_count' => $this->whenLoaded('messages', fn() => $this->messages->count()),
             'unread_message_count' => $this->whenLoaded('messages', fn() => $this->messages->where('read', false)->count()),
-            'unread_messages' => $this->whenLoaded('messages', fn() => new MessagesResource($this->messages()->where('read', false)->get())),
-            'all_messages' => $this->whenLoaded('messages', fn() => new MessagesResource($this->messages)),
+            'unread_messages' => $this->whenLoaded('messages', fn() => MessageResource::collection($this->messages()->where('read', false)->get())),
+            'all_messages' => $this->whenLoaded('messages', fn() => MessageResource::collection($this->messages)),
             'created_by' => new UserResource($this->whenLoaded('creator')),
             'updated_at' => $this->updated_at?->format('Y-m-d H:i:s'),
         ];

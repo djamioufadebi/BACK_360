@@ -21,7 +21,7 @@ class DiscussionRepository implements DiscussionInterface
     public function all(Request $request): AnonymousResourceCollection
     {
         //$query = Discussion::with('employees', 'messages');
-        $query = Discussion::with('employees')->orderBy('created_at', 'desc');
+        $query = Discussion::with('employees', 'messages', 'messages.attachments')->orderBy('created_at', 'desc');
 
         $discussions = customMultipleResearch(
             $query,
@@ -83,7 +83,7 @@ class DiscussionRepository implements DiscussionInterface
     public function update(Discussion $discussion, array $data): Discussion
     {
         $discussion->update($data);
-        return $discussion;
+        return $discussion->refresh();
     }
 
 

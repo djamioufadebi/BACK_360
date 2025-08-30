@@ -103,10 +103,9 @@ class MessagesService
         if ($message->sender_id !== auth()->id()) {
             throw new Exception('Vous n\'êtes pas autorisé à marquer ce message comme lu.');
         }
+        
         $message = $this->repository->markAsRead($message);
-        if (!$message) {
-            throw new Exception('Message non trouvé ou déjà lu.');
-        }
+    
         return $message->load('sender');
     }
 

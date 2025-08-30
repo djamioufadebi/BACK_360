@@ -55,7 +55,7 @@ class Discussion extends Model
 
     public function messages()
     {
-        return $this->hasMany(Message::class, 'discussion_id');
+        return $this->hasMany(Message::class);
     }
 
     public function getRouteKeyName(): string

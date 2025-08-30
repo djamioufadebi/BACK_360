@@ -30,11 +30,17 @@ class EventReportResource extends JsonResource
             'follow_up_actions' => $this->follow_up_actions ?? [],
             'tags' => $this->tags ?? [],
             'status' => $this->status ?? null,
+            'is_archived' => $this->is_archived,
+            'archived_at' => $this->archived_at?->format('Y-m-d H:i:s'),
+            'validated' => $this->validated,
+            'validated_at' => $this->validated_at?->format('Y-m-d H:i:s'),
+            'validated_by' => new UserResource($this->whenLoaded('validator')),
             'document_path' => $this->document_path ?? null,
             'attendance_sheet' => $this->attendance_sheet ?? null,
             'created_at' => $this->created_at?->format('Y-m-d H:i:s'),
             'updated_at' => $this->updated_at?->format('Y-m-d H:i:s'),
             'created_by' => new UserResource($this->whenLoaded('creator')),
+            'updated_by' => new UserResource($this->whenLoaded('editor')),
         ];
     }
 }
