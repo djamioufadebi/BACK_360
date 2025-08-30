@@ -18,7 +18,7 @@ class EventRepository implements EventInterface
     use DynamicQueryTrait;
     public function all(Request $request): AnonymousResourceCollection
     {
-        $query = Event::with([ 'host', 'reports', 'recipients']);
+        $query = Event::with([ 'host', 'reports', 'recipients'])->orderBy('created_at', 'desc');
 
         // Définir les colonnes recherchables
         $searchableColumns = [
@@ -88,7 +88,7 @@ class EventRepository implements EventInterface
     public function createReport(Event $event, array $data): EventReport
     {
         $reportData = $data;
-        $reportData['event_uuid'] = $event->uuid;
+        $reportData['event_id'] = $event->id;
         $report = EventReport::create($reportData);
         return $report->fresh('event');
     }

@@ -15,7 +15,7 @@ class AnnounceRepository implements AnnounceInterface
 {
     public function all(Request $request): AnonymousResourceCollection
     {
-        $query = Announce::query();
+        $query = Announce::query()->orderBy('created_at', 'desc');
         $announces = customMultipleResearch(
             $query,
             $request->only([

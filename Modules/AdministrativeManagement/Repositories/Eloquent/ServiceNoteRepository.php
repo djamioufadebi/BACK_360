@@ -15,7 +15,7 @@ class ServiceNoteRepository implements ServiceNoteInterface
 {
     public function all(Request $request): AnonymousResourceCollection
     {
-        $query = ServiceNote::with(['recipients']);
+        $query = ServiceNote::with(['recipients'])->orderBy('created_at', 'desc');
         $notes = customMultipleResearch(
             $query,
             $request->only([

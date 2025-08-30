@@ -49,12 +49,12 @@ class Message extends Model
 
     public function discussion()
     {
-        return $this->belongsTo(Discussion::class, 'discussion_id');
+        return $this->belongsTo(Discussion::class);
     }
 
     public function sender()
     {
-        return $this->belongsTo(Employee::class, 'sender_id');
+        return $this->belongsTo(User::class, 'sender_id');
     }
 
     public function attachments()

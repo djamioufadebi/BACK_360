@@ -4,12 +4,14 @@ namespace Modules\AdministrativeManagement\Http\Controllers;
 
 use Illuminate\Http\Request;
 use Illuminate\Routing\Controller;
-use Illuminate\Support\Facades\Log;
-use Illuminate\Contracts\Support\Renderable;
 use Symfony\Component\HttpFoundation\Response;
+use Modules\AdministrativeManagement\Entities\Event;
+use Modules\AdministrativeManagement\Entities\EventReport;
+
 use Modules\AdministrativeManagement\Services\EventReportService;
-use Modules\AdministrativeManagement\Http\Requests\UpdateEventReportRequest;
 use Modules\AdministrativeManagement\Transformers\EventReport\EventReportResource;
+use Modules\AdministrativeManagement\Http\Requests\EventReport\StoreEventReportRequest;
+use Modules\AdministrativeManagement\Http\Requests\EventReport\UpdateEventReportRequest;
 
 class EventReportController extends Controller
 {
@@ -79,11 +81,75 @@ class EventReportController extends Controller
      *   "message": "Non autorisé."
      * }
      */
-    public function index(Request $request, string $event)
+    public function index(Request $request, Event $event)
     {
         $reports = $this->service->getAllReports($event);
         return successResponse('Liste des rapports', $reports);
     }
+
+
+    /**
+     * @group Administration - Événements
+     * @subgroup Gestion des rapports
+     *
+     * Créer un rapport pour un événement
+     *
+     * Crée un nouveau rapport pour un événement spécifique.
+     *
+     * @authenticated
+     * @urlParam event string required L'UUID de l'événement. Exemple: 550e8400-e29b-41d4-a716-446655440000
+     * @bodyParam summary string required Résumé. Exemple: Réunion productive
+     * @bodyParam agenda_items json required Points de l'ordre du jour. Exemple: ["Point 1", "Point 2"]
+     * @bodyParam decisions json required Décisions. Exemple: ["Décision 1"]
+     * @bodyParam participants_list json required Liste des participants. Exemple: [1, 2]
+     * @bodyParam satisfaction_rating int nullable Note de satisfaction (1-5). Exemple: 4
+     * @bodyParam feedback_summary string nullable Résumé des retours. Exemple: Retours positifs
+     * @bodyParam follow_up_actions json nullable Actions à suivre. Exemple: ["Action 1"]
+     * @bodyParam tags json nullable Tags. Exemple: ["projet"]
+     * @bodyParam document_path string nullable Chemin du document. Exemple: /uploads/report.pdf
+     * @bodyParam attendance_sheet string nullable Feuille de présence. Exemple: /uploads/attendance.pdf
+     * @bodyParam created_by int required ID de l'utilisateur créateur. Exemple: 1
+     *
+     * @response 201 {
+     *   "success": true,
+     *   "message": "Rapport créé avec succès",
+     *   "data": {
+     *     "id": 1,
+     *     "event_id": 1,
+     *     "summary": "Réunion productive",
+     *     "agenda_items": ["Point 1", "Point 2"],
+     *     "decisions": ["Décision 1"],
+     *     "participants_list": [1, 2],
+     *     "satisfaction_rating": 4,
+     *     "feedback_summary": "Retours positifs",
+     *     "follow_up_actions": ["Action 1"],
+     *     "tags": ["projet"],
+     *     "document_path": "/uploads/report.pdf",
+     *     "attendance_sheet": "/uploads/attendance.pdf",
+     *     "created_by": 1,
+     *     "created_at": "2025-08-12T09:10:00Z",
+     *     "updated_at": "2025-08-12T09:10:00Z"
+     *   }
+     * }
+     * @response 422 {
+     *   "success": false,
+     *   "message": "Les données fournies ne sont pas valides.",
+     *   "errors": {
+     *     "summary": ["Le champ résumé est requis."]
+     *   }
+     * }
+     * @response 500 {
+     *   "success": false,
+     *   "message": "Une erreur est survenue."
+     * }
+     */
+    public function store(StoreEventReportRequest $request, Event $event)
+    {
+        $report = $this->service->createReport($event, $request->validated());
+        return createdResponse('Rapport créé avec succès', new EventReportResource($report));
+    }
+
+   
 
     /**
      * @group Administration - Événements
@@ -123,9 +189,12 @@ class EventReportController extends Controller
      *   "message": "Rapport non trouvé."
      * }
      */
-    public function show(string $event, int $report)
+    public function show(Event $event, EventReport $report): Response
     {
-        $report = $this->service->findReportById($report);
+        $report = $this->service->findReportByUuid($report->uuid);
+        if ($report->event_id != $event->id) {
+            return notFoundResponse('Rapport non trouvé.');
+        }
         return successResponse('Détails du rapport', new EventReportResource($report));
     }
 
@@ -152,19 +221,19 @@ class EventReportController extends Controller
      * @bodyParam attendance_sheet string nullable Nouvelle feuille de présence. Exemple: /uploads/attendance_v2.pdf
      * @bodyParam created_by int nullable Nouvel ID de l'utilisateur créateur. Exemple: 1
      *
-     * @response 200 { ... }
-     * @response 422 { ... }
-     * @response 500 { ... }
+     * @response 200 {
+     *   "success": true,
+     *   "message": "Rapport mis à jour avec succès",
+     *   "data": { "uuid": "550e8400-e29b-41d4-a716-446655440000", "status": "published" }
+     * }
+     * @response 404 { "success": false, "message": "Rapport non trouvé." }
+     * @response 422 { "success": false, "message": "Validation échouée." }
+     * @response 500 { "success": false, "message": "Erreur serveur." }
      */
-    public function update(UpdateEventReportRequest $request, string $event, int $report)
+    public function update(UpdateEventReportRequest $request, Event $event, EventReport $report)
     {
-        try {
-            $updatedReport = $this->service->updateReport($report, $request->validated());
-            return successResponse('Rapport mis à jour avec succès', new EventReportResource($updatedReport));
-        } catch (\Throwable $e) {
-            Log::error('Erreur lors de la mise à jour du rapport: ' . $e->getMessage());
-            return response()->json(['success' => false, 'message' => 'Une erreur est survenue.'], Response::HTTP_INTERNAL_SERVER_ERROR);
-        }
+        $updatedReport = $this->service->updateReport($event, $report, $request->validated());
+        return successResponse('Rapport mis à jour avec succès', new EventReportResource($updatedReport));
     }
 
     /**
@@ -183,15 +252,10 @@ class EventReportController extends Controller
      * @response 404 { "success": false, "message": "Rapport non trouvé." }
      * @response 401 { "success": false, "message": "Non autorisé." }
      */
-    public function destroy(string $event, int $report)
+    public function destroy(Event $event, EventReport $report)
     {
-        try {
-            $this->service->deleteReport($report);
-            return successResponse('Rapport supprimé avec succès');
-        } catch (\Throwable $e) {
-            Log::error('Erreur lors de la suppression du rapport: ' . $e->getMessage());
-            return response()->json(['success' => false, 'message' => 'Rapport non trouvé.'], Response::HTTP_NOT_FOUND);
-        }
+        $this->service->deleteReport($report->id);
+        return successResponse('Rapport supprimé avec succès');
     }
 
     /**
@@ -216,15 +280,40 @@ class EventReportController extends Controller
      * }
      * @response 404 { "success": false, "message": "Rapport non trouvé." }
      */
-    public function validateReport(string $event, int $report)
+    public function validateReport(Event $event, EventReport $report)
     {
-        try {
-            $validatedReport = $this->service->validateReport($event, $report);
-            return successResponse('Rapport validé avec succès', new EventReportResource($validatedReport));
-        } catch (\Throwable $e) {
-            Log::error('Erreur lors de la validation du rapport: ' . $e->getMessage());
-            return response()->json(['success' => false, 'message' => 'Rapport non trouvé.'], Response::HTTP_NOT_FOUND);
-        }
+        $validatedReport = $this->service->validateReport($event, $report);
+        return successResponse('Rapport validé avec succès', new EventReportResource($validatedReport));
     }
 
+    /**
+     * @group Administration - Événements
+     * @subgroup Gestion des rapports
+     *
+     * Mettre à jour un rapport
+     *
+     * Met à jour un rapport en modifiant ses champs.
+     *
+     * @authenticated
+     * @urlParam event string required L'UUID de l'événement. Exemple: 550e8400-e29b-41d4-a716-446655440000
+     * @urlParam report int required L'ID du rapport. Exemple: 1
+     *
+     * @response 200 {
+     *   "success": true,
+     *   "message": "Rapport mis à jour avec succès",
+     *   "data": {
+     *     "uuid": "550e8400-e29b-41d4-a716-446655440000",
+     *     "status": "published"
+     *   }
+     * }
+     * @response 404 {
+     *   "success": false,
+     *   "message": "Rapport non trouvé."
+     * }
+     */
+    public function updateReport(UpdateEventReportRequest $request, Event $event, EventReport $report)
+    {
+        $updatedReport = $this->service->updateReport($event, $report, $request->validated());
+        return successResponse('Rapport mis à jour avec succès', new EventReportResource($updatedReport));
+    }
 }

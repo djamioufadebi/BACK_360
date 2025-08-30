@@ -64,12 +64,12 @@ class EventService
         $event->recipients()->detach($employeeIds);
         return $event->fresh('recipients.');
     }
+
+    
     public function createReport(Event $event, array $data): EventReport
     {
 
         $reportData = $data;
-        $reportData['event_uuid'] = $event->uuid;
-
         // Conversion des chaînes séparées par des virgules en tableaux
         $arrayFields = ['agenda_items', 'decisions', 'participants_list', 'follow_up_actions', 'tags'];
         foreach ($arrayFields as $field) {
@@ -87,15 +87,12 @@ class EventService
         }
 
         $report = $this->event_repository->createReport($event, $reportData);
-        DB::commit();
 
-        return $report->fresh('event');
+        return $report->fresh();
     }
 
     public function updateReport(EventReport $report, array $data): EventReport
     {
-        DB::beginTransaction();
-
         $updateData = $data;
 
         // Conversion des chaînes séparées par des virgules en tableaux
@@ -129,9 +126,8 @@ class EventService
 
         // Mise à jour du rapport
         $report->update($updateData);
-        DB::commit();
 
-        return $report->fresh('event');
+        return $report->event->fresh('reports');
     }
 
 

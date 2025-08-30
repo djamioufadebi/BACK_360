@@ -158,125 +158,6 @@ class DiscussionController extends Controller
     }
 
 
-    /**
-     * @group Administration - Discussions
-     * @subgroup Gestion des discussions
-     * Obtenir tous les messages d'une discussion
-     * @authenticated
-     * @urlParam discussion string required L'UUID de la discussion. Exemple: 550e8400-e29b-41d4-a716-446655440000
-     * @response 200 { "success": true, "message": "Liste des messages", "data": {
-     * "data": [
-     * {
-     * "uuid": "550e8400-e29b-41d4-a716-446655440000",
-     * "content": "Message de test",
-     * "sender": {
-     * "uuid": "550e8400-e29b-41d4-a716-446655440000",
-     * "first_name": "John",
-     * "last_name": "Doe"
-     * },
-     * "created_at": "2022-01-01T00:00:00.000000Z"
-     * }
-     * ]
-     * } }
-     */
-    public function getMessages(Request $request, Discussion $discussion)
-    {
-        $perPage = $request->input('per_page', 10);
-        $messages = $this->service->getMessages($discussion, $perPage);
-        return successResponse('Liste des messages', $messages);
-    }
-
-
-    /**
-     * @group Administration - Discussions
-     * @subgroup Gestion des messages
-     * Obtenir un message de discussion
-     * @authenticated
-     * @urlParam discussion string required L'UUID de la discussion. Exemple: 550e8400-e29b-41d4-a716-446655440000
-     * @urlParam message string required L'UUID du message. Exemple: 550e8400-e29b-41d4-a716-446655440000
-     * @response 200 { "success": true, "message": "Message récupéré", "data": {
-     * "uuid": "550e8400-e29b-41d4-a716-446655440000",
-     * "content": "Message de test",
-     * "sender": {
-     * "uuid": "550e8400-e29b-41d4-a716-446655440000",
-     * "first_name": "John",
-     * "last_name": "Doe"
-     * },
-     * "created_at": "2022-01-01T00:00:00.000000Z"
-     * } }
-     * @response 404 { "success": false, "message": "Message non trouvé." }
-     */
-    public function getMessage(Discussion $discussion, Message $message)
-    {
-        $message = $this->service->getMessage($discussion, $message);
-        return successResponse('Message récupéré', new MessagesResource($message));
-    }
-
-
-    /**
-     * @group Administration - Discussions
-     * @subgroup Gestion des messages
-     * Envoyer un message
-     * @authenticated
-     * @urlParam discussion string required L'UUID de la discussion. Exemple: 550e8400-e29b-41d4-a716-446655440000
-     * @bodyParam content string required Contenu du message. Exemple: Bonjour tout le monde
-     * @bodyParam attachments array nullable Chemins des pièces jointes. Exemple: ["/uploads/file1.pdf"]
-     * @response 201 { "success": true, "message": "Message envoyé", "data": {
-     * "uuid": "550e8400-e29b-41d4-a716-446655440000",
-     * "content": "Message de test",
-     * "sender": {
-     * "uuid": "550e8400-e29b-41d4-a716-446655440000",
-     * "first_name": "John",
-     * "last_name": "Doe"
-     * },
-     * "created_at": "2022-01-01T00:00:00.000000Z"
-     * } }
-     */
-    public function sendMessage(SendMessageRequest $request, Discussion $discussion)
-    {
-        $message = $this->service->sendMessage($discussion, $request->validated());
-        return successResponse('Message envoyé', $message);
-    }
-
-
-    /**
-     * @group Administration - Discussions
-     * @subgroup Gestion des messages
-     * Mettre à jour un message
-     * @authenticated
-     * @urlParam discussion string required L'UUID de la discussion. Exemple: 550e8400-e29b-41d4-a716-446655440000
-     * @urlParam message string required L'UUID du message. Exemple: 550e8400-e29b-41d4-a716-446655440000
-     * @bodyParam content string nullable Nouveau contenu. Exemple: Message modifié
-     * @bodyParam attachments array nullable Nouveaux chemins des pièces jointes. Exemple: ["/uploads/file2.pdf"]
-     * @response 200 { "success": true, "message": "Message mis à jour", "data": { "uuid": "550e8400-e29b-41d4-a716-446655440000", "content": "Message modifié", "sender": { "uuid": "550e8400-e29b-41d4-a716-446655440000", "first_name": "John", "last_name": "Doe" }, "created_at": "2022-01-01T00:00:00.000000Z" } }
-     * @response 404 { "success": false, "message": "Message non trouvé." }
-     */
-
-    public function updateMessage(UpdateMessagesRequest $request, Discussion $discussion, Message $message)
-    {
-        $message = $this->service->updateMessage($message, $request->validated());
-        $message->loadMissing('sender');
-        return successResponse('Message mis à jour', $message);
-    }
-
-
-    /**
-     * @group Administration - Discussions
-     * @subgroup Gestion des messages
-     * Supprimer un message de discussion
-     * @authenticated
-     * @urlParam discussion string required L'UUID de la discussion. Exemple: 550e8400-e29b-41d4-a716-446655440000
-     * @urlParam message string required L'UUID du message. Exemple: 550e8400-e29b-41d4-a716-446655440000
-     * @response 200 { "success": true, "message": "Message récupéré", "data": { "uuid": "550e8400-e29b-41d4-a716-446655440000", "content": "Message de test", "sender": { "uuid": "550e8400-e29b-41d4-a716-446655440000", "first_name": "John", "last_name": "Doe" }, "created_at": "2022-01-01T00:00:00.000000Z" } }
-     * @response 404 { "success": false, "message": "Message non trouvé." }
-     */
-    public function deleteMessage(Message $message)
-    {
-        $message->loadMissing('sender');
-        $this->service->deleteMessage($message);
-        return successResponse('Message supprimé', $message);
-    }
-
 
     /**
      * @group Administration - Discussions
@@ -398,10 +279,18 @@ class DiscussionController extends Controller
         return successResponse('Discussion archivée', new DiscussionResource($discussion));
     }
 
+    /**
+     * @group Administration - Discussions
+     * @subgroup Gestion
+     * Désactiver ou activer une discussion
+     * @authenticated
+     * @urlParam discussion string required L'UUID de la discussion. Exemple: 550e8400-e29b-41d4-a716-446655440000
+     * @response 200 { "success": true, "message": "Discussion désactivée", "data": { "uuid": "550e8400-e29b-41d4-a716-446655440000", "title": "Discussion de test", "employees": [{ "uuid": "550e8400-e29b-41d4-a716-446655440000", "first_name": "John", "last_name": "Doe" }] } }
+     * @response 404 { "success": false, "message": "Discussion non trouvée." }
+     */
     public function disable(Discussion $discussion) 
     {
         $discussion = $this->service->disableDiscussion($discussion);
-        //personnaliser le message de reponse en fonction de l'etat de la discussion
         $message = $discussion->is_disabled ? 'Discussion désactivée' : 'Discussion activée';
         return successResponse($message, new DiscussionResource($discussion));
     }

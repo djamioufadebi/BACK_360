@@ -12,7 +12,9 @@ interface EventReportInterface
 {
     public function getAllReports(Event $event): AnonymousResourceCollection;
     public function findReportById(int $id): EventReport;
-    public function findByEventUuid(string $eventUuid): Collection;
-    public function updateReport(int $id, array $data): EventReport;
-    public function deleteReport(int $id): bool;
+    public function findByEventUuid(string $eventUuid): Collection; 
+    public function findReportByUuid(string $uuid): EventReport;
+    public function create(array $data): EventReport;
+    public function update(EventReport $report, array $data): EventReport;
+    public function delete(EventReport $report): bool;
 }

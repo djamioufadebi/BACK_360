@@ -51,40 +51,43 @@ Route::prefix('v1')->middleware('auth:api')->group(function () {
     Route::apiResource('events', EventController::class);
 
     Route::prefix('events')->group(function () {
-        Route::get('{event}/reports', [EventController::class, 'reportList']);
-        Route::post('{event}/reports', [EventController::class, 'storeReport']);
+       
         Route::put('{event}/publish', [EventController::class, 'publish']);
         Route::put('{event}/disable', [EventController::class, 'disable']);
         Route::put('{event}/complete', [EventController::class, 'complete']);
         Route::post('{event}/participants', [EventController::class, 'addParticipants']);
         Route::delete('{event}/participants/{participantId}', [EventController::class, 'removeParticipant']);
+
     });
 
-    // Routes pour les Rapports d'Événements
-    Route::apiResource('events/{event}/reports', EventReportController::class)->only(['index', 'show', 'update', 'destroy']);
-    Route::put('events/{event}/reports/{reportId}/validate', [EventReportController::class, 'validateReport']);
+    // Routes pour les Rapports d'Événements (ressource nestée)
+    Route::apiResource('events/{event}/reports', EventReportController::class)->only(['index', 'show', 'store', 'update', 'destroy']);
+
+    Route::prefix('events/{event}/reports')->group(function () {
+        Route::put('{report}/validate', [EventReportController::class, 'validateReport']);
+    });
 
     // Routes pour les Discussions
     Route::apiResource('discussions', DiscussionController::class);
-    //Disable discussion
-    Route::put('discussions/{discussion}/disable', [DiscussionController::class, 'disable']);
 
     Route::prefix('discussions')->group(function () {
-        Route::get('{discussion}/messages', [DiscussionController::class, 'getMessages']);
-        Route::get('{discussion}/messages/{message}', [DiscussionController::class, 'getMessage']);
-        Route::post('{discussion}/messages', [DiscussionController::class, 'sendMessage']);
-        Route::put('{discussion}/messages/{message}/update', [DiscussionController::class, 'updateMessage']);
-        Route::delete('{discussion}/messages/{message}/delete', [DiscussionController::class, 'deleteMessage']);
+        Route::put('{discussion}/disable', [DiscussionController::class, 'disable']);
+        Route::put('{discussion}/archive', [DiscussionController::class, 'archive']);
         Route::post('{discussion}/participants', [DiscussionController::class, 'addParticipants']);
         Route::delete('{discussion}/participants/{employee}', [DiscussionController::class, 'removeParticipant']);
         Route::delete('{discussion}/participants', [DiscussionController::class, 'removeParticipants']);
+
+        // Routes imbriquées pour les Messages
+        Route::apiResource('{discussion}/messages', MessageController::class);
+
+        
         Route::put('{discussion}/messages/{message}/mark-as-read', [MessageController::class, 'markMessageAsRead']);
-        Route::put('{discussion}/messages/{message}/disable', [MessageController::class, 'disableMessage']);
+        Route::put('{discussion}/messages/{message}/disable', [MessageController::class, 'disable']);
+
+        // Recherche de messages
         Route::get('{discussion}/search', [DiscussionController::class, 'searchMessages']);
-        Route::put('{discussion}/archive', [DiscussionController::class, 'archive']);
         Route::get('{discussion}/unread-messages', [MessageController::class, 'getUnreadMessages']);
     });
 
-    // Routes pour les Messages (ressource globale)
-    Route::apiResource('messages', MessageController::class);
+
 });

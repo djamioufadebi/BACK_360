@@ -68,21 +68,6 @@ class DiscussionService
     }
 
 
-    public function sendMessage(Discussion $discussion, array $data): Message
-    {
-
-        $data['sender_id'] = auth()->id();
-        $message = $this->repository->createMessage($discussion->uuid, $data);
-
-        // Gestion des fichiers joints
-        if (isset($data['attachments']) && is_array($data['attachments'])) {
-            $this->handleAttachments($message->id, $data['attachments']);
-        }
-
-        return $message;
-    }
-
-
     protected function handleAttachments($messageId, array $attachments)
     {
         foreach ($attachments as $attachment) {
@@ -94,86 +79,6 @@ class DiscussionService
         }
     }
 
-
-    public function updateMessage(Message $message, array $data): Message
-    {
-        if ($message->sender_id !== auth()->id()) {
-            throw new Exception('Vous n\'êtes pas autorisé à modifier ce message.');
-        }
-
-        // Préparer les données de mise à jour
-        $updateData = array_filter($data, function ($key) {
-            return $key === 'content'; // Se limiter au contenu pour l'instant
-        }, ARRAY_FILTER_USE_KEY);
-
-        if (!empty($updateData)) {
-            $message->update($updateData);
-        }
-
-        // Gestion des fichiers joints
-        if (isset($data['attachments']) && is_array($data['attachments'])) {
-            $this->handleMessageAttachments($message->id, $data['attachments'], $message->attachments);
-        }
-        return $message;
-    }
-
-
-    protected function handleMessageAttachments(Message $message, array $newAttachments, $existingAttachments)
-    {
-        $existingPaths = $existingAttachments->pluck('file_path')->toArray();
-
-        // Supprimer les attachments existants non inclus dans les nouveaux
-        foreach ($existingAttachments as $attachment) {
-            if (!in_array($attachment->file_path, array_column($newAttachments, 'file_path') ?? [])) {
-                $this->deleteFileIfExists($attachment->file_path);
-                $attachment->delete();
-            }
-        }
-
-        // Ajouter ou mettre à jour les nouveaux attachments
-        foreach ($newAttachments as $attachment) {
-            if ($attachment instanceof UploadedFile) {
-                $fileName = time() . '_' . uniqid() . '.' . $attachment->getClientOriginalExtension();
-                $path = $attachment->storeAs('messages/attachments', $fileName, 'public');
-                $fullPath = '/storage/' . $path;
-                $this->repository->attachFile($message->id, $fullPath, $fileName);
-            }
-        }
-    }
-
-
-    protected function deleteFileIfExists($filePath)
-    {
-        if ($filePath && Storage::disk('public')->exists(str_replace('/storage/', '', $filePath))) {
-            Storage::disk('public')->delete(str_replace('/storage/', '', $filePath));
-        }
-    }
-
-    public function deleteMessage(Message $message): bool
-    {
-
-        if (!$message) {
-            throw new Exception('Message non trouvé.');
-        }
-
-        if ($message->sender_id !== auth()->id()) {
-            throw new Exception('Vous n\'êtes pas autorisé à supprimer ce message.');
-        }
-
-        DB::beginTransaction();
-
-        // Supprimer les fichiers joints
-        foreach ($message->attachments as $attachment) {
-            $this->deleteFileIfExists($attachment->file_path);
-            $attachment->delete();
-        }
-
-        $message->delete();
-
-        DB::commit();
-
-        return true;
-    }
 
     public function deleteDiscussion(Discussion $discussion): bool
     {

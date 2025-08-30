@@ -13,11 +13,12 @@ use Modules\AdministrativeManagement\Services\EventService;
 use Modules\AdministrativeManagement\Transformers\Event\EventResource;
 use Modules\AdministrativeManagement\Http\Requests\Event\StoreEventRequest;
 use Modules\AdministrativeManagement\Http\Requests\Event\UpdateEventRequest;
-use Modules\AdministrativeManagement\Http\Requests\UpdateEventReportRequest;
 use Modules\AdministrativeManagement\Http\Requests\Event\PublishEventRequest;
 use Modules\AdministrativeManagement\Http\Requests\Event\AddParticipantsRequest;
 use Modules\AdministrativeManagement\Transformers\EventReport\EventReportResource;
 use Modules\AdministrativeManagement\Http\Requests\EventReport\StoreEventReportRequest;
+use Modules\AdministrativeManagement\Http\Requests\EventReport\UpdateEventReportRequest;
+
 
 class EventController extends Controller
 {
@@ -370,67 +371,6 @@ class EventController extends Controller
 
     /**
      * @group Administration - Événements
-     * @subgroup Gestion des rapports
-     *
-     * Créer un rapport pour un événement
-     *
-     * Crée un nouveau rapport pour un événement spécifique.
-     *
-     * @authenticated
-     * @urlParam event string required L'UUID de l'événement. Exemple: 550e8400-e29b-41d4-a716-446655440000
-     * @bodyParam summary string required Résumé. Exemple: Réunion productive
-     * @bodyParam agenda_items json required Points de l'ordre du jour. Exemple: ["Point 1", "Point 2"]
-     * @bodyParam decisions json required Décisions. Exemple: ["Décision 1"]
-     * @bodyParam participants_list json required Liste des participants. Exemple: [1, 2]
-     * @bodyParam satisfaction_rating int nullable Note de satisfaction (1-5). Exemple: 4
-     * @bodyParam feedback_summary string nullable Résumé des retours. Exemple: Retours positifs
-     * @bodyParam follow_up_actions json nullable Actions à suivre. Exemple: ["Action 1"]
-     * @bodyParam tags json nullable Tags. Exemple: ["projet"]
-     * @bodyParam document_path string nullable Chemin du document. Exemple: /uploads/report.pdf
-     * @bodyParam attendance_sheet string nullable Feuille de présence. Exemple: /uploads/attendance.pdf
-     * @bodyParam created_by int required ID de l'utilisateur créateur. Exemple: 1
-     *
-     * @response 201 {
-     *   "success": true,
-     *   "message": "Rapport créé avec succès",
-     *   "data": {
-     *     "id": 1,
-     *     "event_id": 1,
-     *     "summary": "Réunion productive",
-     *     "agenda_items": ["Point 1", "Point 2"],
-     *     "decisions": ["Décision 1"],
-     *     "participants_list": [1, 2],
-     *     "satisfaction_rating": 4,
-     *     "feedback_summary": "Retours positifs",
-     *     "follow_up_actions": ["Action 1"],
-     *     "tags": ["projet"],
-     *     "document_path": "/uploads/report.pdf",
-     *     "attendance_sheet": "/uploads/attendance.pdf",
-     *     "created_by": 1,
-     *     "created_at": "2025-08-12T09:10:00Z",
-     *     "updated_at": "2025-08-12T09:10:00Z"
-     *   }
-     * }
-     * @response 422 {
-     *   "success": false,
-     *   "message": "Les données fournies ne sont pas valides.",
-     *   "errors": {
-     *     "summary": ["Le champ résumé est requis."]
-     *   }
-     * }
-     * @response 500 {
-     *   "success": false,
-     *   "message": "Une erreur est survenue."
-     * }
-     */
-    public function storeReport(StoreEventReportRequest $request, Event $event)
-    {
-        $report = $this->service->createReport($event, $request->all());
-        return createdResponse('Rapport créé avec succès', new EventReportResource($report));
-    }
-
-    /**
-     * @group Administration - Événements
      *
      * Mettre à jour un rapport
      *
@@ -457,8 +397,6 @@ class EventController extends Controller
         $report = $this->service->updateReport($report, $request->all());
         return successResponse('Rapport mis à jour avec succès', new EventReportResource($report));
     }
-
-
 
     /**
      * @group Administration - Événements

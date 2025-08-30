@@ -16,9 +16,12 @@ use Modules\AdministrativeManagement\Transformers\Discussion\DiscussionResource;
 
 class DiscussionRepository implements DiscussionInterface
 {
+
+    
     public function all(Request $request): AnonymousResourceCollection
     {
-        $query = Discussion::with('employees', 'messages');
+        //$query = Discussion::with('employees', 'messages');
+        $query = Discussion::with('employees')->orderBy('created_at', 'desc');
 
         $discussions = customMultipleResearch(
             $query,
@@ -30,7 +33,6 @@ class DiscussionRepository implements DiscussionInterface
                 'per_page'
             ]),
             [
-                'uuid',
                 'title',
                 'created_by',
                 'description',

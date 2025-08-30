@@ -26,23 +26,25 @@ class EventReport extends Model
         'tags',
         'document_path',
         'attendance_sheet',
+        'validated',
+        'validated_at',
+        'validated_by',
+        'status',
         'created_by',
         'updated_by',
-        'status'
     ];
 
     protected $casts = [
         'agenda_items' => 'array',
         'decisions' => 'array',
         'participants_list' => 'array',
-        'satisfaction_rating' => 'integer',
+        'validated_at' => 'datetime',
         'feedback_summary' => 'string',
         'follow_up_actions' => 'array',
         'tags' => 'array',
-        'document_path' => 'string',
-        'attendance_sheet' => 'string',
-        'created_by' => 'integer',
-        'updated_by' => 'integer',
+        'validated' => 'boolean',
+        'created_at' => 'datetime',
+        'updated_at' => 'datetime',
     ];
 
     public function event(): BelongsTo
@@ -58,6 +60,11 @@ class EventReport extends Model
     public function editor()
     {
         return $this->belongsTo(User::class, 'updated_by');
+    }
+
+    public function validator()
+    {
+        return $this->belongsTo(User::class, 'validated_by');
     }
 
     public function getRouteKeyName(): string

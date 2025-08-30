@@ -3,145 +3,148 @@
 namespace Modules\AdministrativeManagement\Services;
 
 use Exception;
-use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Str;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Database\Eloquent\Collection;
 use Modules\AdministrativeManagement\Entities\Event;
+use Symfony\Component\HttpFoundation\File\UploadedFile;
 use Modules\AdministrativeManagement\Entities\EventReport;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Modules\AdministrativeManagement\Repositories\Eloquent\EventReportRepository;
-use Modules\AdministrativeManagement\Transformers\EventReport\EventReportResource;
 
 class EventReportService
 {
-    
-    public function __construct(protected EventReportRepository $repository){}
+    public function __construct(protected EventReportRepository $repository) {}
 
-    /**
-     * Récupérer tous les rapports d’un événement par son UUID.
-     *
-     * @param string $eventUuid L'UUID de l'événement
-     * @return \Illuminate\Http\Resources\Json\AnonymousResourceCollection
-     * @throws \Exception
-     */
-    public function getAllReports(string $eventUuid): AnonymousResourceCollection
+    public function getAllReports(Event $event): AnonymousResourceCollection
     {
-            $event = Event::where('uuid', $eventUuid)->firstOrFail();
-            $reports = $this->repository->getAllReports($event);
-            return $reports;
+        return $this->repository->getAllReports($event);
     }
 
-    /**
-     * Récupérer un rapport par son ID.
-     *
-     * @param int $id L'ID du rapport
-     * @return \Modules\AdministrativeManagement\Entities\EventReport
-     * @throws \Exception
-     */
     public function findReportById(int $id): EventReport
     {
-        $report = $this->repository->findReportById($id);
-        if (!$report) {
-            throw new Exception('Rapport non trouvé.');
-        }
-        return $report;
+        return $this->repository->findReportById($id);
     }
 
+    public function findReportByUuid(string $uuid): EventReport
+    {
+        return $this->repository->findReportByUuid($uuid);
+    }
 
     public function findByEventUuid(string $eventUuid): Collection
     {
         return $this->repository->findByEventUuid($eventUuid);
     }
 
-    /**
-     * Mettre à jour un rapport.
-     *
-     * @param int $id L'ID du rapport
-     * @param array $data Les données à mettre à jour
-     * @return \Modules\AdministrativeManagement\Entities\EventReport
-     * @throws \Exception
-     */
-    public function updateReport(int $id, array $data): EventReport
+    public function createReport(Event $event, array $data): EventReport
     {
-        $report = $this->findReportById($id);
+        $data['event_id'] = $event->id; 
 
-        // Validation légère des données (ex. champs JSON)
-        $validatedData = $this->validateReportData($data);
-        $report->update($validatedData);
+        // Gestion des fichiers joints
+        $data = $this->handleFileUploads($data);
 
+        return $this->repository->create($data);
+    }
+
+    public function updateReport(Event $event, EventReport $report, array $data): EventReport
+    {
+        if ($report->event_id !== $event->id) {
+            throw new Exception('Le rapport ne correspond pas à l\'événement spécifié.');
+        }
+
+        // Gestion des fichiers joints
+        $data = $this->handleFileUploads($data);
+
+        return $this->repository->update($report, $data);
+    }
+
+    public function validateReport(Event $event, EventReport $report): EventReport
+    {
+        if ($report->event_id !== $event->id) {
+            throw new Exception('Le rapport ne correspond pas à l\'événement spécifié.');
+        }
+        $report->update([
+            'validated' => true,
+            'validated_at' => now(),
+            'validated_by' => auth()->id(),
+            'status' => 'validated'
+        ]);
         return $report->load('event');
     }
 
-
-
-    /**
-     * Obtenir un rapport d'événement par son ID.
-     *
-     * @param int $id
-     * @return \Modules\AdministrativeManagement\Entities\EventReport
-     * @throws \Exception
-     */
-    public function getReportById($id): EventReport
-    {
-        return $this->repository->findReportById($id);
-    }
-
-    /**
-     * Supprimer un rapport d'événement par son ID.
-     *
-     * @param string $eventUuid
-     * @param int $reportId
-     * @return \Modules\AdministrativeManagement\Entities\EventReport
-     * @throws \Exception
-     */
-    public function validateReport(string $eventUuid, int $reportId): EventReport
-    {
-        $report = $this->repository->findReportById($reportId);
-
-        if (!$report || $report->event_uuid !== $eventUuid) {
-            throw new Exception('Rapport non trouvé pour cet événement.');
-        }
-
-            // Exemple de validation : on marque le rapport comme validé
-            $report->update([
-                'validated' => true,
-                'validated_at' => now(),
-                'validated_by' => auth()->id(),
-                'status' => 'validated'
-            ]);
-
-            return $report->load('event');
-    }
-
-    /**
-     * Supprimer un rapport.
-     *
-     * @param int $id L'ID du rapport
-     * @return bool
-     * @throws \Exception
-     */
-    public function deleteReport(int $id)
+    public function deleteReport(int $id): bool
     {
         $report = $this->findReportById($id);
-        return $report->delete();
+        // Supprimer les fichiers associés avant de supprimer le rapport
+        $this->deleteAssociatedFiles($report);
+        return $this->repository->delete($report);
+    }
+
+
+
+    /**
+     * Gère le téléversement et la mise à jour des fichiers joints.
+     *
+     * @param array $data Données de la requête
+     * @param EventReport|null $report Rapport existant (pour mise à jour)
+     * @return array Données mises à jour avec les chemins des fichiers
+     */
+    protected function handleFileUploads(array $data, ?EventReport $report = null): array
+    {
+        $updatedData = $data;
+
+        // Gestion de document_path
+        if (isset($data['document_path']) && $data['document_path'] instanceof UploadedFile) {
+            $this->deleteFileIfExists($report ? $report->document_path : null);
+            $updatedData['document_path'] = $this->uploadFile($data['document_path'], 'reports/documents');
+        }
+
+        // Gestion de attendance_sheet
+        if (isset($data['attendance_sheet']) && $data['attendance_sheet'] instanceof UploadedFile) {
+            $this->deleteFileIfExists($report ? $report->attendance_sheet : null);
+            $updatedData['attendance_sheet'] = $this->uploadFile($data['attendance_sheet'], 'reports/attendance');
+        }
+
+        return $updatedData;
     }
 
     /**
-     * Valider les données avant la mise à jour.
+     * Téléverse un fichier et retourne son chemin.
      *
-     * @param array $data
-     * @return array
+     * @param UploadedFile $file Le fichier téléversé
+     * @param string $directory Répertoire de destination
+     * @return string Chemin du fichier stocké
      */
-    protected function validateReportData(array $data): array
+    protected function uploadFile(UploadedFile $file, string $directory): string
     {
-        $validated = [];
-        if (isset($data['agenda_items']) && !is_array($data['agenda_items'])) {
-            throw new Exception('Les points de l\'ordre du jour doivent être un tableau.');
-        }
-        if (isset($data['satisfaction_rating']) && ($data['satisfaction_rating'] < 1 || $data['satisfaction_rating'] > 5)) {
-            throw new Exception('La note de satisfaction doit être entre 1 et 5.');
-        }
+        $fileName = time() . '_' . Str::uuid() . '.' . $file->getClientOriginalExtension();
+        $path = Storage::disk('public')->put("{$directory}/{$fileName}", $file->getContent());
+        return $path ? "/storage/{$directory}/{$fileName}" : '';
+    }
 
-        return array_filter($data);
+    /**
+     * Supprime un fichier existant s'il est remplacé.
+     *
+     * @param string|null $filePath Chemin du fichier à supprimer
+     * @return void
+     */
+    protected function deleteFileIfExists(?string $filePath): void
+    {
+        if ($filePath && Storage::disk('public')->exists(substr($filePath, 8))) { 
+            Storage::disk('public')->delete(substr($filePath, 8));
+        }
+    }
+
+    /**
+     * Supprime les fichiers associés à un rapport avant sa suppression.
+     *
+     * @param EventReport $report
+     * @return void
+     */
+    protected function deleteAssociatedFiles(EventReport $report): void
+    {
+        $this->deleteFileIfExists($report->document_path);
+        $this->deleteFileIfExists($report->attendance_sheet);
     }
 
 }

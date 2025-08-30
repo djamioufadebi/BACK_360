@@ -4,24 +4,34 @@ namespace Modules\AdministrativeManagement\Repositories\Eloquent;
 
 use Illuminate\Support\Str;
 use Modules\AdministrativeManagement\Entities\Message;
+use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Modules\AdministrativeManagement\Entities\Discussion;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
+use Illuminate\Database\Eloquent\Collection;
 use Modules\AdministrativeManagement\Entities\MessageAttachment;
-use Modules\AdministrativeManagement\Transformers\Message\MessagesResource;
+use Modules\AdministrativeManagement\Transformers\Message\MessageResource;
 use Modules\AdministrativeManagement\Repositories\Contracts\MessageInterface;
+use Illuminate\Http\Request;
 
 class MessagesRepository implements MessageInterface
 {
 
-    public function all(array $filters = []) : AnonymousResourceCollection
+    public function allForDiscussion(Discussion $discussion, Request $request): AnonymousResourceCollection
     {
-        $query = Message::with(['attachments', 'sender', 'discussion']);
+        $query = Message::with(['attachments', 'sender', 'discussion'])
+            ->where('discussion_id', $discussion->id)
+            ->orderBy('sent_at', 'desc');
 
-        if (isset($filters['discussion_id'])) {
-            $query->where('discussion_id', $filters['discussion_id']);
-        }
+        return MessageResource::collection($query->paginate($request->input('per_page', 10)));
+    }
 
-        return MessagesResource::collection($query->orderBy('sent_at', 'desc')->paginate(10));
+    public function searchMessages(Discussion $discussion, string $query): Collection
+    {
+        return Message::with(['sender'])
+            ->where('discussion_id', $discussion->id)
+            ->where('content', 'like', "%{$query}%")
+            ->orderBy('sent_at', 'desc')
+            ->get();
     }
 
 
@@ -30,14 +40,7 @@ class MessagesRepository implements MessageInterface
      */
      public function create(array $data) : Message
     {
-        return Message::create([
-            'uuid' => Str::uuid(),
-            'discussion_id' => $data['discussion_id'],
-            'sender_id' => $data['sender_id'],
-            'content' => $data['content'],
-            'read' => false,
-            'read_at' => null,
-        ]);
+        return Message::create($data);
     }
 
     /**
@@ -45,20 +48,30 @@ class MessagesRepository implements MessageInterface
      */
     public function findByUuid($uuid) : Message
     {
-        return Message::with(['attachments', 'sender', 'discussion'])->where('uuid', $uuid)->first();
+        $message = Message::with(['attachments', 'sender', 'discussion'])->where('uuid', $uuid)->first();
+        if (!$message) {
+            throw new ModelNotFoundException('Message non trouvé.');
+        }
+        return $message;
+    }
+
+    /**
+     * Supprimer un message
+     */
+    public function findById($id) : Message
+    {
+        $message = Message::findOrFail($id);
+        $message->delete();
+        return $message;
     }
 
     /**
      * Mettre à jour un message
      */
-    public function update($uuid, array $data) : ?Message
+    public function update(Message $message, array $data) : Message
     {
-        $message = $this->findByUuid($uuid);
-        if ($message) {
-            $message->update(['content' => $data['content'] ?? $message->content]);
-            return $message;
-        }
-        return null;
+        $message->update(['content' => $data['content'] ?? $message->content]);
+        return $message;
     }
 
     /**
@@ -66,37 +79,28 @@ class MessagesRepository implements MessageInterface
      */
     public function delete(Message $message) : bool
     {
-        if ($message) {
-            $message->delete();
-            return true;
-        }
-        return false;
+        $message->delete();
+        return true;
     }
 
-    /**
-     * Ajouter des pièces jointes à un message
-     */
-    public function attachFiles(Message $message, array $filePaths)
+    public function attachFiles(Message $message, array $filePaths): void
     {
         foreach ($filePaths as $path) {
             MessageAttachment::create([
-                'uuid' => Str::uuid(),
                 'message_id' => $message->id,
                 'file_path' => $path,
+                'file_name' => basename($path)
             ]);
         }
     }
 
 
-    public function markAsRead(Message $message)
+    public function markAsRead(Message $message) : Message
     {
-        if ($message) {
-            $message->update([
-                'read' => true,
-                'read_at' => now()
-                ]);
-            return $message;
-        }
+        $message->update([
+            'read' => true,
+            'read_at' => now()
+        ]);
         return $message;
     }
 
