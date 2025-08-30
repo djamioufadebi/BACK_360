@@ -265,7 +265,8 @@ class ServiceNoteController extends Controller
     {
         $service_note->loadMissing('recipients');
         $publishedNote = $this->service_note_service->publishNote($service_note, $request->validated());
-        return successResponse('Note publiée avec succès', new ServiceNoteResource($publishedNote));
+        $customMessage = $publishedNote->is_published ? 'Note publiée avec succès' : 'Note dépubliée avec succès';
+        return successResponse($customMessage, new ServiceNoteResource($publishedNote));
     }
 
 
@@ -295,7 +296,8 @@ class ServiceNoteController extends Controller
     public function disable(ServiceNote $service_note)
     {
         $service_note = $this->service_note_service->disableNote($service_note);
-        return successResponse('Note désactivée avec succès', new ServiceNoteResource($service_note));
+        $customMessage = $service_note->is_active ? 'Note désactivée avec succès' : 'Note activée avec succès';
+        return successResponse($customMessage, new ServiceNoteResource($service_note));
     }
 
 

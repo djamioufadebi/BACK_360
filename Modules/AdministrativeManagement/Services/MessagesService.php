@@ -17,12 +17,9 @@ use Modules\AdministrativeManagement\Repositories\Eloquent\MessagesRepository;
 
 class MessagesService
 {
-    protected MessagesRepository $repository;
+    
 
-    public function __construct(MessagesRepository $repository)
-    {
-        $this->repository = $repository;
-    }
+    public function __construct(protected MessagesRepository $repository) { }
 
     /**
      * Récupérer tous les messages d'une discussion
@@ -109,6 +106,9 @@ class MessagesService
         return $message->load('sender');
     }
 
+    /**
+     * Obtenir tous les messages non lus d'une discussion
+     */
     public function getUnreadMessages(Discussion $discussion): Collection
     {
         $unreadMessages = $this->repository->getUnreadMessages($discussion);

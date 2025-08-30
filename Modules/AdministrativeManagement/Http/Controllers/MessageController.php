@@ -154,7 +154,8 @@ class MessageController extends Controller
             throw new ModelNotFoundException('Message non trouvé.');
         }
         $message = $this->message_service->markMessageAsRead($message);
-        return successResponse('Message marqué comme lu', new MessageResource($message));
+        $customMessage = $message->read_at ? 'Message marqué comme lu' : 'Message marqué comme non lus';
+        return successResponse($customMessage, new MessageResource($message));
     }
 
     /**
@@ -172,7 +173,8 @@ class MessageController extends Controller
             throw new ModelNotFoundException('Message non trouvé.');
         }
         $disabledMessage = $this->message_service->disableMessage($message);
-        return successResponse('Message désactivé', new MessageResource($disabledMessage));
+        $customMessage = $disabledMessage->is_active ? 'Message désactivé' : 'Message activé';
+        return successResponse($customMessage, new MessageResource($disabledMessage));
     }
 
 
