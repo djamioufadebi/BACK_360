@@ -78,7 +78,8 @@ class MailItemRepository implements MailItemInterface
 
     public function delete(MailItem $mailItem): bool
     {
-        return $mailItem->delete();
+        $mailItem->delete();
+        return true;
     }
 
     public function findByReferenceCode(string $referenceCode): ?MailItem

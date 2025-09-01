@@ -7,6 +7,7 @@ use App\Traits\HasUuid;
 use App\Traits\TrackUser;
 use Illuminate\Database\Eloquent\Model;
 use Modules\HRManagement\Entities\Employee;
+use Modules\MailManagement\Entities\MailItem;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 
@@ -23,12 +24,12 @@ class MailAssignment extends Model
         'updated_at' => 'datetime',
     ];
 
-    public function mail(): BelongsTo
+    public function MailItem(): BelongsTo
     {
         return $this->belongsTo(MailItem::class, 'mail_id');
     }
 
-    public function assignedTo()
+    public function employee(): BelongsTo
     {
         return $this->belongsTo(Employee::class, 'assigned_to');
     }

@@ -1,6 +1,6 @@
 <?php
 
-namespace Modules\MailManagement\Transformers;
+namespace Modules\MailManagement\Transformers\MailHistoryLog;
 
 use Illuminate\Http\Resources\Json\JsonResource;
 use Modules\MailManagement\Transformers\MailItem\MailItemResource;

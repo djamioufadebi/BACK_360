@@ -4,6 +4,7 @@ namespace Modules\MailManagement\Transformers\MailAssignment;
 
 use Illuminate\Http\Resources\Json\JsonResource;
 use Modules\AccessManagement\Transformers\UserResource;
+use Modules\HRManagement\Transformers\Employee\EmployeeResource;
 use Modules\MailManagement\Transformers\MailItem\MailItemResource;
 
 class MailAssignmentResource extends JsonResource
@@ -19,8 +20,8 @@ class MailAssignmentResource extends JsonResource
         return [
             'uuid' => $this->uuid,
             'mail_id' => $this->mail_id,
-            'mail' => new MailItemResource($this->whenLoaded('mail')),
-            'assigned_to' => new UserResource($this->whenLoaded('assignedTo')),
+            'mail' => new MailItemResource($this->whenLoaded('mailItem')),
+            'assigned_to' => new EmployeeResource($this->whenLoaded('employee')),
             'status' => $this->status,
             'deadline' => $this->deadline?->format('Y-m-d'),
             'created_by' => new UserResource($this->whenLoaded('creator')),

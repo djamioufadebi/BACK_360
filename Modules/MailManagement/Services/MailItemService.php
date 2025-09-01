@@ -65,7 +65,9 @@ class MailItemService
 
     public function deleteMail(MailItem $mail): bool
     {
-        return $this->mail_repository->delete($mail->id);
+        $this->mail_repository->delete($mail);
+
+        return true;
     }
 
     public function findByReferenceCode(string $referenceCode): ?MailItem

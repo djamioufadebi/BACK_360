@@ -24,14 +24,17 @@ Route::prefix('v1')->middleware('auth:api')->group(function () {
 
     Route::apiResource('mail-items', MailItemController::class);
 
-    Route::prefix('mail-items')->group(function () {
-        Route::put('{mailItem}/disable', [MailItemController::class, 'disable']);
-        Route::put('{mailItem}/mark-as-read', [MailItemController::class, 'markAsRead']);
+    Route::apiResource('mail-items.assignments', MailAssignmentController::class);
+    Route::get('mail-items/assignments/all', [MailAssignmentController::class, 'getAllMailAssignments']);
 
-        Route::apiResource('{mailItem}/assignments', MailAssignmentController::class);
+    Route::prefix('mail-items')->group(function () {
+        Route::put('{mail-item}/disable', [MailItemController::class, 'disable']);
+        Route::put('{mail-item}/mark-as-read', [MailItemController::class, 'markAsRead']);
+
+        
     });
 
     Route::prefix('mail-items')->group(function () {
-        Route::apiResource('{mailItem}/history-logs', MailHistoryLogController::class);
+        Route::apiResource('{mail-item}/history-logs', MailHistoryLogController::class);
     });
 });

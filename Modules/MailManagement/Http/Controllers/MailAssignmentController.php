@@ -13,34 +13,36 @@ use Modules\MailManagement\Http\Requests\MailAssignment\UpdateMailAssignmentRequ
 
 class MailAssignmentController extends Controller
 {
-    public function __construct(protected MailAssignmentService $service) {}
+    public function __construct(protected MailAssignmentService $assignment_service) {}
 
     /**
      * Liste des affectations
      * @authenticated
+     * @urlParam mail MailItem required le mail est l'instance du mail item.
      * @queryParam page integer nullable Page actuelle. Exemple: 1
      * @queryParam limit integer nullable Nombre d'éléments par page. Exemple: 10
      * @queryParam search string nullable Recherche. Exemple: assignment
      * @queryParam sort string nullable Tri. Exemple: deadline
      * @queryParam order string nullable Ordre. Valeurs possibles: asc, desc. Exemple: asc
-     * @response 200 { "success": true, "message": "Liste des affectations", "data": [...] }
+     * @response 200 { "success": true, "message": "Liste des affectations", "data": [ {"uuid": "550e8400-e29b-41d4-a716-446655440000", ...} ] }
      * @response 404 { "success": false, "message": "Aucune affectation trouvée." }
      */
-    public function index(Request $request)
+    public function index(Request $request, MailItem $mail_item)
     {
-        $assignments = $this->service->getAll($request);
+        $assignments = $this->assignment_service->getAll($request, $mail_item);
         return successResponse('Liste des affectations', MailAssignmentResource::collection($assignments));
     }
 
     /**
      * Détails d'une affectation
      * @authenticated
-     * @urlParam mail MailItem required The mail item instance.
-     * @urlParam assignment MailAssignment required The mail assignment instance.
-     * @response 200 { "success": true, "message": "Détails de l>affectation", "data": {...} }
+     * @urlParam mail MailItem required le mail item instance.
+     * @urlParam assignment MailAssignment required l'affectation instance.
+     * @response 200 { "success": true, "message": "Détails de l>affectation", "data": {"uuid": "550e8400-e29b-41d4-a716-446655440000", ...} }
      */
-    public function show(MailItem $mail, MailAssignment $assignment)
+    public function show(MailItem $mail_item, MailAssignment $assignment)
     {
+        $assignment->load(['mailItem', 'employee']);
         return successResponse('Détails de l>affectation', new MailAssignmentResource($assignment));
     }
 
@@ -51,41 +53,51 @@ class MailAssignmentController extends Controller
      * @bodyParam assigned_to integer required ID of the user assigned. Exemple: 1
      * @bodyParam status string required Status of assignment. Valeurs possibles: pending, in_progress, completed. Exemple: pending
      * @bodyParam deadline date nullable Deadline for assignment. Exemple: 2025-09-05
-     * @response 201 { "success": true, "message": "Affectation créée avec succès", "data": {...} }
+     * @response 201 { "success": true, "message": "Affectation créée avec succès", "data": {"uuid": "550e8400-e29b-41d4-a716-446655440000", ...} }
      * @response 422 { "success": false, "message": "Erreur de validation", "errorsList": {...} }
      */
-    public function store(StoreMailAssignmentRequest $request, MailItem $mail)
+    public function store(StoreMailAssignmentRequest $request, MailItem $mail_item)
     {
-        $assignment = $this->service->createAssignment($request->validated(), $mail);
+        $assignment = $this->assignment_service->createAssignment($request->validated(), $mail_item);
         return successResponse('Affectation créée avec succès', new MailAssignmentResource($assignment));
     }
 
     /**
      * Mettre à jour une affectation
      * @authenticated
-     * @urlParam mail MailItem required The mail item instance.
-     * @urlParam assignment MailAssignment required The mail assignment instance.
+     * @urlParam mail MailItem required le mail item instance.
+     * @urlParam assignment MailAssignment required l'affectation instance.
      * @bodyParam assigned_to integer nullable Updated user ID. Exemple: 1
      * @bodyParam status string nullable Updated status. Valeurs possibles: pending, in_progress, completed. Exemple: in_progress
      * @bodyParam deadline date nullable Updated deadline. Exemple: 2025-09-05
-     * @response 200 { "success": true, "message": "Affectation mise à jour", "data": {...} }
+     * @response 200 { "success": true, "message": "Affectation mise à jour", "data": {"uuid": "550e8400-e29b-41d4-a716-446655440000", ...} }
      */
-    public function update(MailItem $mail, MailAssignment $assignment, UpdateMailAssignmentRequest $request)
+    public function update(MailItem $mail_item, MailAssignment $assignment, UpdateMailAssignmentRequest $request)
     {
-        $updatedAssignment = $this->service->updateAssignment($assignment, $request->validated());
+        $updatedAssignment = $this->assignment_service->updateAssignment($mail_item, $assignment, $request->validated());
         return successResponse('Affectation mise à jour', new MailAssignmentResource($updatedAssignment));
     }
 
     /**
      * Supprimer une affectation
      * @authenticated
-     * @urlParam mail MailItem required The mail item instance.
-     * @urlParam assignment MailAssignment required The mail assignment instance.
+     * @urlParam mail MailItem required le mail item instance.
+     * @urlParam assignment MailAssignment required l'affectation instance.
      * @response 204 { "success": true, "message": "Affectation supprimée" }
      */
-    public function destroy(MailItem $mail, MailAssignment $assignment)
+    public function destroy(MailItem $mail_item, MailAssignment $assignment)
     {
-        $this->service->deleteAssignment($assignment);
+        $this->assignment_service->deleteAssignment($mail_item, $assignment);
         return successResponse('Affectation supprimée', [], 204);
-    }   
+    }  
+    
+    /**
+     * Liste des affectations
+     * @authenticated
+     */
+    public function getAllMailAssignments(Request $request)
+    {
+        return $this->assignment_service->getAllMailAssignments($request);
+    }
+
 }

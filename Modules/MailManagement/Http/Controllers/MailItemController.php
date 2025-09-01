@@ -80,9 +80,9 @@ class MailItemController extends Controller
      * @response 200 { "success": true, "message": "Courriel mis à jour avec succès", "data": {"uuid": "550e8400-e29b-41d4-a716-446655440000", "subject": "Nouveau courriel", "sender": {...}, "recipient": {...}, "attachments": [...], "assignments": [...], "historyLogs": [...] } }
      * @response 404 { "success": false, "message": "Courriel non trouvé." }
      */
-    public function update(MailItem $mail, UpdateMailRequest $request)
+    public function update(MailItem $mail_item, UpdateMailRequest $request)
     {
-        $mail = $this->mail_service->updateMail($mail, $request->validated());
+        $mail = $this->mail_service->updateMail($mail_item, $request->validated());
         return successResponse('Courriel mis à jour avec succès', new MailItemResource($mail));
     }
 
@@ -94,9 +94,9 @@ class MailItemController extends Controller
      * @response 200 { "success": true, "message": "Courriel récupéré avec succès", "data": {"uuid": "550e8400-e29b-41d4-a716-446655440000", "subject": "Nouveau courriel", "sender": {...}, "recipient": {...}, "attachments": [...], "assignments": [...], "historyLogs": [...] } }
      * @response 404 { "success": false, "message": "Courriel non trouvé." }
      */
-    public function show(MailItem $mail)
+    public function show(MailItem $mail_item)
     {
-        return successResponse('Courriel récupéré avec succès', new MailItemResource($mail));
+        return successResponse('Courriel récupéré avec succès', new MailItemResource($mail_item));
     }
 
 
@@ -107,9 +107,9 @@ class MailItemController extends Controller
      * @response 204 { "success": true, "message": "Courriel supprimé avec succès" }
      * @response 404 { "success": false, "message": "Courriel non trouvé." }
      */
-    public function destroy(MailItem $mail)
+    public function destroy(MailItem $mail_item)
     {
-        $this->mail_service->deleteMail($mail);
+        $this->mail_service->deleteMail($mail_item);
         return successResponse('Courriel supprimé avec succès');
     }
 
@@ -121,10 +121,10 @@ class MailItemController extends Controller
      * @response 200 { "success": true, "message": "Courriel désactivé avec succès" }
      * @response 404 { "success": false, "message": "Courriel non trouvé." }
      */
-    public function disable(MailItem $mail)
+    public function disable(MailItem $mail_item)
     {
-        $this->mail_service->disableMail($mail);
-        $customMessage = $mail->is_active ? 'Courriel activé avec succès' : 'Courriel désactivé avec succès';
+        $this->mail_service->disableMail($mail_item);
+        $customMessage = $mail_item->is_active ? 'Courriel activé avec succès' : 'Courriel désactivé avec succès';
         return successResponse($customMessage);
     }
 
@@ -135,10 +135,10 @@ class MailItemController extends Controller
      * @response 200 { "success": true, "message": "Courriel marqué comme lu" }
      * @response 404 { "success": false, "message": "Courriel non trouvé." }
      */
-    public function markAsRead(MailItem $mail)
+    public function markAsRead(MailItem $mail_item)
     {
-        $this->mail_service->markAsRead($mail);
-        $customMessage = $mail->is_read ? 'Courriel marqué comme lu' : 'Courriel marqué comme non lu';
+        $this->mail_service->markAsRead($mail_item);
+        $customMessage = $mail_item->is_read ? 'Courriel marqué comme lu' : 'Courriel marqué comme non lu';
         return successResponse($customMessage);
     }
 

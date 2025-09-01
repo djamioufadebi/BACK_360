@@ -4,10 +4,11 @@ namespace Modules\MailManagement\Transformers\MailItem;
 
 use Illuminate\Http\Resources\Json\JsonResource;
 use Modules\AccessManagement\Transformers\UserResource;
-use Modules\MailManagement\Transformers\MailHistoryLogResource;
+use Modules\MailManagement\Transformers\MailHistoryLog\MailHistoryLogResource;
 use Modules\MailManagement\Transformers\Contact\ContactResource;
 use Modules\MailManagement\Transformers\MailAttachment\MailAttachmentResource;
 use Modules\MailManagement\Transformers\MailAssignment\MailAssignmentResource;
+
 
 class MailItemResource extends JsonResource
 {
@@ -38,8 +39,8 @@ class MailItemResource extends JsonResource
             // 'assignments' => $this->whenLoaded('assignments') ? MailAssignmentResource::collection($this->assignments) : null,
             //'attachments' => $this->whenLoaded('attachments') ? MailAttachmentResource::collection($this->attachments) : null,
             //'history_logs' => $this->whenLoaded('history_logs') ? MailHistoryLogResource::collection($this->history_logs) : null,
-            'created_by' => $this->whenLoaded('creator') ? new UserResource($this->creator) : null,
-            'updated_by' => $this->whenLoaded('editor') ? new UserResource($this->editor) : null,
+            'created_by' => new UserResource($this->creator),
+            'updated_by' => new UserResource($this->editor),
             'created_at' => $this->created_at?->format('Y-m-d H:i:s'),
             'updated_at' => $this->updated_at?->format('Y-m-d H:i:s'),
         ];
