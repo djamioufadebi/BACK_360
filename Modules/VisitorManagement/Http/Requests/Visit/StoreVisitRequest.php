@@ -1,6 +1,6 @@
 <?php
 
-namespace Modules\VisitorManagement\Http\Requests;
+namespace Modules\VisitorManagement\Http\Requests\Visit;
 
 use Illuminate\Foundation\Http\FormRequest;
 
@@ -14,7 +14,8 @@ class StoreVisitRequest extends FormRequest
     public function rules(): array
     {
         return [
-            // Ajoute tes règles ici
+            'visitor_id' => 'required',
+            'access_zone_id' => 'required',
         ];
     }
 }

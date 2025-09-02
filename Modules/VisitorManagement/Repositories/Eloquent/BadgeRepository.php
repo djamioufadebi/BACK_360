@@ -1,6 +1,6 @@
 <?php
 
-namespace Modules\VisitorManagement\Repositories;
+namespace Modules\VisitorManagement\Repositories\Eloquent;
 
 class BadgeRepository 
 {

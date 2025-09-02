@@ -1,10 +1,10 @@
 <?php
 
-namespace Modules\VisitorManagement\Http\Requests;
+namespace Modules\VisitorManagement\Http\Requests\Visit;
 
 use Illuminate\Foundation\Http\FormRequest;
 
-class UpdatevisitRequest extends FormRequest
+class UpdateVisitRequest extends FormRequest
 {
     public function authorize(): bool
     {
@@ -14,7 +14,7 @@ class UpdatevisitRequest extends FormRequest
     public function rules(): array
     {
         return [
-            // Ajoute tes règles ici
+            'purpose' => 'nullable|string',
         ];
     }
 }

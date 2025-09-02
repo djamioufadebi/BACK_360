@@ -1,6 +1,6 @@
 <?php
 
-namespace Modules\VisitorManagement\Http\Requests;
+namespace Modules\VisitorManagement\Http\Requests\Visitor;
 
 use Illuminate\Foundation\Http\FormRequest;
 

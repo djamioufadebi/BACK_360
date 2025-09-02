@@ -1,6 +1,6 @@
 <?php
 
-namespace Modules\VisitorManagement\Http\Requests;
+namespace Modules\VisitorManagement\Http\Requests\Badge;
 
 use Illuminate\Foundation\Http\FormRequest;
 
