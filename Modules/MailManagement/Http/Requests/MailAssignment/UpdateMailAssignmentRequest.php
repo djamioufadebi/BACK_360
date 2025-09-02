@@ -16,8 +16,8 @@ class UpdateMailAssignmentRequest extends FormRequest
     {
         //On va faire assign_to_uuid 
         if ($this->has('assign_to_uuid')) {
-            // On récupère les IDs des contacts en fonction des UUIDs fournis
-            $assign_to = $this->has('assign_to_uuid') ? Employee::where('uuid', $this->assign_to_uuid)->first()->id : null;
+            // On récupère l'ID de l'employé en fonction de l'UUID fourni
+            $assign_to = Employee::where('uuid', $this->assign_to_uuid)->first()->id;
 
             $this->merge([
                 'assigned_to' => $assign_to,

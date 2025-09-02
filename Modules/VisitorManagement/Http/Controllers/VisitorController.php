@@ -2,78 +2,75 @@
 
 namespace Modules\VisitorManagement\Http\Controllers;
 
-use Illuminate\Contracts\Support\Renderable;
 use Illuminate\Http\Request;
 use Illuminate\Routing\Controller;
+use Modules\VisitorManagement\Services\VisitorService;
+use Modules\VisitorManagement\Http\Requests\Visitor\StoreVisitorRequest;
+use Modules\VisitorManagement\Http\Requests\Visitor\UpdateVisitorRequest;
+use Modules\VisitorManagement\Transformers\Visit\VisitorResource;
 
+/**
+ * @group Visitor Management
+ * Gestion des visiteurs
+ */
 class VisitorController extends Controller
 {
+    public function __construct(protected VisitorService $visitor_service) {}
+
     /**
-     * Display a listing of the resource.
-     * @return Renderable
+     * Liste des visiteurs
+     * @authenticated
+     * @queryParam page integer nullable Page actuelle. Exemple: 1
+     * @queryParam limit integer nullable Nombre d'éléments par page. Exemple: 10
+     * @queryParam search string nullable Recherche par nom ou email. Exemple: "John"
+     * @response 200 { "success": true, "message": "Liste des visiteurs", "data": [...] }
      */
-    public function index()
+    public function index(Request $request)
     {
-        return view('visitormanagement::index');
+        $visitors = $this->visitor_service->all($request);
+        return successResponse('Liste des visiteurs', VisitorResource::collection($visitors));
     }
 
     /**
-     * Show the form for creating a new resource.
-     * @return Renderable
+     * Créer un nouveau visiteur
+     * @authenticated
+     * @bodyParam full_name string required Nom complet. Exemple: "John Doe"
+     * @bodyParam email string required Email. Exemple: "john@example.com"
+     * @response 201 { "success": true, "message": "Visiteur créé", "data": {...} }
      */
-    public function create()
+    public function store(StoreVisitorRequest $request)
     {
-        return view('visitormanagement::create');
+        $visitor = $this->visitor_service->create($request->validated());
+        return successResponse('Visiteur créé', new VisitorResource($visitor));
     }
 
     /**
-     * Store a newly created resource in storage.
-     * @param Request $request
-     * @return Renderable
+     * Afficher un visiteur
+     * @authenticated
      */
-    public function store(Request $request)
+    public function show(int $id)
     {
-        //
+        $visitor = $this->visitor_service->findById($id);
+        return successResponse('Visiteur affiché', new VisitorResource($visitor));
     }
 
     /**
-     * Show the specified resource.
-     * @param int $id
-     * @return Renderable
+     * Mettre à jour un visiteur
+     * @authenticated
      */
-    public function show($id)
+    public function update(UpdateVisitorRequest $request, int $id)
     {
-        return view('visitormanagement::show');
+        $visitor = $this->visitor_service->update($this->visitor_service->findById($id), $request->validated());
+        return successResponse('Visiteur mis à jour', new VisitorResource($visitor));
     }
 
     /**
-     * Show the form for editing the specified resource.
-     * @param int $id
-     * @return Renderable
+     * Supprimer un visiteur
+     * @authenticated
      */
-    public function edit($id)
+    public function destroy(int $id)
     {
-        return view('visitormanagement::edit');
-    }
-
-    /**
-     * Update the specified resource in storage.
-     * @param Request $request
-     * @param int $id
-     * @return Renderable
-     */
-    public function update(Request $request, $id)
-    {
-        //
-    }
-
-    /**
-     * Remove the specified resource from storage.
-     * @param int $id
-     * @return Renderable
-     */
-    public function destroy($id)
-    {
-        //
+        $this->visitor_service->delete($this->visitor_service->findById($id));
+        return successResponse('Visiteur supprimé');
     }
 }

@@ -16,7 +16,7 @@ class MailAssignment extends Model
     use HasFactory, HasUuid, TrackUser;
 
 
-    protected $fillable = ['mail_id', 'assigned_to', 'status', 'deadline'];
+    protected $fillable = ['mail_id', 'assigned_to', 'instructions', 'priority', 'status', 'deadline'];
 
     protected $casts = [
         'deadline' => 'datetime',
@@ -29,7 +29,7 @@ class MailAssignment extends Model
         return $this->belongsTo(MailItem::class, 'mail_id');
     }
 
-    public function employee(): BelongsTo
+    public function assignedTo(): BelongsTo
     {
         return $this->belongsTo(Employee::class, 'assigned_to');
     }

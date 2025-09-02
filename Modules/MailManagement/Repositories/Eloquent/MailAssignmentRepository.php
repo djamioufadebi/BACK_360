@@ -14,7 +14,7 @@ class MailAssignmentRepository implements MailAssignmentInterface
 
     public function getAllMailAssignments(Request $request)
     {
-        $query = MailAssignment::with(['mailItem', 'employee'])
+        $query = MailAssignment::with(['mailItem', 'assignedTo'])
             ->orderBy($request->input('sort', 'deadline'), $request->input('order', 'desc'));
 
         if ($request->has('search')) {
@@ -28,7 +28,7 @@ class MailAssignmentRepository implements MailAssignmentInterface
 
     public function all(Request $request, MailItem $mail): AnonymousResourceCollection
     {
-        $query = MailAssignment::with(['mailItem', 'employee'])
+        $query = MailAssignment::with(['mailItem', 'assignedTo'])
             ->where('mail_id', $mail->id)
             ->orderBy($request->input('sort', 'deadline'), $request->input('order', 'desc'));
 
@@ -43,12 +43,20 @@ class MailAssignmentRepository implements MailAssignmentInterface
 
     public function findById(int $id): MailAssignment
     {
-        return MailAssignment::with(['mailItem', 'employee'])->find($id);
+        $assignment = MailAssignment::with(['mailItem', 'assignedTo'])->find($id);
+        if (!$assignment) {
+            throw new \Illuminate\Database\Eloquent\ModelNotFoundException('Affectation non trouvée');
+        }
+        return $assignment;
     }
 
     public function findByUuid(string $uuid): MailAssignment
     {
-        return MailAssignment::with(['mailItem', 'employee'])->where('uuid', $uuid)->first();
+        $assignment = MailAssignment::with(['mailItem', 'assignedTo'])->where('uuid', $uuid)->first();
+        if (!$assignment) {
+            throw new \Illuminate\Database\Eloquent\ModelNotFoundException('Affectation non trouvée');
+        }
+        return $assignment;
     }
 
     public function create(array $data, MailItem $mail): MailAssignment
@@ -62,14 +70,17 @@ class MailAssignmentRepository implements MailAssignmentInterface
         return $assignment->refresh();
     }
 
+   
+
+
     public function delete(MailItem $mail, MailAssignment $assignment): bool
     {
         return $assignment->delete();
     }
 
-    public function findByMailId(int $mailId): MailAssignment
+    public function findByMailId(int $mailId): ?MailAssignment
     {
-        return MailAssignment::where('mail_id', $mailId)->first();
+        return MailAssignment::with(['mailItem', 'assignedTo'])->where('mail_id', $mailId)->first();
     }
 
     

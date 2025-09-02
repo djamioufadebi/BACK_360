@@ -13,13 +13,13 @@ class MailHistoryLog extends Model
 {
     use HasFactory, HasUuid, TrackUser;
 
-    protected $fillable = ['uuid', 'mail_id', 'action', 'done_by', 'done_at', 'remarks'];
+    protected $fillable = ['mail_id', 'action', 'details', 'done_by', 'done_at', 'remarks'];
 
     protected $casts = [
-        'uuid' => 'string',
-        'mail_id' => 'integer',
-        'done_by' => 'integer',
+        'details' => 'json',
         'done_at' => 'datetime',
+        'created_at' => 'datetime',
+        'updated_at' => 'datetime',
         'action' => 'string',
     ];
 
@@ -36,6 +36,11 @@ class MailHistoryLog extends Model
     public function editor()
     {
         return $this->belongsTo(User::class, 'updated_by');
+    }
+
+    public function doneBy()
+    {
+        return $this->belongsTo(User::class, 'done_by');
     }
 
     /**

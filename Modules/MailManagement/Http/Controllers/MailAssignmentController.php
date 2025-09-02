@@ -4,8 +4,9 @@ namespace Modules\MailManagement\Http\Controllers;
 
 use Illuminate\Http\Request;
 use Illuminate\Routing\Controller;
-use Modules\MailManagement\Entities\MailAssignment;
 use Modules\MailManagement\Entities\MailItem;
+use Modules\MailManagement\Entities\MailAssignment;
+use Illuminate\Http\Exceptions\HttpResponseException;
 use Modules\MailManagement\Services\MailAssignmentService;
 use Modules\MailManagement\Transformers\MailAssignment\MailAssignmentResource;
 use Modules\MailManagement\Http\Requests\MailAssignment\StoreMailAssignmentRequest;
@@ -42,7 +43,7 @@ class MailAssignmentController extends Controller
      */
     public function show(MailItem $mail_item, MailAssignment $assignment)
     {
-        $assignment->load(['mailItem', 'employee']);
+        $assignment->load(['mailItem', 'assignedTo']);
         return successResponse('Détails de l>affectation', new MailAssignmentResource($assignment));
     }
 
@@ -58,8 +59,12 @@ class MailAssignmentController extends Controller
      */
     public function store(StoreMailAssignmentRequest $request, MailItem $mail_item)
     {
-        $assignment = $this->assignment_service->createAssignment($request->validated(), $mail_item);
-        return successResponse('Affectation créée avec succès', new MailAssignmentResource($assignment));
+        try {
+            $assignment = $this->assignment_service->createAssignment($request->validated(), $mail_item);
+            return successResponse('Affectation créée avec succès', new MailAssignmentResource($assignment));
+        } catch (HttpResponseException $e) {
+            return $e->getResponse();
+        }
     }
 
     /**
@@ -75,6 +80,7 @@ class MailAssignmentController extends Controller
     public function update(MailItem $mail_item, MailAssignment $assignment, UpdateMailAssignmentRequest $request)
     {
         $updatedAssignment = $this->assignment_service->updateAssignment($mail_item, $assignment, $request->validated());
+        $updatedAssignment->loadMissing(['mailItem', 'assignedTo']);
         return successResponse('Affectation mise à jour', new MailAssignmentResource($updatedAssignment));
     }
 
@@ -88,7 +94,7 @@ class MailAssignmentController extends Controller
     public function destroy(MailItem $mail_item, MailAssignment $assignment)
     {
         $this->assignment_service->deleteAssignment($mail_item, $assignment);
-        return successResponse('Affectation supprimée', [], 204);
+        return successResponse('Affectation supprimée');
     }  
     
     /**
@@ -97,7 +103,9 @@ class MailAssignmentController extends Controller
      */
     public function getAllMailAssignments(Request $request)
     {
-        return $this->assignment_service->getAllMailAssignments($request);
+        $assignments = $this->assignment_service->getAllMailAssignments($request);
+        $assignments->loadMissing(['mailItem', 'assignedTo']);
+        return successResponse('Liste des affectations', MailAssignmentResource::collection($assignments));
     }
 
 }

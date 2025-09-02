@@ -31,7 +31,6 @@ Route::prefix('v1')->middleware('auth:api')->group(function () {
         Route::put('{mail-item}/disable', [MailItemController::class, 'disable']);
         Route::put('{mail-item}/mark-as-read', [MailItemController::class, 'markAsRead']);
 
-        
     });
 
     Route::prefix('mail-items')->group(function () {

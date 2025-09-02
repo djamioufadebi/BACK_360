@@ -15,6 +15,18 @@ return new class extends Migration
     {
         Schema::create('visits', function (Blueprint $table) {
             $table->id();
+            $table->unsignedBigInteger('visitor_id')->nullable();
+            $table->foreign('visitor_id')->references('id')->on('visitors');
+            $table->unsignedBigInteger('employee_visited_id')->nullable();
+            $table->foreign('employee_visited_id')->references('id')->on('employees');
+            $table->string('purpose')->nullable();
+            $table->timestamp('checkin_time')->nullable();
+            $table->timestamp('checkout_time')->nullable();
+            $table->string('status')->nullable();
+            $table->unsignedBigInteger('created_by')->nullable();
+            $table->unsignedBigInteger('updated_by')->nullable();
+            $table->foreign('created_by')->references('id')->on('users');
+            $table->foreign('updated_by')->references('id')->on('users');
 
             $table->timestamps();
         });

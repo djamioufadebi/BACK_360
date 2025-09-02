@@ -20,8 +20,10 @@ class MailAssignmentResource extends JsonResource
         return [
             'uuid' => $this->uuid,
             'mail_id' => $this->mail_id,
+            'priority' => $this->priority,
+            'instructions' => $this->instructions,
             'mail' => new MailItemResource($this->whenLoaded('mailItem')),
-            'assigned_to' => new EmployeeResource($this->whenLoaded('employee')),
+            'assigned_to' => new EmployeeResource($this->whenLoaded('assignedTo')),
             'status' => $this->status,
             'deadline' => $this->deadline?->format('Y-m-d'),
             'created_by' => new UserResource($this->whenLoaded('creator')),

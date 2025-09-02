@@ -1,6 +1,10 @@
 <?php
 
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Route;
+use Modules\VisitorManagement\Http\Controllers\VisitController;
+use Modules\VisitorManagement\Http\Controllers\VisitorController;
+use Modules\VisitorManagement\Http\Controllers\AccessLogController;
 
 /*
 |--------------------------------------------------------------------------
@@ -13,6 +17,18 @@ use Illuminate\Http\Request;
 |
 */
 
-Route::middleware('auth:api')->get('/visitormanagement', function (Request $request) {
-    return $request->user();
+Route::prefix('v1')->middleware('auth:api')->group(function () {
+
+    Route::apiResource('visitors', VisitorController::class);
+
+    Route::apiResource('visits', VisitController::class);
+
+    Route::apiResource('access-logs', AccessLogController::class);
+
+    Route::prefix('visits')->group(function () {
+        Route::put('{visit}/disable', [VisitController::class, 'disable']);
+        Route::put('{visit}/mark-as-read', [VisitController::class, 'markAsRead']);
+
+    });
+
 });

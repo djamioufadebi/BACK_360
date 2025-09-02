@@ -4,7 +4,7 @@ namespace Modules\VisitorManagement\Http\Requests;
 
 use Illuminate\Foundation\Http\FormRequest;
 
-class VisitRequest extends FormRequest
+class StoreAccessZoneRequest extends FormRequest
 {
     public function authorize(): bool
     {
