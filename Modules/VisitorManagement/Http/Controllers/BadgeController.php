@@ -2,78 +2,99 @@
 
 namespace Modules\VisitorManagement\Http\Controllers;
 
-use Illuminate\Contracts\Support\Renderable;
 use Illuminate\Http\Request;
 use Illuminate\Routing\Controller;
+use Illuminate\Contracts\Support\Renderable;
+use Modules\VisitorManagement\Entities\Badge;
+use Modules\VisitorManagement\Services\BadgeService;
+use Modules\VisitorManagement\Transformers\BadgeResource;
+use Modules\VisitorManagement\Http\Requests\Badge\StoreBadgeRequest;
+use Modules\VisitorManagement\Http\Requests\Badge\UpdateBadgeRequest;
 
+/**
+ * @group Visitor Management
+ * Gestion des badges
+ */
 class BadgeController extends Controller
 {
+    public function __construct(protected BadgeService $badge_service) {}
+
     /**
-     * Display a listing of the resource.
-     * @return Renderable
+     * Liste des badges
+     * @authenticated
+     * @queryParam page integer nullable Page actuelle. Exemple: 1
+     * @queryParam limit integer nullable Nombre d'éléments par page. Exemple: 10
+     * @queryParam search string nullable Recherche par code de badge. Exemple: "B001"
+     * @response 200 { "success": true, "message": "Liste des badges", "data": [...] }
      */
-    public function index()
+    public function index(Request $request)
     {
-        return view('visitormanagement::index');
+        $badges = $this->badge_service->all($request);
+        return successResponse('Liste des badges', BadgeResource::collection($badges));
     }
 
     /**
-     * Show the form for creating a new resource.
-     * @return Renderable
+     * Créer un nouveau badge
+     * @authenticated
+     * @bodyParam badge_code string required Code du badge. Exemple: "B001"
+     * @bodyParam assigned_to_visit_id integer required ID de la visite associée. Exemple: 1
+     * @bodyParam issued_at date nullable Date d'émission. Exemple: "2025-09-02"
+     * @response 201 { "success": true, "message": "Badge créé", "data": {...} }
      */
-    public function create()
+    public function store(StoreBadgeRequest $request)
     {
-        return view('visitormanagement::create');
+        $badge = $this->badge_service->create($request->validated());
+        return successResponse('Badge créé', new BadgeResource($badge));
     }
 
     /**
-     * Store a newly created resource in storage.
-     * @param Request $request
-     * @return Renderable
+     * Afficher un badge
+     * @authenticated
+     * @urlParam badge Badge required Instance du badge.
+     * @response 200 { "success": true, "message": "Détails du badge", "data": {...} }
      */
-    public function store(Request $request)
+    public function show(Badge $badge)
     {
-        //
+        return successResponse('Détails du badge', new BadgeResource($badge));
     }
 
     /**
-     * Show the specified resource.
-     * @param int $id
-     * @return Renderable
+     * Mettre à jour un badge
+     * @authenticated
+     * @urlParam badge Badge required Instance du badge.
+     * @bodyParam badge_code string nullable Nouveau code. Exemple: "B002"
+     * @bodyParam issued_at date nullable Nouvelle date d'émission. Exemple: "2025-09-03"
+     * @response 200 { "success": true, "message": "Badge mis à jour", "data": {...} }
      */
-    public function show($id)
+    public function update(UpdateBadgeRequest $request, Badge $badge)
     {
-        return view('visitormanagement::show');
+        $updatedBadge = $this->badge_service->update($badge, $request->validated());
+        return successResponse('Badge mis à jour', new BadgeResource($updatedBadge));
     }
 
     /**
-     * Show the form for editing the specified resource.
-     * @param int $id
-     * @return Renderable
+     * Supprimer un badge
+     * @authenticated
+     * @urlParam badge Badge required Instance du badge.
+     * @response 204 { "success": true, "message": "Badge supprimé" }
      */
-    public function edit($id)
+    public function destroy(Badge $badge)
     {
-        return view('visitormanagement::edit');
+        $this->badge_service->delete($badge);
+        return successResponse('Badge supprimé', [], 204);
     }
 
     /**
-     * Update the specified resource in storage.
-     * @param Request $request
-     * @param int $id
-     * @return Renderable
+     * Désactiver un badge
+     * @authenticated
+     * @urlParam badge Badge required Instance du badge.
+     * @response 200 { "success": true, "message": "Badge désactivé" }
      */
-    public function update(Request $request, $id)
+    public function disable(Badge $badge)
     {
-        //
+        $this->badge_service->disable($badge);
+        $custom_message = $badge->is_disabled ? "Badge désactivé" : "Badge non désactivé";
+        return successResponse($custom_message);
     }
 
-    /**
-     * Remove the specified resource from storage.
-     * @param int $id
-     * @return Renderable
-     */
-    public function destroy($id)
-    {
-        //
-    }
 }

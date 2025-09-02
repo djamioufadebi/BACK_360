@@ -14,4 +14,5 @@ interface BadgeInterface
     public function create(array $data): Badge;
     public function update(Badge $badge, array $data): Badge;
     public function delete(Badge $badge): bool;
+    public function disable(Badge $badge): Badge;
 }
