@@ -340,12 +340,6 @@ class AnnounceController extends Controller
         return successResponse('Annonce désactivée avec succès', new AnnounceResource($announce));
     }
 
-    public function enable(Announce $announce)
-    {
-        $announce = $this->service->enableAnnounce($announce);
-        return successResponse('Annonce activée avec succès', new AnnounceResource($announce));
-    }
-
     /**
      * @group Administration - Annonces
      *
