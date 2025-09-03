@@ -310,15 +310,6 @@ class AnnounceController extends Controller
         return successResponse('Annonce publiée avec succès', new AnnounceResource($announce));
     }
 
-    /**
-     *
-     */
-    public function unpublish(Announce $announce)
-    {
-        $announce = $this->service->unpublishAnnounce($announce);
-        return successResponse('Annonce archivée avec succès', new AnnounceResource($announce));
-    }
-
 
     /**
      * @group Administration - Annonces
