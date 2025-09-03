@@ -3,13 +3,14 @@
 namespace Modules\AccessManagement\Http\Controllers;
 
 use Illuminate\Http\Request;
+use Illuminate\Http\Response;
 use Illuminate\Routing\Controller;
-use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Log;
-use Modules\AccessManagement\Http\Requests\Auth\LoginRequest;
-use Modules\AccessManagement\Repositories\Eloquent\UserRepository;
+use Illuminate\Support\Facades\Auth;
 use Modules\AccessManagement\Services\AuthService;
 use Modules\AccessManagement\Transformers\UserResource;
+use Modules\AccessManagement\Http\Requests\Auth\LoginRequest;
+use Modules\AccessManagement\Repositories\Eloquent\UserRepository;
 
 /**
  * @group Authentification
@@ -34,6 +35,8 @@ class AuthController extends Controller
      *
      * @bodyParam email string required L'adresse email de l'utilisateur. Exemple: admin@inov360.com
      * @bodyParam password string required Le mot de passe (min. 8 caractères). Exemple: Admin@2025
+     * @bodyParam client_id string required L'id du client. Exemple: 1
+     * @bodyParam client_secret string required La clé secrète du client. Exemple: secret
      *
      * @response 200 {
      *   "success": true,
@@ -63,13 +66,44 @@ class AuthController extends Controller
         try {
             $credentials = $request->only('email', 'password');
 
+            if (!$authenticatedUser = $this->auth_service->authenticate($credentials)) {
+                Log::warning("Échec de connexion pour {$request->email}");
+                return unauthorizedResponse('Email et/ou mot de passe incorrects.');
+            }
+
+            $this->auth_service->ensureEmailIsVerified();
+            $token = $this->auth_service->generateAccessToken($request);
+
+            $user = $this->user_repository->getUserByUuid($authenticatedUser->uuid);
+            Log::info('Connexion réussie pour ' . $request->email);
+
+            $data = [
+                'message' => 'Connexion réussie.',
+                'access_token' => $token['access_token'],
+                'refresh_token' => $token['refresh_token'] ?? null,
+                'token_type' => 'Bearer',
+                'expires_in' => $token['expires_in'],
+                'user' => new UserResource($user),
+            ];
+
+            return successResponse('Connexion réussie', $data);
+        } catch (\Exception $e) {
+            Log::error('Erreur de connexion pour ' . $request->email . ': ' . $e->getMessage());
+            return serverErrorResponse($e->getMessage(), $e->getCode() ?: Response::HTTP_INTERNAL_SERVER_ERROR);
+        }
+    }
+    /*public function login(LoginRequest $request)
+    {
+        try {
+            $credentials = $request->only('email', 'password', 'client_id', 'client_secret');
+
             if (!$authenticated_user = $this->auth_service->authenticate($credentials)) {
                 Log::warning("Échec de connexion pour {$request->email}");
                 return unauthorizedResponse('Email et/ou mot de passe incorrects.');
             }
 
             $this->auth_service->ensureEmailIsVerified();
-            $token = $this->auth_service->generateAccessToken($request->email, $request->password);
+            $token = $this->auth_service->generateAccessToken($request->email, $request->password, $request->client_id, $request->client_secret);
 
             $user = $this->user_repository->getUserByUuid($authenticated_user->uuid);
             Log::info('Connexion réussie pour ' . $request->email);
@@ -88,7 +122,7 @@ class AuthController extends Controller
             Log::error('Erreur de connexion pour ' . $request->email . ': ' . $e->getMessage());
             return serverErrorResponse('Une erreur est survenue lors de la connexion.');
         }
-    }
+    }*/
 
     /**
      * Déconnecter un utilisateur

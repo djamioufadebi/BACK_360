@@ -7,7 +7,7 @@ use Modules\MailManagement\Entities\MailItem;
 use Modules\MailManagement\Entities\MailAssignment;
 use Modules\MailManagement\Entities\MailHistoryLog;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
-use Modules\MailManagement\Repositories\MailHistoryLogRepository;
+use Modules\MailManagement\Repositories\Eloquent\MailHistoryLogRepository;
 
 class MailHistoryLogService 
 {

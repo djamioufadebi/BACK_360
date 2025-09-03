@@ -22,6 +22,8 @@ class LoginRequest extends FormRequest
                     'min:8',
                     'regex:/^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[!@#\$%^&*()_+{}\[\]:;<>,.?~\\/-]).*$/',
                 ],
+                'client_id' => 'required|exists:oauth_clients,id',
+                'client_secret' => 'required|string',
             ];
     }
 
@@ -35,6 +37,9 @@ class LoginRequest extends FormRequest
             'email.exists' => 'Cette adresse email n\'est pas enregistrée dans notre système.',
             'password.string' => 'Le mot de passe doit être une chaîne de caractères.',
             'password.min' => 'Le mot de passe doit contenir au moins 8 caractères.',
+            'client_id.required' => 'L\'id du client est obligatoire.',
+            'client_id.exists' => 'L\'id du client n\'existe pas.',
+            'client_secret.required' => 'La clé secrète du client est obligatoire.',
         ];
     }
 }

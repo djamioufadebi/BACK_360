@@ -18,12 +18,25 @@ class AccessLogRepository implements AccessLogInterface
 
     public function all(Request $request): AnonymousResourceCollection
     {
-        return AccessLogResource::collection(AccessLog::all());
+        $query = AccessLog::with(['visit', 'zone'])
+            ->orderBy($request->input('sort', 'accessed_at'), $request->input('order', 'desc'));
+
+        if ($request->has('search')) {
+            $query->where(function ($q) use ($request) {
+                $q->whereHas('visit', function ($q) use ($request) {
+                    $q->where('purpose', 'like', '%' . $request->search . '%');
+                })->orWhereHas('zone', function ($q) use ($request) {
+                    $q->where('name', 'like', '%' . $request->search . '%');
+                });
+            });
+        }
+
+        return AccessLogResource::collection($query->paginate($request->input('per_page', 10)));
     }
 
     public function findByUuid(string $uuid): ?AccessLog
     {
-        $access_log = AccessLog::where('uuid', $uuid)->first();
+        $access_log = AccessLog::with(['visit', 'zone'])->where('uuid', $uuid)->first();
         if (!$access_log) {
             throw new ModelNotFoundException(' Access log n\'est pas trouvé');
         }
@@ -32,7 +45,7 @@ class AccessLogRepository implements AccessLogInterface
 
     public function findById(int $id): ?AccessLog
     {
-        $access_log = AccessLog::find($id);
+        $access_log = AccessLog::with(['visit', 'zone'])->find($id);
         if (!$access_log) {
             throw new ModelNotFoundException(' Access log n\'est pas trouvé');
         }

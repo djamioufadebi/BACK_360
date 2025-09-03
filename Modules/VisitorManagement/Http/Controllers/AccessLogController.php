@@ -2,78 +2,87 @@
 
 namespace Modules\VisitorManagement\Http\Controllers;
 
-use Illuminate\Contracts\Support\Renderable;
 use Illuminate\Http\Request;
 use Illuminate\Routing\Controller;
+use Illuminate\Contracts\Support\Renderable;
+use Modules\VisitorManagement\Entities\AccessLog;
+use Modules\VisitorManagement\Services\AccessLogService;
+use Modules\VisitorManagement\Transformers\AccessLogResource;
+use Modules\VisitorManagement\Http\Requests\StoreAccessLogRequest;
+use Modules\VisitorManagement\Http\Requests\UpdateAccessLogRequest;
 
+/**
+ * @group Visitor Management
+ * Gestion des logs d'accès
+ */
 class AccessLogController extends Controller
 {
+
+    public function __construct(protected AccessLogService $accessLog_service) {}
+
     /**
-     * Display a listing of the resource.
-     * @return Renderable
+     * Liste des logs d'accès
+     * @authenticated
+     * @queryParam page integer nullable Page actuelle. Exemple: 1
+     * @queryParam limit integer nullable Nombre d'éléments par page. Exemple: 10
+     * @queryParam search string nullable Recherche par motif de visite ou nom de zone. Exemple: "Réunion"
+     * @response 200 { "success": true, "message": "Liste des logs d'accès", "data": [...] }
      */
-    public function index()
+    public function index(Request $request)
     {
-        return view('visitormanagement::index');
+        $accessLogs = $this->accessLog_service->all($request);
+        return successResponse('Liste des logs d\'accès', AccessLogResource::collection($accessLogs));
     }
 
     /**
-     * Show the form for creating a new resource.
-     * @return Renderable
+     * Créer un nouveau log d'accès
+     * @authenticated
+     * @bodyParam visit_id integer required ID de la visite. Exemple: 1
+     * @bodyParam zone_id integer required ID de la zone. Exemple: 1
+     * @bodyParam accessed_at date nullable Date d'accès. Exemple: "2025-09-03 12:00:00"
+     * @bodyParam authorized_by integer nullable ID de l'utilisateur autorisant. Exemple: 1
+     * @response 201 { "success": true, "message": "Log d'accès créé", "data": { ... } }
      */
-    public function create()
+    public function store(StoreAccessLogRequest $request)
     {
-        return view('visitormanagement::create');
+        $accessLog = $this->accessLog_service->create($request->validated());
+        return successResponse('Log d\'accès créé', new AccessLogResource($accessLog));
     }
 
     /**
-     * Store a newly created resource in storage.
-     * @param Request $request
-     * @return Renderable
+     * Afficher un log d'accès
+     * @authenticated
+     * @urlParam accessLog AccessLog required Instance du log d'accès.
+     * @response 200 { "success": true, "message": "Détails du log d'accès", "data": { ... } }
      */
-    public function store(Request $request)
+    public function show(AccessLog $accessLog)
     {
-        //
+        return successResponse('Détails du log d\'accès', new AccessLogResource($accessLog));
     }
 
     /**
-     * Show the specified resource.
-     * @param int $id
-     * @return Renderable
+     * Mettre à jour un log d'accès
+     * @authenticated
+     * @urlParam accessLog AccessLog required Instance du log d'accès.
+     * @bodyParam accessed_at date nullable Nouvelle date d'accès. Exemple: "2025-09-03 13:00:00"
+     * @bodyParam authorized_by integer nullable Nouvel ID de l'utilisateur autorisant. Exemple: 2
+     * @response 200 { "success": true, "message": "Log d'accès mis à jour", "data": { ... } }
      */
-    public function show($id)
+    public function update(UpdateAccessLogRequest $request, AccessLog $accessLog)
     {
-        return view('visitormanagement::show');
+        $updatedAccessLog = $this->accessLog_service->update($accessLog, $request->validated());
+        return successResponse('Log d\'accès mis à jour', new AccessLogResource($updatedAccessLog));
     }
 
     /**
-     * Show the form for editing the specified resource.
-     * @param int $id
-     * @return Renderable
+     * Supprimer un log d'accès
+     * @authenticated
+     * @urlParam accessLog AccessLog required Instance du log d'accès.
+     * @response 204 { "success": true, "message": "Log d'accès supprimé" }
      */
-    public function edit($id)
+    public function destroy(AccessLog $accessLog)
     {
-        return view('visitormanagement::edit');
-    }
-
-    /**
-     * Update the specified resource in storage.
-     * @param Request $request
-     * @param int $id
-     * @return Renderable
-     */
-    public function update(Request $request, $id)
-    {
-        //
-    }
-
-    /**
-     * Remove the specified resource from storage.
-     * @param int $id
-     * @return Renderable
-     */
-    public function destroy($id)
-    {
-        //
+        $this->accessLog_service->delete($accessLog);
+        return successResponse('Log d\'accès supprimé');
     }
 }

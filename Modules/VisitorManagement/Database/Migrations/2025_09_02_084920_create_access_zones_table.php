@@ -15,11 +15,10 @@ return new class extends Migration
     {
         Schema::create('access_zones', function (Blueprint $table) {
             $table->id();
-            //name, description
+            $table->string('uuid')->unique();
             $table->string('name');
             $table->text('description')->nullable();
             $table->string('status')->nullable();
-            //is_active
             $table->boolean('is_active')->default(true);
             $table->unsignedBigInteger('created_by')->nullable();
             $table->unsignedBigInteger('updated_by')->nullable();

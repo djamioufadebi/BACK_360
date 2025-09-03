@@ -45,42 +45,40 @@ class AnnounceService
 
     public function publishAnnounce(Announce $announce)
     {
-        $announce->update([
-            'published_by' => auth()->id(),
-            'is_published' => true,
-            'is_active' => true,
-            'publish_at' => now(),
-            'status' => 'published'
-        ]);
-        return $announce;
-    }
-
-    public function unpublishAnnounce(Announce $announce)
-    {
-        $announce->update([
-            'published_by' => null,
-            'is_published' => false,
-            'publish_at' => null,
-            'status' => 'unpublished'
-        ]);
+        if (!$announce->is_published) {
+            $announce->update([
+                'published_by' => auth()->id(),
+                'is_published' => true,
+                'is_active' => true,
+                'publish_at' => now(),
+                'status' => 'published'
+            ]);
+        } else {
+            $announce->update([
+                'published_by' => null,
+                'is_published' => false,
+                'publish_at' => null,
+                'status' => 'unpublished'
+            ]);
+        }
         return $announce;
     }
 
     public function disableAnnounce(Announce $announce)
     {
-        $announce->update([
-            'is_active' => false,
-            'status' => 'disabled'
-        ]);
-        return $announce;
-    }
+        if ($announce->is_active) {
+            $announce->update([
+                'is_active' => false,
+                'status' => 'disabled'
+            ]);
+        }
+        else {
+            $announce->update([
+                'is_active' => true,
+                'status' => 'enabled'
+            ]);
+        }
 
-    public function enableAnnounce(Announce $announce)
-    {
-        $announce->update([
-            'is_active' => true,
-            'status' => 'enabled'
-        ]);
         return $announce;
     }
 

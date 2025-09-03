@@ -3,6 +3,7 @@
 namespace Modules\AccessManagement\Services;
 
 use App\Models\User;
+use Laravel\Passport\Client as OauthClient;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Auth;
@@ -29,8 +30,12 @@ class AuthService
         }
     }
 
-    public function generateAccessToken($email, $password)
+    public function generateAccessToken(Request $request)
     {
+        $email = $request->email;
+        $password = $request->password;
+        $clientId = $request->client_id;
+        $clientSecret = $request->client_secret;
         // Vérifier si l'utilisateur existe
         $user = User::where('email', $email)->first();
         if (! $user) {
@@ -38,15 +43,21 @@ class AuthService
             throw new \Exception('Identifiants invalides.', Response::HTTP_UNAUTHORIZED);
         }
 
-        // Mettre l'id de la ligne dans la table oauth_clients
-        $client_id = env('PASSPORT_CLIENT_ID');
+        //dd($clientId, $clientSecret);
 
-        $client_secret = env('PASSPORT_CLIENT_SECRET');
+        // Vérifier la validité du client
+        $oauthClient = OauthClient::where('id', $clientId)->where('secret', $clientSecret)->first();
+        if (!$oauthClient) {
+            Log::warning("Tentative de connexion échouée : client_id ou client_secret invalide pour {$email}");
+            throw new \Exception('Identifiants du client invalides.', Response::HTTP_UNAUTHORIZED);
+        }
+
+        //dd($oauthClient);
 
         $request = Request::create('/oauth/token', 'POST', [
             'grant_type' => 'password',
-            'client_id' => $client_id,
-            'client_secret' => $client_secret,
+            'client_id' => $clientId,
+            'client_secret' => $clientSecret,
             'username' => $email,
             'password' => $password,
             'scope' => '',

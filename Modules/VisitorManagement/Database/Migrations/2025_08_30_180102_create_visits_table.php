@@ -15,6 +15,7 @@ return new class extends Migration
     {
         Schema::create('visits', function (Blueprint $table) {
             $table->id();
+            $table->string('uuid')->unique();
             $table->unsignedBigInteger('visitor_id')->nullable();
             $table->foreign('visitor_id')->references('id')->on('visitors');
             $table->unsignedBigInteger('employee_visited_id')->nullable();

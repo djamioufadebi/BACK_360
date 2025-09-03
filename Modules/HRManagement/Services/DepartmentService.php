@@ -16,7 +16,7 @@ class DepartmentService
     {
         $department = $this->department_repository->create($data);
 
-        return $department->load('employees');
+        return $department->load('employees', 'parent');
     }
 
     public function getAllDepartments(Request $request): AnonymousResourceCollection

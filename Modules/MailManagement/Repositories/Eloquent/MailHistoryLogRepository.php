@@ -1,6 +1,6 @@
 <?php
 
-namespace Modules\MailManagement\Repositories;
+namespace Modules\MailManagement\Repositories\Eloquent;
 
 use Illuminate\Http\Request;
 use Modules\MailManagement\Entities\MailItem;

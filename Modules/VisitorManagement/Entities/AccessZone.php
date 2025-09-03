@@ -3,17 +3,18 @@
 namespace Modules\VisitorManagement\Entities;
 
 use App\Models\User;
+use App\Traits\HasUuid;
 use App\Traits\TrackUser;
 use Illuminate\Database\Eloquent\Model;
-use Illuminate\Database\Eloquent\Concerns\HasUuids;
-use Illuminate\Database\Eloquent\Concerns\SoftDeletes;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 
 class AccessZone extends Model
 {
-    use HasFactory, HasUuids, TrackUser;
+    use HasFactory, HasUuid, TrackUser;
 
-    protected $fillable = ['name', 'description', 'status', 'is_active'];
+    protected $fillable = [
+        'name', 'description', 'status', 'is_active', 'created_by', 'updated_by', 'created_at', 'updated_at'
+    ];
 
     protected $casts = [    
         'created_at' => 'datetime',

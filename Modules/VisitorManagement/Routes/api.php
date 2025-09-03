@@ -5,6 +5,7 @@ use Illuminate\Support\Facades\Route;
 use Modules\VisitorManagement\Http\Controllers\VisitController;
 use Modules\VisitorManagement\Http\Controllers\VisitorController;
 use Modules\VisitorManagement\Http\Controllers\AccessLogController;
+use Modules\VisitorManagement\Http\Controllers\AccessZoneController;
 
 /*
 |--------------------------------------------------------------------------
@@ -23,12 +24,18 @@ Route::prefix('v1')->middleware('auth:api')->group(function () {
 
     Route::apiResource('visits', VisitController::class);
 
-    Route::apiResource('access-logs', AccessLogController::class);
+    Route::apiResource('access_logs', AccessLogController::class);
 
     Route::prefix('visits')->group(function () {
         Route::put('{visit}/disable', [VisitController::class, 'disable']);
         Route::put('{visit}/mark-as-read', [VisitController::class, 'markAsRead']);
+    });
 
+
+    Route::apiResource('access_zones', AccessZoneController::class);
+
+    Route::prefix('access_zones')->group(function () {
+        Route::put('{access_zone}/disable', [AccessZoneController::class, 'disable'])->name('access_zones.disable');
     });
 
 });

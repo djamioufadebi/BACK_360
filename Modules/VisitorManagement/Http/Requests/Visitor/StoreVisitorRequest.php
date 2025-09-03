@@ -27,6 +27,8 @@ class StoreVisitorRequest extends FormRequest
     {
         return [
             'full_name.required' => 'Le nom est obligatoire.',
+            'email.required' => 'L\'email est obligatoire.',
+            'email.unique' => 'L\'email existe déjà.',
         ];
     }
 }

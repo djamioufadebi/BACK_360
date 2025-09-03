@@ -15,6 +15,7 @@ return new class extends Migration
     {
         Schema::create('access_logs', function (Blueprint $table) {
             $table->id();
+            $table->string('uuid')->unique();
             //, visit_id, zone_id, accessed_at, authorized_by
             $table->unsignedBigInteger('visit_id')->nullable();
             $table->foreign('visit_id')->references('id')->on('visits');

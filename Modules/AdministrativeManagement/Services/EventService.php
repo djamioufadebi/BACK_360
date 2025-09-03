@@ -147,16 +147,26 @@ class EventService
 
     public function publishEvent(Event $event, array $data): Event
     {
-        $event->update([
-            'published_by' => auth()->id(),
-            'is_published' => true,
-            'status' => 'published',
-            'published_at' => now()
-        ]);
-        //il faut sync les recipients avec les employees s'ils sont fournis et s'ils existent déjà dans la table "event_recipients" dans la base de données
-        if (isset($data['employees']) && !empty($data['employees'])) {
-            $event->recipients()->sync($data['employees']);
+        if (!$event->is_published) {
+            $event->update([
+                'published_by' => auth()->id(),
+                'is_published' => true,
+                'status' => 'published',
+                'published_at' => now()
+            ]);
+            //il faut sync les recipients avec les employees s'ils sont fournis et s'ils existent déjà dans la table "event_recipients" dans la base de données
+            if (isset($data['employees']) && !empty($data['employees'])) {
+                $event->recipients()->sync($data['employees']);
+            }
         }
+        else {
+            $event->update([
+                'status' => 'published',
+                'is_published' => false,
+                'published_at' => null
+            ]);
+        }
+        
         return $event->fresh('recipients');
     }
 
@@ -182,37 +192,28 @@ class EventService
         return $event->recipients()->with('employee')->get();
     }
 
-    public function enableEvent(Event $event): Event
-    {
-        $event->update([
-            'is_active' => true,
-            'status' => 'enabled'
-        ]);
-        return $event->fresh('recipients');
-    }
-
     //enable event
     public function startEvent(Event $event): Event
     {
-        $event->update([
-            'is_active' => true,
-            'is_started' => true,
-            'start_time' => now(),
-            'status' => 'started'
-        ]);
+        if (!$event->is_started) {
+            $event->update([
+                'is_active' => true,
+                'is_started' => true,
+                'start_time' => now(),
+                'status' => 'started'
+            ]);
+        }
+        else {
+            $event->update([
+                'is_active' => true,
+                'is_started' => false,
+                'end_time' => now(),
+                'status' => 'stopped'
+            ]);
+        }
         return $event->fresh('recipients');
     }
 
-    public function stopEvent(Event $event): Event
-    {
-        $event->update([
-            'is_active' => true,
-            'is_started' => false,
-            'end_time' => now(),
-            'status' => 'stopped'
-        ]);
-        return $event->fresh('recipients');
-    }
 
     public function archiveEvent(Event $event): Event
     {

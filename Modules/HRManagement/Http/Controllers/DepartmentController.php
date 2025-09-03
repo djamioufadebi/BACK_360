@@ -121,6 +121,7 @@ class DepartmentController extends Controller
      */
     public function show(Department $department)
     {
+
         $department->loadMissing('employees', 'parent', 'childrenRecursive');
         return successResponse('Détail du département.', new DepartmentResource($department));
     }
@@ -158,6 +159,7 @@ class DepartmentController extends Controller
     public function update(UpdateDepartmentRequest $request, Department $department)
     {
         $updated_department = $this->department_service->updateDepartment($department, $request->validated());
+        $updated_department->loadMissing('employees', 'parent');
         return successResponse('Département mis à jour avec succès.', new DepartmentResource($updated_department));
     }
 

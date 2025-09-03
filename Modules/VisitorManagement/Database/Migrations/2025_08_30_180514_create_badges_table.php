@@ -15,6 +15,7 @@ return new class extends Migration
     {
         Schema::create('badges', function (Blueprint $table) {
             $table->id();
+            $table->string('uuid')->unique();
             $table->unsignedBigInteger('visit_id')->nullable();
             $table->foreign('visit_id')->references('id')->on('visits');
             $table->string('badge_code')->unique()->index();

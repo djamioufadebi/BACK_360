@@ -14,7 +14,14 @@ class AccessZonesRepository implements AccessZoneInterface
    
     public function all(Request $request) : AnonymousResourceCollection
     {
-        return AccessZoneResource::collection(AccessZone::with('visits')->all());
+        $query = AccessZone::with('visits');
+
+        if ($request->has('search')) {
+            $query->where('name', 'like', '%' . $request->search . '%')
+                  ->orWhere('description', 'like', '%' . $request->search . '%');
+        }
+
+        return AccessZoneResource::collection($query->paginate($request->input('per_page', 10)));
     }
 
     public function findById(int $id) : ?AccessZone

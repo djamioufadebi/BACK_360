@@ -35,6 +35,7 @@ class DepartmentRepository implements DepartmentRepositoryInterface
         return Department::create($data);
     }
 
+
     public function findByUuid($uuid): Department
     {
         $department = Department::where('uuid', $uuid)->first();
@@ -55,8 +56,9 @@ class DepartmentRepository implements DepartmentRepositoryInterface
 
     public function update(Department $department, array $data): Department
     {
+
         $department->update($data);
-        $department->load('employees', 'parent');
+        $department->load('employees');
         return $department;
     }
 

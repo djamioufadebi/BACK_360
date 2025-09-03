@@ -28,7 +28,7 @@ class StoreDepartmentRequest extends FormRequest
 
             // Cherche le département par son UUID
             $department = Department::where('uuid', $parent_uuid_from_request)->first();
-
+            
             if ($department) {
                 // Si le département est trouvée
                 $this->merge([

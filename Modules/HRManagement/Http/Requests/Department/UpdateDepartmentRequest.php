@@ -7,6 +7,7 @@ use Illuminate\Contracts\Validation\Validator;
 use Illuminate\Http\Exceptions\HttpResponseException;
 use Illuminate\Validation\Rule;
 use Modules\HRManagement\Entities\Department;
+use Illuminate\Support\Facades\Log;
 
 class UpdateDepartmentRequest extends FormRequest
 {
@@ -17,25 +18,29 @@ class UpdateDepartmentRequest extends FormRequest
 
     protected function prepareForValidation()
     {
-        $parent_id_from_request = $this->input('parent_id');
+        $parent_uuid_from_request = $this->input('parent_uuid');
+
 
         // Seulement si parent_id est fourni et est une chaîne (potentiellement un UUID)
-        if ($parent_id_from_request !== null && is_string($parent_id_from_request)) {
-
+        if ($parent_uuid_from_request !== null && is_string($parent_uuid_from_request)) {
+            
             // Cherche le département par son UUID
-            $department = Department::where('uuid', $parent_id_from_request)->first();
+            $department = Department::where('uuid', $parent_uuid_from_request)->first();
 
             if ($department) {
                 // Si le département est trouvée
                 $this->merge([
                     'parent_id' => $department->id,
                 ]);
+
             } else {
                 // Si l'UUID n'existe pas dans la base de données,
                 $this->merge([
                     'parent_id' => 0,
                 ]);
             }
+
+            Log::info('Parent department found: ' . $department);
         }
     }
 
@@ -68,6 +73,7 @@ class UpdateDepartmentRequest extends FormRequest
                 'exists:departments,id', // Le parent_id doit exister dans la table departments
                 // Règle personnalisée pour empêcher les boucles récursives
                 function ($attribute, $value, $fail) use ($ignore_id) {
+                    Log::info('Checking for circular dependency: ' . $value . ' - ' . $ignore_id);
                     if ($value === null) {
                         return; // Si pas de parent, pas de problème
                     }
@@ -106,18 +112,18 @@ class UpdateDepartmentRequest extends FormRequest
         ];
     }
 
-    private function checkIfIsCircular(?string $parent_uuid, string $current_uuid): bool
+    private function checkIfIsCircular(?int $parent_id, string $current_id): bool
     {
-        while ($parent_uuid) {
-            if ($parent_uuid === $current_uuid) {
+        while ($parent_id) {
+            if ($parent_id === $current_id) {
                 // boucle détectée
                 return true;
             }
 
-            $parent = Department::where('uuid', $parent_uuid)->first();
+            $parent = Department::where('id', $parent_id)->first();
             if (!$parent) break;
             // remonter à l’ancêtre suivant
-            $parent_uuid = $parent->parent_id;
+            $parent_id = $parent->parent_id;
         }
 
         return false;

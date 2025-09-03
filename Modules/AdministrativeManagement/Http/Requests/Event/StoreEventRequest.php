@@ -81,9 +81,9 @@ class StoreEventRequest extends FormRequest
             'location.required' => 'Le champ lieu est requis.',
             'start_time.required' => 'Le champ date de début est requis.',
             'end_time.required' => 'Le champ date de fin est requis.',
+            'end_time.after' => 'La date de fin doit être après la date de début.',
             'duration_minutes.integer' => 'La durée doit être un nombre entier.',
             'participants_limit.integer' => 'La limite de participants doit être un nombre entier.',
-
             'host_id.exists' => 'L\'hôte spécifié n\'existe pas.',
             'created_by.exists' => 'L\'utilisateur créateur n\'existe pas.',
             'event_tags.array' => 'Les tags de l\'événement doivent être un tableau.',
