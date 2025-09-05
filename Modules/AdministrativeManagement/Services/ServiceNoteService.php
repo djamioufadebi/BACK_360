@@ -5,19 +5,24 @@ namespace Modules\AdministrativeManagement\Services;
 use Exception;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\DB;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Mail;
+use Illuminate\Support\Facades\Storage;
 use Modules\HRManagement\Entities\Employee;
+use Illuminate\Database\Eloquent\Collection;
 use Modules\AdministrativeManagement\Entities\ServiceNote;
+use Modules\AdministrativeManagement\Emails\ServiceNoteMail;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
+use Modules\AdministrativeManagement\Services\NotificationService;
 use Modules\AdministrativeManagement\Repositories\Eloquent\ServiceNoteRepository;
-
 
 class ServiceNoteService
 {
 
 
-    public function __construct(protected ServiceNoteRepository $service_note_repository) {}
+    public function __construct(protected ServiceNoteRepository $service_note_repository, protected NotificationService $notificationService) {}
+
 
     public function getAllNotes(Request $request): AnonymousResourceCollection
     {
@@ -26,13 +31,48 @@ class ServiceNoteService
 
     public function createNote(array $data)
     {
+        if (isset($data['document_path']) && $data['document_path'] instanceof UploadedFile) {
+            $data['document_path'] = $this->handleFileUpload($data['document_path']);
+        } elseif (isset($data['document_path']) && is_string($data['document_path'])) {
+            if (!Storage::disk('public')->exists($data['document_path'])) {
+                throw new Exception('Fichier joint introuvable.');
+            }
+        }
         $note = $this->service_note_repository->create($data);
         
         if (isset($data['employees']) && count($data['employees']) > 0) {
             $this->addRecipients($note, $data['employees']);
         }
+
         return $note->fresh(['recipients']);
     }
+
+    /**
+     * Gestion du téléchargement du fichier document_path
+     */
+    protected function handleFileUpload(UploadedFile $file): string
+    {
+            //je veux obtenir le nom, l'extension et la date
+            $originalName = $file->getClientOriginalName();
+            $extension = $file->getClientOriginalExtension();
+            $date = Carbon::now()->format('Ymd_His');
+
+            $fileName = sprintf(
+                '%s_%s.%s',
+                $date,
+                $originalName,
+                $extension
+            );
+
+            $path = Storage::disk('public')->putFileAs(
+                'service_notes_attachments',
+                $file,
+                $fileName
+            );
+
+            return $path;
+    }
+
 
     public function findNoteByUuid($uuid): ServiceNote
     {
@@ -42,6 +82,13 @@ class ServiceNoteService
 
     public function updateNote(ServiceNote $note, array $data): ServiceNote
     {
+        if (isset($data['document_path']) && $data['document_path'] instanceof UploadedFile) {
+            // Supprimer l'ancien fichier s'il existe
+            if ($note->document_path && Storage::disk('public')->exists($note->document_path)) {
+                Storage::disk('public')->delete($note->document_path);
+            }
+            $data['document_path'] = $this->handleFileUpload($data['document_path']);
+        }
 
         $note->update($data);
         if (isset($data['employees'])) {
@@ -55,6 +102,31 @@ class ServiceNoteService
         $note->recipients()->detach();
         $note->delete();
         return true;
+    }
+
+    /**
+     * Envoi de notification via le service de notification
+     */
+    public function sendNotification(ServiceNote $note, array $employees, string $action)
+    {
+        // Récupération des employés findEmployees
+        $employees = $this->findEmployees($employees);
+        $emailData = [
+            'note_title' => $note->title,
+            'content' => $note->content,
+            'action' => $action,
+            'url' => url('/service-notes/' . $note->uuid),
+        ];
+
+        // Envoyer les mails en arrière-plan : asynchrone (queue)
+        //dd($employees, $emailData);
+        Mail::to($employees->pluck('email'))->send(new ServiceNoteMail($note, $emailData));
+    }
+
+    public function findEmployees(array $employees): Collection
+    {
+        $employees =Employee::whereIn('id', $employees)->get();
+        return $employees;
     }
 
     /**
@@ -172,7 +244,7 @@ class ServiceNoteService
      */
     public function addRecipients(ServiceNote $note, array $employees): ServiceNote
     {
-
+        $this->sendNotification($note, $employees, 'added');
         $this->service_note_repository->attachRecipients($note, $employees);
 
         return $note->fresh('recipients');
@@ -189,6 +261,7 @@ class ServiceNoteService
      */
     public function removeRecipients(ServiceNote $note, array $employees): ServiceNote
     {
+        $this->sendNotification($note, $employees, 'removed');
         $this->service_note_repository->detachRecipients($note, $employees);
         return $note->fresh('recipients');
     }

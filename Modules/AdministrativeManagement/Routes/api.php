@@ -2,6 +2,7 @@
 
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
+use Modules\HRManagement\Http\Controllers\DashboardStatController;
 use Modules\AdministrativeManagement\Http\Controllers\EventController;
 use Modules\AdministrativeManagement\Http\Controllers\MessageController;
 use Modules\AdministrativeManagement\Http\Controllers\AnnounceController;
@@ -85,7 +86,9 @@ Route::prefix('v1')->middleware('auth:api')->group(function () {
         // Recherche de messages
         Route::get('{discussion}/search', [DiscussionController::class, 'searchMessages']);
         Route::get('{discussion}/unread-messages', [MessageController::class, 'getUnreadMessages']);
+
+        
     });
 
-
+    Route::get('/dashboard/statistics', [DashboardStatController::class, 'dashboardStatistics']);
 });

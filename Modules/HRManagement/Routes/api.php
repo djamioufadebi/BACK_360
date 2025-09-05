@@ -3,6 +3,7 @@
 use Illuminate\Support\Facades\Route;
 use Modules\HRManagement\Http\Controllers\GroupController;
 use Modules\HRManagement\Http\Controllers\DepartmentController;
+use Modules\HRManagement\Http\Controllers\DashboardStatController;
 use Modules\HRManagement\Http\Controllers\Employee\EmployeeController;
 
 /*
@@ -41,6 +42,9 @@ Route::prefix('v1/admin')
         Route::apiResource('employees', EmployeeController::class);
 
         Route::apiResource('groups', GroupController::class);
+
+
+
     });
 
 
