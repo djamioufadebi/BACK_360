@@ -39,9 +39,6 @@ class ServiceNote extends Model
         'updated_at' => 'datetime'
     ];
 
-    
-
-
     public function recipients()
     {
         return $this->belongsToMany(Employee::class, 'service_note_recipient', 'note_id', 'employee_id');

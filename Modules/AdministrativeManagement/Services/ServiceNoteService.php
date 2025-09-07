@@ -110,18 +110,23 @@ class ServiceNoteService
     public function sendNotification(ServiceNote $note, array $employees, string $action)
     {
         // Récupération des employés findEmployees
-        $employees = $this->findEmployees($employees);
-        $emailData = [
-            'note_title' => $note->title,
-            'content' => $note->content,
-            'action' => $action,
-            'url' => url('/service-notes/' . $note->uuid),
-        ];
-
-        // Envoyer les mails en arrière-plan : asynchrone (queue)
-        //dd($employees, $emailData);
-        Mail::to($employees->pluck('email'))->send(new ServiceNoteMail($note, $emailData));
+        $employeesData = $this->findEmployees($employees);
+        foreach ($employeesData as $employee) {
+            $emailData = [
+                'note_title' => $note->title,
+                'content' => $note->content,
+                'action' => $action,
+                'url' => url('/service-notes/' . $note->uuid),
+                'employee_name' => trim("{$employee->first_name} {$employee->last_name}"),
+                'document_path' => $note->document_path,
+                'published_at' => $action === 'published' && $note->published_at ? $note->published_at->format('d/m/Y H:i') : null,
+                'expiration_date' =>  $action === 'published' && $note->expiration_date ? $note->expiration_date->format('d/m/Y H:i') : null
+            ];
+    
+            Mail::to($employee->email)->queue(new ServiceNoteMail($note, $emailData));
+        }
     }
+
 
     public function findEmployees(array $employees): Collection
     {
@@ -156,12 +161,23 @@ class ServiceNoteService
             'is_published' => true,
             'updated_at' => now()
         ]);
+        
+        $allRecipients = [];
 
-        if (!empty($data['employees'])) {
-            $this->addRecipients($note, $data['employees']);
+        if (!empty($data['employees']) && isset($data['employees']) && count($data['employees']) > 0) {
+           $this->addRecipients($note, $data['employees']);
         }
 
-        return $note->fresh(['recipients.employee']);
+        $allRecipients = $note->recipients()->pluck('employee_id')->toArray();
+
+        //dd($allRecipients);
+
+        // Envoyer une notification de publication à tous les destinataires
+        if (!empty($allRecipients)) {
+            $this->sendNotification($note, $allRecipients, 'published');
+        }
+
+        return $note->fresh(['recipients']);
     }
 
     /**
@@ -244,9 +260,9 @@ class ServiceNoteService
      */
     public function addRecipients(ServiceNote $note, array $employees): ServiceNote
     {
+        //Pour envoyer la notification d'ajout
         $this->sendNotification($note, $employees, 'added');
         $this->service_note_repository->attachRecipients($note, $employees);
-
         return $note->fresh('recipients');
     }
 
@@ -261,6 +277,7 @@ class ServiceNoteService
      */
     public function removeRecipients(ServiceNote $note, array $employees): ServiceNote
     {
+        //Pour envoyer la notification de retrait
         $this->sendNotification($note, $employees, 'removed');
         $this->service_note_repository->detachRecipients($note, $employees);
         return $note->fresh('recipients');
