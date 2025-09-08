@@ -5,20 +5,21 @@ namespace Modules\AdministrativeManagement\Emails;
 use Illuminate\Bus\Queueable;
 use Illuminate\Mail\Mailable;
 use Illuminate\Queue\SerializesModels;
-use Illuminate\Contracts\Queue\ShouldQueue;
+use Modules\AdministrativeManagement\Entities\Event;
 
 class EventMail extends Mailable
 {
     use Queueable, SerializesModels;
     
-    
+    protected $event;
+    protected $data;
 
     /**
      * Create a new message instance.
      *
      * @return void
      */
-    public function __construct(protected $event, protected $data)
+    public function __construct(Event $event, array $data)
     {
         $this->event = $event;
         $this->data = $data;

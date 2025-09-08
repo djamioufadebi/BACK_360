@@ -24,6 +24,7 @@ class Department extends Model
         'name',
         'description',
         'code',
+        'responsible_id',
         'parent_id',
         'created_by',
         'updated_by',
@@ -80,6 +81,11 @@ class Department extends Model
     public function employees(): HasMany
     {
         return $this->hasMany(Employee::class);
+    }
+
+    public function responsible()
+    {
+        return $this->belongsTo(Employee::class, 'responsible_id');
     }
 
 

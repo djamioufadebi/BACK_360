@@ -5,20 +5,22 @@ namespace Modules\HRManagement\Emails;
 use Illuminate\Bus\Queueable;
 use Illuminate\Mail\Mailable;
 use Illuminate\Queue\SerializesModels;
+use Modules\HRManagement\Entities\Group;
 use Illuminate\Contracts\Queue\ShouldQueue;
 
 class GroupMail extends Mailable
 {
     use Queueable, SerializesModels;
 
-    use ShouldQueue;
 
+    protected $data;
+    protected $group;
     /**
      * Create a new message instance.
      *
      * @return void
      */
-    public function __construct(protected $data, protected $group)
+    public function __construct( array $data,  Group $group)
     {
         $this->data = $data;
         $this->group = $group;

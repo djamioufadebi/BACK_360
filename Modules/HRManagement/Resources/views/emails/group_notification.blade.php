@@ -21,14 +21,11 @@
 <body>
     <div class="container">
         <h1>Bonjour {{ $data['employee_name'] }},</h1>
-        {{-- Ajout et suppression d'un membre d'un groupe --}}
         @if ($data['action'] === 'added')
             <p>Vous avez été ajouté(e) au groupe : <strong>{{ $group->name }}</strong>.</p>
         @elseif ($data['action'] === 'removed')
             <p>Vous avez été retiré(e) du groupe : <strong>{{ $group->name }}</strong>.</p>
         @endif
-
-        <p>Pour consulter le groupe, cliquez sur ce lien : <a href="{{ $data['url'] }}">Voir le groupe</a></p>
         <div class="footer">
             <p>Cet e-mail a été envoyé automatiquement par INOV360. Ne répondez pas directement à cet e-mail.</p>
             <p>Pour toute question, contactez le support à <a href="mailto:inov360@site-client.shop">inov360@site-client.shop</a> | <a href="https://site-client.shop">Visitez notre site</a></p>

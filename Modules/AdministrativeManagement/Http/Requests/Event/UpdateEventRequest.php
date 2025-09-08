@@ -2,6 +2,7 @@
 
 namespace Modules\AdministrativeManagement\Http\Requests\Event;
 
+use App\Models\User;
 use Illuminate\Foundation\Http\FormRequest;
 use Modules\HRManagement\Entities\Employee;
 use Illuminate\Contracts\Validation\Validator;
@@ -22,14 +23,17 @@ class UpdateEventRequest extends FormRequest
 
     protected function prepareForValidation()
     {
-        if ($this->has('employees') && is_array($this->employees)) {
+        if ($this->has('employees') && $this->has('host_uuid') && is_array($this->employees)) {
             // On récupère les IDs des employés en fonction des UUIDs fournis
             $employees = Employee::whereIn('uuid', $this->employees)
                 ->pluck('id')
                 ->toArray();
 
+            $host = User::where('uuid', $this->host_uuid)->pluck('id')->first();
+
             $this->merge([
                 'employees' => $employees,
+                'host_id' => $host,
                 'is_active' => filter_var($this->is_active, FILTER_VALIDATE_BOOLEAN),
                 'is_archived' => filter_var($this->is_archived, FILTER_VALIDATE_BOOLEAN),
                 'is_started' => filter_var($this->is_started, FILTER_VALIDATE_BOOLEAN),

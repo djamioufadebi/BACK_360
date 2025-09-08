@@ -7,9 +7,13 @@ use Illuminate\Http\Request;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Storage;
 use Modules\HRManagement\Entities\Employee;
+use Illuminate\Database\Eloquent\Collection;
 use Modules\AdministrativeManagement\Entities\Event;
+use Modules\AdministrativeManagement\Emails\EventMail;
+use Modules\HRmanagement\Services\NotificationService;
 use Modules\AdministrativeManagement\Entities\EventReport;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Modules\AdministrativeManagement\Repositories\Eloquent\EventRepository;
@@ -38,6 +42,13 @@ class EventService
         if (isset($data['employees']) && !empty($data['employees'])) {
             $event->recipients()->sync($data['employees']);
         }
+
+        $allRecipients = $event->recipients()->pluck('employee_id')->toArray();
+
+        if (!empty($allRecipients)) {
+            $this->sendNotification($event, $allRecipients, 'updated');
+        }
+       
         return $event->fresh('recipients');
     }
 
@@ -48,20 +59,71 @@ class EventService
         return true;
     }
 
+    public function findEmployees(array $employees): Collection
+    {
+        $employees =Employee::whereIn('id', $employees)->get();
+        return $employees;
+    }
+
+    /**
+     * Envoi de notification via le service de notification
+     */
+    // public function sendNotification(Event $event, array $employees, string $action)
+    // {
+    //     $this->notificationService->sendNotification(
+    //         $event,
+    //         $employees,
+    //         $action,
+    //         EventMail::class,
+    //         function (array $baseData, $employee, $event) use ($action) {
+    //             return array_merge($baseData, [
+    //                 'event_title' => $event->title,
+    //                 'description' => $event->description,
+    //                 'url' => url('/events/' . $event->uuid),
+    //                 'published_at' => $action === 'published' && $event->published_at ? $event->published_at->format('d/m/Y H:i') : null,
+    //             ]);
+    //         }
+    //     );
+    // }
+    /**
+     * Envoi de notification via le service de notification
+     */
+    public function sendNotification(Event $event, array $employees, string $action)
+    {
+        // Récupération des employés findEmployees
+        $employeesData = $this->findEmployees($employees);
+        foreach ($employeesData as $employee) {
+            $emailData = [
+                'event' => $event,
+                'action' => $action,
+                'employee_name' => trim("{$employee->first_name} {$employee->last_name}"),
+                'event_title' => $event->title,
+                'description' => $event->description,
+                'url' => url('/events/' . $event->uuid),
+                'published_at' => $action === 'published' && $event->published_at ? $event->published_at->format('d/m/Y H:i') : null,
+            ];
+
+            Mail::to($employee->email)->queue(new EventMail($event, $emailData));
+        }
+    }
+
     public function findEventByUuid($uuid): Event
     {
         return $this->event_repository->findByUuid($uuid);
     }
 
-    public function addRecipient(Event $event, array $employeeIds): Event
+    public function addRecipient(Event $event, array $employees): Event
     {
-        $event->recipients()->attach($employeeIds);
+        $this->sendNotification($event, $employees, 'added');
+        $event->recipients()->attach($employees);
         return $event->fresh('recipients');
     }
 
-    public function removeRecipient(Event $event, array $employeeIds): Event
+    public function removeRecipient(Event $event, array $employees): Event
     {
-        $event->recipients()->detach($employeeIds);
+        $this->sendNotification($event, $employees, 'removed');
+        $event->recipients()->detach($employees);
+
         return $event->fresh('recipients.');
     }
 
@@ -158,10 +220,17 @@ class EventService
             if (isset($data['employees']) && !empty($data['employees'])) {
                 $event->recipients()->sync($data['employees']);
             }
+
+            $allRecipients = $event->recipients()->pluck('employee_id')->toArray();
+
+            if (!empty($allRecipients)) {
+                $this->sendNotification($event, $allRecipients, 'published');
+            }
+
         }
         else {
             $event->update([
-                'status' => 'published',
+                'status' => 'unpublished',
                 'is_published' => false,
                 'published_at' => null
             ]);

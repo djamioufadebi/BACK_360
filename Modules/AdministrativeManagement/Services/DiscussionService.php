@@ -12,15 +12,17 @@ use Modules\HRManagement\Entities\Employee;
 use Illuminate\Database\Eloquent\Collection;
 use Modules\AccessManagement\Services\FileService;
 use Modules\AdministrativeManagement\Entities\Message;
+use Modules\HRmanagement\Services\NotificationService;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Modules\AdministrativeManagement\Entities\Discussion;
+use Modules\AdministrativeManagement\Emails\DiscussionMail;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Modules\AdministrativeManagement\Repositories\Eloquent\DiscussionRepository;
 
 class DiscussionService
 {
 
-    public function __construct(protected DiscussionRepository $repository, protected FileService $fileService) {}
+    public function __construct(protected DiscussionRepository $repository, protected FileService $fileService, protected NotificationService $notificationService) {}
 
 
     public function getAllDiscussions(Request $request): AnonymousResourceCollection
@@ -37,6 +39,26 @@ class DiscussionService
         return $discussion->load('employees', 'messages');
     }
 
+
+       /**
+     * Envoi de notification via le service de notification
+     */
+    public function sendNotification(Discussion $discussion, array $employees, string $action)
+    {
+        $this->notificationService->sendNotification(
+            $discussion,
+            $employees,
+            $action,
+            DiscussionMail::class,
+            function (array $baseData, $employee, $discussion) use ($action) {
+                return array_merge($baseData, [
+                    'discussion_title' => $discussion->title,
+                    'description' => $discussion->description,
+                    'url' => url('/discussions/' . $discussion->uuid),
+                ]);
+            }
+        );
+    }
 
     public function findById($id): Discussion
     {
@@ -124,13 +146,15 @@ class DiscussionService
 
     public function addParticipants(Discussion $discussion, array $employees)
     {
+        $this->sendNotification($discussion, $employees, 'added');
         $discussion->employees()->syncWithoutDetaching($employees);
         return $discussion->load('employees');
     }
 
     public function removeParticipant(Discussion $discussion, array $employees)
     {
-        $discussion->employees()->detach($employees);
+        $this->sendNotification($discussion, $employees, 'removed');
+            $discussion->employees()->detach($employees);
         return $discussion->load('employees');
     }
 

@@ -114,7 +114,7 @@ class EventController extends Controller
      * @bodyParam end_time timestamp required Date et heure de fin. Exemple: 2025-08-12T11:00:00Z
      * @bodyParam duration_minutes int nullable Durée en minutes. Exemple: 60
      * @bodyParam participants_limit int nullable Limite de participants. Exemple: 10
-     * @bodyParam host_id string required ID de l'hôte. Exemple: "550e8400-e29b-41d4-a716-446655440000"
+     * @bodyParam host_uuid string required UUID de l'hôte. Exemple: "550e8400-e29b-41d4-a716-446655440000"
      * @bodyParam event_tags json nullable Tags. Exemple: ["projet", "équipe"]
      * @bodyParam employees array nullable Liste des UUID des employés à ajouter. Exemple: ["550e8400-e29b-41d4-a716-446655440001", "550e8400-e29b-41d4-a716-446655440002"]
      *
@@ -295,9 +295,8 @@ class EventController extends Controller
      * @bodyParam end_time timestamp nullable Nouvelle date de fin. Exemple: 2025-08-12T12:00:00Z
      * @bodyParam duration_minutes int nullable Nouvelle durée. Exemple: 60
      * @bodyParam participants_limit int nullable Nouvelle limite. Exemple: 15
-     * @bodyParam host_id int nullable Nouvel ID de l'hôte. Exemple: 2
+     * @bodyParam host_uuid string nullable Nouvel UUID de l'hôte. Exemple: "550e8400-e29b-41d4-a716-446655440000"
      * @bodyParam event_tags json nullable Nouveaux tags. Exemple: ["projet", "formation"]
-     * @bodyParam created_by int nullable Nouvel ID de l'utilisateur créateur. Exemple: 1
      *
      * @response 200 {
      *   "success": true,
@@ -314,7 +313,7 @@ class EventController extends Controller
      *     "end_time": "2025-08-12T12:00:00Z",
      *     "duration_minutes": 60,
      *     "participants_limit": 15,
-     *     "host_id": 2,
+     *     "host_uuid": "550e8400-e29b-41d4-a716-446655440000",
      *     "event_tags": ["projet", "formation"],
      *     "created_by": 1,
      *     "created_at": "2025-08-12T09:00:00Z",

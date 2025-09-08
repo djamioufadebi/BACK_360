@@ -11,10 +11,10 @@ use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Storage;
 use Modules\HRManagement\Entities\Employee;
 use Illuminate\Database\Eloquent\Collection;
+use Modules\HRmanagement\Services\NotificationService;
 use Modules\AdministrativeManagement\Entities\ServiceNote;
 use Modules\AdministrativeManagement\Emails\ServiceNoteMail;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
-use Modules\AdministrativeManagement\Services\NotificationService;
 use Modules\AdministrativeManagement\Repositories\Eloquent\ServiceNoteRepository;
 
 class ServiceNoteService

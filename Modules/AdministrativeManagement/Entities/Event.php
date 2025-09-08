@@ -7,11 +7,9 @@ use App\Traits\HasUuid;
 use App\Traits\TrackUser;
 use Illuminate\Database\Eloquent\Model;
 use Modules\HRManagement\Entities\Employee;
-use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Modules\AdministrativeManagement\Entities\EventReport;
-use Modules\AdministrativeManagement\Entities\EventRecipient;
 
 class Event extends Model
 {
@@ -39,7 +37,18 @@ class Event extends Model
         'archived_by',
         'archived_at',
         'published_by',
-        'published_at'
+        'published_at',
+        'agenda',
+        'decision_points',
+        'trainer_id',
+        'course_materials',
+        'duration_hours',
+        'speakers',
+        'registration_link',
+        'venue_details',
+        'theme',
+        'catering_provider',
+        'custom_fields',
     ];
 
     protected $casts = [
@@ -87,6 +96,12 @@ class Event extends Model
         return $this->belongsTo(Employee::class, 'archived_by');
     }
 
+    /**
+     * Obtenir le nom de la colonne pour la résolution implicite du modèle de route.
+     * C'est la méthode clé pour le Route Model Binding par UUID.
+     *
+     * @return string
+     */
     public function getRouteKeyName(): string
     {
         return 'uuid';
