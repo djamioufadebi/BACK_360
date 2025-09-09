@@ -23,17 +23,26 @@ class UpdateEventRequest extends FormRequest
 
     protected function prepareForValidation()
     {
-        if ($this->has('employees') && $this->has('host_uuid') && is_array($this->employees)) {
+        if ($this->has('employees') && is_array($this->employees)) {
             // On récupère les IDs des employés en fonction des UUIDs fournis
             $employees = Employee::whereIn('uuid', $this->employees)
                 ->pluck('id')
                 ->toArray();
 
-            $host = User::where('uuid', $this->host_uuid)->pluck('id')->first();
+            $hostId = null;
+            if ($this->has('host_uuid') && isset($this->host_uuid) && !empty($this->host_uuid)) {
+                $hostId = User::where('uuid', $this->host_uuid)->pluck('id')->first();
+            }
+
+            $trainerId = null;
+            if ($this->has('trainer_uuid') && isset($this->trainer_uuid) && !empty($this->trainer_uuid)) {
+                $trainerId = User::where('uuid', $this->trainer_uuid)->pluck('id')->first();
+            }
 
             $this->merge([
                 'employees' => $employees,
-                'host_id' => $host,
+                'host_id' => $hostId,
+                'trainer_id' => $trainerId,
                 'is_active' => filter_var($this->is_active, FILTER_VALIDATE_BOOLEAN),
                 'is_archived' => filter_var($this->is_archived, FILTER_VALIDATE_BOOLEAN),
                 'is_started' => filter_var($this->is_started, FILTER_VALIDATE_BOOLEAN),
@@ -68,7 +77,9 @@ class UpdateEventRequest extends FormRequest
             'is_active' => ['nullable', 'boolean'],
             'is_archived' => ['nullable', 'boolean'],
             'archived_at' => ['nullable'],
-            'archived_by' => ['nullable', 'integer', 'exists:employees,id']
+            'archived_by' => ['nullable', 'integer', 'exists:users,id'],
+            'trainer_id' => ['nullable', 'integer', 'exists:users,id']
+
         ];
     }
 
@@ -86,6 +97,7 @@ class UpdateEventRequest extends FormRequest
             'end_time.after' => 'La date de fin doit être postérieure à la date de début.',
             'host_id.exists' => 'L\'hôte spécifié n\'existe pas.',
             'employees.exists' => 'Un ou plusieurs employé(s) n\'existent pas.',
+            'trainer_id.exists' => 'Le formateur spécifié n\'existe pas.',
         ];
     }
 }

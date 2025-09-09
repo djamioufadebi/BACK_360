@@ -24,7 +24,15 @@
         </div>
         <div class="content">
             <h1>Bonjour {{ $data['employee_name'] }},</h1>
-            <p>Nous vous informons qu’une action de <strong>{{ ucfirst(str_replace('_', ' ', $data['action'])) }}</strong> a été effectuée concernant la note de service : <strong>{{ $data['note_title'] }}</strong>.</p>
+            @if ($data['action'] === 'added')
+                <p>Nous vous informons que vous avez été ajouté(e) en tant que destinataire de la note de service : <strong>{{ $data['note_title'] }}</strong>.</p>
+            @elseif ($data['action'] === 'removed')
+                <p>Nous vous informons que vous avez été retiré(e) de la liste des destinataires de la note de service : <strong>{{ $data['note_title'] }}</strong>.</p>
+            @elseif ($data['action'] === 'published')
+                <p>Nous vous informons que la note de service : <strong>{{ $data['note_title'] }}</strong> a été publiée.</p>
+            @elseif ($data['action'] === 'unpublished')
+                <p>Nous vous informons que la note de service : <strong>{{ $data['note_title'] }}</strong> a été déspubliée.</p>
+            @endif
             
             @if ($data['action'] === 'added')
                 <p>Vous avez été ajouté(e) en tant que destinataire. Voici le contenu de la note :</p>

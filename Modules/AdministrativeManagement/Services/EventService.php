@@ -3,6 +3,7 @@
 namespace Modules\AdministrativeManagement\Services;
 
 use Exception;
+use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
@@ -33,7 +34,38 @@ class EventService
         if (isset($data['employees']) && !empty($data['employees'])) {
             $this->addRecipient($event, $data['employees']);
         }
+
+        if (isset($data['document_path']) && $data['document_path'] instanceof UploadedFile) {
+            $data['document_path'] = $this->handleFileUpload($data['document_path']);
+        }
+
         return $event->fresh('recipients');
+    }
+
+    /**
+     * Gestion du téléchargement du fichier document_path
+     */
+    protected function handleFileUpload(UploadedFile $file): string
+    {
+            //je veux obtenir le nom, l'extension et la date
+            $originalName = $file->getClientOriginalName();
+            $extension = $file->getClientOriginalExtension();
+            $date = Carbon::now()->format('Ymd_His');
+
+            $fileName = sprintf(
+                '%s_%s.%s',
+                $date,
+                $originalName,
+                $extension
+            );
+
+            $path = Storage::disk('public')->putFileAs(
+                'event_attachments',
+                $file,
+                $fileName
+            );
+
+            return $path;
     }
 
     public function updateEvent(Event $event, array $data)

@@ -32,6 +32,23 @@ class EventReport extends Model
         'status',
         'created_by',
         'updated_by',
+        'minutes_details',
+        'action_items_status',
+        'attendance_percentage',
+        'trainer_feedback',
+        'certification_results',
+        'training_evaluation',
+        'attendance_record',
+        'speaker_feedback',
+        'attendance_statistics',
+        'sponsor_feedback',
+        'live_stream_metrics',
+        'guest_feedback',
+        'catering_review',
+        'entertainment_rating',
+        'photo_gallery',
+        'custom_report_data',
+        'additional_observations',
     ];
 
     protected $casts = [
@@ -45,6 +62,16 @@ class EventReport extends Model
         'validated' => 'boolean',
         'created_at' => 'datetime',
         'updated_at' => 'datetime',
+        'action_items_status' => 'array',
+        'certification_results' => 'array',
+        'training_evaluation' => 'array',
+        'attendance_record' => 'array',
+        'speaker_feedback' => 'array',
+        'attendance_statistics' => 'array',
+        'sponsor_feedback' => 'array',
+        'live_stream_metrics' => 'array',
+        'custom_report_data' => 'array',
+        
     ];
 
     public function event(): BelongsTo

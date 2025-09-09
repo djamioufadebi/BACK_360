@@ -84,7 +84,7 @@ class Event extends Model
 
     public function host()
     {
-        return $this->belongsTo(Employee::class, 'host_id');
+        return $this->belongsTo(User::class, 'host_id');
     }
 
     public function reports()
@@ -94,18 +94,18 @@ class Event extends Model
 
     public function archivedBy()
     {
-        return $this->belongsTo(Employee::class, 'archived_by');
+        return $this->belongsTo(User::class, 'archived_by');
     }
 
 
     public function moderator()
     {
-        return $this->belongsTo(Employee::class, 'moderator_id');
+        return $this->belongsTo(User::class, 'moderator_id');
     }
 
     public function trainer()
     {
-        return $this->belongsTo(Employee::class, 'trainer_id');
+        return $this->belongsTo(User::class, 'trainer_id');
     }
 
     /**

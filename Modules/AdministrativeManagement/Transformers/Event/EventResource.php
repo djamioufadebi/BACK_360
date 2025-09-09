@@ -22,6 +22,7 @@ class EventResource extends JsonResource
             'uuid' => $this->uuid,
             'title' => $this->title,
             'description' => $this->description,
+            'document_path' => $this->document_path,
             'type' => $this->type,
             'status' => $this->status,
             'is_started' => $this->is_started,

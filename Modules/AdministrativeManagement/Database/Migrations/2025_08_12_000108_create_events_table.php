@@ -38,7 +38,7 @@ return new class extends Migration
             $table->json('event_tags')->nullable();
             $table->unsignedBigInteger('created_by')->nullable();
             $table->unsignedBigInteger('updated_by')->nullable();
-            $table->foreign('host_id')->references('id')->on('employees');
+            $table->foreign('host_id')->references('id')->on('users');
             $table->foreign('published_by')->references('id')->on('users');
             $table->foreign('created_by')->references('id')->on('users');
             $table->foreign('updated_by')->references('id')->on('users');

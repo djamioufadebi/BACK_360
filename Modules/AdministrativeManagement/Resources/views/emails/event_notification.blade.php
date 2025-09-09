@@ -26,7 +26,15 @@
         </div>
         <div class="content">
             <h1>Bonjour {{ $data['employee_name'] }},</h1>
-            <p>Nous vous informons qu’une action de <strong>{{ ucfirst(str_replace('_', ' ', $data['action'])) }}</strong> a été effectuée concernant l’événement : <strong>{{ $data['event_title'] }}</strong>.</p>
+            @if ($data['action'] === 'added')
+                <p>Vous avez été ajouté(e) en tant que destinataire de l’événement : <strong>{{ $data['event_title'] }}</strong>.</p>
+            @elseif ($data['action'] === 'removed')
+                <p>Vous avez été retiré(e) de la liste des destinataires de l’événement : <strong>{{ $data['event_title'] }}</strong>.</p>
+            @elseif ($data['action'] === 'published')
+                <p>L’événement : <strong>{{ $data['event_title'] }}</strong> a été publié.</p>
+            @elseif ($data['action'] === 'unpublished')
+                <p>L’événement : <strong>{{ $data['event_title'] }}</strong> a été déspublishé.</p>
+            @endif
             
             @if ($data['action'] === 'added')
                 <p>Vous avez été ajouté(e) en tant que destinataire. Voici le contenu de l’événement :</p>

@@ -3,6 +3,7 @@
 namespace Modules\AdministrativeManagement\Services;
 
 use Exception;
+use Carbon\Carbon;
 use Illuminate\Support\Str;
 use Illuminate\Support\Facades\Storage;
 use Modules\HRManagement\Entities\Employee;
@@ -38,17 +39,17 @@ class EventReportService
     }
 
 
-    private function findEmployeesByUuids(array $uuids): Collection
+    private function findEmployeesByIds(array $ids): Collection
     {
-        return Employee::whereIn('uuid', $uuids)->get();
+        return Employee::whereIn('id', $ids)->get();
     }
 
     public function createReport(Event $event, array $data): EventReport
     {
         $data['event_id'] = $event->id; 
 
-        if (isset($data['participants_uuid']) && !empty($data['participants_uuid']) && count($data['participants_uuid']) > 0) {
-            $employees = $this->findEmployeesByUuids($data['participants_uuid']);
+        if (isset($data['participants_list']) && !empty($data['participants_list']) && count($data['participants_list']) > 0) {
+            $employees = $this->findEmployeesByIds($data['participants_list']);
             $data['participants_list'] = $employees->pluck('id')->toArray();
         }
 
@@ -97,6 +98,29 @@ class EventReportService
     }
 
 
+    protected function handleFileUpload(UploadedFile $file): string
+    {
+            //je veux obtenir le nom, l'extension et la date
+            $originalName = $file->getClientOriginalName();
+            $extension = $file->getClientOriginalExtension();
+            $date = Carbon::now()->format('Ymd_His');
+
+            $fileName = sprintf(
+                '%s_%s.%s',
+                $date,
+                $originalName,
+                $extension
+            );
+
+            $path = Storage::disk('public')->putFileAs(
+                'event_reports_attachments',
+                $file,
+                $fileName
+            );
+
+            return $path;
+    }
+
 
     /**
      * Gère le téléversement et la mise à jour des fichiers joints.
@@ -112,13 +136,13 @@ class EventReportService
         // Gestion de document_path
         if (isset($data['document_path']) && $data['document_path'] instanceof UploadedFile) {
             $this->deleteFileIfExists($report ? $report->document_path : null);
-            $updatedData['document_path'] = $this->uploadFile($data['document_path'], 'reports/documents');
+            $updatedData['document_path'] = $this->handleFileUpload($data['document_path']);
         }
 
         // Gestion de attendance_sheet
         if (isset($data['attendance_sheet']) && $data['attendance_sheet'] instanceof UploadedFile) {
             $this->deleteFileIfExists($report ? $report->attendance_sheet : null);
-            $updatedData['attendance_sheet'] = $this->uploadFile($data['attendance_sheet'], 'reports/attendance');
+            $updatedData['attendance_sheet'] = $this->handleFileUpload($data['attendance_sheet']);
         }
 
         return $updatedData;

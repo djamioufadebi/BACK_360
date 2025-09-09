@@ -27,9 +27,9 @@ return new class extends Migration
             $table->unsignedBigInteger('moderator_id')->nullable()->after('trainer_id');
 
             // Colonnes spécifiques aux formations
-            $table->foreign('trainer_id')->references('id')->on('employees');
+            $table->foreign('trainer_id')->references('id')->on('users');
 
-            $table->foreign('moderator_id')->references('id')->on('employees');
+            $table->foreign('moderator_id')->references('id')->on('users');
 
             $table->json('course_materials')->nullable()->after('trainer_id');
 

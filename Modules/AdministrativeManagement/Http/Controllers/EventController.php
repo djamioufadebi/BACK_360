@@ -114,7 +114,8 @@ class EventController extends Controller
      * @bodyParam end_time timestamp required Date et heure de fin. Exemple: 2025-08-12T11:00:00Z
      * @bodyParam duration_minutes int nullable Durée en minutes. Exemple: 60
      * @bodyParam participants_limit int nullable Limite de participants. Exemple: 10
-     * @bodyParam host_uuid string required UUID de l'hôte. Exemple: "550e8400-e29b-41d4-a716-446655440000"
+     * @bodyParam host_uuid string nullable UUID de l'hôte. Exemple: "550e8400-e29b-41d4-a716-446655440000"
+     * @bodyParam trainer_uuid string nullable UUID du formateur. Exemple: "550e8400-e29b-41d4-a716-446655440000"
      * @bodyParam event_tags json nullable Tags. Exemple: ["projet", "équipe"]
      * @bodyParam employees array nullable Liste des UUID des employés à ajouter. Exemple: ["550e8400-e29b-41d4-a716-446655440001", "550e8400-e29b-41d4-a716-446655440002"]
      *
@@ -158,8 +159,6 @@ class EventController extends Controller
         $event = $this->service->createEvent($request->validated());
         return createdResponse('Événement créé avec succès', new EventResource($event));
     }
-   
-
 
     /**
      * @group Administration - Événements
