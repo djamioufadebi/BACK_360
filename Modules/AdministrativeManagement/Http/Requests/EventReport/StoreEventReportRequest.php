@@ -4,8 +4,6 @@ namespace Modules\AdministrativeManagement\Http\Requests\EventReport;
 
 use Illuminate\Foundation\Http\FormRequest;
 use Modules\HRManagement\Entities\Employee;
-use Illuminate\Contracts\Validation\Validator;
-use Illuminate\Http\Exceptions\HttpResponseException;
 
 class StoreEventReportRequest extends FormRequest
 {

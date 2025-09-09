@@ -18,13 +18,18 @@ class DepartmentsSeederTableSeeder extends Seeder
     {
         Model::unguard();
 
-        DB::table('departments')->insert([
+        DB::table('departments')->insertOrIgnore([
             'uuid' => Str::uuid(),
             'name' => 'IT Department',
-            'description' => 'Département en charge des technologies de l\'information.',
-            'department_manager' => 'Alice Smith',
-            'created_at' => now(),
-            'updated_at' => now(),
+            'description' => 'IT Department',
+            'parent_id' => null,
+        ]);
+
+        DB::table('departments')->insertOrIgnore([
+            'uuid' => Str::uuid(),
+            'name' => 'HR Department',
+            'description' => 'HR Department',
+            'parent_id' => null,
         ]);
     }
 }

@@ -82,7 +82,6 @@ class Employee extends Model
         return $this->belongsToMany(Discussion::class, 'employee_discussion', 'employee_id', 'discussion_id');
     }
 
-
     /**
      * Obtenir l'utilisateur associé à l'employé
      *

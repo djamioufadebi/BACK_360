@@ -170,12 +170,12 @@ class EventReportController extends Controller
      *     "id": 1,
      *     "event_id": 1,
      *     "summary": "Réunion productive",
-     *     "agenda_items": ["Point 1", "Point 2"],
+     *     "agenda_items": ["Point 1", "Point 2", "Point 3"],
      *     "decisions": ["Décision 1"],
-     *     "participants_list": [1, 2],
+     *     "participants_uuid": ["550e8400-e29b-41d4-a716-446655440000", "550e8400-e29b-41d4-a716-446655440001"],
      *     "satisfaction_rating": 4,
-     *     "feedback_summary": "Retours positifs",
-     *     "follow_up_actions": ["Action 1"],
+     *     "feedback_summary": "Retours positifs sur la réunion organisée ",
+     *     "follow_up_actions": ["Action 1", "Action 2", "Action 3" ],
      *     "tags": ["projet"],
      *     "document_path": "/uploads/report.pdf",
      *     "attendance_sheet": "/uploads/attendance.pdf",
@@ -212,10 +212,11 @@ class EventReportController extends Controller
      * @bodyParam summary string nullable Nouveau résumé. Exemple: Réunion productive v2
      * @bodyParam agenda_items json nullable Nouveaux points de l'ordre du jour. Exemple: ["Point 1", "Point 3"]
      * @bodyParam decisions json nullable Nouvelles décisions. Exemple: ["Décision 2"]
-     * @bodyParam participants_list json nullable Nouvelle liste des participants. Exemple: [1, 3]
+     * @bodyParam participants_uuid json nullable Nouvelle liste des participants. Exemple: ["550e8400-e29b-41d4-a716-446655440000", "550e8400-e29b-41d4-a716-446655440001"]
      * @bodyParam satisfaction_rating int nullable Nouvelle note de satisfaction (1-5). Exemple: 5
      * @bodyParam feedback_summary string nullable Nouveau résumé des retours. Exemple: Retours très positifs
-     * @bodyParam follow_up_actions json nullable Nouvelles actions à suivre. Exemple: ["Action 2"]
+     * @bodyParam follow_up_actions json nullable Nouvelles actions à suivre. Exemple: ["Action 2", "Action 3"]
+     * 
      * @bodyParam tags json nullable Nouveaux tags. Exemple: ["projet", "urgence"]
      * @bodyParam document_path string nullable Nouveau chemin du document. Exemple: /uploads/report_v2.pdf
      * @bodyParam attendance_sheet string nullable Nouvelle feuille de présence. Exemple: /uploads/attendance_v2.pdf

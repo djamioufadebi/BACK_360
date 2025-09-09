@@ -56,8 +56,8 @@ class EventReport extends Model
         'decisions' => 'array',
         'participants_list' => 'array',
         'validated_at' => 'datetime',
-        'feedback_summary' => 'string',
         'follow_up_actions' => 'array',
+        'feedback_summary' => 'string',
         'tags' => 'array',
         'validated' => 'boolean',
         'created_at' => 'datetime',
@@ -71,6 +71,7 @@ class EventReport extends Model
         'sponsor_feedback' => 'array',
         'live_stream_metrics' => 'array',
         'custom_report_data' => 'array',
+        'additional_observations' => 'array',
         
     ];
 

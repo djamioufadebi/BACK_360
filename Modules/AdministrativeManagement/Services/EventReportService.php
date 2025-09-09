@@ -18,62 +18,85 @@ class EventReportService
 {
     public function __construct(protected EventReportRepository $repository) {}
 
+    /**
+     * Récupère tous les rapports d'un événement.
+     */
     public function getAllReports(Event $event): AnonymousResourceCollection
     {
         return $this->repository->getAllReports($event);
     }
 
+    /**
+     * Recherche un rapport par son ID.
+     */
     public function findReportById(int $id): EventReport
     {
         return $this->repository->findReportById($id);
     }
 
+    /**
+     * Recherche un rapport par son UUID.
+     */
     public function findReportByUuid(string $uuid): EventReport
     {
         return $this->repository->findReportByUuid($uuid);
     }
 
+    /**
+     * Recherche les rapports par l'UUID de l'événement.
+     */
     public function findByEventUuid(string $eventUuid): Collection
     {
         return $this->repository->findByEventUuid($eventUuid);
     }
 
+    /**
+     * Recherche les employés par leurs IDs.
+     */
     private function findEmployeesByIds(array $ids): Collection
     {
         return Employee::whereIn('id', $ids)->get();
     }
 
+    /**
+     * Crée un rapport d'événement.
+     */
     public function createReport(Event $event, array $data): EventReport
     {
-        $data['event_id'] = $event->id; 
+        $data['event_id'] = $event->id;
+        $data['event_type'] = $event->type;
 
-        if (isset($data['participants_list']) && !empty($data['participants_list']) && count($data['participants_list']) > 0) {
+        if (isset($data['participants_list']) && !empty($data['participants_list'])) {
             $employees = $this->findEmployeesByIds($data['participants_list']);
             $data['participants_list'] = $employees->pluck('id')->toArray();
         }
-
-        if (isset($data['tags']) && !empty($data['tags']) && count($data['tags']) > 0) {
+        if (isset($data['tags']) && !empty($data['tags'])) {
             $data['tags'] = array_map('strtolower', $data['tags']);
         }
-
-        // Gestion des fichiers joints
         $data = $this->handleFileUploads($data);
+        $data = $this->handleEventSpecificData($data, $event->type);
 
         return $this->repository->create($data);
     }
 
+    /**
+     * Met à jour un rapport d'événement.
+     */
     public function updateReport(Event $event, EventReport $report, array $data): EventReport
     {
         if ($report->event_id !== $event->id) {
             throw new Exception('Le rapport ne correspond pas à l\'événement spécifié.');
         }
-
-        // Gestion des fichiers joints
-        $data = $this->handleFileUploads($data);
+        $data['event_type'] = $event->type;
+        $data = $this->handleEventSpecificData($data, $event->type);
+        $data = $this->handleFileUploads($data, $report);
 
         return $this->repository->update($report, $data);
     }
 
+    /**
+     * Valide un rapport d'événement.
+     */
     public function validateReport(Event $event, EventReport $report): EventReport
     {
         if ($report->event_id !== $event->id) {
@@ -83,101 +106,107 @@ class EventReportService
             'validated' => true,
             'validated_at' => now(),
             'validated_by' => auth()->id(),
-            'status' => 'validated'
+            'status' => 'validated',
         ]);
         return $report->load('event');
     }
 
+    /**
+     * Supprime un rapport d'événement.
+     */
     public function deleteReport(int $id): bool
     {
         $report = $this->findReportById($id);
-        // Supprimer les fichiers associés avant de supprimer le rapport
         $this->deleteAssociatedFiles($report);
         return $this->repository->delete($report);
     }
 
-
-    protected function handleFileUpload(UploadedFile $file): string
-    {
-            //je veux obtenir le nom, l'extension et la date
-            $originalName = $file->getClientOriginalName();
-            $extension = $file->getClientOriginalExtension();
-            $date = Carbon::now()->format('Ymd_His');
-
-            $fileName = sprintf(
-                '%s_%s.%s',
-                $date,
-                $originalName,
-                $extension
-            );
-
-            $path = Storage::disk('public')->putFileAs(
-                'event_reports_attachments',
-                $file,
-                $fileName
-            );
-
-            return $path;
-    }
-
     /**
-     * Gère le téléversement et la mise à jour des fichiers joints.
-     *
-     * @param array $data Données de la requête
-     * @param EventReport|null $report Rapport existant (pour mise à jour)
-     * @return array Données mises à jour avec les chemins des fichiers
+     * Gère les données spécifiques à l'événement.
      */
-    protected function handleFileUploads(array $data, ?EventReport $report = null): array
+    protected function handleEventSpecificData(array $data, string $eventType): array
     {
         $updatedData = $data;
+        switch ($eventType) {
+            case 'training':
+                $updatedData = array_merge($updatedData, [
+                    'trainer_feedback' => $data['trainer_feedback'] ?? [],
+                    'certification_results' => $data['certification_results'] ?? [],
+                    'training_evaluation' => $data['training_evaluation'] ?? [],
+                    'attendance_record' => $data['attendance_record'] ?? [],
+                ]);
+                break;
 
-        // Gestion de document_path
-        if (isset($data['document_path']) && $data['document_path'] instanceof UploadedFile) {
-            $this->deleteFileIfExists($report ? $report->document_path : null);
-            $updatedData['document_path'] = $this->handleFileUpload($data['document_path']);
-        }
+            case 'conference':
+                $updatedData = array_merge($updatedData, [
+                    'speaker_feedback' => $data['speaker_feedback'] ?? [],
+                    'attendance_statistics' => $data['attendance_statistics'] ?? [],
+                    'sponsor_feedback' => $data['sponsor_feedback'] ?? [],
+                    'live_stream_metrics' => $data['live_stream_metrics'] ?? [],
+                    'guest_feedback' => $data['guest_feedback'] ?? [],
+                ]);
+                break;
 
-        // Gestion de attendance_sheet
-        if (isset($data['attendance_sheet']) && $data['attendance_sheet'] instanceof UploadedFile) {
-            $this->deleteFileIfExists($report ? $report->attendance_sheet : null);
-            $updatedData['attendance_sheet'] = $this->handleFileUpload($data['attendance_sheet']);
+            case 'meeting':
+            case 'party':
+                $updatedData = array_merge($updatedData, [
+                    'start_time' => $data['start_time'] ?? '',
+                    'end_time' => $data['end_time'] ?? '',
+                ]);
+                break;
         }
 
         return $updatedData;
     }
 
     /**
-     * Téléverse un fichier et retourne son chemin.
-     *
-     * @param UploadedFile $file Le fichier téléversé
-     * @param string $directory Répertoire de destination
-     * @return string Chemin du fichier stocké
+     * Gère les fichiers uploadés.
      */
-    protected function uploadFile(UploadedFile $file, string $directory): string
+    protected function handleFileUploads(array $data, ?EventReport $report = null): array
     {
-        $fileName = time() . '_' . Str::uuid() . '.' . $file->getClientOriginalExtension();
-        $path = Storage::disk('public')->put("{$directory}/{$fileName}", $file->getContent());
-        return $path ? "/storage/{$directory}/{$fileName}" : '';
+        $updatedData = $data;
+
+        if (isset($data['document_path']) && $data['document_path'] instanceof UploadedFile) {
+            $this->deleteFileIfExists($report ? $report->document_path : null);
+            $originalName = $data['document_path']->getClientOriginalName();
+            $extension = $data['document_path']->getClientOriginalExtension();
+            $date = Carbon::now()->format('Ymd_His');
+            $fileName = sprintf('%s_%s.%s', $date, $originalName, $extension);
+            $updatedData['document_path'] = Storage::disk('public')->putFileAs(
+                'event_reports_attachments',
+                $data['document_path'],
+                $fileName
+            );
+        }
+
+        if (isset($data['attendance_sheet']) && $data['attendance_sheet'] instanceof UploadedFile) {
+            $this->deleteFileIfExists($report ? $report->attendance_sheet : null);
+            $originalName = $data['attendance_sheet']->getClientOriginalName();
+            $extension = $data['attendance_sheet']->getClientOriginalExtension();
+            $date = Carbon::now()->format('Ymd_His');
+            $fileName = sprintf('%s_%s.%s', $date, $originalName, $extension);
+            $updatedData['attendance_sheet'] = Storage::disk('public')->putFileAs(
+                'event_reports_attachments',
+                $data['attendance_sheet'],
+                $fileName
+            );
+        }
+
+        return $updatedData;
     }
 
     /**
-     * Supprime un fichier existant s'il est remplacé.
-     *
-     * @param string|null $filePath Chemin du fichier à supprimer
-     * @return void
+     * Supprime un fichier si il existe.
      */
     protected function deleteFileIfExists(?string $filePath): void
     {
-        if ($filePath && Storage::disk('public')->exists(substr($filePath, 8))) { 
+        if ($filePath && Storage::disk('public')->exists(substr($filePath, 8))) {
             Storage::disk('public')->delete(substr($filePath, 8));
         }
     }
 
     /**
-     * Supprime les fichiers associés à un rapport avant sa suppression.
-     *
-     * @param EventReport $report
-     * @return void
+     * Supprime les fichiers associés au rapport.
      */
     protected function deleteAssociatedFiles(EventReport $report): void
     {
@@ -185,4 +214,5 @@ class EventReportService
         $this->deleteFileIfExists($report->attendance_sheet);
     }
 
+    
 }
