@@ -6,23 +6,22 @@ use Illuminate\Bus\Queueable;
 use Illuminate\Notifications\Notification;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Notifications\Messages\MailMessage;
-use Modules\AdministrativeManagement\Entities\ServiceNote;
 
-class ServiceNoteNotification extends Notification
+class MessageNotification extends Notification
 {
     use Queueable;
 
-    public $note;
-    public $data;
+    protected $message;
+    protected $data;
 
     /**
      * Create a new notification instance.
      *
      * @return void
      */
-    public function __construct(ServiceNote $note, array $data)
+    public function __construct($message, $data)
     {
-        $this->note = $note;
+        $this->message = $message;
         $this->data = $data;
     }
 
@@ -46,12 +45,10 @@ class ServiceNoteNotification extends Notification
     public function toMail($notifiable)
     {
         return (new MailMessage)
-                    ->subject('Mise à jour de la Note de Service')
-                    ->view('emails.service_note_notification')
-                    ->with([
-                        'note' => $this->note,
-                        'data' => $this->data
-                    ]);
+                    ->subject('Notification : ' . ucfirst(str_replace('_', ' ', $this->data['action'])))
+                    ->line($this->message)
+                    ->action('Notification Action', route(''))
+                    ->line('Thank you for using our application!');
     }
 
     /**
@@ -63,7 +60,7 @@ class ServiceNoteNotification extends Notification
     public function toArray($notifiable)
     {
         return [
-            'note' => $this->note,
+            'message' => $this->message,
             'data' => $this->data
         ];
     }

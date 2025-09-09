@@ -7,6 +7,7 @@ use Illuminate\Http\Request;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Storage;
 use Modules\HRManagement\Entities\Employee;
 use Illuminate\Database\Eloquent\Collection;
@@ -39,25 +40,32 @@ class DiscussionService
         return $discussion->load('employees', 'messages');
     }
 
+    public function findEmployees(array $employees): Collection
+    {
+        $employees = Employee::whereIn('id', $employees)->get();
+        return $employees;
+    }
 
-       /**
+
+    /**
      * Envoi de notification via le service de notification
      */
     public function sendNotification(Discussion $discussion, array $employees, string $action)
     {
-        $this->notificationService->sendNotification(
-            $discussion,
-            $employees,
-            $action,
-            DiscussionMail::class,
-            function (array $baseData, $employee, $discussion) use ($action) {
-                return array_merge($baseData, [
-                    'discussion_title' => $discussion->title,
-                    'description' => $discussion->description,
-                    'url' => url('/discussions/' . $discussion->uuid),
-                ]);
-            }
-        );
+        // Récupération des employés findEmployees
+        $employeesData = $this->findEmployees($employees);
+        foreach ($employeesData as $employee) {
+            $emailData = [
+                'discussion' => $discussion,
+                'action' => $action,
+                'employee_name' => trim("{$employee->first_name} {$employee->last_name}"),
+                'discussion_title' => $discussion->title,
+                'description' => $discussion->description,
+                'url' => url('/discussions/' . $discussion->uuid),
+            ];
+
+            Mail::to($employee->email)->queue(new DiscussionMail($discussion, $emailData));
+        }
     }
 
     public function findById($id): Discussion
@@ -147,6 +155,7 @@ class DiscussionService
     public function addParticipants(Discussion $discussion, array $employees)
     {
         $this->sendNotification($discussion, $employees, 'added');
+
         $discussion->employees()->syncWithoutDetaching($employees);
         return $discussion->load('employees');
     }

@@ -2,8 +2,10 @@
 
 namespace Modules\HRmanagement\Services;
 use Illuminate\Support\Facades\Mail;
+
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Notifications\Notification;
+use Modules\HRManagement\Entities\Employee;
 use Illuminate\Database\Eloquent\Collection;
 use Modules\AdministrativeManagement\Entities\ServiceNote;
 use Modules\AdministrativeManagement\Notifications\ServiceNoteNotification;
@@ -29,6 +31,9 @@ class NotificationService
     ): void {
         $employeesData = $this->findEmployees($employees);
 
+        //dd($employeesData, );
+
+
         foreach ($employeesData as $employee) {
             $baseData = [
                 'entity' => $entity,
@@ -38,7 +43,6 @@ class NotificationService
 
             // Ajouter des données spécifiques via le callback si fourni
             $emailData = $dataCallback ? $dataCallback($baseData, $employee, $entity) : $baseData;
-
             Mail::to($employee->email)->queue(new $mailableClass($emailData, $entity));
         }
     }
@@ -51,6 +55,6 @@ class NotificationService
      */
     protected function findEmployees(array $employees): Collection
     {
-        return \Modules\HRManagement\Entities\Employee::whereIn('id', $employees)->get();
+        return Employee::whereIn('id', $employees)->get();
     }
 }

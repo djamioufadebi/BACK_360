@@ -20,6 +20,7 @@ class Event extends Model
         'description',
         'type',
         'status',
+        'document_path',
         'location',
         'start_time',
         'end_time',
@@ -94,6 +95,17 @@ class Event extends Model
     public function archivedBy()
     {
         return $this->belongsTo(Employee::class, 'archived_by');
+    }
+
+
+    public function moderator()
+    {
+        return $this->belongsTo(Employee::class, 'moderator_id');
+    }
+
+    public function trainer()
+    {
+        return $this->belongsTo(Employee::class, 'trainer_id');
     }
 
     /**
