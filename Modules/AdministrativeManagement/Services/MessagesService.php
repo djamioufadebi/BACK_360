@@ -56,7 +56,6 @@ class MessagesService
             if (!empty($data['attachments'])) {
                 Log::info('est ici' );
                 Log::info(is_array($data['attachments']));
-                //Log::info($data['attachments']);
                 $fileDetails = $this->handleFileUploads($message, $data['attachments']);
                 $this->repository->attachFiles($message, $fileDetails);
             }
@@ -153,8 +152,6 @@ class MessagesService
     protected function handleFileUploads(Message $message, array $files, bool $isUpdate = false): array
     {
         $fileDetails = [];
-
-        dd($files);
 
         if ($isUpdate) {
             $this->deleteAssociatedFiles($message); 

@@ -37,28 +37,28 @@ class AdminSeeder extends Seeder
         } else {
             Log::info('Administrateur déjà existant : ' . $adminEmail);
         }
+
+        // Créer au moins deux utilisateurs
+        $users = [
+            ['email' => 'user1@inov360.com', 'last_name' => 'User1', 'first_name' => 'System', 'role' => 'human-resource', 'password' => 'User1Inov360@2025'],
+            ['email' => 'user2@inov360.com', 'last_name' => 'User2', 'first_name' => 'System', 'role' => 'human-resource', 'password' => 'User2Inov360@2025'],
+            ['email' => 'user3@inov360.com', 'last_name' => 'User3', 'first_name' => 'System', 'role' => 'client', 'password' => 'User3Inov360@2025'],
+        ];
+
+        foreach ($users as $user) {
+            $userModel = User::firstOrCreate([
+                'email' => $user['email'],
+            ], [
+                'uuid' => Str::uuid()->toString(),
+                'last_name' => $user['last_name'],
+                'first_name' => $user['first_name'],
+                'password' => Hash::make($user['password']),
+                'is_true_password' => true,
+                'email_verified_at' => Carbon::now()
+            ]);
+            $userModel->assignRole($user['role']);
+            Log::info('Utilisateur créé avec succès : ' . $user['email']);
+        }
+
     }
-
-    /**
-     * Run the database seeds.
-     */
-    /*public function run(): void
-    {
-        $user_admin = User::create([
-            'uuid' => Str::uuid()->toString(),
-             'last_name' => 'Admin',
-             'first_name' => 'System',
-             'email' => 'admin@inov360.com',
-            'password' => Hash::make('Admin@2025'),
-             'is_true_password' => true,
-            'email_verified_at' => Carbon::now()
-         ]);
-       //$user_admin = User::find(1);
-
-        $roleAdmin = Role::firstOrCreate(['label' => 'Administrateur', 'name' => 'admin', 'guard_name' => 'api']);
-
-       $user_admin->assignRole($roleAdmin);
-       // Log pour confirmation
-            Log::info('Administrateur créé : ' . $user_admin);
-    }*/
 }

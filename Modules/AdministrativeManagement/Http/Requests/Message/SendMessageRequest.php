@@ -27,7 +27,6 @@ class SendMessageRequest extends FormRequest
         return [
             'content.required' => 'Le contenu du message est requis.',
             'content.string' => 'Le contenu doit être une chaîne de caractères.',
-            'discussion_id.required' => 'L\'identifiant de la discussion est requis.',
             'discussion_id.string' => 'L\'identifiant de la discussion doit être une chaîne de caractères.',
 
             'discussion_id.exists' => 'L\'identifiant de la discussion spécifié n\'existe pas.',
@@ -37,15 +36,5 @@ class SendMessageRequest extends FormRequest
             'attachments.*.mimes' => 'Les pièces jointes doivent être des fichiers PDF, DOC, DOCX, JPG, JPEG ou PNG.',
             'attachments.*.max' => 'Les pièces jointes doivent être inférieures à 10 Mo.',
         ];
-    }
-
-    public function failedValidation(Validator $validator)
-    {
-        throw new HttpResponseException(response()->json([
-            'success' => false,
-            'error' => true,
-            'message' => "Erreur de validation",
-            'errorsList' => $validator->errors(),
-        ]));
     }
 }
