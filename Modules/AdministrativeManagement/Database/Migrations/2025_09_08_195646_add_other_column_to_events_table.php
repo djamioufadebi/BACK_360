@@ -14,10 +14,7 @@ return new class extends Migration
     public function up()
     {
         Schema::table('events', function (Blueprint $table) {
-            $table->enum('type', ['meeting', 'training', 'conference', 'party', 'others'])
-            ->default('meeting')
-            ->after('description');
-            //document_path
+
             $table->string('document_path')->nullable()->after('type');
 
             // Colonnes spécifiques aux types d'événements
@@ -54,8 +51,7 @@ return new class extends Migration
         Schema::table('events', function (Blueprint $table) {
             $table->dropForeign(['trainer_id']);
             $table->dropForeign(['moderator_id']);
-
-            $table->dropColumn(['trainer_id', 'moderator_id']);
+            $table->dropColumn(['trainer_id', 'moderator_id', 'document_path', 'agenda', 'decision_points', 'course_materials', 'duration_hours', 'speakers', 'registration_link', 'venue_details', 'theme', 'catering_provider', 'custom_fields']);
         });
     }
 };

@@ -29,16 +29,17 @@ return new class extends Migration
             $table->json('speaker_feedback')->nullable()->after('attendance_record');
             $table->json('attendance_statistics')->nullable()->after('speaker_feedback');
             $table->text('sponsor_feedback')->nullable()->after('attendance_statistics');
-            $table->json('live_stream_metrics')->nullable()->after('sponsor_feedback');
+            //Participant
+            $table->json('participant_feedback')->nullable()->after('sponsor_feedback');
+            $table->json('live_stream_metrics')->nullable()->after('participant_feedback');
 
             // Party-specific columns
             $table->text('guest_feedback')->nullable()->after('live_stream_metrics');
             $table->text('catering_review')->nullable()->after('guest_feedback');
             $table->integer('entertainment_rating')->nullable()->after('catering_review');
-            $table->json('photo_gallery')->nullable()->after('entertainment_rating');
 
             // Others-specific columns
-            $table->json('custom_report_data')->nullable()->after('photo_gallery');
+            $table->json('custom_report_data')->nullable()->after('entertainment_rating');
             $table->text('additional_observations')->nullable()->after('custom_report_data');
         });
     }
@@ -57,9 +58,9 @@ return new class extends Migration
              'certification_results', 'training_evaluation', 
              'attendance_record', 'speaker_feedback', 
              'attendance_statistics', 'sponsor_feedback', 
-             'live_stream_metrics', 'guest_feedback', 
+             'participant_feedback', 'live_stream_metrics', 'guest_feedback', 
              'catering_review', 'entertainment_rating', 
-             'photo_gallery', 'custom_report_data', 
+             'custom_report_data', 
              'additional_observations']);
         });
     }

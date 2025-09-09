@@ -38,7 +38,6 @@ class EventReportService
         return $this->repository->findByEventUuid($eventUuid);
     }
 
-
     private function findEmployeesByIds(array $ids): Collection
     {
         return Employee::whereIn('id', $ids)->get();
@@ -120,7 +119,6 @@ class EventReportService
 
             return $path;
     }
-
 
     /**
      * Gère le téléversement et la mise à jour des fichiers joints.

@@ -38,9 +38,11 @@ class MessagesRepository implements MessageInterface
     /**
      * Créer un nouveau message
      */
-     public function create(array $data) : Message
+    public function create(array $data) : Message
     {
-        return Message::create($data);
+        $message = Message::create($data);
+
+        return $message;
     }
 
     /**
@@ -61,7 +63,6 @@ class MessagesRepository implements MessageInterface
     public function findById($id) : Message
     {
         $message = Message::findOrFail($id);
-        $message->delete();
         return $message;
     }
 
@@ -83,13 +84,13 @@ class MessagesRepository implements MessageInterface
         return true;
     }
 
-    public function attachFiles(Message $message, array $filePaths): void
+    public function attachFiles(Message $message, array $fileDetails): void
     {
-        foreach ($filePaths as $path) {
+        foreach ($fileDetails as $details) {
             MessageAttachment::create([
                 'message_id' => $message->id,
-                'file_path' => $path,
-                'file_name' => basename($path)
+                'file_path' => $details['file_path'],
+                'file_name' => $details['file_name']
             ]);
         }
     }

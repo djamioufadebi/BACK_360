@@ -2,15 +2,16 @@
 
 namespace Modules\AdministrativeManagement\Services;
 
-use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Exception;
 use Illuminate\Support\Str;
 use Illuminate\Http\Request;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Database\Eloquent\Collection;
 use Modules\AdministrativeManagement\Entities\Message;
+use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Modules\AdministrativeManagement\Entities\Discussion;
 use Modules\AdministrativeManagement\Transformers\Message\MessageResource;
 use Modules\AdministrativeManagement\Repositories\Eloquent\MessagesRepository;
@@ -47,12 +48,21 @@ class MessagesService
         $data['discussion_id'] = $discussion->id;
         $data['sender_id'] = auth()->id();
         $data['sent_at'] = now();
-        $message = $this->repository->create($data);
 
-        if (isset($data['attachments']) && is_array($data['attachments'])) {
-            $this->repository->attachFiles($message, $data['attachments']);
-        }
-        return $message->load('sender', 'attachments');
+        return DB::transaction(function () use ($data) {
+
+            $message = $this->repository->create($data);
+
+            if (!empty($data['attachments'])) {
+                Log::info('est ici' );
+                Log::info(is_array($data['attachments']));
+                //Log::info($data['attachments']);
+                $fileDetails = $this->handleFileUploads($message, $data['attachments']);
+                $this->repository->attachFiles($message, $fileDetails);
+            }
+
+            return $message->load('sender', 'attachments');
+        });
     }
 
     /**
@@ -64,14 +74,17 @@ class MessagesService
             throw new Exception('Vous n\'êtes pas autorisé à modifier ce message.');
         }
 
-        $this->repository->update($message, $data);
+        return DB::transaction(function () use ($message, $data) {
+            $this->repository->update($message, $data);
 
-        // Gestion des nouveaux fichiers joints
-        if (isset($data['attachments']) && is_array($data['attachments'])) {
-            $this->handleFileUploads($message, $data['attachments'], true);
-        }
+            if (isset($data['attachments']) && is_array($data['attachments'])) {
+                $this->deleteAssociatedFiles($message); 
+                $fileDetails = $this->handleFileUploads($message, $data['attachments'], true);
+                $this->repository->attachFiles($message, $fileDetails);
+            }
 
-        return $message->load('sender', 'attachments');
+            return $message->load('sender', 'attachments');
+        });
     }
 
     /**
@@ -134,28 +147,52 @@ class MessagesService
     /**
      * Gérer les fichiers joints
      */
-    protected function handleFileUploads(Message $message, array $files, bool $isUpdate = false): void
+    /**
+     * Gérer les fichiers joints et retourner les détails
+     */
+    protected function handleFileUploads(Message $message, array $files, bool $isUpdate = false): array
     {
+        $fileDetails = [];
+
+        dd($files);
+
         if ($isUpdate) {
-            $this->deleteAssociatedFiles($message); // Supprimer les anciens fichiers
+            $this->deleteAssociatedFiles($message); 
         }
 
         foreach ($files as $file) {
             if ($file instanceof UploadedFile) {
-                $filePath = $this->uploadFile($file, 'messages/attachments');
-                $this->repository->attachFiles($message, [$filePath]);
+                $fileData = $this->uploadFile($file, 'messages/attachments');
+                $fileDetails[] = $fileData;
             }
         }
-    }
 
+        return $fileDetails;
+    }
+  
+
+  
     /**
-     * Upload un fichier
+     * Upload un fichier avec métadonnées
      */
-    protected function uploadFile(UploadedFile $file, string $directory): string
+    protected function uploadFile(UploadedFile $file, string $directory): array
     {
-        $fileName = time() . '_' . Str::uuid() . '.' . $file->getClientOriginalExtension();
-        $path = Storage::disk('public')->put($directory . '/' . $fileName, file_get_contents($file));
-        return $path ? "/storage/{$path}" : '';
+        $originalName = Str::slug(pathinfo($file->getClientOriginalName(), PATHINFO_FILENAME));
+        $extension = $file->getClientOriginalExtension();
+        $fileName = "{$originalName}_{Str::uuid()}.{$extension}";
+        $fullPath = "{$directory}/{$fileName}";
+
+        $storedPath = Storage::disk('public')->put($fullPath, $file->getContent());
+        if (!$storedPath) {
+            throw new Exception('Échec du stockage du fichier.');
+        }
+
+        return [
+                'file_path' => "/storage/{$storedPath}",
+                'file_name' => $file->getClientOriginalName(),
+                'file_size' => $file->getSize() / 1024, 
+                'mime_type' => $file->getMimeType(),
+            ];
     }
 
     /**

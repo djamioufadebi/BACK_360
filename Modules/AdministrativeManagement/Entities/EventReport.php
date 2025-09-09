@@ -42,11 +42,11 @@ class EventReport extends Model
         'speaker_feedback',
         'attendance_statistics',
         'sponsor_feedback',
+        'participant_feedback',
         'live_stream_metrics',
         'guest_feedback',
         'catering_review',
         'entertainment_rating',
-        'photo_gallery',
         'custom_report_data',
         'additional_observations',
     ];
