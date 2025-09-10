@@ -13,7 +13,7 @@ use Modules\HRManagement\Entities\Employee;
 use Illuminate\Database\Eloquent\Collection;
 use Modules\AccessManagement\Services\FileService;
 use Modules\AdministrativeManagement\Entities\Message;
-use Modules\HRmanagement\Services\NotificationService;
+use Modules\HRManagement\Services\NotificationService;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Modules\AdministrativeManagement\Entities\Discussion;
 use Modules\AdministrativeManagement\Emails\DiscussionMail;
