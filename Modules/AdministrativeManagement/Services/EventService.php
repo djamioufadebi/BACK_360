@@ -14,7 +14,7 @@ use Modules\HRManagement\Entities\Employee;
 use Illuminate\Database\Eloquent\Collection;
 use Modules\AdministrativeManagement\Entities\Event;
 use Modules\AdministrativeManagement\Emails\EventMail;
-use Modules\HRmanagement\Services\NotificationService;
+
 use Modules\AdministrativeManagement\Entities\EventReport;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Modules\AdministrativeManagement\Repositories\Eloquent\EventRepository;

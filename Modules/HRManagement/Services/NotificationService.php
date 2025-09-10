@@ -1,14 +1,10 @@
 <?php
-
-namespace Modules\HRmanagement\Services;
+namespace Modules\HRManagement\Services;
 use Illuminate\Support\Facades\Mail;
 
 use Illuminate\Database\Eloquent\Model;
-use Illuminate\Notifications\Notification;
 use Modules\HRManagement\Entities\Employee;
 use Illuminate\Database\Eloquent\Collection;
-use Modules\AdministrativeManagement\Entities\ServiceNote;
-use Modules\AdministrativeManagement\Notifications\ServiceNoteNotification;
 
 class NotificationService 
 {
@@ -30,8 +26,6 @@ class NotificationService
         ?callable $dataCallback = null
     ): void {
         $employeesData = $this->findEmployees($employees);
-
-        //dd($employeesData, );
 
 
         foreach ($employeesData as $employee) {
