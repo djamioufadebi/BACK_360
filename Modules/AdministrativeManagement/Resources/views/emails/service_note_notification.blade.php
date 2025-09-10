@@ -20,7 +20,7 @@
 <body>
     <div class="container">
         <div class="header">
-            <h2>INOV360 - Notification</h2>
+            <h2>INOV360 - Note de Service</h2>
         </div>
         <div class="content">
             <h1>Bonjour {{ $data['employee_name'] }},</h1>
@@ -30,8 +30,6 @@
                 <p>Nous vous informons que vous avez été retiré(e) de la liste des destinataires de la note de service : <strong>{{ $data['note_title'] }}</strong>.</p>
             @elseif ($data['action'] === 'published')
                 <p>Nous vous informons que la note de service : <strong>{{ $data['note_title'] }}</strong> a été publiée.</p>
-            @elseif ($data['action'] === 'unpublished')
-                <p>Nous vous informons que la note de service : <strong>{{ $data['note_title'] }}</strong> a été déspubliée.</p>
             @endif
             
             @if ($data['action'] === 'added')

@@ -110,15 +110,27 @@ class EmployeeController extends Controller
      */
     public function store(StoreEmployeeRequest $employee_request)
     {
-        $employee = $this->employee_service->storeEmployee($employee_request->validated());
+        $result = $this->employee_service->storeEmployee($employee_request->validated());
 
-        $response_data = new EmployeeResource($employee);
-        if ($employee->system_access && $employee->user) {
-            $response_data->additional(['user' => new UserResource($employee->user)]);
-        }
-
-        return createdResponse('Employé créé avec succès.', $response_data);
+        return createdResponse('Employé créé avec succès.', [
+                'employee' => new EmployeeResource($result['employee']),
+                'temp_pwd' => $result['temp_pwd']
+            ]);
     }
+
+    
+    // public function store(StoreEmployeeRequest $employee_request)
+    // {
+    //     $employee = $this->employee_service->storeEmployee($employee_request->validated());
+
+    //     $response_data = new EmployeeResource($employee);
+    //     if ($employee->system_access && $employee->user) {
+    //         return createdResponse('Employé créé avec succès.', $response_data);
+    //         //$response_data->additional(['user' => new UserResource($employee->user)]);
+    //     }
+
+    //     return createdResponse('Employé créé avec succès.', $response_data);
+    // }
 
     /**
      * @group Administration - Employés

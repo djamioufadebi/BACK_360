@@ -149,8 +149,6 @@ class EventReportController extends Controller
         return createdResponse('Rapport créé avec succès', new EventReportResource($report));
     }
 
-   
-
     /**
      * @group Administration - Événements
      * @subgroup Gestion des rapports

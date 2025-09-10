@@ -88,7 +88,7 @@ class UserService
                 'is_true_password' => false,
                 'target_id' => $employee->id,
                 'target_type' => get_class($employee),
-                'email_verified_at' => $data['email_verified_at'] ?? Carbon::now(),
+                'email_verified_at' => Carbon::now(),
                 'roles' => $data['roles'],
             ];
 
@@ -131,9 +131,8 @@ class UserService
 
     /**
      * deleteUser
-
      *
-     * @param  mixed  $id
+     * @param  mixed  $user
      */
     public function deleteUser($user): bool
     {
@@ -204,4 +203,6 @@ class UserService
             }
         }
     }
+    
+
 }

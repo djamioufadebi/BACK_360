@@ -3,8 +3,9 @@
 namespace Modules\HRManagement\Transformers\Employee;
 
 use Carbon\Carbon;
-use Illuminate\Http\Resources\Json\JsonResource;
 use Modules\HRManagement\Enums\MaritalStatuses;
+use Illuminate\Http\Resources\Json\JsonResource;
+use Modules\AccessManagement\Transformers\UserResource;
 use Modules\HRManagement\Transformers\Department\DepartmentResource;
 
 class EmployeeResource extends JsonResource
@@ -38,6 +39,7 @@ class EmployeeResource extends JsonResource
             'role' => $this->role,
             'birthday' => $this->birthday?->format('Y-m-d H:i:s'),
             'department' => new DepartmentResource($this->whenLoaded('department')),
+            'user' => new UserResource($this->whenLoaded('user')),
             'created_at' => $this->created_at?->format('Y-m-d H:i:s'),
         ];
     }

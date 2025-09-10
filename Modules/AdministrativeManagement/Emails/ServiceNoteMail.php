@@ -36,19 +36,19 @@ class ServiceNoteMail extends Mailable
     public function build()
     {
 
-        $subject = 'Notification : ' . ucfirst(str_replace('_', ' ', $this->data['action'])) . ' - Note de Service INOV360';
+        $subject = 'Notification : ' . ucfirst(str_replace('_', ' ', $this->data['action'])) . ' - Note de Service';
         switch ($this->data['action']) {
             case 'added':
-                $subject = "Ajout à la Note de Service : {$this->note->title} - INOV360";
+                $subject = "Ajout à la Note de Service : {$this->note->title}";
                 break;
             case 'removed':
-                $subject = "Retrait de la Note de Service : {$this->note->title} - INOV360";
+                $subject = "Retrait de la Note de Service : {$this->note->title}";
                 break;
             case 'published':
-                $subject = "Publication de la Note de Service : {$this->note->title} (le {$this->note->published_at?->format('d/m/Y')}) - INOV360";
+                $subject = "Notification :Note de Service : {$this->note->title}";
                 break;
             default:
-                $subject = "Notification : {$this->note->title} - Note de Service INOV360";
+                $subject = "Notification : {$this->note->title} - Note de Service";
                 break;
         }
 

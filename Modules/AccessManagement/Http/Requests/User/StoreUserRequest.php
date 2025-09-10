@@ -93,17 +93,4 @@ class StoreUserRequest extends FormRequest
         ];
     }
 
-    public function failedValidation(Validator $validator)
-    {
-        Log::error('Validation échouée pour StoreUserRequest', [
-        'input' => $this->all(),
-        'errors' => $validator->errors()->toArray(),
-    ]);
-        throw new HttpResponseException(response()->json([
-            'success' => false,
-            'error' => true,
-            'message' => "Erreur de validation",
-            'errorsList' => $validator->errors(),
-        ]));
-    }
 }

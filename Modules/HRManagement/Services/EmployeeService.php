@@ -2,6 +2,7 @@
 
 namespace Modules\HRManagement\Services;
 
+use Carbon\Carbon;
 use App\Models\User;
 use Illuminate\Support\Str;
 use Illuminate\Http\Request;
@@ -23,7 +24,7 @@ class EmployeeService
 
             // Si system_access est true, créer un utilisateur associé
             if ($data['system_access']) {
-                $temp_pwd = Str::random(8); // Générer un mot de passe temporaire
+                $temp_pwd = Str::random(8); 
                 $user = User::create([
                     'last_name' => $data['last_name'],
                     'first_name' => $data['first_name'],
@@ -31,14 +32,19 @@ class EmployeeService
                     'target_id' => $employee->id,
                     'target_type' => get_class($employee),
                     'password' => Hash::make($temp_pwd),
-                    'temp_pwd' => $temp_pwd,
+                    'email_verified_at' => Carbon::now(),
                     'roles' => $data['roles'] ?? ['employee'],
                 ]);
                 // Synchroniser les rôles si nécessaire
-                $user->syncRoles($data['roles']); // Ajustez selon vos besoins
+                $user->syncRoles($data['roles']);
+                
+            
             }
 
-            return $employee; // Retourner l'employé (avec user si créé)
+            return [
+                'employee' => $employee,
+                'temp_pwd' => isset($temp_pwd) ? $temp_pwd : null
+            ];
         });
     }
 
@@ -74,7 +80,9 @@ class EmployeeService
                     ]);
 
                     // Synchroniser les rôles
-                    $user->syncRoles($data['roles']); // Ajustez selon vos besoins
+                    $user->syncRoles($data['roles']); 
+
+                  
                 }
             } elseif (!$newSystemAccess && $currentSystemAccess) {
                 // Passer de 1 à 0 : supprimer ou désactiver l'utilisateur

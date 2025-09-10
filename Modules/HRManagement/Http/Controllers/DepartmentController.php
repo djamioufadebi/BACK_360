@@ -54,7 +54,7 @@ class DepartmentController extends Controller
     public function index(Request $request)
     {
         $departments = $this->department_service->getAllDepartments($request);
-        return successResponse('Liste des départements.', DepartmentResource::collection($departments));
+        return successResponse('Liste des entités.', DepartmentResource::collection($departments));
     }
 
     /**
@@ -90,7 +90,7 @@ class DepartmentController extends Controller
     public function store(StoreDepartmentRequest $department_request)
     {
         $department = $this->department_service->storeDepartment($department_request->validated());
-        return createdResponse('Département créé avec succès.', new DepartmentResource($department));
+        return createdResponse('Entité créé avec succès.', new DepartmentResource($department));
     }
 
     /**
@@ -123,7 +123,7 @@ class DepartmentController extends Controller
     {
 
         $department->loadMissing('employees', 'parent', 'childrenRecursive');
-        return successResponse('Détail du département.', new DepartmentResource($department));
+        return successResponse('Détail de l\'entité.', new DepartmentResource($department));
     }
 
 
@@ -160,7 +160,7 @@ class DepartmentController extends Controller
     {
         $updated_department = $this->department_service->updateDepartment($department, $request->validated());
         $updated_department->loadMissing('employees', 'parent');
-        return successResponse('Département mis à jour avec succès.', new DepartmentResource($updated_department));
+        return successResponse('Entité mis à jour avec succès.', new DepartmentResource($updated_department));
     }
 
     /**
@@ -185,6 +185,6 @@ class DepartmentController extends Controller
     public function destroy(Department $department)
     {
         $this->department_service->deleteDepartment($department);
-        return successResponse('Département supprimé avec succès.');
+        return successResponse('Entité supprimée avec succès.');
     }
 }

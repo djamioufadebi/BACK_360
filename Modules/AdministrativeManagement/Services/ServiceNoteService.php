@@ -39,12 +39,22 @@ class ServiceNoteService
             }
         }
         $note = $this->service_note_repository->create($data);
-        
-        if (isset($data['employees']) && count($data['employees']) > 0) {
-            $this->addRecipients($note, $data['employees']);
+
+        //si la note est de type "public" on ajoute tous les employés
+        if ($data['audience_type'] === 'public') {
+            $this->addRecipients($note, $this->getAllEmployees());
+        } else {
+            if (isset($data['employees']) && count($data['employees']) > 0) {
+                $this->addRecipients($note, $data['employees']);
+            }
         }
 
         return $note->fresh(['recipients']);
+    }
+
+    protected function getAllEmployees(): array
+    {
+        return Employee::all()->pluck('id')->toArray();
     }
 
     /**
@@ -149,7 +159,6 @@ class ServiceNoteService
                 'expiration_date' => null,
                 'status' => 'unpublished',
                 'is_published' => false,
-                'updated_at' => now()
             ]);
             $note->recipients()->detach();
             return $note->fresh(['recipients']);
@@ -159,7 +168,6 @@ class ServiceNoteService
             'expiration_date' => $data['expiration_date'],
             'status' => 'published',
             'is_published' => true,
-            'updated_at' => now()
         ]);
         
         $allRecipients = [];
@@ -169,8 +177,6 @@ class ServiceNoteService
         }
 
         $allRecipients = $note->recipients()->pluck('employee_id')->toArray();
-
-        //dd($allRecipients);
 
         // Envoyer une notification de publication à tous les destinataires
         if (!empty($allRecipients)) {
@@ -261,7 +267,7 @@ class ServiceNoteService
     public function addRecipients(ServiceNote $note, array $employees): ServiceNote
     {
         //Pour envoyer la notification d'ajout
-        $this->sendNotification($note, $employees, 'added');
+        //$this->sendNotification($note, $employees, 'added');
         $this->service_note_repository->attachRecipients($note, $employees);
         return $note->fresh('recipients');
     }
@@ -278,7 +284,7 @@ class ServiceNoteService
     public function removeRecipients(ServiceNote $note, array $employees): ServiceNote
     {
         //Pour envoyer la notification de retrait
-        $this->sendNotification($note, $employees, 'removed');
+        //$this->sendNotification($note, $employees, 'removed');
         $this->service_note_repository->detachRecipients($note, $employees);
         return $note->fresh('recipients');
     }

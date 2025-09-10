@@ -43,16 +43,12 @@ class AuthService
             throw new \Exception('Identifiants invalides.', Response::HTTP_UNAUTHORIZED);
         }
 
-        //dd($clientId, $clientSecret);
-
         // Vérifier la validité du client
         $oauthClient = OauthClient::where('id', $clientId)->where('secret', $clientSecret)->first();
         if (!$oauthClient) {
             Log::warning("Tentative de connexion échouée : client_id ou client_secret invalide pour {$email}");
             throw new \Exception('Identifiants du client invalides.', Response::HTTP_UNAUTHORIZED);
         }
-
-        //dd($oauthClient);
 
         $request = Request::create('/oauth/token', 'POST', [
             'grant_type' => 'password',
