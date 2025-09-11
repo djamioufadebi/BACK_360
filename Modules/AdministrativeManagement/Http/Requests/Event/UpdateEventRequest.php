@@ -61,7 +61,7 @@ class UpdateEventRequest extends FormRequest
         return [
             'title' => ['nullable', 'string', 'max:255'],
             'description' => ['nullable', 'string'],
-            'type' => ['nullable', 'string'],
+            'type' => ['required', 'string', 'in:meeting,training,conference,party,others'],
             'status' => ['nullable', 'string'],
             'location' => ['nullable', 'string'],
             'start_time' => ['nullable'],
@@ -78,7 +78,18 @@ class UpdateEventRequest extends FormRequest
             'is_archived' => ['nullable', 'boolean'],
             'archived_at' => ['nullable'],
             'archived_by' => ['nullable', 'integer', 'exists:users,id'],
-            'trainer_id' => ['nullable', 'integer', 'exists:users,id']
+            'trainer_id' => ['nullable', 'integer', 'exists:users,id'],
+            'agenda' => ['nullable', 'string'],
+            'decision_points' => ['nullable', 'string'],
+            'course_materials' => ['nullable', 'string'],
+            'duration_hours' => ['nullable', 'integer'],
+            'speakers' => ['nullable', 'string'],
+            'registration_link' => ['nullable', 'string'],
+            'venue_details' => ['nullable', 'string'],
+            'theme' => ['nullable', 'string'],
+            'catering_provider' => ['nullable', 'string'],
+            'custom_fields' => ['nullable', 'array'],
+
 
         ];
     }

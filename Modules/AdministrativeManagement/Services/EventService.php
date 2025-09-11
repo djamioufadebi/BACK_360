@@ -315,7 +315,6 @@ class EventService
         return $event->fresh('recipients');
     }
 
-
     public function archiveEvent(Event $event): Event
     {
         $event->update([

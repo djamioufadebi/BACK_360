@@ -20,8 +20,11 @@ class DiscussionRepository implements DiscussionInterface
     
     public function all(Request $request): AnonymousResourceCollection
     {
-        //$query = Discussion::with('employees', 'messages');
-        $query = Discussion::with('employees', 'messages', 'messages.attachments')->orderBy('created_at', 'desc');
+        //$query = Discussion::with('employees', 'messages')->orderBy('created_at', 'desc');
+        //L'utiliseur recupère les discussions auxquelles il est participant, sauf s'il est admin
+        $query = Discussion::with('employees', 'messages', 'messages.attachments')->whereHas('employees', function ($query) {
+            $query->where('employees.id', auth()->id());
+        })->orderBy('created_at', 'desc');
 
         $discussions = customMultipleResearch(
             $query,

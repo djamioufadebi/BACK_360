@@ -24,7 +24,7 @@ class DepartmentRepository implements DepartmentRepositoryInterface
 
         $query->orderByDesc('created_at');
 
-        $perPage = $request->input('per_page', 10);
+        $perPage = $request->input('per_page', 50);
         $departments = $query->paginate($perPage);
 
         return DepartmentResource::collection($departments);

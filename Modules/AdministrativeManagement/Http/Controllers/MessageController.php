@@ -2,6 +2,7 @@
 
 namespace Modules\AdministrativeManagement\Http\Controllers;
 
+use Exception;
 use Illuminate\Http\Request;
 use Illuminate\Routing\Controller;
 use Illuminate\Support\Facades\Log;
@@ -97,9 +98,6 @@ class MessageController extends Controller
      */
     public function show(Discussion $discussion, Message $message)
     {
-        if ($discussion->id !== $message->discussion_id) {
-            throw new ModelNotFoundException('Message non trouvé.');
-        }
         $message = $this->message_service->findByUuid($message->uuid);
         return successResponse('Détails du message', new MessageResource($message));
     }
@@ -116,9 +114,6 @@ class MessageController extends Controller
   
     public function destroy(Discussion $discussion, Message $message)
     {
-        if ($discussion->id !== $message->discussion_id) {
-            throw new ModelNotFoundException('Message non trouvé.');
-        }
         $this->message_service->deleteMessage($message);
         return successResponse('Message supprimé');
     }
@@ -150,9 +145,6 @@ class MessageController extends Controller
      */
     public function markMessageAsRead(Discussion $discussion, Message $message)
     {
-        if ($discussion->id !== $message->discussion_id) {
-            throw new ModelNotFoundException('Message non trouvé.');
-        }
         $message = $this->message_service->markMessageAsRead($message);
         $customMessage = $message->read_at ? 'Message marqué comme lu' : 'Message marqué comme non lus';
         return successResponse($customMessage, new MessageResource($message));
@@ -169,9 +161,6 @@ class MessageController extends Controller
      */
     public function disable(Discussion $discussion, Message $message)
     {
-        if ($discussion->id !== $message->discussion_id) {
-            throw new ModelNotFoundException('Message non trouvé.');
-        }
         $disabledMessage = $this->message_service->disableMessage($message);
         $customMessage = $disabledMessage->is_active ? 'Message désactivé' : 'Message activé';
         return successResponse($customMessage, new MessageResource($disabledMessage));

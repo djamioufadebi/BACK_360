@@ -20,8 +20,6 @@
 <body>
     <div class="container">
         <div class="header">
-            <!-- Ajoutez un logo si disponible, sinon commentez cette ligne -->
-            <!-- <img src="{{ asset('images/logo-inov360.png') }}" alt="INOV360 Logo"> -->
             <h2>INOV360 - Notification</h2>
         </div>
         <div class="content">
@@ -33,21 +31,23 @@
             @elseif ($data['action'] === 'published')
                 <p>L’événement : <strong>{{ $data['event_title'] }}</strong> a été publié.</p>
             @elseif ($data['action'] === 'unpublished')
-                <p>L’événement : <strong>{{ $data['event_title'] }}</strong> a été déspublishé.</p>
+                <p>L’événement : <strong>{{ $data['event_title'] }}</strong> a été déspublié.</p>
             @endif
             
             @if ($data['action'] === 'added')
                 <p>Vous avez été ajouté(e) en tant que destinataire. Voici le contenu de l’événement :</p>
-                <p><em>{{ $data['description'] }}</em></p>
-                <p>Pour consulter l’événement complète, cliquez sur ce lien : <a href="{{ $data['url'] }}">Voir l’événement</a></p>
+                <div>{!! $data['description'] !!}</div>
+                <p>Pour consulter l’événement complet, cliquez sur ce lien : <a href="{{ $data['url'] }}">Voir l’événement</a></p>
             @elseif ($data['action'] === 'removed')
                 <p>Vous avez été retiré(e) de la liste des destinataires de cet événement.</p>
             @elseif ($data['action'] === 'published')
                 <p>Cet événement a été publié le <strong>{{ $data['published_at'] ?? 'non spécifié' }}</strong>.</p>
                 <p>Il expirera le <strong>{{ $data['expiration_date'] ?? 'non spécifié' }}</strong>.</p>
                 <p>Voici le contenu de l’événement :</p>
-                <p><em>{{ $data['description'] }}</em></p>
-                <p>Pour consulter l’événement complète, cliquez sur ce lien : <a href="{{ $data['url'] }}">Voir l’événement</a></p>
+                <div>{!! $data['description'] !!}</div>
+                <p>Pour consulter l’événement complet, cliquez sur ce lien : <a href="{{ $data['url'] }}">Voir l’événement</a></p>
+            @elseif ($data['action'] === 'unpublished')
+                <p>Cet événement a été déspublié.</p>
             @endif
         </div>
         <div class="footer">

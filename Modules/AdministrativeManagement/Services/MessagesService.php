@@ -22,11 +22,34 @@ class MessagesService
 
     public function __construct(protected MessagesRepository $repository) { }
 
+
+    /**
+     * Vérifie si l'utilisateur a accès à la discussion et au message (si fourni).
+     *
+     * @param Discussion $discussion
+     * @param Message|null $message (optionnel)
+     * @param bool $requireAuthor (optionnel) Si true, vérifie que l'utilisateur est l'auteur
+     * @throws Exception Si l'accès est refusé
+     */
+    protected function checkAccess(Discussion $discussion, ?Message $message = null, bool $requireAuthor = false): void
+    {
+        // Vérifie si l'utilisateur participe à la discussion
+        if ($discussion->employees()->where('employees.id', auth()->id())->count() === 0) {
+            throw new Exception('Accès non autorisé à cette discussion.', 403);
+        }
+
+        // Vérifie si l'utilisateur est l'auteur du message (si requis)
+        if ($requireAuthor && $message && $message->sender_id !== auth()->id()) {
+            throw new Exception('Vous n\'êtes pas autorisé à modifier ce message.', 403);
+        }
+    }
+
     /**
      * Récupérer tous les messages d'une discussion
      */
     public function getAllMessagesForDiscussion(Discussion $discussion, Request $request)
     {
+        $this->checkAccess($discussion);
         $messages = $this->repository->allForDiscussion($discussion, $request);
         return MessageResource::collection($messages);
     }
@@ -37,6 +60,7 @@ class MessagesService
         if (!$message) {
             throw new ModelNotFoundException('Message non trouvé.');
         }
+        $this->checkAccess($message->discussion, $message); // Vérifie l'accès au message
         return $message;
     }
 
@@ -45,6 +69,7 @@ class MessagesService
      */
     public function sendMessage(Discussion $discussion, array $data): Message
     {
+        $this->checkAccess($discussion);
         $data['discussion_id'] = $discussion->id;
         $data['sender_id'] = auth()->id();
         $data['sent_at'] = now();
@@ -69,9 +94,7 @@ class MessagesService
      */
     public function updateMessage(Message $message, array $data): Message
     {
-        if ($message->sender_id !== auth()->id()) {
-            throw new Exception('Vous n\'êtes pas autorisé à modifier ce message.');
-        }
+        $this->checkAccess($message->discussion, $message, true); // Vérifie l'accès et l'auteur
 
         return DB::transaction(function () use ($message, $data) {
             $this->repository->update($message, $data);
@@ -91,9 +114,7 @@ class MessagesService
      */
     public function deleteMessage(Message $message): bool
     {
-        if ($message->sender_id !== auth()->id()) {
-            throw new Exception('Vous n\'êtes pas autorisé à supprimer ce message.');
-        }
+        $this->checkAccess($message->discussion, $message, true); // Vérifie l'accès et l'auteur
 
         // Supprimer les fichiers joints avant suppression
         $this->deleteAssociatedFiles($message);
@@ -109,9 +130,7 @@ class MessagesService
      */
     public function markMessageAsRead(Message $message): Message
     {
-        if ($message->sender_id !== auth()->id()) {
-            throw new Exception('Vous n\'êtes pas autorisé à marquer ce message comme lu.');
-        }
+        $this->checkAccess($message->discussion, $message); // Vérifie l'accès au message
         
         $message = $this->repository->markAsRead($message);
     
@@ -132,9 +151,8 @@ class MessagesService
      */
     public function disableMessage(Message $message): Message
     {
-        if ($message->sender_id !== auth()->id()) {
-            throw new Exception('Vous n\'êtes pas autorisé à désactiver ce message.');
-        }
+        $this->checkAccess($message->discussion, $message, true); // Vérifie l'accès et l'auteur
+
         if ($message->status === 'disabled') {
             $message->update(['status' => 'enabled', 'is_active' => true]);
             return $message;
