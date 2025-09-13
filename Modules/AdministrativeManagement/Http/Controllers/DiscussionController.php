@@ -22,21 +22,8 @@ use Modules\AdministrativeManagement\Http\Requests\Discussion\RemoveFromDiscussi
 class DiscussionController extends Controller
 {
 
-    public function __construct(protected DiscussionService $service) {}
+    public function __construct(protected DiscussionService $discussion_service) {}
 
-    /**
-     * Vérifie si l'utilisateur authentifié est un participant de la discussion.
-     *
-     * @param Discussion $discussion
-     * @throws Exception Si l'utilisateur n'est pas autorisé
-     * @return void
-     */
-    protected function authorizeDiscussionAccess(Discussion $discussion): void
-    {
-        if ($discussion->employees()->where('employees.id', auth()->id())->count() === 0) {
-            throw new Exception('Vous n\'êtes pas autorisé à accéder à cette discussion.');
-        }
-    }
 
     /**
      * @group Administration - Discussions
@@ -64,7 +51,7 @@ class DiscussionController extends Controller
      */
     public function index(Request $request)
     {
-        $discussions = $this->service->getAllDiscussions($request);
+        $discussions = $this->discussion_service->getAllDiscussions($request);
         return successResponse('Liste des discussions', $discussions);
     }
 
@@ -90,7 +77,7 @@ class DiscussionController extends Controller
      */
     public function store(StoreDiscussionRequest $request)
     {
-        $discussion = $this->service->createDiscussion($request->validated());
+        $discussion = $this->discussion_service->createDiscussion($request->validated());
         return successResponse('Discussion créée', new DiscussionResource($discussion));
     }
 
@@ -116,8 +103,8 @@ class DiscussionController extends Controller
      */
     public function show(Discussion $discussion)
     {
-        //$this->authorizeDiscussionAccess($discussion);
         $discussion->loadMissing('employees');
+        $this->discussion_service->authorizeDiscussionAccess($discussion);     
         return successResponse('Détails de la discussion', new DiscussionResource($discussion));
     }
 
@@ -148,8 +135,7 @@ class DiscussionController extends Controller
      */
     public function update(StoreDiscussionRequest $request, Discussion $discussion)
     {
-        //$this->authorizeDiscussionAccess($discussion);
-        $updatedDiscussion = $this->service->updateDiscussion($discussion, $request->validated());
+        $updatedDiscussion = $this->discussion_service->updateDiscussion($discussion, $request->validated());
         $updatedDiscussion->loadMissing('employees');
         return successResponse('Discussion mise à jour', new DiscussionResource($updatedDiscussion));
     }
@@ -166,8 +152,7 @@ class DiscussionController extends Controller
      */
     public function destroy(Discussion $discussion)
     {
-        //$this->authorizeDiscussionAccess($discussion);
-        $this->service->deleteDiscussion($discussion);
+        $this->discussion_service->deleteDiscussion($discussion);
         return successResponse('Discussion supprimée');
     }
 
@@ -185,8 +170,7 @@ class DiscussionController extends Controller
      */
     public function addParticipants(AddParticipantsRequest $request, Discussion $discussion)
     {
-        //$this->authorizeDiscussionAccess($discussion);
-        $discussion = $this->service->addParticipants($discussion, $request->validated('employees'));
+                $discussion = $this->discussion_service->addParticipants($discussion, $request->validated('employees'));
         return successResponse('Participants ajoutés', new DiscussionResource($discussion));
     }
 
@@ -224,8 +208,7 @@ class DiscussionController extends Controller
      */
     public function removeParticipant(RemoveFromDiscussionRequest $request, Discussion $discussion)
     {
-        //$this->authorizeDiscussionAccess($discussion);
-        $discussion = $this->service->removeParticipant($discussion, $request->validated()['employees']);
+        $discussion = $this->discussion_service->removeParticipant($discussion, $request->validated()['employees']);
         return successResponse('Participant supprimé', new DiscussionResource($discussion));
     }
 
@@ -258,7 +241,7 @@ class DiscussionController extends Controller
      */
     public function removeParticipants(RemoveFromDiscussionRequest $request, Discussion $discussion,)
     {
-        $discussion = $this->service->removeParticipant($discussion, $request->validated()['employees']);
+        $discussion = $this->discussion_service->removeParticipant($discussion, $request->validated()['employees']);
         return successResponse('Participants supprimés', new DiscussionResource($discussion));
     }
 
@@ -275,7 +258,7 @@ class DiscussionController extends Controller
      */
     public function searchMessages(SearchMessagesRequest $request, Discussion $discussion)
     {
-        $messages = $this->service->searchMessages($discussion, $request->validated('query'));
+        $messages = $this->discussion_service->searchMessages($discussion, $request->validated('query'));
         return successResponse('Résultats de recherche', $messages);
     }
 
@@ -291,8 +274,7 @@ class DiscussionController extends Controller
      */
     public function archive(Discussion $discussion)
     {
-        //$this->authorizeDiscussionAccess($discussion);
-        $discussion = $this->service->archiveDiscussion($discussion);
+        $discussion = $this->discussion_service->archiveDiscussion($discussion);
         return successResponse('Discussion archivée', new DiscussionResource($discussion));
     }
 
@@ -307,8 +289,7 @@ class DiscussionController extends Controller
      */
     public function disable(Discussion $discussion) 
     {
-        //$this->authorizeDiscussionAccess($discussion);
-        $discussion = $this->service->disableDiscussion($discussion);
+        $discussion = $this->discussion_service->disableDiscussion($discussion);
         $message = $discussion->is_disabled ? 'Discussion désactivée' : 'Discussion activée';
         return successResponse($message, new DiscussionResource($discussion));
     }

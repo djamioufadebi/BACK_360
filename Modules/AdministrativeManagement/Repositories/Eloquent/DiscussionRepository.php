@@ -6,6 +6,7 @@ use Exception;
 
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Auth\Access\AuthorizationException;
 use Modules\AdministrativeManagement\Entities\Message;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Modules\AdministrativeManagement\Entities\Discussion;
@@ -17,30 +18,25 @@ use Modules\AdministrativeManagement\Transformers\Discussion\DiscussionResource;
 class DiscussionRepository implements DiscussionInterface
 {
 
-    
+
     public function all(Request $request): AnonymousResourceCollection
     {
-        $query = Discussion::with('employees', 'messages', 'messages.attachments')->orderBy('created_at', 'desc');
+        $user = auth()->user();
+        if (!$user->target) {
+            throw new AuthorizationException('Accès non autorisé', 403);
+        }
+        $employeeId = $user->target->id;
+
+        $query = Discussion::with(['employees', 'messages', 'messages.attachments'])
+            ->whereHas('employees', function ($q) use ($employeeId) {
+                $q->where('employee_id', $employeeId);
+            })
+            ->orderBy('created_at', 'desc');
 
         $discussions = customMultipleResearch(
             $query,
-            $request->only([
-                'q',
-                'filter_by_id',
-                'sort_by',
-                'sort_order',
-                'per_page'
-            ]),
-            [
-                'title',
-                'created_by',
-                'description',
-                'status',
-                'is_active',
-                'updated_by',
-                'is_archived',
-                'archived_at',
-            ],
+            $request->only(['q', 'filter_by_id', 'sort_by', 'sort_order', 'per_page']),
+            ['title', 'created_by', 'description', 'status', 'is_active', 'updated_by', 'is_archived', 'archived_at'],
             'id'
         );
 

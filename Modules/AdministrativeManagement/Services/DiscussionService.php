@@ -11,6 +11,7 @@ use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Storage;
 use Modules\HRManagement\Entities\Employee;
 use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Auth\Access\AuthorizationException;
 use Modules\AccessManagement\Services\FileService;
 use Modules\AdministrativeManagement\Entities\Message;
 use Modules\HRManagement\Services\NotificationService;
@@ -28,34 +29,66 @@ class DiscussionService
         protected NotificationService $notificationService
     ) {}
 
+    /**
+     * Vérifie si l'utilisateur authentifié est autorisé à accéder à la discussion.
+     *
+     * @param Discussion $discussion
+     * @throws Exception Si l'utilisateur n'est pas autorisé
+     * @return void
+     */
+    public function authorizeDiscussionAccess(Discussion $discussion): void
+    {
+        $user = auth()->user();
+        if (!$user->target || !$discussion->employees->contains($user->target->id)) {
+            throw new AuthorizationException('Vous n\'avez pas accès à cette discussion.', 403);
+        }
+    }
+
+    /**
+     * Récupère toutes les discussions.
+     *
+     * @param Request $request
+     * @return AnonymousResourceCollection
+     */
     public function getAllDiscussions(Request $request): AnonymousResourceCollection
     {
         return $this->repository->all($request);
     }
 
+    /**
+     * Récupère une discussion par son uuid.
+     *
+     * @param string $uuid
+     * @return Discussion
+     * @throws Exception Si la discussion n'est pas trouvée
+     */
     public function findByUuid($uuid): Discussion
     {
         $discussion = $this->repository->findByUuid($uuid);
         if (!$discussion) {
             throw new Exception('Discussion non trouvée.');
         }
+        $this->authorizeDiscussionAccess($discussion);
         return $discussion->load('employees', 'messages');
     }
 
+    /**
+     * Récupère les employés par leur id.
+     *
+     * @param array $employees
+     * @return Collection
+     */
     public function findEmployees(array $employees): Collection
     {
         return Employee::whereIn('id', $employees)->get();
     }
 
-    protected function authorizeDiscussionAccess(Discussion $discussion): void
-    {
-        $user = auth()->user();
-        if (!$user->target || !$discussion->employees->contains($user->target->id)) {
-            throw new Exception('Vous n\'avez pas accès à cette discussion.', 403);
-        }
-    }
-
-    protected function getCreatorEmployee(): ?Employee
+    /**
+     * Récupère l'employé lié au créateur de la discussion.
+     *
+     * @return ?Employee
+     */
+    protected function getEmployeeByUser(): ?Employee
     {
         $user = auth()->user();
         $employee = $user->target; 
@@ -82,6 +115,13 @@ class DiscussionService
         }
     }
 
+    /**
+     * Récupère une discussion par son id.
+     *
+     * @param int $id
+     * @return Discussion
+     * @throws Exception Si la discussion n'est pas trouvée
+     */
     public function findById($id): Discussion
     {
         $discussion = $this->repository->findById($id);
@@ -91,13 +131,19 @@ class DiscussionService
         return $discussion->load('employees', 'messages');
     }
 
+    /**
+     * Crée une discussion.
+     *
+     * @param array $data
+     * @return Discussion
+     */
     public function createDiscussion(array $data): Discussion
     {
         return DB::transaction(function () use ($data) {
             $discussion = $this->repository->create($data);
 
             // Récupérer l'employé lié au créateur (null si non associé)
-            $creatorEmployee = $this->getCreatorEmployee();
+            $creatorEmployee = $this->getEmployeeByUser();
             if ($creatorEmployee) {
                 $creatorId = $creatorEmployee->id;
                 $discussion->employees()->syncWithoutDetaching([$creatorId]);
@@ -112,14 +158,20 @@ class DiscussionService
         });
     }
 
- 
+    /**
+     * Met à jour une discussion.
+     *
+     * @param Discussion $discussion
+     * @param array $data
+     * @return Discussion
+     */
     public function updateDiscussion(Discussion $discussion, array $data): Discussion
     {
         return DB::transaction(function () use ($discussion, $data) {
             $discussion->update($data);
 
             // Récupérer l'employé lié au créateur (null si non associé)
-            $creatorEmployee = $this->getCreatorEmployee();
+            $creatorEmployee = $this->getEmployeeByUser();
             if ($creatorEmployee) {
                 $creatorId = $creatorEmployee->id;
             }
@@ -139,6 +191,13 @@ class DiscussionService
         });
     }
 
+    /**
+     * Gère les pièces jointes d'un message.
+     *
+     * @param int $messageId
+     * @param array $attachments
+     * @return void
+     */
     protected function handleAttachments($messageId, array $attachments)
     {
         foreach ($attachments as $attachment) {
@@ -150,9 +209,17 @@ class DiscussionService
         }
     }
 
+    /**
+     * Supprime une discussion.
+     *
+     * @param Discussion $discussion
+     * @return bool
+     */
     public function deleteDiscussion(Discussion $discussion): bool
     {
         DB::beginTransaction();
+        // seul un particpant peut supprimer une discussion
+        $this->authorizeDiscussionAccess($discussion);
         try {
             foreach ($discussion->messages as $message) {
                 foreach ($message->attachments as $attachment) {
@@ -171,11 +238,26 @@ class DiscussionService
         }
     }
 
+    /**
+     * Récupère les messages d'une discussion.
+     *
+     * @param Discussion $discussion
+     * @param int $perPage
+     * @return LengthAwarePaginator
+     */
     public function getMessages(Discussion $discussion, int $perPage)
     {
+        $this->authorizeDiscussionAccess($discussion);
         return $discussion->messages()->paginate($perPage);
     }
 
+    /**
+     * Récupère un message.
+     *
+     * @param Discussion $discussion
+     * @param Message $message
+     * @return Message
+     */
     public function getMessage(Discussion $discussion, Message $message)
     {
         $discussion = $this->repository->findByUuid($discussion->uuid);
@@ -186,20 +268,45 @@ class DiscussionService
         return $message->load('attachments');
     }
 
+    /**
+     * Ajoute des participants à une discussion.
+     *
+     * @param Discussion $discussion
+     * @param array $employees
+     * @return Discussion
+     */
     public function addParticipants(Discussion $discussion, array $employees)
     {
         $this->sendNotification($discussion, $employees, 'added');
+        // seul un particpant peut ajouter des participants
+        $this->authorizeDiscussionAccess($discussion);
         $discussion->employees()->syncWithoutDetaching($employees);
         return $discussion->load('employees');
     }
 
+    /**
+     * Supprime un participant d'une discussion.
+     *
+     * @param Discussion $discussion
+     * @param array $employees
+     * @return Discussion
+     */
     public function removeParticipant(Discussion $discussion, array $employees)
     {
         $this->sendNotification($discussion, $employees, 'removed');
+        // seul un particpant peut supprimer des participants
+        $this->authorizeDiscussionAccess($discussion);
         $discussion->employees()->detach($employees);
         return $discussion->load('employees');
     }
 
+    /**
+     * Recherche les messages d'une discussion.
+     *
+     * @param Discussion $discussion
+     * @param string $query
+     * @return Collection
+     */
     public function searchMessages(Discussion $discussion, string $query): Collection
     {
         return $discussion->messages()
@@ -207,14 +314,28 @@ class DiscussionService
             ->get();
     }
 
+    /**
+     * Archive une discussion.
+     *
+     * @param Discussion $discussion
+     * @return Discussion
+     */
     public function archiveDiscussion(Discussion $discussion): Discussion
     {
         $discussion->update(['is_archived' => true, 'archived_at' => now()]);
         return $discussion;
     }
 
+    /**
+     * Désactive ou active une discussion.
+     *
+     * @param Discussion $discussion
+     * @return Discussion
+     */
     public function disableDiscussion(Discussion $discussion): Discussion
     {
+        // seul un particpant peut desactiver une discussion
+        $this->authorizeDiscussionAccess($discussion);
         if ($discussion->is_disabled) {
             $discussion->update([
                 'is_disabled' => false,
