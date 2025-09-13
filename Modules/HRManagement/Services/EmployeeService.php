@@ -24,7 +24,7 @@ class EmployeeService
 
             // Si system_access est true, créer un utilisateur associé
             if ($data['system_access']) {
-                $temp_pwd = Str::random(8); 
+                    $temp_pwd = Str::random(8); 
                 $user = User::create([
                     'last_name' => $data['last_name'],
                     'first_name' => $data['first_name'],
@@ -33,12 +33,11 @@ class EmployeeService
                     'target_type' => get_class($employee),
                     'password' => Hash::make($temp_pwd),
                     'email_verified_at' => Carbon::now(),
-                    'roles' => $data['roles'] ?? ['employee'],
+                    'roles' => $data['roles'],
                 ]);
                 // Synchroniser les rôles si nécessaire
                 $user->syncRoles($data['roles']);
                 
-            
             }
 
             return [
@@ -106,6 +105,10 @@ class EmployeeService
 
     public function deleteEmployee(Employee $employee)
     {
+        //Supprimer l'utilisateur associé si system_access est true
+        if ($employee->user) {
+            $employee->user->delete();
+        }
         return $employee->delete();
     }
 }

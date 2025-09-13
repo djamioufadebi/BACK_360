@@ -169,7 +169,6 @@ class UserService
     public function defineOwnPassword($uuid, $current_password, $new_password)
     {
         $user = $this->user_repository->getUserByUuid($uuid);
-
         if (! Hash::check($current_password, $user->password)) {
             throw ValidationException::withMessages([
                 'current_password' => ['Le mot de passe actuel est incorrect.'],
@@ -193,7 +192,6 @@ class UserService
         $user = $this->user_repository->getUserByEmail($user_email);
 
         $admins = $this->user_repository->getAllAdmins();
-        Log::info($admins);
 
         // Si des emails d'administrateurs sont configurés
         if (!empty($admins)) {

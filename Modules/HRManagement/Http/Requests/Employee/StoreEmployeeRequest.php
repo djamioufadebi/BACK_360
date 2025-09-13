@@ -48,11 +48,11 @@ class StoreEmployeeRequest extends FormRequest
             'seniority' => 'nullable',
             'picture_path' => 'nullable|string|max:255',
             'nationality' => 'nullable|string|max:50',
-            'roles' => 'nullable|array',
-            'roles.*' => 'exists:roles,name',
             'contact_person' => 'nullable|string|max:100',
             'active' => 'required|boolean',
             'system_access' => 'nullable|boolean',
+            'roles' => 'required_if:system_access,true|array',
+            'roles.*' => 'exists:roles,name',
             'birthday' => 'nullable|before:today|after:1900-01-01'
         ];
     }
@@ -72,6 +72,9 @@ class StoreEmployeeRequest extends FormRequest
             'matricule.string' => 'Le matricule doit être une chaîne de caractères.',
             'matricule.max' => 'Le matricule ne doit pas dépasser 100 caractères.',
             'matricule.unique' => 'Ce matricule est déjà utilisé.',
+
+            'roles.required' => 'Le rôle est obligatoire si l\'accès au système est activé.',
+            'roles.*.exists' => 'Le rôle n\'existe pas.',
 
             'cnss_number.required' => 'Le numéro CNSS est obligatoire.',
             'cnss_number.string' => 'Le numéro CNSS doit être une chaîne de caractères.',
@@ -99,8 +102,6 @@ class StoreEmployeeRequest extends FormRequest
             'ifu.string' => 'Le numéro IFU doit être une chaîne de caractères.',
             'ifu.max' => 'Le numéro IFU ne doit pas dépasser 50 caractères.',
             'ifu.unique' => 'Ce numéro IFU est déjà utilisé.',
-            'roles.array' => 'Les rôles doivent être des valeurs valides, tableau',
-            'roles.*.exists' => 'Les rôles n\'existent pas',
             'marital_status.in' => 'Le statut marital doit être : single, married, divorced, ou widowed.',
             'sex.in' => 'Le sexe doit être M ou F.',
             'address.string' => 'L\'adresse doit être une chaîne de caractères.',
