@@ -1,6 +1,6 @@
 <?php
 
-namespace Modules\FileManagement\Repositories\DocumentRepository;
+namespace Modules\FileManagement\Repositories\Eloquent;
 
 use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Modules\FileManagement\Entities\Document;

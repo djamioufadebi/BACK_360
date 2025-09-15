@@ -2,12 +2,12 @@
 
 namespace Modules\FileManagement\Services;
 
-use App\Helpers\FileUploaderHelper;
-use Illuminate\Database\Eloquent\Model;
-use Modules\FileManagement\Repositories\DocumentRepository\DocumentRepository;
 use Illuminate\Http\UploadedFile;
+use App\Helpers\FileUploaderHelper;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Database\Eloquent\Model;
 use Modules\FileManagement\Entities\Document;
+use Modules\FileManagement\Repositories\Eloquent\DocumentRepository;
 
 class DocumentService 
 {
@@ -21,7 +21,7 @@ class DocumentService
     ): Document {
         $file_path = FileUploaderHelper::uploadFile($file, $upload_folder, $disk);
 
-        $document = $target->documents()->create([
+        $document = $target->document()->create([
             'document_type' => $file->getMimeType(),
             'document_path' => $file_path,
             'document_title' => $file->getClientOriginalName(),

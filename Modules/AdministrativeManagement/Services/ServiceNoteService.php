@@ -11,6 +11,7 @@ use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Storage;
 use Modules\HRManagement\Entities\Employee;
 use Illuminate\Database\Eloquent\Collection;
+use Modules\FileManagement\Services\DocumentService;
 use Modules\HRManagement\Services\NotificationService;
 use Modules\AdministrativeManagement\Entities\ServiceNote;
 use Modules\AdministrativeManagement\Emails\ServiceNoteMail;
@@ -21,7 +22,7 @@ class ServiceNoteService
 {
 
 
-    public function __construct(protected ServiceNoteRepository $service_note_repository, protected NotificationService $notificationService) {}
+    public function __construct(protected ServiceNoteRepository $service_note_repository, protected NotificationService $notificationService, protected DocumentService $document_service) {}
 
 
     public function getAllNotes(Request $request): AnonymousResourceCollection
@@ -29,30 +30,46 @@ class ServiceNoteService
         return $this->service_note_repository->all($request);
     }
 
-    public function createNote(array $data)
+    public function createNote(array $data) : ServiceNote
     {
-        if (isset($data['document_path']) && $data['document_path'] instanceof UploadedFile) {
-            $data['document_path'] = $this->handleFileUpload($data['document_path']);
-        } elseif (isset($data['document_path']) && is_string($data['document_path'])) {
-            if (!Storage::disk('public')->exists($data['document_path'])) {
-                throw new Exception('Fichier joint introuvable.');
-            }
-        }
         $note = $this->service_note_repository->create($data);
 
-        //si la note est de type "public" on ajoute tous les employés
         if ($data['audience_type'] === 'public') {
-            $this->addRecipients($note, $this->getAllEmployees());
+            $this->addRecipients($note, $this->getAllEmployeeIds());
         } else {
             if (isset($data['employees']) && count($data['employees']) > 0) {
                 $this->addRecipients($note, $data['employees']);
             }
         }
 
-        return $note->fresh(['recipients']);
+        return $note->fresh(['recipients', 'document']);
     }
+    // public function createNote(array $data) : ServiceNote
+    // {
+    //     if (isset($data['document_path']) && $data['document_path'] instanceof UploadedFile) {
+    //         $document = $this->document_service->createDocument($data['document_path'], 'service_notes_attachments', $data['title']);
+    //         $data['document_path'] = $document->path;
+    //     } 
+    //     // elseif (isset($data['document_path']) && is_string($data['document_path'])) {
+    //     //     if (!Storage::disk('public')->exists($data['document_path'])) {
+    //     //         throw new Exception('Fichier joint introuvable.');
+    //     //     }
+    //     // }
+    //     $note = $this->service_note_repository->create($data);
 
-    protected function getAllEmployees(): array
+    //     //si la note est de type "public" on ajoute tous les employés
+    //     if ($data['audience_type'] === 'public') {
+    //         $this->addRecipients($note, $this->getAllEmployees());
+    //     } else {
+    //         if (isset($data['employees']) && count($data['employees']) > 0) {
+    //             $this->addRecipients($note, $data['employees']);
+    //         }
+    //     }
+
+    //     return $note->fresh(['recipients']);
+    // }
+
+    protected function getAllEmployeeIds(): array
     {
         return Employee::all()->pluck('id')->toArray();
     }
@@ -92,13 +109,13 @@ class ServiceNoteService
 
     public function updateNote(ServiceNote $note, array $data): ServiceNote
     {
-        if (isset($data['document_path']) && $data['document_path'] instanceof UploadedFile) {
-            // Supprimer l'ancien fichier s'il existe
-            if ($note->document_path && Storage::disk('public')->exists($note->document_path)) {
-                Storage::disk('public')->delete($note->document_path);
-            }
-            $data['document_path'] = $this->handleFileUpload($data['document_path']);
-        }
+        // if (isset($data['document_path']) && $data['document_path'] instanceof UploadedFile) {
+        //     // Supprimer l'ancien fichier s'il existe
+        //     if ($note->document_path && Storage::disk('public')->exists($note->document_path)) {
+        //         Storage::disk('public')->delete($note->document_path);
+        //     }
+        //     $data['document_path'] = $this->handleFileUpload($data['document_path']);
+        // }
 
         $note->update($data);
         if (isset($data['employees'])) {

@@ -5,14 +5,18 @@ namespace Modules\AdministrativeManagement\Repositories\Eloquent;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Log;
 
+use Modules\FileManagement\Services\DocumentService;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Modules\AdministrativeManagement\Entities\ServiceNote;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
+use Illuminate\Support\Facades\DB;
 use Modules\AdministrativeManagement\Repositories\Contracts\ServiceNoteInterface;
 use Modules\AdministrativeManagement\Transformers\ServiceNote\ServiceNoteResource;
 
 class ServiceNoteRepository implements ServiceNoteInterface
 {
+    public function __construct(protected DocumentService $document_service) {}
+
     public function all(Request $request): AnonymousResourceCollection
     {
         $query = ServiceNote::with(['recipients', 'document'])->orderBy('created_at', 'desc');
@@ -47,7 +51,13 @@ class ServiceNoteRepository implements ServiceNoteInterface
 
     public function create(array $data): ServiceNote
     {
-        return ServiceNote::create($data);
+        return DB::transaction(function () use ($data) {
+            $service_note = ServiceNote::create($data);
+            if (isset($data['document_path']) && $data['document_path']) {
+               $this->document_service->createDocument($service_note, $data['document_path'], 'service_notes_attachments');
+            }
+            return $service_note;
+        });
     }
 
     public function findByUuid($uuid): ServiceNote
