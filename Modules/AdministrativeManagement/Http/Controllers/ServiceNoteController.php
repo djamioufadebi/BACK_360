@@ -115,7 +115,7 @@ class ServiceNoteController extends Controller
     public function store(StoreServiceNoteRequest $request)
     {
         $note = $this->service_note_service->createNote($request->validated());
-        $note->loadMissing('recipients');
+        $note->loadMissing(['recipients', 'document']);
         return createdResponse('Note créée avec succès', new ServiceNoteResource($note));
     }
 
@@ -161,9 +161,10 @@ class ServiceNoteController extends Controller
      */
     public function show(ServiceNote $service_note)
     {
-        $service_note->loadMissing('recipients');
+        $service_note->loadMissing(['recipients', 'document']);
         return successResponse('Détails de la note', new ServiceNoteResource($service_note));
     }
+    
     /*public function show($uuid)
     {
         $services_notes = $this->service_note->findNoteByUuid($uuid);

@@ -4,6 +4,7 @@ namespace Modules\AdministrativeManagement\Transformers\ServiceNote;
 
 use Carbon\Carbon;
 use Illuminate\Http\Resources\Json\JsonResource;
+use Modules\FileManagement\Transformers\DocumentResource;
 use Modules\HRManagement\Transformers\Employee\EmployeeResource;
 
 class ServiceNoteResource extends JsonResource
@@ -26,6 +27,7 @@ class ServiceNoteResource extends JsonResource
             'expiration_date' => $this->expiration_date?->format('Y-m-d H:i:s'),
             'status' => $this->status,
             'document_path' => $this->document_path,
+            'document' => new DocumentResource($this->whenLoaded('document')),
             'recipients' => EmployeeResource::collection($this->whenLoaded('recipients')),
             'created_at' => $this->created_at?->format('Y-m-d H:i:s'),
             'updated_at' => $this->updated_at?->format('Y-m-d H:i:s'),

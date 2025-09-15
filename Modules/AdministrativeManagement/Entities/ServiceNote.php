@@ -8,6 +8,8 @@ use App\Traits\TrackUser;
 use Illuminate\Database\Eloquent\Model;
 use Modules\HRManagement\Entities\Employee;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Relations\MorphMany;
+use Modules\FileManagement\Entities\Document;
 
 class ServiceNote extends Model
 {
@@ -66,5 +68,9 @@ class ServiceNote extends Model
     }
 
 
+    public function document(): MorphMany
+    {
+        return $this->morphMany(Document::class, 'target');
+    }
 
 }

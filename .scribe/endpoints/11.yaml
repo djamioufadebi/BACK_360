@@ -1,0 +1,582 @@
+name: 'Administration - Groupes'
+description: ''
+endpoints:
+  -
+    httpMethods:
+      - GET
+    uri: api/v1/admin/groups
+    metadata:
+      groupName: 'Administration - Groupes'
+      groupDescription: ''
+      subgroup: ''
+      subgroupDescription: ''
+      title: |-
+        Obtenir tous les groupes
+
+        Récupère la liste paginée des groupes avec une recherche optionnelle par nom et une personnalisation de la pagination.
+        L'endpoint prend en compte les paramètres de recherche et de tri définis dans le repository.
+      description: ''
+      authenticated: true
+      custom: []
+    headers:
+      Content-Type: application/json
+      Accept: application/json
+    urlParameters: []
+    cleanUrlParameters: []
+    queryParameters:
+      search:
+        name: search
+        description: 'Recherche par nom ou description. Exemple: IT'
+        required: false
+        example: architecto
+        type: string
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        custom: []
+      per_page:
+        name: per_page
+        description: "Nombre d'éléments par page. Valeur par défaut: 10. Exemple: 15"
+        required: false
+        example: 16
+        type: integer
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        custom: []
+      sort_by:
+        name: sort_by
+        description: 'Champ de tri. Valeurs possibles: name, created_at, updated_at. Par défaut: created_at'
+        required: false
+        example: architecto
+        type: string
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        custom: []
+      sort_order:
+        name: sort_order
+        description: 'Ordre de tri. Valeurs possibles: asc, desc. Par défaut: desc'
+        required: false
+        example: architecto
+        type: string
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        custom: []
+    cleanQueryParameters:
+      search: architecto
+      per_page: 16
+      sort_by: architecto
+      sort_order: architecto
+    bodyParameters: []
+    cleanBodyParameters: []
+    fileParameters: []
+    responses:
+      -
+        status: 200
+        content: |-
+          {
+            "success": true,
+            "message": "Liste des groupes",
+            "data": {
+              "data": [
+                {
+                  "uuid": "550e8400-e29b-41d4-a716-446655440000",
+                  "id": 1,
+                  "name": "IT Team",
+                  "description": "Équipe informatique",
+                  "created_by": 1,
+                  "created_at": "2025-08-11T06:00:00Z",
+                  "updated_at": "2025-08-11T06:00:00Z",
+                  "employees": []
+                }
+              ],
+              "links": {
+                "first": "http://your-app.test/api/groups?page=1",
+                "last": "http://your-app.test/api/groups?page=2",
+                "prev": null,
+                "next": "http://your-app.test/api/groups?page=2"
+              },
+              "meta": {
+                "current_page": 1,
+                "from": 1,
+                "last_page": 2,
+                "path": "http://your-app.test/api/groups",
+                "per_page": 10,
+                "to": 10,
+                "total": 15
+              }
+            }
+          }
+        headers: []
+        description: ''
+        custom: []
+      -
+        status: 401
+        content: |-
+          {
+            "success": false,
+            "message": "Non autorisé."
+          }
+        headers: []
+        description: ''
+        custom: []
+    responseFields: []
+    auth: []
+    controller: null
+    method: null
+    route: null
+    custom: []
+  -
+    httpMethods:
+      - POST
+    uri: api/v1/admin/groups
+    metadata:
+      groupName: 'Administration - Groupes'
+      groupDescription: ''
+      subgroup: ''
+      subgroupDescription: ''
+      title: |-
+        Créer un groupe
+
+        Crée un nouveau groupe avec les données fournies, en validant les entrées via un FormRequest.
+        L'UUID est généré automatiquement par le modèle.
+      description: ''
+      authenticated: true
+      custom: []
+    headers:
+      Content-Type: application/json
+      Accept: application/json
+    urlParameters: []
+    cleanUrlParameters: []
+    queryParameters: []
+    cleanQueryParameters: []
+    bodyParameters:
+      name:
+        name: name
+        description: 'Le nom du groupe. Max 100 caractères. Exemple: IT Team'
+        required: true
+        example: architecto
+        type: string
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        custom: []
+      description:
+        name: description
+        description: 'nullable La description du groupe. Exemple: Équipe informatique'
+        required: false
+        example: 'Eius et animi quos velit et.'
+        type: string
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: true
+        custom: []
+      employees:
+        name: employees
+        description: 'nullable L''UUID des employés. Exemple: ["550e8400-e29b-41d4-a716-446655440000", "550e8400-e29b-41d4-a716-446655440001"]'
+        required: false
+        example:
+          - architecto
+        type: 'string[]'
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: true
+        custom: []
+      created_by:
+        name: created_by
+        description: "L'ID de l'utilisateur créateur. Doit exister dans la table users. Exemple: 1"
+        required: true
+        example: 16
+        type: integer
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        custom: []
+    cleanBodyParameters:
+      name: architecto
+      description: 'Eius et animi quos velit et.'
+      employees:
+        - architecto
+      created_by: 16
+    fileParameters: []
+    responses:
+      -
+        status: 201
+        content: |-
+          {
+            "success": true,
+            "message": "Groupe créé avec succès",
+            "data": {
+              "uuid": "550e8400-e29b-41d4-a716-446655440000",
+              "id": 1,
+              "name": "IT Team",
+              "description": "Équipe informatique",
+              "employees": [
+                {
+                  "id": 1,
+                  "uuid": "550e8400-e29b-41d4-a716-446655440001",
+                  "last_name": "Doe",
+                  "first_name": "John"
+                }
+              ],
+              "created_by": 1,
+              "created_at": "2025-08-11T06:00:00Z",
+              "updated_at": "2025-08-11T06:00:00Z"
+            }
+          }
+        headers: []
+        description: ''
+        custom: []
+      -
+        status: 422
+        content: |-
+          {
+            "success": false,
+            "message": "Les données fournies ne sont pas valides.",
+            "errors": {
+              "name": ["Le champ nom est requis."]
+            }
+          }
+        headers: []
+        description: ''
+        custom: []
+      -
+        status: 500
+        content: |-
+          {
+            "success": false,
+            "message": "Une erreur est survenue."
+          }
+        headers: []
+        description: ''
+        custom: []
+    responseFields: []
+    auth: []
+    controller: null
+    method: null
+    route: null
+    custom: []
+  -
+    httpMethods:
+      - GET
+    uri: 'api/v1/admin/groups/{uuid}'
+    metadata:
+      groupName: 'Administration - Groupes'
+      groupDescription: ''
+      subgroup: |-
+        Gestion des groupes
+
+        Afficher un groupe
+
+        Récupère les détails d'un groupe spécifique par son ID.
+      subgroupDescription: ''
+      title: ''
+      description: ''
+      authenticated: true
+      custom: []
+    headers:
+      Content-Type: application/json
+      Accept: application/json
+    urlParameters:
+      uuid:
+        name: uuid
+        description: ''
+        required: true
+        example: 2a9493cd-5ee3-4bef-99d9-5b2c48e80963
+        type: string
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        custom: []
+      group:
+        name: group
+        description: "L'ID du groupe. Exemple: 1"
+        required: true
+        example: 16
+        type: integer
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        custom: []
+    cleanUrlParameters:
+      uuid: 2a9493cd-5ee3-4bef-99d9-5b2c48e80963
+      group: 16
+    queryParameters: []
+    cleanQueryParameters: []
+    bodyParameters: []
+    cleanBodyParameters: []
+    fileParameters: []
+    responses:
+      -
+        status: 200
+        content: |-
+          {
+            "success": true,
+            "message": "Détails du groupe",
+            "data": {
+              "id": 1,
+              "name": "IT Team",
+              "description": "Équipe informatique",
+              "created_by": 1,
+              "created_at": "2025-08-11T06:00:00Z",
+              "updated_at": "2025-08-11T06:00:00Z",
+              "employees": [
+                {
+                  "id": 1,
+                  "uuid": "550e8400-e29b-41d4-a716-446655440001",
+                  "last_name": "Doe",
+                  "first_name": "John"
+                }
+              ]
+            }
+          }
+        headers: []
+        description: ''
+        custom: []
+      -
+        status: 404
+        content: |-
+          {
+            "success": false,
+            "message": "Groupe non trouvé."
+          }
+        headers: []
+        description: ''
+        custom: []
+    responseFields: []
+    auth: []
+    controller: null
+    method: null
+    route: null
+    custom: []
+  -
+    httpMethods:
+      - PUT
+      - PATCH
+    uri: 'api/v1/admin/groups/{uuid}'
+    metadata:
+      groupName: 'Administration - Groupes'
+      groupDescription: ''
+      subgroup: |-
+        Gestion des groupes
+
+        Mettre à jour un groupe
+
+        Met à jour les informations d'un groupe existant par son UUID.
+      subgroupDescription: ''
+      title: ''
+      description: ''
+      authenticated: true
+      custom: []
+    headers:
+      Content-Type: application/json
+      Accept: application/json
+    urlParameters:
+      uuid:
+        name: uuid
+        description: ''
+        required: true
+        example: 2a9493cd-5ee3-4bef-99d9-5b2c48e80963
+        type: string
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        custom: []
+      group:
+        name: group
+        description: "L'UUID du groupe. Exemple: 550e8400-e29b-41d4-a716-446655440000"
+        required: true
+        example: architecto
+        type: string
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        custom: []
+    cleanUrlParameters:
+      uuid: 2a9493cd-5ee3-4bef-99d9-5b2c48e80963
+      group: architecto
+    queryParameters: []
+    cleanQueryParameters: []
+    bodyParameters:
+      name:
+        name: name
+        description: 'nullable Le nouveau nom du groupe. Max 100 caractères. Exemple: IT Team Updated'
+        required: false
+        example: architecto
+        type: string
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        custom: []
+      description:
+        name: description
+        description: 'nullable La nouvelle description. Exemple: Équipe informatique mise à jour'
+        required: false
+        example: 'Eius et animi quos velit et.'
+        type: string
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: true
+        custom: []
+      employees:
+        name: employees
+        description: 'nullable L''UUID des employés. Exemple: ["550e8400-e29b-41d4-a716-446655440000", "550e8400-e29b-41d4-a716-446655440001"]'
+        required: false
+        example:
+          - architecto
+        type: 'string[]'
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        custom: []
+    cleanBodyParameters:
+      name: architecto
+      description: 'Eius et animi quos velit et.'
+      employees:
+        - architecto
+    fileParameters: []
+    responses:
+      -
+        status: 200
+        content: |-
+          {
+            "success": true,
+            "message": "Groupe mis à jour avec succès",
+            "data": {
+              "uuid": "550e8400-e29b-41d4-a716-446655440000",
+              "id": 1,
+              "name": "IT Team Updated",
+              "description": "Équipe informatique mise à jour",
+              "employees": [
+                {
+                  "id": 1,
+                  "uuid": "550e8400-e29b-41d4-a716-446655440001",
+                  "last_name": "Doe",
+                  "first_name": "John"
+                }
+              ],
+              "created_at": "2025-08-11T06:00:00Z",
+              "updated_at": "2025-08-11T06:00:01Z"
+            }
+          }
+        headers: []
+        description: ''
+        custom: []
+      -
+        status: 422
+        content: |-
+          {
+            "success": false,
+            "message": "Les données fournies ne sont pas valides.",
+            "errors": {
+              "name": ["Le champ nom doit être une chaîne de caractères."]
+            }
+          }
+        headers: []
+        description: ''
+        custom: []
+      -
+        status: 500
+        content: |-
+          {
+            "success": false,
+            "message": "Une erreur est survenue."
+          }
+        headers: []
+        description: ''
+        custom: []
+    responseFields: []
+    auth: []
+    controller: null
+    method: null
+    route: null
+    custom: []
+  -
+    httpMethods:
+      - DELETE
+    uri: 'api/v1/admin/groups/{uuid}'
+    metadata:
+      groupName: 'Administration - Groupes'
+      groupDescription: ''
+      subgroup: |-
+        Gestion des groupes
+
+        Supprimer un groupe
+
+        Supprime un groupe spécifique par son UUID, en supprimant également les associations avec les employés.
+      subgroupDescription: ''
+      title: ''
+      description: ''
+      authenticated: true
+      custom: []
+    headers:
+      Content-Type: application/json
+      Accept: application/json
+    urlParameters:
+      uuid:
+        name: uuid
+        description: ''
+        required: true
+        example: 2a9493cd-5ee3-4bef-99d9-5b2c48e80963
+        type: string
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        custom: []
+      group:
+        name: group
+        description: "L'UUID du groupe. Exemple: 550e8400-e29b-41d4-a716-446655440000"
+        required: true
+        example: architecto
+        type: string
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        custom: []
+    cleanUrlParameters:
+      uuid: 2a9493cd-5ee3-4bef-99d9-5b2c48e80963
+      group: architecto
+    queryParameters: []
+    cleanQueryParameters: []
+    bodyParameters: []
+    cleanBodyParameters: []
+    fileParameters: []
+    responses:
+      -
+        status: 200
+        content: |-
+          {
+            "success": true,
+            "message": "Groupe supprimé avec succès"
+          }
+        headers: []
+        description: ''
+        custom: []
+      -
+        status: 401
+        content: |-
+          {
+            "success": false,
+            "message": "Non autorisé."
+          }
+        headers: []
+        description: ''
+        custom: []
+      -
+        status: 404
+        content: |-
+          {
+            "success": false,
+            "message": "Groupe non trouvé."
+          }
+        headers: []
+        description: ''
+        custom: []
+    responseFields: []
+    auth: []
+    controller: null
+    method: null
+    route: null
+    custom: []
