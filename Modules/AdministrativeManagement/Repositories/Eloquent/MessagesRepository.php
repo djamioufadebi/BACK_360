@@ -3,19 +3,23 @@
 namespace Modules\AdministrativeManagement\Repositories\Eloquent;
 
 use Illuminate\Support\Str;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Database\Eloquent\Collection;
+use Modules\FileManagement\Services\DocumentService;
 use Modules\AdministrativeManagement\Entities\Message;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Modules\AdministrativeManagement\Entities\Discussion;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
-use Illuminate\Database\Eloquent\Collection;
 use Modules\AdministrativeManagement\Entities\MessageAttachment;
 use Modules\AdministrativeManagement\Transformers\Message\MessageResource;
 use Modules\AdministrativeManagement\Repositories\Contracts\MessageInterface;
-use Illuminate\Http\Request;
 
 class MessagesRepository implements MessageInterface
 {
 
+    public function __construct(protected DocumentService $document_service) {}
+    
     public function allForDiscussion(Discussion $discussion, Request $request): AnonymousResourceCollection
     {
         $query = Message::with(['attachments', 'sender', 'discussion'])
@@ -40,9 +44,16 @@ class MessagesRepository implements MessageInterface
      */
     public function create(array $data) : Message
     {
-        $message = Message::create($data);
-
-        return $message;
+        //plusieurs fichiers "attachments" possibles
+        return DB::transaction(function () use ($data) {
+            $message = Message::create($data);
+            if (isset($data['attachments']) && $data['attachments']) {
+                foreach ($data['attachments'] as $attachment) {
+                    $this->document_service->createDocument($message, $attachment, 'messages_attachments');
+                }
+            }
+            return $message;
+        });
     }
 
     /**

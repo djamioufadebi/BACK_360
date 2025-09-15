@@ -19,7 +19,6 @@ class EventRecipientResource extends JsonResource
             'event_id' => $this->event_id,
             'employee_id' => $this->employee_id,
             'employee' => $this->whenLoaded('employee') ? new EmployeeResource($this->employee) : null,
-            
             'seen_at' => $this->seen_at?->format('Y-m-d H:i:s'),
             'created_at' => $this->created_at?->format('Y-m-d H:i:s'),
         ];

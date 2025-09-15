@@ -4,6 +4,7 @@ namespace Modules\AdministrativeManagement\Transformers\Announce;
 
 use Carbon\Carbon;
 use Illuminate\Http\Resources\Json\JsonResource;
+use Modules\FileManagement\Transformers\DocumentResource;
 use Modules\HRManagement\Transformers\Employee\EmployeeResource;
 
 class AnnounceResource extends JsonResource
@@ -31,7 +32,7 @@ class AnnounceResource extends JsonResource
             'is_archived' => $this->is_archived,
             'published_by' => $this->published_by,
             'status' => $this->status,
-            'file_path' => $this->file_path,
+            'documents' => DocumentResource::collection($this->whenLoaded('document')),
             'publish_at' => $this->publish_at?->format('Y-m-d H:i:s'),
             'expiration_date' => $this->expiration_date?->format('Y-m-d H:i:s'),
             'created_at' => $this->created_at?->format('Y-m-d H:i:s'),

@@ -2,12 +2,14 @@
 
 namespace Modules\AdministrativeManagement\Entities;
 
+use App\Models\User;
 use App\Traits\HasUuid;
 use App\Traits\TrackUser;
 use Illuminate\Database\Eloquent\Model;
+use Modules\FileManagement\Entities\Document;
+use Illuminate\Database\Eloquent\Relations\MorphMany;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Modules\AdministrativeManagement\Entities\Message;
-use App\Models\User;
 
 class MessageAttachment extends Model
 {
@@ -24,6 +26,11 @@ class MessageAttachment extends Model
     public function message()
     {
         return $this->belongsTo(Message::class, 'message_id');
+    }
+
+    public function document(): MorphMany
+    {
+        return $this->morphMany(Document::class, 'target');
     }
 
     public function creator()

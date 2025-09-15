@@ -7,6 +7,7 @@ use Illuminate\Http\Resources\Json\JsonResource;
 use Modules\HRManagement\Transformers\Employee\EmployeeResource;
 use Modules\AdministrativeManagement\Transformers\EventRecipientResource;
 use Modules\AccessManagement\Transformers\UserResource;
+use Modules\FileManagement\Transformers\DocumentResource;
 
 class EventResource extends JsonResource
 {
@@ -22,7 +23,7 @@ class EventResource extends JsonResource
             'uuid' => $this->uuid,
             'title' => $this->title,
             'description' => $this->description,
-            'document_path' => $this->document_path,
+            'documents' => DocumentResource::collection($this->whenLoaded('document')),
             'type' => $this->type,
             'status' => $this->status,
             'is_started' => $this->is_started,

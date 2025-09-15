@@ -2,10 +2,12 @@
 
 namespace Modules\AdministrativeManagement\Repositories\Eloquent;
 
-use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
+use Modules\FileManagement\Services\DocumentService;
 use Modules\AdministrativeManagement\Entities\Announce;
+use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Modules\HRManagement\Repositories\AnnounceRepositoryInterface;
 use Modules\AdministrativeManagement\Transformers\Announce\AnnounceResource;
@@ -13,6 +15,8 @@ use Modules\AdministrativeManagement\Repositories\Contracts\AnnounceInterface;
 
 class AnnounceRepository implements AnnounceInterface
 {
+    public function __construct(protected DocumentService $document_service) {}
+    
     public function all(Request $request): AnonymousResourceCollection
     {
         $query = Announce::query()->orderBy('created_at', 'desc');
@@ -57,7 +61,13 @@ class AnnounceRepository implements AnnounceInterface
 
     public function create(array $data): Announce
     {
-        return Announce::create($data);
+        return DB::transaction(function () use ($data) {
+            $announce = Announce::create($data);
+            if (isset($data['document_path']) && $data['document_path']) {
+               $this->document_service->createDocument($announce, $data['document_path'], 'announces_attachments');
+            }
+            return $announce;
+        });
     }
 
     public function findByUuid($uuid): Announce
@@ -89,12 +99,31 @@ class AnnounceRepository implements AnnounceInterface
 
     public function update(Announce $announce, array $data): Announce
     {
-        $announce->update($data);
-        return $announce;
+        return DB::transaction(function () use ($announce, $data) {
+            $announce->update($data);
+            $existingDocument = $announce->document()->first();
+            if (isset($data['document_path']) && $data['document_path']) {
+                $this->document_service->updateDocument(
+                    $existingDocument,
+                    $announce,
+                    $data['document_path'],
+                    'announces_attachments'
+                );
+            } elseif ($existingDocument) {
+                $this->document_service->deleteDocument($existingDocument, 'announces_attachments');
+            }
+            return $announce;
+        });
     }
 
     public function delete(Announce $announce): bool
     {
-        return $announce->delete();
+        return DB::transaction(function () use ($announce) {
+            $announce->delete();
+            if ($announce->document()->first()) {
+                $this->document_service->deleteDocument($announce->document()->first(), 'announces_attachments');
+            }
+            return true;
+        });
     }
 }

@@ -367,34 +367,6 @@ class EventController extends Controller
         return successResponse('Événement supprimé avec succès');
     }
 
-    /**
-     * @group Administration - Événements
-     *
-     * Mettre à jour un rapport
-     *
-     * Met à jour un rapport en définissant le statut à "published".
-     *
-     * @authenticated
-     * @urlParam report string required L'UUID du rapport. Exemple: 550e8400-e29b-41d4-a716-446655440000
-     *
-     * @response 200 {
-     *   "success": true,
-     *   "message": "Rapport mis à jour avec succès",
-     *   "data": {
-     *     "uuid": "550e8400-e29b-41d4-a716-446655440000",
-     *     "status": "published"
-     *   }
-     * }
-     * @response 404 {
-     *   "success": false,
-     *   "message": "Rapport non trouvé."
-     * }
-     */
-    public function updateReport(UpdateEventReportRequest $request, EventReport $report)
-    {
-        $report = $this->service->updateReport($report, $request->all());
-        return successResponse('Rapport mis à jour avec succès', new EventReportResource($report));
-    }
 
     /**
      * @group Administration - Événements

@@ -4,8 +4,10 @@ namespace Modules\AdministrativeManagement\Repositories\Eloquent;
 
 use Illuminate\Http\Request;
 use App\Traits\DynamicQueryTrait;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Modules\AdministrativeManagement\Entities\Event;
+use Modules\FileManagement\Services\DocumentService;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Modules\AdministrativeManagement\Entities\EventReport;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
@@ -16,9 +18,11 @@ use Modules\AdministrativeManagement\Repositories\Contracts\EventInterface;
 class EventRepository implements EventInterface
 {
     use DynamicQueryTrait;
+    public function __construct(protected DocumentService $document_service) {}
+    
     public function all(Request $request): AnonymousResourceCollection
     {
-        $query = Event::with([ 'host', 'reports', 'recipients'])->orderBy('created_at', 'desc');
+        $query = Event::with([ 'host', 'reports', 'recipients', 'document'])->orderBy('created_at', 'desc');
 
         // Définir les colonnes recherchables
         $searchableColumns = [
@@ -59,7 +63,13 @@ class EventRepository implements EventInterface
 
     public function create(array $data): Event
     {
-        return Event::create($data);
+        return DB::transaction(function () use ($data) {
+            $event = Event::create($data);
+            if (isset($data['document_path']) && $data['document_path']) {
+               $this->document_service->createDocument($event, $data['document_path'], 'events_attachments');
+            }
+            return $event;
+        });
     }
 
     public function findByUuid($uuid): Event
@@ -73,16 +83,43 @@ class EventRepository implements EventInterface
 
     public function update(Event $event, array $data): Event
     {
-        $event->update($data);
-        return $event;
+        return DB::transaction(function () use ($event, $data) {
+            $event->update($data);
+
+            $existingDocument = $event->document()->first();
+            
+            if (isset($data['document_path']) && $data['document_path']) {
+                $this->document_service->updateDocument(
+                    $existingDocument,  
+                    $event,      
+                    $data['document_path'],  
+                    'events_attachments'  
+                );
+            } elseif ($existingDocument) {
+                $this->document_service->deleteDocument($existingDocument, 'events_attachments');
+            }
+
+            return $event;
+        });
     }
 
     public function delete(Event $event): bool
     {
-        $event->recipients()->detach();
-        $event->reports()->delete();
-        $event->delete();
-        return true;
+        return DB::transaction(function () use ($event) {
+            $event->recipients()->detach();
+            
+            $event->reports()->each(function ($report) {
+                $report->delete();
+                if ($report->document()->first()) {
+                    $this->document_service->deleteDocument($report->document()->first(), 'events_attachments');
+                }
+                if ($report->attendance_sheet()->first()) {
+                    $this->document_service->deleteDocument($report->attendance_sheet()->first(), 'events_attachments');
+                }
+            });
+            $event->delete();
+            return true;
+        });
     }
 
     public function createReport(Event $event, array $data): EventReport

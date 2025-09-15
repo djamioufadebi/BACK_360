@@ -4,8 +4,9 @@ namespace Modules\AdministrativeManagement\Transformers\EventReport;
 
 use Carbon\Carbon;
 use Illuminate\Http\Resources\Json\JsonResource;
-use Modules\AdministrativeManagement\Transformers\Event\EventResource;
 use Modules\AccessManagement\Transformers\UserResource;
+use Modules\FileManagement\Transformers\DocumentResource;
+use Modules\AdministrativeManagement\Transformers\Event\EventResource;
 
 class EventReportResource extends JsonResource
 {
@@ -35,8 +36,8 @@ class EventReportResource extends JsonResource
             'validated' => $this->validated,
             'validated_at' => $this->validated_at?->format('Y-m-d H:i:s'),
             'validated_by' => new UserResource($this->whenLoaded('validator')),
-            'document_path' => $this->document_path ?? null,
-            'attendance_sheet' => $this->attendance_sheet ?? null,
+            'documents' => DocumentResource::collection($this->whenLoaded('document')),
+            //'attendance_sheet' => $this->attendance_sheet ?? null,
             'created_at' => $this->created_at?->format('Y-m-d H:i:s'),
             'updated_at' => $this->updated_at?->format('Y-m-d H:i:s'),
             'created_by' => new UserResource($this->whenLoaded('creator')),

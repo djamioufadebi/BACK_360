@@ -35,38 +35,9 @@ class EventService
             $this->addRecipient($event, $data['employees']);
         }
 
-        if (isset($data['document_path']) && $data['document_path'] instanceof UploadedFile) {
-            $data['document_path'] = $this->handleFileUpload($data['document_path']);
-        }
-
         return $event->fresh('recipients');
     }
 
-    /**
-     * Gestion du téléchargement du fichier document_path
-     */
-    protected function handleFileUpload(UploadedFile $file): string
-    {
-            //je veux obtenir le nom, l'extension et la date
-            $originalName = $file->getClientOriginalName();
-            $extension = $file->getClientOriginalExtension();
-            $date = Carbon::now()->format('Ymd_His');
-
-            $fileName = sprintf(
-                '%s_%s.%s',
-                $date,
-                $originalName,
-                $extension
-            );
-
-            $path = Storage::disk('public')->putFileAs(
-                'event_attachments',
-                $file,
-                $fileName
-            );
-
-            return $path;
-    }
 
     public function updateEvent(Event $event, array $data)
     {
@@ -97,26 +68,6 @@ class EventService
         return $employees;
     }
 
-    /**
-     * Envoi de notification via le service de notification
-     */
-    // public function sendNotification(Event $event, array $employees, string $action)
-    // {
-    //     $this->notificationService->sendNotification(
-    //         $event,
-    //         $employees,
-    //         $action,
-    //         EventMail::class,
-    //         function (array $baseData, $employee, $event) use ($action) {
-    //             return array_merge($baseData, [
-    //                 'event_title' => $event->title,
-    //                 'description' => $event->description,
-    //                 'url' => url('/events/' . $event->uuid),
-    //                 'published_at' => $action === 'published' && $event->published_at ? $event->published_at->format('d/m/Y H:i') : null,
-    //             ]);
-    //         }
-    //     );
-    // }
     /**
      * Envoi de notification via le service de notification
      */
@@ -157,86 +108,6 @@ class EventService
         $event->recipients()->detach($employees);
 
         return $event->fresh('recipients.');
-    }
-
-    
-    public function createReport(Event $event, array $data): EventReport
-    {
-
-        $reportData = $data;
-        // Conversion des chaînes séparées par des virgules en tableaux
-        $arrayFields = ['agenda_items', 'decisions', 'participants_list', 'follow_up_actions', 'tags'];
-        foreach ($arrayFields as $field) {
-            if (isset($data[$field]) && is_string($data[$field])) {
-                $reportData[$field] = array_filter(array_map('trim', explode(',', $data[$field])));
-            }
-        }
-
-        // Gestion des fichiers
-        if (isset($data['document_path']) && $data['document_path'] instanceof UploadedFile) {
-            $reportData['document_path'] = $this->storeFile($data['document_path'], 'reports/documents');
-        }
-        if (isset($data['attendance_sheet']) && $data['attendance_sheet'] instanceof UploadedFile) {
-            $reportData['attendance_sheet'] = $this->storeFile($data['attendance_sheet'], 'reports/attendance');
-        }
-
-        $report = $this->event_repository->createReport($event, $reportData);
-
-        return $report->fresh();
-    }
-
-    public function updateReport(EventReport $report, array $data): EventReport
-    {
-        $updateData = $data;
-
-        // Conversion des chaînes séparées par des virgules en tableaux
-        $arrayFields = ['agenda_items', 'decisions', 'participants_list', 'follow_up_actions', 'tags'];
-        foreach ($arrayFields as $field) {
-            if (isset($data[$field]) && is_string($data[$field])) {
-                $updateData[$field] = array_filter(array_map('trim', explode(',', $data[$field])));
-            }
-        }
-
-        // Gestion des fichiers : remplacement ou suppression si vide
-        if (isset($data['document_path'])) {
-            if ($data['document_path'] instanceof UploadedFile) {
-                $this->deleteFileIfExists($report->document_path);
-                $updateData['document_path'] = $this->storeFile($data['document_path'], 'reports/documents');
-            } elseif (empty($data['document_path'])) {
-                $this->deleteFileIfExists($report->document_path);
-                $updateData['document_path'] = null;
-            }
-        }
-
-        if (isset($data['attendance_sheet'])) {
-            if ($data['attendance_sheet'] instanceof UploadedFile) {
-                $this->deleteFileIfExists($report->attendance_sheet);
-                $updateData['attendance_sheet'] = $this->storeFile($data['attendance_sheet'], 'reports/attendance');
-            } elseif (empty($data['attendance_sheet'])) {
-                $this->deleteFileIfExists($report->attendance_sheet);
-                $updateData['attendance_sheet'] = null;
-            }
-        }
-
-        // Mise à jour du rapport
-        $report->update($updateData);
-
-        return $report->event->fresh('reports');
-    }
-
-
-    private function storeFile($file, $directory)
-    {
-        $fileName = time() . '_' . uniqid() . '.' . $file->getClientOriginalExtension();
-        $path = $file->storeAs($directory, $fileName, 'public');
-        return '/storage/' . $path;
-    }
-
-    private function deleteFileIfExists($path)
-    {
-        if ($path && Storage::disk('public')->exists(ltrim($path, '/storage/'))) {
-            Storage::disk('public')->delete(ltrim($path, '/storage/'));
-        }
     }
 
     public function publishEvent(Event $event, array $data): Event

@@ -7,6 +7,8 @@ use App\Traits\HasUuid;
 use App\Traits\TrackUser;
 use Illuminate\Database\Eloquent\Model;
 use Modules\HRManagement\Entities\Employee;
+use Modules\FileManagement\Entities\Document;
+use Illuminate\Database\Eloquent\Relations\MorphMany;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Modules\AdministrativeManagement\Entities\Message;
 
@@ -56,6 +58,11 @@ class Discussion extends Model
     public function messages()
     {
         return $this->hasMany(Message::class);
+    }
+
+    public function document(): MorphMany
+    {
+        return $this->morphMany(Document::class, 'target');
     }
 
     public function getRouteKeyName(): string

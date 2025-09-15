@@ -80,13 +80,39 @@ class ServiceNoteRepository implements ServiceNoteInterface
 
     public function update(ServiceNote $service_note, array $data): ServiceNote
     {
-        $service_note->update($data);
-        return $service_note;
+        return DB::transaction(function () use ($service_note, $data) {
+            // Mise à jour des données de la note de service
+            $service_note->update($data);
+
+            // Gestion du document
+            $existingDocument = $service_note->document()->first();
+            
+            if (isset($data['document_path']) && $data['document_path']) {
+                $this->document_service->updateDocument(
+                    $existingDocument,  
+                    $service_note,      
+                    $data['document_path'],  
+                    'service_notes_attachments'  
+                );
+            } elseif ($existingDocument) {
+                // Suppression du document si aucun fichier n'est spécifié
+                $this->document_service->deleteDocument($existingDocument, 'service_notes_attachments');
+            }
+
+            return $service_note;
+        });
     }
 
     public function delete(ServiceNote $service_note): bool
     {
-        return $service_note->delete();
+        return DB::transaction(function () use ($service_note) {
+            $service_note->delete();
+            $service_note->recipients()->detach();
+            if ($service_note->document()->first()) {
+                $this->document_service->deleteDocument($service_note->document()->first(), 'service_notes_attachments');
+            }
+            return true;
+        });
     }
 
 
