@@ -117,7 +117,7 @@ class ServiceNoteService
         //     $data['document_path'] = $this->handleFileUpload($data['document_path']);
         // }
 
-        $note->update($data);
+        $note->service_note_repository->update($note, $data);
         if (isset($data['employees'])) {
             $this->addRecipients($note, $data['employees']);
         }
