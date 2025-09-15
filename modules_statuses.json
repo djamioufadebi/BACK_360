@@ -3,5 +3,6 @@
     "AccessManagement": true,
     "AdministrativeManagement": true,
     "MailManagement": true,
-    "VisitorManagement": true
+    "VisitorManagement": true,
+    "FileManagement": true
 }
