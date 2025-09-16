@@ -24,6 +24,4 @@ interface MessageInterface
 
     public function markAsRead(Message $message): Message;
 
-
-    public function attachFiles(Message $message, array $filePaths);
 }

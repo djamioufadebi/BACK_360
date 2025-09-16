@@ -14,7 +14,4 @@ interface DiscussionInterface
     public function update(Discussion $discussion, array $data): Discussion;
     public function delete(Discussion $discussion): bool;
     public function findByUuid($uuid): Discussion;
-    //public function syncEmployees(Discussion $discussion, array $data): Discussion;
-    public function createMessage(Discussion $discussion, array $data): Message;
-    public function attachFiles(Message $message, array $filePaths): Message;
 }

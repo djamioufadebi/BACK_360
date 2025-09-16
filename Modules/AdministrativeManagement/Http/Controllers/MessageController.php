@@ -64,7 +64,6 @@ class MessageController extends Controller
     public function store(SendMessageRequest $request, Discussion $discussion)
     {
         $message = $this->message_service->sendMessage($discussion, $request->validated());
-        Log::info($message);
         return successResponse('Message envoyé', new MessageResource($message));
     }
 

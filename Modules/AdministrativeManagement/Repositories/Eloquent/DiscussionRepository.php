@@ -5,8 +5,10 @@ namespace Modules\AdministrativeManagement\Repositories\Eloquent;
 use Exception;
 
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Auth\Access\AuthorizationException;
+use Modules\FileManagement\Services\DocumentService;
 use Modules\AdministrativeManagement\Entities\Message;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Modules\AdministrativeManagement\Entities\Discussion;
@@ -18,6 +20,9 @@ use Modules\AdministrativeManagement\Transformers\Discussion\DiscussionResource;
 class DiscussionRepository implements DiscussionInterface
 {
 
+    public function __construct(
+        protected DocumentService $document_service
+    ) {}
 
     public function all(Request $request): AnonymousResourceCollection
     {
@@ -84,52 +89,36 @@ class DiscussionRepository implements DiscussionInterface
 
     public function delete(Discussion $discussion): bool
     {
-        $discussion->delete();
-        return true;
-    }
+        return DB::transaction(function () use ($discussion) {
+            // Supprimer les pièces jointes et leurs documents associés
+            $messages = $discussion->messages()->with('attachments.document')->get();
+            foreach ($messages as $message) {
+                foreach ($message->attachments as $attachment) {
+                    $document = $attachment->document()->first();
+                    if ($document) {
+                        $this->document_service->deleteDocument($document, 'messages_attachments');
+                    }
+                    $attachment->delete();
+                }
+                // Supprimer les documents polymorphiques liés aux messages
+                $messageDocument = $message->document()->first();
+                if ($messageDocument) {
+                    $this->document_service->deleteDocument($messageDocument, 'messages_attachments');
+                }
+                $message->delete();
+            }
 
-    public function createMessage($uuid, array $data): Message
-    {
-        $discussion = $this->findByUuid($uuid);
-        $data['discussion_id'] = $discussion->id;
-        return Message::create($data);
-    }
+            // Détacher les participants (table pivot employee_discussion)
+            $discussion->employees()->detach();
 
-    public function attachFile($uuid, string $filePath, string $fileName): MessageAttachment
-    {
-        $message = $this->findMessageByUuid($uuid);
-        return MessageAttachment::create([
-            'message_id' => $message->id,
-            'file_path' => $filePath,
-            'file_name' => $fileName,
-        ]);
-    }
+            // Supprimer la discussion
+            $discussion->delete();
 
-
-    public function updateMessage($uuid, Message $message, array $data)
-    {
-        if ($message->sender_id !== auth()->id()) {
-            throw new Exception('Vous n\'êtes pas autorisé à modifier ce message.');
-        }
-        $message->update($data);
-        return $message;
-    }
-
-    public function deleteMessage(Message $message)
-    {
-        if ($message->sender_id !== auth()->id()) {
-            throw new Exception('Vous n\'êtes pas autorisé à supprimer ce message.');
-        }
-        $message->delete();
-        return $message;
+            return true;
+        });
     }
 
 
-    public function attachFiles(Message $message, array $filePaths): Message
-    {
-        foreach ($filePaths as $path) {
-            MessageAttachment::create(['message_id' => $message->id, 'file_path' => $path]);
-        }
-        return $message;
-    }
+
+
 }

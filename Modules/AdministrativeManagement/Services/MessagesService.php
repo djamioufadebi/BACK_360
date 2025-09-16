@@ -9,6 +9,7 @@ use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Storage;
+use Modules\HRManagement\Entities\Employee;
 use Illuminate\Database\Eloquent\Collection;
 use Modules\AdministrativeManagement\Entities\Message;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
@@ -20,28 +21,37 @@ class MessagesService
 {
     
 
-    public function __construct(protected MessagesRepository $repository) { }
+    public function __construct(protected MessagesRepository $repository, protected DiscussionService $discussionService) { }
 
 
     /**
-     * Vérifie si l'utilisateur a accès à la discussion et au message (si fourni).
+     * Vérifie si l'utilisateur authentifié est autorisé à accéder à la discussion.
+     * Réutilise la logique de DiscussionService pour rester DRY.
      *
      * @param Discussion $discussion
-     * @param Message|null $message (optionnel)
-     * @param bool $requireAuthor (optionnel) Si true, vérifie que l'utilisateur est l'auteur
-     * @throws Exception Si l'accès est refusé
+     * @throws AuthorizationException Si l'utilisateur n'est pas participant
+     * @return void
      */
-    protected function checkAccess(Discussion $discussion, ?Message $message = null, bool $requireAuthor = false): void
+    protected function authorizeDiscussionAccess(Discussion $discussion): void
     {
-        // Vérifie si l'utilisateur participe à la discussion
-        if ($discussion->employees()->where('employees.id', auth()->id())->count() === 0) {
-            throw new Exception('Accès non autorisé à cette discussion.', 403);
+        $this->discussionService->authorizeDiscussionAccess($discussion);
+    }
+    
+    /**
+     * Récupère l'employé lié au créateur de la discussion.
+     *
+     * @return ?Employee
+     */
+    protected function getEmployeeByUser(): ?Employee
+    {
+        $user = auth()->user();
+        $employee = $user->target; 
+
+        if (is_null($employee)) {
+            return null;
         }
 
-        // Vérifie si l'utilisateur est l'auteur du message (si requis)
-        if ($requireAuthor && $message && $message->sender_id !== auth()->id()) {
-            throw new Exception('Vous n\'êtes pas autorisé à modifier ce message.', 403);
-        }
+        return $employee;
     }
 
     /**
@@ -49,7 +59,7 @@ class MessagesService
      */
     public function getAllMessagesForDiscussion(Discussion $discussion, Request $request)
     {
-        $this->checkAccess($discussion);
+        $this->authorizeDiscussionAccess($discussion);
         $messages = $this->repository->allForDiscussion($discussion, $request);
         return MessageResource::collection($messages);
     }
@@ -60,7 +70,6 @@ class MessagesService
         if (!$message) {
             throw new ModelNotFoundException('Message non trouvé.');
         }
-        $this->checkAccess($message->discussion, $message); // Vérifie l'accès au message
         return $message;
     }
 
@@ -69,22 +78,13 @@ class MessagesService
      */
     public function sendMessage(Discussion $discussion, array $data): Message
     {
-        $this->checkAccess($discussion);
+        $this->authorizeDiscussionAccess($discussion);
         $data['discussion_id'] = $discussion->id;
         $data['sender_id'] = auth()->id();
         $data['sent_at'] = now();
 
         return DB::transaction(function () use ($data) {
-
             $message = $this->repository->create($data);
-
-            if (!empty($data['attachments'])) {
-                Log::info('est ici' );
-                Log::info(is_array($data['attachments']));
-                $fileDetails = $this->handleFileUploads($message, $data['attachments']);
-                $this->repository->attachFiles($message, $fileDetails);
-            }
-
             return $message->load('sender', 'attachments');
         });
     }
@@ -94,16 +94,9 @@ class MessagesService
      */
     public function updateMessage(Message $message, array $data): Message
     {
-        $this->checkAccess($message->discussion, $message, true); // Vérifie l'accès et l'auteur
-
+        $this->authorizeDiscussionAccess($message->discussion);
         return DB::transaction(function () use ($message, $data) {
             $this->repository->update($message, $data);
-
-            if (isset($data['attachments']) && is_array($data['attachments'])) {
-                $this->deleteAssociatedFiles($message); 
-                $fileDetails = $this->handleFileUploads($message, $data['attachments'], true);
-                $this->repository->attachFiles($message, $fileDetails);
-            }
 
             return $message->load('sender', 'attachments');
         });
@@ -114,15 +107,8 @@ class MessagesService
      */
     public function deleteMessage(Message $message): bool
     {
-        $this->checkAccess($message->discussion, $message, true); // Vérifie l'accès et l'auteur
-
-        // Supprimer les fichiers joints avant suppression
-        $this->deleteAssociatedFiles($message);
-
-        if ($this->repository->delete($message)) {
-            return true;
-        }
-        throw new Exception('Impossible de supprimer le message.');
+        $this->authorizeDiscussionAccess($message->discussion);
+        return $this->repository->delete($message);
     }
 
     /**
@@ -130,8 +116,7 @@ class MessagesService
      */
     public function markMessageAsRead(Message $message): Message
     {
-        $this->checkAccess($message->discussion, $message); // Vérifie l'accès au message
-        
+        $this->authorizeDiscussionAccess($message->discussion);
         $message = $this->repository->markAsRead($message);
     
         return $message->load('sender');
@@ -142,6 +127,7 @@ class MessagesService
      */
     public function getUnreadMessages(Discussion $discussion): Collection
     {
+        $this->authorizeDiscussionAccess($discussion);
         $unreadMessages = $this->repository->getUnreadMessages($discussion);
         return $unreadMessages;
     }
@@ -151,76 +137,13 @@ class MessagesService
      */
     public function disableMessage(Message $message): Message
     {
-        $this->checkAccess($message->discussion, $message, true); // Vérifie l'accès et l'auteur
-
+        $this->authorizeDiscussionAccess($message->discussion);
         if ($message->status === 'disabled') {
             $message->update(['status' => 'enabled', 'is_active' => true]);
             return $message;
         }
         $message->update(['status' => 'disabled', 'is_active' => false]);
         return $message;
-    }
-
-    /**
-     * Gérer les fichiers joints
-     */
-    /**
-     * Gérer les fichiers joints et retourner les détails
-     */
-    protected function handleFileUploads(Message $message, array $files, bool $isUpdate = false): array
-    {
-        $fileDetails = [];
-
-        if ($isUpdate) {
-            $this->deleteAssociatedFiles($message); 
-        }
-
-        foreach ($files as $file) {
-            if ($file instanceof UploadedFile) {
-                $fileData = $this->uploadFile($file, 'messages/attachments');
-                $fileDetails[] = $fileData;
-            }
-        }
-
-        return $fileDetails;
-    }
-  
-
-  
-    /**
-     * Upload un fichier avec métadonnées
-     */
-    protected function uploadFile(UploadedFile $file, string $directory): array
-    {
-        $originalName = Str::slug(pathinfo($file->getClientOriginalName(), PATHINFO_FILENAME));
-        $extension = $file->getClientOriginalExtension();
-        $fileName = "{$originalName}_{Str::uuid()}.{$extension}";
-        $fullPath = "{$directory}/{$fileName}";
-
-        $storedPath = Storage::disk('public')->put($fullPath, $file->getContent());
-        if (!$storedPath) {
-            throw new Exception('Échec du stockage du fichier.');
-        }
-
-        return [
-                'file_path' => "/storage/{$storedPath}",
-                'file_name' => $file->getClientOriginalName(),
-                'file_size' => $file->getSize() / 1024, 
-                'mime_type' => $file->getMimeType(),
-            ];
-    }
-
-    /**
-     * Supprimer les fichiers joints associés à un message
-     */
-    protected function deleteAssociatedFiles(Message $message): void
-    {
-        foreach ($message->attachments as $attachment) {
-            if ($attachment->file_path && Storage::disk('public')->exists(substr($attachment->file_path, 8))) {
-                Storage::disk('public')->delete(substr($attachment->file_path, 8));
-                $attachment->delete();
-            }
-        }
     }
 
 }

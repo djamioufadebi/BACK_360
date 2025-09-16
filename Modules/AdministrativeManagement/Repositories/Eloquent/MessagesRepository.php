@@ -25,35 +25,7 @@ class MessagesRepository implements MessageInterface
         $query = Message::with(['attachments', 'sender', 'discussion'])
             ->where('discussion_id', $discussion->id)
             ->orderBy('sent_at', 'desc');
-
         return MessageResource::collection($query->paginate($request->input('per_page', 10)));
-    }
-
-    public function searchMessages(Discussion $discussion, string $query): Collection
-    {
-        return Message::with(['sender'])
-            ->where('discussion_id', $discussion->id)
-            ->where('content', 'like', "%{$query}%")
-            ->orderBy('sent_at', 'desc')
-            ->get();
-    }
-
-
-    /**
-     * Créer un nouveau message
-     */
-    public function create(array $data) : Message
-    {
-        //plusieurs fichiers "attachments" possibles
-        return DB::transaction(function () use ($data) {
-            $message = Message::create($data);
-            if (isset($data['attachments']) && $data['attachments']) {
-                foreach ($data['attachments'] as $attachment) {
-                    $this->document_service->createDocument($message, $attachment, 'messages_attachments');
-                }
-            }
-            return $message;
-        });
     }
 
     /**
@@ -66,6 +38,37 @@ class MessagesRepository implements MessageInterface
             throw new ModelNotFoundException('Message non trouvé.');
         }
         return $message;
+    }
+
+    public function searchMessages(Discussion $discussion, string $query): Collection
+    {
+        return Message::with(['sender'])
+            ->where('discussion_id', $discussion->id)
+            ->where('content', 'like', "%{$query}%")
+            ->orderBy('sent_at', 'desc')
+            ->get();
+    }
+
+    /**
+     * Créer un nouveau message
+     */
+    public function create(array $data) : Message
+    {
+        return DB::transaction(function () use ($data) {
+            $message = Message::create($data);
+            if (isset($data['attachments']) && $data['attachments']) {
+                foreach ($data['attachments'] as $attachment) {
+                    $document = $this->document_service->createDocument($message, $attachment, 'messages_attachments');
+                  // associer le document à la table MessageAttachment
+                  MessageAttachment::create([
+                    'message_id' => $message->id,
+                    'file_path' => $document->document_path,
+                    'file_name' => $document->document_title
+                    ]);
+                }
+            }
+            return $message;
+        });
     }
 
     /**
@@ -82,28 +85,58 @@ class MessagesRepository implements MessageInterface
      */
     public function update(Message $message, array $data) : Message
     {
-        $message->update(['content' => $data['content'] ?? $message->content]);
-        return $message;
+        return DB::transaction(function () use ($message, $data) {
+            // Mise à jour des données de la note de service
+            $message->update($data);
+
+            // Gestion du document
+            $existingDocument = $message->document()->first();
+            
+            if (isset($data['attachments']) && $data['attachments']) {
+                foreach ($data['attachments'] as $attachment) {    
+                    $document = $this->document_service->updateDocument(
+                        $existingDocument,  
+                        $message,      
+                        $attachment,  
+                        'messages_attachments'  
+                    );
+                    MessageAttachment::create([
+                        'message_id' => $message->id,
+                        'file_path' => $document->document_path,
+                        'file_name' => $document->document_title
+                    ]);
+                }
+            } elseif ($existingDocument) {
+                $this->document_service->deleteDocument($existingDocument, 'messages_attachments');
+                MessageAttachment::where('message_id', $message->id)->delete(); 
+            }
+
+            return $message;
+        });
     }
 
     /**
      * Supprimer un message
      */
-    public function delete(Message $message) : bool
+    public function delete(Message $message): bool
     {
-        $message->delete();
-        return true;
-    }
-
-    public function attachFiles(Message $message, array $fileDetails): void
-    {
-        foreach ($fileDetails as $details) {
-            MessageAttachment::create([
-                'message_id' => $message->id,
-                'file_path' => $details['file_path'],
-                'file_name' => $details['file_name']
-            ]);
-        }
+        return DB::transaction(function () use ($message) {
+            // Supprimer les pièces jointes (MessageAttachment) d'abord
+            $attachments = MessageAttachment::where('message_id', $message->id)->get();
+            foreach ($attachments as $attachment) {
+                $document = $attachment->document()->first();
+                if ($document) {
+                    $this->document_service->deleteDocument($document, 'messages_attachments');
+                }
+                $attachment->delete();
+            }
+            $messageDocument = $message->document()->first();
+            if ($messageDocument) {
+                $this->document_service->deleteDocument($messageDocument, 'messages_attachments');
+            }
+            $message->delete();
+            return true;
+        });
     }
 
 
@@ -131,9 +164,6 @@ class MessagesRepository implements MessageInterface
             ->orderBy('sent_at', 'desc')
             ->get();
     }
-
-
-
 
 
 }

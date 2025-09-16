@@ -31,7 +31,7 @@ class StoreDiscussionRequest extends FormRequest
         return [
             'title' => ['required', 'string', 'max:255'],
             'description' => ['nullable', 'string'],
-            'employees' => ['required', 'array', 'min:1'],
+            'employees' => ['required', 'array'],
             'employees.*' => ['required', 'integer', 'exists:employees,id'],
         ];
     }

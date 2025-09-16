@@ -24,75 +24,41 @@ use Modules\AdministrativeManagement\Repositories\Eloquent\DiscussionRepository;
 class DiscussionService
 {
     public function __construct(
-        protected DiscussionRepository $repository, 
-        protected FileService $fileService, 
+        protected DiscussionRepository $repository,
+        protected FileService $fileService,
         protected NotificationService $notificationService
     ) {}
 
-    /**
-     * Vérifie si l'utilisateur authentifié est autorisé à accéder à la discussion.
-     *
-     * @param Discussion $discussion
-     * @throws Exception Si l'utilisateur n'est pas autorisé
-     * @return void
-     */
+
     public function authorizeDiscussionAccess(Discussion $discussion): void
     {
         $user = auth()->user();
-        if (!$user->target || !$discussion->employees->contains($user->target->id)) {
+
+        $user->loadMissing('roles');
+        $hasAuthorizedRole = $user->hasAnyRole(['admin', 'super_admin']);
+        if ($hasAuthorizedRole) {
+            return;
+        }
+        $employee = $this->getEmployeeByUser();
+        if (!$employee) {
+            throw new AuthorizationException('Accès non autorisé : aucun profil employé associé.', 403);
+        }
+        $discussion->loadMissing('employees');
+        if (!$discussion->employees->contains($employee->id)) {
             throw new AuthorizationException('Vous n\'avez pas accès à cette discussion.', 403);
         }
     }
 
-    /**
-     * Récupère toutes les discussions.
-     *
-     * @param Request $request
-     * @return AnonymousResourceCollection
-     */
-    public function getAllDiscussions(Request $request): AnonymousResourceCollection
-    {
-        return $this->repository->all($request);
-    }
-
-    /**
-     * Récupère une discussion par son uuid.
-     *
-     * @param string $uuid
-     * @return Discussion
-     * @throws Exception Si la discussion n'est pas trouvée
-     */
-    public function findByUuid($uuid): Discussion
-    {
-        $discussion = $this->repository->findByUuid($uuid);
-        if (!$discussion) {
-            throw new Exception('Discussion non trouvée.');
-        }
-        $this->authorizeDiscussionAccess($discussion);
-        return $discussion->load('employees', 'messages');
-    }
-
-    /**
-     * Récupère les employés par leur id.
-     *
-     * @param array $employees
-     * @return Collection
-     */
-    public function findEmployees(array $employees): Collection
-    {
-        return Employee::whereIn('id', $employees)->get();
-    }
-
-    /**
-     * Récupère l'employé lié au créateur de la discussion.
-     *
-     * @return ?Employee
-     */
     protected function getEmployeeByUser(): ?Employee
     {
         $user = auth()->user();
-        $employee = $user->target; 
-        if (!$employee) {
+        $employee = $user->target;
+
+        $user->loadMissing('roles');
+        if ($user->hasAnyRole(['admin', 'super_admin'])) {
+            return null;
+        }
+        if (is_null($employee)) {
             return null;
         }
         return $employee;
@@ -115,13 +81,6 @@ class DiscussionService
         }
     }
 
-    /**
-     * Récupère une discussion par son id.
-     *
-     * @param int $id
-     * @return Discussion
-     * @throws Exception Si la discussion n'est pas trouvée
-     */
     public function findById($id): Discussion
     {
         $discussion = $this->repository->findById($id);
@@ -131,12 +90,6 @@ class DiscussionService
         return $discussion->load('employees', 'messages');
     }
 
-    /**
-     * Crée une discussion.
-     *
-     * @param array $data
-     * @return Discussion
-     */
     public function createDiscussion(array $data): Discussion
     {
         return DB::transaction(function () use ($data) {
@@ -158,13 +111,6 @@ class DiscussionService
         });
     }
 
-    /**
-     * Met à jour une discussion.
-     *
-     * @param Discussion $discussion
-     * @param array $data
-     * @return Discussion
-     */
     public function updateDiscussion(Discussion $discussion, array $data): Discussion
     {
         return DB::transaction(function () use ($discussion, $data) {
@@ -191,73 +137,28 @@ class DiscussionService
         });
     }
 
-    /**
-     * Gère les pièces jointes d'un message.
-     *
-     * @param int $messageId
-     * @param array $attachments
-     * @return void
-     */
-    protected function handleAttachments($messageId, array $attachments)
-    {
-        foreach ($attachments as $attachment) {
-            if ($attachment instanceof UploadedFile) {
-                $fileName = time() . '_' . uniqid() . '.' . $attachment->getClientOriginalExtension();
-                $path = $attachment->storeAs('messages/attachments', $fileName, 'public');
-                $this->repository->attachFile($messageId, '/storage/' . $path, $fileName);
-            }
-        }
-    }
 
-    /**
-     * Supprime une discussion.
-     *
-     * @param Discussion $discussion
-     * @return bool
-     */
     public function deleteDiscussion(Discussion $discussion): bool
     {
-        DB::beginTransaction();
-        // seul un particpant peut supprimer une discussion
+        // Vérifier que l'utilisateur est autorisé (participant ou admin/super_admin)
         $this->authorizeDiscussionAccess($discussion);
-        try {
-            foreach ($discussion->messages as $message) {
-                foreach ($message->attachments as $attachment) {
-                    Storage::disk('public')->delete(str_replace('/storage/', '', $attachment->file_path));
-                    $attachment->delete();
-                }
-                $message->delete();
-            }
-            $discussion->employees()->detach();
-            $discussion->delete();
-            DB::commit();
-            return true;
-        } catch (Exception $e) {
-            DB::rollBack();
-            throw $e;
+        // Notifier les participants avant suppression
+        $employeeIds = $discussion->employees->pluck('id')->toArray();
+        if (!empty($employeeIds)) {
+            $this->sendNotification($discussion, $employeeIds, 'deleted');
         }
+        // Déléguer la suppression au Repository
+        $result = $this->repository->delete($discussion);
+        return $result;
     }
 
-    /**
-     * Récupère les messages d'une discussion.
-     *
-     * @param Discussion $discussion
-     * @param int $perPage
-     * @return LengthAwarePaginator
-     */
     public function getMessages(Discussion $discussion, int $perPage)
     {
         $this->authorizeDiscussionAccess($discussion);
         return $discussion->messages()->paginate($perPage);
     }
 
-    /**
-     * Récupère un message.
-     *
-     * @param Discussion $discussion
-     * @param Message $message
-     * @return Message
-     */
+
     public function getMessage(Discussion $discussion, Message $message)
     {
         $discussion = $this->repository->findByUuid($discussion->uuid);
@@ -268,13 +169,7 @@ class DiscussionService
         return $message->load('attachments');
     }
 
-    /**
-     * Ajoute des participants à une discussion.
-     *
-     * @param Discussion $discussion
-     * @param array $employees
-     * @return Discussion
-     */
+
     public function addParticipants(Discussion $discussion, array $employees)
     {
         $this->sendNotification($discussion, $employees, 'added');
@@ -284,13 +179,7 @@ class DiscussionService
         return $discussion->load('employees');
     }
 
-    /**
-     * Supprime un participant d'une discussion.
-     *
-     * @param Discussion $discussion
-     * @param array $employees
-     * @return Discussion
-     */
+
     public function removeParticipant(Discussion $discussion, array $employees)
     {
         $this->sendNotification($discussion, $employees, 'removed');
@@ -300,13 +189,7 @@ class DiscussionService
         return $discussion->load('employees');
     }
 
-    /**
-     * Recherche les messages d'une discussion.
-     *
-     * @param Discussion $discussion
-     * @param string $query
-     * @return Collection
-     */
+
     public function searchMessages(Discussion $discussion, string $query): Collection
     {
         return $discussion->messages()
@@ -314,24 +197,13 @@ class DiscussionService
             ->get();
     }
 
-    /**
-     * Archive une discussion.
-     *
-     * @param Discussion $discussion
-     * @return Discussion
-     */
+
     public function archiveDiscussion(Discussion $discussion): Discussion
     {
         $discussion->update(['is_archived' => true, 'archived_at' => now()]);
         return $discussion;
     }
 
-    /**
-     * Désactive ou active une discussion.
-     *
-     * @param Discussion $discussion
-     * @return Discussion
-     */
     public function disableDiscussion(Discussion $discussion): Discussion
     {
         // seul un particpant peut desactiver une discussion
