@@ -43,6 +43,9 @@ class EventMail extends Mailable
             case 'published':
                 $subject = "Publication de l'Événement : {$this->event->title} (le {$this->event->published_at?->format('d/m/Y')}) - INOV360";
                 break;
+            case 'cancelled':
+                $subject = "Annulation de l'Événement : {$this->event->title} - INOV360";
+                break;
             default:
                 $subject = "Notification : {$this->event->title} - Événement INOV360";
                 break;

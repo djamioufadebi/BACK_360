@@ -49,9 +49,7 @@ class UpdateServiceNoteRequest extends FormRequest
             'expiration_date' => ['nullable', 'after_or_equal:published_at'],
             'employees' => ['nullable', 'array', 'exists:employees,id'],
             'employees.*' => ['exists:employees,id'],
-            'document_path' => ['nullable'],
-            'employees_to_remove' => ['sometimes', 'array'],
-            'employees_to_remove.*' => ['exists:employees,id'],
+            'document_path' => ['nullable']
         ];
     }
 

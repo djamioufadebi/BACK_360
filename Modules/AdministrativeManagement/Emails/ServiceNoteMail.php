@@ -47,6 +47,9 @@ class ServiceNoteMail extends Mailable
             case 'published':
                 $subject = "Notification :Note de Service : {$this->note->title}";
                 break;
+            case 'cancelled':
+                $subject = "Annulation de la Note de Service : {$this->note->title}";
+                break;
             default:
                 $subject = "Notification : {$this->note->title} - Note de Service";
                 break;

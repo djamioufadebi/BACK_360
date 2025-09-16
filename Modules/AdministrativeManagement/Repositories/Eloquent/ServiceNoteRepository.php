@@ -19,7 +19,8 @@ class ServiceNoteRepository implements ServiceNoteInterface
 
     public function all(Request $request): AnonymousResourceCollection
     {
-        $query = ServiceNote::with(['recipients', 'document'])->orderBy('created_at', 'desc');
+        //On peut aussi group by status? ceux qui sont publishés et ceux qui ne sont pas publishés, actifs et inactifs
+        $query = ServiceNote::with(['recipients', 'document'])->orderBy('created_at', 'desc')->groupBy('status');
         $notes = customMultipleResearch(
             $query,
             $request->only([

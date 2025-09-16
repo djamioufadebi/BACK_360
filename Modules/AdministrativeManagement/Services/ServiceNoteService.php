@@ -44,60 +44,11 @@ class ServiceNoteService
 
         return $note->fresh(['recipients', 'document']);
     }
-    // public function createNote(array $data) : ServiceNote
-    // {
-    //     if (isset($data['document_path']) && $data['document_path'] instanceof UploadedFile) {
-    //         $document = $this->document_service->createDocument($data['document_path'], 'service_notes_attachments', $data['title']);
-    //         $data['document_path'] = $document->path;
-    //     } 
-    //     // elseif (isset($data['document_path']) && is_string($data['document_path'])) {
-    //     //     if (!Storage::disk('public')->exists($data['document_path'])) {
-    //     //         throw new Exception('Fichier joint introuvable.');
-    //     //     }
-    //     // }
-    //     $note = $this->service_note_repository->create($data);
 
-    //     //si la note est de type "public" on ajoute tous les employés
-    //     if ($data['audience_type'] === 'public') {
-    //         $this->addRecipients($note, $this->getAllEmployees());
-    //     } else {
-    //         if (isset($data['employees']) && count($data['employees']) > 0) {
-    //             $this->addRecipients($note, $data['employees']);
-    //         }
-    //     }
-
-    //     return $note->fresh(['recipients']);
-    // }
 
     protected function getAllEmployeeIds(): array
     {
         return Employee::all()->pluck('id')->toArray();
-    }
-
-    /**
-     * Gestion du téléchargement du fichier document_path
-     */
-    protected function handleFileUpload(UploadedFile $file): string
-    {
-            //je veux obtenir le nom, l'extension et la date
-            $originalName = $file->getClientOriginalName();
-            $extension = $file->getClientOriginalExtension();
-            $date = Carbon::now()->format('Ymd_His');
-
-            $fileName = sprintf(
-                '%s_%s.%s',
-                $date,
-                $originalName,
-                $extension
-            );
-
-            $path = Storage::disk('public')->putFileAs(
-                'service_notes_attachments',
-                $file,
-                $fileName
-            );
-
-            return $path;
     }
 
 
@@ -109,14 +60,6 @@ class ServiceNoteService
 
     public function updateNote(ServiceNote $note, array $data): ServiceNote
     {
-        // if (isset($data['document_path']) && $data['document_path'] instanceof UploadedFile) {
-        //     // Supprimer l'ancien fichier s'il existe
-        //     if ($note->document_path && Storage::disk('public')->exists($note->document_path)) {
-        //         Storage::disk('public')->delete($note->document_path);
-        //     }
-        //     $data['document_path'] = $this->handleFileUpload($data['document_path']);
-        // }
-
         $note->service_note_repository->update($note, $data);
         if (isset($data['employees'])) {
             $this->addRecipients($note, $data['employees']);
@@ -131,12 +74,8 @@ class ServiceNoteService
         return true;
     }
 
-    /**
-     * Envoi de notification via le service de notification
-     */
     public function sendNotification(ServiceNote $note, array $employees, string $action)
     {
-        // Récupération des employés findEmployees
         $employeesData = $this->findEmployees($employees);
         foreach ($employeesData as $employee) {
             $emailData = [
@@ -147,7 +86,8 @@ class ServiceNoteService
                 'employee_name' => trim("{$employee->first_name} {$employee->last_name}"),
                 'document_path' => $note->document_path,
                 'published_at' => $action === 'published' && $note->published_at ? $note->published_at->format('d/m/Y H:i') : null,
-                'expiration_date' =>  $action === 'published' && $note->expiration_date ? $note->expiration_date->format('d/m/Y H:i') : null
+                'expiration_date' =>  $action === 'published' && $note->expiration_date ? $note->expiration_date->format('d/m/Y H:i') : null,
+                'observation' => $action === 'cancelled' && $note->observation ? $note->observation : null
             ];
     
             Mail::to($employee->email)->queue(new ServiceNoteMail($note, $emailData));
@@ -170,23 +110,13 @@ class ServiceNoteService
      */
     public function publishNote(ServiceNote $note, array $data): ServiceNote
     {
-        if ($note->is_published) {
-            $note->update([
-                'published_at' => null,
-                'expiration_date' => null,
-                'status' => 'unpublished',
-                'is_published' => false,
-            ]);
-            $note->recipients()->detach();
-            return $note->fresh(['recipients']);
-        }
         $note->update([
             'published_at' => now(),
             'expiration_date' => $data['expiration_date'],
             'status' => 'published',
             'is_published' => true,
         ]);
-        
+
         $allRecipients = [];
 
         if (!empty($data['employees']) && isset($data['employees']) && count($data['employees']) > 0) {
@@ -200,6 +130,27 @@ class ServiceNoteService
             $this->sendNotification($note, $allRecipients, 'published');
         }
 
+        return $note->fresh(['recipients']);
+    }
+
+    /**
+     * Annule une note.
+     */
+    public function cancelNote(ServiceNote $note, array $data): ServiceNote
+    {
+        $data['observation'] = $data['observation'] ?? null;
+        $note->update([
+            'is_cancelled' => true,
+            'status' => 'cancelled',
+            'observation' => $data['observation'],
+        ]); 
+
+        // Envoyer une notification d'annulation à tous les destinataires
+        $allRecipients = $note->recipients()->pluck('employee_id')->toArray();
+        if (!empty($allRecipients)) {
+            $this->sendNotification($note, $allRecipients, 'cancelled');
+        }
+        
         return $note->fresh(['recipients']);
     }
 
@@ -225,7 +176,6 @@ class ServiceNoteService
         }
         return $note->fresh(['recipients']);
     }
-
 
     /**
      * Vérifie et désactive les notes expirées.
@@ -283,25 +233,13 @@ class ServiceNoteService
      */
     public function addRecipients(ServiceNote $note, array $employees): ServiceNote
     {
-        //Pour envoyer la notification d'ajout
-        //$this->sendNotification($note, $employees, 'added');
         $this->service_note_repository->attachRecipients($note, $employees);
         return $note->fresh('recipients');
     }
 
 
-    /**
-     * Supprime un ou plusieurs participants d'une note.
-     *
-     * @param ServiceNote $note La note concernée.
-     * @param array $participantUuids Les UUIDs des participants à supprimer.
-     * @return ServiceNote La note mise à jour sans les participants supprimés.
-     * @throws Exception Si aucun participant n'est trouvé.
-     */
     public function removeRecipients(ServiceNote $note, array $employees): ServiceNote
     {
-        //Pour envoyer la notification de retrait
-        //$this->sendNotification($note, $employees, 'removed');
         $this->service_note_repository->detachRecipients($note, $employees);
         return $note->fresh('recipients');
     }

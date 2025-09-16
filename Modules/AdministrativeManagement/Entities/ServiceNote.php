@@ -25,6 +25,8 @@ class ServiceNote extends Model
         'published_at',
         'expiration_date',
         'status',
+        'observation',
+        'is_cancelled',
         'created_by',
         'updated_by',
         'document_path'
@@ -37,6 +39,7 @@ class ServiceNote extends Model
         'audience_type' => 'string',
         'published_at' => 'datetime',
         'expiration_date' => 'datetime',
+        'is_cancelled' => 'boolean',
         'created_at' => 'datetime',
         'updated_at' => 'datetime'
     ];
@@ -56,21 +59,15 @@ class ServiceNote extends Model
         return $this->belongsTo(User::class, 'updated_by');
     }
 
-    /**
-     * Obtenir le nom de la colonne pour la résolution implicite du modèle de route.
-     * C'est la méthode clé pour le Route Model Binding par UUID.
-     *
-     * @return string
-     */
     public function getRouteKeyName(): string
     {
         return 'uuid';
     }
 
-
     public function document(): MorphMany
     {
         return $this->morphMany(Document::class, 'target');
     }
+
 
 }

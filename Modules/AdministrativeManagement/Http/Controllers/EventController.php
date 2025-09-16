@@ -10,6 +10,7 @@ use Symfony\Component\HttpFoundation\Response;
 use Modules\AdministrativeManagement\Entities\Event;
 use Modules\AdministrativeManagement\Entities\EventReport;
 use Modules\AdministrativeManagement\Services\EventService;
+use Modules\AdministrativeManagement\Http\Requests\CancelEventRequest;
 use Modules\AdministrativeManagement\Transformers\Event\EventResource;
 use Modules\AdministrativeManagement\Http\Requests\Event\StoreEventRequest;
 use Modules\AdministrativeManagement\Http\Requests\Event\UpdateEventRequest;
@@ -394,11 +395,27 @@ class EventController extends Controller
      */
     public function publish(PublishEventRequest $request, Event $event)
     {
-
         $event = $this->service->publishEvent($event, $request->validated());
         //personnaliser la réponse pour inclure le statut
         $message = $event->is_published ? 'Événement publié' : 'Événement dépublié';
         return successResponse($message, new EventResource($event));
+    }
+
+    /**
+     * @group Administration - Événements
+     *
+     * Annuler un événement
+     *
+     * Annule un événement en mettant is_cancelled à true.
+     *
+     * @authenticated
+     * @urlParam event string required L'UUID de l'événement. Exemple: 550e8400-e29b-41d4-a716-446655440000
+     * @bodyParam observation string required La raison de l'annulation. Exemple: "Réunion reportée".
+     */ 
+    public function cancel(CancelEventRequest $request,Event $event)
+    {
+        $event = $this->service->cancelEvent($event, $request->validated());
+        return successResponse('Événement annulé avec succès', new EventResource($event));
     }
 
     /**

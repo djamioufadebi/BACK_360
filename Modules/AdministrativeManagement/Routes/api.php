@@ -32,6 +32,9 @@ Route::prefix('v1')->middleware('auth:api')->group(function () {
         Route::put('{service_note}/add-recipients', [ServiceNoteController::class, 'addRecipients']);
         Route::put('{service_note}/remove-recipients', [ServiceNoteController::class, 'removeRecipients']);
         Route::put('{service_note}/publish', [ServiceNoteController::class, 'publish']);
+        //annuler
+        Route::put('{service_note}/cancel', [ServiceNoteController::class, 'cancel']);
+
         Route::put('{service_note}/disable', [ServiceNoteController::class, 'disable']);
         Route::put('{service_note}/archive', [ServiceNoteController::class, 'archive']);
     });
@@ -44,6 +47,8 @@ Route::prefix('v1')->middleware('auth:api')->group(function () {
     Route::prefix('announces')->group(function () {
         Route::get('{announce}/reports', [AnnounceController::class, 'reportList']);
         Route::put('{announce}/publish', [AnnounceController::class, 'publish']);
+        Route::put('{announce}/cancel', [AnnounceController::class, 'cancel']);
+
         Route::put('{announce}/disable', [AnnounceController::class, 'disable']);
         Route::put('{announce}/archive', [AnnounceController::class, 'archive']);
     });
@@ -54,6 +59,7 @@ Route::prefix('v1')->middleware('auth:api')->group(function () {
     Route::prefix('events')->group(function () {
        
         Route::put('{event}/publish', [EventController::class, 'publish']);
+        Route::put('{event}/cancel', [EventController::class, 'cancel']);
         Route::put('{event}/disable', [EventController::class, 'disable']);
         Route::put('{event}/complete', [EventController::class, 'complete']);
         Route::post('{event}/participants', [EventController::class, 'addParticipants']);

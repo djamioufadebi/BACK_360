@@ -13,7 +13,7 @@ use Modules\AdministrativeManagement\Services\AnnounceService;
 use Modules\AdministrativeManagement\Transformers\Announce\AnnounceResource;
 use Modules\AdministrativeManagement\Http\Requests\Announce\StoreAnnounceRequest;
 use Modules\AdministrativeManagement\Http\Requests\Announce\UpdateAnnounceRequest;
-
+use Modules\AdministrativeManagement\Http\Requests\CancelEventRequest;
 
 class AnnounceController extends Controller
 {
@@ -310,6 +310,36 @@ class AnnounceController extends Controller
         return successResponse('Annonce publiée avec succès', new AnnounceResource($announce));
     }
 
+    /**
+     * @group Administration - Annonces
+     *
+     * Annuler une annonce
+     *
+     * Annule une annonce en mettant is_active à false.
+     *
+     * @authenticated
+     * @urlParam slug string required Le slug de l'annonce. Exemple: mise-a-jour-systeme
+     * 
+     * @bodyParam observation string required L'observation de l'annulation. Exemple: Annonce reportée
+     *
+     * @response 200 {
+     *   "success": true,
+     *   "message": "Annonce annulée avec succès",
+     *   "data": {
+     *     "slug": "mise-a-jour-systeme",
+     *     "is_active": false
+     *   }
+     * }
+     * @response 404 {
+     *   "success": false,
+     *   "message": "Annonce non trouvée."
+     * }
+     */
+    public function cancel(CancelEventRequest $request, Announce $announce)
+    {
+        $announce = $this->service->cancelAnnounce($announce, $request->validated());
+        return successResponse('Annonce annulée avec succès', new AnnounceResource($announce));
+    }
 
     /**
      * @group Administration - Annonces

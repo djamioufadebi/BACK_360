@@ -4,9 +4,12 @@ namespace Modules\AdministrativeManagement\Services;
 
 use Illuminate\Support\Str;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Mail;
 use Modules\AdministrativeManagement\Entities\Announce;
+use Modules\AdministrativeManagement\Emails\AnnounceMail;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Modules\AdministrativeManagement\Repositories\Eloquent\AnnounceRepository;
+use Modules\HRManagement\Entities\Employee;
 
 class AnnounceService
 {
@@ -16,6 +19,31 @@ class AnnounceService
     public function getAllAnnounces(Request $request): AnonymousResourceCollection
     {
         return $this->repository->all($request);
+    }
+
+    public function sendNotification(Announce $announce, string $action)
+    {
+        $employeesData = Employee::whereIn('id', $this->getAllEmployeeIds())->get();
+        foreach ($employeesData as $employee) {
+            $emailData = [
+                'note_title' => $announce->title,
+                'content' => $announce->content,
+                'action' => $action,
+                'url' => url('/service-notes/' . $announce->uuid),
+                'employee_name' => trim("{$employee->first_name} {$employee->last_name}"),
+                'document_path' => $announce->document_path,
+                'published_at' => $action === 'published' && $announce->published_at ? $announce->published_at->format('d/m/Y H:i') : null,
+                'expiration_date' =>  $action === 'published' && $announce->expiration_date ? $announce->expiration_date->format('d/m/Y H:i') : null,
+                'observation' => $action === 'cancelled' && $announce->observation ? $announce->observation : null
+            ];
+    
+            Mail::to($employee->email)->queue(new AnnounceMail($announce, $emailData));
+        }
+    }
+
+    protected function getAllEmployeeIds(): array
+    {
+        return Employee::all()->pluck('id')->toArray();
     }
 
     public function createAnnounce(array $data): Announce
@@ -45,7 +73,6 @@ class AnnounceService
 
     public function publishAnnounce(Announce $announce)
     {
-        if (!$announce->is_published) {
             $announce->update([
                 'published_by' => auth()->id(),
                 'is_published' => true,
@@ -53,14 +80,23 @@ class AnnounceService
                 'publish_at' => now(),
                 'status' => 'published'
             ]);
-        } else {
-            $announce->update([
-                'published_by' => null,
-                'is_published' => false,
-                'publish_at' => null,
-                'status' => 'unpublished'
-            ]);
-        }
+
+        $this->sendNotification($announce, 'published');
+
+        return $announce;
+    }
+
+
+    public function cancelAnnounce(Announce $announce, array $data)
+    {
+        $data['observation'] = $data['observation'] ?? null;
+        $announce->update([
+            'is_cancelled' => true,
+            'status' => 'cancelled',
+            'observation' => $data['observation']
+        ]);
+
+        $this->sendNotification($announce, 'cancelled');
         return $announce;
     }
 

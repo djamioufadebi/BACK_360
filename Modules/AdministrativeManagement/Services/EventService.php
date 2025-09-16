@@ -84,6 +84,7 @@ class EventService
                 'description' => $event->description,
                 'url' => url('/events/' . $event->uuid),
                 'published_at' => $action === 'published' && $event->published_at ? $event->published_at->format('d/m/Y H:i') : null,
+                'observation' => $action === 'cancelled' ? $event->observation : null,
             ];
 
             Mail::to($employee->email)->queue(new EventMail($event, $emailData));
@@ -112,7 +113,6 @@ class EventService
 
     public function publishEvent(Event $event, array $data): Event
     {
-        if (!$event->is_published) {
             $event->update([
                 'published_by' => auth()->id(),
                 'is_published' => true,
@@ -129,16 +129,25 @@ class EventService
             if (!empty($allRecipients)) {
                 $this->sendNotification($event, $allRecipients, 'published');
             }
+        return $event->fresh('recipients');
+    }
 
-        }
-        else {
-            $event->update([
-                'status' => 'unpublished',
-                'is_published' => false,
-                'published_at' => null
-            ]);
-        }
-        
+
+    public function cancelEvent(Event $event, array $data): Event
+    {
+
+        $data['observation'] = $data['observation'] ?? null;
+        $event->update(
+            [
+                'is_cancelled' => true,
+                'is_active' => false,
+                'status' => 'cancelled',
+                'observation' => $data['observation'],
+            ]
+        );
+        $allRecipients = $event->recipients()->pluck('employee_id')->toArray();
+        $this->sendNotification($event, $allRecipients, 'cancelled');
+
         return $event->fresh('recipients');
     }
 

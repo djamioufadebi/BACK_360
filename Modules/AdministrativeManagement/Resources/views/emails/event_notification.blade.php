@@ -28,15 +28,13 @@
                 <p>Vous avez été ajouté(e) en tant que destinataire de l’événement : <strong>{{ $data['event_title'] }}</strong>.</p>
             @elseif ($data['action'] === 'removed')
                 <p>Vous avez été retiré(e) de la liste des destinataires de l’événement : <strong>{{ $data['event_title'] }}</strong>.</p>
-            @elseif ($data['action'] === 'published')
-                <p>L’événement : <strong>{{ $data['event_title'] }}</strong> a été publié.</p>
-            @elseif ($data['action'] === 'unpublished')
-                <p>L’événement : <strong>{{ $data['event_title'] }}</strong> a été déspublié.</p>
+            @elseif ($data['action'] === 'cancelled')
+                <p>L’événement : <strong>{{ $data['event_title'] }}</strong> a été annulé.</p>
             @endif
             
             @if ($data['action'] === 'added')
                 <p>Vous avez été ajouté(e) en tant que destinataire. Voici le contenu de l’événement :</p>
-                <div>{!! $data['description'] !!}</div>
+                <div>{!! str_limit($data['description'], 200) !!}</div>
                 <p>Pour consulter l’événement complet, cliquez sur ce lien : <a href="{{ $data['url'] }}">Voir l’événement</a></p>
             @elseif ($data['action'] === 'removed')
                 <p>Vous avez été retiré(e) de la liste des destinataires de cet événement.</p>
@@ -44,10 +42,13 @@
                 <p>Cet événement a été publié le <strong>{{ $data['published_at'] ?? 'non spécifié' }}</strong>.</p>
                 <p>Il expirera le <strong>{{ $data['expiration_date'] ?? 'non spécifié' }}</strong>.</p>
                 <p>Voici le contenu de l’événement :</p>
-                <div>{!! $data['description'] !!}</div>
+                <div>{!! str_limit($data['description'], 200) !!}</div>
+                
                 <p>Pour consulter l’événement complet, cliquez sur ce lien : <a href="{{ $data['url'] }}">Voir l’événement</a></p>
-            @elseif ($data['action'] === 'unpublished')
-                <p>Cet événement a été déspublié.</p>
+            @elseif ($data['action'] === 'cancelled')
+                <p>Cet événement a été annulé. </p>
+
+                <p>Observation : {{ str_limit($data['observation'], 200) }}</p>
             @endif
         </div>
         <div class="footer">

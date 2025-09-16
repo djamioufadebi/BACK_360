@@ -27,6 +27,8 @@ class Announce extends Model
         'expiration_date',
         'is_archived',
         'file_path',
+        'is_cancelled',
+        'observation',
         'created_by',
         'updated_by',
         'status',
@@ -41,6 +43,7 @@ class Announce extends Model
         'expiration_date' => 'datetime',
         'is_published' => 'boolean',
         'is_active' => 'boolean',
+        'is_cancelled' => 'boolean',
         'is_archived' => 'boolean',
         'created_at' => 'datetime',
         'updated_at' => 'datetime'

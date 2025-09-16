@@ -90,7 +90,8 @@
             
             @if ($data['action'] === 'added')
                 <p>Vous avez été ajouté(e) en tant que destinataire. Voici le contenu de la note :</p>
-                <p>{!! $data['content'] !!}</p>
+                {{-- limit content to 50 characters --}}
+                <p>{!! str_limit($data['content'], 50) !!}</p>
                 <p>Pour consulter la note complète, cliquez sur ce lien : <a href="{{ $data['url'] }}">Voir la note</a></p>
             @elseif ($data['action'] === 'removed')
                 <p>Vous avez été retiré(e) de la liste des destinataires de cette note.</p>
@@ -98,8 +99,13 @@
                 <p>Cette note a été publiée le <strong>{{ $data['published_at'] ?? 'non spécifié' }}</strong>.</p>
                 <p>Elle expirera le <strong>{{ $data['expiration_date'] ?? 'non spécifié' }}</strong>.</p>
                 <p>Voici le contenu de la note :</p>
-                <p>{!! $data['content'] !!}</p>
+                <p>{!! str_limit($data['content'], 50) !!}</p>
                 <p>Pour consulter la note complète, cliquez sur ce lien : <a href="{{ $data['url'] }}">Voir la note</a></p>
+
+            @elseif ($data['action'] === 'cancelled')
+                <p>Cette note a été annulée.</p>
+                {{-- limit observation to 50 characters --}}
+                <p>{!! str_limit($data['observation'], 50) !!}</p>
             @endif
         </div>
         <div class="footer">

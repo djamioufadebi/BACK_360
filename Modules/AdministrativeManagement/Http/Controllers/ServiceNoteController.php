@@ -8,6 +8,7 @@ use Symfony\Component\HttpFoundation\Response;
 use Modules\AdministrativeManagement\Entities\ServiceNote;
 use Modules\AdministrativeManagement\Services\ServiceNoteService;
 use Modules\AdministrativeManagement\Http\Requests\AddRecipientRequest;
+use Modules\AdministrativeManagement\Http\Requests\CancelServiceNoteRequest;
 use Modules\AdministrativeManagement\Http\Requests\RemoveRecipientRequest;
 use Modules\AdministrativeManagement\Http\Requests\Note\PublishNoteRequest;
 use Modules\AdministrativeManagement\Http\Requests\Note\StoreServiceNoteRequest;
@@ -165,12 +166,6 @@ class ServiceNoteController extends Controller
         return successResponse('Détails de la note', new ServiceNoteResource($service_note));
     }
     
-    /*public function show($uuid)
-    {
-        $services_notes = $this->service_note->findNoteByUuid($uuid);
-        $services_notes->loadMissing('recipients');
-        return successResponse('Détails de la note', new ServiceNoteResource($services_notes));
-    }*/
 
     /**
      * @group Administration - Notes de service
@@ -268,6 +263,30 @@ class ServiceNoteController extends Controller
         $publishedNote = $this->service_note_service->publishNote($service_note, $request->validated());
         $customMessage = $publishedNote->is_published ? 'Note publiée avec succès' : 'Note dépubliée avec succès';
         return successResponse($customMessage, new ServiceNoteResource($publishedNote));
+    }
+
+
+    /**
+     * @group Administration - Notes de service
+     *
+     * Annuler une note
+     *
+     * Annule une note en mettant is_cancelled à true.
+     *
+     * @authenticated
+     * @urlParam uuid string required L'UUID de la note. Exemple: 550e8400-e29b-41d4-a716-446655440000
+     * @bodyParam observation string required La raison de l'annulation. Exemple: "Note annulée par erreur"
+     *
+     * @response 200 {
+     *   "success": true,
+     *   "message": "Note annulée avec succès",
+     *   "data": ServiceNoteResource
+     * }
+     */
+    public function cancel(CancelServiceNoteRequest $request,ServiceNote $service_note)
+    {
+        $service_note = $this->service_note_service->cancelNote($service_note, $request->validated());
+        return successResponse('Note annulée avec succès', new ServiceNoteResource($service_note));
     }
 
 
