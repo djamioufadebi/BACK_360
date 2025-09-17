@@ -26,17 +26,12 @@ class DiscussionRepository implements DiscussionInterface
 
     public function all(Request $request): AnonymousResourceCollection
     {
-        $user = auth()->user();
-        if (!$user->target) {
-            throw new AuthorizationException('Accès non autorisé', 403);
-        }
-        $employeeId = $user->target->id;
-
+        //afficher les discussions des employés connectés, On renvoie les discussions auxquelles l'employé connecté est participant
         $query = Discussion::with(['employees', 'messages', 'messages.attachments'])
-            ->whereHas('employees', function ($q) use ($employeeId) {
-                $q->where('employee_id', $employeeId);
-            })
-            ->orderBy('created_at', 'desc');
+        ->whereHas('employees', function ($query) {
+            $query->where('employees.id', auth()->user()->target->id);
+        })
+        ->orderBy('created_at', 'desc');    
 
         $discussions = customMultipleResearch(
             $query,

@@ -28,6 +28,8 @@ class AnnounceResource extends JsonResource
             'visibility_scope' => $this->visibility_scope,
             'target_departments' => $this->target_departments,
             'is_published' => $this->is_published,
+            'observation' => $this->observation,
+            'is_cancelled' => $this->is_cancelled,
             'is_active' => $this->is_active,
             'is_archived' => $this->is_archived,
             'published_by' => $this->published_by,

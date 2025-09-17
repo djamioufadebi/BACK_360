@@ -30,7 +30,9 @@ class EventResource extends JsonResource
             'is_published' => $this->is_published,
             'published_at' => $this->published_at?->format('Y-m-d H:i:s'),
             'published_by' => $this->published_by,
-
+            'observation' => $this->observation,
+            'expiration_date' => $this->expiration_date?->format('Y-m-d H:i:s'),
+            'is_cancelled' => $this->is_cancelled,
             'is_active' => $this->is_active,
             'is_archived' => $this->is_archived,
             'archived_by' => $this->archived_by,
@@ -42,7 +44,6 @@ class EventResource extends JsonResource
             'host_id' => $this->host_id,
             'event_tags' => $this->event_tags,
             'host' => new EmployeeResource($this->whenLoaded('host')),
-            //'recipients' => EventRecipientResource::collection($this->whenLoaded('recipients')),
             'recipients' => $this->whenLoaded('recipients') ? EmployeeResource::collection($this->whenLoaded('recipients')) : [],
 
             'created_at' => $this->created_at?->format('Y-m-d H:i:s'),

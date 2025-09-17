@@ -23,12 +23,12 @@ use Modules\AdministrativeManagement\Repositories\Eloquent\DiscussionRepository;
 
 class DiscussionService
 {
+    
     public function __construct(
         protected DiscussionRepository $repository,
         protected FileService $fileService,
         protected NotificationService $notificationService
     ) {}
-
 
     public function authorizeDiscussionAccess(Discussion $discussion): void
     {
@@ -47,6 +47,12 @@ class DiscussionService
         if (!$discussion->employees->contains($employee->id)) {
             throw new AuthorizationException('Vous n\'avez pas accès à cette discussion.', 403);
         }
+    }
+
+    //getAllDiscussions
+    public function getAllDiscussions(Request $request): AnonymousResourceCollection
+    {
+        return $this->repository->all($request);
     }
 
     protected function getEmployeeByUser(): ?Employee
@@ -225,5 +231,6 @@ class DiscussionService
         }
         return $discussion->fresh(['employees']);
     }
+
 }
 

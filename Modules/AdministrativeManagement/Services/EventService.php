@@ -119,7 +119,7 @@ class EventService
                 'status' => 'published',
                 'published_at' => now()
             ]);
-            //il faut sync les recipients avec les employees s'ils sont fournis et s'ils existent déjà dans la table "event_recipients" dans la base de données
+           
             if (isset($data['employees']) && !empty($data['employees'])) {
                 $event->recipients()->sync($data['employees']);
             }
@@ -135,20 +135,24 @@ class EventService
 
     public function cancelEvent(Event $event, array $data): Event
     {
+        return DB::transaction(function () use ($event, $data) {
 
-        $data['observation'] = $data['observation'] ?? null;
-        $event->update(
-            [
-                'is_cancelled' => true,
-                'is_active' => false,
-                'status' => 'cancelled',
-                'observation' => $data['observation'],
-            ]
-        );
-        $allRecipients = $event->recipients()->pluck('employee_id')->toArray();
-        $this->sendNotification($event, $allRecipients, 'cancelled');
+            $data['observation'] = $data['observation'] ?? null;
+            $event->update(
+                [
+                    'published_at' => null,
+                    'expiration_date' => null,
+                    'is_cancelled' => true,
+                    'is_published' => false,
+                    'status' => 'cancelled',
+                    'observation' => $data['observation'],
+                ]
+            );
+            $allRecipients = $event->recipients()->pluck('employee_id')->toArray();
+            $this->sendNotification($event, $allRecipients, 'cancelled');
 
-        return $event->fresh('recipients');
+            return $event->fresh('recipients');
+        });
     }
 
     public function disableEvent(Event $event): Event

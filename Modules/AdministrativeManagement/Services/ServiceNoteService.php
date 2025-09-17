@@ -6,6 +6,7 @@ use Exception;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Storage;
@@ -76,12 +77,14 @@ class ServiceNoteService
 
     public function sendNotification(ServiceNote $note, array $employees, string $action)
     {
+
         $employeesData = $this->findEmployees($employees);
         foreach ($employeesData as $employee) {
             $emailData = [
                 'note_title' => $note->title,
                 'content' => $note->content,
                 'action' => $action,
+                //l'url de la note depuis le front-end
                 'url' => url('/service-notes/' . $note->uuid),
                 'employee_name' => trim("{$employee->first_name} {$employee->last_name}"),
                 'document_path' => $note->document_path,
@@ -138,20 +141,26 @@ class ServiceNoteService
      */
     public function cancelNote(ServiceNote $note, array $data): ServiceNote
     {
-        $data['observation'] = $data['observation'] ?? null;
-        $note->update([
-            'is_cancelled' => true,
-            'status' => 'cancelled',
-            'observation' => $data['observation'],
-        ]); 
+        return DB::transaction(function () use ($note, $data) {
+            $data['observation'] = $data['observation'] ?? null;
+            $note->update([
+                'published_at' => null,
+                'expiration_date' => null,
+                'is_cancelled' => true,
+                'is_published' => false,
+                'status' => 'cancelled',
+                'observation' => $data['observation'],
+            ]); 
 
-        // Envoyer une notification d'annulation à tous les destinataires
-        $allRecipients = $note->recipients()->pluck('employee_id')->toArray();
-        if (!empty($allRecipients)) {
-            $this->sendNotification($note, $allRecipients, 'cancelled');
-        }
-        
-        return $note->fresh(['recipients']);
+            // Envoyer une notification d'annulation à tous les destinataires
+            $allRecipients = $note->recipients()->pluck('employee_id')->toArray();
+            if (!empty($allRecipients) ) {
+                $this->sendNotification($note, $allRecipients, 'cancelled');
+            }
+            
+            return $note->fresh(['recipients']);
+
+        });
     }
 
     /**

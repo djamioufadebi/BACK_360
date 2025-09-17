@@ -55,13 +55,13 @@ class ServiceNoteMail extends Mailable
                 break;
         }
 
-
         return $this->subject($subject)
                     ->from('bp@coopdicpa.com')
                     ->view('administrativemanagement::emails.service_note_notification')
                     ->with([
-                        'data' => $this->data
-                    ]);
+                        'data' => $this->data,
+                        'note' => $this->note
+        ]);
 
     }
 }

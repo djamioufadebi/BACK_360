@@ -26,6 +26,8 @@ class ServiceNoteResource extends JsonResource
             'is_published' => $this->is_published,
             'expiration_date' => $this->expiration_date?->format('Y-m-d H:i:s'),
             'status' => $this->status,
+            'is_cancelled' => $this->is_cancelled,
+            'observation' => $this->observation,
             'documents' => DocumentResource::collection($this->whenLoaded('document')),
             'recipients' => EmployeeResource::collection($this->whenLoaded('recipients')),
             'created_at' => $this->created_at?->format('Y-m-d H:i:s'),

@@ -86,26 +86,34 @@
                 <p>Nous vous informons que vous avez été retiré(e) de la liste des destinataires de la note de service : <strong>{{ $data['note_title'] }}</strong>.</p>
             @elseif ($data['action'] === 'published')
                 <p>Nous vous informons que la note de service : <strong>{{ $data['note_title'] }}</strong> a été publiée.</p>
+                <p>Voici le contenu de la note :</p>
+                <p>{!! substr($data['content'], 0, 50) !!}</p>
+                <p>Pour consulter la note complète, cliquez sur ce lien : <a href="{{ $data['url'] }}">Voir la note</a></p>
+            @elseif ($data['action'] === 'cancelled')
+                <p>Nous vous informons que la note de service : <strong>{{ $data['note_title'] }}</strong> a été annulée.</p>
+                <p>Voici l'observation :</p>
+                <p>{!!  substr($data['observation'], 0, 50) !!}</p>
             @endif
             
             @if ($data['action'] === 'added')
                 <p>Vous avez été ajouté(e) en tant que destinataire. Voici le contenu de la note :</p>
-                {{-- limit content to 50 characters --}}
-                <p>{!! str_limit($data['content'], 50) !!}</p>
-                <p>Pour consulter la note complète, cliquez sur ce lien : <a href="{{ $data['url'] }}">Voir la note</a></p>
+                <p>{!! substr($data['content'], 0, 50) !!}</p>
+                {{-- <p>Pour consulter la note complète, cliquez sur ce lien : <a href="{{ $data['url'] }}">Voir la note</a></p> --}}
             @elseif ($data['action'] === 'removed')
                 <p>Vous avez été retiré(e) de la liste des destinataires de cette note.</p>
             @elseif ($data['action'] === 'published')
                 <p>Cette note a été publiée le <strong>{{ $data['published_at'] ?? 'non spécifié' }}</strong>.</p>
                 <p>Elle expirera le <strong>{{ $data['expiration_date'] ?? 'non spécifié' }}</strong>.</p>
                 <p>Voici le contenu de la note :</p>
-                <p>{!! str_limit($data['content'], 50) !!}</p>
-                <p>Pour consulter la note complète, cliquez sur ce lien : <a href="{{ $data['url'] }}">Voir la note</a></p>
-
+                <p>{!! substr($data['content'], 0, 50) !!}</p>
+                {{-- <p>Pour consulter la note complète, cliquez sur ce lien : <a href="{{ $data['url'] }}">Voir la note</a></p> --}}
             @elseif ($data['action'] === 'cancelled')
                 <p>Cette note a été annulée.</p>
-                {{-- limit observation to 50 characters --}}
-                <p>{!! str_limit($data['observation'], 50) !!}</p>
+                <p>{!! substr($data['observation'], 0, 50) !!}</p>
+            @endif
+            {{-- Lien du fichier s'il y en a un --}}
+            @if ($data['document_path'])
+                <p>Pour consulter le fichier, cliquez sur ce lien : <a href="{{ $data['document_path'] }}">Voir le fichier</a></p>
             @endif
         </div>
         <div class="footer">
