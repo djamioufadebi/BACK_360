@@ -6,6 +6,7 @@ use Carbon\Carbon;
 use Modules\HRManagement\Enums\MaritalStatuses;
 use Illuminate\Http\Resources\Json\JsonResource;
 use Modules\AccessManagement\Transformers\UserResource;
+use Modules\FileManagement\Transformers\DocumentResource;
 use Modules\HRManagement\Transformers\Department\DepartmentResource;
 
 class EmployeeResource extends JsonResource
@@ -32,6 +33,7 @@ class EmployeeResource extends JsonResource
             'address' => $this->address,
             'seniority' => $this->seniority?->format('Y-m-d H:i:s'),
             'picture_path' => $this->picture_path,
+            'documents' => DocumentResource::collection($this->whenLoaded('document')),
             'nationality' => $this->nationality,
             'contact_person' => $this->contact_person,
             'active' => $this->active,
