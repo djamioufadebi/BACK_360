@@ -37,7 +37,6 @@ class EventReportResource extends JsonResource
             'validated_at' => $this->validated_at?->format('Y-m-d H:i:s'),
             'validated_by' => new UserResource($this->whenLoaded('validator')),
             'documents' => DocumentResource::collection($this->whenLoaded('document')),
-            //'attendance_sheet' => $this->attendance_sheet ?? null,
             'created_at' => $this->created_at?->format('Y-m-d H:i:s'),
             'updated_at' => $this->updated_at?->format('Y-m-d H:i:s'),
             'created_by' => new UserResource($this->whenLoaded('creator')),

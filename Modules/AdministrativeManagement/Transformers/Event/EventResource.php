@@ -23,7 +23,6 @@ class EventResource extends JsonResource
             'uuid' => $this->uuid,
             'title' => $this->title,
             'description' => $this->description,
-            'documents' => DocumentResource::collection($this->whenLoaded('document')),
             'type' => $this->type,
             'status' => $this->status,
             'is_started' => $this->is_started,
@@ -44,8 +43,8 @@ class EventResource extends JsonResource
             'host_id' => $this->host_id,
             'event_tags' => $this->event_tags,
             'host' => new EmployeeResource($this->whenLoaded('host')),
+            'documents' => DocumentResource::collection($this->whenLoaded('document')),
             'recipients' => $this->whenLoaded('recipients') ? EmployeeResource::collection($this->whenLoaded('recipients')) : [],
-
             'created_at' => $this->created_at?->format('Y-m-d H:i:s'),
             'updated_at' => $this->updated_at?->format('Y-m-d H:i:s'),
             'created_by' => new UserResource($this->whenLoaded('creator')),

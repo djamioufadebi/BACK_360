@@ -4,12 +4,14 @@ namespace Modules\MailManagement\Repositories\Eloquent;
 
 use Illuminate\Http\Request;
 use App\Traits\DynamicQueryTrait;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Modules\MailManagement\Entities\Contact;
 use Modules\MailManagement\Entities\MailItem;
 use Modules\MailManagement\Entities\MailAssignment;
 use Modules\MailManagement\Entities\MailAttachment;
 use Modules\MailManagement\Entities\MailHistoryLog;
+use Modules\FileManagement\Services\DocumentService;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Modules\MailManagement\Transformers\MailItem\MailItemResource;
@@ -17,11 +19,13 @@ use Modules\MailManagement\Repositories\Contracts\MailItemInterface;
 
 class MailItemRepository implements MailItemInterface
 {
+
+    public function __construct(protected DocumentService $document_service) {}
     use DynamicQueryTrait;
 
     public function all(Request $request): AnonymousResourceCollection
     {
-        $query = MailItem::with(['sender', 'recipient', 'attachments', 'assignments', 'historyLogs']);
+        $query = MailItem::with(['sender', 'recipient', 'attachments', 'assignments', 'historyLogs', 'document']);
 
         // Définir les colonnes recherchables
         $searchableColumns = [
@@ -67,19 +71,73 @@ class MailItemRepository implements MailItemInterface
 
     public function create(array $data): MailItem
     {
-        return MailItem::create($data);
+        return DB::transaction(function () use ($data) {
+            $mailItem = MailItem::create($data);
+            if (isset($data['document_path']) && $data['document_path']) {
+                foreach ($data['document_path'] as $document_path) {
+                    $this->document_service->createDocument($mailItem, $document_path, 'mail_items_attachments');
+                    MailAttachment::create([
+                        'mail_id' => $mailItem->id,
+                        'file_path' => $document_path,
+                        'file_name' => $document_path
+                        ]);
+                }
+            }
+            return $mailItem->fresh(['attachments', 'sender', 'recipient', 'assignments', 'historyLogs', 'document']);
+        });
     }
 
     public function update(MailItem $mailItem, array $data): MailItem
     {
-        $mailItem->update($data);
-        return $mailItem;
+        return DB::transaction(function () use ($mailItem, $data) {
+            // Mise à jour des données de la note de service
+            $mailItem->update($data);
+
+            // Gestion du document
+            $existingDocument = $mailItem->document()->first();
+            
+            if (isset($data['attachments']) && $data['attachments']) {
+                foreach ($data['attachments'] as $attachment) {    
+                    $document = $this->document_service->updateDocument(
+                        $existingDocument,  
+                        $mailItem,      
+                        $attachment,  
+                        'mail_items_attachments'  
+                    );
+                    MailAttachment::create([
+                        'mail_id' => $mailItem->id,
+                        'file_path' => $document->document_path,
+                        'file_name' => $document->document_title
+                    ]);
+                }
+            } elseif ($existingDocument) {
+                $this->document_service->deleteDocument($existingDocument, 'mail_items_attachments');
+                MailAttachment::where('mail_id', $mailItem->id)->delete(); 
+            }
+
+            return $mailItem->fresh(['attachments', 'sender', 'recipient', 'assignments', 'historyLogs', 'document']);
+        });
     }
 
     public function delete(MailItem $mailItem): bool
     {
-        $mailItem->delete();
-        return true;
+        return DB::transaction(function () use ($mailItem) {
+            // Supprimer les pièces jointes (MailAttachment) d'abord
+            $attachments = MailAttachment::where('mail_id', $mailItem->id)->get();
+            foreach ($attachments as $attachment) {
+                $document = $attachment->document()->first();
+                if ($document) {
+                    $this->document_service->deleteDocument($document, 'mail_items_attachments');
+                }
+                $attachment->delete();
+            }
+            $mailItemDocument = $mailItem->document()->first();
+            if ($mailItemDocument) {
+                $this->document_service->deleteDocument($mailItemDocument, 'mail_items_attachments');
+            }
+            $mailItem->delete();
+            return true;
+        });
     }
 
     public function findByReferenceCode(string $referenceCode): ?MailItem
@@ -90,7 +148,7 @@ class MailItemRepository implements MailItemInterface
     public function findByUuid(string $uuid): MailItem
     {
 
-        $mailItem = MailItem::with(['attachments', 'assignments', 'historyLogs', 'sender', 'recipient'])
+        $mailItem = MailItem::with(['attachments', 'assignments', 'historyLogs', 'sender', 'recipient', 'document'])
             ->where('uuid', $uuid)->first();
 
         if (!$mailItem) {
@@ -109,42 +167,5 @@ class MailItemRepository implements MailItemInterface
         return $contact;
     }
 
-    public function attachFile($mailId, $filePath, $fileName): MailAttachment
-    {
-        return MailAttachment::create([
-            'mail_id' => $mailId,
-            'file_path' => $filePath,
-            'file_name' => $fileName,
-        ]);
-    }
-
-    /*public function createAssignment($mailId, $assignedTo, $status, $deadline): MailAssignment
-    {
-        return MailAssignment::create([
-            'mail_id' => $mailId,
-            'assigned_to' => $assignedTo,
-            'status' => $status,
-            'deadline' => $deadline,
-        ]);
-    }
-
-    public function createHistoryLog($mailId, $action, $doneBy, $doneAt, $remarks): MailHistoryLog
-    {
-        return MailHistoryLog::create([
-            'mail_id' => $mailId,
-            'action' => $action,
-            'done_by' => $doneBy,
-            'done_at' => $doneAt,
-            'remarks' => $remarks,
-        ]);
-    }
-
-    public function attachFile($mailId, $filePath, $fileName): MailAttachment
-    {
-        return MailAttachment::create([
-            'mail_id' => $mailId,
-            'file_path' => $filePath,
-            'file_name' => $fileName,
-        ]);
-    }*/
+   
 }

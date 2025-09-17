@@ -26,7 +26,7 @@ class AnnounceService
         $employeesData = Employee::whereIn('id', $this->getAllEmployeeIds())->get();
         foreach ($employeesData as $employee) {
             $emailData = [
-                'note_title' => $announce->title,
+                'announce_title' => $announce->title,
                 'content' => $announce->content,
                 'action' => $action,
                 'url' => url('/service-notes/' . $announce->uuid),
@@ -36,7 +36,7 @@ class AnnounceService
                 'expiration_date' =>  $action === 'published' && $announce->expiration_date ? $announce->expiration_date->format('d/m/Y H:i') : null,
                 'observation' => $action === 'cancelled' && $announce->observation ? $announce->observation : null
             ];
-    
+
             Mail::to($employee->email)->queue(new AnnounceMail($announce, $emailData));
         }
     }
@@ -91,6 +91,9 @@ class AnnounceService
     {
         $data['observation'] = $data['observation'] ?? null;
         $announce->update([
+            'is_published' => false,
+            'publish_at' => null,
+            'expiration_date' => null,
             'is_cancelled' => true,
             'status' => 'cancelled',
             'observation' => $data['observation']

@@ -21,7 +21,7 @@ class EventReportRepository implements EventReportInterface
     
     public function getAllReports(Event $event): AnonymousResourceCollection
     {
-        $query = EventReport::with(['event'])
+        $query = EventReport::with(['event', 'document'])
             ->where('event_id', $event->id) 
             ->orderBy('created_at', 'desc');
 
@@ -72,7 +72,7 @@ class EventReportRepository implements EventReportInterface
             if (isset($data['attendance_sheet']) && $data['attendance_sheet']) {
                $this->document_service->createDocument($report, $data['attendance_sheet'], 'event_reports_attachments');
             }
-            return $report;
+            return $report->fresh(['document']);
         });
     }
 
@@ -107,7 +107,7 @@ class EventReportRepository implements EventReportInterface
             } elseif ($existingAttendanceSheet) {
                 $this->document_service->deleteDocument($existingAttendanceSheet, 'event_reports_attachments');
             }
-            return $report->fresh(); 
+            return $report->fresh(['document']); 
         });
     }
 
@@ -118,10 +118,8 @@ class EventReportRepository implements EventReportInterface
             if ($report->document()->first()) {
                 $this->document_service->deleteDocument($report->document()->first(), 'event_reports_attachments');
             }
-            if ($report->attendance_sheet()->first()) {
-                $this->document_service->deleteDocument($report->attendance_sheet()->first(), 'event_reports_attachments');
-            }
             return true;
         });
     }
+    
 }

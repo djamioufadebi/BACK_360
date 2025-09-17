@@ -13,7 +13,6 @@ class Contact extends Model
     use HasFactory, HasUuid, TrackUser;
 
     protected $fillable = [
-        'uuid',
         'full_name',
         'type',
         'function',
@@ -29,8 +28,6 @@ class Contact extends Model
     ];
 
     protected $casts = [
-        'uuid' => 'string',
-        'type' => 'string',
         'created_at' => 'datetime',
         'updated_at' => 'datetime',
     ];

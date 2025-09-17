@@ -7,11 +7,13 @@ use App\Traits\HasUuid;
 use App\Traits\TrackUser;
 use Illuminate\Database\Eloquent\Model;
 use Modules\MailManagement\Entities\Contact;
+use Modules\FileManagement\Entities\Document;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Modules\MailManagement\Entities\MailAssignment;
 use Modules\MailManagement\Entities\MailAttachment;
 use Modules\MailManagement\Entities\MailHistoryLog;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\MorphMany;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 
 
@@ -74,6 +76,11 @@ class MailItem extends Model
     public function editor()
     {
         return $this->belongsTo(User::class, 'updated_by');
+    }
+
+    public function document(): MorphMany
+    {
+        return $this->morphMany(Document::class, 'target');
     }
 
     /**

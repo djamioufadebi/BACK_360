@@ -20,7 +20,6 @@ class MailHistoryLog extends Model
         'done_at' => 'datetime',
         'created_at' => 'datetime',
         'updated_at' => 'datetime',
-        'action' => 'string',
     ];
 
     public function mail(): BelongsTo

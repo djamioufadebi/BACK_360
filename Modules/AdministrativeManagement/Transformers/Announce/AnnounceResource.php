@@ -19,7 +19,6 @@ class AnnounceResource extends JsonResource
     {
         return [
             'uuid' => $this->uuid,
-
             'title' => $this->title,
             'slug' => $this->slug,
             'content' => $this->content,
