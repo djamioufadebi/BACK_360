@@ -70,6 +70,11 @@ class DiscussionService
         return $employee;
     }
 
+    protected function findEmployees(array $employeeIds): Collection
+    {
+        return Employee::whereIn('id', $employeeIds)->get();
+    }
+
 
     public function sendNotification(Discussion $discussion, array $employees, string $action)
     {
