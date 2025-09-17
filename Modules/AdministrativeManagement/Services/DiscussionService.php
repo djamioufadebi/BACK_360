@@ -180,7 +180,6 @@ class DiscussionService
         return $message->load('attachments');
     }
 
-
     public function addParticipants(Discussion $discussion, array $employees)
     {
         $this->sendNotification($discussion, $employees, 'added');
@@ -200,14 +199,12 @@ class DiscussionService
         return $discussion->load('employees');
     }
 
-
     public function searchMessages(Discussion $discussion, string $query): Collection
     {
         return $discussion->messages()
             ->where('content', 'like', "%{$query}%")
             ->get();
     }
-
 
     public function archiveDiscussion(Discussion $discussion): Discussion
     {

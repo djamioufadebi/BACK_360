@@ -47,7 +47,7 @@ class UpdateEmployeeRequest extends FormRequest
             'sex' => 'nullable|in:M,F',
             'address' => 'nullable|string|max:255',
             'seniority' => 'nullable|date',
-            'picture_path' => 'nullable|string|max:255',
+            'picture_path' => 'nullable|file|mimes:jpeg,png,jpg,gif,svg|max:2048',
             'nationality' => 'nullable|string|max:50',
             'contact_person' => 'nullable|string|max:100',
             'active' => 'nullable|boolean',
@@ -71,6 +71,10 @@ class UpdateEmployeeRequest extends FormRequest
             'matricule.string' => 'Le matricule doit être une chaîne de caractères.',
             'matricule.max' => 'Le matricule ne doit pas dépasser 100 caractères.',
             'matricule.unique' => 'Ce matricule est déjà utilisé.',
+
+            'picture_path.mimes' => 'La photo doit être une image jpeg, png, jpg, gif, ou svg.',
+            'picture_path.max' => 'La photo ne doit pas dépasser 2048 kilo-octets.',
+            'picture_path.file' => 'La photo doit être un fichier.',
 
             'cnss_number.required' => 'Le numéro CNSS est obligatoire.',
             'cnss_number.string' => 'Le numéro CNSS doit être une chaîne de caractères.',

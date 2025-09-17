@@ -9,17 +9,19 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Modules\HRManagement\Entities\Employee;
+
+use Modules\FileManagement\Services\DocumentService;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Modules\HRManagement\Repositories\Eloquent\EmployeeRepository;
 
 class EmployeeService
 {
-    public function __construct(protected EmployeeRepository $employee_repository) {}
+    public function __construct(protected EmployeeRepository $employee_repository, protected DocumentService $document_service) {}
 
     public function storeEmployee(array $data)
     {
         return DB::transaction(function () use ($data) {
-            // Créer l'employé avec department_uuid
+
             $employee = $this->employee_repository->create($data);
 
             // Si system_access est true, créer un utilisateur associé
@@ -105,10 +107,15 @@ class EmployeeService
 
     public function deleteEmployee(Employee $employee)
     {
-        //Supprimer l'utilisateur associé si system_access est true
-        if ($employee->user) {
-            $employee->user->delete();
-        }
-        return $employee->delete();
+        return DB::transaction(function () use ($employee) {
+            if ($employee->user) {
+                $employee->document()->detach();
+                if ($employee->document()->first()) {
+                    $this->document_service->deleteDocument($employee->document()->first(), 'employees_pictures');
+                }
+                $employee->user->delete();
+            }
+            return $employee->delete();
+        });
     }
 }

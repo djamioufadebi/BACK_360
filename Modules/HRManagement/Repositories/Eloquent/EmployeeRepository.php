@@ -4,8 +4,10 @@ namespace Modules\HRManagement\Repositories\Eloquent;
 
 use Illuminate\Http\Request;
 use App\Traits\DynamicQueryTrait;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Modules\HRManagement\Entities\Employee;
+use Modules\FileManagement\Services\DocumentService;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Modules\HRManagement\Transformers\Employee\EmployeeResource;
@@ -13,6 +15,8 @@ use Modules\HRManagement\Repositories\Contracts\EmployeeRepositoryInterface;
 
 class EmployeeRepository implements EmployeeRepositoryInterface
 {
+    public function __construct(protected DocumentService $document_service) {}
+
     use DynamicQueryTrait;
     public function all(Request $request): AnonymousResourceCollection
     {
@@ -48,10 +52,15 @@ class EmployeeRepository implements EmployeeRepositoryInterface
         return EmployeeResource::collection($employees);
     }
 
-
     public function create($data): Employee
     {
-        return Employee::create($data);
+        return DB::transaction(function () use ($data) {
+            $employee = Employee::create($data);
+            if (isset($data['picture_path']) && $data['picture_path']) {
+                $this->document_service->createDocument($employee, $data['picture_path'], 'employees_pictures');
+            }
+            return $employee;
+        });
     }
 
     public function findByUuid($uuid): Employee
@@ -74,13 +83,37 @@ class EmployeeRepository implements EmployeeRepositoryInterface
 
     public function update(Employee $employee, $data): Employee
     {
+        return DB::transaction(function () use ($employee, $data) {
         $employee->update($data);
 
+        // Gestion du document
+        $existingDocument = $employee->document()->first();
+            
+        if (isset($data['document_path']) && $data['document_path']) {
+            $this->document_service->updateDocument(
+                $existingDocument,  
+                $employee,      
+                $data['document_path'],  
+                'employees_pictures'  
+            );
+        } elseif ($existingDocument) {
+            // Suppression du document si aucun fichier n'est spécifié
+            $this->document_service->deleteDocument($existingDocument, 'employees_pictures');
+        }
         return $employee;
+        });
     }
 
     public function delete(Employee $employee): bool
     {
-        return $employee->delete();
+        return DB::transaction(function () use ($employee) {
+            $employee->delete();
+            $employee->document()->detach();
+            if ($employee->document()->first()) {
+                $this->document_service->deleteDocument($employee->document()->first(), 'employees_pictures');
+            }
+            return true;
+        });
     }
+    
 }

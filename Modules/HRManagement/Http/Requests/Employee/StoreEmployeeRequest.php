@@ -46,7 +46,8 @@ class StoreEmployeeRequest extends FormRequest
             'sex' => 'nullable|in:M,F',
             'address' => 'nullable|string',
             'seniority' => 'nullable',
-            'picture_path' => 'nullable|string|max:255',
+            //fichier
+            'picture_path' => 'nullable|file|mimes:jpeg,png,jpg,gif,svg|max:2048',
             'nationality' => 'nullable|string|max:50',
             'contact_person' => 'nullable|string|max:100',
             'active' => 'required|boolean',
@@ -72,6 +73,12 @@ class StoreEmployeeRequest extends FormRequest
             'matricule.string' => 'Le matricule doit être une chaîne de caractères.',
             'matricule.max' => 'Le matricule ne doit pas dépasser 100 caractères.',
             'matricule.unique' => 'Ce matricule est déjà utilisé.',
+            'picture_path.required' => 'La photo est obligatoire.',
+            'picture_path.mimes' => 'La photo doit être une image.',
+            'picture_path.max' => 'La photo ne doit pas dépasser 2048 kilo-octets.',
+            'picture_path.file' => 'La photo doit être un fichier.',
+            'picture_path.max' => 'La photo ne doit pas dépasser 2048 kilo-octets.',
+            
 
             'roles.required' => 'Le rôle est obligatoire si l\'accès au système est activé.',
             'roles.*.exists' => 'Le rôle n\'existe pas.',

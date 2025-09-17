@@ -7,10 +7,12 @@ use App\Traits\HasUuid;
 use App\Traits\TrackUser;
 use Illuminate\Database\Eloquent\Model;
 use Modules\HRManagement\Entities\Group;
+use Modules\FileManagement\Entities\Document;
 use Modules\HRManagement\Entities\Department;
 use Illuminate\Database\Eloquent\Relations\MorphOne;
 use Modules\AdministrativeManagement\Entities\Event;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\MorphMany;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Modules\AdministrativeManagement\Entities\Discussion;
@@ -111,6 +113,11 @@ class Employee extends Model
     public function getRouteKeyName(): string
     {
         return 'uuid'; 
+    }
+
+    public function document(): MorphMany
+    {
+        return $this->morphMany(Document::class, 'target');
     }
 
 }
