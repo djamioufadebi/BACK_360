@@ -175,43 +175,6 @@ class DiscussionController extends Controller
     }
 
 
-    /**
-     * @group Administration - Discussions
-     * @subgroup Gestion des participants
-     *
-     * Supprimer un ou plusieurs participants d'une discussion
-     *
-     * Supprime un ou plusieurs participants d'une discussion en utilisant leurs UUIDs.
-     *
-     * @authenticated
-     * @urlParam discussion string required L'UUID de la discussion. Exemple: 550e8400-e29b-41d4-a716-446655440000
-     * @bodyParam employees array required Les UUIDs des employés à supprimer. Exemple: ["550e8400-e29b-41d4-a716-446655440001", "2d8833aa-9fab-4..."]
-     *
-     * @response 200 {
-     * "success": true,
-     * "message": "Participant supprimé",
-     * "data": { "uuid": "550e8400-e29b-41d4-a716-446655440000", "title": "Discussion de test", "employees": [{ "uuid": "550e8400-e29b-41d4-a716-446655440000", "first_name": "John", "last_name": "Doe" }] }
-     * }
-     * @response 404 {
-     * "success": false,
-     * "message": "Discussion ou participant non trouvé."
-     * }
-     * @response 401 {
-     * "success": false,
-     * "message": "Non autorisé."
-     * }
-     * @response 422 {
-     * "success": false,
-     * "message": "Validation error",
-     * "errors": {...}
-     * }
-     */
-    public function removeParticipant(RemoveFromDiscussionRequest $request, Discussion $discussion)
-    {
-        $discussion = $this->discussion_service->removeParticipant($discussion, $request->validated()['employees']);
-        return successResponse('Participant supprimé', new DiscussionResource($discussion));
-    }
-
 
     /**
      * @group Administration - Discussions
@@ -241,7 +204,7 @@ class DiscussionController extends Controller
      */
     public function removeParticipants(RemoveFromDiscussionRequest $request, Discussion $discussion,)
     {
-        $discussion = $this->discussion_service->removeParticipant($discussion, $request->validated()['employees']);
+        $discussion = $this->discussion_service->removeParticipant($discussion, $request->validated());
         return successResponse('Participants supprimés', new DiscussionResource($discussion));
     }
 

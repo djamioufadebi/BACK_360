@@ -80,7 +80,6 @@ Route::prefix('v1')->middleware('auth:api')->group(function () {
         Route::put('{discussion}/disable', [DiscussionController::class, 'disable']);
         Route::put('{discussion}/archive', [DiscussionController::class, 'archive']);
         Route::post('{discussion}/participants', [DiscussionController::class, 'addParticipants']);
-        Route::delete('{discussion}/participants/{employee}', [DiscussionController::class, 'removeParticipant']);
         Route::delete('{discussion}/participants', [DiscussionController::class, 'removeParticipants']);
 
         // Routes imbriquées pour les Messages

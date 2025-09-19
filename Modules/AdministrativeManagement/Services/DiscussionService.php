@@ -192,12 +192,12 @@ class DiscussionService
 
     public function removeParticipant(Discussion $discussion, array $employees)
     {
-        $this->sendNotification($discussion, $employees, 'removed');
-        // seul un particpant peut supprimer des participants
         $this->authorizeDiscussionAccess($discussion);
         $discussion->employees()->detach($employees);
+        //$this->sendNotification($discussion, $employees, 'removed');
         return $discussion->load('employees');
     }
+
 
     public function searchMessages(Discussion $discussion, string $query): Collection
     {
