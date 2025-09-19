@@ -11,7 +11,7 @@ use Modules\AdministrativeManagement\Entities\Message;
 use Modules\AdministrativeManagement\Entities\Discussion;
 use Modules\AdministrativeManagement\Services\DiscussionService;
 use Modules\AdministrativeManagement\Http\Requests\SearchMessagesRequest;
-use Modules\AdministrativeManagement\Http\Requests\AddParticipantsRequest;
+use Modules\AdministrativeManagement\Http\Requests\Discussion\AddParticipantsRequest;
 use Modules\AdministrativeManagement\Transformers\Message\MessagesResource;
 use Modules\AdministrativeManagement\Http\Requests\Message\SendMessageRequest;
 use Modules\AdministrativeManagement\Transformers\Discussion\DiscussionResource;
@@ -170,7 +170,7 @@ class DiscussionController extends Controller
      */
     public function addParticipants(AddParticipantsRequest $request, Discussion $discussion)
     {
-                $discussion = $this->discussion_service->addParticipants($discussion, $request->validated('employees'));
+        $discussion = $this->discussion_service->addParticipants($discussion, $request->validated('employees'));
         return successResponse('Participants ajoutés', new DiscussionResource($discussion));
     }
 

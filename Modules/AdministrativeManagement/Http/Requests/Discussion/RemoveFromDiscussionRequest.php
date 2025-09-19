@@ -32,20 +32,18 @@ class RemoveFromDiscussionRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'employees' => 'required|array|min:1|exists:employees,uuid',
-            'employees.*' => 'required|string',
+            'employees' => 'required|array|min:1',
+            'employees.*' => ['exists:employees,id'],
         ];
     }
 
     public function messages(): array
     {
         return [
-            'employees.required' => 'Les UUIDs des employés sont requis.',
+            'employees.required' => 'Au moins un employé doit être sélectionné.',
             'employees.array' => 'Les UUIDs des employés doivent être un tableau.',
             'employees.min' => 'Au moins un UUID d\'employé est requis.',
-            'employees.exists' => 'Un ou plusieurs employés n\'existent pas.',
-            'employees.*.required' => 'Un UUID d\'employé est requis.',
-            'employees.*.string' => 'Les UUIDs d\'employé doivent être une chaîne de caractères.',
+            'employees.exists' => 'Un ou plusieurs employés spécifiés n\'existent pas.',
         ];
     }
 }
