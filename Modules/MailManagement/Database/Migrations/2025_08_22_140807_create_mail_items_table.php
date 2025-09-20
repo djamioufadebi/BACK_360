@@ -31,10 +31,7 @@ return new class extends Migration
             $table->dateTime('date_sent')->nullable();
             $table->dateTime('date_received')->nullable();
             $table->longText('content')->nullable(false);
-            // Futures améliorations
             $table->string('status', 50)->nullable()->default('draft');
-            /*$table->dateTime('deadline')->nullable();
-            $table->boolean('is_active')->nullable()->default(true);*/
             $table->json('metadata')->nullable();
             $table->unsignedBigInteger('created_by')->nullable();
             $table->unsignedBigInteger('updated_by')->nullable();

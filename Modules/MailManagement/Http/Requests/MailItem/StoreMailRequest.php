@@ -3,6 +3,7 @@
 namespace Modules\MailManagement\Http\Requests\MailItem;
 
 use Illuminate\Foundation\Http\FormRequest;
+use Modules\HRManagement\Entities\Employee;
 use Modules\MailManagement\Entities\Contact;
 
 class StoreMailRequest extends FormRequest
@@ -22,7 +23,7 @@ class StoreMailRequest extends FormRequest
 
             $this->merge([
                 'sender_id' => $sender,
-                'recipient_id' => $recipient
+                'recipient_id' => $recipient,
             ]);
         }
     }
@@ -32,7 +33,7 @@ class StoreMailRequest extends FormRequest
         return [
             'subject' => 'required|string',
             'reference_code' => 'required|string',
-            'mail_type' => 'required|string',
+            'mail_type' => 'required|string|in:outgoing,incoming',
             'priority' => 'required|string',
             'confidentiality' => 'nullable|string',
             'sender_id' => 'nullable|exists:contacts,id',
@@ -42,7 +43,6 @@ class StoreMailRequest extends FormRequest
             'content' => 'required|string',
             'attachments' => 'nullable|array',
             'attachments.*' => 'nullable|file|mimes:pdf,doc,docx|max:2048',
-            'assigned_to' => 'nullable|exists:users,id',
         ];
     }
 
@@ -52,11 +52,13 @@ class StoreMailRequest extends FormRequest
             'subject.required' => 'Le Sujet est obligatoire.',
             'reference_code.required' => 'Le Code de Référence est obligatoire.',
             'mail_type.required' => 'Le Type de Courriel est obligatoire.',
+            'mail_type.in' => 'Le Type de Courriel doit être entrant ou sortant.',
             'priority.required' => 'La Priorité est obligatoire.',
+            'priority.in' => 'La Priorité doit être low, medium ou high.',
             'confidentiality.required' => 'La Confidentialité est obligatoire.',
+            'confidentiality.in' => 'La Confidentialité doit être public ou confidential.',
             'content.required' => 'Le Contenu est obligatoire.',
             'attachments.required' => 'Le Attachments est obligatoire.',
-            'assigned_to.required' => 'LAttribué à est obligatoire.',
         ];
     }
 

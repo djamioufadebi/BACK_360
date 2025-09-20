@@ -3,11 +3,9 @@
 namespace Modules\MailManagement\Services;
 
 use Illuminate\Http\Request;
-use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
 use Modules\MailManagement\Entities\Contact;
 use Modules\MailManagement\Entities\MailItem;
-use Modules\AccessManagement\Services\FileService;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Modules\MailManagement\Repositories\Eloquent\MailItemRepository;
@@ -15,7 +13,7 @@ use Modules\MailManagement\Repositories\Eloquent\MailItemRepository;
 
 class MailItemService
 {
-    public function __construct(protected MailItemRepository $mail_repository, protected FileService $fileService) {}
+    public function __construct(protected MailItemRepository $mail_repository) {}
 
     public function getAllMails(Request $request)
     {

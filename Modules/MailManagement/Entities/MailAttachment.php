@@ -6,7 +6,9 @@ use App\Models\User;
 use App\Traits\HasUuid;
 use App\Traits\TrackUser;
 use Illuminate\Database\Eloquent\Model;
+use Modules\FileManagement\Entities\Document;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\MorphMany;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 
 class MailAttachment extends Model
@@ -35,6 +37,11 @@ class MailAttachment extends Model
     public function editor()
     {
         return $this->belongsTo(User::class, 'updated_by');
+    }
+
+    public function document(): MorphMany
+    {
+        return $this->morphMany(Document::class, 'target');
     }
 
     /**

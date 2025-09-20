@@ -37,10 +37,11 @@ class MailItemResource extends JsonResource
             'content' => $this->content,
             'status' => $this->status,
             'is_archived' => $this->is_archived,
-            'documents' => DocumentResource::collection($this->whenLoaded('document')),
-            'created_by' => new UserResource($this->creator),
-            'updated_by' => new UserResource($this->editor),
-            'created_at' => $this->created_at?->format('Y-m-d H:i:s'),
+            'attachments' => $this->whenLoaded('attachments', fn () => MailAttachmentResource::collection($this->attachments)),
+            'assignments' => $this->whenLoaded('assignments', fn () => MailAssignmentResource::collection($this->assignments)),
+            'history_logs' => $this->whenLoaded('historyLogs', fn () => MailHistoryLogResource::collection($this->historyLogs)),
+            'created_by' => new UserResource($this->whenLoaded('creator')),
+            'updated_by' => new UserResource($this->whenLoaded('editor')),
             'updated_at' => $this->updated_at?->format('Y-m-d H:i:s'),
         ];
     }

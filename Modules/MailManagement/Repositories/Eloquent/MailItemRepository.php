@@ -25,7 +25,7 @@ class MailItemRepository implements MailItemInterface
 
     public function all(Request $request): AnonymousResourceCollection
     {
-        $query = MailItem::with(['sender', 'recipient', 'attachments', 'assignments', 'historyLogs', 'document']);
+        $query = MailItem::with(['sender', 'recipient', 'attachments', 'assignments', 'historyLogs', 'document'])->orderBy('created_at', 'desc');
 
         // Définir les colonnes recherchables
         $searchableColumns = [
@@ -73,17 +73,19 @@ class MailItemRepository implements MailItemInterface
     {
         return DB::transaction(function () use ($data) {
             $mailItem = MailItem::create($data);
-            if (isset($data['document_path']) && $data['document_path']) {
-                foreach ($data['document_path'] as $document_path) {
-                    $this->document_service->createDocument($mailItem, $document_path, 'mail_items_attachments');
+            if (isset($data['attachments']) && $data['attachments']) {
+                foreach ($data['attachments'] as $attachment) {
+                    $document = $this->document_service->createDocument($mailItem, $attachment, 'mail_items_attachments');
                     MailAttachment::create([
                         'mail_id' => $mailItem->id,
-                        'file_path' => $document_path,
-                        'file_name' => $document_path
+                        'file_path' => $document->document_path,
+                        'file_name' => $document->document_title,
+                        'file_type' => $document->document_type,
+                        'file_size' => $document->document_size,
                         ]);
                 }
             }
-            return $mailItem->fresh(['attachments', 'sender', 'recipient', 'assignments', 'historyLogs', 'document']);
+            return $mailItem->fresh(['document', 'attachments', 'sender', 'recipient', 'assignments', 'historyLogs']);
         });
     }
 
@@ -107,8 +109,10 @@ class MailItemRepository implements MailItemInterface
                     MailAttachment::create([
                         'mail_id' => $mailItem->id,
                         'file_path' => $document->document_path,
-                        'file_name' => $document->document_title
-                    ]);
+                        'file_name' => $document->document_title,
+                        'file_type' => $document->document_type,
+                        'file_size' => $document->document_size,
+                        ]);
                 }
             } elseif ($existingDocument) {
                 $this->document_service->deleteDocument($existingDocument, 'mail_items_attachments');
