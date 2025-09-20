@@ -3,6 +3,7 @@
 namespace Modules\MailManagement\Transformers\MailAttachment;
 
 use Modules\MailManagement\Transformers\MailItem\MailItemResource;
+use Modules\FileManagement\Transformers\DocumentResource;
 use Illuminate\Http\Resources\Json\JsonResource;
 use Modules\AccessManagement\Transformers\UserResource;
 
@@ -20,6 +21,7 @@ class MailAttachmentResource extends JsonResource
             'uuid' => $this->uuid,
             'mail_id' => $this->mail_id,
             'mail' => MailItemResource::make($this->whenLoaded('mail')),
+            'document' => DocumentResource::make($this->whenLoaded('document')),
             'file_path' => $this->file_path,
             'file_name' => $this->file_name,
             'file_type' => $this->file_type,

@@ -80,7 +80,7 @@ class MailAssignmentRepository implements MailAssignmentInterface
 
     public function findByMailId(int $mailId): ?MailAssignment
     {
-        return MailAssignment::with(['mailItem', 'assignedTo'])->where('mail_id', $mailId)->first();
+        return MailAssignment::with(['mailItem', 'assignedTo' ])->where('mail_id', $mailId)->first();
     }
 
     

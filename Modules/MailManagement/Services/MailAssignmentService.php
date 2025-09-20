@@ -54,7 +54,7 @@ class MailAssignmentService
     {
         $assignment = $this->assignment_repository->update($mail, $assignment, $data);
         if (isset($data['assigned_to']) && !empty($data['assigned_to'])) {
-            $data['assigned_to'] = $data['assigned_to']; // Mise à jour directe de la colonne
+            $data['assigned_to'] = $data['assigned_to']; 
         }
         return $assignment->load(['mailItem', 'assignedTo']);
     }

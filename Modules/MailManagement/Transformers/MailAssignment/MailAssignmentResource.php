@@ -4,6 +4,7 @@ namespace Modules\MailManagement\Transformers\MailAssignment;
 
 use Illuminate\Http\Resources\Json\JsonResource;
 use Modules\AccessManagement\Transformers\UserResource;
+use Modules\FileManagement\Transformers\DocumentResource;
 use Modules\HRManagement\Transformers\Employee\EmployeeResource;
 use Modules\MailManagement\Transformers\MailItem\MailItemResource;
 

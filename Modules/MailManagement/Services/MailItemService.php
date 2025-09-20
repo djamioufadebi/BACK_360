@@ -22,7 +22,8 @@ class MailItemService
 
     public function getById(int $id): ?MailItem
     {
-        return $this->mail_repository->findById($id);
+        $mail = $this->mail_repository->findById($id);
+        return $mail->fresh(['attachments', 'sender', 'recipient', 'assignments', 'historyLogs']);
     }
 
     public function createMail(array $data): MailItem
@@ -66,13 +67,13 @@ class MailItemService
     public function findByReferenceCode(string $referenceCode): ?MailItem
     {
         $mail = $this->mail_repository->findByReferenceCode($referenceCode);
-        return $mail->fresh(['attachments', 'sender', 'recipient', 'assignments', 'historyLogs']);
+        return $mail->fresh(['document', 'attachments', 'sender', 'recipient', 'assignments', 'historyLogs']);
     }
 
     public function findByUuid(string $uuid): MailItem
     {
         $mail = $this->mail_repository->findByUuid($uuid);
-        return $mail->fresh(['attachments', 'sender', 'recipient', 'assignments', 'historyLogs']);
+        return $mail->fresh(['document', 'attachments', 'sender', 'recipient', 'assignments', 'historyLogs']);
     }
 
     public function findContactByUuid(string $uuid): Contact
@@ -94,7 +95,7 @@ class MailItemService
                 ['is_active' => true]
             );
         }
-        return $mail->fresh(['attachments', 'sender', 'recipient', 'assignments', 'historyLogs']);
+        return $mail->fresh(['document', 'attachments', 'sender', 'recipient', 'assignments', 'historyLogs']);
     }
 
     public function markAsRead(MailItem $mail): MailItem
@@ -105,7 +106,7 @@ class MailItemService
         else {
             $mail->update(['is_read' => false]);
         }
-        return $mail->fresh(['attachments', 'sender', 'recipient', 'assignments', 'historyLogs']);
+        return $mail->fresh(['document', 'attachments', 'sender', 'recipient', 'assignments', 'historyLogs']);
     }
 
    
