@@ -75,6 +75,7 @@ class MailItemService
             if (isset($data['assigne_to_uuid']) && !empty($data['assigne_to_uuid'])) {
                 $data['assigne_to_id'] = $this->mail_repository->findEmployeeById($data['assigne_to_uuid'])->id;
             }
+            
             $mail->update($data);
 
             // Log de la mise à jour du mail

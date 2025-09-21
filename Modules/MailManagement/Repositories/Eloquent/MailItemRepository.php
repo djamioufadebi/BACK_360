@@ -145,6 +145,9 @@ class MailItemRepository implements MailItemInterface
             if ($mailItemDocument) {
                 $this->document_service->deleteDocument($mailItemDocument, 'mail_items_attachments');
             }
+
+            $mailItem->assignments()->delete();
+
             $mailItem->delete();
             return true;
         });
