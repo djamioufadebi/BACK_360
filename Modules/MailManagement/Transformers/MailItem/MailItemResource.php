@@ -5,6 +5,7 @@ namespace Modules\MailManagement\Transformers\MailItem;
 use Illuminate\Http\Resources\Json\JsonResource;
 use Modules\AccessManagement\Transformers\UserResource;
 use Modules\FileManagement\Transformers\DocumentResource;
+use Modules\HRManagement\Transformers\Employee\EmployeeResource;
 use Modules\MailManagement\Transformers\Contact\ContactResource;
 use Modules\MailManagement\Transformers\MailAssignment\MailAssignmentResource;
 use Modules\MailManagement\Transformers\MailAttachment\MailAttachmentResource;
@@ -37,6 +38,8 @@ class MailItemResource extends JsonResource
             'content' => $this->content,
             'status' => $this->status,
             'is_archived' => $this->is_archived,
+            'assigne_to_id' => $this->assigne_to_id,
+            'assigne_to' => EmployeeResource::make($this->whenLoaded('assignee')),
             'attachments' => $this->whenLoaded('attachments', fn () => MailAttachmentResource::collection($this->attachments)),
             'assignments' => $this->whenLoaded('assignments', fn () => MailAssignmentResource::collection($this->assignments)),
             'history_logs' => $this->whenLoaded('historyLogs', fn () => MailHistoryLogResource::collection($this->historyLogs)),

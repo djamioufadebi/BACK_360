@@ -6,6 +6,7 @@ use App\Models\User;
 use App\Traits\HasUuid;
 use App\Traits\TrackUser;
 use Illuminate\Database\Eloquent\Model;
+use Modules\HRManagement\Entities\Employee;
 use Modules\MailManagement\Entities\Contact;
 use Modules\FileManagement\Entities\Document;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -31,6 +32,7 @@ class MailItem extends Model
         'recipient_id',
         'date_sent',
         'date_received',
+        'assigne_to_id',
         'content',
         'created_by',
         'updated_by'
@@ -76,6 +78,11 @@ class MailItem extends Model
     public function editor()
     {
         return $this->belongsTo(User::class, 'updated_by');
+    }
+
+    public function assignee(): BelongsTo
+    {
+        return $this->belongsTo(Employee::class, 'assigne_to_id');
     }
 
     public function document(): MorphMany

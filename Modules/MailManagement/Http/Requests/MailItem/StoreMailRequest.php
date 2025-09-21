@@ -16,14 +16,16 @@ class StoreMailRequest extends FormRequest
     protected function prepareForValidation()
     {
         //On va faire sender_uuid ou recipient_uuid 
-        if ($this->has('sender_uuid') || $this->has('recipient_uuid')) {
+        if ($this->has('sender_uuid') || $this->has('recipient_uuid') || $this->has('assigne_to_uuid')) {
             // On récupère les IDs des contacts en fonction des UUIDs fournis
             $sender = $this->has('sender_uuid') ? Contact::where('uuid', $this->sender_uuid)->first()->id : null;
             $recipient = $this->has('recipient_uuid') ? Contact::where('uuid', $this->recipient_uuid)->first()->id : null;
+            $assigne_to = $this->has('assigne_to_uuid') ? Employee::where('uuid', $this->assigne_to_uuid)->first()->id : null;
 
             $this->merge([
                 'sender_id' => $sender,
                 'recipient_id' => $recipient,
+                'assigne_to_id' => $assigne_to,
             ]);
         }
     }
@@ -43,6 +45,7 @@ class StoreMailRequest extends FormRequest
             'content' => 'required|string',
             'attachments' => 'nullable|array',
             'attachments.*' => 'nullable|file|mimes:pdf,doc,docx|max:2048',
+            'assigne_to_id' => 'nullable|exists:employees,id|required_if:confidentiality,confidential',
         ];
     }
 
@@ -58,6 +61,8 @@ class StoreMailRequest extends FormRequest
             'confidentiality.in' => 'La Confidentialité doit être public ou confidential.',
             'content.required' => 'Le Contenu est obligatoire.',
             'attachments.required' => 'Le Attachments est obligatoire.',
+            'assigne_to_id.exists' => 'L\'assigné à est obligatoire.',
+            'assigne_to_id.required_if' => 'L\'assigné à est obligatoire si la courrier est confidentiel.',
         ];
     }
 

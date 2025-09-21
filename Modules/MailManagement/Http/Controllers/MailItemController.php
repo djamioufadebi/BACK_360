@@ -44,7 +44,8 @@ class MailItemController extends Controller
      * @bodyParam reference_code string nullable Code de référence. Exemple: REF-2025-001
      * @bodyParam mail_type string required Type de courriel. Valeurs possibles: outgoing, incoming. Exemple: outgoing
      * @bodyParam priority string required Priorité du courriel. Valeurs possibles: low, medium, high. Exemple: high
-     * @bodyParam confidentiality string required Confidentialité. Valeurs possibles: public, confidential. Exemple: confidential
+     * @bodyParam confidentiality string required Confidentialité. Valeurs possibles: official, confidential. Exemple: confidential
+     * @bodyParam assigne_to_uuid string nullable UUID de l'employé assigné, requis si le courrier est confidantiel. Exemple: "550e8400-e29b-41d4-a716-446655440002"
      * @bodyParam sender_uuid string required UUID du contact expéditeur. Exemple: "550e8400-e29b-41d4-a716-446655440000"
      * @bodyParam recipient_uuid string required UUID du contact destinataire. Exemple: "550e8400-e29b-41d4-a716-446655440001"
      * @bodyParam date_sent date nullable Date d'envoi. Exemple: 2025-08-22
@@ -68,7 +69,8 @@ class MailItemController extends Controller
      * @bodyParam reference_code string nullable Code de référence. Exemple: REF-2025-001
      * @bodyParam mail_type string nullable Type de courriel. Valeurs possibles: internal, external. Exemple: internal
      * @bodyParam priority string nullable Priorité du courriel. Valeurs possibles: low, medium, high. Exemple: high
-     * @bodyParam confidentiality string nullable Confidentialité. Valeurs possibles: public, confidential. Exemple: confidential
+     * @bodyParam confidentiality string nullable Confidentialité. Valeurs possibles: official, confidential. Exemple: confidential
+     * @bodyParam assigne_to_uuid string nullable UUID de l'employé assigné, requis si le courrier est confidantiel. Exemple: "550e8400-e29b-41d4-a716-446655440002"
      * @bodyParam sender_uuid string nullable UUID du contact expéditeur. Exemple: "550e8400-e29b-41d4-a716-446655440000"
      * @bodyParam recipient_uuid string nullable UUID du contact destinataire. Exemple: "550e8400-e29b-41d4-a716-446655440001"
      * @bodyParam date_sent date nullable Date d'envoi. Exemple: 2025-08-22

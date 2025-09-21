@@ -5,6 +5,7 @@ namespace Modules\MailManagement\Services;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use App\Helpers\ReferenceCodeHelper;
+use Modules\HRManagement\Entities\Employee;
 use Modules\MailManagement\Entities\Contact;
 use Modules\MailManagement\Entities\MailItem;
 use Modules\MailManagement\Enums\MailActionType;
@@ -26,31 +27,39 @@ class MailItemService
     public function getById(int $id): ?MailItem
     {
         $mail = $this->mail_repository->findById($id);
-        return $mail->fresh(['attachments', 'sender', 'recipient', 'assignments', 'historyLogs']);
+        return $mail->fresh(['attachments', 'sender', 'recipient', 'assignments', 'historyLogs', 'assignee']);
+    }
+
+    public function findEmployeeById(int $id): ?Employee
+    {
+        return $this->mail_repository->findEmployeeById($id);
     }
 
     public function createMail(array $data): MailItem
     {
         return DB::transaction(function () use ($data) {
 
-        if (isset($data['sender_uuid']) && !empty($data['sender_uuid'])) {
-            $data['sender_id'] = $this->mail_repository->findContactByUuid($data['sender_uuid'])->id;
-        }
-        if (isset($data['recipient_uuid']) && !empty($data['recipient_uuid'])) {
-            $data['recipient_id'] = $this->mail_repository->findContactByUuid($data['recipient_uuid'])->id;
-        }
-        $mail = $this->mail_repository->create($data);
+            if (isset($data['sender_uuid']) && !empty($data['sender_uuid'])) {
+                $data['sender_id'] = $this->mail_repository->findContactByUuid($data['sender_uuid'])->id;
+            }
+            if (isset($data['recipient_uuid']) && !empty($data['recipient_uuid'])) {
+                $data['recipient_id'] = $this->mail_repository->findContactByUuid($data['recipient_uuid'])->id;
+            }
+            if (isset($data['assigne_to_id']) && !empty($data['assigne_to_id'])) {
+                $data['assigne_to_id'] = $this->mail_repository->findEmployeeById($data['assigne_to_id'])->id;
+            }
+            $mail = $this->mail_repository->create($data);
 
-        // Log de la creation du mail
-        $this->history_log_service->logAction(
-            $mail,
-            MailActionType::CREATED->value,
-            [],
-            'Courrier créé initialement.'
-        );
+            // Log de la creation du mail
+            $this->history_log_service->logAction(
+                $mail,
+                MailActionType::CREATED->value,
+                [],
+                'Courrier créé initialement.'
+            );
 
-        return $mail->fresh(['attachments', 'sender', 'recipient', 'assignments', 'historyLogs']);
-    });
+            return $mail->fresh(['attachments', 'sender', 'recipient', 'assignments', 'historyLogs', 'assignee']);
+        });
     }
 
     public function updateMail(MailItem $mail, array $data): MailItem
@@ -62,6 +71,10 @@ class MailItemService
             if (isset($data['recipient_uuid']) && !empty($data['recipient_uuid'])) {
                 $data['recipient_id'] = $this->mail_repository->findContactByUuid($data['recipient_uuid'])->id;
             }
+
+            if (isset($data['assigne_to_uuid']) && !empty($data['assigne_to_uuid'])) {
+                $data['assigne_to_id'] = $this->mail_repository->findEmployeeById($data['assigne_to_uuid'])->id;
+            }
             $mail->update($data);
 
             // Log de la mise à jour du mail
@@ -72,7 +85,7 @@ class MailItemService
                 'Courrier mis à jour.'
             );
 
-            return $mail->fresh(['attachments', 'sender', 'recipient', 'assignments', 'historyLogs']);
+            return $mail->fresh(['attachments', 'sender', 'recipient', 'assignments', 'historyLogs', 'assignee']);
         });
     }
 

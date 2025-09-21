@@ -6,6 +6,7 @@ use Illuminate\Http\Request;
 use App\Traits\DynamicQueryTrait;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
+use Modules\HRManagement\Entities\Employee;
 use Modules\MailManagement\Entities\Contact;
 use Modules\MailManagement\Entities\MailItem;
 use Modules\MailManagement\Entities\MailAssignment;
@@ -65,7 +66,12 @@ class MailItemRepository implements MailItemInterface
 
     public function findById(int $id): ?MailItem
     {
-        return MailItem::with(['sender', 'recipient', 'attachments' , 'assignments', 'historyLogs', 'document'])->find($id);
+        return MailItem::with(['sender', 'recipient', 'attachments' , 'assignments', 'historyLogs', 'document', 'assignee'])->find($id);
+    }
+
+    public function findEmployeeById(int $id): ?Employee
+    {
+        return Employee::find($id);
     }
 
 
@@ -85,7 +91,7 @@ class MailItemRepository implements MailItemInterface
                         ]);
                 }
             }
-            return $mailItem->fresh(['document', 'attachments', 'sender', 'recipient', 'assignments', 'historyLogs']);
+            return $mailItem->fresh(['document', 'attachments', 'sender', 'recipient', 'assignments', 'historyLogs', 'assignee']);
         });
     }
 
@@ -119,7 +125,7 @@ class MailItemRepository implements MailItemInterface
                 MailAttachment::where('mail_id', $mailItem->id)->delete(); 
             }
 
-            return $mailItem->fresh(['attachments', 'sender', 'recipient', 'assignments', 'historyLogs', 'document']);
+            return $mailItem->fresh(['attachments', 'sender', 'recipient', 'assignments', 'historyLogs', 'document', 'assignee']);
         });
     }
 
@@ -146,16 +152,16 @@ class MailItemRepository implements MailItemInterface
 
     public function findByReferenceCode(string $referenceCode): ?MailItem
     {
-        $mailItem = MailItem::with(['attachments', 'assignments', 'historyLogs', 'sender', 'recipient', 'document'])
+        $mailItem = MailItem::with(['attachments', 'assignments', 'historyLogs', 'sender', 'recipient', 'document', 'assignee'])
             ->where('reference_code', $referenceCode)->first();
         
-        return $mailItem->fresh(['attachments', 'sender', 'recipient', 'assignments', 'historyLogs', 'document']);
+        return $mailItem->fresh(['attachments', 'sender', 'recipient', 'assignments', 'historyLogs', 'document', 'assignee']);
     }
 
     public function findByUuid(string $uuid): MailItem
     {
 
-        $mailItem = MailItem::with(['attachments', 'assignments', 'historyLogs', 'sender', 'recipient', 'document'])
+        $mailItem = MailItem::with(['attachments', 'assignments', 'historyLogs', 'sender', 'recipient', 'document', 'assignee'])
             ->where('uuid', $uuid)->first();
 
         if (!$mailItem) {
