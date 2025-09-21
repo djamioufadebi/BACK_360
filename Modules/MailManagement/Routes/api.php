@@ -32,7 +32,9 @@ Route::prefix('v1')->middleware('auth:api')->group(function () {
     Route::prefix('mail-assignments/{assignment}')->group(function () {
         Route::put('start-processing', [MailProcessingController::class, 'startProcessing']);
         Route::put('complete-processing', [MailProcessingController::class, 'completeProcessing']);
-        Route::post('comments', [MailProcessingController::class, 'addComment']);
+        // Route::post('comments', [MailProcessingController::class, 'addComment']);
+        //Pour les traitements
+        Route::post('treatments', [MailProcessingController::class, 'storeTreatment']);
     });
 
     //Routes pour les actions sur les courriers

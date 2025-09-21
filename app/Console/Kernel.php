@@ -16,6 +16,8 @@ class Kernel extends ConsoleKernel
                  ->hourly();
         $schedule->command('notes:disable-expired')
                  ->hourly();
+
+        $schedule->command('mail:check-deadlines')->dailyAt('08:00');
     }
 
     /**

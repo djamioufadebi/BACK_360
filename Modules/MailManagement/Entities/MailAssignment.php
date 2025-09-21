@@ -16,10 +16,11 @@ class MailAssignment extends Model
     use HasFactory, HasUuid, TrackUser;
 
 
-    protected $fillable = ['mail_id', 'assigned_to', 'instructions', 'priority', 'status', 'deadline'];
+    protected $fillable = ['mail_id', 'assigned_to', 'instructions', 'priority', 'status', 'deadline', 'scheduled_reminder_ids'];
 
     protected $casts = [
         'deadline' => 'datetime',
+        'scheduled_reminder_ids' => 'array',
         'created_at' => 'datetime',
         'updated_at' => 'datetime',
     ];

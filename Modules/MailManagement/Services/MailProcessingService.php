@@ -2,19 +2,62 @@
 
 namespace Modules\MailManagement\Services;
 
+use Illuminate\Support\Facades\DB;
 use Modules\MailManagement\Enums\MailActionType;
+use Modules\MailManagement\Entities\MailTreatment;
 use Modules\MailManagement\Entities\MailAssignment;
+use Modules\FileManagement\Services\DocumentService;
 
 class MailProcessingService 
 {
-    public function __construct(protected MailHistoryLogService $history_log_service) {}
+    public function __construct(protected MailHistoryLogService $history_log_service, protected DocumentService $document_service) {}
+    
+    public function storeTreatment(MailAssignment $assignment, array $data)
+    {
+        return DB::transaction(function () use ($assignment, $data) {
+            // Créer l'enregistrement du traitement
+            $treatment = MailTreatment::create([
+                'mail_id' => $assignment->mail_id,
+                'mail_assignment_id' => $assignment->id,
+                'user_id' => auth()->id(),
+                'comment' => $data['comment'],
+            ]);
+
+            // Gérer les pièces jointes si elles existent
+            $attachmentCount = 0;
+            if (!empty($data['attachments'])) {
+                foreach ($data['attachments'] as $file) {
+                    // On utilise le DocumentService pour lier le fichier au traitement
+                    $this->document_service->createDocument($treatment, $file, 'mail_treatments_attachments');
+                }
+                $attachmentCount = count($data['attachments']);
+            }
+
+            // Logger cette action dans l'historique global du courrier
+            $this->history_log_service->logAction(
+                $assignment->mailItem,
+                MailActionType::TREATMENT_STORED->value,
+                [
+                    'treatment_id' => $treatment->id,
+                    'assignment_id' => $assignment->id,
+                    'attachments_added' => $attachmentCount,
+                ],
+                "Nouveau traitement ajouté par " . auth()->user()->first_name . " avec {$attachmentCount} pièce(s) jointe(s)."
+            );
+
+
+
+            return $treatment;
+
+        });
+    }
 
     public function startProcessing(MailAssignment $assignment): void
     {
-        // 1. Mettre à jour le statut de l'affectation
+        // Mettre à jour le statut de l'affectation
         $assignment->update(['status' => 'in_progress']);
 
-        // 2. Logger l'action
+        // Logger l'action
         $this->history_log_service->logAction(
             $assignment->mailItem,
             MailActionType::PROCESSING_STARTED->value,
@@ -25,10 +68,10 @@ class MailProcessingService
 
     public function completeProcessing(MailAssignment $assignment): void
     {
-        // 1. Mettre à jour le statut de l'affectation
+        // Mettre à jour le statut de l'affectation
         $assignment->update(['status' => 'completed']);
 
-        // 2. Logger l'action
+        // Logger l'action
         $this->history_log_service->logAction(
             $assignment->mailItem,
             MailActionType::PROCESSED->value,

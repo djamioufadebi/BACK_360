@@ -32,7 +32,7 @@ class StoreMailRequest extends FormRequest
     {
         return [
             'subject' => 'required|string',
-            'reference_code' => 'required|string',
+            'reference_code' => 'nullable|string',
             'mail_type' => 'required|string|in:outgoing,incoming',
             'priority' => 'required|string',
             'confidentiality' => 'nullable|string',
@@ -50,7 +50,6 @@ class StoreMailRequest extends FormRequest
     {
         return [
             'subject.required' => 'Le Sujet est obligatoire.',
-            'reference_code.required' => 'Le Code de Référence est obligatoire.',
             'mail_type.required' => 'Le Type de Courriel est obligatoire.',
             'mail_type.in' => 'Le Type de Courriel doit être entrant ou sortant.',
             'priority.required' => 'La Priorité est obligatoire.',

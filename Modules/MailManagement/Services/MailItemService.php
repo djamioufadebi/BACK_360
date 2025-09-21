@@ -4,6 +4,7 @@ namespace Modules\MailManagement\Services;
 
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use App\Helpers\ReferenceCodeHelper;
 use Modules\MailManagement\Entities\Contact;
 use Modules\MailManagement\Entities\MailItem;
 use Modules\MailManagement\Enums\MailActionType;
@@ -31,6 +32,7 @@ class MailItemService
     public function createMail(array $data): MailItem
     {
         return DB::transaction(function () use ($data) {
+
         if (isset($data['sender_uuid']) && !empty($data['sender_uuid'])) {
             $data['sender_id'] = $this->mail_repository->findContactByUuid($data['sender_uuid'])->id;
         }
@@ -39,7 +41,7 @@ class MailItemService
         }
         $mail = $this->mail_repository->create($data);
 
-        // Log the creation action
+        // Log de la creation du mail
         $this->history_log_service->logAction(
             $mail,
             MailActionType::CREATED->value,
@@ -62,7 +64,7 @@ class MailItemService
             }
             $mail->update($data);
 
-            // Log the update action
+            // Log de la mise à jour du mail
             $this->history_log_service->logAction(
                 $mail,
                 MailActionType::UPDATED->value,
@@ -79,7 +81,7 @@ class MailItemService
         return DB::transaction(function () use ($mail) {
             $this->mail_repository->delete($mail);
 
-            // Log the delete action
+            // Log de la suppression du mail
             $this->history_log_service->logAction(
                 $mail,
                 MailActionType::DELETED->value,
@@ -134,7 +136,7 @@ class MailItemService
             $mail->update(['is_read' => false]);
         }
 
-         // --- LOGGING ---
+         // Log de la modification du statut de lecture
          $this->history_log_service->logAction(
             $mail,
             MailActionType::READ_STATUS_CHANGED->value,
