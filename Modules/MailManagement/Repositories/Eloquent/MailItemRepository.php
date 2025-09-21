@@ -65,7 +65,7 @@ class MailItemRepository implements MailItemInterface
 
     public function findById(int $id): ?MailItem
     {
-        return MailItem::with(['sender', 'recipient', 'attachments'])->find($id);
+        return MailItem::with(['sender', 'recipient', 'attachments' , 'assignments', 'historyLogs', 'document'])->find($id);
     }
 
 
@@ -146,7 +146,10 @@ class MailItemRepository implements MailItemInterface
 
     public function findByReferenceCode(string $referenceCode): ?MailItem
     {
-        return MailItem::where('reference_code', $referenceCode)->first();
+        $mailItem = MailItem::with(['attachments', 'assignments', 'historyLogs', 'sender', 'recipient', 'document'])
+            ->where('reference_code', $referenceCode)->first();
+        
+        return $mailItem->fresh(['attachments', 'sender', 'recipient', 'assignments', 'historyLogs', 'document']);
     }
 
     public function findByUuid(string $uuid): MailItem

@@ -13,22 +13,22 @@ class MailHistoryLogService
 {
     public function __construct(protected MailHistoryLogRepository $history_log_repository) {}
 
-    public function getAll(Request $request, MailItem $mailItem)
+    public function getAllMailLogs(Request $request, MailItem $mailItem)
     {
         return $this->history_log_repository->all($request, $mailItem);
     }
 
-    public function create(array $data, MailItem $mailItem): MailHistoryLog
+    public function createMailLog(array $data, MailItem $mailItem): MailHistoryLog
     {
         return $this->history_log_repository->create($data, $mailItem);
     }
 
-    public function update(MailHistoryLog $historyLog, MailItem $mailItem, array $data): MailHistoryLog
+    public function updateMailLog(MailHistoryLog $historyLog, MailItem $mailItem, array $data): MailHistoryLog
     {
         return $this->history_log_repository->update($mailItem, $historyLog, $data);
     }
 
-    public function delete(MailHistoryLog $historyLog, MailItem $mailItem): bool
+    public function deleteMailLog(MailHistoryLog $historyLog, MailItem $mailItem): bool
     {
         return $this->history_log_repository->delete($mailItem, $historyLog);
     }
@@ -38,9 +38,28 @@ class MailHistoryLogService
         return $this->history_log_repository->getAll($request);
     }
 
-    public function getByMailId(int $mailId): AnonymousResourceCollection
+    public function getByMailItemId(int $mailItemId): AnonymousResourceCollection
     {
-        return $this->history_log_repository->getByMailId($mailId);
+        return $this->history_log_repository->getByMailId($mailItemId);
+    }
+
+     /**
+     * NOUVELLE MÉTHODE GÉNÉRIQUE
+     * Enregistre une action dans l'historique du courrier.
+     * @param MailItem $mail Le courrier concerné.
+     * @param string $action Le type d'action (depuis MailActionType Enum).
+     * @param array $details Un tableau de détails contextuels.
+     * @param string|null $remarks Un commentaire décrivant l'action.
+     * @return MailHistoryLog
+     */
+    public function logAction(MailItem $mail, string $action, array $details = [], ?string $remarks = null): MailHistoryLog
+    {
+        $logData = [
+            'action' => $action,
+            'details' => $details,
+            'remarks' => $remarks,
+        ];
+        return $this->createMailLog($logData, $mail);
     }
 
     /**
@@ -53,6 +72,6 @@ class MailHistoryLogService
             'details' => $details,
             'remarks' => $details['remarks'] ?? 'Action automatique après affectation',
         ];
-        return $this->create($logData, $mail);
+        return $this->createMailLog($logData, $mail);
     }
 }

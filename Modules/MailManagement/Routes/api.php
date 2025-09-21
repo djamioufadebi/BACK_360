@@ -1,11 +1,12 @@
 <?php
 
-use Modules\MailManagement\Http\Controllers\MailItemController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 use Modules\MailManagement\Http\Controllers\ContactController;
+use Modules\MailManagement\Http\Controllers\MailItemController;
 use Modules\MailManagement\Http\Controllers\MailAssignmentController;
 use Modules\MailManagement\Http\Controllers\MailHistoryLogController;
+use Modules\MailManagement\Http\Controllers\MailProcessingController;
 
 /*
 |--------------------------------------------------------------------------
@@ -27,13 +28,22 @@ Route::prefix('v1')->middleware('auth:api')->group(function () {
     Route::apiResource('mail-items.assignments', MailAssignmentController::class);
     Route::get('mail-items/assignments/all', [MailAssignmentController::class, 'getAllMailAssignments']);
 
+    //Routes pour les actions sur les affectations
+    Route::prefix('mail-assignments/{assignment}')->group(function () {
+        Route::put('start-processing', [MailProcessingController::class, 'startProcessing']);
+        Route::put('complete-processing', [MailProcessingController::class, 'completeProcessing']);
+        Route::post('comments', [MailProcessingController::class, 'addComment']);
+    });
+
+    //Routes pour les actions sur les courriers
     Route::prefix('mail-items')->group(function () {
         Route::put('{mail-item}/disable', [MailItemController::class, 'disable']);
         Route::put('{mail-item}/mark-as-read', [MailItemController::class, 'markAsRead']);
-
     });
 
+    //Routes pour les actions sur les historiques
     Route::prefix('mail-items')->group(function () {
         Route::apiResource('{mail-item}/history-logs', MailHistoryLogController::class);
     });
+
 });

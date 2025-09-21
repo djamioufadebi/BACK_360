@@ -6,14 +6,16 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Modules\MailManagement\Entities\Contact;
 use Modules\MailManagement\Entities\MailItem;
+use Modules\MailManagement\Enums\MailActionType;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
+use Modules\MailManagement\Services\MailHistoryLogService;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Modules\MailManagement\Repositories\Eloquent\MailItemRepository;
 
 
 class MailItemService
 {
-    public function __construct(protected MailItemRepository $mail_repository) {}
+    public function __construct(protected MailItemRepository $mail_repository, protected MailHistoryLogService $history_log_service) {}
 
     public function getAllMails(Request $request)
     {
@@ -37,6 +39,14 @@ class MailItemService
         }
         $mail = $this->mail_repository->create($data);
 
+        // Log the creation action
+        $this->history_log_service->logAction(
+            $mail,
+            MailActionType::CREATED->value,
+            [],
+            'Courrier créé initialement.'
+        );
+
         return $mail->fresh(['attachments', 'sender', 'recipient', 'assignments', 'historyLogs']);
     });
     }
@@ -51,6 +61,15 @@ class MailItemService
                 $data['recipient_id'] = $this->mail_repository->findContactByUuid($data['recipient_uuid'])->id;
             }
             $mail->update($data);
+
+            // Log the update action
+            $this->history_log_service->logAction(
+                $mail,
+                MailActionType::UPDATED->value,
+                [],
+                'Courrier mis à jour.'
+            );
+
             return $mail->fresh(['attachments', 'sender', 'recipient', 'assignments', 'historyLogs']);
         });
     }
@@ -59,6 +78,14 @@ class MailItemService
     {
         return DB::transaction(function () use ($mail) {
             $this->mail_repository->delete($mail);
+
+            // Log the delete action
+            $this->history_log_service->logAction(
+                $mail,
+                MailActionType::DELETED->value,
+                [],
+                'Courrier supprimé.'
+            );
 
             return true;
         });
@@ -106,6 +133,14 @@ class MailItemService
         else {
             $mail->update(['is_read' => false]);
         }
+
+         // --- LOGGING ---
+         $this->history_log_service->logAction(
+            $mail,
+            MailActionType::READ_STATUS_CHANGED->value,
+            ['from' => $mail->is_read ? 'unread' : 'read', 'to' => $mail->is_read ? 'read' : 'unread'],
+            'Statut de lecture modifié.'
+        );
         return $mail->fresh(['document', 'attachments', 'sender', 'recipient', 'assignments', 'historyLogs']);
     }
 

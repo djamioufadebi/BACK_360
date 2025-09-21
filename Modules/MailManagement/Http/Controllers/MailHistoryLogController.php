@@ -47,7 +47,7 @@ class MailHistoryLogController extends Controller
      */
     public function index(Request $request, MailItem $mail_item)
     {
-        $history_logs = $this->history_log_service->getAll($request, $mail_item);
+        $history_logs = $this->history_log_service->getAllMailLogs($request, $mail_item);
         return successResponse('Liste des historiques', MailHistoryLogResource::collection($history_logs));
     }
 
@@ -68,7 +68,7 @@ class MailHistoryLogController extends Controller
      */
     public function store(StoreMailHistoryLogRequest $request, MailItem $mail_item)
     {
-        $history_log = $this->history_log_service->create($request->validated(), $mail_item);
+        $history_log = $this->history_log_service->createMailLog($request->validated(), $mail_item);
         return successResponse('Historique créé avec succès', new MailHistoryLogResource($history_log));
     }
 
@@ -100,7 +100,7 @@ class MailHistoryLogController extends Controller
      */
     public function update(UpdateMailHistoryLogRequest $request, MailHistoryLog $history_log, MailItem $mail_item)
     {
-        $updatedHistoryLog = $this->history_log_service->update($history_log, $mail_item, $request->validated());
+        $updatedHistoryLog = $this->history_log_service->updateMailLog($history_log, $mail_item, $request->validated());
         return successResponse('Historique mis à jour', new MailHistoryLogResource($updatedHistoryLog));
     }
 
@@ -114,7 +114,7 @@ class MailHistoryLogController extends Controller
      */
     public function destroy(MailHistoryLog $history_log, MailItem $mail_item)
     {
-        $this->history_log_service->delete($history_log, $mail_item);
+        $this->history_log_service->deleteMailLog($history_log, $mail_item);
         return successResponse('Historique supprimé');
     }
 
