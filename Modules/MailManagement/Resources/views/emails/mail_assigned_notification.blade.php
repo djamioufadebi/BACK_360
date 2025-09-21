@@ -41,7 +41,6 @@
     <p>
         Veuillez vous connecter à la plateforme pour prendre en charge ce courrier.
     </p>
-    {{-- <a href="{{ url('/mail/' . $assignment->mailItem->uuid) }}">Voir le courrier</a> --}}
     <div class="footer">
         <p>Cet e-mail a été envoyé automatiquement par INOV360. Ne répondez pas directement à cet e-mail.</p>
         <p>Pour toute question, contactez le support à <a href="mailto:inov360@site-client.shop">inov360@site-client.shop</a> | <a href="https://site-client.shop">Visitez notre site</a></p>
