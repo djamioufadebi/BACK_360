@@ -16,7 +16,7 @@ return new class extends Migration
         Schema::table('mail_items', function (Blueprint $table) {
             $table->boolean('is_submitted')->default(false);
             $table->date('submit_date')->nullable();
-            $table->string('submitted_by')->nullable();
+            $table->unsignedBigInteger('submitted_by')->nullable();
             $table->foreign('submitted_by')->references('id')->on('users');
         });
     }
