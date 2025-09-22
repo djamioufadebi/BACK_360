@@ -420,29 +420,29 @@ endpoints:
         custom: []
       checkin_time:
         name: checkin_time
-        description: ''
+        description: 'nullable Date et heure de l''arrivée. Exemple: "2025-09-22 11:22:17"'
         required: false
-        example: null
-        type: string
+        example: architecto
+        type: datetime
         enumValues: []
         exampleWasSpecified: false
         nullable: true
         custom: []
       checkout_time:
         name: checkout_time
-        description: validation.after_or_equal.
+        description: 'nullable Date et heure de la sortie. Exemple: "2025-09-22 11:22:17"'
         required: false
-        example: '2051-10-16'
-        type: string
+        example: architecto
+        type: datetime
         enumValues: []
         exampleWasSpecified: false
         nullable: true
         custom: []
       status:
         name: status
-        description: ''
+        description: 'nullable Statut de la visite. Exemple: "En cours"'
         required: false
-        example: null
+        example: architecto
         type: string
         enumValues: []
         exampleWasSpecified: false
@@ -472,7 +472,9 @@ endpoints:
       visitor_id: architecto
       employee_visited_id: architecto
       purpose: architecto
-      checkout_time: '2051-10-16'
+      checkin_time: architecto
+      checkout_time: architecto
+      status: architecto
       visitor_uuid: 6ff8f7f6-1eb3-3525-be4a-3932c805afed
       employee_visited_uuid: 6ff8f7f6-1eb3-3525-be4a-3932c805afed
     fileParameters: []
@@ -603,7 +605,7 @@ endpoints:
         custom: []
       purpose:
         name: purpose
-        description: 'nullable Nouveau motif. Exemple: "Réunion mise à jour"'
+        description: 'nullable Motif de la visite. Exemple: "Réunion"'
         required: false
         example: architecto
         type: string
@@ -613,39 +615,62 @@ endpoints:
         custom: []
       checkin_time:
         name: checkin_time
-        description: validation.date.
+        description: 'nullable Date et heure de l''arrivée. Exemple: "2025-09-22 11:22:17"'
         required: false
-        example: '2025-09-22T10:12:25'
-        type: string
+        example: architecto
+        type: datetime
         enumValues: []
         exampleWasSpecified: false
         nullable: true
         custom: []
       checkout_time:
         name: checkout_time
-        description: 'validation.date validation.after_or_equal.'
+        description: 'nullable Date et heure de la sortie. Exemple: "2025-09-22 11:22:17"'
         required: false
-        example: '2051-10-16'
-        type: string
+        example: architecto
+        type: datetime
         enumValues: []
         exampleWasSpecified: false
         nullable: true
         custom: []
       status:
         name: status
-        description: ''
+        description: 'nullable Statut de la visite. Exemple: "En cours"'
         required: false
-        example: null
+        example: architecto
         type: string
         enumValues: []
         exampleWasSpecified: false
         nullable: true
         custom: []
+      visitor_uuid:
+        name: visitor_uuid
+        description: 'nullable UUID du visiteur. Exemple: "550e8400-e29b-41d4-a716-446655440000"'
+        required: false
+        example: 6ff8f7f6-1eb3-3525-be4a-3932c805afed
+        type: string
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        custom: []
+      employee_visited_uuid:
+        name: employee_visited_uuid
+        description: 'nullable UUID de l''employé visité. Exemple: "550e8400-e29b-41d4-a716-446655440001"'
+        required: false
+        example: 6ff8f7f6-1eb3-3525-be4a-3932c805afed
+        type: string
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        custom: []
     cleanBodyParameters:
       employee_visited_id: architecto
       purpose: architecto
-      checkin_time: '2025-09-22T10:12:25'
-      checkout_time: '2051-10-16'
+      checkin_time: architecto
+      checkout_time: architecto
+      status: architecto
+      visitor_uuid: 6ff8f7f6-1eb3-3525-be4a-3932c805afed
+      employee_visited_uuid: 6ff8f7f6-1eb3-3525-be4a-3932c805afed
     fileParameters: []
     responses:
       -

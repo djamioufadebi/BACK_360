@@ -10,7 +10,7 @@ use Modules\MailManagement\Repositories\Eloquent\ContactRepository;
 class ContactService
 {
 
-    public function __construct(protected ContactRepository $contact) {}
+    public function __construct(protected ContactRepository $contact_repository) {}
 
     /**
      * Get all contacts
@@ -20,12 +20,12 @@ class ContactService
      */
     public function getAllContacts(Request $request)
     {
-        return $this->contact->all($request);
+        return $this->contact_repository->all($request);
     }
 
     public function getContactByUuid(string $uuid): Contact
     {
-        return $this->contact->findByUuid($uuid);
+        return $this->contact_repository->findByUuid($uuid);
     }
 
     /**
@@ -36,7 +36,7 @@ class ContactService
      */
     public function findContactByUuid(string $uuid): Contact
     {
-        return $this->contact->findByUuid($uuid);
+        return $this->contact_repository->findByUuid($uuid);
     }
 
     /**
@@ -47,7 +47,7 @@ class ContactService
      */
     public function createContact(array $data): Contact
     {
-        return $this->contact->create($data);
+        return $this->contact_repository->create($data);
     }
 
     /**
@@ -59,7 +59,7 @@ class ContactService
      */
     public function updateContact(Contact $contact, array $data): Contact
     {
-        return $this->contact->update($contact, $data);
+        return $this->contact_repository->update($contact, $data);
     }
 
     /**
@@ -70,8 +70,7 @@ class ContactService
      */
     public function deleteContact(Contact $contact): bool
     {
-        $contact = $this->findContactByUuid($contact->uuid);
-
-        return $this->contact->delete($contact);
+        return $this->contact_repository->delete($contact);
     }
+    
 }

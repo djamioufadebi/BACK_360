@@ -927,21 +927,41 @@ Gestion des courriels</a>
                     <a href="#administrative-management-traitement-des-courriers">Administrative Management - Traitement des Courriers</a>
                 </li>
                                     <ul id="tocify-subheader-administrative-management-traitement-des-courriers" class="tocify-subheader">
-                                                    <li class="tocify-item level-2" data-unique="administrative-management-traitement-des-courriers-mail-management-endpoints-pour-gerer-les-actions-de-traitement-sur-un-courrier-affecte-ces-actions-sont-typiquement-effectuees-par-lutilisateur-a-qui-le-courrier-a-ete-assigne">
-                                <a href="#administrative-management-traitement-des-courriers-mail-management-endpoints-pour-gerer-les-actions-de-traitement-sur-un-courrier-affecte-ces-actions-sont-typiquement-effectuees-par-lutilisateur-a-qui-le-courrier-a-ete-assigne">Mail Management
+                                                    <li class="tocify-item level-2" data-unique="administrative-management-traitement-des-courriers-mail-management-commencer-le-traitement-marque-une-affectation-avec-le-statut-en-cours-ceci-signifie-que-le-traitement-du-courrier-a-commence">
+                                <a href="#administrative-management-traitement-des-courriers-mail-management-commencer-le-traitement-marque-une-affectation-avec-le-statut-en-cours-ceci-signifie-que-le-traitement-du-courrier-a-commence">Mail Management
+Commencer le traitement
 
-Endpoints pour gérer les actions de traitement sur un courrier affecté.
-Ces actions sont typiquement effectuées par l'utilisateur à qui le courrier a été assigné.</a>
+Marque une affectation avec le statut "en cours".
+Ceci signifie que le traitement du courrier a commencé.</a>
                             </li>
-                                                            <ul id="tocify-subheader-administrative-management-traitement-des-courriers-mail-management-endpoints-pour-gerer-les-actions-de-traitement-sur-un-courrier-affecte-ces-actions-sont-typiquement-effectuees-par-lutilisateur-a-qui-le-courrier-a-ete-assigne" class="tocify-subheader">
+                                                            <ul id="tocify-subheader-administrative-management-traitement-des-courriers-mail-management-commencer-le-traitement-marque-une-affectation-avec-le-statut-en-cours-ceci-signifie-que-le-traitement-du-courrier-a-commence" class="tocify-subheader">
                                                                             <li class="tocify-item level-3" data-unique="administrative-management-traitement-des-courriers-PUTapi-v1-mail-assignments--assignment_uuid--start-processing">
                                             <a href="#administrative-management-traitement-des-courriers-PUTapi-v1-mail-assignments--assignment_uuid--start-processing">PUT api/v1/mail-assignments/{assignment_uuid}/start-processing</a>
                                         </li>
+                                                                    </ul>
+                                                                                <li class="tocify-item level-2" data-unique="administrative-management-traitement-des-courriers-mail-management-completer-le-traitement-marque-une-affectation-avec-le-statut-complete-ceci-signifie-que-le-travail-requis-sur-le-courrier-est-termine">
+                                <a href="#administrative-management-traitement-des-courriers-mail-management-completer-le-traitement-marque-une-affectation-avec-le-statut-complete-ceci-signifie-que-le-travail-requis-sur-le-courrier-est-termine">Mail Management
+Compléter le traitement
+
+Marque une affectation avec le statut "complété".
+Ceci signifie que le travail requis sur le courrier est terminé.</a>
+                            </li>
+                                                            <ul id="tocify-subheader-administrative-management-traitement-des-courriers-mail-management-completer-le-traitement-marque-une-affectation-avec-le-statut-complete-ceci-signifie-que-le-travail-requis-sur-le-courrier-est-termine" class="tocify-subheader">
                                                                             <li class="tocify-item level-3" data-unique="administrative-management-traitement-des-courriers-PUTapi-v1-mail-assignments--assignment_uuid--complete-processing">
-                                            <a href="#administrative-management-traitement-des-courriers-PUTapi-v1-mail-assignments--assignment_uuid--complete-processing">Compléter le traitement</a>
+                                            <a href="#administrative-management-traitement-des-courriers-PUTapi-v1-mail-assignments--assignment_uuid--complete-processing">PUT api/v1/mail-assignments/{assignment_uuid}/complete-processing</a>
                                         </li>
+                                                                    </ul>
+                                                                                <li class="tocify-item level-2" data-unique="administrative-management-traitement-des-courriers-mail-management-ajouter-un-traitement-compte-rendu-et-fichiers-cest-lendpoint-principal-pour-documenter-une-action-de-traitement-il-permet-denregistrer-un-compte-rendu-detaille-commentaire-et-dy-joindre-des-fichiers-justificatifs-scans-reponses-etc-chaque-appel-a-cet-endpoint-cree-une-nouvelle-entree-dans-le-dossier-de-traitement-du-courrier">
+                                <a href="#administrative-management-traitement-des-courriers-mail-management-ajouter-un-traitement-compte-rendu-et-fichiers-cest-lendpoint-principal-pour-documenter-une-action-de-traitement-il-permet-denregistrer-un-compte-rendu-detaille-commentaire-et-dy-joindre-des-fichiers-justificatifs-scans-reponses-etc-chaque-appel-a-cet-endpoint-cree-une-nouvelle-entree-dans-le-dossier-de-traitement-du-courrier">Mail Management
+Ajouter un traitement (compte-rendu et fichiers)
+
+C'est l'endpoint principal pour documenter une action de traitement. Il permet d'enregistrer
+un compte-rendu détaillé (commentaire) et d'y joindre des fichiers justificatifs (scans, réponses, etc.).
+Chaque appel à cet endpoint crée une nouvelle entrée dans le dossier de traitement du courrier.</a>
+                            </li>
+                                                            <ul id="tocify-subheader-administrative-management-traitement-des-courriers-mail-management-ajouter-un-traitement-compte-rendu-et-fichiers-cest-lendpoint-principal-pour-documenter-une-action-de-traitement-il-permet-denregistrer-un-compte-rendu-detaille-commentaire-et-dy-joindre-des-fichiers-justificatifs-scans-reponses-etc-chaque-appel-a-cet-endpoint-cree-une-nouvelle-entree-dans-le-dossier-de-traitement-du-courrier" class="tocify-subheader">
                                                                             <li class="tocify-item level-3" data-unique="administrative-management-traitement-des-courriers-POSTapi-v1-mail-assignments--assignment_uuid--treatments">
-                                            <a href="#administrative-management-traitement-des-courriers-POSTapi-v1-mail-assignments--assignment_uuid--treatments">Ajouter un traitement (compte-rendu et fichiers)</a>
+                                            <a href="#administrative-management-traitement-des-courriers-POSTapi-v1-mail-assignments--assignment_uuid--treatments">POST api/v1/mail-assignments/{assignment_uuid}/treatments</a>
                                         </li>
                                                                     </ul>
                                                                         </ul>
@@ -21247,7 +21267,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
     --form "assigne_to_uuid=6ff8f7f6-1eb3-3525-be4a-3932c805afed"\
     --form "sender_uuid=6ff8f7f6-1eb3-3525-be4a-3932c805afed"\
     --form "recipient_uuid=6ff8f7f6-1eb3-3525-be4a-3932c805afed"\
-    --form "attachments=@C:\Users\pc\AppData\Local\Temp\phpA20B.tmp" </code></pre></div>
+    --form "attachments=@C:\Users\pc\AppData\Local\Temp\php5A1A.tmp" </code></pre></div>
 
 
 <div class="javascript-example">
@@ -21487,7 +21507,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
                value=""
                data-component="body">
     <br>
-<p>nullable Pièces jointes (PDF, DOC, DOCX, JPG, JPEG, PNG, max 10MB). Exemple: file1.pdf Example: <code>C:\Users\pc\AppData\Local\Temp\phpA20B.tmp</code></p>
+<p>nullable Pièces jointes (PDF, DOC, DOCX, JPG, JPEG, PNG, max 10MB). Exemple: file1.pdf Example: <code>C:\Users\pc\AppData\Local\Temp\php5A1A.tmp</code></p>
         </div>
                 <div style=" padding-left: 28px;  clear: unset;">
             <b style="line-height: 2;"><code>assigne_to_id</code></b>&nbsp;&nbsp;
@@ -21715,7 +21735,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
     --form "assigne_to_uuid=6ff8f7f6-1eb3-3525-be4a-3932c805afed"\
     --form "sender_uuid=6ff8f7f6-1eb3-3525-be4a-3932c805afed"\
     --form "recipient_uuid=6ff8f7f6-1eb3-3525-be4a-3932c805afed"\
-    --form "attachments=@C:\Users\pc\AppData\Local\Temp\phpA21C.tmp" </code></pre></div>
+    --form "attachments=@C:\Users\pc\AppData\Local\Temp\php5A4A.tmp" </code></pre></div>
 
 
 <div class="javascript-example">
@@ -21988,7 +22008,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
                value=""
                data-component="body">
     <br>
-<p>nullable Pièces jointes (PDF, DOC, DOCX, JPG, JPEG, PNG, max 10MB). Exemple: file1.pdf Example: <code>C:\Users\pc\AppData\Local\Temp\phpA21C.tmp</code></p>
+<p>nullable Pièces jointes (PDF, DOC, DOCX, JPG, JPEG, PNG, max 10MB). Exemple: file1.pdf Example: <code>C:\Users\pc\AppData\Local\Temp\php5A4A.tmp</code></p>
         </div>
                 <div style=" padding-left: 28px;  clear: unset;">
             <b style="line-height: 2;"><code>status</code></b>&nbsp;&nbsp;
@@ -22655,13 +22675,15 @@ You can check the Dev Tools console for debugging information.</code></pre>
 
     
 
-                        <h2 id="administrative-management-traitement-des-courriers-mail-management-endpoints-pour-gerer-les-actions-de-traitement-sur-un-courrier-affecte-ces-actions-sont-typiquement-effectuees-par-lutilisateur-a-qui-le-courrier-a-ete-assigne">Mail Management
+                        <h2 id="administrative-management-traitement-des-courriers-mail-management-commencer-le-traitement-marque-une-affectation-avec-le-statut-en-cours-ceci-signifie-que-le-traitement-du-courrier-a-commence">Mail Management
+Commencer le traitement
 
-Endpoints pour gérer les actions de traitement sur un courrier affecté.
-Ces actions sont typiquement effectuées par l&#039;utilisateur à qui le courrier a été assigné.</h2>
+Marque une affectation avec le statut &quot;en cours&quot;.
+Ceci signifie que le traitement du courrier a commencé.</h2>
                                                     <h2 id="administrative-management-traitement-des-courriers-PUTapi-v1-mail-assignments--assignment_uuid--start-processing">PUT api/v1/mail-assignments/{assignment_uuid}/start-processing</h2>
 
 <p>
+<small class="badge badge-darkred">requires authentication</small>
 </p>
 
 
@@ -22695,7 +22717,26 @@ fetch(url, {
 </span>
 
 <span id="example-responses-PUTapi-v1-mail-assignments--assignment_uuid--start-processing">
-</span>
+            <blockquote>
+            <p>Example response (200):</p>
+        </blockquote>
+                <pre>
+
+<code class="language-json" style="max-height: 300px;">{
+    &quot;success&quot;: true,
+    &quot;message&quot;: &quot;Le traitement du courrier a commenc&eacute;.&quot;
+}</code>
+ </pre>
+            <blockquote>
+            <p>Example response (404):</p>
+        </blockquote>
+                <pre>
+
+<code class="language-json" style="max-height: 300px;">{
+    &quot;message&quot;: &quot;Affectation non trouv&eacute;e.&quot;
+}</code>
+ </pre>
+    </span>
 <span id="execution-results-PUTapi-v1-mail-assignments--assignment_uuid--start-processing" hidden>
     <blockquote>Received response<span
                 id="execution-response-status-PUTapi-v1-mail-assignments--assignment_uuid--start-processing"></span>:
@@ -22713,7 +22754,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
 </span>
 <form id="form-PUTapi-v1-mail-assignments--assignment_uuid--start-processing" data-method="PUT"
       data-path="api/v1/mail-assignments/{assignment_uuid}/start-processing"
-      data-authed="0"
+      data-authed="1"
       data-hasfiles="0"
       data-isarraybody="0"
       autocomplete="off"
@@ -22777,16 +22818,31 @@ You can check the Dev Tools console for debugging information.</code></pre>
     <br>
 <p>Example: <code>f34cbf2d-f81a-437b-b54c-d58b7013782e</code></p>
             </div>
+                    <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>assignment</code></b>&nbsp;&nbsp;
+<small>string</small>&nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="assignment"                data-endpoint="PUTapi-v1-mail-assignments--assignment_uuid--start-processing"
+               value=""96b5b5b0-5b5b-4b5b-8b5b-5b5b5b5b5b5b""
+               data-component="url">
+    <br>
+<p>L'UUID de l'affectation. Example: <code>"96b5b5b0-5b5b-4b5b-8b5b-5b5b5b5b5b5b"</code></p>
+            </div>
                     </form>
 
-                    <h2 id="administrative-management-traitement-des-courriers-PUTapi-v1-mail-assignments--assignment_uuid--complete-processing">Compléter le traitement</h2>
+                                <h2 id="administrative-management-traitement-des-courriers-mail-management-completer-le-traitement-marque-une-affectation-avec-le-statut-complete-ceci-signifie-que-le-travail-requis-sur-le-courrier-est-termine">Mail Management
+Compléter le traitement
+
+Marque une affectation avec le statut &quot;complété&quot;.
+Ceci signifie que le travail requis sur le courrier est terminé.</h2>
+                                                    <h2 id="administrative-management-traitement-des-courriers-PUTapi-v1-mail-assignments--assignment_uuid--complete-processing">PUT api/v1/mail-assignments/{assignment_uuid}/complete-processing</h2>
 
 <p>
 <small class="badge badge-darkred">requires authentication</small>
 </p>
 
-<p>Marque une affectation avec le statut &quot;complété&quot;.
-Ceci signifie que le travail requis sur le courrier est terminé.</p>
+
 
 <span id="example-requests-PUTapi-v1-mail-assignments--assignment_uuid--complete-processing">
 <blockquote>Example request:</blockquote>
@@ -22931,15 +22987,19 @@ You can check the Dev Tools console for debugging information.</code></pre>
             </div>
                     </form>
 
-                    <h2 id="administrative-management-traitement-des-courriers-POSTapi-v1-mail-assignments--assignment_uuid--treatments">Ajouter un traitement (compte-rendu et fichiers)</h2>
+                                <h2 id="administrative-management-traitement-des-courriers-mail-management-ajouter-un-traitement-compte-rendu-et-fichiers-cest-lendpoint-principal-pour-documenter-une-action-de-traitement-il-permet-denregistrer-un-compte-rendu-detaille-commentaire-et-dy-joindre-des-fichiers-justificatifs-scans-reponses-etc-chaque-appel-a-cet-endpoint-cree-une-nouvelle-entree-dans-le-dossier-de-traitement-du-courrier">Mail Management
+Ajouter un traitement (compte-rendu et fichiers)
+
+C&#039;est l&#039;endpoint principal pour documenter une action de traitement. Il permet d&#039;enregistrer
+un compte-rendu détaillé (commentaire) et d&#039;y joindre des fichiers justificatifs (scans, réponses, etc.).
+Chaque appel à cet endpoint crée une nouvelle entrée dans le dossier de traitement du courrier.</h2>
+                                                    <h2 id="administrative-management-traitement-des-courriers-POSTapi-v1-mail-assignments--assignment_uuid--treatments">POST api/v1/mail-assignments/{assignment_uuid}/treatments</h2>
 
 <p>
 <small class="badge badge-darkred">requires authentication</small>
 </p>
 
-<p>C'est l'endpoint principal pour documenter une action de traitement. Il permet d'enregistrer
-un compte-rendu détaillé (commentaire) et d'y joindre des fichiers justificatifs (scans, réponses, etc.).
-Chaque appel à cet endpoint crée une nouvelle entrée dans le dossier de traitement du courrier.</p>
+
 
 <span id="example-requests-POSTapi-v1-mail-assignments--assignment_uuid--treatments">
 <blockquote>Example request:</blockquote>
@@ -22951,7 +23011,7 @@ Chaque appel à cet endpoint crée une nouvelle entrée dans le dossier de trait
     --header "Content-Type: multipart/form-data" \
     --header "Accept: application/json" \
     --form "comment="Le document a été validé et envoyé au service comptabilité pour archivage.""\
-    --form "attachments[]=@C:\Users\pc\AppData\Local\Temp\phpA27C.tmp" </code></pre></div>
+    --form "attachments[]=@C:\Users\pc\AppData\Local\Temp\php5AD9.tmp" </code></pre></div>
 
 
 <div class="javascript-example">
@@ -23778,7 +23838,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
     --header "Content-Type: application/json" \
     --header "Accept: application/json" \
     --data "{
-    \"start_date\": \"2025-09-22T10:12:24\",
+    \"start_date\": \"2025-09-22T10:36:07\",
     \"end_date\": \"2051-10-16\",
     \"status\": \"active\"
 }"
@@ -23796,7 +23856,7 @@ const headers = {
 };
 
 let body = {
-    "start_date": "2025-09-22T10:12:24",
+    "start_date": "2025-09-22T10:36:07",
     "end_date": "2051-10-16",
     "status": "active"
 };
@@ -23906,10 +23966,10 @@ You can check the Dev Tools console for debugging information.</code></pre>
 <i>optional</i> &nbsp;
                 <input type="text" style="display: none"
                               name="start_date"                data-endpoint="GETapi-v1-dashboard-statistics"
-               value="2025-09-22T10:12:24"
+               value="2025-09-22T10:36:07"
                data-component="body">
     <br>
-<p>validation.date. Example: <code>2025-09-22T10:12:24</code></p>
+<p>validation.date. Example: <code>2025-09-22T10:36:07</code></p>
         </div>
                 <div style=" padding-left: 28px;  clear: unset;">
             <b style="line-height: 2;"><code>end_date</code></b>&nbsp;&nbsp;
@@ -24828,7 +24888,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
     \"last_name\": \"architecto\",
     \"first_name\": \"architecto\",
     \"phone\": \"architecto\",
-    \"birthday\": \"1912-04-01\",
+    \"birthday\": \"1911-07-16\",
     \"email\": \"gbailey@example.net\",
     \"department_uuid\": \"architecto\",
     \"roles\": [
@@ -24852,7 +24912,7 @@ let body = {
     "last_name": "architecto",
     "first_name": "architecto",
     "phone": "architecto",
-    "birthday": "1912-04-01",
+    "birthday": "1911-07-16",
     "email": "gbailey@example.net",
     "department_uuid": "architecto",
     "roles": [
@@ -25018,10 +25078,10 @@ You can check the Dev Tools console for debugging information.</code></pre>
 <i>optional</i> &nbsp;
                 <input type="text" style="display: none"
                               name="birthday"                data-endpoint="PUTapi-v1-admin-users--user_uuid-"
-               value="1912-04-01"
+               value="1911-07-16"
                data-component="body">
     <br>
-<p>validation.before validation.after. Example: <code>1912-04-01</code></p>
+<p>validation.before validation.after. Example: <code>1911-07-16</code></p>
         </div>
                 <div style=" padding-left: 28px;  clear: unset;">
             <b style="line-height: 2;"><code>email</code></b>&nbsp;&nbsp;
@@ -25403,7 +25463,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
     \"marital_status\": \"single\",
     \"sex\": \"M\",
     \"address\": \"architecto\",
-    \"seniority\": \"2025-09-22T10:12:22\",
+    \"seniority\": \"2025-09-22T10:36:06\",
     \"picture_path\": \"n\",
     \"nationality\": \"g\",
     \"contact_person\": \"z\",
@@ -25439,7 +25499,7 @@ let body = {
     "marital_status": "single",
     "sex": "M",
     "address": "architecto",
-    "seniority": "2025-09-22T10:12:22",
+    "seniority": "2025-09-22T10:36:06",
     "picture_path": "n",
     "nationality": "g",
     "contact_person": "z",
@@ -25720,10 +25780,10 @@ Must be one of:
 <i>optional</i> &nbsp;
                 <input type="text" style="display: none"
                               name="seniority"                data-endpoint="POSTapi-v1-admin-users"
-               value="2025-09-22T10:12:22"
+               value="2025-09-22T10:36:06"
                data-component="body">
     <br>
-<p>validation.date. Example: <code>2025-09-22T10:12:22</code></p>
+<p>validation.date. Example: <code>2025-09-22T10:36:06</code></p>
         </div>
                 <div style=" padding-left: 28px;  clear: unset;">
             <b style="line-height: 2;"><code>picture_path</code></b>&nbsp;&nbsp;
@@ -27512,7 +27572,9 @@ You can check the Dev Tools console for debugging information.</code></pre>
     \"visitor_id\": \"architecto\",
     \"employee_visited_id\": \"architecto\",
     \"purpose\": \"architecto\",
-    \"checkout_time\": \"2051-10-16\",
+    \"checkin_time\": \"architecto\",
+    \"checkout_time\": \"architecto\",
+    \"status\": \"architecto\",
     \"visitor_uuid\": \"6ff8f7f6-1eb3-3525-be4a-3932c805afed\",
     \"employee_visited_uuid\": \"6ff8f7f6-1eb3-3525-be4a-3932c805afed\"
 }"
@@ -27533,7 +27595,9 @@ let body = {
     "visitor_id": "architecto",
     "employee_visited_id": "architecto",
     "purpose": "architecto",
-    "checkout_time": "2051-10-16",
+    "checkin_time": "architecto",
+    "checkout_time": "architecto",
+    "status": "architecto",
     "visitor_uuid": "6ff8f7f6-1eb3-3525-be4a-3932c805afed",
     "employee_visited_uuid": "6ff8f7f6-1eb3-3525-be4a-3932c805afed"
 };
@@ -27660,25 +27724,25 @@ You can check the Dev Tools console for debugging information.</code></pre>
         </div>
                 <div style=" padding-left: 28px;  clear: unset;">
             <b style="line-height: 2;"><code>checkin_time</code></b>&nbsp;&nbsp;
-<small>string</small>&nbsp;
+<small>datetime</small>&nbsp;
 <i>optional</i> &nbsp;
                 <input type="text" style="display: none"
                               name="checkin_time"                data-endpoint="POSTapi-v1-visits"
-               value=""
+               value="architecto"
                data-component="body">
     <br>
-
+<p>nullable Date et heure de l'arrivée. Exemple: &quot;2025-09-22 11:22:17&quot; Example: <code>architecto</code></p>
         </div>
                 <div style=" padding-left: 28px;  clear: unset;">
             <b style="line-height: 2;"><code>checkout_time</code></b>&nbsp;&nbsp;
-<small>string</small>&nbsp;
+<small>datetime</small>&nbsp;
 <i>optional</i> &nbsp;
                 <input type="text" style="display: none"
                               name="checkout_time"                data-endpoint="POSTapi-v1-visits"
-               value="2051-10-16"
+               value="architecto"
                data-component="body">
     <br>
-<p>validation.after_or_equal. Example: <code>2051-10-16</code></p>
+<p>nullable Date et heure de la sortie. Exemple: &quot;2025-09-22 11:22:17&quot; Example: <code>architecto</code></p>
         </div>
                 <div style=" padding-left: 28px;  clear: unset;">
             <b style="line-height: 2;"><code>status</code></b>&nbsp;&nbsp;
@@ -27686,10 +27750,10 @@ You can check the Dev Tools console for debugging information.</code></pre>
 <i>optional</i> &nbsp;
                 <input type="text" style="display: none"
                               name="status"                data-endpoint="POSTapi-v1-visits"
-               value=""
+               value="architecto"
                data-component="body">
     <br>
-
+<p>nullable Statut de la visite. Exemple: &quot;En cours&quot; Example: <code>architecto</code></p>
         </div>
                 <div style=" padding-left: 28px;  clear: unset;">
             <b style="line-height: 2;"><code>visitor_uuid</code></b>&nbsp;&nbsp;
@@ -27874,8 +27938,11 @@ You can check the Dev Tools console for debugging information.</code></pre>
     --data "{
     \"employee_visited_id\": \"architecto\",
     \"purpose\": \"architecto\",
-    \"checkin_time\": \"2025-09-22T10:12:25\",
-    \"checkout_time\": \"2051-10-16\"
+    \"checkin_time\": \"architecto\",
+    \"checkout_time\": \"architecto\",
+    \"status\": \"architecto\",
+    \"visitor_uuid\": \"6ff8f7f6-1eb3-3525-be4a-3932c805afed\",
+    \"employee_visited_uuid\": \"6ff8f7f6-1eb3-3525-be4a-3932c805afed\"
 }"
 </code></pre></div>
 
@@ -27893,8 +27960,11 @@ const headers = {
 let body = {
     "employee_visited_id": "architecto",
     "purpose": "architecto",
-    "checkin_time": "2025-09-22T10:12:25",
-    "checkout_time": "2051-10-16"
+    "checkin_time": "architecto",
+    "checkout_time": "architecto",
+    "status": "architecto",
+    "visitor_uuid": "6ff8f7f6-1eb3-3525-be4a-3932c805afed",
+    "employee_visited_uuid": "6ff8f7f6-1eb3-3525-be4a-3932c805afed"
 };
 
 fetch(url, {
@@ -28031,29 +28101,29 @@ You can check the Dev Tools console for debugging information.</code></pre>
                value="architecto"
                data-component="body">
     <br>
-<p>nullable Nouveau motif. Exemple: &quot;Réunion mise à jour&quot; Example: <code>architecto</code></p>
+<p>nullable Motif de la visite. Exemple: &quot;Réunion&quot; Example: <code>architecto</code></p>
         </div>
                 <div style=" padding-left: 28px;  clear: unset;">
             <b style="line-height: 2;"><code>checkin_time</code></b>&nbsp;&nbsp;
-<small>string</small>&nbsp;
+<small>datetime</small>&nbsp;
 <i>optional</i> &nbsp;
                 <input type="text" style="display: none"
                               name="checkin_time"                data-endpoint="PUTapi-v1-visits--uuid-"
-               value="2025-09-22T10:12:25"
+               value="architecto"
                data-component="body">
     <br>
-<p>validation.date. Example: <code>2025-09-22T10:12:25</code></p>
+<p>nullable Date et heure de l'arrivée. Exemple: &quot;2025-09-22 11:22:17&quot; Example: <code>architecto</code></p>
         </div>
                 <div style=" padding-left: 28px;  clear: unset;">
             <b style="line-height: 2;"><code>checkout_time</code></b>&nbsp;&nbsp;
-<small>string</small>&nbsp;
+<small>datetime</small>&nbsp;
 <i>optional</i> &nbsp;
                 <input type="text" style="display: none"
                               name="checkout_time"                data-endpoint="PUTapi-v1-visits--uuid-"
-               value="2051-10-16"
+               value="architecto"
                data-component="body">
     <br>
-<p>validation.date validation.after_or_equal. Example: <code>2051-10-16</code></p>
+<p>nullable Date et heure de la sortie. Exemple: &quot;2025-09-22 11:22:17&quot; Example: <code>architecto</code></p>
         </div>
                 <div style=" padding-left: 28px;  clear: unset;">
             <b style="line-height: 2;"><code>status</code></b>&nbsp;&nbsp;
@@ -28061,10 +28131,32 @@ You can check the Dev Tools console for debugging information.</code></pre>
 <i>optional</i> &nbsp;
                 <input type="text" style="display: none"
                               name="status"                data-endpoint="PUTapi-v1-visits--uuid-"
-               value=""
+               value="architecto"
                data-component="body">
     <br>
-
+<p>nullable Statut de la visite. Exemple: &quot;En cours&quot; Example: <code>architecto</code></p>
+        </div>
+                <div style=" padding-left: 28px;  clear: unset;">
+            <b style="line-height: 2;"><code>visitor_uuid</code></b>&nbsp;&nbsp;
+<small>string</small>&nbsp;
+<i>optional</i> &nbsp;
+                <input type="text" style="display: none"
+                              name="visitor_uuid"                data-endpoint="PUTapi-v1-visits--uuid-"
+               value="6ff8f7f6-1eb3-3525-be4a-3932c805afed"
+               data-component="body">
+    <br>
+<p>nullable UUID du visiteur. Exemple: &quot;550e8400-e29b-41d4-a716-446655440000&quot; Example: <code>6ff8f7f6-1eb3-3525-be4a-3932c805afed</code></p>
+        </div>
+                <div style=" padding-left: 28px;  clear: unset;">
+            <b style="line-height: 2;"><code>employee_visited_uuid</code></b>&nbsp;&nbsp;
+<small>string</small>&nbsp;
+<i>optional</i> &nbsp;
+                <input type="text" style="display: none"
+                              name="employee_visited_uuid"                data-endpoint="PUTapi-v1-visits--uuid-"
+               value="6ff8f7f6-1eb3-3525-be4a-3932c805afed"
+               data-component="body">
+    <br>
+<p>nullable UUID de l'employé visité. Exemple: &quot;550e8400-e29b-41d4-a716-446655440001&quot; Example: <code>6ff8f7f6-1eb3-3525-be4a-3932c805afed</code></p>
         </div>
         </form>
 

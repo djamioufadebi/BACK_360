@@ -124,7 +124,7 @@ endpoints:
         name: start_date
         description: validation.date.
         required: false
-        example: '2025-09-22T10:12:24'
+        example: '2025-09-22T10:36:07'
         type: string
         enumValues: []
         exampleWasSpecified: false
@@ -154,7 +154,7 @@ endpoints:
         nullable: true
         custom: []
     cleanBodyParameters:
-      start_date: '2025-09-22T10:12:24'
+      start_date: '2025-09-22T10:36:07'
       end_date: '2051-10-16'
       status: active
     fileParameters: []

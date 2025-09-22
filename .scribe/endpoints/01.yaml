@@ -412,7 +412,7 @@ endpoints:
         name: birthday
         description: 'validation.before validation.after.'
         required: false
-        example: '1912-04-01'
+        example: '1911-07-16'
         type: string
         enumValues: []
         exampleWasSpecified: false
@@ -463,7 +463,7 @@ endpoints:
       last_name: architecto
       first_name: architecto
       phone: architecto
-      birthday: '1912-04-01'
+      birthday: '1911-07-16'
       email: gbailey@example.net
       department_uuid: architecto
       roles:
@@ -802,7 +802,7 @@ endpoints:
         name: seniority
         description: validation.date.
         required: false
-        example: '2025-09-22T10:12:22'
+        example: '2025-09-22T10:36:06'
         type: string
         enumValues: []
         exampleWasSpecified: false
@@ -873,7 +873,7 @@ endpoints:
       marital_status: single
       sex: M
       address: architecto
-      seniority: '2025-09-22T10:12:22'
+      seniority: '2025-09-22T10:36:06'
       picture_path: 'n'
       nationality: g
       contact_person: z

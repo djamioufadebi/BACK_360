@@ -10,13 +10,14 @@ endpoints:
       groupDescription: ''
       subgroup: |-
         Mail Management
+        Commencer le traitement
 
-        Endpoints pour gérer les actions de traitement sur un courrier affecté.
-        Ces actions sont typiquement effectuées par l'utilisateur à qui le courrier a été assigné.
+        Marque une affectation avec le statut "en cours".
+        Ceci signifie que le traitement du courrier a commencé.
       subgroupDescription: ''
       title: ''
       description: ''
-      authenticated: false
+      authenticated: true
       custom: []
     headers:
       Content-Type: application/json
@@ -32,14 +33,44 @@ endpoints:
         exampleWasSpecified: false
         nullable: false
         custom: []
+      assignment:
+        name: assignment
+        description: "L'UUID de l'affectation."
+        required: true
+        example: '"96b5b5b0-5b5b-4b5b-8b5b-5b5b5b5b5b5b"'
+        type: string
+        enumValues: []
+        exampleWasSpecified: true
+        nullable: false
+        custom: []
     cleanUrlParameters:
       assignment_uuid: f34cbf2d-f81a-437b-b54c-d58b7013782e
+      assignment: '"96b5b5b0-5b5b-4b5b-8b5b-5b5b5b5b5b5b"'
     queryParameters: []
     cleanQueryParameters: []
     bodyParameters: []
     cleanBodyParameters: []
     fileParameters: []
-    responses: []
+    responses:
+      -
+        status: 200
+        content: |-
+          {
+          "success": true,
+          "message": "Le traitement du courrier a commencé."
+          }
+        headers: []
+        description: ''
+        custom: []
+      -
+        status: 404
+        content: |-
+          {
+          "message": "Affectation non trouvée."
+          }
+        headers: []
+        description: ''
+        custom: []
     responseFields: []
     auth: []
     controller: null
@@ -55,14 +86,13 @@ endpoints:
       groupDescription: ''
       subgroup: |-
         Mail Management
+        Compléter le traitement
 
-        Endpoints pour gérer les actions de traitement sur un courrier affecté.
-        Ces actions sont typiquement effectuées par l'utilisateur à qui le courrier a été assigné.
-      subgroupDescription: ''
-      title: 'Compléter le traitement'
-      description: |-
         Marque une affectation avec le statut "complété".
         Ceci signifie que le travail requis sur le courrier est terminé.
+      subgroupDescription: ''
+      title: ''
+      description: ''
       authenticated: true
       custom: []
     headers:
@@ -132,15 +162,14 @@ endpoints:
       groupDescription: ''
       subgroup: |-
         Mail Management
+        Ajouter un traitement (compte-rendu et fichiers)
 
-        Endpoints pour gérer les actions de traitement sur un courrier affecté.
-        Ces actions sont typiquement effectuées par l'utilisateur à qui le courrier a été assigné.
-      subgroupDescription: ''
-      title: 'Ajouter un traitement (compte-rendu et fichiers)'
-      description: |-
         C'est l'endpoint principal pour documenter une action de traitement. Il permet d'enregistrer
         un compte-rendu détaillé (commentaire) et d'y joindre des fichiers justificatifs (scans, réponses, etc.).
         Chaque appel à cet endpoint crée une nouvelle entrée dans le dossier de traitement du courrier.
+      subgroupDescription: ''
+      title: ''
+      description: ''
       authenticated: true
       custom: []
     headers:
