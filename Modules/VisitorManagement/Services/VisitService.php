@@ -15,22 +15,22 @@ class VisitService
         return $this->visit_repository->all($request);
     }
 
-    public function findById(int $id): ?Visit
+    public function findVisitById(int $id): ?Visit
     {
         return $this->visit_repository->findById($id);
     }
 
-    public function create(array $data): Visit
+    public function createVisit(array $data): Visit
     {
         return $this->visit_repository->create($data);
     }
 
-    public function update(Visit $visit, array $data): Visit
+    public function updateVisit(Visit $visit, array $data): Visit
     {
         return $this->visit_repository->update($visit, $data);
     }
 
-    public function delete(Visit $visit): bool
+    public function deleteVisit(Visit $visit): bool
     {
         return $this->visit_repository->delete($visit);
     }

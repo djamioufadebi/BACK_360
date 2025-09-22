@@ -36,15 +36,15 @@ class VisitController extends Controller
     /**
      * Créer une nouvelle visite
      * @authenticated
-     * @bodyParam visitor_id integer required ID du visiteur. Exemple: 1
-     * @bodyParam employee_visited_id integer required ID de l'employé visité. Exemple: 1
+     * @bodyParam visitor_uuid string required UUID du visiteur. Exemple: "550e8400-e29b-41d4-a716-446655440000"
+     * @bodyParam employee_visited_uuid string required UUID de l'employé visité. Exemple: "550e8400-e29b-41d4-a716-446655440001"
      * @bodyParam purpose string required Motif de la visite. Exemple: "Réunion"
      * @response 201 { "success": true, "message": "Visite créée", "data": {...} }
      */
     public function store(StoreVisitRequest $request)
     {
-        $visit = $this->visit_service->create($request->validated());
-        return successResponse('Visite créée', new VisitResource($visit));
+        $visit = $this->visit_service->createVisit($request->validated());
+        return successResponse('La Visite a été créée avec succès', new VisitResource($visit));
     }
 
     /**
@@ -67,19 +67,19 @@ class VisitController extends Controller
      */
     public function update(UpdateVisitRequest $request, Visit $visit)
     {
-        $updatedVisit = $this->visit_service->update($visit, $request->validated());
-        return successResponse('Visite mise à jour', new VisitResource($updatedVisit));
+        $updatedVisit = $this->visit_service->updateVisit($visit, $request->validated());
+        return successResponse('La Visite a été mise à jour avec succès', new VisitResource($updatedVisit));
     }
 
     /**
      * Supprimer une visite
      * @authenticated
      * @urlParam visit Visit required Instance de la visite.
-     * @response 204 { "success": true, "message": "Visite supprimée" }
+     * @response 200 { "success": true, "message": "Visite supprimée" }
      */
     public function destroy(Visit $visit)
     {
-        $this->visit_service->delete($visit);
-        return successResponse('Visite supprimée', [], 204);
+        $this->visit_service->deleteVisit($visit);
+        return successResponse('La Visite a été supprimée avec succès');
     }
 }

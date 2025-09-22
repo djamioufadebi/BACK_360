@@ -29,6 +29,9 @@ class MailItem extends Model
         'priority',
         'confidentiality',
         'sender_id',
+        'is_submitted',
+        'submit_date',
+        'submitted_by',
         'recipient_id',
         'date_sent',
         'date_received',
@@ -43,6 +46,8 @@ class MailItem extends Model
         'date_received' => 'datetime',
         'created_at' => 'datetime',
         'updated_at' => 'datetime',
+        'is_submitted' => 'boolean',
+        'submit_date' => 'datetime',
     ];
 
     public function sender(): BelongsTo
@@ -78,6 +83,11 @@ class MailItem extends Model
     public function editor()
     {
         return $this->belongsTo(User::class, 'updated_by');
+    }
+
+    public function submittedBy(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'submitted_by');
     }
 
     public function assignee(): BelongsTo

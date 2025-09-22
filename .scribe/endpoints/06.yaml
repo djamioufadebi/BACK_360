@@ -355,6 +355,99 @@ endpoints:
     custom: []
   -
     httpMethods:
+      - GET
+    uri: 'api/v1/announces/{uuid}'
+    metadata:
+      groupName: 'Administration - Annonces'
+      groupDescription: ''
+      subgroup: ''
+      subgroupDescription: ''
+      title: |-
+        Afficher une annonce
+
+        Récupère les détails d'une annonce spécifique par son slug.
+      description: ''
+      authenticated: true
+      custom: []
+    headers:
+      Content-Type: application/json
+      Accept: application/json
+    urlParameters:
+      uuid:
+        name: uuid
+        description: ''
+        required: true
+        example: d583b6ff-f4b8-4cf6-a7fa-390cd45bbcb9
+        type: string
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        custom: []
+      slug:
+        name: slug
+        description: "Le slug de l'annonce. Exemple: mise-a-jour-systeme"
+        required: true
+        example: architecto
+        type: string
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        custom: []
+    cleanUrlParameters:
+      uuid: d583b6ff-f4b8-4cf6-a7fa-390cd45bbcb9
+      slug: architecto
+    queryParameters: []
+    cleanQueryParameters: []
+    bodyParameters: []
+    cleanBodyParameters: []
+    fileParameters: []
+    responses:
+      -
+        status: 200
+        content: |-
+          {
+            "success": true,
+            "message": "Détails de l'annonce",
+            "data": {
+              "uuid": "550e8400-e29b-41d4-a716-446655440000",
+              "id": 1,
+              "title": "Mise à jour système",
+              "slug": "mise-a-jour-systeme",
+              "content": "Mise à jour prévue à 14h",
+              "priority": "high",
+              "category": "IT",
+              "visibility_scope": "internal",
+              "target_departments": null,
+              "published_by": 1,
+              "publish_at": "2025-08-12T14:00:00Z",
+              "expiration_date": "2025-08-15T00:00:00Z",
+              "is_archived": false,
+              "file_path": null,
+              "created_at": "2025-08-12T09:00:00Z",
+              "updated_at": "2025-08-12T09:00:00Z"
+            }
+          }
+        headers: []
+        description: ''
+        custom: []
+      -
+        status: 404
+        content: |-
+          {
+            "success": false,
+            "message": "Annonce non trouvée."
+          }
+        headers: []
+        description: ''
+        custom: []
+    responseFields: []
+    auth: []
+    controller: null
+    method: null
+    route: null
+    custom: []
+  -
+    httpMethods:
       - PUT
       - PATCH
     uri: 'api/v1/announces/{uuid}'
@@ -378,7 +471,7 @@ endpoints:
         name: uuid
         description: ''
         required: true
-        example: 6ff8f7f6-1eb3-3525-be4a-3932c805afed
+        example: d583b6ff-f4b8-4cf6-a7fa-390cd45bbcb9
         type: string
         enumValues: []
         exampleWasSpecified: false
@@ -395,7 +488,7 @@ endpoints:
         nullable: false
         custom: []
     cleanUrlParameters:
-      uuid: 6ff8f7f6-1eb3-3525-be4a-3932c805afed
+      uuid: d583b6ff-f4b8-4cf6-a7fa-390cd45bbcb9
       slug: architecto
     queryParameters: []
     cleanQueryParameters: []
@@ -627,7 +720,7 @@ endpoints:
         name: uuid
         description: ''
         required: true
-        example: 6ff8f7f6-1eb3-3525-be4a-3932c805afed
+        example: d583b6ff-f4b8-4cf6-a7fa-390cd45bbcb9
         type: string
         enumValues: []
         exampleWasSpecified: false
@@ -644,7 +737,7 @@ endpoints:
         nullable: false
         custom: []
     cleanUrlParameters:
-      uuid: 6ff8f7f6-1eb3-3525-be4a-3932c805afed
+      uuid: d583b6ff-f4b8-4cf6-a7fa-390cd45bbcb9
       slug: architecto
     queryParameters: []
     cleanQueryParameters: []
@@ -690,17 +783,17 @@ endpoints:
     custom: []
   -
     httpMethods:
-      - GET
-    uri: 'api/v1/announces/{announce_uuid}/reports'
+      - PUT
+    uri: 'api/v1/announces/{announce_uuid}/publish'
     metadata:
       groupName: 'Administration - Annonces'
       groupDescription: ''
       subgroup: ''
       subgroupDescription: ''
       title: |-
-        Afficher une annonce
+        Publier une annonce
 
-        Récupère les détails d'une annonce spécifique par son slug.
+        Publie une annonce en définissant la date de publication à maintenant.
       description: ''
       authenticated: true
       custom: []
@@ -712,7 +805,7 @@ endpoints:
         name: announce_uuid
         description: ''
         required: true
-        example: 6ff8f7f6-1eb3-3525-be4a-3932c805afed
+        example: d583b6ff-f4b8-4cf6-a7fa-390cd45bbcb9
         type: string
         enumValues: []
         exampleWasSpecified: false
@@ -729,7 +822,7 @@ endpoints:
         nullable: false
         custom: []
     cleanUrlParameters:
-      announce_uuid: 6ff8f7f6-1eb3-3525-be4a-3932c805afed
+      announce_uuid: d583b6ff-f4b8-4cf6-a7fa-390cd45bbcb9
       slug: architecto
     queryParameters: []
     cleanQueryParameters: []
@@ -742,24 +835,10 @@ endpoints:
         content: |-
           {
             "success": true,
-            "message": "Détails de l'annonce",
+            "message": "Annonce publiée avec succès",
             "data": {
-              "uuid": "550e8400-e29b-41d4-a716-446655440000",
-              "id": 1,
-              "title": "Mise à jour système",
               "slug": "mise-a-jour-systeme",
-              "content": "Mise à jour prévue à 14h",
-              "priority": "high",
-              "category": "IT",
-              "visibility_scope": "internal",
-              "target_departments": null,
-              "published_by": 1,
-              "publish_at": "2025-08-12T14:00:00Z",
-              "expiration_date": "2025-08-15T00:00:00Z",
-              "is_archived": false,
-              "file_path": null,
-              "created_at": "2025-08-12T09:00:00Z",
-              "updated_at": "2025-08-12T09:00:00Z"
+              "publish_at": "2025-08-12T15:20:00Z"
             }
           }
         headers: []
@@ -784,16 +863,16 @@ endpoints:
   -
     httpMethods:
       - PUT
-    uri: 'api/v1/announces/{announce_uuid}/publish'
+    uri: 'api/v1/announces/{announce_uuid}/cancel'
     metadata:
       groupName: 'Administration - Annonces'
       groupDescription: ''
       subgroup: ''
       subgroupDescription: ''
       title: |-
-        Publier une annonce
+        Annuler une annonce
 
-        Publie une annonce en définissant la date de publication à maintenant.
+        Annule une annonce en mettant is_active à false.
       description: ''
       authenticated: true
       custom: []
@@ -805,7 +884,7 @@ endpoints:
         name: announce_uuid
         description: ''
         required: true
-        example: 6ff8f7f6-1eb3-3525-be4a-3932c805afed
+        example: d583b6ff-f4b8-4cf6-a7fa-390cd45bbcb9
         type: string
         enumValues: []
         exampleWasSpecified: false
@@ -822,12 +901,23 @@ endpoints:
         nullable: false
         custom: []
     cleanUrlParameters:
-      announce_uuid: 6ff8f7f6-1eb3-3525-be4a-3932c805afed
+      announce_uuid: d583b6ff-f4b8-4cf6-a7fa-390cd45bbcb9
       slug: architecto
     queryParameters: []
     cleanQueryParameters: []
-    bodyParameters: []
-    cleanBodyParameters: []
+    bodyParameters:
+      observation:
+        name: observation
+        description: "L'observation de l'annulation. Exemple: Annonce reportée"
+        required: true
+        example: architecto
+        type: string
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        custom: []
+    cleanBodyParameters:
+      observation: architecto
     fileParameters: []
     responses:
       -
@@ -835,10 +925,10 @@ endpoints:
         content: |-
           {
             "success": true,
-            "message": "Annonce publiée avec succès",
+            "message": "Annonce annulée avec succès",
             "data": {
               "slug": "mise-a-jour-systeme",
-              "publish_at": "2025-08-12T15:20:00Z"
+              "is_active": false
             }
           }
         headers: []
@@ -884,7 +974,7 @@ endpoints:
         name: announce_uuid
         description: ''
         required: true
-        example: 6ff8f7f6-1eb3-3525-be4a-3932c805afed
+        example: d583b6ff-f4b8-4cf6-a7fa-390cd45bbcb9
         type: string
         enumValues: []
         exampleWasSpecified: false
@@ -901,7 +991,7 @@ endpoints:
         nullable: false
         custom: []
     cleanUrlParameters:
-      announce_uuid: 6ff8f7f6-1eb3-3525-be4a-3932c805afed
+      announce_uuid: d583b6ff-f4b8-4cf6-a7fa-390cd45bbcb9
       slug: architecto
     queryParameters: []
     cleanQueryParameters: []
@@ -963,7 +1053,7 @@ endpoints:
         name: announce_uuid
         description: ''
         required: true
-        example: 6ff8f7f6-1eb3-3525-be4a-3932c805afed
+        example: d583b6ff-f4b8-4cf6-a7fa-390cd45bbcb9
         type: string
         enumValues: []
         exampleWasSpecified: false
@@ -980,7 +1070,7 @@ endpoints:
         nullable: false
         custom: []
     cleanUrlParameters:
-      announce_uuid: 6ff8f7f6-1eb3-3525-be4a-3932c805afed
+      announce_uuid: d583b6ff-f4b8-4cf6-a7fa-390cd45bbcb9
       slug: architecto
     queryParameters: []
     cleanQueryParameters: []

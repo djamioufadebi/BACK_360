@@ -284,7 +284,7 @@ endpoints:
         name: uuid
         description: ''
         required: true
-        example: 2a9493cd-5ee3-4bef-99d9-5b2c48e80963
+        example: e323f750-ace2-4942-85f7-2de5102b0224
         type: string
         enumValues: []
         exampleWasSpecified: false
@@ -301,7 +301,7 @@ endpoints:
         nullable: false
         custom: []
     cleanUrlParameters:
-      uuid: 2a9493cd-5ee3-4bef-99d9-5b2c48e80963
+      uuid: e323f750-ace2-4942-85f7-2de5102b0224
       group: 16
     queryParameters: []
     cleanQueryParameters: []
@@ -378,7 +378,7 @@ endpoints:
         name: uuid
         description: ''
         required: true
-        example: 2a9493cd-5ee3-4bef-99d9-5b2c48e80963
+        example: e323f750-ace2-4942-85f7-2de5102b0224
         type: string
         enumValues: []
         exampleWasSpecified: false
@@ -395,7 +395,7 @@ endpoints:
         nullable: false
         custom: []
     cleanUrlParameters:
-      uuid: 2a9493cd-5ee3-4bef-99d9-5b2c48e80963
+      uuid: e323f750-ace2-4942-85f7-2de5102b0224
       group: architecto
     queryParameters: []
     cleanQueryParameters: []
@@ -519,7 +519,7 @@ endpoints:
         name: uuid
         description: ''
         required: true
-        example: 2a9493cd-5ee3-4bef-99d9-5b2c48e80963
+        example: e323f750-ace2-4942-85f7-2de5102b0224
         type: string
         enumValues: []
         exampleWasSpecified: false
@@ -536,7 +536,7 @@ endpoints:
         nullable: false
         custom: []
     cleanUrlParameters:
-      uuid: 2a9493cd-5ee3-4bef-99d9-5b2c48e80963
+      uuid: e323f750-ace2-4942-85f7-2de5102b0224
       group: architecto
     queryParameters: []
     cleanQueryParameters: []

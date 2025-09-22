@@ -82,7 +82,7 @@ class AccessZoneController extends Controller
     public function destroy(AccessZone $access_zone)
     {
         $this->accessZone_service->deleteZone($access_zone);
-        return successResponse('Zone d\'accès supprimée', [], 204);
+        return successResponse('Zone d\'accès supprimée');
     }
 
     /**

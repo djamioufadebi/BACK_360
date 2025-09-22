@@ -12,14 +12,20 @@ use Modules\MailManagement\Transformers\MailAssignment\MailAssignmentResource;
 use Modules\MailManagement\Http\Requests\MailAssignment\StoreMailAssignmentRequest;
 use Modules\MailManagement\Http\Requests\MailAssignment\UpdateMailAssignmentRequest;
 
+/**
+ * @group Administrative Management - Mail Assignments
+ * @subgroup Mail Management
+ * Gestion des affectations
+ */
 class MailAssignmentController extends Controller
 {
     public function __construct(protected MailAssignmentService $assignment_service) {}
 
     /**
-     * Liste des affectations
-     * @authenticated
+     * @group Administrative Management - Mail Assignments
+     * @subgroup Mail Management
      * @urlParam mail MailItem required le mail est l'instance du mail item.
+     * @authenticated
      * @queryParam page integer nullable Page actuelle. Exemple: 1
      * @queryParam limit integer nullable Nombre d'éléments par page. Exemple: 10
      * @queryParam search string nullable Recherche. Exemple: assignment
@@ -35,6 +41,8 @@ class MailAssignmentController extends Controller
     }
 
     /**
+     * @group Administrative Management - Mail Assignments
+     * @subgroup Mail Management
      * Détails d'une affectation
      * @authenticated
      * @urlParam mail MailItem required le mail item instance.
@@ -48,10 +56,13 @@ class MailAssignmentController extends Controller
     }
 
     /**
+     * @group Administrative Management - Mail Assignments
+     * @subgroup Mail Management
      * Créer une nouvelle affectation
      * @authenticated
-     * @bodyParam mail_id integer required ID of the mail item. Exemple: 1
-     * @bodyParam assigned_to integer required ID of the user assigned. Exemple: 1
+     * @urlParam mail MailItem required le mail item instance.
+     * @bodyParam assign_to_uuid string nullable UUID of the user assigned. Exemple: "550e8400-e29b-41d4-a716-446655440000"
+     * @bodyParam department_uuid string nullable UUID of the department. Exemple: "550e8400-e29b-41d4-a716-446655440001"
      * @bodyParam status string required Status of assignment. Valeurs possibles: pending, in_progress, completed. Exemple: pending
      * @bodyParam deadline date nullable Deadline for assignment. Exemple: 2025-09-05
      * @response 201 { "success": true, "message": "Affectation créée avec succès", "data": {"uuid": "550e8400-e29b-41d4-a716-446655440000", ...} }
@@ -64,11 +75,14 @@ class MailAssignmentController extends Controller
     }
 
     /**
+     * @group Administrative Management - Mail Assignments
+     * @subgroup Mail Management
      * Mettre à jour une affectation
      * @authenticated
      * @urlParam mail MailItem required le mail item instance.
      * @urlParam assignment MailAssignment required l'affectation instance.
-     * @bodyParam assigned_to integer nullable Updated user ID. Exemple: 1
+     * @bodyParam assign_to_uuid string nullable Updated user ID. Exemple: "550e8400-e29b-41d4-a716-446655440000"
+     * @bodyParam department_uuid string nullable Updated department ID. Exemple: "550e8400-e29b-41d4-a716-446655440001"
      * @bodyParam status string nullable Updated status. Valeurs possibles: pending, in_progress, completed. Exemple: in_progress
      * @bodyParam deadline date nullable Updated deadline. Exemple: 2025-09-05
      * @response 200 { "success": true, "message": "Affectation mise à jour", "data": {"uuid": "550e8400-e29b-41d4-a716-446655440000", ...} }
@@ -81,6 +95,8 @@ class MailAssignmentController extends Controller
     }
 
     /**
+     * @group Administrative Management - Mail Assignments
+     * @subgroup Mail Management
      * Supprimer une affectation
      * @authenticated
      * @urlParam mail MailItem required le mail item instance.
@@ -94,6 +110,8 @@ class MailAssignmentController extends Controller
     }  
     
     /**
+     * @group Administrative Management - Mail Assignments
+     * @subgroup Mail Management
      * Liste des affectations
      * @authenticated
      */

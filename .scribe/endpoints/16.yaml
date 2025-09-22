@@ -1,0 +1,240 @@
+name: 'Administrative Management - Traitement des Courriers'
+description: ''
+endpoints:
+  -
+    httpMethods:
+      - PUT
+    uri: 'api/v1/mail-assignments/{assignment_uuid}/start-processing'
+    metadata:
+      groupName: 'Administrative Management - Traitement des Courriers'
+      groupDescription: ''
+      subgroup: |-
+        Mail Management
+
+        Endpoints pour gérer les actions de traitement sur un courrier affecté.
+        Ces actions sont typiquement effectuées par l'utilisateur à qui le courrier a été assigné.
+      subgroupDescription: ''
+      title: ''
+      description: ''
+      authenticated: false
+      custom: []
+    headers:
+      Content-Type: application/json
+      Accept: application/json
+    urlParameters:
+      assignment_uuid:
+        name: assignment_uuid
+        description: ''
+        required: true
+        example: f34cbf2d-f81a-437b-b54c-d58b7013782e
+        type: string
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        custom: []
+    cleanUrlParameters:
+      assignment_uuid: f34cbf2d-f81a-437b-b54c-d58b7013782e
+    queryParameters: []
+    cleanQueryParameters: []
+    bodyParameters: []
+    cleanBodyParameters: []
+    fileParameters: []
+    responses: []
+    responseFields: []
+    auth: []
+    controller: null
+    method: null
+    route: null
+    custom: []
+  -
+    httpMethods:
+      - PUT
+    uri: 'api/v1/mail-assignments/{assignment_uuid}/complete-processing'
+    metadata:
+      groupName: 'Administrative Management - Traitement des Courriers'
+      groupDescription: ''
+      subgroup: |-
+        Mail Management
+
+        Endpoints pour gérer les actions de traitement sur un courrier affecté.
+        Ces actions sont typiquement effectuées par l'utilisateur à qui le courrier a été assigné.
+      subgroupDescription: ''
+      title: 'Compléter le traitement'
+      description: |-
+        Marque une affectation avec le statut "complété".
+        Ceci signifie que le travail requis sur le courrier est terminé.
+      authenticated: true
+      custom: []
+    headers:
+      Content-Type: application/json
+      Accept: application/json
+    urlParameters:
+      assignment_uuid:
+        name: assignment_uuid
+        description: ''
+        required: true
+        example: f34cbf2d-f81a-437b-b54c-d58b7013782e
+        type: string
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        custom: []
+      assignment:
+        name: assignment
+        description: "L'UUID de l'affectation."
+        required: true
+        example: '"96b5b5b0-5b5b-4b5b-8b5b-5b5b5b5b5b5b"'
+        type: string
+        enumValues: []
+        exampleWasSpecified: true
+        nullable: false
+        custom: []
+    cleanUrlParameters:
+      assignment_uuid: f34cbf2d-f81a-437b-b54c-d58b7013782e
+      assignment: '"96b5b5b0-5b5b-4b5b-8b5b-5b5b5b5b5b5b"'
+    queryParameters: []
+    cleanQueryParameters: []
+    bodyParameters: []
+    cleanBodyParameters: []
+    fileParameters: []
+    responses:
+      -
+        status: 200
+        content: |-
+          {
+          "success": true,
+          "message": "Le courrier a été marqué comme traité."
+          }
+        headers: []
+        description: ''
+        custom: []
+      -
+        status: 404
+        content: |-
+          {
+          "message": "Affectation non trouvée."
+          }
+        headers: []
+        description: ''
+        custom: []
+    responseFields: []
+    auth: []
+    controller: null
+    method: null
+    route: null
+    custom: []
+  -
+    httpMethods:
+      - POST
+    uri: 'api/v1/mail-assignments/{assignment_uuid}/treatments'
+    metadata:
+      groupName: 'Administrative Management - Traitement des Courriers'
+      groupDescription: ''
+      subgroup: |-
+        Mail Management
+
+        Endpoints pour gérer les actions de traitement sur un courrier affecté.
+        Ces actions sont typiquement effectuées par l'utilisateur à qui le courrier a été assigné.
+      subgroupDescription: ''
+      title: 'Ajouter un traitement (compte-rendu et fichiers)'
+      description: |-
+        C'est l'endpoint principal pour documenter une action de traitement. Il permet d'enregistrer
+        un compte-rendu détaillé (commentaire) et d'y joindre des fichiers justificatifs (scans, réponses, etc.).
+        Chaque appel à cet endpoint crée une nouvelle entrée dans le dossier de traitement du courrier.
+      authenticated: true
+      custom: []
+    headers:
+      Content-Type: multipart/form-data
+      Accept: application/json
+    urlParameters:
+      assignment_uuid:
+        name: assignment_uuid
+        description: ''
+        required: true
+        example: f34cbf2d-f81a-437b-b54c-d58b7013782e
+        type: string
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        custom: []
+      assignment:
+        name: assignment
+        description: "L'UUID de l'affectation."
+        required: true
+        example: '"96b5b5b0-5b5b-4b5b-8b5b-5b5b5b5b5b5b"'
+        type: string
+        enumValues: []
+        exampleWasSpecified: true
+        nullable: false
+        custom: []
+    cleanUrlParameters:
+      assignment_uuid: f34cbf2d-f81a-437b-b54c-d58b7013782e
+      assignment: '"96b5b5b0-5b5b-4b5b-8b5b-5b5b5b5b5b5b"'
+    queryParameters: []
+    cleanQueryParameters: []
+    bodyParameters:
+      comment:
+        name: comment
+        description: "Le compte-rendu de l'action de traitement."
+        required: true
+        example: '"Le document a été validé et envoyé au service comptabilité pour archivage."'
+        type: string
+        enumValues: []
+        exampleWasSpecified: true
+        nullable: false
+        custom: []
+      attachments:
+        name: attachments
+        description: 'nullable Un tableau de fichiers à joindre. Formats autorisés : PDF, DOC, DOCX, JPG, PNG. Taille max : 10MB par fichier.'
+        required: false
+        example:
+          - null
+        type: 'file[]'
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        custom: []
+    cleanBodyParameters:
+      comment: '"Le document a été validé et envoyé au service comptabilité pour archivage."'
+    fileParameters:
+      attachments:
+        - null
+    responses:
+      -
+        status: 200
+        content: |-
+          {
+          "success": true,
+          "message": "Traitement ajouté avec succès au dossier du courrier."
+          }
+        headers: []
+        description: ''
+        custom: []
+      -
+        status: 404
+        content: |-
+          {
+          "message": "Affectation non trouvée."
+          }
+        headers: []
+        description: ''
+        custom: []
+      -
+        status: 422
+        content: |-
+          {
+          "success": false,
+          "message": "Erreur de validation",
+          "errorsList": {
+          "comment": ["Le champ commentaire est obligatoire."]
+          }
+          }
+        headers: []
+        description: ''
+        custom: []
+    responseFields: []
+    auth: []
+    controller: null
+    method: null
+    route: null
+    custom: []

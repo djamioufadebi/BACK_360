@@ -202,7 +202,7 @@ endpoints:
         name: uuid
         description: ''
         required: true
-        example: 6ff8f7f6-1eb3-3525-be4a-3932c805afed
+        example: 16c084cc-c019-4374-b47e-6b138deb49f8
         type: string
         enumValues: []
         exampleWasSpecified: false
@@ -219,7 +219,7 @@ endpoints:
         nullable: false
         custom: []
     cleanUrlParameters:
-      uuid: 6ff8f7f6-1eb3-3525-be4a-3932c805afed
+      uuid: 16c084cc-c019-4374-b47e-6b138deb49f8
       discussion: architecto
     queryParameters: []
     cleanQueryParameters: []
@@ -280,7 +280,7 @@ endpoints:
         name: uuid
         description: ''
         required: true
-        example: 6ff8f7f6-1eb3-3525-be4a-3932c805afed
+        example: 16c084cc-c019-4374-b47e-6b138deb49f8
         type: string
         enumValues: []
         exampleWasSpecified: false
@@ -297,7 +297,7 @@ endpoints:
         nullable: false
         custom: []
     cleanUrlParameters:
-      uuid: 6ff8f7f6-1eb3-3525-be4a-3932c805afed
+      uuid: 16c084cc-c019-4374-b47e-6b138deb49f8
       discussion: architecto
     queryParameters: []
     cleanQueryParameters: []
@@ -396,7 +396,7 @@ endpoints:
         name: uuid
         description: ''
         required: true
-        example: 6ff8f7f6-1eb3-3525-be4a-3932c805afed
+        example: 16c084cc-c019-4374-b47e-6b138deb49f8
         type: string
         enumValues: []
         exampleWasSpecified: false
@@ -413,7 +413,7 @@ endpoints:
         nullable: false
         custom: []
     cleanUrlParameters:
-      uuid: 6ff8f7f6-1eb3-3525-be4a-3932c805afed
+      uuid: 16c084cc-c019-4374-b47e-6b138deb49f8
       discussion: architecto
     queryParameters: []
     cleanQueryParameters: []
@@ -441,14 +441,14 @@ endpoints:
     custom: []
   -
     httpMethods:
-      - GET
-    uri: 'api/v1/discussions/{discussion_uuid}/messages'
+      - PUT
+    uri: 'api/v1/discussions/{discussion_uuid}/disable'
     metadata:
       groupName: 'Administration - Discussions'
       groupDescription: ''
       subgroup: |-
-        Gestion des discussions
-        Obtenir tous les messages d'une discussion
+        Gestion
+        Désactiver ou activer une discussion
       subgroupDescription: ''
       title: ''
       description: ''
@@ -462,7 +462,7 @@ endpoints:
         name: discussion_uuid
         description: ''
         required: true
-        example: 6ff8f7f6-1eb3-3525-be4a-3932c805afed
+        example: 16c084cc-c019-4374-b47e-6b138deb49f8
         type: string
         enumValues: []
         exampleWasSpecified: false
@@ -479,7 +479,7 @@ endpoints:
         nullable: false
         custom: []
     cleanUrlParameters:
-      discussion_uuid: 6ff8f7f6-1eb3-3525-be4a-3932c805afed
+      discussion_uuid: 16c084cc-c019-4374-b47e-6b138deb49f8
       discussion: architecto
     queryParameters: []
     cleanQueryParameters: []
@@ -489,213 +489,13 @@ endpoints:
     responses:
       -
         status: 200
-        content: |-
-          { "success": true, "message": "Liste des messages", "data": {
-          "data": [
-          {
-          "uuid": "550e8400-e29b-41d4-a716-446655440000",
-          "content": "Message de test",
-          "sender": {
-          "uuid": "550e8400-e29b-41d4-a716-446655440000",
-          "first_name": "John",
-          "last_name": "Doe"
-          },
-          "created_at": "2022-01-01T00:00:00.000000Z"
-          }
-          ]
-          } }
-        headers: []
-        description: ''
-        custom: []
-    responseFields: []
-    auth: []
-    controller: null
-    method: null
-    route: null
-    custom: []
-  -
-    httpMethods:
-      - GET
-    uri: 'api/v1/discussions/{discussion_uuid}/messages/{message_uuid}'
-    metadata:
-      groupName: 'Administration - Discussions'
-      groupDescription: ''
-      subgroup: |-
-        Gestion des messages
-        Obtenir un message de discussion
-      subgroupDescription: ''
-      title: ''
-      description: ''
-      authenticated: true
-      custom: []
-    headers:
-      Content-Type: application/json
-      Accept: application/json
-    urlParameters:
-      discussion_uuid:
-        name: discussion_uuid
-        description: ''
-        required: true
-        example: 6ff8f7f6-1eb3-3525-be4a-3932c805afed
-        type: string
-        enumValues: []
-        exampleWasSpecified: false
-        nullable: false
-        custom: []
-      message_uuid:
-        name: message_uuid
-        description: ''
-        required: true
-        example: 6ff8f7f6-1eb3-3525-be4a-3932c805afed
-        type: string
-        enumValues: []
-        exampleWasSpecified: false
-        nullable: false
-        custom: []
-      discussion:
-        name: discussion
-        description: "L'UUID de la discussion. Exemple: 550e8400-e29b-41d4-a716-446655440000"
-        required: true
-        example: architecto
-        type: string
-        enumValues: []
-        exampleWasSpecified: false
-        nullable: false
-        custom: []
-      message:
-        name: message
-        description: "L'UUID du message. Exemple: 550e8400-e29b-41d4-a716-446655440000"
-        required: true
-        example: architecto
-        type: string
-        enumValues: []
-        exampleWasSpecified: false
-        nullable: false
-        custom: []
-    cleanUrlParameters:
-      discussion_uuid: 6ff8f7f6-1eb3-3525-be4a-3932c805afed
-      message_uuid: 6ff8f7f6-1eb3-3525-be4a-3932c805afed
-      discussion: architecto
-      message: architecto
-    queryParameters: []
-    cleanQueryParameters: []
-    bodyParameters: []
-    cleanBodyParameters: []
-    fileParameters: []
-    responses:
-      -
-        status: 200
-        content: |-
-          { "success": true, "message": "Message récupéré", "data": {
-          "uuid": "550e8400-e29b-41d4-a716-446655440000",
-          "content": "Message de test",
-          "sender": {
-          "uuid": "550e8400-e29b-41d4-a716-446655440000",
-          "first_name": "John",
-          "last_name": "Doe"
-          },
-          "created_at": "2022-01-01T00:00:00.000000Z"
-          } }
+        content: '{ "success": true, "message": "Discussion désactivée", "data": { "uuid": "550e8400-e29b-41d4-a716-446655440000", "title": "Discussion de test", "employees": [{ "uuid": "550e8400-e29b-41d4-a716-446655440000", "first_name": "John", "last_name": "Doe" }] } }'
         headers: []
         description: ''
         custom: []
       -
         status: 404
-        content: '{ "success": false, "message": "Message non trouvé." }'
-        headers: []
-        description: ''
-        custom: []
-    responseFields: []
-    auth: []
-    controller: null
-    method: null
-    route: null
-    custom: []
-  -
-    httpMethods:
-      - POST
-    uri: 'api/v1/discussions/{discussion_uuid}/messages'
-    metadata:
-      groupName: 'Administration - Discussions'
-      groupDescription: ''
-      subgroup: |-
-        Gestion des messages
-        Envoyer un message
-      subgroupDescription: ''
-      title: ''
-      description: ''
-      authenticated: true
-      custom: []
-    headers:
-      Content-Type: application/json
-      Accept: application/json
-    urlParameters:
-      discussion_uuid:
-        name: discussion_uuid
-        description: ''
-        required: true
-        example: 6ff8f7f6-1eb3-3525-be4a-3932c805afed
-        type: string
-        enumValues: []
-        exampleWasSpecified: false
-        nullable: false
-        custom: []
-      discussion:
-        name: discussion
-        description: "L'UUID de la discussion. Exemple: 550e8400-e29b-41d4-a716-446655440000"
-        required: true
-        example: architecto
-        type: string
-        enumValues: []
-        exampleWasSpecified: false
-        nullable: false
-        custom: []
-    cleanUrlParameters:
-      discussion_uuid: 6ff8f7f6-1eb3-3525-be4a-3932c805afed
-      discussion: architecto
-    queryParameters: []
-    cleanQueryParameters: []
-    bodyParameters:
-      content:
-        name: content
-        description: 'Contenu du message. Exemple: Bonjour tout le monde'
-        required: true
-        example: architecto
-        type: string
-        enumValues: []
-        exampleWasSpecified: false
-        nullable: false
-        custom: []
-      attachments:
-        name: attachments
-        description: 'nullable Chemins des pièces jointes. Exemple: ["/uploads/file1.pdf"]'
-        required: false
-        example:
-          - architecto
-        type: 'string[]'
-        enumValues: []
-        exampleWasSpecified: false
-        nullable: false
-        custom: []
-    cleanBodyParameters:
-      content: architecto
-      attachments:
-        - architecto
-    fileParameters: []
-    responses:
-      -
-        status: 201
-        content: |-
-          { "success": true, "message": "Message envoyé", "data": {
-          "uuid": "550e8400-e29b-41d4-a716-446655440000",
-          "content": "Message de test",
-          "sender": {
-          "uuid": "550e8400-e29b-41d4-a716-446655440000",
-          "first_name": "John",
-          "last_name": "Doe"
-          },
-          "created_at": "2022-01-01T00:00:00.000000Z"
-          } }
+        content: '{ "success": false, "message": "Discussion non trouvée." }'
         headers: []
         description: ''
         custom: []
@@ -708,13 +508,13 @@ endpoints:
   -
     httpMethods:
       - PUT
-    uri: 'api/v1/discussions/{discussion_uuid}/messages/{message_uuid}/update'
+    uri: 'api/v1/discussions/{discussion_uuid}/archive'
     metadata:
       groupName: 'Administration - Discussions'
       groupDescription: ''
       subgroup: |-
-        Gestion des messages
-        Mettre à jour un message
+        Gestion
+        Archiver une discussion
       subgroupDescription: ''
       title: ''
       description: ''
@@ -728,17 +528,7 @@ endpoints:
         name: discussion_uuid
         description: ''
         required: true
-        example: 6ff8f7f6-1eb3-3525-be4a-3932c805afed
-        type: string
-        enumValues: []
-        exampleWasSpecified: false
-        nullable: false
-        custom: []
-      message_uuid:
-        name: message_uuid
-        description: ''
-        required: true
-        example: 6ff8f7f6-1eb3-3525-be4a-3932c805afed
+        example: 16c084cc-c019-4374-b47e-6b138deb49f8
         type: string
         enumValues: []
         exampleWasSpecified: false
@@ -754,122 +544,9 @@ endpoints:
         exampleWasSpecified: false
         nullable: false
         custom: []
-      message:
-        name: message
-        description: "L'UUID du message. Exemple: 550e8400-e29b-41d4-a716-446655440000"
-        required: true
-        example: architecto
-        type: string
-        enumValues: []
-        exampleWasSpecified: false
-        nullable: false
-        custom: []
     cleanUrlParameters:
-      discussion_uuid: 6ff8f7f6-1eb3-3525-be4a-3932c805afed
-      message_uuid: 6ff8f7f6-1eb3-3525-be4a-3932c805afed
+      discussion_uuid: 16c084cc-c019-4374-b47e-6b138deb49f8
       discussion: architecto
-      message: architecto
-    queryParameters: []
-    cleanQueryParameters: []
-    bodyParameters:
-      content:
-        name: content
-        description: 'nullable Nouveau contenu. Exemple: Message modifié'
-        required: false
-        example: architecto
-        type: string
-        enumValues: []
-        exampleWasSpecified: false
-        nullable: false
-        custom: []
-      attachments:
-        name: attachments
-        description: 'nullable Nouveaux chemins des pièces jointes. Exemple: ["/uploads/file2.pdf"]'
-        required: false
-        example:
-          - architecto
-        type: 'string[]'
-        enumValues: []
-        exampleWasSpecified: false
-        nullable: false
-        custom: []
-    cleanBodyParameters:
-      content: architecto
-      attachments:
-        - architecto
-    fileParameters: []
-    responses:
-      -
-        status: 200
-        content: '{ "success": true, "message": "Message mis à jour", "data": { "uuid": "550e8400-e29b-41d4-a716-446655440000", "content": "Message modifié", "sender": { "uuid": "550e8400-e29b-41d4-a716-446655440000", "first_name": "John", "last_name": "Doe" }, "created_at": "2022-01-01T00:00:00.000000Z" } }'
-        headers: []
-        description: ''
-        custom: []
-      -
-        status: 404
-        content: '{ "success": false, "message": "Message non trouvé." }'
-        headers: []
-        description: ''
-        custom: []
-    responseFields: []
-    auth: []
-    controller: null
-    method: null
-    route: null
-    custom: []
-  -
-    httpMethods:
-      - DELETE
-    uri: 'api/v1/discussions/{discussion}/messages/{message_uuid}/delete'
-    metadata:
-      groupName: 'Administration - Discussions'
-      groupDescription: ''
-      subgroup: |-
-        Gestion des messages
-        Supprimer un message de discussion
-      subgroupDescription: ''
-      title: ''
-      description: ''
-      authenticated: true
-      custom: []
-    headers:
-      Content-Type: application/json
-      Accept: application/json
-    urlParameters:
-      discussion:
-        name: discussion
-        description: "L'UUID de la discussion. Exemple: 550e8400-e29b-41d4-a716-446655440000"
-        required: true
-        example: architecto
-        type: string
-        enumValues: []
-        exampleWasSpecified: false
-        nullable: false
-        custom: []
-      message_uuid:
-        name: message_uuid
-        description: ''
-        required: true
-        example: 6ff8f7f6-1eb3-3525-be4a-3932c805afed
-        type: string
-        enumValues: []
-        exampleWasSpecified: false
-        nullable: false
-        custom: []
-      message:
-        name: message
-        description: "L'UUID du message. Exemple: 550e8400-e29b-41d4-a716-446655440000"
-        required: true
-        example: architecto
-        type: string
-        enumValues: []
-        exampleWasSpecified: false
-        nullable: false
-        custom: []
-    cleanUrlParameters:
-      discussion: architecto
-      message_uuid: 6ff8f7f6-1eb3-3525-be4a-3932c805afed
-      message: architecto
     queryParameters: []
     cleanQueryParameters: []
     bodyParameters: []
@@ -878,13 +555,13 @@ endpoints:
     responses:
       -
         status: 200
-        content: '{ "success": true, "message": "Message récupéré", "data": { "uuid": "550e8400-e29b-41d4-a716-446655440000", "content": "Message de test", "sender": { "uuid": "550e8400-e29b-41d4-a716-446655440000", "first_name": "John", "last_name": "Doe" }, "created_at": "2022-01-01T00:00:00.000000Z" } }'
+        content: '{ "success": true, "message": "Discussion archivée", "data": { "uuid": "550e8400-e29b-41d4-a716-446655440000", "title": "Discussion de test", "employees": [{ "uuid": "550e8400-e29b-41d4-a716-446655440000", "first_name": "John", "last_name": "Doe" }] } }'
         headers: []
         description: ''
         custom: []
       -
         status: 404
-        content: '{ "success": false, "message": "Message non trouvé." }'
+        content: '{ "success": false, "message": "Discussion non trouvée." }'
         headers: []
         description: ''
         custom: []
@@ -917,7 +594,7 @@ endpoints:
         name: discussion_uuid
         description: ''
         required: true
-        example: 6ff8f7f6-1eb3-3525-be4a-3932c805afed
+        example: 16c084cc-c019-4374-b47e-6b138deb49f8
         type: string
         enumValues: []
         exampleWasSpecified: false
@@ -934,21 +611,11 @@ endpoints:
         nullable: false
         custom: []
     cleanUrlParameters:
-      discussion_uuid: 6ff8f7f6-1eb3-3525-be4a-3932c805afed
+      discussion_uuid: 16c084cc-c019-4374-b47e-6b138deb49f8
       discussion: architecto
     queryParameters: []
     cleanQueryParameters: []
     bodyParameters:
-      employee_uuids:
-        name: employee_uuids
-        description: 'The <code>uuid</code> of an existing record in the employees table.'
-        required: false
-        example: null
-        type: 'string[]'
-        enumValues: []
-        exampleWasSpecified: false
-        nullable: false
-        custom: []
       employees:
         name: employees
         description: 'UUID des employés à ajouter. Exemple: ["550e8400-e29b-41d4-a716-446655440000", "550e8400-e29b-41d4-a716-446655440000"]'
@@ -986,129 +653,6 @@ endpoints:
   -
     httpMethods:
       - DELETE
-    uri: 'api/v1/discussions/{discussion_uuid}/participants/{employee}'
-    metadata:
-      groupName: 'Administration - Discussions'
-      groupDescription: ''
-      subgroup: |-
-        Gestion des participants
-
-        Supprimer un ou plusieurs participants d'une discussion
-
-        Supprime un ou plusieurs participants d'une discussion en utilisant leurs UUIDs.
-      subgroupDescription: ''
-      title: ''
-      description: ''
-      authenticated: true
-      custom: []
-    headers:
-      Content-Type: application/json
-      Accept: application/json
-    urlParameters:
-      discussion_uuid:
-        name: discussion_uuid
-        description: ''
-        required: true
-        example: 6ff8f7f6-1eb3-3525-be4a-3932c805afed
-        type: string
-        enumValues: []
-        exampleWasSpecified: false
-        nullable: false
-        custom: []
-      employee:
-        name: employee
-        description: ''
-        required: true
-        example: architecto
-        type: string
-        enumValues: []
-        exampleWasSpecified: false
-        nullable: false
-        custom: []
-      discussion:
-        name: discussion
-        description: "L'UUID de la discussion. Exemple: 550e8400-e29b-41d4-a716-446655440000"
-        required: true
-        example: architecto
-        type: string
-        enumValues: []
-        exampleWasSpecified: false
-        nullable: false
-        custom: []
-    cleanUrlParameters:
-      discussion_uuid: 6ff8f7f6-1eb3-3525-be4a-3932c805afed
-      employee: architecto
-      discussion: architecto
-    queryParameters: []
-    cleanQueryParameters: []
-    bodyParameters:
-      employees:
-        name: employees
-        description: 'Les UUIDs des employés à supprimer. Exemple: ["550e8400-e29b-41d4-a716-446655440001", "2d8833aa-9fab-4..."]'
-        required: true
-        example:
-          - architecto
-        type: 'string[]'
-        enumValues: []
-        exampleWasSpecified: false
-        nullable: false
-        custom: []
-    cleanBodyParameters:
-      employees:
-        - architecto
-    fileParameters: []
-    responses:
-      -
-        status: 200
-        content: |-
-          {
-          "success": true,
-          "message": "Participant supprimé",
-          "data": { "uuid": "550e8400-e29b-41d4-a716-446655440000", "title": "Discussion de test", "employees": [{ "uuid": "550e8400-e29b-41d4-a716-446655440000", "first_name": "John", "last_name": "Doe" }] }
-          }
-        headers: []
-        description: ''
-        custom: []
-      -
-        status: 401
-        content: |-
-          {
-          "success": false,
-          "message": "Non autorisé."
-          }
-        headers: []
-        description: ''
-        custom: []
-      -
-        status: 404
-        content: |-
-          {
-          "success": false,
-          "message": "Discussion ou participant non trouvé."
-          }
-        headers: []
-        description: ''
-        custom: []
-      -
-        status: 422
-        content: |-
-          {
-          "success": false,
-          "message": "Validation error",
-          "errors": {...}
-          }
-        headers: []
-        description: ''
-        custom: []
-    responseFields: []
-    auth: []
-    controller: null
-    method: null
-    route: null
-    custom: []
-  -
-    httpMethods:
-      - DELETE
     uri: 'api/v1/discussions/{discussion_uuid}/participants'
     metadata:
       groupName: 'Administration - Discussions'
@@ -1129,7 +673,7 @@ endpoints:
         name: discussion_uuid
         description: ''
         required: true
-        example: 6ff8f7f6-1eb3-3525-be4a-3932c805afed
+        example: 16c084cc-c019-4374-b47e-6b138deb49f8
         type: string
         enumValues: []
         exampleWasSpecified: false
@@ -1146,7 +690,7 @@ endpoints:
         nullable: false
         custom: []
     cleanUrlParameters:
-      discussion_uuid: 6ff8f7f6-1eb3-3525-be4a-3932c805afed
+      discussion_uuid: 16c084cc-c019-4374-b47e-6b138deb49f8
       discussion: architecto
     queryParameters: []
     cleanQueryParameters: []
@@ -1238,7 +782,7 @@ endpoints:
         name: discussion_uuid
         description: ''
         required: true
-        example: 6ff8f7f6-1eb3-3525-be4a-3932c805afed
+        example: 16c084cc-c019-4374-b47e-6b138deb49f8
         type: string
         enumValues: []
         exampleWasSpecified: false
@@ -1255,7 +799,7 @@ endpoints:
         nullable: false
         custom: []
     cleanUrlParameters:
-      discussion_uuid: 6ff8f7f6-1eb3-3525-be4a-3932c805afed
+      discussion_uuid: 16c084cc-c019-4374-b47e-6b138deb49f8
       discussion: architecto
     queryParameters:
       query:
@@ -1288,72 +832,6 @@ endpoints:
       -
         status: 200
         content: '{ "success": true, "message": "Résultats de recherche", "data": [{ "uuid": "550e8400-e29b-41d4-a716-446655440000", "content": "Message de test", "sender": { "uuid": "550e8400-e29b-41d4-a716-446655440000", "first_name": "John", "last_name": "Doe" }, "created_at": "2022-01-01T00:00:00.000000Z" } ] }'
-        headers: []
-        description: ''
-        custom: []
-      -
-        status: 404
-        content: '{ "success": false, "message": "Discussion non trouvée." }'
-        headers: []
-        description: ''
-        custom: []
-    responseFields: []
-    auth: []
-    controller: null
-    method: null
-    route: null
-    custom: []
-  -
-    httpMethods:
-      - PUT
-    uri: 'api/v1/discussions/{discussion_uuid}/archive'
-    metadata:
-      groupName: 'Administration - Discussions'
-      groupDescription: ''
-      subgroup: |-
-        Gestion
-        Archiver une discussion
-      subgroupDescription: ''
-      title: ''
-      description: ''
-      authenticated: true
-      custom: []
-    headers:
-      Content-Type: application/json
-      Accept: application/json
-    urlParameters:
-      discussion_uuid:
-        name: discussion_uuid
-        description: ''
-        required: true
-        example: 6ff8f7f6-1eb3-3525-be4a-3932c805afed
-        type: string
-        enumValues: []
-        exampleWasSpecified: false
-        nullable: false
-        custom: []
-      discussion:
-        name: discussion
-        description: "L'UUID de la discussion. Exemple: 550e8400-e29b-41d4-a716-446655440000"
-        required: true
-        example: architecto
-        type: string
-        enumValues: []
-        exampleWasSpecified: false
-        nullable: false
-        custom: []
-    cleanUrlParameters:
-      discussion_uuid: 6ff8f7f6-1eb3-3525-be4a-3932c805afed
-      discussion: architecto
-    queryParameters: []
-    cleanQueryParameters: []
-    bodyParameters: []
-    cleanBodyParameters: []
-    fileParameters: []
-    responses:
-      -
-        status: 200
-        content: '{ "success": true, "message": "Discussion archivée", "data": { "uuid": "550e8400-e29b-41d4-a716-446655440000", "title": "Discussion de test", "employees": [{ "uuid": "550e8400-e29b-41d4-a716-446655440000", "first_name": "John", "last_name": "Doe" }] } }'
         headers: []
         description: ''
         custom: []

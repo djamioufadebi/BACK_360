@@ -180,7 +180,7 @@ endpoints:
         type: string
         enumValues: []
         exampleWasSpecified: false
-        nullable: false
+        nullable: true
         custom: []
       type:
         name: type
@@ -254,9 +254,9 @@ endpoints:
         custom: []
       host_id:
         name: host_id
-        description: 'ID de l''hôte. Exemple: "550e8400-e29b-41d4-a716-446655440000"'
-        required: true
-        example: architecto
+        description: 'The <code>id</code> of an existing record in the users table.'
+        required: false
+        example: null
         type: string
         enumValues: []
         exampleWasSpecified: false
@@ -343,6 +343,136 @@ endpoints:
         exampleWasSpecified: false
         nullable: true
         custom: []
+      agenda:
+        name: agenda
+        description: ''
+        required: false
+        example: architecto
+        type: string
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: true
+        custom: []
+      decision_points:
+        name: decision_points
+        description: ''
+        required: false
+        example: architecto
+        type: string
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: true
+        custom: []
+      trainer_id:
+        name: trainer_id
+        description: 'The <code>id</code> of an existing record in the employees table.'
+        required: false
+        example: 16
+        type: integer
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: true
+        custom: []
+      course_materials:
+        name: course_materials
+        description: ''
+        required: false
+        example: architecto
+        type: string
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: true
+        custom: []
+      duration_hours:
+        name: duration_hours
+        description: ''
+        required: false
+        example: 16
+        type: integer
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: true
+        custom: []
+      speakers:
+        name: speakers
+        description: ''
+        required: false
+        example: architecto
+        type: string
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: true
+        custom: []
+      registration_link:
+        name: registration_link
+        description: ''
+        required: false
+        example: architecto
+        type: string
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: true
+        custom: []
+      venue_details:
+        name: venue_details
+        description: ''
+        required: false
+        example: architecto
+        type: string
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: true
+        custom: []
+      theme:
+        name: theme
+        description: ''
+        required: false
+        example: architecto
+        type: string
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: true
+        custom: []
+      catering_provider:
+        name: catering_provider
+        description: ''
+        required: false
+        example: architecto
+        type: string
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: true
+        custom: []
+      custom_fields:
+        name: custom_fields
+        description: ''
+        required: false
+        example: null
+        type: object
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: true
+        custom: []
+      host_uuid:
+        name: host_uuid
+        description: 'nullable UUID de l''hôte. Exemple: "550e8400-e29b-41d4-a716-446655440000"'
+        required: false
+        example: 6ff8f7f6-1eb3-3525-be4a-3932c805afed
+        type: string
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        custom: []
+      trainer_uuid:
+        name: trainer_uuid
+        description: 'nullable UUID du formateur. Exemple: "550e8400-e29b-41d4-a716-446655440000"'
+        required: false
+        example: 6ff8f7f6-1eb3-3525-be4a-3932c805afed
+        type: string
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        custom: []
     cleanBodyParameters:
       title: architecto
       description: 'Eius et animi quos velit et.'
@@ -353,7 +483,6 @@ endpoints:
       end_time: architecto
       duration_minutes: 16
       participants_limit: 16
-      host_id: architecto
       event_tags: architecto
       employees:
         - architecto
@@ -362,6 +491,18 @@ endpoints:
       is_active: false
       is_archived: true
       archived_by: 16
+      agenda: architecto
+      decision_points: architecto
+      trainer_id: 16
+      course_materials: architecto
+      duration_hours: 16
+      speakers: architecto
+      registration_link: architecto
+      venue_details: architecto
+      theme: architecto
+      catering_provider: architecto
+      host_uuid: 6ff8f7f6-1eb3-3525-be4a-3932c805afed
+      trainer_uuid: 6ff8f7f6-1eb3-3525-be4a-3932c805afed
     fileParameters: []
     responses:
       -
@@ -424,6 +565,107 @@ endpoints:
     custom: []
   -
     httpMethods:
+      - GET
+    uri: 'api/v1/events/{uuid}'
+    metadata:
+      groupName: 'Administration - Événements'
+      groupDescription: ''
+      subgroup: ''
+      subgroupDescription: ''
+      title: |-
+        Afficher un événement
+
+        Récupère les détails d'un événement spécifique par son UUID, incluant les participants.
+      description: ''
+      authenticated: true
+      custom: []
+    headers:
+      Content-Type: application/json
+      Accept: application/json
+    urlParameters:
+      uuid:
+        name: uuid
+        description: ''
+        required: true
+        example: f514a25c-88df-4922-aaaa-2280b3735429
+        type: string
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        custom: []
+      event:
+        name: event
+        description: "L'UUID de l'événement. Exemple: 550e8400-e29b-41d4-a716-446655440000"
+        required: true
+        example: architecto
+        type: string
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        custom: []
+    cleanUrlParameters:
+      uuid: f514a25c-88df-4922-aaaa-2280b3735429
+      event: architecto
+    queryParameters: []
+    cleanQueryParameters: []
+    bodyParameters: []
+    cleanBodyParameters: []
+    fileParameters: []
+    responses:
+      -
+        status: 200
+        content: |-
+          {
+            "success": true,
+            "message": "Détails de l'événement",
+            "data": {
+              "uuid": "550e8400-e29b-41d4-a716-446655440000",
+              "id": 1,
+              "title": "Réunion hebdo",
+              "description": "Point sur les projets",
+              "type": "meeting",
+              "status": "published",
+              "location": "Salle A",
+              "start_time": "2025-08-12T10:00:00Z",
+              "end_time": "2025-08-12T11:00:00Z",
+              "duration_minutes": 60,
+              "participants_limit": 10,
+              "host_id": 1,
+              "event_tags": ["projet", "équipe"],
+              "created_by": 1,
+              "created_at": "2025-08-12T09:00:00Z",
+              "updated_at": "2025-08-12T09:00:00Z",
+              "recipients": [
+                {
+                  "id": 1,
+                  "uuid": "550e8400-e29b-41d4-a716-446655440001",
+                  "last_name": "Doe",
+                  "first_name": "John"
+                }
+              ]
+            }
+          }
+        headers: []
+        description: ''
+        custom: []
+      -
+        status: 404
+        content: |-
+          {
+            "success": false,
+            "message": "Événement non trouvé."
+          }
+        headers: []
+        description: ''
+        custom: []
+    responseFields: []
+    auth: []
+    controller: null
+    method: null
+    route: null
+    custom: []
+  -
+    httpMethods:
       - PUT
       - PATCH
     uri: 'api/v1/events/{uuid}'
@@ -447,7 +689,7 @@ endpoints:
         name: uuid
         description: ''
         required: true
-        example: 6ff8f7f6-1eb3-3525-be4a-3932c805afed
+        example: f514a25c-88df-4922-aaaa-2280b3735429
         type: string
         enumValues: []
         exampleWasSpecified: false
@@ -464,7 +706,7 @@ endpoints:
         nullable: false
         custom: []
     cleanUrlParameters:
-      uuid: 6ff8f7f6-1eb3-3525-be4a-3932c805afed
+      uuid: f514a25c-88df-4922-aaaa-2280b3735429
       event: architecto
     queryParameters: []
     cleanQueryParameters: []
@@ -497,7 +739,7 @@ endpoints:
         type: string
         enumValues: []
         exampleWasSpecified: false
-        nullable: true
+        nullable: false
         custom: []
       status:
         name: status
@@ -561,7 +803,7 @@ endpoints:
         custom: []
       host_id:
         name: host_id
-        description: "nullable Nouvel ID de l'hôte. Exemple: 2"
+        description: 'The <code>id</code> of an existing record in the users table.'
         required: false
         example: 16
         type: integer
@@ -642,7 +884,7 @@ endpoints:
         custom: []
       archived_by:
         name: archived_by
-        description: 'The <code>id</code> of an existing record in the employees table.'
+        description: 'The <code>id</code> of an existing record in the users table.'
         required: false
         example: 16
         type: integer
@@ -650,12 +892,122 @@ endpoints:
         exampleWasSpecified: false
         nullable: true
         custom: []
-      created_by:
-        name: created_by
-        description: "nullable Nouvel ID de l'utilisateur créateur. Exemple: 1"
+      trainer_id:
+        name: trainer_id
+        description: 'The <code>id</code> of an existing record in the users table.'
         required: false
         example: 16
         type: integer
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: true
+        custom: []
+      agenda:
+        name: agenda
+        description: ''
+        required: false
+        example: architecto
+        type: string
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: true
+        custom: []
+      decision_points:
+        name: decision_points
+        description: ''
+        required: false
+        example: architecto
+        type: string
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: true
+        custom: []
+      course_materials:
+        name: course_materials
+        description: ''
+        required: false
+        example: architecto
+        type: string
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: true
+        custom: []
+      duration_hours:
+        name: duration_hours
+        description: ''
+        required: false
+        example: 16
+        type: integer
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: true
+        custom: []
+      speakers:
+        name: speakers
+        description: ''
+        required: false
+        example: architecto
+        type: string
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: true
+        custom: []
+      registration_link:
+        name: registration_link
+        description: ''
+        required: false
+        example: architecto
+        type: string
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: true
+        custom: []
+      venue_details:
+        name: venue_details
+        description: ''
+        required: false
+        example: architecto
+        type: string
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: true
+        custom: []
+      theme:
+        name: theme
+        description: ''
+        required: false
+        example: architecto
+        type: string
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: true
+        custom: []
+      catering_provider:
+        name: catering_provider
+        description: ''
+        required: false
+        example: architecto
+        type: string
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: true
+        custom: []
+      custom_fields:
+        name: custom_fields
+        description: ''
+        required: false
+        example: null
+        type: object
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: true
+        custom: []
+      host_uuid:
+        name: host_uuid
+        description: 'nullable Nouvel UUID de l''hôte. Exemple: "550e8400-e29b-41d4-a716-446655440000"'
+        required: false
+        example: 6ff8f7f6-1eb3-3525-be4a-3932c805afed
+        type: string
         enumValues: []
         exampleWasSpecified: false
         nullable: false
@@ -679,7 +1031,17 @@ endpoints:
       is_active: false
       is_archived: true
       archived_by: 16
-      created_by: 16
+      trainer_id: 16
+      agenda: architecto
+      decision_points: architecto
+      course_materials: architecto
+      duration_hours: 16
+      speakers: architecto
+      registration_link: architecto
+      venue_details: architecto
+      theme: architecto
+      catering_provider: architecto
+      host_uuid: 6ff8f7f6-1eb3-3525-be4a-3932c805afed
     fileParameters: []
     responses:
       -
@@ -700,7 +1062,7 @@ endpoints:
               "end_time": "2025-08-12T12:00:00Z",
               "duration_minutes": 60,
               "participants_limit": 15,
-              "host_id": 2,
+              "host_uuid": "550e8400-e29b-41d4-a716-446655440000",
               "event_tags": ["projet", "formation"],
               "created_by": 1,
               "created_at": "2025-08-12T09:00:00Z",
@@ -763,7 +1125,7 @@ endpoints:
         name: uuid
         description: ''
         required: true
-        example: 6ff8f7f6-1eb3-3525-be4a-3932c805afed
+        example: f514a25c-88df-4922-aaaa-2280b3735429
         type: string
         enumValues: []
         exampleWasSpecified: false
@@ -780,7 +1142,7 @@ endpoints:
         nullable: false
         custom: []
     cleanUrlParameters:
-      uuid: 6ff8f7f6-1eb3-3525-be4a-3932c805afed
+      uuid: f514a25c-88df-4922-aaaa-2280b3735429
       event: architecto
     queryParameters: []
     cleanQueryParameters: []
@@ -826,8 +1188,538 @@ endpoints:
     custom: []
   -
     httpMethods:
+      - PUT
+    uri: 'api/v1/events/{event_uuid}/publish'
+    metadata:
+      groupName: 'Administration - Événements'
+      groupDescription: ''
+      subgroup: ''
+      subgroupDescription: ''
+      title: |-
+        Publier un événement
+
+        Publie un événement en définissant la date de début à maintenant et le statut à "published".
+      description: ''
+      authenticated: true
+      custom: []
+    headers:
+      Content-Type: application/json
+      Accept: application/json
+    urlParameters:
+      event_uuid:
+        name: event_uuid
+        description: ''
+        required: true
+        example: f514a25c-88df-4922-aaaa-2280b3735429
+        type: string
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        custom: []
+      event:
+        name: event
+        description: "L'UUID de l'événement. Exemple: 550e8400-e29b-41d4-a716-446655440000"
+        required: true
+        example: architecto
+        type: string
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        custom: []
+    cleanUrlParameters:
+      event_uuid: f514a25c-88df-4922-aaaa-2280b3735429
+      event: architecto
+    queryParameters: []
+    cleanQueryParameters: []
+    bodyParameters:
+      employees:
+        name: employees
+        description: 'The <code>id</code> of an existing record in the employees table.'
+        required: false
+        example: null
+        type: 'string[]'
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: true
+        custom: []
+    cleanBodyParameters: []
+    fileParameters: []
+    responses:
+      -
+        status: 200
+        content: |-
+          {
+            "success": true,
+            "message": "Événement publié avec succès",
+            "data": {
+              "uuid": "550e8400-e29b-41d4-a716-446655440000",
+              "start_time": "2025-08-12T15:20:00Z",
+              "status": "published"
+            }
+          }
+        headers: []
+        description: ''
+        custom: []
+      -
+        status: 404
+        content: |-
+          {
+            "success": false,
+            "message": "Événement non trouvé."
+          }
+        headers: []
+        description: ''
+        custom: []
+    responseFields: []
+    auth: []
+    controller: null
+    method: null
+    route: null
+    custom: []
+  -
+    httpMethods:
+      - PUT
+    uri: 'api/v1/events/{event_uuid}/cancel'
+    metadata:
+      groupName: 'Administration - Événements'
+      groupDescription: ''
+      subgroup: ''
+      subgroupDescription: ''
+      title: |-
+        Annuler un événement
+
+        Annule un événement en mettant is_cancelled à true.
+      description: ''
+      authenticated: true
+      custom: []
+    headers:
+      Content-Type: application/json
+      Accept: application/json
+    urlParameters:
+      event_uuid:
+        name: event_uuid
+        description: ''
+        required: true
+        example: f514a25c-88df-4922-aaaa-2280b3735429
+        type: string
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        custom: []
+      event:
+        name: event
+        description: "L'UUID de l'événement. Exemple: 550e8400-e29b-41d4-a716-446655440000"
+        required: true
+        example: architecto
+        type: string
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        custom: []
+    cleanUrlParameters:
+      event_uuid: f514a25c-88df-4922-aaaa-2280b3735429
+      event: architecto
+    queryParameters: []
+    cleanQueryParameters: []
+    bodyParameters:
+      observation:
+        name: observation
+        description: 'La raison de l''annulation. Exemple: "Réunion reportée".'
+        required: true
+        example: architecto
+        type: string
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        custom: []
+    cleanBodyParameters:
+      observation: architecto
+    fileParameters: []
+    responses: []
+    responseFields: []
+    auth: []
+    controller: null
+    method: null
+    route: null
+    custom: []
+  -
+    httpMethods:
+      - PUT
+    uri: 'api/v1/events/{event_uuid}/disable'
+    metadata:
+      groupName: 'Administration - Événements'
+      groupDescription: ''
+      subgroup: ''
+      subgroupDescription: ''
+      title: |-
+        Désactiver un événement
+
+        Désactive un événement en mettant is_active à false.
+      description: ''
+      authenticated: true
+      custom: []
+    headers:
+      Content-Type: application/json
+      Accept: application/json
+    urlParameters:
+      event_uuid:
+        name: event_uuid
+        description: ''
+        required: true
+        example: f514a25c-88df-4922-aaaa-2280b3735429
+        type: string
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        custom: []
+      event:
+        name: event
+        description: "L'UUID de l'événement. Exemple: 550e8400-e29b-41d4-a716-446655440000"
+        required: true
+        example: architecto
+        type: string
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        custom: []
+    cleanUrlParameters:
+      event_uuid: f514a25c-88df-4922-aaaa-2280b3735429
+      event: architecto
+    queryParameters: []
+    cleanQueryParameters: []
+    bodyParameters: []
+    cleanBodyParameters: []
+    fileParameters: []
+    responses:
+      -
+        status: 200
+        content: |-
+          {
+            "success": true,
+            "message": "Événement désactivé avec succès",
+            "data": {
+              "uuid": "550e8400-e29b-41d4-a716-446655440000",
+              "is_active": false
+            }
+          }
+        headers: []
+        description: ''
+        custom: []
+      -
+        status: 404
+        content: |-
+          {
+            "success": false,
+            "message": "Événement non trouvé."
+          }
+        headers: []
+        description: ''
+        custom: []
+    responseFields: []
+    auth: []
+    controller: null
+    method: null
+    route: null
+    custom: []
+  -
+    httpMethods:
+      - PUT
+    uri: 'api/v1/events/{event_uuid}/complete'
+    metadata:
+      groupName: 'Administration - Événements'
+      groupDescription: ''
+      subgroup: ''
+      subgroupDescription: ''
+      title: |-
+        Compléter un événement
+
+        Marque un événement comme terminé en mettant le statut à "completed".
+      description: ''
+      authenticated: true
+      custom: []
+    headers:
+      Content-Type: application/json
+      Accept: application/json
+    urlParameters:
+      event_uuid:
+        name: event_uuid
+        description: ''
+        required: true
+        example: f514a25c-88df-4922-aaaa-2280b3735429
+        type: string
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        custom: []
+      event:
+        name: event
+        description: "L'UUID de l'événement. Exemple: 550e8400-e29b-41d4-a716-446655440000"
+        required: true
+        example: architecto
+        type: string
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        custom: []
+    cleanUrlParameters:
+      event_uuid: f514a25c-88df-4922-aaaa-2280b3735429
+      event: architecto
+    queryParameters: []
+    cleanQueryParameters: []
+    bodyParameters: []
+    cleanBodyParameters: []
+    fileParameters: []
+    responses:
+      -
+        status: 200
+        content: |-
+          {
+            "success": true,
+            "message": "Événement complété avec succès",
+            "data": {
+              "uuid": "550e8400-e29b-41d4-a716-446655440000",
+              "status": "completed"
+            }
+          }
+        headers: []
+        description: ''
+        custom: []
+      -
+        status: 404
+        content: |-
+          {
+            "success": false,
+            "message": "Événement non trouvé."
+          }
+        headers: []
+        description: ''
+        custom: []
+    responseFields: []
+    auth: []
+    controller: null
+    method: null
+    route: null
+    custom: []
+  -
+    httpMethods:
+      - POST
+    uri: 'api/v1/events/{event_uuid}/participants'
+    metadata:
+      groupName: 'Administration - Événements'
+      groupDescription: ''
+      subgroup: ''
+      subgroupDescription: ''
+      title: |-
+        Ajouter des participants à un événement
+
+        Ajoute un ou plusieurs participants (employés) à un événement spécifique.
+      description: ''
+      authenticated: true
+      custom: []
+    headers:
+      Content-Type: application/json
+      Accept: application/json
+    urlParameters:
+      event_uuid:
+        name: event_uuid
+        description: ''
+        required: true
+        example: f514a25c-88df-4922-aaaa-2280b3735429
+        type: string
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        custom: []
+      event:
+        name: event
+        description: "L'UUID de l'événement. Exemple: 550e8400-e29b-41d4-a716-446655440000"
+        required: true
+        example: architecto
+        type: string
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        custom: []
+    cleanUrlParameters:
+      event_uuid: f514a25c-88df-4922-aaaa-2280b3735429
+      event: architecto
+    queryParameters: []
+    cleanQueryParameters: []
+    bodyParameters:
+      employees:
+        name: employees
+        description: 'Liste des UUID des employés à ajouter. Exemple: ["550e8400-e29b-41d4-a716-446655440001", "550e8400-e29b-41d4-a716-446655440002"]'
+        required: true
+        example:
+          - architecto
+        type: 'string[]'
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        custom: []
+    cleanBodyParameters:
+      employees:
+        - architecto
+    fileParameters: []
+    responses:
+      -
+        status: 200
+        content: |-
+          {
+            "success": true,
+            "message": "Participants ajoutés avec succès",
+            "data": {
+              "uuid": "550e8400-e29b-41d4-a716-446655440000",
+              "recipients": [
+                {"id": 1, "uuid": "550e8400-e29b-41d4-a716-446655440001", "last_name": "Doe", "first_name": "John"},
+                {"id": 2, "uuid": "550e8400-e29b-41d4-a716-446655440002", "last_name": "Smith", "first_name": "Jane"}
+              ]
+            }
+          }
+        headers: []
+        description: ''
+        custom: []
+      -
+        status: 404
+        content: |-
+          {
+            "success": false,
+            "message": "Événement non trouvé."
+          }
+        headers: []
+        description: ''
+        custom: []
+      -
+        status: 422
+        content: |-
+          {
+            "success": false,
+            "message": "Les données fournies ne sont pas valides.",
+            "errors": {"employee_uuids": ["La liste des UUID est requise."]}
+          }
+        headers: []
+        description: ''
+        custom: []
+    responseFields: []
+    auth: []
+    controller: null
+    method: null
+    route: null
+    custom: []
+  -
+    httpMethods:
+      - DELETE
+    uri: 'api/v1/events/{event_uuid}/participants/{participantId}'
+    metadata:
+      groupName: 'Administration - Événements'
+      groupDescription: ''
+      subgroup: ''
+      subgroupDescription: ''
+      title: |-
+        Supprimer un participant d'un événement
+
+        Supprime un participant spécifique d'un événement.
+      description: ''
+      authenticated: true
+      custom: []
+    headers:
+      Content-Type: application/json
+      Accept: application/json
+    urlParameters:
+      event_uuid:
+        name: event_uuid
+        description: ''
+        required: true
+        example: f514a25c-88df-4922-aaaa-2280b3735429
+        type: string
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        custom: []
+      participantId:
+        name: participantId
+        description: ''
+        required: true
+        example: architecto
+        type: string
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        custom: []
+      event:
+        name: event
+        description: "L'UUID de l'événement. Exemple: 550e8400-e29b-41d4-a716-446655440000"
+        required: true
+        example: architecto
+        type: string
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        custom: []
+      employees:
+        name: employees
+        description: 'L''UUID de l''employé à supprimer. Exemple: "550e8400-e29b-41d4-a716-446655440001"'
+        required: true
+        example: architecto
+        type: string
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        custom: []
+    cleanUrlParameters:
+      event_uuid: f514a25c-88df-4922-aaaa-2280b3735429
+      participantId: architecto
+      event: architecto
+      employees: architecto
+    queryParameters: []
+    cleanQueryParameters: []
+    bodyParameters:
+      employees:
+        name: employees
+        description: 'The <code>id</code> of an existing record in the employees table.'
+        required: false
+        example:
+          - 16
+        type: 'integer[]'
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        custom: []
+    cleanBodyParameters:
+      employees:
+        - 16
+    fileParameters: []
+    responses:
+      -
+        status: 200
+        content: |-
+          {
+            "success": true,
+            "message": "Participant supprimé avec succès"
+          }
+        headers: []
+        description: ''
+        custom: []
+      -
+        status: 404
+        content: |-
+          {
+            "success": false,
+            "message": "Événement ou participant non trouvé."
+          }
+        headers: []
+        description: ''
+        custom: []
+    responseFields: []
+    auth: []
+    controller: null
+    method: null
+    route: null
+    custom: []
+  -
+    httpMethods:
       - GET
-    uri: 'api/v1/events/{event}/reports'
+    uri: 'api/v1/events/{event_uuid}/reports'
     metadata:
       groupName: 'Administration - Événements'
       groupDescription: ''
@@ -846,6 +1738,16 @@ endpoints:
       Content-Type: application/json
       Accept: application/json
     urlParameters:
+      event_uuid:
+        name: event_uuid
+        description: ''
+        required: true
+        example: f514a25c-88df-4922-aaaa-2280b3735429
+        type: string
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        custom: []
       event:
         name: event
         description: "L'UUID de l'événement. Exemple: 550e8400-e29b-41d4-a716-446655440000"
@@ -857,6 +1759,7 @@ endpoints:
         nullable: false
         custom: []
     cleanUrlParameters:
+      event_uuid: f514a25c-88df-4922-aaaa-2280b3735429
       event: architecto
     queryParameters:
       per_page:
@@ -985,7 +1888,7 @@ endpoints:
         name: event_uuid
         description: ''
         required: true
-        example: 6ff8f7f6-1eb3-3525-be4a-3932c805afed
+        example: f514a25c-88df-4922-aaaa-2280b3735429
         type: string
         enumValues: []
         exampleWasSpecified: false
@@ -1002,7 +1905,7 @@ endpoints:
         nullable: false
         custom: []
     cleanUrlParameters:
-      event_uuid: 6ff8f7f6-1eb3-3525-be4a-3932c805afed
+      event_uuid: f514a25c-88df-4922-aaaa-2280b3735429
       event: architecto
     queryParameters: []
     cleanQueryParameters: []
@@ -1039,10 +1942,10 @@ endpoints:
         custom: []
       participants_list:
         name: participants_list
-        description: 'Liste des participants. Exemple: [1, 2]'
-        required: true
-        example: architecto
-        type: json
+        description: 'The <code>id</code> of an existing record in the employees table.'
+        required: false
+        example: null
+        type: 'string[]'
         enumValues: []
         exampleWasSpecified: false
         nullable: true
@@ -1075,7 +1978,7 @@ endpoints:
         type: json
         enumValues: []
         exampleWasSpecified: false
-        nullable: true
+        nullable: false
         custom: []
       tags:
         name: tags
@@ -1085,7 +1988,7 @@ endpoints:
         type: json
         enumValues: []
         exampleWasSpecified: false
-        nullable: true
+        nullable: false
         custom: []
       document_path:
         name: document_path
@@ -1107,6 +2010,177 @@ endpoints:
         exampleWasSpecified: false
         nullable: true
         custom: []
+      participant_feedback:
+        name: participant_feedback
+        description: ''
+        required: false
+        example:
+          - architecto
+        type: 'string[]'
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        custom: []
+      minutes_details:
+        name: minutes_details
+        description: ''
+        required: false
+        example: architecto
+        type: string
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: true
+        custom: []
+      action_items_status:
+        name: action_items_status
+        description: ''
+        required: false
+        example:
+          - architecto
+        type: 'string[]'
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        custom: []
+      attendance_percentage:
+        name: attendance_percentage
+        description: ''
+        required: false
+        example: null
+        type: string
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: true
+        custom: []
+      trainer_feedback:
+        name: trainer_feedback
+        description: ''
+        required: false
+        example:
+          - architecto
+        type: 'string[]'
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        custom: []
+      certification_results:
+        name: certification_results
+        description: ''
+        required: false
+        example:
+          - architecto
+        type: 'string[]'
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        custom: []
+      training_evaluation:
+        name: training_evaluation
+        description: ''
+        required: false
+        example:
+          - architecto
+        type: 'string[]'
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        custom: []
+      attendance_record:
+        name: attendance_record
+        description: ''
+        required: false
+        example:
+          - architecto
+        type: 'string[]'
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        custom: []
+      speaker_feedback:
+        name: speaker_feedback
+        description: ''
+        required: false
+        example:
+          - architecto
+        type: 'string[]'
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        custom: []
+      live_stream_metrics:
+        name: live_stream_metrics
+        description: ''
+        required: false
+        example:
+          - architecto
+        type: 'string[]'
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        custom: []
+      guest_feedback:
+        name: guest_feedback
+        description: ''
+        required: false
+        example:
+          - architecto
+        type: 'string[]'
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        custom: []
+      catering_review:
+        name: catering_review
+        description: ''
+        required: false
+        example: architecto
+        type: string
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: true
+        custom: []
+      entertainment_rating:
+        name: entertainment_rating
+        description: ''
+        required: false
+        example: null
+        type: string
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: true
+        custom: []
+      custom_report_data:
+        name: custom_report_data
+        description: ''
+        required: false
+        example:
+          - architecto
+        type: 'string[]'
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        custom: []
+      additional_observations:
+        name: additional_observations
+        description: ''
+        required: false
+        example:
+          - architecto
+        type: 'string[]'
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        custom: []
+      participants_uuid:
+        name: participants_uuid
+        description: 'Liste des participants. Exemple: ["550e8400-e29b-41d4-a716-446655440000", "550e8400-e29b-41d4-a716-446655440001"]'
+        required: true
+        example: 6ff8f7f6-1eb3-3525-be4a-3932c805afed
+        type: json
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        custom: []
       created_by:
         name: created_by
         description: "ID de l'utilisateur créateur. Exemple: 1"
@@ -1121,13 +2195,37 @@ endpoints:
       summary: architecto
       agenda_items: architecto
       decisions: architecto
-      participants_list: architecto
       satisfaction_rating: 16
       feedback_summary: architecto
       follow_up_actions: architecto
       tags: architecto
       document_path: architecto
       attendance_sheet: architecto
+      participant_feedback:
+        - architecto
+      minutes_details: architecto
+      action_items_status:
+        - architecto
+      trainer_feedback:
+        - architecto
+      certification_results:
+        - architecto
+      training_evaluation:
+        - architecto
+      attendance_record:
+        - architecto
+      speaker_feedback:
+        - architecto
+      live_stream_metrics:
+        - architecto
+      guest_feedback:
+        - architecto
+      catering_review: architecto
+      custom_report_data:
+        - architecto
+      additional_observations:
+        - architecto
+      participants_uuid: 6ff8f7f6-1eb3-3525-be4a-3932c805afed
       created_by: 16
     fileParameters: []
     responses:
@@ -1190,7 +2288,7 @@ endpoints:
   -
     httpMethods:
       - GET
-    uri: 'api/v1/events/{event}/reports/{id}'
+    uri: 'api/v1/events/{event_uuid}/reports/{uuid}'
     metadata:
       groupName: 'Administration - Événements'
       groupDescription: ''
@@ -1209,19 +2307,29 @@ endpoints:
       Content-Type: application/json
       Accept: application/json
     urlParameters:
-      event:
-        name: event
-        description: "L'UUID de l'événement. Exemple: 550e8400-e29b-41d4-a716-446655440000"
+      event_uuid:
+        name: event_uuid
+        description: ''
         required: true
-        example: architecto
+        example: f514a25c-88df-4922-aaaa-2280b3735429
         type: string
         enumValues: []
         exampleWasSpecified: false
         nullable: false
         custom: []
-      id:
-        name: id
-        description: 'The ID of the report.'
+      uuid:
+        name: uuid
+        description: ''
+        required: true
+        example: fa841aed-90d0-426e-945d-16244b51e78c
+        type: string
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        custom: []
+      event:
+        name: event
+        description: "L'UUID de l'événement. Exemple: 550e8400-e29b-41d4-a716-446655440000"
         required: true
         example: architecto
         type: string
@@ -1240,8 +2348,9 @@ endpoints:
         nullable: false
         custom: []
     cleanUrlParameters:
+      event_uuid: f514a25c-88df-4922-aaaa-2280b3735429
+      uuid: fa841aed-90d0-426e-945d-16244b51e78c
       event: architecto
-      id: architecto
       report: 16
     queryParameters: []
     cleanQueryParameters: []
@@ -1259,12 +2368,12 @@ endpoints:
               "id": 1,
               "event_id": 1,
               "summary": "Réunion productive",
-              "agenda_items": ["Point 1", "Point 2"],
+              "agenda_items": ["Point 1", "Point 2", "Point 3"],
               "decisions": ["Décision 1"],
-              "participants_list": [1, 2],
+              "participants_uuid": ["550e8400-e29b-41d4-a716-446655440000", "550e8400-e29b-41d4-a716-446655440001"],
               "satisfaction_rating": 4,
-              "feedback_summary": "Retours positifs",
-              "follow_up_actions": ["Action 1"],
+              "feedback_summary": "Retours positifs sur la réunion organisée ",
+              "follow_up_actions": ["Action 1", "Action 2", "Action 3" ],
               "tags": ["projet"],
               "document_path": "/uploads/report.pdf",
               "attendance_sheet": "/uploads/attendance.pdf",
@@ -1296,7 +2405,7 @@ endpoints:
     httpMethods:
       - PUT
       - PATCH
-    uri: 'api/v1/events/{event}/reports/{id}'
+    uri: 'api/v1/events/{event_uuid}/reports/{uuid}'
     metadata:
       groupName: 'Administration - Événements'
       groupDescription: ''
@@ -1315,19 +2424,29 @@ endpoints:
       Content-Type: application/json
       Accept: application/json
     urlParameters:
-      event:
-        name: event
-        description: "L'UUID de l'événement. Exemple: 550e8400-e29b-41d4-a716-446655440000"
+      event_uuid:
+        name: event_uuid
+        description: ''
         required: true
-        example: architecto
+        example: f514a25c-88df-4922-aaaa-2280b3735429
         type: string
         enumValues: []
         exampleWasSpecified: false
         nullable: false
         custom: []
-      id:
-        name: id
-        description: 'The ID of the report.'
+      uuid:
+        name: uuid
+        description: ''
+        required: true
+        example: fa841aed-90d0-426e-945d-16244b51e78c
+        type: string
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        custom: []
+      event:
+        name: event
+        description: "L'UUID de l'événement. Exemple: 550e8400-e29b-41d4-a716-446655440000"
         required: true
         example: architecto
         type: string
@@ -1346,8 +2465,9 @@ endpoints:
         nullable: false
         custom: []
     cleanUrlParameters:
+      event_uuid: f514a25c-88df-4922-aaaa-2280b3735429
+      uuid: fa841aed-90d0-426e-945d-16244b51e78c
       event: architecto
-      id: architecto
       report: 16
     queryParameters: []
     cleanQueryParameters: []
@@ -1384,13 +2504,13 @@ endpoints:
         custom: []
       participants_list:
         name: participants_list
-        description: 'nullable Nouvelle liste des participants. Exemple: [1, 3]'
+        description: 'The <code>id</code> of an existing record in the employees table.'
         required: false
-        example: architecto
-        type: json
+        example: null
+        type: 'string[]'
         enumValues: []
         exampleWasSpecified: false
-        nullable: false
+        nullable: true
         custom: []
       satisfaction_rating:
         name: satisfaction_rating
@@ -1414,13 +2534,13 @@ endpoints:
         custom: []
       follow_up_actions:
         name: follow_up_actions
-        description: 'nullable Nouvelles actions à suivre. Exemple: ["Action 2"]'
+        description: 'nullable Nouvelles actions à suivre. Exemple: ["Action 2", "Action 3"]'
         required: false
         example: architecto
         type: json
         enumValues: []
         exampleWasSpecified: false
-        nullable: true
+        nullable: false
         custom: []
       tags:
         name: tags
@@ -1430,7 +2550,7 @@ endpoints:
         type: json
         enumValues: []
         exampleWasSpecified: false
-        nullable: true
+        nullable: false
         custom: []
       document_path:
         name: document_path
@@ -1452,8 +2572,19 @@ endpoints:
         exampleWasSpecified: false
         nullable: true
         custom: []
-      status:
-        name: status
+      participant_feedback:
+        name: participant_feedback
+        description: ''
+        required: false
+        example:
+          - architecto
+        type: 'string[]'
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        custom: []
+      minutes_details:
+        name: minutes_details
         description: ''
         required: false
         example: architecto
@@ -1461,6 +2592,156 @@ endpoints:
         enumValues: []
         exampleWasSpecified: false
         nullable: true
+        custom: []
+      action_items_status:
+        name: action_items_status
+        description: ''
+        required: false
+        example:
+          - architecto
+        type: 'string[]'
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        custom: []
+      attendance_percentage:
+        name: attendance_percentage
+        description: ''
+        required: false
+        example: 4326.41688
+        type: number
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: true
+        custom: []
+      trainer_feedback:
+        name: trainer_feedback
+        description: ''
+        required: false
+        example:
+          - architecto
+        type: 'string[]'
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        custom: []
+      certification_results:
+        name: certification_results
+        description: ''
+        required: false
+        example:
+          - architecto
+        type: 'string[]'
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        custom: []
+      training_evaluation:
+        name: training_evaluation
+        description: ''
+        required: false
+        example:
+          - architecto
+        type: 'string[]'
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        custom: []
+      attendance_record:
+        name: attendance_record
+        description: ''
+        required: false
+        example:
+          - architecto
+        type: 'string[]'
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        custom: []
+      speaker_feedback:
+        name: speaker_feedback
+        description: ''
+        required: false
+        example:
+          - architecto
+        type: 'string[]'
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        custom: []
+      live_stream_metrics:
+        name: live_stream_metrics
+        description: ''
+        required: false
+        example:
+          - architecto
+        type: 'string[]'
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        custom: []
+      guest_feedback:
+        name: guest_feedback
+        description: ''
+        required: false
+        example:
+          - architecto
+        type: 'string[]'
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        custom: []
+      catering_review:
+        name: catering_review
+        description: ''
+        required: false
+        example: architecto
+        type: string
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: true
+        custom: []
+      entertainment_rating:
+        name: entertainment_rating
+        description: ''
+        required: false
+        example: 16
+        type: integer
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: true
+        custom: []
+      custom_report_data:
+        name: custom_report_data
+        description: ''
+        required: false
+        example:
+          - architecto
+        type: 'string[]'
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        custom: []
+      additional_observations:
+        name: additional_observations
+        description: ''
+        required: false
+        example:
+          - architecto
+        type: 'string[]'
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        custom: []
+      participants_uuid:
+        name: participants_uuid
+        description: 'nullable Nouvelle liste des participants. Exemple: ["550e8400-e29b-41d4-a716-446655440000", "550e8400-e29b-41d4-a716-446655440001"]'
+        required: false
+        example: 6ff8f7f6-1eb3-3525-be4a-3932c805afed
+        type: json
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
         custom: []
       created_by:
         name: created_by
@@ -1476,32 +2757,68 @@ endpoints:
       summary: architecto
       agenda_items: architecto
       decisions: architecto
-      participants_list: architecto
       satisfaction_rating: 16
       feedback_summary: architecto
       follow_up_actions: architecto
       tags: architecto
       document_path: architecto
       attendance_sheet: architecto
-      status: architecto
+      participant_feedback:
+        - architecto
+      minutes_details: architecto
+      action_items_status:
+        - architecto
+      attendance_percentage: 4326.41688
+      trainer_feedback:
+        - architecto
+      certification_results:
+        - architecto
+      training_evaluation:
+        - architecto
+      attendance_record:
+        - architecto
+      speaker_feedback:
+        - architecto
+      live_stream_metrics:
+        - architecto
+      guest_feedback:
+        - architecto
+      catering_review: architecto
+      entertainment_rating: 16
+      custom_report_data:
+        - architecto
+      additional_observations:
+        - architecto
+      participants_uuid: 6ff8f7f6-1eb3-3525-be4a-3932c805afed
       created_by: 16
     fileParameters: []
     responses:
       -
         status: 200
-        content: '{ ... }'
+        content: |-
+          {
+            "success": true,
+            "message": "Rapport mis à jour avec succès",
+            "data": { "uuid": "550e8400-e29b-41d4-a716-446655440000", "status": "published" }
+          }
+        headers: []
+        description: ''
+        custom: []
+      -
+        status: 404
+        content: '{ "success": false, "message": "Rapport non trouvé." }'
         headers: []
         description: ''
         custom: []
       -
         status: 422
-        content: '{ ... }'
+        content: '{ "success": false, "message": "Validation échouée." }'
         headers: []
         description: ''
         custom: []
       -
         status: 500
-        content: '{ ... }'
+        content: '{ "success": false, "message": "Erreur serveur." }'
         headers: []
         description: ''
         custom: []
@@ -1514,7 +2831,7 @@ endpoints:
   -
     httpMethods:
       - DELETE
-    uri: 'api/v1/events/{event}/reports/{id}'
+    uri: 'api/v1/events/{event_uuid}/reports/{uuid}'
     metadata:
       groupName: 'Administration - Événements'
       groupDescription: ''
@@ -1533,19 +2850,29 @@ endpoints:
       Content-Type: application/json
       Accept: application/json
     urlParameters:
-      event:
-        name: event
-        description: "L'UUID de l'événement. Exemple: 550e8400-e29b-41d4-a716-446655440000"
+      event_uuid:
+        name: event_uuid
+        description: ''
         required: true
-        example: architecto
+        example: f514a25c-88df-4922-aaaa-2280b3735429
         type: string
         enumValues: []
         exampleWasSpecified: false
         nullable: false
         custom: []
-      id:
-        name: id
-        description: 'The ID of the report.'
+      uuid:
+        name: uuid
+        description: ''
+        required: true
+        example: fa841aed-90d0-426e-945d-16244b51e78c
+        type: string
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        custom: []
+      event:
+        name: event
+        description: "L'UUID de l'événement. Exemple: 550e8400-e29b-41d4-a716-446655440000"
         required: true
         example: architecto
         type: string
@@ -1564,8 +2891,9 @@ endpoints:
         nullable: false
         custom: []
     cleanUrlParameters:
+      event_uuid: f514a25c-88df-4922-aaaa-2280b3735429
+      uuid: fa841aed-90d0-426e-945d-16244b51e78c
       event: architecto
-      id: architecto
       report: 16
     queryParameters: []
     cleanQueryParameters: []
@@ -1600,7 +2928,7 @@ endpoints:
   -
     httpMethods:
       - PUT
-    uri: 'api/v1/events/{event}/reports/{reportId}/validate'
+    uri: 'api/v1/events/{event_uuid}/reports/{report_uuid}/validate'
     metadata:
       groupName: 'Administration - Événements'
       groupDescription: ''
@@ -1619,19 +2947,29 @@ endpoints:
       Content-Type: application/json
       Accept: application/json
     urlParameters:
-      event:
-        name: event
-        description: "L'UUID de l'événement. Exemple: 550e8400-e29b-41d4-a716-446655440000"
+      event_uuid:
+        name: event_uuid
+        description: ''
         required: true
-        example: architecto
+        example: f514a25c-88df-4922-aaaa-2280b3735429
         type: string
         enumValues: []
         exampleWasSpecified: false
         nullable: false
         custom: []
-      reportId:
-        name: reportId
+      report_uuid:
+        name: report_uuid
         description: ''
+        required: true
+        example: fa841aed-90d0-426e-945d-16244b51e78c
+        type: string
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        custom: []
+      event:
+        name: event
+        description: "L'UUID de l'événement. Exemple: 550e8400-e29b-41d4-a716-446655440000"
         required: true
         example: architecto
         type: string
@@ -1650,8 +2988,9 @@ endpoints:
         nullable: false
         custom: []
     cleanUrlParameters:
+      event_uuid: f514a25c-88df-4922-aaaa-2280b3735429
+      report_uuid: fa841aed-90d0-426e-945d-16244b51e78c
       event: architecto
-      reportId: architecto
       report: 16
     queryParameters: []
     cleanQueryParameters: []
@@ -1676,657 +3015,6 @@ endpoints:
       -
         status: 404
         content: '{ "success": false, "message": "Rapport non trouvé." }'
-        headers: []
-        description: ''
-        custom: []
-    responseFields: []
-    auth: []
-    controller: null
-    method: null
-    route: null
-    custom: []
-  -
-    httpMethods:
-      - PUT
-    uri: 'api/v1/events/{event_uuid}/publish'
-    metadata:
-      groupName: 'Administration - Événements'
-      groupDescription: ''
-      subgroup: ''
-      subgroupDescription: ''
-      title: |-
-        Publier un événement
-
-        Publie un événement en définissant la date de début à maintenant et le statut à "published".
-      description: ''
-      authenticated: true
-      custom: []
-    headers:
-      Content-Type: application/json
-      Accept: application/json
-    urlParameters:
-      event_uuid:
-        name: event_uuid
-        description: ''
-        required: true
-        example: 6ff8f7f6-1eb3-3525-be4a-3932c805afed
-        type: string
-        enumValues: []
-        exampleWasSpecified: false
-        nullable: false
-        custom: []
-      event:
-        name: event
-        description: "L'UUID de l'événement. Exemple: 550e8400-e29b-41d4-a716-446655440000"
-        required: true
-        example: architecto
-        type: string
-        enumValues: []
-        exampleWasSpecified: false
-        nullable: false
-        custom: []
-    cleanUrlParameters:
-      event_uuid: 6ff8f7f6-1eb3-3525-be4a-3932c805afed
-      event: architecto
-    queryParameters: []
-    cleanQueryParameters: []
-    bodyParameters:
-      employees:
-        name: employees
-        description: 'The <code>id</code> of an existing record in the employees table.'
-        required: true
-        example:
-          - architecto
-        type: 'string[]'
-        enumValues: []
-        exampleWasSpecified: false
-        nullable: false
-        custom: []
-    cleanBodyParameters:
-      employees:
-        - architecto
-    fileParameters: []
-    responses:
-      -
-        status: 200
-        content: |-
-          {
-            "success": true,
-            "message": "Événement publié avec succès",
-            "data": {
-              "uuid": "550e8400-e29b-41d4-a716-446655440000",
-              "start_time": "2025-08-12T15:20:00Z",
-              "status": "published"
-            }
-          }
-        headers: []
-        description: ''
-        custom: []
-      -
-        status: 404
-        content: |-
-          {
-            "success": false,
-            "message": "Événement non trouvé."
-          }
-        headers: []
-        description: ''
-        custom: []
-    responseFields: []
-    auth: []
-    controller: null
-    method: null
-    route: null
-    custom: []
-  -
-    httpMethods:
-      - PUT
-    uri: 'api/v1/events/{event_uuid}/disable'
-    metadata:
-      groupName: 'Administration - Événements'
-      groupDescription: ''
-      subgroup: ''
-      subgroupDescription: ''
-      title: |-
-        Désactiver un événement
-
-        Désactive un événement en mettant is_active à false.
-      description: ''
-      authenticated: true
-      custom: []
-    headers:
-      Content-Type: application/json
-      Accept: application/json
-    urlParameters:
-      event_uuid:
-        name: event_uuid
-        description: ''
-        required: true
-        example: 6ff8f7f6-1eb3-3525-be4a-3932c805afed
-        type: string
-        enumValues: []
-        exampleWasSpecified: false
-        nullable: false
-        custom: []
-      event:
-        name: event
-        description: "L'UUID de l'événement. Exemple: 550e8400-e29b-41d4-a716-446655440000"
-        required: true
-        example: architecto
-        type: string
-        enumValues: []
-        exampleWasSpecified: false
-        nullable: false
-        custom: []
-    cleanUrlParameters:
-      event_uuid: 6ff8f7f6-1eb3-3525-be4a-3932c805afed
-      event: architecto
-    queryParameters: []
-    cleanQueryParameters: []
-    bodyParameters: []
-    cleanBodyParameters: []
-    fileParameters: []
-    responses:
-      -
-        status: 200
-        content: |-
-          {
-            "success": true,
-            "message": "Événement désactivé avec succès",
-            "data": {
-              "uuid": "550e8400-e29b-41d4-a716-446655440000",
-              "is_active": false
-            }
-          }
-        headers: []
-        description: ''
-        custom: []
-      -
-        status: 404
-        content: |-
-          {
-            "success": false,
-            "message": "Événement non trouvé."
-          }
-        headers: []
-        description: ''
-        custom: []
-    responseFields: []
-    auth: []
-    controller: null
-    method: null
-    route: null
-    custom: []
-  -
-    httpMethods:
-      - PUT
-    uri: 'api/v1/events/{event_uuid}/complete'
-    metadata:
-      groupName: 'Administration - Événements'
-      groupDescription: ''
-      subgroup: ''
-      subgroupDescription: ''
-      title: |-
-        Compléter un événement
-
-        Marque un événement comme terminé en mettant le statut à "completed".
-      description: ''
-      authenticated: true
-      custom: []
-    headers:
-      Content-Type: application/json
-      Accept: application/json
-    urlParameters:
-      event_uuid:
-        name: event_uuid
-        description: ''
-        required: true
-        example: 6ff8f7f6-1eb3-3525-be4a-3932c805afed
-        type: string
-        enumValues: []
-        exampleWasSpecified: false
-        nullable: false
-        custom: []
-      event:
-        name: event
-        description: "L'UUID de l'événement. Exemple: 550e8400-e29b-41d4-a716-446655440000"
-        required: true
-        example: architecto
-        type: string
-        enumValues: []
-        exampleWasSpecified: false
-        nullable: false
-        custom: []
-    cleanUrlParameters:
-      event_uuid: 6ff8f7f6-1eb3-3525-be4a-3932c805afed
-      event: architecto
-    queryParameters: []
-    cleanQueryParameters: []
-    bodyParameters: []
-    cleanBodyParameters: []
-    fileParameters: []
-    responses:
-      -
-        status: 200
-        content: |-
-          {
-            "success": true,
-            "message": "Événement complété avec succès",
-            "data": {
-              "uuid": "550e8400-e29b-41d4-a716-446655440000",
-              "status": "completed"
-            }
-          }
-        headers: []
-        description: ''
-        custom: []
-      -
-        status: 404
-        content: |-
-          {
-            "success": false,
-            "message": "Événement non trouvé."
-          }
-        headers: []
-        description: ''
-        custom: []
-    responseFields: []
-    auth: []
-    controller: null
-    method: null
-    route: null
-    custom: []
-  -
-    httpMethods:
-      - POST
-    uri: 'api/v1/events/{event_uuid}/participants'
-    metadata:
-      groupName: 'Administration - Événements'
-      groupDescription: ''
-      subgroup: ''
-      subgroupDescription: ''
-      title: |-
-        Ajouter des participants à un événement
-
-        Ajoute un ou plusieurs participants (employés) à un événement spécifique.
-      description: ''
-      authenticated: true
-      custom: []
-    headers:
-      Content-Type: application/json
-      Accept: application/json
-    urlParameters:
-      event_uuid:
-        name: event_uuid
-        description: ''
-        required: true
-        example: 6ff8f7f6-1eb3-3525-be4a-3932c805afed
-        type: string
-        enumValues: []
-        exampleWasSpecified: false
-        nullable: false
-        custom: []
-      event:
-        name: event
-        description: "L'UUID de l'événement. Exemple: 550e8400-e29b-41d4-a716-446655440000"
-        required: true
-        example: architecto
-        type: string
-        enumValues: []
-        exampleWasSpecified: false
-        nullable: false
-        custom: []
-    cleanUrlParameters:
-      event_uuid: 6ff8f7f6-1eb3-3525-be4a-3932c805afed
-      event: architecto
-    queryParameters: []
-    cleanQueryParameters: []
-    bodyParameters:
-      employees:
-        name: employees
-        description: 'Liste des UUID des employés à ajouter. Exemple: ["550e8400-e29b-41d4-a716-446655440001", "550e8400-e29b-41d4-a716-446655440002"]'
-        required: true
-        example:
-          - architecto
-        type: 'string[]'
-        enumValues: []
-        exampleWasSpecified: false
-        nullable: false
-        custom: []
-    cleanBodyParameters:
-      employees:
-        - architecto
-    fileParameters: []
-    responses:
-      -
-        status: 200
-        content: |-
-          {
-            "success": true,
-            "message": "Participants ajoutés avec succès",
-            "data": {
-              "uuid": "550e8400-e29b-41d4-a716-446655440000",
-              "recipients": [
-                {"id": 1, "uuid": "550e8400-e29b-41d4-a716-446655440001", "last_name": "Doe", "first_name": "John"},
-                {"id": 2, "uuid": "550e8400-e29b-41d4-a716-446655440002", "last_name": "Smith", "first_name": "Jane"}
-              ]
-            }
-          }
-        headers: []
-        description: ''
-        custom: []
-      -
-        status: 404
-        content: |-
-          {
-            "success": false,
-            "message": "Événement non trouvé."
-          }
-        headers: []
-        description: ''
-        custom: []
-      -
-        status: 422
-        content: |-
-          {
-            "success": false,
-            "message": "Les données fournies ne sont pas valides.",
-            "errors": {"employee_uuids": ["La liste des UUID est requise."]}
-          }
-        headers: []
-        description: ''
-        custom: []
-    responseFields: []
-    auth: []
-    controller: null
-    method: null
-    route: null
-    custom: []
-  -
-    httpMethods:
-      - DELETE
-    uri: 'api/v1/events/{event_uuid}/participants/{participantId}'
-    metadata:
-      groupName: 'Administration - Événements'
-      groupDescription: ''
-      subgroup: ''
-      subgroupDescription: ''
-      title: |-
-        Supprimer un participant d'un événement
-
-        Supprime un participant spécifique d'un événement.
-      description: ''
-      authenticated: true
-      custom: []
-    headers:
-      Content-Type: application/json
-      Accept: application/json
-    urlParameters:
-      event_uuid:
-        name: event_uuid
-        description: ''
-        required: true
-        example: 6ff8f7f6-1eb3-3525-be4a-3932c805afed
-        type: string
-        enumValues: []
-        exampleWasSpecified: false
-        nullable: false
-        custom: []
-      participantId:
-        name: participantId
-        description: ''
-        required: true
-        example: architecto
-        type: string
-        enumValues: []
-        exampleWasSpecified: false
-        nullable: false
-        custom: []
-      event:
-        name: event
-        description: "L'UUID de l'événement. Exemple: 550e8400-e29b-41d4-a716-446655440000"
-        required: true
-        example: architecto
-        type: string
-        enumValues: []
-        exampleWasSpecified: false
-        nullable: false
-        custom: []
-      employees:
-        name: employees
-        description: 'L''UUID de l''employé à supprimer. Exemple: "550e8400-e29b-41d4-a716-446655440001"'
-        required: true
-        example: architecto
-        type: string
-        enumValues: []
-        exampleWasSpecified: false
-        nullable: false
-        custom: []
-    cleanUrlParameters:
-      event_uuid: 6ff8f7f6-1eb3-3525-be4a-3932c805afed
-      participantId: architecto
-      event: architecto
-      employees: architecto
-    queryParameters: []
-    cleanQueryParameters: []
-    bodyParameters:
-      title:
-        name: title
-        description: validation.max.
-        required: true
-        example: b
-        type: string
-        enumValues: []
-        exampleWasSpecified: false
-        nullable: false
-        custom: []
-      description:
-        name: description
-        description: ''
-        required: true
-        example: 'Eius et animi quos velit et.'
-        type: string
-        enumValues: []
-        exampleWasSpecified: false
-        nullable: false
-        custom: []
-      type:
-        name: type
-        description: ''
-        required: true
-        example: architecto
-        type: string
-        enumValues: []
-        exampleWasSpecified: false
-        nullable: false
-        custom: []
-      status:
-        name: status
-        description: ''
-        required: false
-        example: architecto
-        type: string
-        enumValues: []
-        exampleWasSpecified: false
-        nullable: true
-        custom: []
-      location:
-        name: location
-        description: ''
-        required: false
-        example: architecto
-        type: string
-        enumValues: []
-        exampleWasSpecified: false
-        nullable: true
-        custom: []
-      start_time:
-        name: start_time
-        description: ''
-        required: false
-        example: null
-        type: string
-        enumValues: []
-        exampleWasSpecified: false
-        nullable: true
-        custom: []
-      end_time:
-        name: end_time
-        description: validation.after.
-        required: false
-        example: '2051-09-19'
-        type: string
-        enumValues: []
-        exampleWasSpecified: false
-        nullable: true
-        custom: []
-      duration_minutes:
-        name: duration_minutes
-        description: ''
-        required: false
-        example: 16
-        type: integer
-        enumValues: []
-        exampleWasSpecified: false
-        nullable: true
-        custom: []
-      participants_limit:
-        name: participants_limit
-        description: ''
-        required: false
-        example: 16
-        type: integer
-        enumValues: []
-        exampleWasSpecified: false
-        nullable: true
-        custom: []
-      host_id:
-        name: host_id
-        description: 'The <code>id</code> of an existing record in the users table.'
-        required: false
-        example: 16
-        type: integer
-        enumValues: []
-        exampleWasSpecified: false
-        nullable: true
-        custom: []
-      event_tags:
-        name: event_tags
-        description: ''
-        required: false
-        example: null
-        type: object
-        enumValues: []
-        exampleWasSpecified: false
-        nullable: true
-        custom: []
-      employees:
-        name: employees
-        description: ''
-        required: false
-        example:
-          - 16
-        type: 'integer[]'
-        enumValues: []
-        exampleWasSpecified: false
-        nullable: false
-        custom: []
-      is_started:
-        name: is_started
-        description: ''
-        required: false
-        example: false
-        type: boolean
-        enumValues: []
-        exampleWasSpecified: false
-        nullable: true
-        custom: []
-      is_published:
-        name: is_published
-        description: ''
-        required: false
-        example: true
-        type: boolean
-        enumValues: []
-        exampleWasSpecified: false
-        nullable: true
-        custom: []
-      is_active:
-        name: is_active
-        description: ''
-        required: false
-        example: false
-        type: boolean
-        enumValues: []
-        exampleWasSpecified: false
-        nullable: true
-        custom: []
-      is_archived:
-        name: is_archived
-        description: ''
-        required: false
-        example: true
-        type: boolean
-        enumValues: []
-        exampleWasSpecified: false
-        nullable: true
-        custom: []
-      archived_at:
-        name: archived_at
-        description: ''
-        required: false
-        example: null
-        type: string
-        enumValues: []
-        exampleWasSpecified: false
-        nullable: true
-        custom: []
-      archived_by:
-        name: archived_by
-        description: 'The <code>id</code> of an existing record in the employees table.'
-        required: false
-        example: 16
-        type: integer
-        enumValues: []
-        exampleWasSpecified: false
-        nullable: true
-        custom: []
-    cleanBodyParameters:
-      title: b
-      description: 'Eius et animi quos velit et.'
-      type: architecto
-      status: architecto
-      location: architecto
-      end_time: '2051-09-19'
-      duration_minutes: 16
-      participants_limit: 16
-      host_id: 16
-      employees:
-        - 16
-      is_started: false
-      is_published: true
-      is_active: false
-      is_archived: true
-      archived_by: 16
-    fileParameters: []
-    responses:
-      -
-        status: 200
-        content: |-
-          {
-            "success": true,
-            "message": "Participant supprimé avec succès"
-          }
-        headers: []
-        description: ''
-        custom: []
-      -
-        status: 404
-        content: |-
-          {
-            "success": false,
-            "message": "Événement ou participant non trouvé."
-          }
         headers: []
         description: ''
         custom: []

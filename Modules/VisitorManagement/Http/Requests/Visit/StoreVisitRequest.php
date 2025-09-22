@@ -4,6 +4,7 @@ namespace Modules\VisitorManagement\Http\Requests\Visit;
 
 use Illuminate\Foundation\Http\FormRequest;
 use Modules\HRManagement\Entities\Employee;
+use Modules\VisitorManagement\Entities\Visitor;
 
 class StoreVisitRequest extends FormRequest
 {
@@ -23,11 +24,21 @@ class StoreVisitRequest extends FormRequest
                 'employee_visited_id' => $employee_visited->id,
             ]);
         }
+
+        if ($this->has('visitor_uuid')) {
+            // On récupère l'ID du visiteur en fonction de l'UUID fourni
+            $visitor = Visitor::where('uuid', $this->visitor_uuid)->first();
+
+            $this->merge([
+                'visitor_id' => $visitor->id,
+            ]);
+        }
     }
 
     public function rules(): array
     {
         return [
+            'visitor_id' => 'required|exists:visitors,id',
             'employee_visited_id' => 'required|exists:employees,id',
             'purpose' => 'required|string|max:255',
             'checkin_time' => 'nullable',

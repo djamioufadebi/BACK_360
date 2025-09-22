@@ -48,9 +48,31 @@ endpoints:
         exampleWasSpecified: false
         nullable: false
         custom: []
+      client_id:
+        name: client_id
+        description: "L'id du client. Exemple: 1"
+        required: true
+        example: architecto
+        type: string
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        custom: []
+      client_secret:
+        name: client_secret
+        description: 'La clé secrète du client. Exemple: secret'
+        required: true
+        example: architecto
+        type: string
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        custom: []
     cleanBodyParameters:
       email: gbailey@example.net
       password: '|]|{+-'
+      client_id: architecto
+      client_secret: architecto
     fileParameters: []
     responses:
       -

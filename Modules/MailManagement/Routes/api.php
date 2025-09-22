@@ -39,6 +39,8 @@ Route::prefix('v1')->middleware('auth:api')->group(function () {
 
     //Routes pour les actions sur les courriers
     Route::prefix('mail-items')->group(function () {
+        //ROute de soumission
+        Route::put('{mail-item}/submit', [MailItemController::class, 'submit']);
         Route::put('{mail-item}/disable', [MailItemController::class, 'disable']);
         Route::put('{mail-item}/mark-as-read', [MailItemController::class, 'markAsRead']);
     });

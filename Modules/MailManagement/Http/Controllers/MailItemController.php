@@ -20,6 +20,7 @@ use Modules\MailManagement\Http\Requests\MailItem\UpdateMailRequest;
  */
 class MailItemController extends Controller
 {
+    
     public function __construct(protected MailItemService $mail_service) {}
 
     /**
@@ -111,6 +112,19 @@ class MailItemController extends Controller
     {
         $this->mail_service->deleteMail($mail_item);
         return successResponse('Courriel supprimé avec succès');
+    }
+
+    /**
+     * Soumettre un courriel
+     * @authenticated
+     * @urlParam uuid string required L'UUID du courriel. Exemple: 550e8400-e29b-41d4-a716-446655440000
+     * @response 200 { "success": true, "message": "Courriel soumis avec succès" }
+     * @response 404 { "success": false, "message": "Courriel non trouvé." }
+     */
+    public function submit(MailItem $mail_item)
+    {
+        $this->mail_service->submitMail($mail_item);
+        return successResponse('Courriel soumis avec succès');
     }
 
 

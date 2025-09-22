@@ -86,7 +86,7 @@ class MailItemService
                 'Courrier mis à jour.'
             );
 
-            return $mail->fresh(['attachments', 'sender', 'recipient', 'assignments', 'historyLogs', 'assignee']);
+            return $mail->fresh(['attachments', 'sender', 'recipient', 'assignments', 'historyLogs', 'assignee', 'submittedBy']);
         });
     }
 
@@ -110,13 +110,13 @@ class MailItemService
     public function findByReferenceCode(string $referenceCode): ?MailItem
     {
         $mail = $this->mail_repository->findByReferenceCode($referenceCode);
-        return $mail->fresh(['document', 'attachments', 'sender', 'recipient', 'assignments', 'historyLogs']);
+        return $mail->fresh(['document', 'attachments', 'sender', 'recipient', 'assignments', 'historyLogs', 'submittedBy']);
     }
 
     public function findByUuid(string $uuid): MailItem
     {
         $mail = $this->mail_repository->findByUuid($uuid);
-        return $mail->fresh(['document', 'attachments', 'sender', 'recipient', 'assignments', 'historyLogs']);
+        return $mail->fresh(['document', 'attachments', 'sender', 'recipient', 'assignments', 'historyLogs', 'submittedBy']);
     }
 
     public function findContactByUuid(string $uuid): Contact
@@ -125,6 +125,18 @@ class MailItemService
     }
 
 
+    public function submitMail(MailItem $mail): MailItem
+    {
+        $mail->update(
+            [
+            'is_submitted' => true,
+            'submit_date' => now(),
+            'submitted_by' => auth()->user()->id,
+            'status' => 'submitted'
+            ]
+        );
+        return $mail->fresh(['document', 'attachments', 'sender', 'recipient', 'assignments', 'historyLogs', 'submittedBy']);
+    }
     
     public function disableMail(MailItem $mail): MailItem
     {
@@ -138,7 +150,7 @@ class MailItemService
                 ['is_active' => true]
             );
         }
-        return $mail->fresh(['document', 'attachments', 'sender', 'recipient', 'assignments', 'historyLogs']);
+        return $mail->fresh(['document', 'attachments', 'sender', 'recipient', 'assignments', 'historyLogs', 'submittedBy']);
     }
 
     public function markAsRead(MailItem $mail): MailItem
@@ -157,7 +169,7 @@ class MailItemService
             ['from' => $mail->is_read ? 'unread' : 'read', 'to' => $mail->is_read ? 'read' : 'unread'],
             'Statut de lecture modifié.'
         );
-        return $mail->fresh(['document', 'attachments', 'sender', 'recipient', 'assignments', 'historyLogs']);
+        return $mail->fresh(['document', 'attachments', 'sender', 'recipient', 'assignments', 'historyLogs', 'submittedBy']);
     }
 
    

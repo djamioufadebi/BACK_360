@@ -276,7 +276,7 @@ endpoints:
         name: user_uuid
         description: ''
         required: true
-        example: 201757b8-a6ad-4f7d-a434-ae391f841b19
+        example: d090d497-e247-4568-bc5c-c07717480d64
         type: string
         enumValues: []
         exampleWasSpecified: false
@@ -293,7 +293,7 @@ endpoints:
         nullable: false
         custom: []
     cleanUrlParameters:
-      user_uuid: 201757b8-a6ad-4f7d-a434-ae391f841b19
+      user_uuid: d090d497-e247-4568-bc5c-c07717480d64
       user: architecto
     queryParameters: []
     cleanQueryParameters: []
@@ -356,7 +356,7 @@ endpoints:
         name: user_uuid
         description: ''
         required: true
-        example: 201757b8-a6ad-4f7d-a434-ae391f841b19
+        example: d090d497-e247-4568-bc5c-c07717480d64
         type: string
         enumValues: []
         exampleWasSpecified: false
@@ -373,7 +373,7 @@ endpoints:
         nullable: false
         custom: []
     cleanUrlParameters:
-      user_uuid: 201757b8-a6ad-4f7d-a434-ae391f841b19
+      user_uuid: d090d497-e247-4568-bc5c-c07717480d64
       user: architecto
     queryParameters: []
     cleanQueryParameters: []
@@ -412,7 +412,7 @@ endpoints:
         name: birthday
         description: 'validation.before validation.after.'
         required: false
-        example: '2054-06-02'
+        example: '1912-04-01'
         type: string
         enumValues: []
         exampleWasSpecified: false
@@ -463,7 +463,7 @@ endpoints:
       last_name: architecto
       first_name: architecto
       phone: architecto
-      birthday: '2054-06-02'
+      birthday: '1912-04-01'
       email: gbailey@example.net
       department_uuid: architecto
       roles:
@@ -515,7 +515,7 @@ endpoints:
         name: user_uuid
         description: ''
         required: true
-        example: 201757b8-a6ad-4f7d-a434-ae391f841b19
+        example: d090d497-e247-4568-bc5c-c07717480d64
         type: string
         enumValues: []
         exampleWasSpecified: false
@@ -532,7 +532,7 @@ endpoints:
         nullable: false
         custom: []
     cleanUrlParameters:
-      user_uuid: 201757b8-a6ad-4f7d-a434-ae391f841b19
+      user_uuid: d090d497-e247-4568-bc5c-c07717480d64
       user: architecto
     queryParameters: []
     cleanQueryParameters: []
@@ -802,7 +802,7 @@ endpoints:
         name: seniority
         description: validation.date.
         required: false
-        example: '2025-08-26T08:02:29'
+        example: '2025-09-22T10:12:22'
         type: string
         enumValues: []
         exampleWasSpecified: false
@@ -873,7 +873,7 @@ endpoints:
       marital_status: single
       sex: M
       address: architecto
-      seniority: '2025-08-26T08:02:29'
+      seniority: '2025-09-22T10:12:22'
       picture_path: 'n'
       nationality: g
       contact_person: z
