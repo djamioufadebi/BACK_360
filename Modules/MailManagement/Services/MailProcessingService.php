@@ -93,4 +93,32 @@ class MailProcessingService
             "Nouveau commentaire de {$assignment->assignedTo->full_name}."
         );
     }
+
+
+    public function validateTreatment(MailTreatment $treatment): void
+    {
+        // Mettre à jour le statut de l'affectation
+        $treatment->update([
+            'status' => 'validated',
+        ]);
+
+        // Mettre à jour le statut du courrier
+        $treatment->mailItem->update([
+            'status' => 'validated',
+        ]);
+        //mettre à jour le traitement
+
+        $treatment->update([
+            'status' => 'validated',
+        ]);
+
+        // Logger l'action
+        $this->history_log_service->logAction(
+            $treatment->mailItem,
+            MailActionType::VALIDATED->value,
+            ['assignment_id' => $treatment->id],
+            "Le traitement a été validé par {$treatment->user->full_name}."
+        );
+    }
+
 }

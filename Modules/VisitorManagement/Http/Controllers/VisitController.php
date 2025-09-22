@@ -39,6 +39,9 @@ class VisitController extends Controller
      * @bodyParam visitor_uuid string required UUID du visiteur. Exemple: "550e8400-e29b-41d4-a716-446655440000"
      * @bodyParam employee_visited_uuid string required UUID de l'employé visité. Exemple: "550e8400-e29b-41d4-a716-446655440001"
      * @bodyParam purpose string required Motif de la visite. Exemple: "Réunion"
+     * @bodyParam checkin_time datetime nullable Date et heure de l'arrivée. Exemple: "2025-09-22 11:22:17"
+     * @bodyParam checkout_time datetime nullable Date et heure de la sortie. Exemple: "2025-09-22 11:22:17"
+     * @bodyParam status string nullable Statut de la visite. Exemple: "En cours"
      * @response 201 { "success": true, "message": "Visite créée", "data": {...} }
      */
     public function store(StoreVisitRequest $request)
@@ -62,7 +65,12 @@ class VisitController extends Controller
      * Mettre à jour une visite
      * @authenticated
      * @urlParam visit Visit required Instance de la visite.
-     * @bodyParam purpose string nullable Nouveau motif. Exemple: "Réunion mise à jour"
+     * @bodyParam visitor_uuid string nullable UUID du visiteur. Exemple: "550e8400-e29b-41d4-a716-446655440000"
+     * @bodyParam employee_visited_uuid string nullable UUID de l'employé visité. Exemple: "550e8400-e29b-41d4-a716-446655440001"
+     * @bodyParam purpose string nullable Motif de la visite. Exemple: "Réunion"
+     * @bodyParam checkin_time datetime nullable Date et heure de l'arrivée. Exemple: "2025-09-22 11:22:17"
+     * @bodyParam checkout_time datetime nullable Date et heure de la sortie. Exemple: "2025-09-22 11:22:17"
+     * @bodyParam status string nullable Statut de la visite. Exemple: "En cours"
      * @response 200 { "success": true, "message": "Visite mise à jour", "data": {...} }
      */
     public function update(UpdateVisitRequest $request, Visit $visit)

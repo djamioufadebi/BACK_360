@@ -20,6 +20,7 @@ class MailTreatment extends Model
         'mail_assignment_id',
         'user_id',
         'comment',
+        'status',
     ];
 
     public function mailItem(): BelongsTo

@@ -5,6 +5,7 @@ namespace Modules\MailManagement\Http\Controllers;
 use Illuminate\Http\Request;
 use Illuminate\Routing\Controller;
 use Illuminate\Contracts\Support\Renderable;
+use Modules\MailManagement\Entities\MailTreatment;
 use Modules\MailManagement\Entities\MailAssignment;
 use Modules\MailManagement\Services\MailProcessingService;
 use Modules\MailManagement\Http\Requests\StoreTreatmentRequest;
@@ -22,6 +23,24 @@ class MailProcessingController extends Controller
 
     public function __construct(protected MailProcessingService $processing_service) {}
 
+    /**
+     * @group Administrative Management - Traitement des Courriers
+     * @subgroup Mail Management
+     * Commencer le traitement
+     *
+     * Marque une affectation avec le statut "en cours".
+     * Ceci signifie que le traitement du courrier a commencé.
+     *
+     * @authenticated
+     * @urlParam assignment string required L'UUID de l'affectation. Example: "96b5b5b0-5b5b-4b5b-8b5b-5b5b5b5b5b5b"
+     * @response 200 {
+     * "success": true,
+     * "message": "Le traitement du courrier a commencé."
+     * }
+     * @response 404 {
+     * "message": "Affectation non trouvée."
+     * }
+     */
     public function startProcessing(MailAssignment $assignment)
     {
         $this->processing_service->startProcessing($assignment);
@@ -29,6 +48,8 @@ class MailProcessingController extends Controller
     }
 
     /**
+     * @group Administrative Management - Traitement des Courriers
+     * @subgroup Mail Management
      * Compléter le traitement
      *
      * Marque une affectation avec le statut "complété".
@@ -51,6 +72,8 @@ class MailProcessingController extends Controller
     }
 
     /**
+     * @group Administrative Management - Traitement des Courriers
+     * @subgroup Mail Management
      * Ajouter un commentaire
      *
      * Ajoute un commentaire à une affectation.
@@ -74,6 +97,8 @@ class MailProcessingController extends Controller
     }
 
     /**
+     * @group Administrative Management - Traitement des Courriers
+     * @subgroup Mail Management
      * Ajouter un traitement (compte-rendu et fichiers)
      *
      * C'est l'endpoint principal pour documenter une action de traitement. Il permet d'enregistrer
@@ -104,6 +129,40 @@ class MailProcessingController extends Controller
     {
         $this->processing_service->storeTreatment($assignment, $request->validated());
         return successResponse('Traitement ajouté avec succès.');
+    }
+
+
+    /**
+     * @group Administrative Management - Traitement des Courriers
+     * @subgroup Mail Management
+     * Valider un traitement
+     *
+     * C'est l'endpoint pour valider un traitement. Il permet de marquer un traitement comme validé.
+     *
+     * @authenticated
+     * @urlParam treatment string required L'UUID du traitement. Example: "96b5b5b0-5b5b-4b5b-8b5b-5b5b5b5b5b5b"
+     * @bodyParam comment string required Le compte-rendu de l'action de traitement. Example: "Le document a été validé et envoyé au service comptabilité pour archivage."
+     * @bodyParam attachments file[] nullable Un tableau de fichiers à joindre. Formats autorisés : PDF, DOC, DOCX, JPG, PNG. Taille max : 10MB par fichier.
+     *
+     * @response 200 {
+     * "success": true,
+     * "message": "Traitement validé avec succès."
+     * }
+     * @response 422 {
+     * "success": false,
+     * "message": "Erreur de validation",
+     * "errorsList": {
+     * "comment": ["Le champ commentaire est obligatoire."]
+     * }
+     * }
+     * @response 404 {
+     * "message": "Traitement non trouvé."
+     * }
+     */
+    public function validateTreatment(MailTreatment $treatment, StoreTreatmentRequest $request)
+    {
+        $this->processing_service->validateTreatment($treatment, $request->validated());
+        return successResponse('Traitement validé avec succès.');
     }
     
     
