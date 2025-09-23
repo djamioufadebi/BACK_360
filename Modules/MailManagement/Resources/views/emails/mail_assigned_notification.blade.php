@@ -40,6 +40,7 @@
 
     <p>
         Veuillez vous connecter à la plateforme pour prendre en charge ce courrier.
+        <a href="{{ config('bp.assignments_mail_url') }}{{ $assignment->uuid }}">Voir le courrier</a>
     </p>
     <div class="footer">
         <p>Cet e-mail a été envoyé automatiquement par INOV360. Ne répondez pas directement à cet e-mail.</p>

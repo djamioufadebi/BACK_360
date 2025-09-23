@@ -25,7 +25,6 @@ class VisitorResource extends JsonResource
             'organization' => $this->organization,
             'identity_doc_type' => $this->identity_doc_type,
             'identity_number' => $this->identity_number,
-
             'visit' => new VisitResource($this->whenLoaded('visit')),
             'employee_visited' => new EmployeeResource($this->whenLoaded('employeeVisited')),
             'created_by' => new UserResource($this->whenLoaded('creator')),

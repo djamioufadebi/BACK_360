@@ -24,6 +24,16 @@ class MailProcessingController extends Controller
     public function __construct(protected MailProcessingService $processing_service) {}
 
     /**
+     * @authenticated
+     * @urlParam assignment string required L'UUID de l'affectation. Exemple: "550e8400-e29b-41d4-a716-446655440000"
+     */
+    public function index(MailAssignment $assignment)
+    {
+        $this->processing_service->getAllMailAssignments($assignment);
+        return successResponse('Liste des affectations', $assignment);
+    }
+
+    /**
      * @group Administrative Management - Traitement des Courriers
      * @subgroup Mail Management
      * Commencer le traitement

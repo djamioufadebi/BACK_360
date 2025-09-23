@@ -19,7 +19,7 @@ class UpdatevisitorRequest extends FormRequest
             'phone' => 'nullable',
             'organization' => 'nullable',
             'identity_doc_type' => 'nullable',
-            'identity_number' => 'nullable',
+            'identity_number' => 'nullable|unique:visitors,identity_number,' . $this->visitor->id,
         ];
     }
 
@@ -29,7 +29,7 @@ class UpdatevisitorRequest extends FormRequest
             'full_name.required' => 'Le nom est obligatoire.',
             'email.required' => 'L\'email est obligatoire.',
             'email.unique' => 'L\'email existe déjà.',
-            'phone.max' => 'Le numéro de téléphone ne peut pas avoir plus de 20 caractères.',
+            'identity_number.unique' => 'Le numéro de document d\'identité existe déjà.',
         ];
     }
 }

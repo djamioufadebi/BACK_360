@@ -10,10 +10,7 @@ use Modules\VisitorManagement\Transformers\Visit\VisitorResource;
 use Modules\VisitorManagement\Http\Requests\Visitor\StoreVisitorRequest;
 use Modules\VisitorManagement\Http\Requests\Visitor\UpdateVisitorRequest;
 
-/**
- * @group Visitor Management
- * Gestion des visiteurs
- */
+
 class VisitorController extends Controller
 {
     public function __construct(protected VisitorService $visitor_service) {}

@@ -12,16 +12,16 @@ use Modules\VisitorManagement\Http\Requests\Badge\StoreBadgeRequest;
 use Modules\VisitorManagement\Http\Requests\Badge\UpdateBadgeRequest;
 
 /**
- * @group Visitor Management
+ * @group Badge Management
  * Gestion des badges
  */
 class BadgeController extends Controller
 {
     public function __construct(protected BadgeService $badge_service) {}
 
-    /**
-     * Liste des badges
+    /**@group Badge Management
      * @authenticated
+     * Liste des badges
      * @queryParam page integer nullable Page actuelle. Exemple: 1
      * @queryParam limit integer nullable Nombre d'éléments par page. Exemple: 10
      * @queryParam search string nullable Recherche par code de badge. Exemple: "B001"
@@ -33,9 +33,9 @@ class BadgeController extends Controller
         return successResponse('Liste des badges', BadgeResource::collection($badges));
     }
 
-    /**
-     * Créer un nouveau badge
+    /**@group Badge Management
      * @authenticated
+     * Créer un nouveau badge
      * @bodyParam badge_code string required Code du badge. Exemple: "B001"
      * @bodyParam assigned_to_visit_id integer required ID de la visite associée. Exemple: 1
      * @bodyParam issued_at date nullable Date d'émission. Exemple: "2025-09-02"
@@ -47,9 +47,9 @@ class BadgeController extends Controller
         return successResponse('Badge créé', new BadgeResource($badge));
     }
 
-    /**
-     * Afficher un badge
+    /**@group Badge Management
      * @authenticated
+     * Afficher un badge
      * @urlParam badge Badge required Instance du badge.
      * @response 200 { "success": true, "message": "Détails du badge", "data": {...} }
      */
@@ -58,9 +58,9 @@ class BadgeController extends Controller
         return successResponse('Détails du badge', new BadgeResource($badge));
     }
 
-    /**
-     * Mettre à jour un badge
+    /**@group Badge Management
      * @authenticated
+     * Mettre à jour un badge
      * @urlParam badge Badge required Instance du badge.
      * @bodyParam badge_code string nullable Nouveau code. Exemple: "B002"
      * @bodyParam issued_at date nullable Nouvelle date d'émission. Exemple: "2025-09-03"
@@ -72,9 +72,9 @@ class BadgeController extends Controller
         return successResponse('Badge mis à jour', new BadgeResource($updatedBadge));
     }
 
-    /**
-     * Supprimer un badge
+    /**@group Badge Management
      * @authenticated
+     * Supprimer un badge
      * @urlParam badge Badge required Instance du badge.
      * @response 204 { "success": true, "message": "Badge supprimé" }
      */
@@ -84,9 +84,9 @@ class BadgeController extends Controller
         return successResponse('Badge supprimé', [], 204);
     }
 
-    /**
-     * Désactiver un badge
+    /**@group Badge Management
      * @authenticated
+     * Désactiver un badge
      * @urlParam badge Badge required Instance du badge.
      * @response 200 { "success": true, "message": "Badge désactivé" }
      */

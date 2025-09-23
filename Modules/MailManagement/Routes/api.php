@@ -21,33 +21,30 @@ use Modules\MailManagement\Http\Controllers\MailProcessingController;
 
 Route::prefix('v1')->middleware('auth:api')->group(function () {
 
+    // Ressource pour les contacts.
     Route::apiResource('contacts', ContactController::class);
 
+    // Route de base pour la ressource MailItem
     Route::apiResource('mail-items', MailItemController::class);
 
-    Route::apiResource('mail-items.assignments', MailAssignmentController::class);
+    // Routes pour les actions spécifiques sur UN courrier
+    Route::prefix('mail-items/{mail_item}')->name('mail-items.')->group(function() {
+        Route::put('submit', [MailItemController::class, 'submit'])->name('submit');
+        Route::put('disable', [MailItemController::class, 'disable'])->name('disable');
+        Route::put('mark-as-read', [MailItemController::class, 'markAsRead'])->name('mark-as-read');
+
+        // Ressources imbriquées appartenant à UN courrier
+        Route::apiResource('history-logs', MailHistoryLogController::class);
+        Route::apiResource('assignments', MailAssignmentController::class);
+    });
+
     Route::get('mail-items/assignments/all', [MailAssignmentController::class, 'getAllMailAssignments']);
-
-    //Routes pour les actions sur les affectations
-    Route::prefix('mail-assignments/{assignment}')->group(function () {
-        Route::put('start-processing', [MailProcessingController::class, 'startProcessing']);
-        Route::put('complete-processing', [MailProcessingController::class, 'completeProcessing']);
-        // Route::post('comments', [MailProcessingController::class, 'addComment']);
-        //Pour les traitements
-        Route::post('treatments', [MailProcessingController::class, 'storeTreatment']);
-    });
-
-    //Routes pour les actions sur les courriers
-    Route::prefix('mail-items')->group(function () {
-        //ROute de soumission
-        Route::put('{mail-item}/submit', [MailItemController::class, 'submit']);
-        Route::put('{mail-item}/disable', [MailItemController::class, 'disable']);
-        Route::put('{mail-item}/mark-as-read', [MailItemController::class, 'markAsRead']);
-    });
-
-    //Routes pour les actions sur les historiques
-    Route::prefix('mail-items')->group(function () {
-        Route::apiResource('{mail-item}/history-logs', MailHistoryLogController::class);
+    
+    // Routes pour les actions spécifiques sur UNE affectation
+    Route::prefix('mail-assignments/{assignment}')->name('mail-assignments.')->group(function () {
+        Route::put('start-processing', [MailProcessingController::class, 'startProcessing'])->name('start-processing');
+        Route::put('complete-processing', [MailProcessingController::class, 'completeProcessing'])->name('complete-processing');
+        Route::post('treatments', [MailProcessingController::class, 'storeTreatment'])->name('treatments.store');
     });
 
 });

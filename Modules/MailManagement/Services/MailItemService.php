@@ -2,18 +2,21 @@
 
 namespace Modules\MailManagement\Services;
 
+use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use App\Helpers\ReferenceCodeHelper;
+use Illuminate\Support\Facades\Mail;
 use Modules\HRManagement\Entities\Employee;
 use Modules\MailManagement\Entities\Contact;
 use Modules\MailManagement\Entities\MailItem;
 use Modules\MailManagement\Enums\MailActionType;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Modules\MailManagement\Services\MailHistoryLogService;
+use Modules\MailManagement\Emails\MailSubmittedNotification;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Modules\MailManagement\Repositories\Eloquent\MailItemRepository;
-
+use Modules\MailManagement\Repositories\Eloquent\MailAssignmentRepository;
 
 class MailItemService
 {
@@ -22,6 +25,28 @@ class MailItemService
     public function getAllMails(Request $request)
     {
         return $this->mail_repository->all($request);
+    }
+
+    protected function getAllAdminIds(): array
+    {
+        $userIds = User::whereHas('roles', function ($query) {
+            $query->where('name', 'admin');
+        })->pluck('id')->toArray();
+        return $userIds;
+    }
+
+
+    public function sendNotification(MailItem $mail_item)
+    {
+        $usersData = User::whereIn('id', $this->getAllAdminIds())->get();
+
+        foreach ($usersData as $user) {
+            $emailData = [
+                'employee_name' => trim("{$user->first_name} {$user->last_name}"),
+            ];
+
+            Mail::to($user->email)->queue(new MailSubmittedNotification($mail_item, $emailData));
+        }
     }
 
     public function getById(int $id): ?MailItem
@@ -93,19 +118,37 @@ class MailItemService
     public function deleteMail(MailItem $mail): bool
     {
         return DB::transaction(function () use ($mail) {
-            $this->mail_repository->delete($mail);
-
-            // Log de la suppression du mail
+            
+            // ÉTAPE 1 : On loggue l'intention de supprimer PENDANT QUE LE COURRIER EXISTE ENCORE
             $this->history_log_service->logAction(
                 $mail,
                 MailActionType::DELETED->value,
-                [],
-                'Courrier supprimé.'
+                ['mail_subject' => $mail->subject],
+                'Le courrier a été supprimé par ' . auth()->user()->first_name
             );
 
-            return true;
+            // ÉTAPE 2 : On appelle le Repository qui va faire le "sale boulot"
+            // (supprimer les enfants puis le parent)
+            return $this->mail_repository->delete($mail);
         });
     }
+
+    // public function deleteMail(MailItem $mail): bool
+    // {
+    //     return DB::transaction(function () use ($mail) {
+        
+    //          // Log de la suppression du mail
+    //          $this->history_log_service->logAction(
+    //             $mail,
+    //             MailActionType::DELETED->value,
+    //             [],
+    //             'Courrier supprimé.'
+    //         );
+
+    //         $this->mail_repository->delete($mail);
+    //         return true;
+    //     });
+    // }
 
     public function findByReferenceCode(string $referenceCode): ?MailItem
     {
@@ -127,6 +170,7 @@ class MailItemService
 
     public function submitMail(MailItem $mail): MailItem
     {
+
         $mail->update(
             [
             'is_submitted' => true,
@@ -135,6 +179,8 @@ class MailItemService
             'status' => 'submitted'
             ]
         );
+        $this->sendNotification($mail);
+
         return $mail->fresh(['document', 'attachments', 'sender', 'recipient', 'assignments', 'historyLogs', 'submittedBy']);
     }
     

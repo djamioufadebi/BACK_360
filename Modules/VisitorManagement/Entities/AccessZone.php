@@ -6,6 +6,7 @@ use App\Models\User;
 use App\Traits\HasUuid;
 use App\Traits\TrackUser;
 use Illuminate\Database\Eloquent\Model;
+use Modules\VisitorManagement\Entities\Visit;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 
 class AccessZone extends Model
@@ -26,6 +27,7 @@ class AccessZone extends Model
     {
         return $this->hasMany(AccessLog::class, 'zone_id');
     }
+
 
     public function creator()
     {

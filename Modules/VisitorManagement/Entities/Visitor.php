@@ -3,17 +3,30 @@
 namespace Modules\VisitorManagement\Entities;
 
 use App\Models\User;
+
+use App\Traits\HasUuid;
 use App\Traits\TrackUser;
 use Illuminate\Database\Eloquent\Model;
-use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+
 
 class Visitor extends Model
 {
-    use HasFactory, HasUuids, TrackUser;
+    use HasFactory, HasUuid, TrackUser;
 
     protected $fillable = [
-        'full_name', 'email', 'phone', 'organization', 'status', 'identity_doc_type', 'identity_number',
+        'full_name', 
+        'email', 
+        'phone', 
+        'organization', 
+        'status', 
+        'identity_doc_type', 
+        'identity_number',
+        'is_active',
+        'created_at',
+        'updated_at',
+        'created_by',
+        'updated_by',
     ];
 
     protected $casts = [

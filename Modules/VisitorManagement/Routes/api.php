@@ -31,11 +31,17 @@ Route::prefix('v1')->middleware('auth:api')->group(function () {
         Route::put('{visit}/mark-as-read', [VisitController::class, 'markAsRead']);
     });
 
+    // Actions spécifiques sur une visite (le "coeur" du module)
+    Route::post('visits/{visit}/check-in', [VisitController::class, 'checkIn']);
+    Route::post('visits/{visit}/check-out', [VisitController::class, 'checkOut']);
 
     Route::apiResource('access_zones', AccessZoneController::class);
 
     Route::prefix('access_zones')->group(function () {
         Route::put('{access_zone}/disable', [AccessZoneController::class, 'disable'])->name('access_zones.disable');
     });
+
+    Route::post('visits/{visit}/issue-badge', [VisitController::class, 'issueBadge']);
+    Route::post('visits/{visit}/log-access', [VisitController::class, 'logAccess']);
 
 });

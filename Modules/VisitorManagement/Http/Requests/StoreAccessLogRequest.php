@@ -15,7 +15,7 @@ class StoreAccessLogRequest extends FormRequest
 
     protected function prepareForValidation()
     {
-        //On va faire visit_uuid 
+        //On va faire visit_uuid -> visit_id et zone_uuid -> zone_id
         if ($this->has('visit_uuid') && $this->has('zone_uuid')) {
             // On récupère l'ID de la visite en fonction de l'UUID fourni
             $visit = Visit::where('uuid', $this->visit_uuid)->first();

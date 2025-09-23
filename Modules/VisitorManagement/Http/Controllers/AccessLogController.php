@@ -12,7 +12,7 @@ use Modules\VisitorManagement\Http\Requests\StoreAccessLogRequest;
 use Modules\VisitorManagement\Http\Requests\UpdateAccessLogRequest;
 
 /**
- * @group Visitor Management
+ * @group Access Log Management
  * Gestion des logs d'accès
  */
 class AccessLogController extends Controller
@@ -20,9 +20,9 @@ class AccessLogController extends Controller
 
     public function __construct(protected AccessLogService $accessLog_service) {}
 
-    /**
-     * Liste des logs d'accès
+    /**@group Access Log Management
      * @authenticated
+     * Liste des logs d'accès
      * @queryParam page integer nullable Page actuelle. Exemple: 1
      * @queryParam limit integer nullable Nombre d'éléments par page. Exemple: 10
      * @queryParam search string nullable Recherche par motif de visite ou nom de zone. Exemple: "Réunion"
@@ -34,9 +34,9 @@ class AccessLogController extends Controller
         return successResponse('Liste des logs d\'accès', AccessLogResource::collection($accessLogs));
     }
 
-    /**
-     * Créer un nouveau log d'accès
+    /**@group Access Log Management
      * @authenticated
+     * Créer un nouveau log d'accès
      * @bodyParam visit_id integer required ID de la visite. Exemple: 1
      * @bodyParam zone_id integer required ID de la zone. Exemple: 1
      * @bodyParam accessed_at date nullable Date d'accès. Exemple: "2025-09-03 12:00:00"
@@ -49,9 +49,9 @@ class AccessLogController extends Controller
         return successResponse('Log d\'accès créé', new AccessLogResource($accessLog));
     }
 
-    /**
-     * Afficher un log d'accès
+    /**@group Access Log Management
      * @authenticated
+     * Afficher un log d'accès
      * @urlParam accessLog AccessLog required Instance du log d'accès.
      * @response 200 { "success": true, "message": "Détails du log d'accès", "data": { ... } }
      */
@@ -60,9 +60,9 @@ class AccessLogController extends Controller
         return successResponse('Détails du log d\'accès', new AccessLogResource($accessLog));
     }
 
-    /**
-     * Mettre à jour un log d'accès
+    /**@group Access Log Management
      * @authenticated
+     * Mettre à jour un log d'accès
      * @urlParam accessLog AccessLog required Instance du log d'accès.
      * @bodyParam accessed_at date nullable Nouvelle date d'accès. Exemple: "2025-09-03 13:00:00"
      * @bodyParam authorized_by integer nullable Nouvel ID de l'utilisateur autorisant. Exemple: 2
@@ -74,9 +74,9 @@ class AccessLogController extends Controller
         return successResponse('Log d\'accès mis à jour', new AccessLogResource($updatedAccessLog));
     }
 
-    /**
-     * Supprimer un log d'accès
+    /**@group Access Log Management
      * @authenticated
+     * Supprimer un log d'accès
      * @urlParam accessLog AccessLog required Instance du log d'accès.
      * @response 204 { "success": true, "message": "Log d'accès supprimé" }
      */

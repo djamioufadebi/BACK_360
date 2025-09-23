@@ -122,7 +122,7 @@ endpoints:
         name: start_date
         description: validation.date.
         required: false
-        example: '2025-09-22T10:36:07'
+        example: '2025-09-23T10:23:45'
         type: string
         enumValues: []
         exampleWasSpecified: false
@@ -132,7 +132,7 @@ endpoints:
         name: end_date
         description: 'validation.date validation.after_or_equal.'
         required: false
-        example: '2051-10-16'
+        example: '2051-10-17'
         type: string
         enumValues: []
         exampleWasSpecified: false
@@ -152,8 +152,8 @@ endpoints:
         nullable: true
         custom: []
     cleanBodyParameters:
-      start_date: '2025-09-22T10:36:07'
-      end_date: '2051-10-16'
+      start_date: '2025-09-23T10:23:45'
+      end_date: '2051-10-17'
       status: active
     fileParameters: []
     responses:

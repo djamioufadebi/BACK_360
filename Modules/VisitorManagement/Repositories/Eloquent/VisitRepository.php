@@ -52,4 +52,16 @@ class VisitRepository implements VisitInterface
     {
         return $visit->delete();
     }
+
+    public function checkIn(Visit $visit): Visit
+    {
+        $visit->update(['status' => 'checked_in']);
+        return $visit->load(['visitor', 'employeeVisited', 'badge']);
+    }
+
+    public function checkOut(Visit $visit): Visit
+    {
+        $visit->update(['status' => 'checked_out']);
+        return $visit->load(['visitor', 'employeeVisited', 'badge']);
+    }
 }

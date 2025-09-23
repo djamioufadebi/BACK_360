@@ -12,7 +12,7 @@ class AccessLog extends Model
 {
     use HasUuid, HasFactory, TrackUser;
 
-    protected $fillable = ['visit_id', 'zone_id', 'status', 'accessed_at', 'authorized_by'];
+    protected $fillable = ['visit_id', 'zone_id', 'status', 'accessed_at', 'authorized_by', 'created_at', 'updated_at', 'created_by', 'updated_by'];
 
     protected $casts = [
         'accessed_at' => 'datetime',

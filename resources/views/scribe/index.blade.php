@@ -66,6 +66,53 @@
                     <a href="#authenticating-requests">Authenticating requests</a>
                 </li>
                             </ul>
+                    <ul id="tocify-header-access-log-management" class="tocify-header">
+                <li class="tocify-item level-1" data-unique="access-log-management">
+                    <a href="#access-log-management">Access Log Management</a>
+                </li>
+                                    <ul id="tocify-subheader-access-log-management" class="tocify-subheader">
+                                                    <li class="tocify-item level-2" data-unique="access-log-management-GETapi-v1-access_logs">
+                                <a href="#access-log-management-GETapi-v1-access_logs">GET api/v1/access_logs</a>
+                            </li>
+                                                                                <li class="tocify-item level-2" data-unique="access-log-management-POSTapi-v1-access_logs">
+                                <a href="#access-log-management-POSTapi-v1-access_logs">POST api/v1/access_logs</a>
+                            </li>
+                                                                                <li class="tocify-item level-2" data-unique="access-log-management-GETapi-v1-access_logs--uuid-">
+                                <a href="#access-log-management-GETapi-v1-access_logs--uuid-">GET api/v1/access_logs/{uuid}</a>
+                            </li>
+                                                                                <li class="tocify-item level-2" data-unique="access-log-management-PUTapi-v1-access_logs--uuid-">
+                                <a href="#access-log-management-PUTapi-v1-access_logs--uuid-">PUT api/v1/access_logs/{uuid}</a>
+                            </li>
+                                                                                <li class="tocify-item level-2" data-unique="access-log-management-DELETEapi-v1-access_logs--uuid-">
+                                <a href="#access-log-management-DELETEapi-v1-access_logs--uuid-">DELETE api/v1/access_logs/{uuid}</a>
+                            </li>
+                                                                        </ul>
+                            </ul>
+                    <ul id="tocify-header-access-zone-management" class="tocify-header">
+                <li class="tocify-item level-1" data-unique="access-zone-management">
+                    <a href="#access-zone-management">Access Zone Management</a>
+                </li>
+                                    <ul id="tocify-subheader-access-zone-management" class="tocify-subheader">
+                                                    <li class="tocify-item level-2" data-unique="access-zone-management-GETapi-v1-access_zones">
+                                <a href="#access-zone-management-GETapi-v1-access_zones">GET api/v1/access_zones</a>
+                            </li>
+                                                                                <li class="tocify-item level-2" data-unique="access-zone-management-POSTapi-v1-access_zones">
+                                <a href="#access-zone-management-POSTapi-v1-access_zones">POST api/v1/access_zones</a>
+                            </li>
+                                                                                <li class="tocify-item level-2" data-unique="access-zone-management-GETapi-v1-access_zones--id-">
+                                <a href="#access-zone-management-GETapi-v1-access_zones--id-">GET api/v1/access_zones/{id}</a>
+                            </li>
+                                                                                <li class="tocify-item level-2" data-unique="access-zone-management-PUTapi-v1-access_zones--id-">
+                                <a href="#access-zone-management-PUTapi-v1-access_zones--id-">PUT api/v1/access_zones/{id}</a>
+                            </li>
+                                                                                <li class="tocify-item level-2" data-unique="access-zone-management-DELETEapi-v1-access_zones--id-">
+                                <a href="#access-zone-management-DELETEapi-v1-access_zones--id-">DELETE api/v1/access_zones/{id}</a>
+                            </li>
+                                                                                <li class="tocify-item level-2" data-unique="access-zone-management-PUTapi-v1-access_zones--access_zone--disable">
+                                <a href="#access-zone-management-PUTapi-v1-access_zones--access_zone--disable">PUT api/v1/access_zones/{access_zone}/disable</a>
+                            </li>
+                                                                        </ul>
+                            </ul>
                     <ul id="tocify-header-administration-annonces" class="tocify-header">
                 <li class="tocify-item level-1" data-unique="administration-annonces">
                     <a href="#administration-annonces">Administration - Annonces</a>
@@ -807,20 +854,20 @@ Permet de valider un rapport d'événement par son ID.</a>
 Gestion des historiques des courriels</a>
                             </li>
                                                             <ul id="tocify-subheader-administrative-management-les-historiques-des-courriels-mail-management-gestion-des-historiques-des-courriels" class="tocify-subheader">
-                                                                            <li class="tocify-item level-3" data-unique="administrative-management-les-historiques-des-courriels-GETapi-v1-mail-items--mail-item--history-logs">
-                                            <a href="#administrative-management-les-historiques-des-courriels-GETapi-v1-mail-items--mail-item--history-logs">Liste des historiques pour un courriel</a>
+                                                                            <li class="tocify-item level-3" data-unique="administrative-management-les-historiques-des-courriels-GETapi-v1-mail-items--mail_item_id--history-logs">
+                                            <a href="#administrative-management-les-historiques-des-courriels-GETapi-v1-mail-items--mail_item_id--history-logs">Liste des historiques pour un courriel</a>
                                         </li>
-                                                                            <li class="tocify-item level-3" data-unique="administrative-management-les-historiques-des-courriels-POSTapi-v1-mail-items--mail-item--history-logs">
-                                            <a href="#administrative-management-les-historiques-des-courriels-POSTapi-v1-mail-items--mail-item--history-logs">Créer un nouvel historique pour un courriel</a>
+                                                                            <li class="tocify-item level-3" data-unique="administrative-management-les-historiques-des-courriels-POSTapi-v1-mail-items--mail_item_id--history-logs">
+                                            <a href="#administrative-management-les-historiques-des-courriels-POSTapi-v1-mail-items--mail_item_id--history-logs">Créer un nouvel historique pour un courriel</a>
                                         </li>
-                                                                            <li class="tocify-item level-3" data-unique="administrative-management-les-historiques-des-courriels-GETapi-v1-mail-items--mail-item--history-logs--id-">
-                                            <a href="#administrative-management-les-historiques-des-courriels-GETapi-v1-mail-items--mail-item--history-logs--id-">Afficher un historique</a>
+                                                                            <li class="tocify-item level-3" data-unique="administrative-management-les-historiques-des-courriels-GETapi-v1-mail-items--mail_item_id--history-logs--id-">
+                                            <a href="#administrative-management-les-historiques-des-courriels-GETapi-v1-mail-items--mail_item_id--history-logs--id-">Afficher un historique</a>
                                         </li>
-                                                                            <li class="tocify-item level-3" data-unique="administrative-management-les-historiques-des-courriels-PUTapi-v1-mail-items--mail-item--history-logs--id-">
-                                            <a href="#administrative-management-les-historiques-des-courriels-PUTapi-v1-mail-items--mail-item--history-logs--id-">Mettre à jour un historique</a>
+                                                                            <li class="tocify-item level-3" data-unique="administrative-management-les-historiques-des-courriels-PUTapi-v1-mail-items--mail_item_id--history-logs--id-">
+                                            <a href="#administrative-management-les-historiques-des-courriels-PUTapi-v1-mail-items--mail_item_id--history-logs--id-">Mettre à jour un historique</a>
                                         </li>
-                                                                            <li class="tocify-item level-3" data-unique="administrative-management-les-historiques-des-courriels-DELETEapi-v1-mail-items--mail-item--history-logs--id-">
-                                            <a href="#administrative-management-les-historiques-des-courriels-DELETEapi-v1-mail-items--mail-item--history-logs--id-">Supprimer un historique</a>
+                                                                            <li class="tocify-item level-3" data-unique="administrative-management-les-historiques-des-courriels-DELETEapi-v1-mail-items--mail_item_id--history-logs--id-">
+                                            <a href="#administrative-management-les-historiques-des-courriels-DELETEapi-v1-mail-items--mail_item_id--history-logs--id-">Supprimer un historique</a>
                                         </li>
                                                                     </ul>
                                                                         </ul>
@@ -910,14 +957,14 @@ Gestion des courriels</a>
                                                                             <li class="tocify-item level-3" data-unique="administrative-management-mail-items-DELETEapi-v1-mail-items--id-">
                                             <a href="#administrative-management-mail-items-DELETEapi-v1-mail-items--id-">Supprimer un courriel</a>
                                         </li>
-                                                                            <li class="tocify-item level-3" data-unique="administrative-management-mail-items-PUTapi-v1-mail-items--mail-item--submit">
-                                            <a href="#administrative-management-mail-items-PUTapi-v1-mail-items--mail-item--submit">Soumettre un courriel</a>
+                                                                            <li class="tocify-item level-3" data-unique="administrative-management-mail-items-PUTapi-v1-mail-items--mail_item--submit">
+                                            <a href="#administrative-management-mail-items-PUTapi-v1-mail-items--mail_item--submit">Soumettre un courriel</a>
                                         </li>
-                                                                            <li class="tocify-item level-3" data-unique="administrative-management-mail-items-PUTapi-v1-mail-items--mail-item--disable">
-                                            <a href="#administrative-management-mail-items-PUTapi-v1-mail-items--mail-item--disable">Désactiver un courriel</a>
+                                                                            <li class="tocify-item level-3" data-unique="administrative-management-mail-items-PUTapi-v1-mail-items--mail_item--disable">
+                                            <a href="#administrative-management-mail-items-PUTapi-v1-mail-items--mail_item--disable">Désactiver un courriel</a>
                                         </li>
-                                                                            <li class="tocify-item level-3" data-unique="administrative-management-mail-items-PUTapi-v1-mail-items--mail-item--mark-as-read">
-                                            <a href="#administrative-management-mail-items-PUTapi-v1-mail-items--mail-item--mark-as-read">Marquer un courriel comme lu</a>
+                                                                            <li class="tocify-item level-3" data-unique="administrative-management-mail-items-PUTapi-v1-mail-items--mail_item--mark-as-read">
+                                            <a href="#administrative-management-mail-items-PUTapi-v1-mail-items--mail_item--mark-as-read">Marquer un courriel comme lu</a>
                                         </li>
                                                                     </ul>
                                                                         </ul>
@@ -1057,6 +1104,28 @@ Chaque appel à cet endpoint crée une nouvelle entrée dans le dossier de trait
                             </li>
                                                                         </ul>
                             </ul>
+                    <ul id="tocify-header-visit-management" class="tocify-header">
+                <li class="tocify-item level-1" data-unique="visit-management">
+                    <a href="#visit-management">Visit Management</a>
+                </li>
+                                    <ul id="tocify-subheader-visit-management" class="tocify-subheader">
+                                                    <li class="tocify-item level-2" data-unique="visit-management-GETapi-v1-visits">
+                                <a href="#visit-management-GETapi-v1-visits">GET api/v1/visits</a>
+                            </li>
+                                                                                <li class="tocify-item level-2" data-unique="visit-management-POSTapi-v1-visits">
+                                <a href="#visit-management-POSTapi-v1-visits">POST api/v1/visits</a>
+                            </li>
+                                                                                <li class="tocify-item level-2" data-unique="visit-management-GETapi-v1-visits--uuid-">
+                                <a href="#visit-management-GETapi-v1-visits--uuid-">GET api/v1/visits/{uuid}</a>
+                            </li>
+                                                                                <li class="tocify-item level-2" data-unique="visit-management-PUTapi-v1-visits--uuid-">
+                                <a href="#visit-management-PUTapi-v1-visits--uuid-">PUT api/v1/visits/{uuid}</a>
+                            </li>
+                                                                                <li class="tocify-item level-2" data-unique="visit-management-DELETEapi-v1-visits--uuid-">
+                                <a href="#visit-management-DELETEapi-v1-visits--uuid-">DELETE api/v1/visits/{uuid}</a>
+                            </li>
+                                                                        </ul>
+                            </ul>
                     <ul id="tocify-header-visitor-management" class="tocify-header">
                 <li class="tocify-item level-1" data-unique="visitor-management">
                     <a href="#visitor-management">Visitor Management</a>
@@ -1078,54 +1147,6 @@ Afficher un visiteur</a>
                                 <a href="#visitor-management-DELETEapi-v1-visitors--uuid-">Gestion des visiteurs
 Supprimer un visiteur</a>
                             </li>
-                                                                                <li class="tocify-item level-2" data-unique="visitor-management-GETapi-v1-visits">
-                                <a href="#visitor-management-GETapi-v1-visits">Liste des visites</a>
-                            </li>
-                                                                                <li class="tocify-item level-2" data-unique="visitor-management-POSTapi-v1-visits">
-                                <a href="#visitor-management-POSTapi-v1-visits">Créer une nouvelle visite</a>
-                            </li>
-                                                                                <li class="tocify-item level-2" data-unique="visitor-management-GETapi-v1-visits--uuid-">
-                                <a href="#visitor-management-GETapi-v1-visits--uuid-">Afficher une visite</a>
-                            </li>
-                                                                                <li class="tocify-item level-2" data-unique="visitor-management-PUTapi-v1-visits--uuid-">
-                                <a href="#visitor-management-PUTapi-v1-visits--uuid-">Mettre à jour une visite</a>
-                            </li>
-                                                                                <li class="tocify-item level-2" data-unique="visitor-management-DELETEapi-v1-visits--uuid-">
-                                <a href="#visitor-management-DELETEapi-v1-visits--uuid-">Supprimer une visite</a>
-                            </li>
-                                                                                <li class="tocify-item level-2" data-unique="visitor-management-GETapi-v1-access_logs">
-                                <a href="#visitor-management-GETapi-v1-access_logs">Liste des logs d'accès</a>
-                            </li>
-                                                                                <li class="tocify-item level-2" data-unique="visitor-management-POSTapi-v1-access_logs">
-                                <a href="#visitor-management-POSTapi-v1-access_logs">Créer un nouveau log d'accès</a>
-                            </li>
-                                                                                <li class="tocify-item level-2" data-unique="visitor-management-GETapi-v1-access_logs--uuid-">
-                                <a href="#visitor-management-GETapi-v1-access_logs--uuid-">Afficher un log d'accès</a>
-                            </li>
-                                                                                <li class="tocify-item level-2" data-unique="visitor-management-PUTapi-v1-access_logs--uuid-">
-                                <a href="#visitor-management-PUTapi-v1-access_logs--uuid-">Mettre à jour un log d'accès</a>
-                            </li>
-                                                                                <li class="tocify-item level-2" data-unique="visitor-management-DELETEapi-v1-access_logs--uuid-">
-                                <a href="#visitor-management-DELETEapi-v1-access_logs--uuid-">Supprimer un log d'accès</a>
-                            </li>
-                                                                                <li class="tocify-item level-2" data-unique="visitor-management-GETapi-v1-access_zones">
-                                <a href="#visitor-management-GETapi-v1-access_zones">Liste des zones d'accès</a>
-                            </li>
-                                                                                <li class="tocify-item level-2" data-unique="visitor-management-POSTapi-v1-access_zones">
-                                <a href="#visitor-management-POSTapi-v1-access_zones">Créer une nouvelle zone d'accès</a>
-                            </li>
-                                                                                <li class="tocify-item level-2" data-unique="visitor-management-GETapi-v1-access_zones--id-">
-                                <a href="#visitor-management-GETapi-v1-access_zones--id-">Afficher une zone d'accès</a>
-                            </li>
-                                                                                <li class="tocify-item level-2" data-unique="visitor-management-PUTapi-v1-access_zones--id-">
-                                <a href="#visitor-management-PUTapi-v1-access_zones--id-">Mettre à jour une zone d'accès</a>
-                            </li>
-                                                                                <li class="tocify-item level-2" data-unique="visitor-management-DELETEapi-v1-access_zones--id-">
-                                <a href="#visitor-management-DELETEapi-v1-access_zones--id-">Supprimer une zone d'accès</a>
-                            </li>
-                                                                                <li class="tocify-item level-2" data-unique="visitor-management-PUTapi-v1-access_zones--access_zone--disable">
-                                <a href="#visitor-management-PUTapi-v1-access_zones--access_zone--disable">Désactiver une zone d'accès</a>
-                            </li>
                                                                         </ul>
                             </ul>
             </div>
@@ -1137,7 +1158,7 @@ Supprimer un visiteur</a>
     </ul>
 
     <ul class="toc-footer" id="last-updated">
-        <li>Last updated: September 22, 2025</li>
+        <li>Last updated: September 23, 2025</li>
     </ul>
 </div>
 
@@ -1156,7 +1177,1573 @@ You can switch the language used with the tabs at the top right (or from the nav
         <h1 id="authenticating-requests">Authenticating requests</h1>
 <p>This API is not authenticated.</p>
 
-        <h1 id="administration-annonces">Administration - Annonces</h1>
+        <h1 id="access-log-management">Access Log Management</h1>
+
+    <p>Gestion des logs d'accès</p>
+
+                                <h2 id="access-log-management-GETapi-v1-access_logs">GET api/v1/access_logs</h2>
+
+<p>
+</p>
+
+
+
+<span id="example-requests-GETapi-v1-access_logs">
+<blockquote>Example request:</blockquote>
+
+
+<div class="bash-example">
+    <pre><code class="language-bash">curl --request GET \
+    --get "http://127.0.0.1:8000/api/v1/access_logs" \
+    --header "Content-Type: application/json" \
+    --header "Accept: application/json"</code></pre></div>
+
+
+<div class="javascript-example">
+    <pre><code class="language-javascript">const url = new URL(
+    "http://127.0.0.1:8000/api/v1/access_logs"
+);
+
+const headers = {
+    "Content-Type": "application/json",
+    "Accept": "application/json",
+};
+
+fetch(url, {
+    method: "GET",
+    headers,
+}).then(response =&gt; response.json());</code></pre></div>
+
+</span>
+
+<span id="example-responses-GETapi-v1-access_logs">
+            <blockquote>
+            <p>Example response (401):</p>
+        </blockquote>
+                <details class="annotation">
+            <summary style="cursor: pointer;">
+                <small onclick="textContent = parentElement.parentElement.open ? 'Show headers' : 'Hide headers'">Show headers</small>
+            </summary>
+            <pre><code class="language-http">cache-control: no-cache, private
+content-type: application/json
+x-content-type-options: nosniff
+x-frame-options: DENY
+content-security-policy: default-src &#039;self&#039;;script-src &#039;self&#039;;style-src &#039;self&#039;;img-src &#039;self&#039; data: https://bpt001.s3.eu-central-003.backblazeb2.com;font-src &#039;self&#039;;connect-src &#039;self&#039;;frame-ancestors &#039;self&#039;;form-action &#039;self&#039;;object-src &#039;none&#039;;base-uri &#039;self&#039;;
+vary: Origin
+ </code></pre></details>         <pre>
+
+<code class="language-json" style="max-height: 300px;">{
+    &quot;message&quot;: &quot;Acc&egrave;s non autoris&eacute;. Veuillez vous authentifier.&quot;
+}</code>
+ </pre>
+    </span>
+<span id="execution-results-GETapi-v1-access_logs" hidden>
+    <blockquote>Received response<span
+                id="execution-response-status-GETapi-v1-access_logs"></span>:
+    </blockquote>
+    <pre class="json"><code id="execution-response-content-GETapi-v1-access_logs"
+      data-empty-response-text="<Empty response>" style="max-height: 400px;"></code></pre>
+</span>
+<span id="execution-error-GETapi-v1-access_logs" hidden>
+    <blockquote>Request failed with error:</blockquote>
+    <pre><code id="execution-error-message-GETapi-v1-access_logs">
+
+Tip: Check that you&#039;re properly connected to the network.
+If you&#039;re a maintainer of ths API, verify that your API is running and you&#039;ve enabled CORS.
+You can check the Dev Tools console for debugging information.</code></pre>
+</span>
+<form id="form-GETapi-v1-access_logs" data-method="GET"
+      data-path="api/v1/access_logs"
+      data-authed="0"
+      data-hasfiles="0"
+      data-isarraybody="0"
+      autocomplete="off"
+      onsubmit="event.preventDefault(); executeTryOut('GETapi-v1-access_logs', this);">
+    <h3>
+        Request&nbsp;&nbsp;&nbsp;
+                    <button type="button"
+                    style="background-color: #8fbcd4; padding: 5px 10px; border-radius: 5px; border-width: thin;"
+                    id="btn-tryout-GETapi-v1-access_logs"
+                    onclick="tryItOut('GETapi-v1-access_logs');">Try it out ⚡
+            </button>
+            <button type="button"
+                    style="background-color: #c97a7e; padding: 5px 10px; border-radius: 5px; border-width: thin;"
+                    id="btn-canceltryout-GETapi-v1-access_logs"
+                    onclick="cancelTryOut('GETapi-v1-access_logs');" hidden>Cancel 🛑
+            </button>&nbsp;&nbsp;
+            <button type="submit"
+                    style="background-color: #6ac174; padding: 5px 10px; border-radius: 5px; border-width: thin;"
+                    id="btn-executetryout-GETapi-v1-access_logs"
+                    data-initial-text="Send Request 💥"
+                    data-loading-text="⏱ Sending..."
+                    hidden>Send Request 💥
+            </button>
+            </h3>
+            <p>
+            <small class="badge badge-green">GET</small>
+            <b><code>api/v1/access_logs</code></b>
+        </p>
+                <h4 class="fancy-heading-panel"><b>Headers</b></h4>
+                                <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>Content-Type</code></b>&nbsp;&nbsp;
+&nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="Content-Type"                data-endpoint="GETapi-v1-access_logs"
+               value="application/json"
+               data-component="header">
+    <br>
+<p>Example: <code>application/json</code></p>
+            </div>
+                                <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>Accept</code></b>&nbsp;&nbsp;
+&nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="Accept"                data-endpoint="GETapi-v1-access_logs"
+               value="application/json"
+               data-component="header">
+    <br>
+<p>Example: <code>application/json</code></p>
+            </div>
+                        </form>
+
+                    <h2 id="access-log-management-POSTapi-v1-access_logs">POST api/v1/access_logs</h2>
+
+<p>
+</p>
+
+
+
+<span id="example-requests-POSTapi-v1-access_logs">
+<blockquote>Example request:</blockquote>
+
+
+<div class="bash-example">
+    <pre><code class="language-bash">curl --request POST \
+    "http://127.0.0.1:8000/api/v1/access_logs" \
+    --header "Content-Type: application/json" \
+    --header "Accept: application/json" \
+    --data "{
+    \"visit_id\": \"architecto\",
+    \"zone_id\": \"architecto\",
+    \"accessed_at\": \"2025-09-23T10:23:45\"
+}"
+</code></pre></div>
+
+
+<div class="javascript-example">
+    <pre><code class="language-javascript">const url = new URL(
+    "http://127.0.0.1:8000/api/v1/access_logs"
+);
+
+const headers = {
+    "Content-Type": "application/json",
+    "Accept": "application/json",
+};
+
+let body = {
+    "visit_id": "architecto",
+    "zone_id": "architecto",
+    "accessed_at": "2025-09-23T10:23:45"
+};
+
+fetch(url, {
+    method: "POST",
+    headers,
+    body: JSON.stringify(body),
+}).then(response =&gt; response.json());</code></pre></div>
+
+</span>
+
+<span id="example-responses-POSTapi-v1-access_logs">
+</span>
+<span id="execution-results-POSTapi-v1-access_logs" hidden>
+    <blockquote>Received response<span
+                id="execution-response-status-POSTapi-v1-access_logs"></span>:
+    </blockquote>
+    <pre class="json"><code id="execution-response-content-POSTapi-v1-access_logs"
+      data-empty-response-text="<Empty response>" style="max-height: 400px;"></code></pre>
+</span>
+<span id="execution-error-POSTapi-v1-access_logs" hidden>
+    <blockquote>Request failed with error:</blockquote>
+    <pre><code id="execution-error-message-POSTapi-v1-access_logs">
+
+Tip: Check that you&#039;re properly connected to the network.
+If you&#039;re a maintainer of ths API, verify that your API is running and you&#039;ve enabled CORS.
+You can check the Dev Tools console for debugging information.</code></pre>
+</span>
+<form id="form-POSTapi-v1-access_logs" data-method="POST"
+      data-path="api/v1/access_logs"
+      data-authed="0"
+      data-hasfiles="0"
+      data-isarraybody="0"
+      autocomplete="off"
+      onsubmit="event.preventDefault(); executeTryOut('POSTapi-v1-access_logs', this);">
+    <h3>
+        Request&nbsp;&nbsp;&nbsp;
+                    <button type="button"
+                    style="background-color: #8fbcd4; padding: 5px 10px; border-radius: 5px; border-width: thin;"
+                    id="btn-tryout-POSTapi-v1-access_logs"
+                    onclick="tryItOut('POSTapi-v1-access_logs');">Try it out ⚡
+            </button>
+            <button type="button"
+                    style="background-color: #c97a7e; padding: 5px 10px; border-radius: 5px; border-width: thin;"
+                    id="btn-canceltryout-POSTapi-v1-access_logs"
+                    onclick="cancelTryOut('POSTapi-v1-access_logs');" hidden>Cancel 🛑
+            </button>&nbsp;&nbsp;
+            <button type="submit"
+                    style="background-color: #6ac174; padding: 5px 10px; border-radius: 5px; border-width: thin;"
+                    id="btn-executetryout-POSTapi-v1-access_logs"
+                    data-initial-text="Send Request 💥"
+                    data-loading-text="⏱ Sending..."
+                    hidden>Send Request 💥
+            </button>
+            </h3>
+            <p>
+            <small class="badge badge-black">POST</small>
+            <b><code>api/v1/access_logs</code></b>
+        </p>
+                <h4 class="fancy-heading-panel"><b>Headers</b></h4>
+                                <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>Content-Type</code></b>&nbsp;&nbsp;
+&nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="Content-Type"                data-endpoint="POSTapi-v1-access_logs"
+               value="application/json"
+               data-component="header">
+    <br>
+<p>Example: <code>application/json</code></p>
+            </div>
+                                <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>Accept</code></b>&nbsp;&nbsp;
+&nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="Accept"                data-endpoint="POSTapi-v1-access_logs"
+               value="application/json"
+               data-component="header">
+    <br>
+<p>Example: <code>application/json</code></p>
+            </div>
+                                <h4 class="fancy-heading-panel"><b>Body Parameters</b></h4>
+        <div style=" padding-left: 28px;  clear: unset;">
+            <b style="line-height: 2;"><code>visit_id</code></b>&nbsp;&nbsp;
+<small>string</small>&nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="visit_id"                data-endpoint="POSTapi-v1-access_logs"
+               value="architecto"
+               data-component="body">
+    <br>
+<p>The <code>id</code> of an existing record in the visits table. Example: <code>architecto</code></p>
+        </div>
+                <div style=" padding-left: 28px;  clear: unset;">
+            <b style="line-height: 2;"><code>zone_id</code></b>&nbsp;&nbsp;
+<small>string</small>&nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="zone_id"                data-endpoint="POSTapi-v1-access_logs"
+               value="architecto"
+               data-component="body">
+    <br>
+<p>The <code>id</code> of an existing record in the access_zones table. Example: <code>architecto</code></p>
+        </div>
+                <div style=" padding-left: 28px;  clear: unset;">
+            <b style="line-height: 2;"><code>accessed_at</code></b>&nbsp;&nbsp;
+<small>string</small>&nbsp;
+<i>optional</i> &nbsp;
+                <input type="text" style="display: none"
+                              name="accessed_at"                data-endpoint="POSTapi-v1-access_logs"
+               value="2025-09-23T10:23:45"
+               data-component="body">
+    <br>
+<p>validation.date. Example: <code>2025-09-23T10:23:45</code></p>
+        </div>
+                <div style=" padding-left: 28px;  clear: unset;">
+            <b style="line-height: 2;"><code>authorized_by</code></b>&nbsp;&nbsp;
+<small>string</small>&nbsp;
+<i>optional</i> &nbsp;
+                <input type="text" style="display: none"
+                              name="authorized_by"                data-endpoint="POSTapi-v1-access_logs"
+               value=""
+               data-component="body">
+    <br>
+<p>The <code>id</code> of an existing record in the users table.</p>
+        </div>
+        </form>
+
+                    <h2 id="access-log-management-GETapi-v1-access_logs--uuid-">GET api/v1/access_logs/{uuid}</h2>
+
+<p>
+</p>
+
+
+
+<span id="example-requests-GETapi-v1-access_logs--uuid-">
+<blockquote>Example request:</blockquote>
+
+
+<div class="bash-example">
+    <pre><code class="language-bash">curl --request GET \
+    --get "http://127.0.0.1:8000/api/v1/access_logs/6ff8f7f6-1eb3-3525-be4a-3932c805afed" \
+    --header "Content-Type: application/json" \
+    --header "Accept: application/json"</code></pre></div>
+
+
+<div class="javascript-example">
+    <pre><code class="language-javascript">const url = new URL(
+    "http://127.0.0.1:8000/api/v1/access_logs/6ff8f7f6-1eb3-3525-be4a-3932c805afed"
+);
+
+const headers = {
+    "Content-Type": "application/json",
+    "Accept": "application/json",
+};
+
+fetch(url, {
+    method: "GET",
+    headers,
+}).then(response =&gt; response.json());</code></pre></div>
+
+</span>
+
+<span id="example-responses-GETapi-v1-access_logs--uuid-">
+            <blockquote>
+            <p>Example response (401):</p>
+        </blockquote>
+                <details class="annotation">
+            <summary style="cursor: pointer;">
+                <small onclick="textContent = parentElement.parentElement.open ? 'Show headers' : 'Hide headers'">Show headers</small>
+            </summary>
+            <pre><code class="language-http">cache-control: no-cache, private
+content-type: application/json
+x-content-type-options: nosniff
+x-frame-options: DENY
+content-security-policy: default-src &#039;self&#039;;script-src &#039;self&#039;;style-src &#039;self&#039;;img-src &#039;self&#039; data: https://bpt001.s3.eu-central-003.backblazeb2.com;font-src &#039;self&#039;;connect-src &#039;self&#039;;frame-ancestors &#039;self&#039;;form-action &#039;self&#039;;object-src &#039;none&#039;;base-uri &#039;self&#039;;
+vary: Origin
+ </code></pre></details>         <pre>
+
+<code class="language-json" style="max-height: 300px;">{
+    &quot;message&quot;: &quot;Acc&egrave;s non autoris&eacute;. Veuillez vous authentifier.&quot;
+}</code>
+ </pre>
+    </span>
+<span id="execution-results-GETapi-v1-access_logs--uuid-" hidden>
+    <blockquote>Received response<span
+                id="execution-response-status-GETapi-v1-access_logs--uuid-"></span>:
+    </blockquote>
+    <pre class="json"><code id="execution-response-content-GETapi-v1-access_logs--uuid-"
+      data-empty-response-text="<Empty response>" style="max-height: 400px;"></code></pre>
+</span>
+<span id="execution-error-GETapi-v1-access_logs--uuid-" hidden>
+    <blockquote>Request failed with error:</blockquote>
+    <pre><code id="execution-error-message-GETapi-v1-access_logs--uuid-">
+
+Tip: Check that you&#039;re properly connected to the network.
+If you&#039;re a maintainer of ths API, verify that your API is running and you&#039;ve enabled CORS.
+You can check the Dev Tools console for debugging information.</code></pre>
+</span>
+<form id="form-GETapi-v1-access_logs--uuid-" data-method="GET"
+      data-path="api/v1/access_logs/{uuid}"
+      data-authed="0"
+      data-hasfiles="0"
+      data-isarraybody="0"
+      autocomplete="off"
+      onsubmit="event.preventDefault(); executeTryOut('GETapi-v1-access_logs--uuid-', this);">
+    <h3>
+        Request&nbsp;&nbsp;&nbsp;
+                    <button type="button"
+                    style="background-color: #8fbcd4; padding: 5px 10px; border-radius: 5px; border-width: thin;"
+                    id="btn-tryout-GETapi-v1-access_logs--uuid-"
+                    onclick="tryItOut('GETapi-v1-access_logs--uuid-');">Try it out ⚡
+            </button>
+            <button type="button"
+                    style="background-color: #c97a7e; padding: 5px 10px; border-radius: 5px; border-width: thin;"
+                    id="btn-canceltryout-GETapi-v1-access_logs--uuid-"
+                    onclick="cancelTryOut('GETapi-v1-access_logs--uuid-');" hidden>Cancel 🛑
+            </button>&nbsp;&nbsp;
+            <button type="submit"
+                    style="background-color: #6ac174; padding: 5px 10px; border-radius: 5px; border-width: thin;"
+                    id="btn-executetryout-GETapi-v1-access_logs--uuid-"
+                    data-initial-text="Send Request 💥"
+                    data-loading-text="⏱ Sending..."
+                    hidden>Send Request 💥
+            </button>
+            </h3>
+            <p>
+            <small class="badge badge-green">GET</small>
+            <b><code>api/v1/access_logs/{uuid}</code></b>
+        </p>
+                <h4 class="fancy-heading-panel"><b>Headers</b></h4>
+                                <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>Content-Type</code></b>&nbsp;&nbsp;
+&nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="Content-Type"                data-endpoint="GETapi-v1-access_logs--uuid-"
+               value="application/json"
+               data-component="header">
+    <br>
+<p>Example: <code>application/json</code></p>
+            </div>
+                                <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>Accept</code></b>&nbsp;&nbsp;
+&nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="Accept"                data-endpoint="GETapi-v1-access_logs--uuid-"
+               value="application/json"
+               data-component="header">
+    <br>
+<p>Example: <code>application/json</code></p>
+            </div>
+                        <h4 class="fancy-heading-panel"><b>URL Parameters</b></h4>
+                    <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>uuid</code></b>&nbsp;&nbsp;
+<small>string</small>&nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="uuid"                data-endpoint="GETapi-v1-access_logs--uuid-"
+               value="6ff8f7f6-1eb3-3525-be4a-3932c805afed"
+               data-component="url">
+    <br>
+<p>Example: <code>6ff8f7f6-1eb3-3525-be4a-3932c805afed</code></p>
+            </div>
+                    </form>
+
+                    <h2 id="access-log-management-PUTapi-v1-access_logs--uuid-">PUT api/v1/access_logs/{uuid}</h2>
+
+<p>
+</p>
+
+
+
+<span id="example-requests-PUTapi-v1-access_logs--uuid-">
+<blockquote>Example request:</blockquote>
+
+
+<div class="bash-example">
+    <pre><code class="language-bash">curl --request PUT \
+    "http://127.0.0.1:8000/api/v1/access_logs/6ff8f7f6-1eb3-3525-be4a-3932c805afed" \
+    --header "Content-Type: application/json" \
+    --header "Accept: application/json" \
+    --data "{
+    \"accessed_at\": \"2025-09-23T10:23:45\"
+}"
+</code></pre></div>
+
+
+<div class="javascript-example">
+    <pre><code class="language-javascript">const url = new URL(
+    "http://127.0.0.1:8000/api/v1/access_logs/6ff8f7f6-1eb3-3525-be4a-3932c805afed"
+);
+
+const headers = {
+    "Content-Type": "application/json",
+    "Accept": "application/json",
+};
+
+let body = {
+    "accessed_at": "2025-09-23T10:23:45"
+};
+
+fetch(url, {
+    method: "PUT",
+    headers,
+    body: JSON.stringify(body),
+}).then(response =&gt; response.json());</code></pre></div>
+
+</span>
+
+<span id="example-responses-PUTapi-v1-access_logs--uuid-">
+</span>
+<span id="execution-results-PUTapi-v1-access_logs--uuid-" hidden>
+    <blockquote>Received response<span
+                id="execution-response-status-PUTapi-v1-access_logs--uuid-"></span>:
+    </blockquote>
+    <pre class="json"><code id="execution-response-content-PUTapi-v1-access_logs--uuid-"
+      data-empty-response-text="<Empty response>" style="max-height: 400px;"></code></pre>
+</span>
+<span id="execution-error-PUTapi-v1-access_logs--uuid-" hidden>
+    <blockquote>Request failed with error:</blockquote>
+    <pre><code id="execution-error-message-PUTapi-v1-access_logs--uuid-">
+
+Tip: Check that you&#039;re properly connected to the network.
+If you&#039;re a maintainer of ths API, verify that your API is running and you&#039;ve enabled CORS.
+You can check the Dev Tools console for debugging information.</code></pre>
+</span>
+<form id="form-PUTapi-v1-access_logs--uuid-" data-method="PUT"
+      data-path="api/v1/access_logs/{uuid}"
+      data-authed="0"
+      data-hasfiles="0"
+      data-isarraybody="0"
+      autocomplete="off"
+      onsubmit="event.preventDefault(); executeTryOut('PUTapi-v1-access_logs--uuid-', this);">
+    <h3>
+        Request&nbsp;&nbsp;&nbsp;
+                    <button type="button"
+                    style="background-color: #8fbcd4; padding: 5px 10px; border-radius: 5px; border-width: thin;"
+                    id="btn-tryout-PUTapi-v1-access_logs--uuid-"
+                    onclick="tryItOut('PUTapi-v1-access_logs--uuid-');">Try it out ⚡
+            </button>
+            <button type="button"
+                    style="background-color: #c97a7e; padding: 5px 10px; border-radius: 5px; border-width: thin;"
+                    id="btn-canceltryout-PUTapi-v1-access_logs--uuid-"
+                    onclick="cancelTryOut('PUTapi-v1-access_logs--uuid-');" hidden>Cancel 🛑
+            </button>&nbsp;&nbsp;
+            <button type="submit"
+                    style="background-color: #6ac174; padding: 5px 10px; border-radius: 5px; border-width: thin;"
+                    id="btn-executetryout-PUTapi-v1-access_logs--uuid-"
+                    data-initial-text="Send Request 💥"
+                    data-loading-text="⏱ Sending..."
+                    hidden>Send Request 💥
+            </button>
+            </h3>
+            <p>
+            <small class="badge badge-darkblue">PUT</small>
+            <b><code>api/v1/access_logs/{uuid}</code></b>
+        </p>
+            <p>
+            <small class="badge badge-purple">PATCH</small>
+            <b><code>api/v1/access_logs/{uuid}</code></b>
+        </p>
+                <h4 class="fancy-heading-panel"><b>Headers</b></h4>
+                                <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>Content-Type</code></b>&nbsp;&nbsp;
+&nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="Content-Type"                data-endpoint="PUTapi-v1-access_logs--uuid-"
+               value="application/json"
+               data-component="header">
+    <br>
+<p>Example: <code>application/json</code></p>
+            </div>
+                                <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>Accept</code></b>&nbsp;&nbsp;
+&nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="Accept"                data-endpoint="PUTapi-v1-access_logs--uuid-"
+               value="application/json"
+               data-component="header">
+    <br>
+<p>Example: <code>application/json</code></p>
+            </div>
+                        <h4 class="fancy-heading-panel"><b>URL Parameters</b></h4>
+                    <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>uuid</code></b>&nbsp;&nbsp;
+<small>string</small>&nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="uuid"                data-endpoint="PUTapi-v1-access_logs--uuid-"
+               value="6ff8f7f6-1eb3-3525-be4a-3932c805afed"
+               data-component="url">
+    <br>
+<p>Example: <code>6ff8f7f6-1eb3-3525-be4a-3932c805afed</code></p>
+            </div>
+                            <h4 class="fancy-heading-panel"><b>Body Parameters</b></h4>
+        <div style=" padding-left: 28px;  clear: unset;">
+            <b style="line-height: 2;"><code>visit_id</code></b>&nbsp;&nbsp;
+<small>string</small>&nbsp;
+<i>optional</i> &nbsp;
+                <input type="text" style="display: none"
+                              name="visit_id"                data-endpoint="PUTapi-v1-access_logs--uuid-"
+               value=""
+               data-component="body">
+    <br>
+<p>The <code>id</code> of an existing record in the visits table.</p>
+        </div>
+                <div style=" padding-left: 28px;  clear: unset;">
+            <b style="line-height: 2;"><code>zone_id</code></b>&nbsp;&nbsp;
+<small>string</small>&nbsp;
+<i>optional</i> &nbsp;
+                <input type="text" style="display: none"
+                              name="zone_id"                data-endpoint="PUTapi-v1-access_logs--uuid-"
+               value=""
+               data-component="body">
+    <br>
+<p>The <code>id</code> of an existing record in the access_zones table.</p>
+        </div>
+                <div style=" padding-left: 28px;  clear: unset;">
+            <b style="line-height: 2;"><code>accessed_at</code></b>&nbsp;&nbsp;
+<small>string</small>&nbsp;
+<i>optional</i> &nbsp;
+                <input type="text" style="display: none"
+                              name="accessed_at"                data-endpoint="PUTapi-v1-access_logs--uuid-"
+               value="2025-09-23T10:23:45"
+               data-component="body">
+    <br>
+<p>validation.date. Example: <code>2025-09-23T10:23:45</code></p>
+        </div>
+                <div style=" padding-left: 28px;  clear: unset;">
+            <b style="line-height: 2;"><code>authorized_by</code></b>&nbsp;&nbsp;
+<small>string</small>&nbsp;
+<i>optional</i> &nbsp;
+                <input type="text" style="display: none"
+                              name="authorized_by"                data-endpoint="PUTapi-v1-access_logs--uuid-"
+               value=""
+               data-component="body">
+    <br>
+<p>The <code>id</code> of an existing record in the users table.</p>
+        </div>
+        </form>
+
+                    <h2 id="access-log-management-DELETEapi-v1-access_logs--uuid-">DELETE api/v1/access_logs/{uuid}</h2>
+
+<p>
+</p>
+
+
+
+<span id="example-requests-DELETEapi-v1-access_logs--uuid-">
+<blockquote>Example request:</blockquote>
+
+
+<div class="bash-example">
+    <pre><code class="language-bash">curl --request DELETE \
+    "http://127.0.0.1:8000/api/v1/access_logs/6ff8f7f6-1eb3-3525-be4a-3932c805afed" \
+    --header "Content-Type: application/json" \
+    --header "Accept: application/json"</code></pre></div>
+
+
+<div class="javascript-example">
+    <pre><code class="language-javascript">const url = new URL(
+    "http://127.0.0.1:8000/api/v1/access_logs/6ff8f7f6-1eb3-3525-be4a-3932c805afed"
+);
+
+const headers = {
+    "Content-Type": "application/json",
+    "Accept": "application/json",
+};
+
+fetch(url, {
+    method: "DELETE",
+    headers,
+}).then(response =&gt; response.json());</code></pre></div>
+
+</span>
+
+<span id="example-responses-DELETEapi-v1-access_logs--uuid-">
+</span>
+<span id="execution-results-DELETEapi-v1-access_logs--uuid-" hidden>
+    <blockquote>Received response<span
+                id="execution-response-status-DELETEapi-v1-access_logs--uuid-"></span>:
+    </blockquote>
+    <pre class="json"><code id="execution-response-content-DELETEapi-v1-access_logs--uuid-"
+      data-empty-response-text="<Empty response>" style="max-height: 400px;"></code></pre>
+</span>
+<span id="execution-error-DELETEapi-v1-access_logs--uuid-" hidden>
+    <blockquote>Request failed with error:</blockquote>
+    <pre><code id="execution-error-message-DELETEapi-v1-access_logs--uuid-">
+
+Tip: Check that you&#039;re properly connected to the network.
+If you&#039;re a maintainer of ths API, verify that your API is running and you&#039;ve enabled CORS.
+You can check the Dev Tools console for debugging information.</code></pre>
+</span>
+<form id="form-DELETEapi-v1-access_logs--uuid-" data-method="DELETE"
+      data-path="api/v1/access_logs/{uuid}"
+      data-authed="0"
+      data-hasfiles="0"
+      data-isarraybody="0"
+      autocomplete="off"
+      onsubmit="event.preventDefault(); executeTryOut('DELETEapi-v1-access_logs--uuid-', this);">
+    <h3>
+        Request&nbsp;&nbsp;&nbsp;
+                    <button type="button"
+                    style="background-color: #8fbcd4; padding: 5px 10px; border-radius: 5px; border-width: thin;"
+                    id="btn-tryout-DELETEapi-v1-access_logs--uuid-"
+                    onclick="tryItOut('DELETEapi-v1-access_logs--uuid-');">Try it out ⚡
+            </button>
+            <button type="button"
+                    style="background-color: #c97a7e; padding: 5px 10px; border-radius: 5px; border-width: thin;"
+                    id="btn-canceltryout-DELETEapi-v1-access_logs--uuid-"
+                    onclick="cancelTryOut('DELETEapi-v1-access_logs--uuid-');" hidden>Cancel 🛑
+            </button>&nbsp;&nbsp;
+            <button type="submit"
+                    style="background-color: #6ac174; padding: 5px 10px; border-radius: 5px; border-width: thin;"
+                    id="btn-executetryout-DELETEapi-v1-access_logs--uuid-"
+                    data-initial-text="Send Request 💥"
+                    data-loading-text="⏱ Sending..."
+                    hidden>Send Request 💥
+            </button>
+            </h3>
+            <p>
+            <small class="badge badge-red">DELETE</small>
+            <b><code>api/v1/access_logs/{uuid}</code></b>
+        </p>
+                <h4 class="fancy-heading-panel"><b>Headers</b></h4>
+                                <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>Content-Type</code></b>&nbsp;&nbsp;
+&nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="Content-Type"                data-endpoint="DELETEapi-v1-access_logs--uuid-"
+               value="application/json"
+               data-component="header">
+    <br>
+<p>Example: <code>application/json</code></p>
+            </div>
+                                <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>Accept</code></b>&nbsp;&nbsp;
+&nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="Accept"                data-endpoint="DELETEapi-v1-access_logs--uuid-"
+               value="application/json"
+               data-component="header">
+    <br>
+<p>Example: <code>application/json</code></p>
+            </div>
+                        <h4 class="fancy-heading-panel"><b>URL Parameters</b></h4>
+                    <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>uuid</code></b>&nbsp;&nbsp;
+<small>string</small>&nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="uuid"                data-endpoint="DELETEapi-v1-access_logs--uuid-"
+               value="6ff8f7f6-1eb3-3525-be4a-3932c805afed"
+               data-component="url">
+    <br>
+<p>Example: <code>6ff8f7f6-1eb3-3525-be4a-3932c805afed</code></p>
+            </div>
+                    </form>
+
+                <h1 id="access-zone-management">Access Zone Management</h1>
+
+    <p>Gestion des zones d'accès</p>
+
+                                <h2 id="access-zone-management-GETapi-v1-access_zones">GET api/v1/access_zones</h2>
+
+<p>
+</p>
+
+
+
+<span id="example-requests-GETapi-v1-access_zones">
+<blockquote>Example request:</blockquote>
+
+
+<div class="bash-example">
+    <pre><code class="language-bash">curl --request GET \
+    --get "http://127.0.0.1:8000/api/v1/access_zones" \
+    --header "Content-Type: application/json" \
+    --header "Accept: application/json"</code></pre></div>
+
+
+<div class="javascript-example">
+    <pre><code class="language-javascript">const url = new URL(
+    "http://127.0.0.1:8000/api/v1/access_zones"
+);
+
+const headers = {
+    "Content-Type": "application/json",
+    "Accept": "application/json",
+};
+
+fetch(url, {
+    method: "GET",
+    headers,
+}).then(response =&gt; response.json());</code></pre></div>
+
+</span>
+
+<span id="example-responses-GETapi-v1-access_zones">
+            <blockquote>
+            <p>Example response (401):</p>
+        </blockquote>
+                <details class="annotation">
+            <summary style="cursor: pointer;">
+                <small onclick="textContent = parentElement.parentElement.open ? 'Show headers' : 'Hide headers'">Show headers</small>
+            </summary>
+            <pre><code class="language-http">cache-control: no-cache, private
+content-type: application/json
+x-content-type-options: nosniff
+x-frame-options: DENY
+content-security-policy: default-src &#039;self&#039;;script-src &#039;self&#039;;style-src &#039;self&#039;;img-src &#039;self&#039; data: https://bpt001.s3.eu-central-003.backblazeb2.com;font-src &#039;self&#039;;connect-src &#039;self&#039;;frame-ancestors &#039;self&#039;;form-action &#039;self&#039;;object-src &#039;none&#039;;base-uri &#039;self&#039;;
+vary: Origin
+ </code></pre></details>         <pre>
+
+<code class="language-json" style="max-height: 300px;">{
+    &quot;message&quot;: &quot;Acc&egrave;s non autoris&eacute;. Veuillez vous authentifier.&quot;
+}</code>
+ </pre>
+    </span>
+<span id="execution-results-GETapi-v1-access_zones" hidden>
+    <blockquote>Received response<span
+                id="execution-response-status-GETapi-v1-access_zones"></span>:
+    </blockquote>
+    <pre class="json"><code id="execution-response-content-GETapi-v1-access_zones"
+      data-empty-response-text="<Empty response>" style="max-height: 400px;"></code></pre>
+</span>
+<span id="execution-error-GETapi-v1-access_zones" hidden>
+    <blockquote>Request failed with error:</blockquote>
+    <pre><code id="execution-error-message-GETapi-v1-access_zones">
+
+Tip: Check that you&#039;re properly connected to the network.
+If you&#039;re a maintainer of ths API, verify that your API is running and you&#039;ve enabled CORS.
+You can check the Dev Tools console for debugging information.</code></pre>
+</span>
+<form id="form-GETapi-v1-access_zones" data-method="GET"
+      data-path="api/v1/access_zones"
+      data-authed="0"
+      data-hasfiles="0"
+      data-isarraybody="0"
+      autocomplete="off"
+      onsubmit="event.preventDefault(); executeTryOut('GETapi-v1-access_zones', this);">
+    <h3>
+        Request&nbsp;&nbsp;&nbsp;
+                    <button type="button"
+                    style="background-color: #8fbcd4; padding: 5px 10px; border-radius: 5px; border-width: thin;"
+                    id="btn-tryout-GETapi-v1-access_zones"
+                    onclick="tryItOut('GETapi-v1-access_zones');">Try it out ⚡
+            </button>
+            <button type="button"
+                    style="background-color: #c97a7e; padding: 5px 10px; border-radius: 5px; border-width: thin;"
+                    id="btn-canceltryout-GETapi-v1-access_zones"
+                    onclick="cancelTryOut('GETapi-v1-access_zones');" hidden>Cancel 🛑
+            </button>&nbsp;&nbsp;
+            <button type="submit"
+                    style="background-color: #6ac174; padding: 5px 10px; border-radius: 5px; border-width: thin;"
+                    id="btn-executetryout-GETapi-v1-access_zones"
+                    data-initial-text="Send Request 💥"
+                    data-loading-text="⏱ Sending..."
+                    hidden>Send Request 💥
+            </button>
+            </h3>
+            <p>
+            <small class="badge badge-green">GET</small>
+            <b><code>api/v1/access_zones</code></b>
+        </p>
+                <h4 class="fancy-heading-panel"><b>Headers</b></h4>
+                                <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>Content-Type</code></b>&nbsp;&nbsp;
+&nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="Content-Type"                data-endpoint="GETapi-v1-access_zones"
+               value="application/json"
+               data-component="header">
+    <br>
+<p>Example: <code>application/json</code></p>
+            </div>
+                                <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>Accept</code></b>&nbsp;&nbsp;
+&nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="Accept"                data-endpoint="GETapi-v1-access_zones"
+               value="application/json"
+               data-component="header">
+    <br>
+<p>Example: <code>application/json</code></p>
+            </div>
+                        </form>
+
+                    <h2 id="access-zone-management-POSTapi-v1-access_zones">POST api/v1/access_zones</h2>
+
+<p>
+</p>
+
+
+
+<span id="example-requests-POSTapi-v1-access_zones">
+<blockquote>Example request:</blockquote>
+
+
+<div class="bash-example">
+    <pre><code class="language-bash">curl --request POST \
+    "http://127.0.0.1:8000/api/v1/access_zones" \
+    --header "Content-Type: application/json" \
+    --header "Accept: application/json" \
+    --data "{
+    \"name\": \"b\",
+    \"description\": \"Eius et animi quos velit et.\"
+}"
+</code></pre></div>
+
+
+<div class="javascript-example">
+    <pre><code class="language-javascript">const url = new URL(
+    "http://127.0.0.1:8000/api/v1/access_zones"
+);
+
+const headers = {
+    "Content-Type": "application/json",
+    "Accept": "application/json",
+};
+
+let body = {
+    "name": "b",
+    "description": "Eius et animi quos velit et."
+};
+
+fetch(url, {
+    method: "POST",
+    headers,
+    body: JSON.stringify(body),
+}).then(response =&gt; response.json());</code></pre></div>
+
+</span>
+
+<span id="example-responses-POSTapi-v1-access_zones">
+</span>
+<span id="execution-results-POSTapi-v1-access_zones" hidden>
+    <blockquote>Received response<span
+                id="execution-response-status-POSTapi-v1-access_zones"></span>:
+    </blockquote>
+    <pre class="json"><code id="execution-response-content-POSTapi-v1-access_zones"
+      data-empty-response-text="<Empty response>" style="max-height: 400px;"></code></pre>
+</span>
+<span id="execution-error-POSTapi-v1-access_zones" hidden>
+    <blockquote>Request failed with error:</blockquote>
+    <pre><code id="execution-error-message-POSTapi-v1-access_zones">
+
+Tip: Check that you&#039;re properly connected to the network.
+If you&#039;re a maintainer of ths API, verify that your API is running and you&#039;ve enabled CORS.
+You can check the Dev Tools console for debugging information.</code></pre>
+</span>
+<form id="form-POSTapi-v1-access_zones" data-method="POST"
+      data-path="api/v1/access_zones"
+      data-authed="0"
+      data-hasfiles="0"
+      data-isarraybody="0"
+      autocomplete="off"
+      onsubmit="event.preventDefault(); executeTryOut('POSTapi-v1-access_zones', this);">
+    <h3>
+        Request&nbsp;&nbsp;&nbsp;
+                    <button type="button"
+                    style="background-color: #8fbcd4; padding: 5px 10px; border-radius: 5px; border-width: thin;"
+                    id="btn-tryout-POSTapi-v1-access_zones"
+                    onclick="tryItOut('POSTapi-v1-access_zones');">Try it out ⚡
+            </button>
+            <button type="button"
+                    style="background-color: #c97a7e; padding: 5px 10px; border-radius: 5px; border-width: thin;"
+                    id="btn-canceltryout-POSTapi-v1-access_zones"
+                    onclick="cancelTryOut('POSTapi-v1-access_zones');" hidden>Cancel 🛑
+            </button>&nbsp;&nbsp;
+            <button type="submit"
+                    style="background-color: #6ac174; padding: 5px 10px; border-radius: 5px; border-width: thin;"
+                    id="btn-executetryout-POSTapi-v1-access_zones"
+                    data-initial-text="Send Request 💥"
+                    data-loading-text="⏱ Sending..."
+                    hidden>Send Request 💥
+            </button>
+            </h3>
+            <p>
+            <small class="badge badge-black">POST</small>
+            <b><code>api/v1/access_zones</code></b>
+        </p>
+                <h4 class="fancy-heading-panel"><b>Headers</b></h4>
+                                <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>Content-Type</code></b>&nbsp;&nbsp;
+&nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="Content-Type"                data-endpoint="POSTapi-v1-access_zones"
+               value="application/json"
+               data-component="header">
+    <br>
+<p>Example: <code>application/json</code></p>
+            </div>
+                                <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>Accept</code></b>&nbsp;&nbsp;
+&nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="Accept"                data-endpoint="POSTapi-v1-access_zones"
+               value="application/json"
+               data-component="header">
+    <br>
+<p>Example: <code>application/json</code></p>
+            </div>
+                                <h4 class="fancy-heading-panel"><b>Body Parameters</b></h4>
+        <div style=" padding-left: 28px;  clear: unset;">
+            <b style="line-height: 2;"><code>name</code></b>&nbsp;&nbsp;
+<small>string</small>&nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="name"                data-endpoint="POSTapi-v1-access_zones"
+               value="b"
+               data-component="body">
+    <br>
+<p>validation.max. Example: <code>b</code></p>
+        </div>
+                <div style=" padding-left: 28px;  clear: unset;">
+            <b style="line-height: 2;"><code>description</code></b>&nbsp;&nbsp;
+<small>string</small>&nbsp;
+<i>optional</i> &nbsp;
+                <input type="text" style="display: none"
+                              name="description"                data-endpoint="POSTapi-v1-access_zones"
+               value="Eius et animi quos velit et."
+               data-component="body">
+    <br>
+<p>Example: <code>Eius et animi quos velit et.</code></p>
+        </div>
+                <div style=" padding-left: 28px;  clear: unset;">
+            <b style="line-height: 2;"><code>status</code></b>&nbsp;&nbsp;
+<small>string</small>&nbsp;
+<i>optional</i> &nbsp;
+                <input type="text" style="display: none"
+                              name="status"                data-endpoint="POSTapi-v1-access_zones"
+               value=""
+               data-component="body">
+    <br>
+
+        </div>
+        </form>
+
+                    <h2 id="access-zone-management-GETapi-v1-access_zones--id-">GET api/v1/access_zones/{id}</h2>
+
+<p>
+</p>
+
+
+
+<span id="example-requests-GETapi-v1-access_zones--id-">
+<blockquote>Example request:</blockquote>
+
+
+<div class="bash-example">
+    <pre><code class="language-bash">curl --request GET \
+    --get "http://127.0.0.1:8000/api/v1/access_zones/architecto" \
+    --header "Content-Type: application/json" \
+    --header "Accept: application/json"</code></pre></div>
+
+
+<div class="javascript-example">
+    <pre><code class="language-javascript">const url = new URL(
+    "http://127.0.0.1:8000/api/v1/access_zones/architecto"
+);
+
+const headers = {
+    "Content-Type": "application/json",
+    "Accept": "application/json",
+};
+
+fetch(url, {
+    method: "GET",
+    headers,
+}).then(response =&gt; response.json());</code></pre></div>
+
+</span>
+
+<span id="example-responses-GETapi-v1-access_zones--id-">
+            <blockquote>
+            <p>Example response (401):</p>
+        </blockquote>
+                <details class="annotation">
+            <summary style="cursor: pointer;">
+                <small onclick="textContent = parentElement.parentElement.open ? 'Show headers' : 'Hide headers'">Show headers</small>
+            </summary>
+            <pre><code class="language-http">cache-control: no-cache, private
+content-type: application/json
+x-content-type-options: nosniff
+x-frame-options: DENY
+content-security-policy: default-src &#039;self&#039;;script-src &#039;self&#039;;style-src &#039;self&#039;;img-src &#039;self&#039; data: https://bpt001.s3.eu-central-003.backblazeb2.com;font-src &#039;self&#039;;connect-src &#039;self&#039;;frame-ancestors &#039;self&#039;;form-action &#039;self&#039;;object-src &#039;none&#039;;base-uri &#039;self&#039;;
+vary: Origin
+ </code></pre></details>         <pre>
+
+<code class="language-json" style="max-height: 300px;">{
+    &quot;message&quot;: &quot;Acc&egrave;s non autoris&eacute;. Veuillez vous authentifier.&quot;
+}</code>
+ </pre>
+    </span>
+<span id="execution-results-GETapi-v1-access_zones--id-" hidden>
+    <blockquote>Received response<span
+                id="execution-response-status-GETapi-v1-access_zones--id-"></span>:
+    </blockquote>
+    <pre class="json"><code id="execution-response-content-GETapi-v1-access_zones--id-"
+      data-empty-response-text="<Empty response>" style="max-height: 400px;"></code></pre>
+</span>
+<span id="execution-error-GETapi-v1-access_zones--id-" hidden>
+    <blockquote>Request failed with error:</blockquote>
+    <pre><code id="execution-error-message-GETapi-v1-access_zones--id-">
+
+Tip: Check that you&#039;re properly connected to the network.
+If you&#039;re a maintainer of ths API, verify that your API is running and you&#039;ve enabled CORS.
+You can check the Dev Tools console for debugging information.</code></pre>
+</span>
+<form id="form-GETapi-v1-access_zones--id-" data-method="GET"
+      data-path="api/v1/access_zones/{id}"
+      data-authed="0"
+      data-hasfiles="0"
+      data-isarraybody="0"
+      autocomplete="off"
+      onsubmit="event.preventDefault(); executeTryOut('GETapi-v1-access_zones--id-', this);">
+    <h3>
+        Request&nbsp;&nbsp;&nbsp;
+                    <button type="button"
+                    style="background-color: #8fbcd4; padding: 5px 10px; border-radius: 5px; border-width: thin;"
+                    id="btn-tryout-GETapi-v1-access_zones--id-"
+                    onclick="tryItOut('GETapi-v1-access_zones--id-');">Try it out ⚡
+            </button>
+            <button type="button"
+                    style="background-color: #c97a7e; padding: 5px 10px; border-radius: 5px; border-width: thin;"
+                    id="btn-canceltryout-GETapi-v1-access_zones--id-"
+                    onclick="cancelTryOut('GETapi-v1-access_zones--id-');" hidden>Cancel 🛑
+            </button>&nbsp;&nbsp;
+            <button type="submit"
+                    style="background-color: #6ac174; padding: 5px 10px; border-radius: 5px; border-width: thin;"
+                    id="btn-executetryout-GETapi-v1-access_zones--id-"
+                    data-initial-text="Send Request 💥"
+                    data-loading-text="⏱ Sending..."
+                    hidden>Send Request 💥
+            </button>
+            </h3>
+            <p>
+            <small class="badge badge-green">GET</small>
+            <b><code>api/v1/access_zones/{id}</code></b>
+        </p>
+                <h4 class="fancy-heading-panel"><b>Headers</b></h4>
+                                <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>Content-Type</code></b>&nbsp;&nbsp;
+&nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="Content-Type"                data-endpoint="GETapi-v1-access_zones--id-"
+               value="application/json"
+               data-component="header">
+    <br>
+<p>Example: <code>application/json</code></p>
+            </div>
+                                <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>Accept</code></b>&nbsp;&nbsp;
+&nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="Accept"                data-endpoint="GETapi-v1-access_zones--id-"
+               value="application/json"
+               data-component="header">
+    <br>
+<p>Example: <code>application/json</code></p>
+            </div>
+                        <h4 class="fancy-heading-panel"><b>URL Parameters</b></h4>
+                    <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>id</code></b>&nbsp;&nbsp;
+<small>string</small>&nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="id"                data-endpoint="GETapi-v1-access_zones--id-"
+               value="architecto"
+               data-component="url">
+    <br>
+<p>The ID of the access zone. Example: <code>architecto</code></p>
+            </div>
+                    </form>
+
+                    <h2 id="access-zone-management-PUTapi-v1-access_zones--id-">PUT api/v1/access_zones/{id}</h2>
+
+<p>
+</p>
+
+
+
+<span id="example-requests-PUTapi-v1-access_zones--id-">
+<blockquote>Example request:</blockquote>
+
+
+<div class="bash-example">
+    <pre><code class="language-bash">curl --request PUT \
+    "http://127.0.0.1:8000/api/v1/access_zones/architecto" \
+    --header "Content-Type: application/json" \
+    --header "Accept: application/json" \
+    --data "{
+    \"name\": \"b\",
+    \"description\": \"Eius et animi quos velit et.\"
+}"
+</code></pre></div>
+
+
+<div class="javascript-example">
+    <pre><code class="language-javascript">const url = new URL(
+    "http://127.0.0.1:8000/api/v1/access_zones/architecto"
+);
+
+const headers = {
+    "Content-Type": "application/json",
+    "Accept": "application/json",
+};
+
+let body = {
+    "name": "b",
+    "description": "Eius et animi quos velit et."
+};
+
+fetch(url, {
+    method: "PUT",
+    headers,
+    body: JSON.stringify(body),
+}).then(response =&gt; response.json());</code></pre></div>
+
+</span>
+
+<span id="example-responses-PUTapi-v1-access_zones--id-">
+</span>
+<span id="execution-results-PUTapi-v1-access_zones--id-" hidden>
+    <blockquote>Received response<span
+                id="execution-response-status-PUTapi-v1-access_zones--id-"></span>:
+    </blockquote>
+    <pre class="json"><code id="execution-response-content-PUTapi-v1-access_zones--id-"
+      data-empty-response-text="<Empty response>" style="max-height: 400px;"></code></pre>
+</span>
+<span id="execution-error-PUTapi-v1-access_zones--id-" hidden>
+    <blockquote>Request failed with error:</blockquote>
+    <pre><code id="execution-error-message-PUTapi-v1-access_zones--id-">
+
+Tip: Check that you&#039;re properly connected to the network.
+If you&#039;re a maintainer of ths API, verify that your API is running and you&#039;ve enabled CORS.
+You can check the Dev Tools console for debugging information.</code></pre>
+</span>
+<form id="form-PUTapi-v1-access_zones--id-" data-method="PUT"
+      data-path="api/v1/access_zones/{id}"
+      data-authed="0"
+      data-hasfiles="0"
+      data-isarraybody="0"
+      autocomplete="off"
+      onsubmit="event.preventDefault(); executeTryOut('PUTapi-v1-access_zones--id-', this);">
+    <h3>
+        Request&nbsp;&nbsp;&nbsp;
+                    <button type="button"
+                    style="background-color: #8fbcd4; padding: 5px 10px; border-radius: 5px; border-width: thin;"
+                    id="btn-tryout-PUTapi-v1-access_zones--id-"
+                    onclick="tryItOut('PUTapi-v1-access_zones--id-');">Try it out ⚡
+            </button>
+            <button type="button"
+                    style="background-color: #c97a7e; padding: 5px 10px; border-radius: 5px; border-width: thin;"
+                    id="btn-canceltryout-PUTapi-v1-access_zones--id-"
+                    onclick="cancelTryOut('PUTapi-v1-access_zones--id-');" hidden>Cancel 🛑
+            </button>&nbsp;&nbsp;
+            <button type="submit"
+                    style="background-color: #6ac174; padding: 5px 10px; border-radius: 5px; border-width: thin;"
+                    id="btn-executetryout-PUTapi-v1-access_zones--id-"
+                    data-initial-text="Send Request 💥"
+                    data-loading-text="⏱ Sending..."
+                    hidden>Send Request 💥
+            </button>
+            </h3>
+            <p>
+            <small class="badge badge-darkblue">PUT</small>
+            <b><code>api/v1/access_zones/{id}</code></b>
+        </p>
+            <p>
+            <small class="badge badge-purple">PATCH</small>
+            <b><code>api/v1/access_zones/{id}</code></b>
+        </p>
+                <h4 class="fancy-heading-panel"><b>Headers</b></h4>
+                                <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>Content-Type</code></b>&nbsp;&nbsp;
+&nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="Content-Type"                data-endpoint="PUTapi-v1-access_zones--id-"
+               value="application/json"
+               data-component="header">
+    <br>
+<p>Example: <code>application/json</code></p>
+            </div>
+                                <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>Accept</code></b>&nbsp;&nbsp;
+&nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="Accept"                data-endpoint="PUTapi-v1-access_zones--id-"
+               value="application/json"
+               data-component="header">
+    <br>
+<p>Example: <code>application/json</code></p>
+            </div>
+                        <h4 class="fancy-heading-panel"><b>URL Parameters</b></h4>
+                    <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>id</code></b>&nbsp;&nbsp;
+<small>string</small>&nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="id"                data-endpoint="PUTapi-v1-access_zones--id-"
+               value="architecto"
+               data-component="url">
+    <br>
+<p>The ID of the access zone. Example: <code>architecto</code></p>
+            </div>
+                            <h4 class="fancy-heading-panel"><b>Body Parameters</b></h4>
+        <div style=" padding-left: 28px;  clear: unset;">
+            <b style="line-height: 2;"><code>name</code></b>&nbsp;&nbsp;
+<small>string</small>&nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="name"                data-endpoint="PUTapi-v1-access_zones--id-"
+               value="b"
+               data-component="body">
+    <br>
+<p>validation.min validation.max. Example: <code>b</code></p>
+        </div>
+                <div style=" padding-left: 28px;  clear: unset;">
+            <b style="line-height: 2;"><code>description</code></b>&nbsp;&nbsp;
+<small>string</small>&nbsp;
+<i>optional</i> &nbsp;
+                <input type="text" style="display: none"
+                              name="description"                data-endpoint="PUTapi-v1-access_zones--id-"
+               value="Eius et animi quos velit et."
+               data-component="body">
+    <br>
+<p>Example: <code>Eius et animi quos velit et.</code></p>
+        </div>
+                <div style=" padding-left: 28px;  clear: unset;">
+            <b style="line-height: 2;"><code>status</code></b>&nbsp;&nbsp;
+<small>string</small>&nbsp;
+<i>optional</i> &nbsp;
+                <input type="text" style="display: none"
+                              name="status"                data-endpoint="PUTapi-v1-access_zones--id-"
+               value=""
+               data-component="body">
+    <br>
+
+        </div>
+        </form>
+
+                    <h2 id="access-zone-management-DELETEapi-v1-access_zones--id-">DELETE api/v1/access_zones/{id}</h2>
+
+<p>
+</p>
+
+
+
+<span id="example-requests-DELETEapi-v1-access_zones--id-">
+<blockquote>Example request:</blockquote>
+
+
+<div class="bash-example">
+    <pre><code class="language-bash">curl --request DELETE \
+    "http://127.0.0.1:8000/api/v1/access_zones/architecto" \
+    --header "Content-Type: application/json" \
+    --header "Accept: application/json"</code></pre></div>
+
+
+<div class="javascript-example">
+    <pre><code class="language-javascript">const url = new URL(
+    "http://127.0.0.1:8000/api/v1/access_zones/architecto"
+);
+
+const headers = {
+    "Content-Type": "application/json",
+    "Accept": "application/json",
+};
+
+fetch(url, {
+    method: "DELETE",
+    headers,
+}).then(response =&gt; response.json());</code></pre></div>
+
+</span>
+
+<span id="example-responses-DELETEapi-v1-access_zones--id-">
+</span>
+<span id="execution-results-DELETEapi-v1-access_zones--id-" hidden>
+    <blockquote>Received response<span
+                id="execution-response-status-DELETEapi-v1-access_zones--id-"></span>:
+    </blockquote>
+    <pre class="json"><code id="execution-response-content-DELETEapi-v1-access_zones--id-"
+      data-empty-response-text="<Empty response>" style="max-height: 400px;"></code></pre>
+</span>
+<span id="execution-error-DELETEapi-v1-access_zones--id-" hidden>
+    <blockquote>Request failed with error:</blockquote>
+    <pre><code id="execution-error-message-DELETEapi-v1-access_zones--id-">
+
+Tip: Check that you&#039;re properly connected to the network.
+If you&#039;re a maintainer of ths API, verify that your API is running and you&#039;ve enabled CORS.
+You can check the Dev Tools console for debugging information.</code></pre>
+</span>
+<form id="form-DELETEapi-v1-access_zones--id-" data-method="DELETE"
+      data-path="api/v1/access_zones/{id}"
+      data-authed="0"
+      data-hasfiles="0"
+      data-isarraybody="0"
+      autocomplete="off"
+      onsubmit="event.preventDefault(); executeTryOut('DELETEapi-v1-access_zones--id-', this);">
+    <h3>
+        Request&nbsp;&nbsp;&nbsp;
+                    <button type="button"
+                    style="background-color: #8fbcd4; padding: 5px 10px; border-radius: 5px; border-width: thin;"
+                    id="btn-tryout-DELETEapi-v1-access_zones--id-"
+                    onclick="tryItOut('DELETEapi-v1-access_zones--id-');">Try it out ⚡
+            </button>
+            <button type="button"
+                    style="background-color: #c97a7e; padding: 5px 10px; border-radius: 5px; border-width: thin;"
+                    id="btn-canceltryout-DELETEapi-v1-access_zones--id-"
+                    onclick="cancelTryOut('DELETEapi-v1-access_zones--id-');" hidden>Cancel 🛑
+            </button>&nbsp;&nbsp;
+            <button type="submit"
+                    style="background-color: #6ac174; padding: 5px 10px; border-radius: 5px; border-width: thin;"
+                    id="btn-executetryout-DELETEapi-v1-access_zones--id-"
+                    data-initial-text="Send Request 💥"
+                    data-loading-text="⏱ Sending..."
+                    hidden>Send Request 💥
+            </button>
+            </h3>
+            <p>
+            <small class="badge badge-red">DELETE</small>
+            <b><code>api/v1/access_zones/{id}</code></b>
+        </p>
+                <h4 class="fancy-heading-panel"><b>Headers</b></h4>
+                                <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>Content-Type</code></b>&nbsp;&nbsp;
+&nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="Content-Type"                data-endpoint="DELETEapi-v1-access_zones--id-"
+               value="application/json"
+               data-component="header">
+    <br>
+<p>Example: <code>application/json</code></p>
+            </div>
+                                <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>Accept</code></b>&nbsp;&nbsp;
+&nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="Accept"                data-endpoint="DELETEapi-v1-access_zones--id-"
+               value="application/json"
+               data-component="header">
+    <br>
+<p>Example: <code>application/json</code></p>
+            </div>
+                        <h4 class="fancy-heading-panel"><b>URL Parameters</b></h4>
+                    <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>id</code></b>&nbsp;&nbsp;
+<small>string</small>&nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="id"                data-endpoint="DELETEapi-v1-access_zones--id-"
+               value="architecto"
+               data-component="url">
+    <br>
+<p>The ID of the access zone. Example: <code>architecto</code></p>
+            </div>
+                    </form>
+
+                    <h2 id="access-zone-management-PUTapi-v1-access_zones--access_zone--disable">PUT api/v1/access_zones/{access_zone}/disable</h2>
+
+<p>
+</p>
+
+
+
+<span id="example-requests-PUTapi-v1-access_zones--access_zone--disable">
+<blockquote>Example request:</blockquote>
+
+
+<div class="bash-example">
+    <pre><code class="language-bash">curl --request PUT \
+    "http://127.0.0.1:8000/api/v1/access_zones/35a35b7c-475d-4c05-b225-4e3b69bb16ed/disable" \
+    --header "Content-Type: application/json" \
+    --header "Accept: application/json"</code></pre></div>
+
+
+<div class="javascript-example">
+    <pre><code class="language-javascript">const url = new URL(
+    "http://127.0.0.1:8000/api/v1/access_zones/35a35b7c-475d-4c05-b225-4e3b69bb16ed/disable"
+);
+
+const headers = {
+    "Content-Type": "application/json",
+    "Accept": "application/json",
+};
+
+fetch(url, {
+    method: "PUT",
+    headers,
+}).then(response =&gt; response.json());</code></pre></div>
+
+</span>
+
+<span id="example-responses-PUTapi-v1-access_zones--access_zone--disable">
+</span>
+<span id="execution-results-PUTapi-v1-access_zones--access_zone--disable" hidden>
+    <blockquote>Received response<span
+                id="execution-response-status-PUTapi-v1-access_zones--access_zone--disable"></span>:
+    </blockquote>
+    <pre class="json"><code id="execution-response-content-PUTapi-v1-access_zones--access_zone--disable"
+      data-empty-response-text="<Empty response>" style="max-height: 400px;"></code></pre>
+</span>
+<span id="execution-error-PUTapi-v1-access_zones--access_zone--disable" hidden>
+    <blockquote>Request failed with error:</blockquote>
+    <pre><code id="execution-error-message-PUTapi-v1-access_zones--access_zone--disable">
+
+Tip: Check that you&#039;re properly connected to the network.
+If you&#039;re a maintainer of ths API, verify that your API is running and you&#039;ve enabled CORS.
+You can check the Dev Tools console for debugging information.</code></pre>
+</span>
+<form id="form-PUTapi-v1-access_zones--access_zone--disable" data-method="PUT"
+      data-path="api/v1/access_zones/{access_zone}/disable"
+      data-authed="0"
+      data-hasfiles="0"
+      data-isarraybody="0"
+      autocomplete="off"
+      onsubmit="event.preventDefault(); executeTryOut('PUTapi-v1-access_zones--access_zone--disable', this);">
+    <h3>
+        Request&nbsp;&nbsp;&nbsp;
+                    <button type="button"
+                    style="background-color: #8fbcd4; padding: 5px 10px; border-radius: 5px; border-width: thin;"
+                    id="btn-tryout-PUTapi-v1-access_zones--access_zone--disable"
+                    onclick="tryItOut('PUTapi-v1-access_zones--access_zone--disable');">Try it out ⚡
+            </button>
+            <button type="button"
+                    style="background-color: #c97a7e; padding: 5px 10px; border-radius: 5px; border-width: thin;"
+                    id="btn-canceltryout-PUTapi-v1-access_zones--access_zone--disable"
+                    onclick="cancelTryOut('PUTapi-v1-access_zones--access_zone--disable');" hidden>Cancel 🛑
+            </button>&nbsp;&nbsp;
+            <button type="submit"
+                    style="background-color: #6ac174; padding: 5px 10px; border-radius: 5px; border-width: thin;"
+                    id="btn-executetryout-PUTapi-v1-access_zones--access_zone--disable"
+                    data-initial-text="Send Request 💥"
+                    data-loading-text="⏱ Sending..."
+                    hidden>Send Request 💥
+            </button>
+            </h3>
+            <p>
+            <small class="badge badge-darkblue">PUT</small>
+            <b><code>api/v1/access_zones/{access_zone}/disable</code></b>
+        </p>
+                <h4 class="fancy-heading-panel"><b>Headers</b></h4>
+                                <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>Content-Type</code></b>&nbsp;&nbsp;
+&nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="Content-Type"                data-endpoint="PUTapi-v1-access_zones--access_zone--disable"
+               value="application/json"
+               data-component="header">
+    <br>
+<p>Example: <code>application/json</code></p>
+            </div>
+                                <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>Accept</code></b>&nbsp;&nbsp;
+&nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="Accept"                data-endpoint="PUTapi-v1-access_zones--access_zone--disable"
+               value="application/json"
+               data-component="header">
+    <br>
+<p>Example: <code>application/json</code></p>
+            </div>
+                        <h4 class="fancy-heading-panel"><b>URL Parameters</b></h4>
+                    <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>access_zone</code></b>&nbsp;&nbsp;
+<small>string</small>&nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="access_zone"                data-endpoint="PUTapi-v1-access_zones--access_zone--disable"
+               value="35a35b7c-475d-4c05-b225-4e3b69bb16ed"
+               data-component="url">
+    <br>
+<p>Example: <code>35a35b7c-475d-4c05-b225-4e3b69bb16ed</code></p>
+            </div>
+                    </form>
+
+                <h1 id="administration-annonces">Administration - Annonces</h1>
 
     
 
@@ -12318,7 +13905,7 @@ Publie une note en définissant la date de publication à maintenant.</h2>
     --header "Content-Type: application/json" \
     --header "Accept: application/json" \
     --data "{
-    \"expiration_date\": \"2051-10-16\",
+    \"expiration_date\": \"2051-10-17\",
     \"employee_uuids\": [
         \"architecto\"
     ]
@@ -12337,7 +13924,7 @@ const headers = {
 };
 
 let body = {
-    "expiration_date": "2051-10-16",
+    "expiration_date": "2051-10-17",
     "employee_uuids": [
         "architecto"
     ]
@@ -12489,10 +14076,10 @@ You can check the Dev Tools console for debugging information.</code></pre>
 <i>optional</i> &nbsp;
                 <input type="text" style="display: none"
                               name="expiration_date"                data-endpoint="PUTapi-v1-service-notes--service_note--publish"
-               value="2051-10-16"
+               value="2051-10-17"
                data-component="body">
     <br>
-<p>validation.after_or_equal. Example: <code>2051-10-16</code></p>
+<p>validation.after_or_equal. Example: <code>2051-10-17</code></p>
         </div>
                 <div style=" padding-left: 28px;  clear: unset;">
             <b style="line-height: 2;"><code>employee_uuids</code></b>&nbsp;&nbsp;
@@ -18826,7 +20413,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
 
                         <h2 id="administrative-management-les-historiques-des-courriels-mail-management-gestion-des-historiques-des-courriels">Mail Management
 Gestion des historiques des courriels</h2>
-                                                    <h2 id="administrative-management-les-historiques-des-courriels-GETapi-v1-mail-items--mail-item--history-logs">Liste des historiques pour un courriel</h2>
+                                                    <h2 id="administrative-management-les-historiques-des-courriels-GETapi-v1-mail-items--mail_item_id--history-logs">Liste des historiques pour un courriel</h2>
 
 <p>
 <small class="badge badge-darkred">requires authentication</small>
@@ -18834,7 +20421,7 @@ Gestion des historiques des courriels</h2>
 
 
 
-<span id="example-requests-GETapi-v1-mail-items--mail-item--history-logs">
+<span id="example-requests-GETapi-v1-mail-items--mail_item_id--history-logs">
 <blockquote>Example request:</blockquote>
 
 
@@ -18872,7 +20459,7 @@ fetch(url, {
 
 </span>
 
-<span id="example-responses-GETapi-v1-mail-items--mail-item--history-logs">
+<span id="example-responses-GETapi-v1-mail-items--mail_item_id--history-logs">
             <blockquote>
             <p>Example response (200):</p>
         </blockquote>
@@ -18904,43 +20491,43 @@ fetch(url, {
 }</code>
  </pre>
     </span>
-<span id="execution-results-GETapi-v1-mail-items--mail-item--history-logs" hidden>
+<span id="execution-results-GETapi-v1-mail-items--mail_item_id--history-logs" hidden>
     <blockquote>Received response<span
-                id="execution-response-status-GETapi-v1-mail-items--mail-item--history-logs"></span>:
+                id="execution-response-status-GETapi-v1-mail-items--mail_item_id--history-logs"></span>:
     </blockquote>
-    <pre class="json"><code id="execution-response-content-GETapi-v1-mail-items--mail-item--history-logs"
+    <pre class="json"><code id="execution-response-content-GETapi-v1-mail-items--mail_item_id--history-logs"
       data-empty-response-text="<Empty response>" style="max-height: 400px;"></code></pre>
 </span>
-<span id="execution-error-GETapi-v1-mail-items--mail-item--history-logs" hidden>
+<span id="execution-error-GETapi-v1-mail-items--mail_item_id--history-logs" hidden>
     <blockquote>Request failed with error:</blockquote>
-    <pre><code id="execution-error-message-GETapi-v1-mail-items--mail-item--history-logs">
+    <pre><code id="execution-error-message-GETapi-v1-mail-items--mail_item_id--history-logs">
 
 Tip: Check that you&#039;re properly connected to the network.
 If you&#039;re a maintainer of ths API, verify that your API is running and you&#039;ve enabled CORS.
 You can check the Dev Tools console for debugging information.</code></pre>
 </span>
-<form id="form-GETapi-v1-mail-items--mail-item--history-logs" data-method="GET"
-      data-path="api/v1/mail-items/{mail-item}/history-logs"
+<form id="form-GETapi-v1-mail-items--mail_item_id--history-logs" data-method="GET"
+      data-path="api/v1/mail-items/{mail_item_id}/history-logs"
       data-authed="1"
       data-hasfiles="0"
       data-isarraybody="0"
       autocomplete="off"
-      onsubmit="event.preventDefault(); executeTryOut('GETapi-v1-mail-items--mail-item--history-logs', this);">
+      onsubmit="event.preventDefault(); executeTryOut('GETapi-v1-mail-items--mail_item_id--history-logs', this);">
     <h3>
         Request&nbsp;&nbsp;&nbsp;
                     <button type="button"
                     style="background-color: #8fbcd4; padding: 5px 10px; border-radius: 5px; border-width: thin;"
-                    id="btn-tryout-GETapi-v1-mail-items--mail-item--history-logs"
-                    onclick="tryItOut('GETapi-v1-mail-items--mail-item--history-logs');">Try it out ⚡
+                    id="btn-tryout-GETapi-v1-mail-items--mail_item_id--history-logs"
+                    onclick="tryItOut('GETapi-v1-mail-items--mail_item_id--history-logs');">Try it out ⚡
             </button>
             <button type="button"
                     style="background-color: #c97a7e; padding: 5px 10px; border-radius: 5px; border-width: thin;"
-                    id="btn-canceltryout-GETapi-v1-mail-items--mail-item--history-logs"
-                    onclick="cancelTryOut('GETapi-v1-mail-items--mail-item--history-logs');" hidden>Cancel 🛑
+                    id="btn-canceltryout-GETapi-v1-mail-items--mail_item_id--history-logs"
+                    onclick="cancelTryOut('GETapi-v1-mail-items--mail_item_id--history-logs');" hidden>Cancel 🛑
             </button>&nbsp;&nbsp;
             <button type="submit"
                     style="background-color: #6ac174; padding: 5px 10px; border-radius: 5px; border-width: thin;"
-                    id="btn-executetryout-GETapi-v1-mail-items--mail-item--history-logs"
+                    id="btn-executetryout-GETapi-v1-mail-items--mail_item_id--history-logs"
                     data-initial-text="Send Request 💥"
                     data-loading-text="⏱ Sending..."
                     hidden>Send Request 💥
@@ -18948,7 +20535,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
             </h3>
             <p>
             <small class="badge badge-green">GET</small>
-            <b><code>api/v1/mail-items/{mail-item}/history-logs</code></b>
+            <b><code>api/v1/mail-items/{mail_item_id}/history-logs</code></b>
         </p>
                 <h4 class="fancy-heading-panel"><b>Headers</b></h4>
                                 <div style="padding-left: 28px; clear: unset;">
@@ -18956,7 +20543,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
 &nbsp;
  &nbsp;
                 <input type="text" style="display: none"
-                              name="Content-Type"                data-endpoint="GETapi-v1-mail-items--mail-item--history-logs"
+                              name="Content-Type"                data-endpoint="GETapi-v1-mail-items--mail_item_id--history-logs"
                value="application/json"
                data-component="header">
     <br>
@@ -18967,7 +20554,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
 &nbsp;
  &nbsp;
                 <input type="text" style="display: none"
-                              name="Accept"                data-endpoint="GETapi-v1-mail-items--mail-item--history-logs"
+                              name="Accept"                data-endpoint="GETapi-v1-mail-items--mail_item_id--history-logs"
                value="application/json"
                data-component="header">
     <br>
@@ -18975,22 +20562,22 @@ You can check the Dev Tools console for debugging information.</code></pre>
             </div>
                         <h4 class="fancy-heading-panel"><b>URL Parameters</b></h4>
                     <div style="padding-left: 28px; clear: unset;">
-                <b style="line-height: 2;"><code>mail-item</code></b>&nbsp;&nbsp;
+                <b style="line-height: 2;"><code>mail_item_id</code></b>&nbsp;&nbsp;
 <small>string</small>&nbsp;
  &nbsp;
                 <input type="text" style="display: none"
-                              name="mail-item"                data-endpoint="GETapi-v1-mail-items--mail-item--history-logs"
+                              name="mail_item_id"                data-endpoint="GETapi-v1-mail-items--mail_item_id--history-logs"
                value="architecto"
                data-component="url">
     <br>
-<p>Example: <code>architecto</code></p>
+<p>The ID of the mail item. Example: <code>architecto</code></p>
             </div>
                     <div style="padding-left: 28px; clear: unset;">
                 <b style="line-height: 2;"><code>mail</code></b>&nbsp;&nbsp;
 <small>string</small>&nbsp;
 <i>optional</i> &nbsp;
                 <input type="text" style="display: none"
-                              name="mail"                data-endpoint="GETapi-v1-mail-items--mail-item--history-logs"
+                              name="mail"                data-endpoint="GETapi-v1-mail-items--mail_item_id--history-logs"
                value="architecto"
                data-component="url">
     <br>
@@ -19002,7 +20589,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
 <small>integer</small>&nbsp;
 <i>optional</i> &nbsp;
                 <input type="number" style="display: none"
-               step="any"               name="page"                data-endpoint="GETapi-v1-mail-items--mail-item--history-logs"
+               step="any"               name="page"                data-endpoint="GETapi-v1-mail-items--mail_item_id--history-logs"
                value="16"
                data-component="query">
     <br>
@@ -19013,7 +20600,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
 <small>integer</small>&nbsp;
 <i>optional</i> &nbsp;
                 <input type="number" style="display: none"
-               step="any"               name="per_page"                data-endpoint="GETapi-v1-mail-items--mail-item--history-logs"
+               step="any"               name="per_page"                data-endpoint="GETapi-v1-mail-items--mail_item_id--history-logs"
                value="16"
                data-component="query">
     <br>
@@ -19024,7 +20611,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
 <small>string</small>&nbsp;
 <i>optional</i> &nbsp;
                 <input type="text" style="display: none"
-                              name="search"                data-endpoint="GETapi-v1-mail-items--mail-item--history-logs"
+                              name="search"                data-endpoint="GETapi-v1-mail-items--mail_item_id--history-logs"
                value="architecto"
                data-component="query">
     <br>
@@ -19035,7 +20622,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
 <small>string</small>&nbsp;
 <i>optional</i> &nbsp;
                 <input type="text" style="display: none"
-                              name="sort"                data-endpoint="GETapi-v1-mail-items--mail-item--history-logs"
+                              name="sort"                data-endpoint="GETapi-v1-mail-items--mail_item_id--history-logs"
                value="architecto"
                data-component="query">
     <br>
@@ -19046,7 +20633,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
 <small>string</small>&nbsp;
 <i>optional</i> &nbsp;
                 <input type="text" style="display: none"
-                              name="order"                data-endpoint="GETapi-v1-mail-items--mail-item--history-logs"
+                              name="order"                data-endpoint="GETapi-v1-mail-items--mail_item_id--history-logs"
                value="architecto"
                data-component="query">
     <br>
@@ -19054,7 +20641,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
             </div>
                 </form>
 
-                    <h2 id="administrative-management-les-historiques-des-courriels-POSTapi-v1-mail-items--mail-item--history-logs">Créer un nouvel historique pour un courriel</h2>
+                    <h2 id="administrative-management-les-historiques-des-courriels-POSTapi-v1-mail-items--mail_item_id--history-logs">Créer un nouvel historique pour un courriel</h2>
 
 <p>
 <small class="badge badge-darkred">requires authentication</small>
@@ -19062,7 +20649,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
 
 
 
-<span id="example-requests-POSTapi-v1-mail-items--mail-item--history-logs">
+<span id="example-requests-POSTapi-v1-mail-items--mail_item_id--history-logs">
 <blockquote>Example request:</blockquote>
 
 
@@ -19103,7 +20690,7 @@ fetch(url, {
 
 </span>
 
-<span id="example-responses-POSTapi-v1-mail-items--mail-item--history-logs">
+<span id="example-responses-POSTapi-v1-mail-items--mail_item_id--history-logs">
             <blockquote>
             <p>Example response (201):</p>
         </blockquote>
@@ -19123,43 +20710,43 @@ fetch(url, {
 <code class="language-json" style="max-height: 300px;">{ &quot;success&quot;: false, &quot;message&quot;: &quot;Erreur de validation&quot;, &quot;errorsList&quot;: {...} }</code>
  </pre>
     </span>
-<span id="execution-results-POSTapi-v1-mail-items--mail-item--history-logs" hidden>
+<span id="execution-results-POSTapi-v1-mail-items--mail_item_id--history-logs" hidden>
     <blockquote>Received response<span
-                id="execution-response-status-POSTapi-v1-mail-items--mail-item--history-logs"></span>:
+                id="execution-response-status-POSTapi-v1-mail-items--mail_item_id--history-logs"></span>:
     </blockquote>
-    <pre class="json"><code id="execution-response-content-POSTapi-v1-mail-items--mail-item--history-logs"
+    <pre class="json"><code id="execution-response-content-POSTapi-v1-mail-items--mail_item_id--history-logs"
       data-empty-response-text="<Empty response>" style="max-height: 400px;"></code></pre>
 </span>
-<span id="execution-error-POSTapi-v1-mail-items--mail-item--history-logs" hidden>
+<span id="execution-error-POSTapi-v1-mail-items--mail_item_id--history-logs" hidden>
     <blockquote>Request failed with error:</blockquote>
-    <pre><code id="execution-error-message-POSTapi-v1-mail-items--mail-item--history-logs">
+    <pre><code id="execution-error-message-POSTapi-v1-mail-items--mail_item_id--history-logs">
 
 Tip: Check that you&#039;re properly connected to the network.
 If you&#039;re a maintainer of ths API, verify that your API is running and you&#039;ve enabled CORS.
 You can check the Dev Tools console for debugging information.</code></pre>
 </span>
-<form id="form-POSTapi-v1-mail-items--mail-item--history-logs" data-method="POST"
-      data-path="api/v1/mail-items/{mail-item}/history-logs"
+<form id="form-POSTapi-v1-mail-items--mail_item_id--history-logs" data-method="POST"
+      data-path="api/v1/mail-items/{mail_item_id}/history-logs"
       data-authed="1"
       data-hasfiles="0"
       data-isarraybody="0"
       autocomplete="off"
-      onsubmit="event.preventDefault(); executeTryOut('POSTapi-v1-mail-items--mail-item--history-logs', this);">
+      onsubmit="event.preventDefault(); executeTryOut('POSTapi-v1-mail-items--mail_item_id--history-logs', this);">
     <h3>
         Request&nbsp;&nbsp;&nbsp;
                     <button type="button"
                     style="background-color: #8fbcd4; padding: 5px 10px; border-radius: 5px; border-width: thin;"
-                    id="btn-tryout-POSTapi-v1-mail-items--mail-item--history-logs"
-                    onclick="tryItOut('POSTapi-v1-mail-items--mail-item--history-logs');">Try it out ⚡
+                    id="btn-tryout-POSTapi-v1-mail-items--mail_item_id--history-logs"
+                    onclick="tryItOut('POSTapi-v1-mail-items--mail_item_id--history-logs');">Try it out ⚡
             </button>
             <button type="button"
                     style="background-color: #c97a7e; padding: 5px 10px; border-radius: 5px; border-width: thin;"
-                    id="btn-canceltryout-POSTapi-v1-mail-items--mail-item--history-logs"
-                    onclick="cancelTryOut('POSTapi-v1-mail-items--mail-item--history-logs');" hidden>Cancel 🛑
+                    id="btn-canceltryout-POSTapi-v1-mail-items--mail_item_id--history-logs"
+                    onclick="cancelTryOut('POSTapi-v1-mail-items--mail_item_id--history-logs');" hidden>Cancel 🛑
             </button>&nbsp;&nbsp;
             <button type="submit"
                     style="background-color: #6ac174; padding: 5px 10px; border-radius: 5px; border-width: thin;"
-                    id="btn-executetryout-POSTapi-v1-mail-items--mail-item--history-logs"
+                    id="btn-executetryout-POSTapi-v1-mail-items--mail_item_id--history-logs"
                     data-initial-text="Send Request 💥"
                     data-loading-text="⏱ Sending..."
                     hidden>Send Request 💥
@@ -19167,7 +20754,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
             </h3>
             <p>
             <small class="badge badge-black">POST</small>
-            <b><code>api/v1/mail-items/{mail-item}/history-logs</code></b>
+            <b><code>api/v1/mail-items/{mail_item_id}/history-logs</code></b>
         </p>
                 <h4 class="fancy-heading-panel"><b>Headers</b></h4>
                                 <div style="padding-left: 28px; clear: unset;">
@@ -19175,7 +20762,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
 &nbsp;
  &nbsp;
                 <input type="text" style="display: none"
-                              name="Content-Type"                data-endpoint="POSTapi-v1-mail-items--mail-item--history-logs"
+                              name="Content-Type"                data-endpoint="POSTapi-v1-mail-items--mail_item_id--history-logs"
                value="application/json"
                data-component="header">
     <br>
@@ -19186,7 +20773,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
 &nbsp;
  &nbsp;
                 <input type="text" style="display: none"
-                              name="Accept"                data-endpoint="POSTapi-v1-mail-items--mail-item--history-logs"
+                              name="Accept"                data-endpoint="POSTapi-v1-mail-items--mail_item_id--history-logs"
                value="application/json"
                data-component="header">
     <br>
@@ -19194,22 +20781,22 @@ You can check the Dev Tools console for debugging information.</code></pre>
             </div>
                         <h4 class="fancy-heading-panel"><b>URL Parameters</b></h4>
                     <div style="padding-left: 28px; clear: unset;">
-                <b style="line-height: 2;"><code>mail-item</code></b>&nbsp;&nbsp;
+                <b style="line-height: 2;"><code>mail_item_id</code></b>&nbsp;&nbsp;
 <small>string</small>&nbsp;
  &nbsp;
                 <input type="text" style="display: none"
-                              name="mail-item"                data-endpoint="POSTapi-v1-mail-items--mail-item--history-logs"
+                              name="mail_item_id"                data-endpoint="POSTapi-v1-mail-items--mail_item_id--history-logs"
                value="architecto"
                data-component="url">
     <br>
-<p>Example: <code>architecto</code></p>
+<p>The ID of the mail item. Example: <code>architecto</code></p>
             </div>
                     <div style="padding-left: 28px; clear: unset;">
                 <b style="line-height: 2;"><code>mail</code></b>&nbsp;&nbsp;
 <small>string</small>&nbsp;
 <i>optional</i> &nbsp;
                 <input type="text" style="display: none"
-                              name="mail"                data-endpoint="POSTapi-v1-mail-items--mail-item--history-logs"
+                              name="mail"                data-endpoint="POSTapi-v1-mail-items--mail_item_id--history-logs"
                value="architecto"
                data-component="url">
     <br>
@@ -19221,7 +20808,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
 <small>string</small>&nbsp;
  &nbsp;
                 <input type="text" style="display: none"
-                              name="action"                data-endpoint="POSTapi-v1-mail-items--mail-item--history-logs"
+                              name="action"                data-endpoint="POSTapi-v1-mail-items--mail_item_id--history-logs"
                value="architecto"
                data-component="body">
     <br>
@@ -19232,7 +20819,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
 <small>json</small>&nbsp;
 <i>optional</i> &nbsp;
                 <input type="text" style="display: none"
-                              name="details"                data-endpoint="POSTapi-v1-mail-items--mail-item--history-logs"
+                              name="details"                data-endpoint="POSTapi-v1-mail-items--mail_item_id--history-logs"
                value="architecto"
                data-component="body">
     <br>
@@ -19243,7 +20830,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
 <small>string</small>&nbsp;
 <i>optional</i> &nbsp;
                 <input type="text" style="display: none"
-                              name="remarks"                data-endpoint="POSTapi-v1-mail-items--mail-item--history-logs"
+                              name="remarks"                data-endpoint="POSTapi-v1-mail-items--mail_item_id--history-logs"
                value="architecto"
                data-component="body">
     <br>
@@ -19251,7 +20838,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
         </div>
         </form>
 
-                    <h2 id="administrative-management-les-historiques-des-courriels-GETapi-v1-mail-items--mail-item--history-logs--id-">Afficher un historique</h2>
+                    <h2 id="administrative-management-les-historiques-des-courriels-GETapi-v1-mail-items--mail_item_id--history-logs--id-">Afficher un historique</h2>
 
 <p>
 <small class="badge badge-darkred">requires authentication</small>
@@ -19259,7 +20846,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
 
 
 
-<span id="example-requests-GETapi-v1-mail-items--mail-item--history-logs--id-">
+<span id="example-requests-GETapi-v1-mail-items--mail_item_id--history-logs--id-">
 <blockquote>Example request:</blockquote>
 
 
@@ -19287,9 +20874,9 @@ fetch(url, {
 
 </span>
 
-<span id="example-responses-GETapi-v1-mail-items--mail-item--history-logs--id-">
+<span id="example-responses-GETapi-v1-mail-items--mail_item_id--history-logs--id-">
             <blockquote>
-            <p>Example response (500):</p>
+            <p>Example response (401):</p>
         </blockquote>
                 <details class="annotation">
             <summary style="cursor: pointer;">
@@ -19304,47 +20891,47 @@ vary: Origin
  </code></pre></details>         <pre>
 
 <code class="language-json" style="max-height: 300px;">{
-    &quot;message&quot;: &quot;Une erreur interne est survenue. Veuillez r&eacute;essayer.&quot;
+    &quot;message&quot;: &quot;Acc&egrave;s non autoris&eacute;. Veuillez vous authentifier.&quot;
 }</code>
  </pre>
     </span>
-<span id="execution-results-GETapi-v1-mail-items--mail-item--history-logs--id-" hidden>
+<span id="execution-results-GETapi-v1-mail-items--mail_item_id--history-logs--id-" hidden>
     <blockquote>Received response<span
-                id="execution-response-status-GETapi-v1-mail-items--mail-item--history-logs--id-"></span>:
+                id="execution-response-status-GETapi-v1-mail-items--mail_item_id--history-logs--id-"></span>:
     </blockquote>
-    <pre class="json"><code id="execution-response-content-GETapi-v1-mail-items--mail-item--history-logs--id-"
+    <pre class="json"><code id="execution-response-content-GETapi-v1-mail-items--mail_item_id--history-logs--id-"
       data-empty-response-text="<Empty response>" style="max-height: 400px;"></code></pre>
 </span>
-<span id="execution-error-GETapi-v1-mail-items--mail-item--history-logs--id-" hidden>
+<span id="execution-error-GETapi-v1-mail-items--mail_item_id--history-logs--id-" hidden>
     <blockquote>Request failed with error:</blockquote>
-    <pre><code id="execution-error-message-GETapi-v1-mail-items--mail-item--history-logs--id-">
+    <pre><code id="execution-error-message-GETapi-v1-mail-items--mail_item_id--history-logs--id-">
 
 Tip: Check that you&#039;re properly connected to the network.
 If you&#039;re a maintainer of ths API, verify that your API is running and you&#039;ve enabled CORS.
 You can check the Dev Tools console for debugging information.</code></pre>
 </span>
-<form id="form-GETapi-v1-mail-items--mail-item--history-logs--id-" data-method="GET"
-      data-path="api/v1/mail-items/{mail-item}/history-logs/{id}"
+<form id="form-GETapi-v1-mail-items--mail_item_id--history-logs--id-" data-method="GET"
+      data-path="api/v1/mail-items/{mail_item_id}/history-logs/{id}"
       data-authed="1"
       data-hasfiles="0"
       data-isarraybody="0"
       autocomplete="off"
-      onsubmit="event.preventDefault(); executeTryOut('GETapi-v1-mail-items--mail-item--history-logs--id-', this);">
+      onsubmit="event.preventDefault(); executeTryOut('GETapi-v1-mail-items--mail_item_id--history-logs--id-', this);">
     <h3>
         Request&nbsp;&nbsp;&nbsp;
                     <button type="button"
                     style="background-color: #8fbcd4; padding: 5px 10px; border-radius: 5px; border-width: thin;"
-                    id="btn-tryout-GETapi-v1-mail-items--mail-item--history-logs--id-"
-                    onclick="tryItOut('GETapi-v1-mail-items--mail-item--history-logs--id-');">Try it out ⚡
+                    id="btn-tryout-GETapi-v1-mail-items--mail_item_id--history-logs--id-"
+                    onclick="tryItOut('GETapi-v1-mail-items--mail_item_id--history-logs--id-');">Try it out ⚡
             </button>
             <button type="button"
                     style="background-color: #c97a7e; padding: 5px 10px; border-radius: 5px; border-width: thin;"
-                    id="btn-canceltryout-GETapi-v1-mail-items--mail-item--history-logs--id-"
-                    onclick="cancelTryOut('GETapi-v1-mail-items--mail-item--history-logs--id-');" hidden>Cancel 🛑
+                    id="btn-canceltryout-GETapi-v1-mail-items--mail_item_id--history-logs--id-"
+                    onclick="cancelTryOut('GETapi-v1-mail-items--mail_item_id--history-logs--id-');" hidden>Cancel 🛑
             </button>&nbsp;&nbsp;
             <button type="submit"
                     style="background-color: #6ac174; padding: 5px 10px; border-radius: 5px; border-width: thin;"
-                    id="btn-executetryout-GETapi-v1-mail-items--mail-item--history-logs--id-"
+                    id="btn-executetryout-GETapi-v1-mail-items--mail_item_id--history-logs--id-"
                     data-initial-text="Send Request 💥"
                     data-loading-text="⏱ Sending..."
                     hidden>Send Request 💥
@@ -19352,7 +20939,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
             </h3>
             <p>
             <small class="badge badge-green">GET</small>
-            <b><code>api/v1/mail-items/{mail-item}/history-logs/{id}</code></b>
+            <b><code>api/v1/mail-items/{mail_item_id}/history-logs/{id}</code></b>
         </p>
                 <h4 class="fancy-heading-panel"><b>Headers</b></h4>
                                 <div style="padding-left: 28px; clear: unset;">
@@ -19360,7 +20947,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
 &nbsp;
  &nbsp;
                 <input type="text" style="display: none"
-                              name="Content-Type"                data-endpoint="GETapi-v1-mail-items--mail-item--history-logs--id-"
+                              name="Content-Type"                data-endpoint="GETapi-v1-mail-items--mail_item_id--history-logs--id-"
                value="application/json"
                data-component="header">
     <br>
@@ -19371,7 +20958,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
 &nbsp;
  &nbsp;
                 <input type="text" style="display: none"
-                              name="Accept"                data-endpoint="GETapi-v1-mail-items--mail-item--history-logs--id-"
+                              name="Accept"                data-endpoint="GETapi-v1-mail-items--mail_item_id--history-logs--id-"
                value="application/json"
                data-component="header">
     <br>
@@ -19379,22 +20966,22 @@ You can check the Dev Tools console for debugging information.</code></pre>
             </div>
                         <h4 class="fancy-heading-panel"><b>URL Parameters</b></h4>
                     <div style="padding-left: 28px; clear: unset;">
-                <b style="line-height: 2;"><code>mail-item</code></b>&nbsp;&nbsp;
+                <b style="line-height: 2;"><code>mail_item_id</code></b>&nbsp;&nbsp;
 <small>string</small>&nbsp;
  &nbsp;
                 <input type="text" style="display: none"
-                              name="mail-item"                data-endpoint="GETapi-v1-mail-items--mail-item--history-logs--id-"
+                              name="mail_item_id"                data-endpoint="GETapi-v1-mail-items--mail_item_id--history-logs--id-"
                value="architecto"
                data-component="url">
     <br>
-<p>Example: <code>architecto</code></p>
+<p>The ID of the mail item. Example: <code>architecto</code></p>
             </div>
                     <div style="padding-left: 28px; clear: unset;">
                 <b style="line-height: 2;"><code>id</code></b>&nbsp;&nbsp;
 <small>string</small>&nbsp;
  &nbsp;
                 <input type="text" style="display: none"
-                              name="id"                data-endpoint="GETapi-v1-mail-items--mail-item--history-logs--id-"
+                              name="id"                data-endpoint="GETapi-v1-mail-items--mail_item_id--history-logs--id-"
                value="architecto"
                data-component="url">
     <br>
@@ -19405,7 +20992,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
 <small>string</small>&nbsp;
 <i>optional</i> &nbsp;
                 <input type="text" style="display: none"
-                              name="mail"                data-endpoint="GETapi-v1-mail-items--mail-item--history-logs--id-"
+                              name="mail"                data-endpoint="GETapi-v1-mail-items--mail_item_id--history-logs--id-"
                value="architecto"
                data-component="url">
     <br>
@@ -19416,7 +21003,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
 <small>string</small>&nbsp;
 <i>optional</i> &nbsp;
                 <input type="text" style="display: none"
-                              name="history_log"                data-endpoint="GETapi-v1-mail-items--mail-item--history-logs--id-"
+                              name="history_log"                data-endpoint="GETapi-v1-mail-items--mail_item_id--history-logs--id-"
                value="architecto"
                data-component="url">
     <br>
@@ -19424,7 +21011,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
             </div>
                     </form>
 
-                    <h2 id="administrative-management-les-historiques-des-courriels-PUTapi-v1-mail-items--mail-item--history-logs--id-">Mettre à jour un historique</h2>
+                    <h2 id="administrative-management-les-historiques-des-courriels-PUTapi-v1-mail-items--mail_item_id--history-logs--id-">Mettre à jour un historique</h2>
 
 <p>
 <small class="badge badge-darkred">requires authentication</small>
@@ -19432,7 +21019,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
 
 
 
-<span id="example-requests-PUTapi-v1-mail-items--mail-item--history-logs--id-">
+<span id="example-requests-PUTapi-v1-mail-items--mail_item_id--history-logs--id-">
 <blockquote>Example request:</blockquote>
 
 
@@ -19473,7 +21060,7 @@ fetch(url, {
 
 </span>
 
-<span id="example-responses-PUTapi-v1-mail-items--mail-item--history-logs--id-">
+<span id="example-responses-PUTapi-v1-mail-items--mail_item_id--history-logs--id-">
             <blockquote>
             <p>Example response (200):</p>
         </blockquote>
@@ -19496,43 +21083,43 @@ fetch(url, {
 }</code>
  </pre>
     </span>
-<span id="execution-results-PUTapi-v1-mail-items--mail-item--history-logs--id-" hidden>
+<span id="execution-results-PUTapi-v1-mail-items--mail_item_id--history-logs--id-" hidden>
     <blockquote>Received response<span
-                id="execution-response-status-PUTapi-v1-mail-items--mail-item--history-logs--id-"></span>:
+                id="execution-response-status-PUTapi-v1-mail-items--mail_item_id--history-logs--id-"></span>:
     </blockquote>
-    <pre class="json"><code id="execution-response-content-PUTapi-v1-mail-items--mail-item--history-logs--id-"
+    <pre class="json"><code id="execution-response-content-PUTapi-v1-mail-items--mail_item_id--history-logs--id-"
       data-empty-response-text="<Empty response>" style="max-height: 400px;"></code></pre>
 </span>
-<span id="execution-error-PUTapi-v1-mail-items--mail-item--history-logs--id-" hidden>
+<span id="execution-error-PUTapi-v1-mail-items--mail_item_id--history-logs--id-" hidden>
     <blockquote>Request failed with error:</blockquote>
-    <pre><code id="execution-error-message-PUTapi-v1-mail-items--mail-item--history-logs--id-">
+    <pre><code id="execution-error-message-PUTapi-v1-mail-items--mail_item_id--history-logs--id-">
 
 Tip: Check that you&#039;re properly connected to the network.
 If you&#039;re a maintainer of ths API, verify that your API is running and you&#039;ve enabled CORS.
 You can check the Dev Tools console for debugging information.</code></pre>
 </span>
-<form id="form-PUTapi-v1-mail-items--mail-item--history-logs--id-" data-method="PUT"
-      data-path="api/v1/mail-items/{mail-item}/history-logs/{id}"
+<form id="form-PUTapi-v1-mail-items--mail_item_id--history-logs--id-" data-method="PUT"
+      data-path="api/v1/mail-items/{mail_item_id}/history-logs/{id}"
       data-authed="1"
       data-hasfiles="0"
       data-isarraybody="0"
       autocomplete="off"
-      onsubmit="event.preventDefault(); executeTryOut('PUTapi-v1-mail-items--mail-item--history-logs--id-', this);">
+      onsubmit="event.preventDefault(); executeTryOut('PUTapi-v1-mail-items--mail_item_id--history-logs--id-', this);">
     <h3>
         Request&nbsp;&nbsp;&nbsp;
                     <button type="button"
                     style="background-color: #8fbcd4; padding: 5px 10px; border-radius: 5px; border-width: thin;"
-                    id="btn-tryout-PUTapi-v1-mail-items--mail-item--history-logs--id-"
-                    onclick="tryItOut('PUTapi-v1-mail-items--mail-item--history-logs--id-');">Try it out ⚡
+                    id="btn-tryout-PUTapi-v1-mail-items--mail_item_id--history-logs--id-"
+                    onclick="tryItOut('PUTapi-v1-mail-items--mail_item_id--history-logs--id-');">Try it out ⚡
             </button>
             <button type="button"
                     style="background-color: #c97a7e; padding: 5px 10px; border-radius: 5px; border-width: thin;"
-                    id="btn-canceltryout-PUTapi-v1-mail-items--mail-item--history-logs--id-"
-                    onclick="cancelTryOut('PUTapi-v1-mail-items--mail-item--history-logs--id-');" hidden>Cancel 🛑
+                    id="btn-canceltryout-PUTapi-v1-mail-items--mail_item_id--history-logs--id-"
+                    onclick="cancelTryOut('PUTapi-v1-mail-items--mail_item_id--history-logs--id-');" hidden>Cancel 🛑
             </button>&nbsp;&nbsp;
             <button type="submit"
                     style="background-color: #6ac174; padding: 5px 10px; border-radius: 5px; border-width: thin;"
-                    id="btn-executetryout-PUTapi-v1-mail-items--mail-item--history-logs--id-"
+                    id="btn-executetryout-PUTapi-v1-mail-items--mail_item_id--history-logs--id-"
                     data-initial-text="Send Request 💥"
                     data-loading-text="⏱ Sending..."
                     hidden>Send Request 💥
@@ -19540,11 +21127,11 @@ You can check the Dev Tools console for debugging information.</code></pre>
             </h3>
             <p>
             <small class="badge badge-darkblue">PUT</small>
-            <b><code>api/v1/mail-items/{mail-item}/history-logs/{id}</code></b>
+            <b><code>api/v1/mail-items/{mail_item_id}/history-logs/{id}</code></b>
         </p>
             <p>
             <small class="badge badge-purple">PATCH</small>
-            <b><code>api/v1/mail-items/{mail-item}/history-logs/{id}</code></b>
+            <b><code>api/v1/mail-items/{mail_item_id}/history-logs/{id}</code></b>
         </p>
                 <h4 class="fancy-heading-panel"><b>Headers</b></h4>
                                 <div style="padding-left: 28px; clear: unset;">
@@ -19552,7 +21139,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
 &nbsp;
  &nbsp;
                 <input type="text" style="display: none"
-                              name="Content-Type"                data-endpoint="PUTapi-v1-mail-items--mail-item--history-logs--id-"
+                              name="Content-Type"                data-endpoint="PUTapi-v1-mail-items--mail_item_id--history-logs--id-"
                value="application/json"
                data-component="header">
     <br>
@@ -19563,7 +21150,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
 &nbsp;
  &nbsp;
                 <input type="text" style="display: none"
-                              name="Accept"                data-endpoint="PUTapi-v1-mail-items--mail-item--history-logs--id-"
+                              name="Accept"                data-endpoint="PUTapi-v1-mail-items--mail_item_id--history-logs--id-"
                value="application/json"
                data-component="header">
     <br>
@@ -19571,22 +21158,22 @@ You can check the Dev Tools console for debugging information.</code></pre>
             </div>
                         <h4 class="fancy-heading-panel"><b>URL Parameters</b></h4>
                     <div style="padding-left: 28px; clear: unset;">
-                <b style="line-height: 2;"><code>mail-item</code></b>&nbsp;&nbsp;
+                <b style="line-height: 2;"><code>mail_item_id</code></b>&nbsp;&nbsp;
 <small>string</small>&nbsp;
  &nbsp;
                 <input type="text" style="display: none"
-                              name="mail-item"                data-endpoint="PUTapi-v1-mail-items--mail-item--history-logs--id-"
+                              name="mail_item_id"                data-endpoint="PUTapi-v1-mail-items--mail_item_id--history-logs--id-"
                value="architecto"
                data-component="url">
     <br>
-<p>Example: <code>architecto</code></p>
+<p>The ID of the mail item. Example: <code>architecto</code></p>
             </div>
                     <div style="padding-left: 28px; clear: unset;">
                 <b style="line-height: 2;"><code>id</code></b>&nbsp;&nbsp;
 <small>string</small>&nbsp;
  &nbsp;
                 <input type="text" style="display: none"
-                              name="id"                data-endpoint="PUTapi-v1-mail-items--mail-item--history-logs--id-"
+                              name="id"                data-endpoint="PUTapi-v1-mail-items--mail_item_id--history-logs--id-"
                value="architecto"
                data-component="url">
     <br>
@@ -19597,7 +21184,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
 <small>string</small>&nbsp;
 <i>optional</i> &nbsp;
                 <input type="text" style="display: none"
-                              name="mail"                data-endpoint="PUTapi-v1-mail-items--mail-item--history-logs--id-"
+                              name="mail"                data-endpoint="PUTapi-v1-mail-items--mail_item_id--history-logs--id-"
                value="architecto"
                data-component="url">
     <br>
@@ -19608,7 +21195,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
 <small>string</small>&nbsp;
 <i>optional</i> &nbsp;
                 <input type="text" style="display: none"
-                              name="history_log"                data-endpoint="PUTapi-v1-mail-items--mail-item--history-logs--id-"
+                              name="history_log"                data-endpoint="PUTapi-v1-mail-items--mail_item_id--history-logs--id-"
                value="architecto"
                data-component="url">
     <br>
@@ -19620,7 +21207,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
 <small>string</small>&nbsp;
 <i>optional</i> &nbsp;
                 <input type="text" style="display: none"
-                              name="action"                data-endpoint="PUTapi-v1-mail-items--mail-item--history-logs--id-"
+                              name="action"                data-endpoint="PUTapi-v1-mail-items--mail_item_id--history-logs--id-"
                value="architecto"
                data-component="body">
     <br>
@@ -19631,7 +21218,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
 <small>json</small>&nbsp;
 <i>optional</i> &nbsp;
                 <input type="text" style="display: none"
-                              name="details"                data-endpoint="PUTapi-v1-mail-items--mail-item--history-logs--id-"
+                              name="details"                data-endpoint="PUTapi-v1-mail-items--mail_item_id--history-logs--id-"
                value="architecto"
                data-component="body">
     <br>
@@ -19642,7 +21229,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
 <small>string</small>&nbsp;
 <i>optional</i> &nbsp;
                 <input type="text" style="display: none"
-                              name="remarks"                data-endpoint="PUTapi-v1-mail-items--mail-item--history-logs--id-"
+                              name="remarks"                data-endpoint="PUTapi-v1-mail-items--mail_item_id--history-logs--id-"
                value="architecto"
                data-component="body">
     <br>
@@ -19650,7 +21237,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
         </div>
         </form>
 
-                    <h2 id="administrative-management-les-historiques-des-courriels-DELETEapi-v1-mail-items--mail-item--history-logs--id-">Supprimer un historique</h2>
+                    <h2 id="administrative-management-les-historiques-des-courriels-DELETEapi-v1-mail-items--mail_item_id--history-logs--id-">Supprimer un historique</h2>
 
 <p>
 <small class="badge badge-darkred">requires authentication</small>
@@ -19658,7 +21245,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
 
 
 
-<span id="example-requests-DELETEapi-v1-mail-items--mail-item--history-logs--id-">
+<span id="example-requests-DELETEapi-v1-mail-items--mail_item_id--history-logs--id-">
 <blockquote>Example request:</blockquote>
 
 
@@ -19686,7 +21273,7 @@ fetch(url, {
 
 </span>
 
-<span id="example-responses-DELETEapi-v1-mail-items--mail-item--history-logs--id-">
+<span id="example-responses-DELETEapi-v1-mail-items--mail_item_id--history-logs--id-">
             <blockquote>
             <p>Example response (204):</p>
         </blockquote>
@@ -19704,43 +21291,43 @@ fetch(url, {
 }</code>
  </pre>
     </span>
-<span id="execution-results-DELETEapi-v1-mail-items--mail-item--history-logs--id-" hidden>
+<span id="execution-results-DELETEapi-v1-mail-items--mail_item_id--history-logs--id-" hidden>
     <blockquote>Received response<span
-                id="execution-response-status-DELETEapi-v1-mail-items--mail-item--history-logs--id-"></span>:
+                id="execution-response-status-DELETEapi-v1-mail-items--mail_item_id--history-logs--id-"></span>:
     </blockquote>
-    <pre class="json"><code id="execution-response-content-DELETEapi-v1-mail-items--mail-item--history-logs--id-"
+    <pre class="json"><code id="execution-response-content-DELETEapi-v1-mail-items--mail_item_id--history-logs--id-"
       data-empty-response-text="<Empty response>" style="max-height: 400px;"></code></pre>
 </span>
-<span id="execution-error-DELETEapi-v1-mail-items--mail-item--history-logs--id-" hidden>
+<span id="execution-error-DELETEapi-v1-mail-items--mail_item_id--history-logs--id-" hidden>
     <blockquote>Request failed with error:</blockquote>
-    <pre><code id="execution-error-message-DELETEapi-v1-mail-items--mail-item--history-logs--id-">
+    <pre><code id="execution-error-message-DELETEapi-v1-mail-items--mail_item_id--history-logs--id-">
 
 Tip: Check that you&#039;re properly connected to the network.
 If you&#039;re a maintainer of ths API, verify that your API is running and you&#039;ve enabled CORS.
 You can check the Dev Tools console for debugging information.</code></pre>
 </span>
-<form id="form-DELETEapi-v1-mail-items--mail-item--history-logs--id-" data-method="DELETE"
-      data-path="api/v1/mail-items/{mail-item}/history-logs/{id}"
+<form id="form-DELETEapi-v1-mail-items--mail_item_id--history-logs--id-" data-method="DELETE"
+      data-path="api/v1/mail-items/{mail_item_id}/history-logs/{id}"
       data-authed="1"
       data-hasfiles="0"
       data-isarraybody="0"
       autocomplete="off"
-      onsubmit="event.preventDefault(); executeTryOut('DELETEapi-v1-mail-items--mail-item--history-logs--id-', this);">
+      onsubmit="event.preventDefault(); executeTryOut('DELETEapi-v1-mail-items--mail_item_id--history-logs--id-', this);">
     <h3>
         Request&nbsp;&nbsp;&nbsp;
                     <button type="button"
                     style="background-color: #8fbcd4; padding: 5px 10px; border-radius: 5px; border-width: thin;"
-                    id="btn-tryout-DELETEapi-v1-mail-items--mail-item--history-logs--id-"
-                    onclick="tryItOut('DELETEapi-v1-mail-items--mail-item--history-logs--id-');">Try it out ⚡
+                    id="btn-tryout-DELETEapi-v1-mail-items--mail_item_id--history-logs--id-"
+                    onclick="tryItOut('DELETEapi-v1-mail-items--mail_item_id--history-logs--id-');">Try it out ⚡
             </button>
             <button type="button"
                     style="background-color: #c97a7e; padding: 5px 10px; border-radius: 5px; border-width: thin;"
-                    id="btn-canceltryout-DELETEapi-v1-mail-items--mail-item--history-logs--id-"
-                    onclick="cancelTryOut('DELETEapi-v1-mail-items--mail-item--history-logs--id-');" hidden>Cancel 🛑
+                    id="btn-canceltryout-DELETEapi-v1-mail-items--mail_item_id--history-logs--id-"
+                    onclick="cancelTryOut('DELETEapi-v1-mail-items--mail_item_id--history-logs--id-');" hidden>Cancel 🛑
             </button>&nbsp;&nbsp;
             <button type="submit"
                     style="background-color: #6ac174; padding: 5px 10px; border-radius: 5px; border-width: thin;"
-                    id="btn-executetryout-DELETEapi-v1-mail-items--mail-item--history-logs--id-"
+                    id="btn-executetryout-DELETEapi-v1-mail-items--mail_item_id--history-logs--id-"
                     data-initial-text="Send Request 💥"
                     data-loading-text="⏱ Sending..."
                     hidden>Send Request 💥
@@ -19748,7 +21335,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
             </h3>
             <p>
             <small class="badge badge-red">DELETE</small>
-            <b><code>api/v1/mail-items/{mail-item}/history-logs/{id}</code></b>
+            <b><code>api/v1/mail-items/{mail_item_id}/history-logs/{id}</code></b>
         </p>
                 <h4 class="fancy-heading-panel"><b>Headers</b></h4>
                                 <div style="padding-left: 28px; clear: unset;">
@@ -19756,7 +21343,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
 &nbsp;
  &nbsp;
                 <input type="text" style="display: none"
-                              name="Content-Type"                data-endpoint="DELETEapi-v1-mail-items--mail-item--history-logs--id-"
+                              name="Content-Type"                data-endpoint="DELETEapi-v1-mail-items--mail_item_id--history-logs--id-"
                value="application/json"
                data-component="header">
     <br>
@@ -19767,7 +21354,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
 &nbsp;
  &nbsp;
                 <input type="text" style="display: none"
-                              name="Accept"                data-endpoint="DELETEapi-v1-mail-items--mail-item--history-logs--id-"
+                              name="Accept"                data-endpoint="DELETEapi-v1-mail-items--mail_item_id--history-logs--id-"
                value="application/json"
                data-component="header">
     <br>
@@ -19775,22 +21362,22 @@ You can check the Dev Tools console for debugging information.</code></pre>
             </div>
                         <h4 class="fancy-heading-panel"><b>URL Parameters</b></h4>
                     <div style="padding-left: 28px; clear: unset;">
-                <b style="line-height: 2;"><code>mail-item</code></b>&nbsp;&nbsp;
+                <b style="line-height: 2;"><code>mail_item_id</code></b>&nbsp;&nbsp;
 <small>string</small>&nbsp;
  &nbsp;
                 <input type="text" style="display: none"
-                              name="mail-item"                data-endpoint="DELETEapi-v1-mail-items--mail-item--history-logs--id-"
+                              name="mail_item_id"                data-endpoint="DELETEapi-v1-mail-items--mail_item_id--history-logs--id-"
                value="architecto"
                data-component="url">
     <br>
-<p>Example: <code>architecto</code></p>
+<p>The ID of the mail item. Example: <code>architecto</code></p>
             </div>
                     <div style="padding-left: 28px; clear: unset;">
                 <b style="line-height: 2;"><code>id</code></b>&nbsp;&nbsp;
 <small>string</small>&nbsp;
  &nbsp;
                 <input type="text" style="display: none"
-                              name="id"                data-endpoint="DELETEapi-v1-mail-items--mail-item--history-logs--id-"
+                              name="id"                data-endpoint="DELETEapi-v1-mail-items--mail_item_id--history-logs--id-"
                value="architecto"
                data-component="url">
     <br>
@@ -19801,7 +21388,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
 <small>string</small>&nbsp;
 <i>optional</i> &nbsp;
                 <input type="text" style="display: none"
-                              name="mail"                data-endpoint="DELETEapi-v1-mail-items--mail-item--history-logs--id-"
+                              name="mail"                data-endpoint="DELETEapi-v1-mail-items--mail_item_id--history-logs--id-"
                value="architecto"
                data-component="url">
     <br>
@@ -19812,7 +21399,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
 <small>string</small>&nbsp;
 <i>optional</i> &nbsp;
                 <input type="text" style="display: none"
-                              name="history_log"                data-endpoint="DELETEapi-v1-mail-items--mail-item--history-logs--id-"
+                              name="history_log"                data-endpoint="DELETEapi-v1-mail-items--mail_item_id--history-logs--id-"
                value="architecto"
                data-component="url">
     <br>
@@ -21267,7 +22854,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
     --form "assigne_to_uuid=6ff8f7f6-1eb3-3525-be4a-3932c805afed"\
     --form "sender_uuid=6ff8f7f6-1eb3-3525-be4a-3932c805afed"\
     --form "recipient_uuid=6ff8f7f6-1eb3-3525-be4a-3932c805afed"\
-    --form "attachments=@C:\Users\pc\AppData\Local\Temp\php5A1A.tmp" </code></pre></div>
+    --form "attachments=@C:\Users\pc\AppData\Local\Temp\phpCD7E.tmp" </code></pre></div>
 
 
 <div class="javascript-example">
@@ -21507,7 +23094,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
                value=""
                data-component="body">
     <br>
-<p>nullable Pièces jointes (PDF, DOC, DOCX, JPG, JPEG, PNG, max 10MB). Exemple: file1.pdf Example: <code>C:\Users\pc\AppData\Local\Temp\php5A1A.tmp</code></p>
+<p>nullable Pièces jointes (PDF, DOC, DOCX, JPG, JPEG, PNG, max 10MB). Exemple: file1.pdf Example: <code>C:\Users\pc\AppData\Local\Temp\phpCD7E.tmp</code></p>
         </div>
                 <div style=" padding-left: 28px;  clear: unset;">
             <b style="line-height: 2;"><code>assigne_to_id</code></b>&nbsp;&nbsp;
@@ -21726,8 +23313,6 @@ You can check the Dev Tools console for debugging information.</code></pre>
     --form "mail_type=architecto"\
     --form "priority=architecto"\
     --form "confidentiality=architecto"\
-    --form "sender_id=16"\
-    --form "recipient_id=16"\
     --form "date_sent=architecto"\
     --form "date_received=architecto"\
     --form "content=architecto"\
@@ -21735,7 +23320,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
     --form "assigne_to_uuid=6ff8f7f6-1eb3-3525-be4a-3932c805afed"\
     --form "sender_uuid=6ff8f7f6-1eb3-3525-be4a-3932c805afed"\
     --form "recipient_uuid=6ff8f7f6-1eb3-3525-be4a-3932c805afed"\
-    --form "attachments=@C:\Users\pc\AppData\Local\Temp\php5A4A.tmp" </code></pre></div>
+    --form "attachments=@C:\Users\pc\AppData\Local\Temp\phpCD8F.tmp" </code></pre></div>
 
 
 <div class="javascript-example">
@@ -21754,8 +23339,6 @@ body.append('reference_code', 'architecto');
 body.append('mail_type', 'architecto');
 body.append('priority', 'architecto');
 body.append('confidentiality', 'architecto');
-body.append('sender_id', '16');
-body.append('recipient_id', '16');
 body.append('date_sent', 'architecto');
 body.append('date_received', 'architecto');
 body.append('content', 'architecto');
@@ -21946,25 +23529,36 @@ You can check the Dev Tools console for debugging information.</code></pre>
         </div>
                 <div style=" padding-left: 28px;  clear: unset;">
             <b style="line-height: 2;"><code>sender_id</code></b>&nbsp;&nbsp;
-<small>integer</small>&nbsp;
+<small>string</small>&nbsp;
 <i>optional</i> &nbsp;
-                <input type="number" style="display: none"
-               step="any"               name="sender_id"                data-endpoint="PUTapi-v1-mail-items--id-"
-               value="16"
+                <input type="text" style="display: none"
+                              name="sender_id"                data-endpoint="PUTapi-v1-mail-items--id-"
+               value=""
                data-component="body">
     <br>
-<p>Example: <code>16</code></p>
+<p>The <code>id</code> of an existing record in the contacts table.</p>
         </div>
                 <div style=" padding-left: 28px;  clear: unset;">
             <b style="line-height: 2;"><code>recipient_id</code></b>&nbsp;&nbsp;
-<small>integer</small>&nbsp;
+<small>string</small>&nbsp;
 <i>optional</i> &nbsp;
-                <input type="number" style="display: none"
-               step="any"               name="recipient_id"                data-endpoint="PUTapi-v1-mail-items--id-"
-               value="16"
+                <input type="text" style="display: none"
+                              name="recipient_id"                data-endpoint="PUTapi-v1-mail-items--id-"
+               value=""
                data-component="body">
     <br>
-<p>Example: <code>16</code></p>
+<p>The <code>id</code> of an existing record in the contacts table.</p>
+        </div>
+                <div style=" padding-left: 28px;  clear: unset;">
+            <b style="line-height: 2;"><code>assigne_to_id</code></b>&nbsp;&nbsp;
+<small>string</small>&nbsp;
+<i>optional</i> &nbsp;
+                <input type="text" style="display: none"
+                              name="assigne_to_id"                data-endpoint="PUTapi-v1-mail-items--id-"
+               value=""
+               data-component="body">
+    <br>
+<p>This field is required when <code>confidentiality</code> is <code>confidential</code>. The <code>id</code> of an existing record in the employees table.</p>
         </div>
                 <div style=" padding-left: 28px;  clear: unset;">
             <b style="line-height: 2;"><code>date_sent</code></b>&nbsp;&nbsp;
@@ -22008,7 +23602,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
                value=""
                data-component="body">
     <br>
-<p>nullable Pièces jointes (PDF, DOC, DOCX, JPG, JPEG, PNG, max 10MB). Exemple: file1.pdf Example: <code>C:\Users\pc\AppData\Local\Temp\php5A4A.tmp</code></p>
+<p>nullable Pièces jointes (PDF, DOC, DOCX, JPG, JPEG, PNG, max 10MB). Exemple: file1.pdf Example: <code>C:\Users\pc\AppData\Local\Temp\phpCD8F.tmp</code></p>
         </div>
                 <div style=" padding-left: 28px;  clear: unset;">
             <b style="line-height: 2;"><code>status</code></b>&nbsp;&nbsp;
@@ -22215,7 +23809,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
             </div>
                     </form>
 
-                    <h2 id="administrative-management-mail-items-PUTapi-v1-mail-items--mail-item--submit">Soumettre un courriel</h2>
+                    <h2 id="administrative-management-mail-items-PUTapi-v1-mail-items--mail_item--submit">Soumettre un courriel</h2>
 
 <p>
 <small class="badge badge-darkred">requires authentication</small>
@@ -22223,20 +23817,20 @@ You can check the Dev Tools console for debugging information.</code></pre>
 
 
 
-<span id="example-requests-PUTapi-v1-mail-items--mail-item--submit">
+<span id="example-requests-PUTapi-v1-mail-items--mail_item--submit">
 <blockquote>Example request:</blockquote>
 
 
 <div class="bash-example">
     <pre><code class="language-bash">curl --request PUT \
-    "http://127.0.0.1:8000/api/v1/mail-items/architecto/submit" \
+    "http://127.0.0.1:8000/api/v1/mail-items/47d8e301-47eb-47b3-9f34-6350a5cc0b73/submit" \
     --header "Content-Type: application/json" \
     --header "Accept: application/json"</code></pre></div>
 
 
 <div class="javascript-example">
     <pre><code class="language-javascript">const url = new URL(
-    "http://127.0.0.1:8000/api/v1/mail-items/architecto/submit"
+    "http://127.0.0.1:8000/api/v1/mail-items/47d8e301-47eb-47b3-9f34-6350a5cc0b73/submit"
 );
 
 const headers = {
@@ -22251,7 +23845,7 @@ fetch(url, {
 
 </span>
 
-<span id="example-responses-PUTapi-v1-mail-items--mail-item--submit">
+<span id="example-responses-PUTapi-v1-mail-items--mail_item--submit">
             <blockquote>
             <p>Example response (200):</p>
         </blockquote>
@@ -22273,43 +23867,43 @@ fetch(url, {
 }</code>
  </pre>
     </span>
-<span id="execution-results-PUTapi-v1-mail-items--mail-item--submit" hidden>
+<span id="execution-results-PUTapi-v1-mail-items--mail_item--submit" hidden>
     <blockquote>Received response<span
-                id="execution-response-status-PUTapi-v1-mail-items--mail-item--submit"></span>:
+                id="execution-response-status-PUTapi-v1-mail-items--mail_item--submit"></span>:
     </blockquote>
-    <pre class="json"><code id="execution-response-content-PUTapi-v1-mail-items--mail-item--submit"
+    <pre class="json"><code id="execution-response-content-PUTapi-v1-mail-items--mail_item--submit"
       data-empty-response-text="<Empty response>" style="max-height: 400px;"></code></pre>
 </span>
-<span id="execution-error-PUTapi-v1-mail-items--mail-item--submit" hidden>
+<span id="execution-error-PUTapi-v1-mail-items--mail_item--submit" hidden>
     <blockquote>Request failed with error:</blockquote>
-    <pre><code id="execution-error-message-PUTapi-v1-mail-items--mail-item--submit">
+    <pre><code id="execution-error-message-PUTapi-v1-mail-items--mail_item--submit">
 
 Tip: Check that you&#039;re properly connected to the network.
 If you&#039;re a maintainer of ths API, verify that your API is running and you&#039;ve enabled CORS.
 You can check the Dev Tools console for debugging information.</code></pre>
 </span>
-<form id="form-PUTapi-v1-mail-items--mail-item--submit" data-method="PUT"
-      data-path="api/v1/mail-items/{mail-item}/submit"
+<form id="form-PUTapi-v1-mail-items--mail_item--submit" data-method="PUT"
+      data-path="api/v1/mail-items/{mail_item}/submit"
       data-authed="1"
       data-hasfiles="0"
       data-isarraybody="0"
       autocomplete="off"
-      onsubmit="event.preventDefault(); executeTryOut('PUTapi-v1-mail-items--mail-item--submit', this);">
+      onsubmit="event.preventDefault(); executeTryOut('PUTapi-v1-mail-items--mail_item--submit', this);">
     <h3>
         Request&nbsp;&nbsp;&nbsp;
                     <button type="button"
                     style="background-color: #8fbcd4; padding: 5px 10px; border-radius: 5px; border-width: thin;"
-                    id="btn-tryout-PUTapi-v1-mail-items--mail-item--submit"
-                    onclick="tryItOut('PUTapi-v1-mail-items--mail-item--submit');">Try it out ⚡
+                    id="btn-tryout-PUTapi-v1-mail-items--mail_item--submit"
+                    onclick="tryItOut('PUTapi-v1-mail-items--mail_item--submit');">Try it out ⚡
             </button>
             <button type="button"
                     style="background-color: #c97a7e; padding: 5px 10px; border-radius: 5px; border-width: thin;"
-                    id="btn-canceltryout-PUTapi-v1-mail-items--mail-item--submit"
-                    onclick="cancelTryOut('PUTapi-v1-mail-items--mail-item--submit');" hidden>Cancel 🛑
+                    id="btn-canceltryout-PUTapi-v1-mail-items--mail_item--submit"
+                    onclick="cancelTryOut('PUTapi-v1-mail-items--mail_item--submit');" hidden>Cancel 🛑
             </button>&nbsp;&nbsp;
             <button type="submit"
                     style="background-color: #6ac174; padding: 5px 10px; border-radius: 5px; border-width: thin;"
-                    id="btn-executetryout-PUTapi-v1-mail-items--mail-item--submit"
+                    id="btn-executetryout-PUTapi-v1-mail-items--mail_item--submit"
                     data-initial-text="Send Request 💥"
                     data-loading-text="⏱ Sending..."
                     hidden>Send Request 💥
@@ -22317,7 +23911,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
             </h3>
             <p>
             <small class="badge badge-darkblue">PUT</small>
-            <b><code>api/v1/mail-items/{mail-item}/submit</code></b>
+            <b><code>api/v1/mail-items/{mail_item}/submit</code></b>
         </p>
                 <h4 class="fancy-heading-panel"><b>Headers</b></h4>
                                 <div style="padding-left: 28px; clear: unset;">
@@ -22325,7 +23919,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
 &nbsp;
  &nbsp;
                 <input type="text" style="display: none"
-                              name="Content-Type"                data-endpoint="PUTapi-v1-mail-items--mail-item--submit"
+                              name="Content-Type"                data-endpoint="PUTapi-v1-mail-items--mail_item--submit"
                value="application/json"
                data-component="header">
     <br>
@@ -22336,7 +23930,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
 &nbsp;
  &nbsp;
                 <input type="text" style="display: none"
-                              name="Accept"                data-endpoint="PUTapi-v1-mail-items--mail-item--submit"
+                              name="Accept"                data-endpoint="PUTapi-v1-mail-items--mail_item--submit"
                value="application/json"
                data-component="header">
     <br>
@@ -22344,22 +23938,22 @@ You can check the Dev Tools console for debugging information.</code></pre>
             </div>
                         <h4 class="fancy-heading-panel"><b>URL Parameters</b></h4>
                     <div style="padding-left: 28px; clear: unset;">
-                <b style="line-height: 2;"><code>mail-item</code></b>&nbsp;&nbsp;
+                <b style="line-height: 2;"><code>mail_item</code></b>&nbsp;&nbsp;
 <small>string</small>&nbsp;
  &nbsp;
                 <input type="text" style="display: none"
-                              name="mail-item"                data-endpoint="PUTapi-v1-mail-items--mail-item--submit"
-               value="architecto"
+                              name="mail_item"                data-endpoint="PUTapi-v1-mail-items--mail_item--submit"
+               value="47d8e301-47eb-47b3-9f34-6350a5cc0b73"
                data-component="url">
     <br>
-<p>Example: <code>architecto</code></p>
+<p>Example: <code>47d8e301-47eb-47b3-9f34-6350a5cc0b73</code></p>
             </div>
                     <div style="padding-left: 28px; clear: unset;">
                 <b style="line-height: 2;"><code>uuid</code></b>&nbsp;&nbsp;
 <small>string</small>&nbsp;
  &nbsp;
                 <input type="text" style="display: none"
-                              name="uuid"                data-endpoint="PUTapi-v1-mail-items--mail-item--submit"
+                              name="uuid"                data-endpoint="PUTapi-v1-mail-items--mail_item--submit"
                value="6ff8f7f6-1eb3-3525-be4a-3932c805afed"
                data-component="url">
     <br>
@@ -22367,7 +23961,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
             </div>
                     </form>
 
-                    <h2 id="administrative-management-mail-items-PUTapi-v1-mail-items--mail-item--disable">Désactiver un courriel</h2>
+                    <h2 id="administrative-management-mail-items-PUTapi-v1-mail-items--mail_item--disable">Désactiver un courriel</h2>
 
 <p>
 <small class="badge badge-darkred">requires authentication</small>
@@ -22375,20 +23969,20 @@ You can check the Dev Tools console for debugging information.</code></pre>
 
 
 
-<span id="example-requests-PUTapi-v1-mail-items--mail-item--disable">
+<span id="example-requests-PUTapi-v1-mail-items--mail_item--disable">
 <blockquote>Example request:</blockquote>
 
 
 <div class="bash-example">
     <pre><code class="language-bash">curl --request PUT \
-    "http://127.0.0.1:8000/api/v1/mail-items/architecto/disable" \
+    "http://127.0.0.1:8000/api/v1/mail-items/47d8e301-47eb-47b3-9f34-6350a5cc0b73/disable" \
     --header "Content-Type: application/json" \
     --header "Accept: application/json"</code></pre></div>
 
 
 <div class="javascript-example">
     <pre><code class="language-javascript">const url = new URL(
-    "http://127.0.0.1:8000/api/v1/mail-items/architecto/disable"
+    "http://127.0.0.1:8000/api/v1/mail-items/47d8e301-47eb-47b3-9f34-6350a5cc0b73/disable"
 );
 
 const headers = {
@@ -22403,7 +23997,7 @@ fetch(url, {
 
 </span>
 
-<span id="example-responses-PUTapi-v1-mail-items--mail-item--disable">
+<span id="example-responses-PUTapi-v1-mail-items--mail_item--disable">
             <blockquote>
             <p>Example response (200):</p>
         </blockquote>
@@ -22425,43 +24019,43 @@ fetch(url, {
 }</code>
  </pre>
     </span>
-<span id="execution-results-PUTapi-v1-mail-items--mail-item--disable" hidden>
+<span id="execution-results-PUTapi-v1-mail-items--mail_item--disable" hidden>
     <blockquote>Received response<span
-                id="execution-response-status-PUTapi-v1-mail-items--mail-item--disable"></span>:
+                id="execution-response-status-PUTapi-v1-mail-items--mail_item--disable"></span>:
     </blockquote>
-    <pre class="json"><code id="execution-response-content-PUTapi-v1-mail-items--mail-item--disable"
+    <pre class="json"><code id="execution-response-content-PUTapi-v1-mail-items--mail_item--disable"
       data-empty-response-text="<Empty response>" style="max-height: 400px;"></code></pre>
 </span>
-<span id="execution-error-PUTapi-v1-mail-items--mail-item--disable" hidden>
+<span id="execution-error-PUTapi-v1-mail-items--mail_item--disable" hidden>
     <blockquote>Request failed with error:</blockquote>
-    <pre><code id="execution-error-message-PUTapi-v1-mail-items--mail-item--disable">
+    <pre><code id="execution-error-message-PUTapi-v1-mail-items--mail_item--disable">
 
 Tip: Check that you&#039;re properly connected to the network.
 If you&#039;re a maintainer of ths API, verify that your API is running and you&#039;ve enabled CORS.
 You can check the Dev Tools console for debugging information.</code></pre>
 </span>
-<form id="form-PUTapi-v1-mail-items--mail-item--disable" data-method="PUT"
-      data-path="api/v1/mail-items/{mail-item}/disable"
+<form id="form-PUTapi-v1-mail-items--mail_item--disable" data-method="PUT"
+      data-path="api/v1/mail-items/{mail_item}/disable"
       data-authed="1"
       data-hasfiles="0"
       data-isarraybody="0"
       autocomplete="off"
-      onsubmit="event.preventDefault(); executeTryOut('PUTapi-v1-mail-items--mail-item--disable', this);">
+      onsubmit="event.preventDefault(); executeTryOut('PUTapi-v1-mail-items--mail_item--disable', this);">
     <h3>
         Request&nbsp;&nbsp;&nbsp;
                     <button type="button"
                     style="background-color: #8fbcd4; padding: 5px 10px; border-radius: 5px; border-width: thin;"
-                    id="btn-tryout-PUTapi-v1-mail-items--mail-item--disable"
-                    onclick="tryItOut('PUTapi-v1-mail-items--mail-item--disable');">Try it out ⚡
+                    id="btn-tryout-PUTapi-v1-mail-items--mail_item--disable"
+                    onclick="tryItOut('PUTapi-v1-mail-items--mail_item--disable');">Try it out ⚡
             </button>
             <button type="button"
                     style="background-color: #c97a7e; padding: 5px 10px; border-radius: 5px; border-width: thin;"
-                    id="btn-canceltryout-PUTapi-v1-mail-items--mail-item--disable"
-                    onclick="cancelTryOut('PUTapi-v1-mail-items--mail-item--disable');" hidden>Cancel 🛑
+                    id="btn-canceltryout-PUTapi-v1-mail-items--mail_item--disable"
+                    onclick="cancelTryOut('PUTapi-v1-mail-items--mail_item--disable');" hidden>Cancel 🛑
             </button>&nbsp;&nbsp;
             <button type="submit"
                     style="background-color: #6ac174; padding: 5px 10px; border-radius: 5px; border-width: thin;"
-                    id="btn-executetryout-PUTapi-v1-mail-items--mail-item--disable"
+                    id="btn-executetryout-PUTapi-v1-mail-items--mail_item--disable"
                     data-initial-text="Send Request 💥"
                     data-loading-text="⏱ Sending..."
                     hidden>Send Request 💥
@@ -22469,7 +24063,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
             </h3>
             <p>
             <small class="badge badge-darkblue">PUT</small>
-            <b><code>api/v1/mail-items/{mail-item}/disable</code></b>
+            <b><code>api/v1/mail-items/{mail_item}/disable</code></b>
         </p>
                 <h4 class="fancy-heading-panel"><b>Headers</b></h4>
                                 <div style="padding-left: 28px; clear: unset;">
@@ -22477,7 +24071,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
 &nbsp;
  &nbsp;
                 <input type="text" style="display: none"
-                              name="Content-Type"                data-endpoint="PUTapi-v1-mail-items--mail-item--disable"
+                              name="Content-Type"                data-endpoint="PUTapi-v1-mail-items--mail_item--disable"
                value="application/json"
                data-component="header">
     <br>
@@ -22488,7 +24082,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
 &nbsp;
  &nbsp;
                 <input type="text" style="display: none"
-                              name="Accept"                data-endpoint="PUTapi-v1-mail-items--mail-item--disable"
+                              name="Accept"                data-endpoint="PUTapi-v1-mail-items--mail_item--disable"
                value="application/json"
                data-component="header">
     <br>
@@ -22496,22 +24090,22 @@ You can check the Dev Tools console for debugging information.</code></pre>
             </div>
                         <h4 class="fancy-heading-panel"><b>URL Parameters</b></h4>
                     <div style="padding-left: 28px; clear: unset;">
-                <b style="line-height: 2;"><code>mail-item</code></b>&nbsp;&nbsp;
+                <b style="line-height: 2;"><code>mail_item</code></b>&nbsp;&nbsp;
 <small>string</small>&nbsp;
  &nbsp;
                 <input type="text" style="display: none"
-                              name="mail-item"                data-endpoint="PUTapi-v1-mail-items--mail-item--disable"
-               value="architecto"
+                              name="mail_item"                data-endpoint="PUTapi-v1-mail-items--mail_item--disable"
+               value="47d8e301-47eb-47b3-9f34-6350a5cc0b73"
                data-component="url">
     <br>
-<p>Example: <code>architecto</code></p>
+<p>Example: <code>47d8e301-47eb-47b3-9f34-6350a5cc0b73</code></p>
             </div>
                     <div style="padding-left: 28px; clear: unset;">
                 <b style="line-height: 2;"><code>uuid</code></b>&nbsp;&nbsp;
 <small>string</small>&nbsp;
  &nbsp;
                 <input type="text" style="display: none"
-                              name="uuid"                data-endpoint="PUTapi-v1-mail-items--mail-item--disable"
+                              name="uuid"                data-endpoint="PUTapi-v1-mail-items--mail_item--disable"
                value="6ff8f7f6-1eb3-3525-be4a-3932c805afed"
                data-component="url">
     <br>
@@ -22519,7 +24113,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
             </div>
                     </form>
 
-                    <h2 id="administrative-management-mail-items-PUTapi-v1-mail-items--mail-item--mark-as-read">Marquer un courriel comme lu</h2>
+                    <h2 id="administrative-management-mail-items-PUTapi-v1-mail-items--mail_item--mark-as-read">Marquer un courriel comme lu</h2>
 
 <p>
 <small class="badge badge-darkred">requires authentication</small>
@@ -22527,20 +24121,20 @@ You can check the Dev Tools console for debugging information.</code></pre>
 
 
 
-<span id="example-requests-PUTapi-v1-mail-items--mail-item--mark-as-read">
+<span id="example-requests-PUTapi-v1-mail-items--mail_item--mark-as-read">
 <blockquote>Example request:</blockquote>
 
 
 <div class="bash-example">
     <pre><code class="language-bash">curl --request PUT \
-    "http://127.0.0.1:8000/api/v1/mail-items/architecto/mark-as-read" \
+    "http://127.0.0.1:8000/api/v1/mail-items/47d8e301-47eb-47b3-9f34-6350a5cc0b73/mark-as-read" \
     --header "Content-Type: application/json" \
     --header "Accept: application/json"</code></pre></div>
 
 
 <div class="javascript-example">
     <pre><code class="language-javascript">const url = new URL(
-    "http://127.0.0.1:8000/api/v1/mail-items/architecto/mark-as-read"
+    "http://127.0.0.1:8000/api/v1/mail-items/47d8e301-47eb-47b3-9f34-6350a5cc0b73/mark-as-read"
 );
 
 const headers = {
@@ -22555,7 +24149,7 @@ fetch(url, {
 
 </span>
 
-<span id="example-responses-PUTapi-v1-mail-items--mail-item--mark-as-read">
+<span id="example-responses-PUTapi-v1-mail-items--mail_item--mark-as-read">
             <blockquote>
             <p>Example response (200):</p>
         </blockquote>
@@ -22577,43 +24171,43 @@ fetch(url, {
 }</code>
  </pre>
     </span>
-<span id="execution-results-PUTapi-v1-mail-items--mail-item--mark-as-read" hidden>
+<span id="execution-results-PUTapi-v1-mail-items--mail_item--mark-as-read" hidden>
     <blockquote>Received response<span
-                id="execution-response-status-PUTapi-v1-mail-items--mail-item--mark-as-read"></span>:
+                id="execution-response-status-PUTapi-v1-mail-items--mail_item--mark-as-read"></span>:
     </blockquote>
-    <pre class="json"><code id="execution-response-content-PUTapi-v1-mail-items--mail-item--mark-as-read"
+    <pre class="json"><code id="execution-response-content-PUTapi-v1-mail-items--mail_item--mark-as-read"
       data-empty-response-text="<Empty response>" style="max-height: 400px;"></code></pre>
 </span>
-<span id="execution-error-PUTapi-v1-mail-items--mail-item--mark-as-read" hidden>
+<span id="execution-error-PUTapi-v1-mail-items--mail_item--mark-as-read" hidden>
     <blockquote>Request failed with error:</blockquote>
-    <pre><code id="execution-error-message-PUTapi-v1-mail-items--mail-item--mark-as-read">
+    <pre><code id="execution-error-message-PUTapi-v1-mail-items--mail_item--mark-as-read">
 
 Tip: Check that you&#039;re properly connected to the network.
 If you&#039;re a maintainer of ths API, verify that your API is running and you&#039;ve enabled CORS.
 You can check the Dev Tools console for debugging information.</code></pre>
 </span>
-<form id="form-PUTapi-v1-mail-items--mail-item--mark-as-read" data-method="PUT"
-      data-path="api/v1/mail-items/{mail-item}/mark-as-read"
+<form id="form-PUTapi-v1-mail-items--mail_item--mark-as-read" data-method="PUT"
+      data-path="api/v1/mail-items/{mail_item}/mark-as-read"
       data-authed="1"
       data-hasfiles="0"
       data-isarraybody="0"
       autocomplete="off"
-      onsubmit="event.preventDefault(); executeTryOut('PUTapi-v1-mail-items--mail-item--mark-as-read', this);">
+      onsubmit="event.preventDefault(); executeTryOut('PUTapi-v1-mail-items--mail_item--mark-as-read', this);">
     <h3>
         Request&nbsp;&nbsp;&nbsp;
                     <button type="button"
                     style="background-color: #8fbcd4; padding: 5px 10px; border-radius: 5px; border-width: thin;"
-                    id="btn-tryout-PUTapi-v1-mail-items--mail-item--mark-as-read"
-                    onclick="tryItOut('PUTapi-v1-mail-items--mail-item--mark-as-read');">Try it out ⚡
+                    id="btn-tryout-PUTapi-v1-mail-items--mail_item--mark-as-read"
+                    onclick="tryItOut('PUTapi-v1-mail-items--mail_item--mark-as-read');">Try it out ⚡
             </button>
             <button type="button"
                     style="background-color: #c97a7e; padding: 5px 10px; border-radius: 5px; border-width: thin;"
-                    id="btn-canceltryout-PUTapi-v1-mail-items--mail-item--mark-as-read"
-                    onclick="cancelTryOut('PUTapi-v1-mail-items--mail-item--mark-as-read');" hidden>Cancel 🛑
+                    id="btn-canceltryout-PUTapi-v1-mail-items--mail_item--mark-as-read"
+                    onclick="cancelTryOut('PUTapi-v1-mail-items--mail_item--mark-as-read');" hidden>Cancel 🛑
             </button>&nbsp;&nbsp;
             <button type="submit"
                     style="background-color: #6ac174; padding: 5px 10px; border-radius: 5px; border-width: thin;"
-                    id="btn-executetryout-PUTapi-v1-mail-items--mail-item--mark-as-read"
+                    id="btn-executetryout-PUTapi-v1-mail-items--mail_item--mark-as-read"
                     data-initial-text="Send Request 💥"
                     data-loading-text="⏱ Sending..."
                     hidden>Send Request 💥
@@ -22621,7 +24215,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
             </h3>
             <p>
             <small class="badge badge-darkblue">PUT</small>
-            <b><code>api/v1/mail-items/{mail-item}/mark-as-read</code></b>
+            <b><code>api/v1/mail-items/{mail_item}/mark-as-read</code></b>
         </p>
                 <h4 class="fancy-heading-panel"><b>Headers</b></h4>
                                 <div style="padding-left: 28px; clear: unset;">
@@ -22629,7 +24223,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
 &nbsp;
  &nbsp;
                 <input type="text" style="display: none"
-                              name="Content-Type"                data-endpoint="PUTapi-v1-mail-items--mail-item--mark-as-read"
+                              name="Content-Type"                data-endpoint="PUTapi-v1-mail-items--mail_item--mark-as-read"
                value="application/json"
                data-component="header">
     <br>
@@ -22640,7 +24234,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
 &nbsp;
  &nbsp;
                 <input type="text" style="display: none"
-                              name="Accept"                data-endpoint="PUTapi-v1-mail-items--mail-item--mark-as-read"
+                              name="Accept"                data-endpoint="PUTapi-v1-mail-items--mail_item--mark-as-read"
                value="application/json"
                data-component="header">
     <br>
@@ -22648,22 +24242,22 @@ You can check the Dev Tools console for debugging information.</code></pre>
             </div>
                         <h4 class="fancy-heading-panel"><b>URL Parameters</b></h4>
                     <div style="padding-left: 28px; clear: unset;">
-                <b style="line-height: 2;"><code>mail-item</code></b>&nbsp;&nbsp;
+                <b style="line-height: 2;"><code>mail_item</code></b>&nbsp;&nbsp;
 <small>string</small>&nbsp;
  &nbsp;
                 <input type="text" style="display: none"
-                              name="mail-item"                data-endpoint="PUTapi-v1-mail-items--mail-item--mark-as-read"
-               value="architecto"
+                              name="mail_item"                data-endpoint="PUTapi-v1-mail-items--mail_item--mark-as-read"
+               value="47d8e301-47eb-47b3-9f34-6350a5cc0b73"
                data-component="url">
     <br>
-<p>Example: <code>architecto</code></p>
+<p>Example: <code>47d8e301-47eb-47b3-9f34-6350a5cc0b73</code></p>
             </div>
                     <div style="padding-left: 28px; clear: unset;">
                 <b style="line-height: 2;"><code>uuid</code></b>&nbsp;&nbsp;
 <small>string</small>&nbsp;
  &nbsp;
                 <input type="text" style="display: none"
-                              name="uuid"                data-endpoint="PUTapi-v1-mail-items--mail-item--mark-as-read"
+                              name="uuid"                data-endpoint="PUTapi-v1-mail-items--mail_item--mark-as-read"
                value="6ff8f7f6-1eb3-3525-be4a-3932c805afed"
                data-component="url">
     <br>
@@ -23011,7 +24605,7 @@ Chaque appel à cet endpoint crée une nouvelle entrée dans le dossier de trait
     --header "Content-Type: multipart/form-data" \
     --header "Accept: application/json" \
     --form "comment="Le document a été validé et envoyé au service comptabilité pour archivage.""\
-    --form "attachments[]=@C:\Users\pc\AppData\Local\Temp\php5AD9.tmp" </code></pre></div>
+    --form "attachments[]=@C:\Users\pc\AppData\Local\Temp\phpCDFF.tmp" </code></pre></div>
 
 
 <div class="javascript-example">
@@ -23838,8 +25432,8 @@ You can check the Dev Tools console for debugging information.</code></pre>
     --header "Content-Type: application/json" \
     --header "Accept: application/json" \
     --data "{
-    \"start_date\": \"2025-09-22T10:36:07\",
-    \"end_date\": \"2051-10-16\",
+    \"start_date\": \"2025-09-23T10:23:45\",
+    \"end_date\": \"2051-10-17\",
     \"status\": \"active\"
 }"
 </code></pre></div>
@@ -23856,8 +25450,8 @@ const headers = {
 };
 
 let body = {
-    "start_date": "2025-09-22T10:36:07",
-    "end_date": "2051-10-16",
+    "start_date": "2025-09-23T10:23:45",
+    "end_date": "2051-10-17",
     "status": "active"
 };
 
@@ -23966,10 +25560,10 @@ You can check the Dev Tools console for debugging information.</code></pre>
 <i>optional</i> &nbsp;
                 <input type="text" style="display: none"
                               name="start_date"                data-endpoint="GETapi-v1-dashboard-statistics"
-               value="2025-09-22T10:36:07"
+               value="2025-09-23T10:23:45"
                data-component="body">
     <br>
-<p>validation.date. Example: <code>2025-09-22T10:36:07</code></p>
+<p>validation.date. Example: <code>2025-09-23T10:23:45</code></p>
         </div>
                 <div style=" padding-left: 28px;  clear: unset;">
             <b style="line-height: 2;"><code>end_date</code></b>&nbsp;&nbsp;
@@ -23977,10 +25571,10 @@ You can check the Dev Tools console for debugging information.</code></pre>
 <i>optional</i> &nbsp;
                 <input type="text" style="display: none"
                               name="end_date"                data-endpoint="GETapi-v1-dashboard-statistics"
-               value="2051-10-16"
+               value="2051-10-17"
                data-component="body">
     <br>
-<p>validation.date validation.after_or_equal. Example: <code>2051-10-16</code></p>
+<p>validation.date validation.after_or_equal. Example: <code>2051-10-17</code></p>
         </div>
                 <div style=" padding-left: 28px;  clear: unset;">
             <b style="line-height: 2;"><code>status</code></b>&nbsp;&nbsp;
@@ -24888,7 +26482,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
     \"last_name\": \"architecto\",
     \"first_name\": \"architecto\",
     \"phone\": \"architecto\",
-    \"birthday\": \"1911-07-16\",
+    \"birthday\": \"1972-04-09\",
     \"email\": \"gbailey@example.net\",
     \"department_uuid\": \"architecto\",
     \"roles\": [
@@ -24912,7 +26506,7 @@ let body = {
     "last_name": "architecto",
     "first_name": "architecto",
     "phone": "architecto",
-    "birthday": "1911-07-16",
+    "birthday": "1972-04-09",
     "email": "gbailey@example.net",
     "department_uuid": "architecto",
     "roles": [
@@ -25078,10 +26672,10 @@ You can check the Dev Tools console for debugging information.</code></pre>
 <i>optional</i> &nbsp;
                 <input type="text" style="display: none"
                               name="birthday"                data-endpoint="PUTapi-v1-admin-users--user_uuid-"
-               value="1911-07-16"
+               value="1972-04-09"
                data-component="body">
     <br>
-<p>validation.before validation.after. Example: <code>1911-07-16</code></p>
+<p>validation.before validation.after. Example: <code>1972-04-09</code></p>
         </div>
                 <div style=" padding-left: 28px;  clear: unset;">
             <b style="line-height: 2;"><code>email</code></b>&nbsp;&nbsp;
@@ -25463,7 +27057,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
     \"marital_status\": \"single\",
     \"sex\": \"M\",
     \"address\": \"architecto\",
-    \"seniority\": \"2025-09-22T10:36:06\",
+    \"seniority\": \"2025-09-23T10:23:44\",
     \"picture_path\": \"n\",
     \"nationality\": \"g\",
     \"contact_person\": \"z\",
@@ -25499,7 +27093,7 @@ let body = {
     "marital_status": "single",
     "sex": "M",
     "address": "architecto",
-    "seniority": "2025-09-22T10:36:06",
+    "seniority": "2025-09-23T10:23:44",
     "picture_path": "n",
     "nationality": "g",
     "contact_person": "z",
@@ -25780,10 +27374,10 @@ Must be one of:
 <i>optional</i> &nbsp;
                 <input type="text" style="display: none"
                               name="seniority"                data-endpoint="POSTapi-v1-admin-users"
-               value="2025-09-22T10:36:06"
+               value="2025-09-23T10:23:44"
                data-component="body">
     <br>
-<p>validation.date. Example: <code>2025-09-22T10:36:06</code></p>
+<p>validation.date. Example: <code>2025-09-23T10:23:44</code></p>
         </div>
                 <div style=" padding-left: 28px;  clear: unset;">
             <b style="line-height: 2;"><code>picture_path</code></b>&nbsp;&nbsp;
@@ -26744,9 +28338,784 @@ You can check the Dev Tools console for debugging information.</code></pre>
         </div>
         </form>
 
-                <h1 id="visitor-management">Visitor Management</h1>
+                <h1 id="visit-management">Visit Management</h1>
 
     <p>Gestion des visites</p>
+
+                                <h2 id="visit-management-GETapi-v1-visits">GET api/v1/visits</h2>
+
+<p>
+</p>
+
+
+
+<span id="example-requests-GETapi-v1-visits">
+<blockquote>Example request:</blockquote>
+
+
+<div class="bash-example">
+    <pre><code class="language-bash">curl --request GET \
+    --get "http://127.0.0.1:8000/api/v1/visits" \
+    --header "Content-Type: application/json" \
+    --header "Accept: application/json"</code></pre></div>
+
+
+<div class="javascript-example">
+    <pre><code class="language-javascript">const url = new URL(
+    "http://127.0.0.1:8000/api/v1/visits"
+);
+
+const headers = {
+    "Content-Type": "application/json",
+    "Accept": "application/json",
+};
+
+fetch(url, {
+    method: "GET",
+    headers,
+}).then(response =&gt; response.json());</code></pre></div>
+
+</span>
+
+<span id="example-responses-GETapi-v1-visits">
+            <blockquote>
+            <p>Example response (401):</p>
+        </blockquote>
+                <details class="annotation">
+            <summary style="cursor: pointer;">
+                <small onclick="textContent = parentElement.parentElement.open ? 'Show headers' : 'Hide headers'">Show headers</small>
+            </summary>
+            <pre><code class="language-http">cache-control: no-cache, private
+content-type: application/json
+x-content-type-options: nosniff
+x-frame-options: DENY
+content-security-policy: default-src &#039;self&#039;;script-src &#039;self&#039;;style-src &#039;self&#039;;img-src &#039;self&#039; data: https://bpt001.s3.eu-central-003.backblazeb2.com;font-src &#039;self&#039;;connect-src &#039;self&#039;;frame-ancestors &#039;self&#039;;form-action &#039;self&#039;;object-src &#039;none&#039;;base-uri &#039;self&#039;;
+vary: Origin
+ </code></pre></details>         <pre>
+
+<code class="language-json" style="max-height: 300px;">{
+    &quot;message&quot;: &quot;Acc&egrave;s non autoris&eacute;. Veuillez vous authentifier.&quot;
+}</code>
+ </pre>
+    </span>
+<span id="execution-results-GETapi-v1-visits" hidden>
+    <blockquote>Received response<span
+                id="execution-response-status-GETapi-v1-visits"></span>:
+    </blockquote>
+    <pre class="json"><code id="execution-response-content-GETapi-v1-visits"
+      data-empty-response-text="<Empty response>" style="max-height: 400px;"></code></pre>
+</span>
+<span id="execution-error-GETapi-v1-visits" hidden>
+    <blockquote>Request failed with error:</blockquote>
+    <pre><code id="execution-error-message-GETapi-v1-visits">
+
+Tip: Check that you&#039;re properly connected to the network.
+If you&#039;re a maintainer of ths API, verify that your API is running and you&#039;ve enabled CORS.
+You can check the Dev Tools console for debugging information.</code></pre>
+</span>
+<form id="form-GETapi-v1-visits" data-method="GET"
+      data-path="api/v1/visits"
+      data-authed="0"
+      data-hasfiles="0"
+      data-isarraybody="0"
+      autocomplete="off"
+      onsubmit="event.preventDefault(); executeTryOut('GETapi-v1-visits', this);">
+    <h3>
+        Request&nbsp;&nbsp;&nbsp;
+                    <button type="button"
+                    style="background-color: #8fbcd4; padding: 5px 10px; border-radius: 5px; border-width: thin;"
+                    id="btn-tryout-GETapi-v1-visits"
+                    onclick="tryItOut('GETapi-v1-visits');">Try it out ⚡
+            </button>
+            <button type="button"
+                    style="background-color: #c97a7e; padding: 5px 10px; border-radius: 5px; border-width: thin;"
+                    id="btn-canceltryout-GETapi-v1-visits"
+                    onclick="cancelTryOut('GETapi-v1-visits');" hidden>Cancel 🛑
+            </button>&nbsp;&nbsp;
+            <button type="submit"
+                    style="background-color: #6ac174; padding: 5px 10px; border-radius: 5px; border-width: thin;"
+                    id="btn-executetryout-GETapi-v1-visits"
+                    data-initial-text="Send Request 💥"
+                    data-loading-text="⏱ Sending..."
+                    hidden>Send Request 💥
+            </button>
+            </h3>
+            <p>
+            <small class="badge badge-green">GET</small>
+            <b><code>api/v1/visits</code></b>
+        </p>
+                <h4 class="fancy-heading-panel"><b>Headers</b></h4>
+                                <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>Content-Type</code></b>&nbsp;&nbsp;
+&nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="Content-Type"                data-endpoint="GETapi-v1-visits"
+               value="application/json"
+               data-component="header">
+    <br>
+<p>Example: <code>application/json</code></p>
+            </div>
+                                <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>Accept</code></b>&nbsp;&nbsp;
+&nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="Accept"                data-endpoint="GETapi-v1-visits"
+               value="application/json"
+               data-component="header">
+    <br>
+<p>Example: <code>application/json</code></p>
+            </div>
+                        </form>
+
+                    <h2 id="visit-management-POSTapi-v1-visits">POST api/v1/visits</h2>
+
+<p>
+</p>
+
+
+
+<span id="example-requests-POSTapi-v1-visits">
+<blockquote>Example request:</blockquote>
+
+
+<div class="bash-example">
+    <pre><code class="language-bash">curl --request POST \
+    "http://127.0.0.1:8000/api/v1/visits" \
+    --header "Content-Type: application/json" \
+    --header "Accept: application/json" \
+    --data "{
+    \"visitor_id\": \"architecto\",
+    \"employee_visited_id\": \"architecto\",
+    \"purpose\": \"n\",
+    \"checkout_time\": \"2051-10-17\"
+}"
+</code></pre></div>
+
+
+<div class="javascript-example">
+    <pre><code class="language-javascript">const url = new URL(
+    "http://127.0.0.1:8000/api/v1/visits"
+);
+
+const headers = {
+    "Content-Type": "application/json",
+    "Accept": "application/json",
+};
+
+let body = {
+    "visitor_id": "architecto",
+    "employee_visited_id": "architecto",
+    "purpose": "n",
+    "checkout_time": "2051-10-17"
+};
+
+fetch(url, {
+    method: "POST",
+    headers,
+    body: JSON.stringify(body),
+}).then(response =&gt; response.json());</code></pre></div>
+
+</span>
+
+<span id="example-responses-POSTapi-v1-visits">
+</span>
+<span id="execution-results-POSTapi-v1-visits" hidden>
+    <blockquote>Received response<span
+                id="execution-response-status-POSTapi-v1-visits"></span>:
+    </blockquote>
+    <pre class="json"><code id="execution-response-content-POSTapi-v1-visits"
+      data-empty-response-text="<Empty response>" style="max-height: 400px;"></code></pre>
+</span>
+<span id="execution-error-POSTapi-v1-visits" hidden>
+    <blockquote>Request failed with error:</blockquote>
+    <pre><code id="execution-error-message-POSTapi-v1-visits">
+
+Tip: Check that you&#039;re properly connected to the network.
+If you&#039;re a maintainer of ths API, verify that your API is running and you&#039;ve enabled CORS.
+You can check the Dev Tools console for debugging information.</code></pre>
+</span>
+<form id="form-POSTapi-v1-visits" data-method="POST"
+      data-path="api/v1/visits"
+      data-authed="0"
+      data-hasfiles="0"
+      data-isarraybody="0"
+      autocomplete="off"
+      onsubmit="event.preventDefault(); executeTryOut('POSTapi-v1-visits', this);">
+    <h3>
+        Request&nbsp;&nbsp;&nbsp;
+                    <button type="button"
+                    style="background-color: #8fbcd4; padding: 5px 10px; border-radius: 5px; border-width: thin;"
+                    id="btn-tryout-POSTapi-v1-visits"
+                    onclick="tryItOut('POSTapi-v1-visits');">Try it out ⚡
+            </button>
+            <button type="button"
+                    style="background-color: #c97a7e; padding: 5px 10px; border-radius: 5px; border-width: thin;"
+                    id="btn-canceltryout-POSTapi-v1-visits"
+                    onclick="cancelTryOut('POSTapi-v1-visits');" hidden>Cancel 🛑
+            </button>&nbsp;&nbsp;
+            <button type="submit"
+                    style="background-color: #6ac174; padding: 5px 10px; border-radius: 5px; border-width: thin;"
+                    id="btn-executetryout-POSTapi-v1-visits"
+                    data-initial-text="Send Request 💥"
+                    data-loading-text="⏱ Sending..."
+                    hidden>Send Request 💥
+            </button>
+            </h3>
+            <p>
+            <small class="badge badge-black">POST</small>
+            <b><code>api/v1/visits</code></b>
+        </p>
+                <h4 class="fancy-heading-panel"><b>Headers</b></h4>
+                                <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>Content-Type</code></b>&nbsp;&nbsp;
+&nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="Content-Type"                data-endpoint="POSTapi-v1-visits"
+               value="application/json"
+               data-component="header">
+    <br>
+<p>Example: <code>application/json</code></p>
+            </div>
+                                <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>Accept</code></b>&nbsp;&nbsp;
+&nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="Accept"                data-endpoint="POSTapi-v1-visits"
+               value="application/json"
+               data-component="header">
+    <br>
+<p>Example: <code>application/json</code></p>
+            </div>
+                                <h4 class="fancy-heading-panel"><b>Body Parameters</b></h4>
+        <div style=" padding-left: 28px;  clear: unset;">
+            <b style="line-height: 2;"><code>visitor_id</code></b>&nbsp;&nbsp;
+<small>string</small>&nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="visitor_id"                data-endpoint="POSTapi-v1-visits"
+               value="architecto"
+               data-component="body">
+    <br>
+<p>The <code>id</code> of an existing record in the visitors table. Example: <code>architecto</code></p>
+        </div>
+                <div style=" padding-left: 28px;  clear: unset;">
+            <b style="line-height: 2;"><code>employee_visited_id</code></b>&nbsp;&nbsp;
+<small>string</small>&nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="employee_visited_id"                data-endpoint="POSTapi-v1-visits"
+               value="architecto"
+               data-component="body">
+    <br>
+<p>The <code>id</code> of an existing record in the employees table. Example: <code>architecto</code></p>
+        </div>
+                <div style=" padding-left: 28px;  clear: unset;">
+            <b style="line-height: 2;"><code>purpose</code></b>&nbsp;&nbsp;
+<small>string</small>&nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="purpose"                data-endpoint="POSTapi-v1-visits"
+               value="n"
+               data-component="body">
+    <br>
+<p>validation.max. Example: <code>n</code></p>
+        </div>
+                <div style=" padding-left: 28px;  clear: unset;">
+            <b style="line-height: 2;"><code>checkin_time</code></b>&nbsp;&nbsp;
+<small>string</small>&nbsp;
+<i>optional</i> &nbsp;
+                <input type="text" style="display: none"
+                              name="checkin_time"                data-endpoint="POSTapi-v1-visits"
+               value=""
+               data-component="body">
+    <br>
+
+        </div>
+                <div style=" padding-left: 28px;  clear: unset;">
+            <b style="line-height: 2;"><code>checkout_time</code></b>&nbsp;&nbsp;
+<small>string</small>&nbsp;
+<i>optional</i> &nbsp;
+                <input type="text" style="display: none"
+                              name="checkout_time"                data-endpoint="POSTapi-v1-visits"
+               value="2051-10-17"
+               data-component="body">
+    <br>
+<p>validation.after_or_equal. Example: <code>2051-10-17</code></p>
+        </div>
+                <div style=" padding-left: 28px;  clear: unset;">
+            <b style="line-height: 2;"><code>status</code></b>&nbsp;&nbsp;
+<small>string</small>&nbsp;
+<i>optional</i> &nbsp;
+                <input type="text" style="display: none"
+                              name="status"                data-endpoint="POSTapi-v1-visits"
+               value=""
+               data-component="body">
+    <br>
+
+        </div>
+        </form>
+
+                    <h2 id="visit-management-GETapi-v1-visits--uuid-">GET api/v1/visits/{uuid}</h2>
+
+<p>
+</p>
+
+
+
+<span id="example-requests-GETapi-v1-visits--uuid-">
+<blockquote>Example request:</blockquote>
+
+
+<div class="bash-example">
+    <pre><code class="language-bash">curl --request GET \
+    --get "http://127.0.0.1:8000/api/v1/visits/6ff8f7f6-1eb3-3525-be4a-3932c805afed" \
+    --header "Content-Type: application/json" \
+    --header "Accept: application/json"</code></pre></div>
+
+
+<div class="javascript-example">
+    <pre><code class="language-javascript">const url = new URL(
+    "http://127.0.0.1:8000/api/v1/visits/6ff8f7f6-1eb3-3525-be4a-3932c805afed"
+);
+
+const headers = {
+    "Content-Type": "application/json",
+    "Accept": "application/json",
+};
+
+fetch(url, {
+    method: "GET",
+    headers,
+}).then(response =&gt; response.json());</code></pre></div>
+
+</span>
+
+<span id="example-responses-GETapi-v1-visits--uuid-">
+            <blockquote>
+            <p>Example response (401):</p>
+        </blockquote>
+                <details class="annotation">
+            <summary style="cursor: pointer;">
+                <small onclick="textContent = parentElement.parentElement.open ? 'Show headers' : 'Hide headers'">Show headers</small>
+            </summary>
+            <pre><code class="language-http">cache-control: no-cache, private
+content-type: application/json
+x-content-type-options: nosniff
+x-frame-options: DENY
+content-security-policy: default-src &#039;self&#039;;script-src &#039;self&#039;;style-src &#039;self&#039;;img-src &#039;self&#039; data: https://bpt001.s3.eu-central-003.backblazeb2.com;font-src &#039;self&#039;;connect-src &#039;self&#039;;frame-ancestors &#039;self&#039;;form-action &#039;self&#039;;object-src &#039;none&#039;;base-uri &#039;self&#039;;
+vary: Origin
+ </code></pre></details>         <pre>
+
+<code class="language-json" style="max-height: 300px;">{
+    &quot;message&quot;: &quot;Acc&egrave;s non autoris&eacute;. Veuillez vous authentifier.&quot;
+}</code>
+ </pre>
+    </span>
+<span id="execution-results-GETapi-v1-visits--uuid-" hidden>
+    <blockquote>Received response<span
+                id="execution-response-status-GETapi-v1-visits--uuid-"></span>:
+    </blockquote>
+    <pre class="json"><code id="execution-response-content-GETapi-v1-visits--uuid-"
+      data-empty-response-text="<Empty response>" style="max-height: 400px;"></code></pre>
+</span>
+<span id="execution-error-GETapi-v1-visits--uuid-" hidden>
+    <blockquote>Request failed with error:</blockquote>
+    <pre><code id="execution-error-message-GETapi-v1-visits--uuid-">
+
+Tip: Check that you&#039;re properly connected to the network.
+If you&#039;re a maintainer of ths API, verify that your API is running and you&#039;ve enabled CORS.
+You can check the Dev Tools console for debugging information.</code></pre>
+</span>
+<form id="form-GETapi-v1-visits--uuid-" data-method="GET"
+      data-path="api/v1/visits/{uuid}"
+      data-authed="0"
+      data-hasfiles="0"
+      data-isarraybody="0"
+      autocomplete="off"
+      onsubmit="event.preventDefault(); executeTryOut('GETapi-v1-visits--uuid-', this);">
+    <h3>
+        Request&nbsp;&nbsp;&nbsp;
+                    <button type="button"
+                    style="background-color: #8fbcd4; padding: 5px 10px; border-radius: 5px; border-width: thin;"
+                    id="btn-tryout-GETapi-v1-visits--uuid-"
+                    onclick="tryItOut('GETapi-v1-visits--uuid-');">Try it out ⚡
+            </button>
+            <button type="button"
+                    style="background-color: #c97a7e; padding: 5px 10px; border-radius: 5px; border-width: thin;"
+                    id="btn-canceltryout-GETapi-v1-visits--uuid-"
+                    onclick="cancelTryOut('GETapi-v1-visits--uuid-');" hidden>Cancel 🛑
+            </button>&nbsp;&nbsp;
+            <button type="submit"
+                    style="background-color: #6ac174; padding: 5px 10px; border-radius: 5px; border-width: thin;"
+                    id="btn-executetryout-GETapi-v1-visits--uuid-"
+                    data-initial-text="Send Request 💥"
+                    data-loading-text="⏱ Sending..."
+                    hidden>Send Request 💥
+            </button>
+            </h3>
+            <p>
+            <small class="badge badge-green">GET</small>
+            <b><code>api/v1/visits/{uuid}</code></b>
+        </p>
+                <h4 class="fancy-heading-panel"><b>Headers</b></h4>
+                                <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>Content-Type</code></b>&nbsp;&nbsp;
+&nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="Content-Type"                data-endpoint="GETapi-v1-visits--uuid-"
+               value="application/json"
+               data-component="header">
+    <br>
+<p>Example: <code>application/json</code></p>
+            </div>
+                                <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>Accept</code></b>&nbsp;&nbsp;
+&nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="Accept"                data-endpoint="GETapi-v1-visits--uuid-"
+               value="application/json"
+               data-component="header">
+    <br>
+<p>Example: <code>application/json</code></p>
+            </div>
+                        <h4 class="fancy-heading-panel"><b>URL Parameters</b></h4>
+                    <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>uuid</code></b>&nbsp;&nbsp;
+<small>string</small>&nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="uuid"                data-endpoint="GETapi-v1-visits--uuid-"
+               value="6ff8f7f6-1eb3-3525-be4a-3932c805afed"
+               data-component="url">
+    <br>
+<p>Example: <code>6ff8f7f6-1eb3-3525-be4a-3932c805afed</code></p>
+            </div>
+                    </form>
+
+                    <h2 id="visit-management-PUTapi-v1-visits--uuid-">PUT api/v1/visits/{uuid}</h2>
+
+<p>
+</p>
+
+
+
+<span id="example-requests-PUTapi-v1-visits--uuid-">
+<blockquote>Example request:</blockquote>
+
+
+<div class="bash-example">
+    <pre><code class="language-bash">curl --request PUT \
+    "http://127.0.0.1:8000/api/v1/visits/6ff8f7f6-1eb3-3525-be4a-3932c805afed" \
+    --header "Content-Type: application/json" \
+    --header "Accept: application/json" \
+    --data "{
+    \"employee_visited_id\": \"architecto\",
+    \"purpose\": \"n\",
+    \"checkin_time\": \"2025-09-23T10:23:45\",
+    \"checkout_time\": \"2051-10-17\"
+}"
+</code></pre></div>
+
+
+<div class="javascript-example">
+    <pre><code class="language-javascript">const url = new URL(
+    "http://127.0.0.1:8000/api/v1/visits/6ff8f7f6-1eb3-3525-be4a-3932c805afed"
+);
+
+const headers = {
+    "Content-Type": "application/json",
+    "Accept": "application/json",
+};
+
+let body = {
+    "employee_visited_id": "architecto",
+    "purpose": "n",
+    "checkin_time": "2025-09-23T10:23:45",
+    "checkout_time": "2051-10-17"
+};
+
+fetch(url, {
+    method: "PUT",
+    headers,
+    body: JSON.stringify(body),
+}).then(response =&gt; response.json());</code></pre></div>
+
+</span>
+
+<span id="example-responses-PUTapi-v1-visits--uuid-">
+</span>
+<span id="execution-results-PUTapi-v1-visits--uuid-" hidden>
+    <blockquote>Received response<span
+                id="execution-response-status-PUTapi-v1-visits--uuid-"></span>:
+    </blockquote>
+    <pre class="json"><code id="execution-response-content-PUTapi-v1-visits--uuid-"
+      data-empty-response-text="<Empty response>" style="max-height: 400px;"></code></pre>
+</span>
+<span id="execution-error-PUTapi-v1-visits--uuid-" hidden>
+    <blockquote>Request failed with error:</blockquote>
+    <pre><code id="execution-error-message-PUTapi-v1-visits--uuid-">
+
+Tip: Check that you&#039;re properly connected to the network.
+If you&#039;re a maintainer of ths API, verify that your API is running and you&#039;ve enabled CORS.
+You can check the Dev Tools console for debugging information.</code></pre>
+</span>
+<form id="form-PUTapi-v1-visits--uuid-" data-method="PUT"
+      data-path="api/v1/visits/{uuid}"
+      data-authed="0"
+      data-hasfiles="0"
+      data-isarraybody="0"
+      autocomplete="off"
+      onsubmit="event.preventDefault(); executeTryOut('PUTapi-v1-visits--uuid-', this);">
+    <h3>
+        Request&nbsp;&nbsp;&nbsp;
+                    <button type="button"
+                    style="background-color: #8fbcd4; padding: 5px 10px; border-radius: 5px; border-width: thin;"
+                    id="btn-tryout-PUTapi-v1-visits--uuid-"
+                    onclick="tryItOut('PUTapi-v1-visits--uuid-');">Try it out ⚡
+            </button>
+            <button type="button"
+                    style="background-color: #c97a7e; padding: 5px 10px; border-radius: 5px; border-width: thin;"
+                    id="btn-canceltryout-PUTapi-v1-visits--uuid-"
+                    onclick="cancelTryOut('PUTapi-v1-visits--uuid-');" hidden>Cancel 🛑
+            </button>&nbsp;&nbsp;
+            <button type="submit"
+                    style="background-color: #6ac174; padding: 5px 10px; border-radius: 5px; border-width: thin;"
+                    id="btn-executetryout-PUTapi-v1-visits--uuid-"
+                    data-initial-text="Send Request 💥"
+                    data-loading-text="⏱ Sending..."
+                    hidden>Send Request 💥
+            </button>
+            </h3>
+            <p>
+            <small class="badge badge-darkblue">PUT</small>
+            <b><code>api/v1/visits/{uuid}</code></b>
+        </p>
+            <p>
+            <small class="badge badge-purple">PATCH</small>
+            <b><code>api/v1/visits/{uuid}</code></b>
+        </p>
+                <h4 class="fancy-heading-panel"><b>Headers</b></h4>
+                                <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>Content-Type</code></b>&nbsp;&nbsp;
+&nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="Content-Type"                data-endpoint="PUTapi-v1-visits--uuid-"
+               value="application/json"
+               data-component="header">
+    <br>
+<p>Example: <code>application/json</code></p>
+            </div>
+                                <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>Accept</code></b>&nbsp;&nbsp;
+&nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="Accept"                data-endpoint="PUTapi-v1-visits--uuid-"
+               value="application/json"
+               data-component="header">
+    <br>
+<p>Example: <code>application/json</code></p>
+            </div>
+                        <h4 class="fancy-heading-panel"><b>URL Parameters</b></h4>
+                    <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>uuid</code></b>&nbsp;&nbsp;
+<small>string</small>&nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="uuid"                data-endpoint="PUTapi-v1-visits--uuid-"
+               value="6ff8f7f6-1eb3-3525-be4a-3932c805afed"
+               data-component="url">
+    <br>
+<p>Example: <code>6ff8f7f6-1eb3-3525-be4a-3932c805afed</code></p>
+            </div>
+                            <h4 class="fancy-heading-panel"><b>Body Parameters</b></h4>
+        <div style=" padding-left: 28px;  clear: unset;">
+            <b style="line-height: 2;"><code>employee_visited_id</code></b>&nbsp;&nbsp;
+<small>string</small>&nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="employee_visited_id"                data-endpoint="PUTapi-v1-visits--uuid-"
+               value="architecto"
+               data-component="body">
+    <br>
+<p>The <code>id</code> of an existing record in the employees table. Example: <code>architecto</code></p>
+        </div>
+                <div style=" padding-left: 28px;  clear: unset;">
+            <b style="line-height: 2;"><code>purpose</code></b>&nbsp;&nbsp;
+<small>string</small>&nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="purpose"                data-endpoint="PUTapi-v1-visits--uuid-"
+               value="n"
+               data-component="body">
+    <br>
+<p>validation.max. Example: <code>n</code></p>
+        </div>
+                <div style=" padding-left: 28px;  clear: unset;">
+            <b style="line-height: 2;"><code>checkin_time</code></b>&nbsp;&nbsp;
+<small>string</small>&nbsp;
+<i>optional</i> &nbsp;
+                <input type="text" style="display: none"
+                              name="checkin_time"                data-endpoint="PUTapi-v1-visits--uuid-"
+               value="2025-09-23T10:23:45"
+               data-component="body">
+    <br>
+<p>validation.date. Example: <code>2025-09-23T10:23:45</code></p>
+        </div>
+                <div style=" padding-left: 28px;  clear: unset;">
+            <b style="line-height: 2;"><code>checkout_time</code></b>&nbsp;&nbsp;
+<small>string</small>&nbsp;
+<i>optional</i> &nbsp;
+                <input type="text" style="display: none"
+                              name="checkout_time"                data-endpoint="PUTapi-v1-visits--uuid-"
+               value="2051-10-17"
+               data-component="body">
+    <br>
+<p>validation.date validation.after_or_equal. Example: <code>2051-10-17</code></p>
+        </div>
+                <div style=" padding-left: 28px;  clear: unset;">
+            <b style="line-height: 2;"><code>status</code></b>&nbsp;&nbsp;
+<small>string</small>&nbsp;
+<i>optional</i> &nbsp;
+                <input type="text" style="display: none"
+                              name="status"                data-endpoint="PUTapi-v1-visits--uuid-"
+               value=""
+               data-component="body">
+    <br>
+
+        </div>
+        </form>
+
+                    <h2 id="visit-management-DELETEapi-v1-visits--uuid-">DELETE api/v1/visits/{uuid}</h2>
+
+<p>
+</p>
+
+
+
+<span id="example-requests-DELETEapi-v1-visits--uuid-">
+<blockquote>Example request:</blockquote>
+
+
+<div class="bash-example">
+    <pre><code class="language-bash">curl --request DELETE \
+    "http://127.0.0.1:8000/api/v1/visits/6ff8f7f6-1eb3-3525-be4a-3932c805afed" \
+    --header "Content-Type: application/json" \
+    --header "Accept: application/json"</code></pre></div>
+
+
+<div class="javascript-example">
+    <pre><code class="language-javascript">const url = new URL(
+    "http://127.0.0.1:8000/api/v1/visits/6ff8f7f6-1eb3-3525-be4a-3932c805afed"
+);
+
+const headers = {
+    "Content-Type": "application/json",
+    "Accept": "application/json",
+};
+
+fetch(url, {
+    method: "DELETE",
+    headers,
+}).then(response =&gt; response.json());</code></pre></div>
+
+</span>
+
+<span id="example-responses-DELETEapi-v1-visits--uuid-">
+</span>
+<span id="execution-results-DELETEapi-v1-visits--uuid-" hidden>
+    <blockquote>Received response<span
+                id="execution-response-status-DELETEapi-v1-visits--uuid-"></span>:
+    </blockquote>
+    <pre class="json"><code id="execution-response-content-DELETEapi-v1-visits--uuid-"
+      data-empty-response-text="<Empty response>" style="max-height: 400px;"></code></pre>
+</span>
+<span id="execution-error-DELETEapi-v1-visits--uuid-" hidden>
+    <blockquote>Request failed with error:</blockquote>
+    <pre><code id="execution-error-message-DELETEapi-v1-visits--uuid-">
+
+Tip: Check that you&#039;re properly connected to the network.
+If you&#039;re a maintainer of ths API, verify that your API is running and you&#039;ve enabled CORS.
+You can check the Dev Tools console for debugging information.</code></pre>
+</span>
+<form id="form-DELETEapi-v1-visits--uuid-" data-method="DELETE"
+      data-path="api/v1/visits/{uuid}"
+      data-authed="0"
+      data-hasfiles="0"
+      data-isarraybody="0"
+      autocomplete="off"
+      onsubmit="event.preventDefault(); executeTryOut('DELETEapi-v1-visits--uuid-', this);">
+    <h3>
+        Request&nbsp;&nbsp;&nbsp;
+                    <button type="button"
+                    style="background-color: #8fbcd4; padding: 5px 10px; border-radius: 5px; border-width: thin;"
+                    id="btn-tryout-DELETEapi-v1-visits--uuid-"
+                    onclick="tryItOut('DELETEapi-v1-visits--uuid-');">Try it out ⚡
+            </button>
+            <button type="button"
+                    style="background-color: #c97a7e; padding: 5px 10px; border-radius: 5px; border-width: thin;"
+                    id="btn-canceltryout-DELETEapi-v1-visits--uuid-"
+                    onclick="cancelTryOut('DELETEapi-v1-visits--uuid-');" hidden>Cancel 🛑
+            </button>&nbsp;&nbsp;
+            <button type="submit"
+                    style="background-color: #6ac174; padding: 5px 10px; border-radius: 5px; border-width: thin;"
+                    id="btn-executetryout-DELETEapi-v1-visits--uuid-"
+                    data-initial-text="Send Request 💥"
+                    data-loading-text="⏱ Sending..."
+                    hidden>Send Request 💥
+            </button>
+            </h3>
+            <p>
+            <small class="badge badge-red">DELETE</small>
+            <b><code>api/v1/visits/{uuid}</code></b>
+        </p>
+                <h4 class="fancy-heading-panel"><b>Headers</b></h4>
+                                <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>Content-Type</code></b>&nbsp;&nbsp;
+&nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="Content-Type"                data-endpoint="DELETEapi-v1-visits--uuid-"
+               value="application/json"
+               data-component="header">
+    <br>
+<p>Example: <code>application/json</code></p>
+            </div>
+                                <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>Accept</code></b>&nbsp;&nbsp;
+&nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="Accept"                data-endpoint="DELETEapi-v1-visits--uuid-"
+               value="application/json"
+               data-component="header">
+    <br>
+<p>Example: <code>application/json</code></p>
+            </div>
+                        <h4 class="fancy-heading-panel"><b>URL Parameters</b></h4>
+                    <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>uuid</code></b>&nbsp;&nbsp;
+<small>string</small>&nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="uuid"                data-endpoint="DELETEapi-v1-visits--uuid-"
+               value="6ff8f7f6-1eb3-3525-be4a-3932c805afed"
+               data-component="url">
+    <br>
+<p>Example: <code>6ff8f7f6-1eb3-3525-be4a-3932c805afed</code></p>
+            </div>
+                    </form>
+
+                <h1 id="visitor-management">Visitor Management</h1>
+
+    
 
                                 <h2 id="visitor-management-GETapi-v1-visitors">Gestion des visiteurs
 Liste des visiteurs</h2>
@@ -27390,2641 +29759,6 @@ You can check the Dev Tools console for debugging information.</code></pre>
                data-component="url">
     <br>
 <p>Visitor required l'instance du visiteur. Example: <code>architecto</code></p>
-            </div>
-                    </form>
-
-                    <h2 id="visitor-management-GETapi-v1-visits">Liste des visites</h2>
-
-<p>
-<small class="badge badge-darkred">requires authentication</small>
-</p>
-
-
-
-<span id="example-requests-GETapi-v1-visits">
-<blockquote>Example request:</blockquote>
-
-
-<div class="bash-example">
-    <pre><code class="language-bash">curl --request GET \
-    --get "http://127.0.0.1:8000/api/v1/visits?page=16&amp;limit=16&amp;search=architecto" \
-    --header "Content-Type: application/json" \
-    --header "Accept: application/json"</code></pre></div>
-
-
-<div class="javascript-example">
-    <pre><code class="language-javascript">const url = new URL(
-    "http://127.0.0.1:8000/api/v1/visits"
-);
-
-const params = {
-    "page": "16",
-    "limit": "16",
-    "search": "architecto",
-};
-Object.keys(params)
-    .forEach(key =&gt; url.searchParams.append(key, params[key]));
-
-const headers = {
-    "Content-Type": "application/json",
-    "Accept": "application/json",
-};
-
-fetch(url, {
-    method: "GET",
-    headers,
-}).then(response =&gt; response.json());</code></pre></div>
-
-</span>
-
-<span id="example-responses-GETapi-v1-visits">
-            <blockquote>
-            <p>Example response (200):</p>
-        </blockquote>
-                <pre>
-
-<code class="language-json" style="max-height: 300px;">{ &quot;success&quot;: true, &quot;message&quot;: &quot;Liste des visites&quot;, &quot;data&quot;: [...] }</code>
- </pre>
-    </span>
-<span id="execution-results-GETapi-v1-visits" hidden>
-    <blockquote>Received response<span
-                id="execution-response-status-GETapi-v1-visits"></span>:
-    </blockquote>
-    <pre class="json"><code id="execution-response-content-GETapi-v1-visits"
-      data-empty-response-text="<Empty response>" style="max-height: 400px;"></code></pre>
-</span>
-<span id="execution-error-GETapi-v1-visits" hidden>
-    <blockquote>Request failed with error:</blockquote>
-    <pre><code id="execution-error-message-GETapi-v1-visits">
-
-Tip: Check that you&#039;re properly connected to the network.
-If you&#039;re a maintainer of ths API, verify that your API is running and you&#039;ve enabled CORS.
-You can check the Dev Tools console for debugging information.</code></pre>
-</span>
-<form id="form-GETapi-v1-visits" data-method="GET"
-      data-path="api/v1/visits"
-      data-authed="1"
-      data-hasfiles="0"
-      data-isarraybody="0"
-      autocomplete="off"
-      onsubmit="event.preventDefault(); executeTryOut('GETapi-v1-visits', this);">
-    <h3>
-        Request&nbsp;&nbsp;&nbsp;
-                    <button type="button"
-                    style="background-color: #8fbcd4; padding: 5px 10px; border-radius: 5px; border-width: thin;"
-                    id="btn-tryout-GETapi-v1-visits"
-                    onclick="tryItOut('GETapi-v1-visits');">Try it out ⚡
-            </button>
-            <button type="button"
-                    style="background-color: #c97a7e; padding: 5px 10px; border-radius: 5px; border-width: thin;"
-                    id="btn-canceltryout-GETapi-v1-visits"
-                    onclick="cancelTryOut('GETapi-v1-visits');" hidden>Cancel 🛑
-            </button>&nbsp;&nbsp;
-            <button type="submit"
-                    style="background-color: #6ac174; padding: 5px 10px; border-radius: 5px; border-width: thin;"
-                    id="btn-executetryout-GETapi-v1-visits"
-                    data-initial-text="Send Request 💥"
-                    data-loading-text="⏱ Sending..."
-                    hidden>Send Request 💥
-            </button>
-            </h3>
-            <p>
-            <small class="badge badge-green">GET</small>
-            <b><code>api/v1/visits</code></b>
-        </p>
-                <h4 class="fancy-heading-panel"><b>Headers</b></h4>
-                                <div style="padding-left: 28px; clear: unset;">
-                <b style="line-height: 2;"><code>Content-Type</code></b>&nbsp;&nbsp;
-&nbsp;
- &nbsp;
-                <input type="text" style="display: none"
-                              name="Content-Type"                data-endpoint="GETapi-v1-visits"
-               value="application/json"
-               data-component="header">
-    <br>
-<p>Example: <code>application/json</code></p>
-            </div>
-                                <div style="padding-left: 28px; clear: unset;">
-                <b style="line-height: 2;"><code>Accept</code></b>&nbsp;&nbsp;
-&nbsp;
- &nbsp;
-                <input type="text" style="display: none"
-                              name="Accept"                data-endpoint="GETapi-v1-visits"
-               value="application/json"
-               data-component="header">
-    <br>
-<p>Example: <code>application/json</code></p>
-            </div>
-                            <h4 class="fancy-heading-panel"><b>Query Parameters</b></h4>
-                                    <div style="padding-left: 28px; clear: unset;">
-                <b style="line-height: 2;"><code>page</code></b>&nbsp;&nbsp;
-<small>integer</small>&nbsp;
-<i>optional</i> &nbsp;
-                <input type="number" style="display: none"
-               step="any"               name="page"                data-endpoint="GETapi-v1-visits"
-               value="16"
-               data-component="query">
-    <br>
-<p>nullable Page actuelle. Exemple: 1 Example: <code>16</code></p>
-            </div>
-                                    <div style="padding-left: 28px; clear: unset;">
-                <b style="line-height: 2;"><code>limit</code></b>&nbsp;&nbsp;
-<small>integer</small>&nbsp;
-<i>optional</i> &nbsp;
-                <input type="number" style="display: none"
-               step="any"               name="limit"                data-endpoint="GETapi-v1-visits"
-               value="16"
-               data-component="query">
-    <br>
-<p>nullable Nombre d'éléments par page. Exemple: 10 Example: <code>16</code></p>
-            </div>
-                                    <div style="padding-left: 28px; clear: unset;">
-                <b style="line-height: 2;"><code>search</code></b>&nbsp;&nbsp;
-<small>string</small>&nbsp;
-<i>optional</i> &nbsp;
-                <input type="text" style="display: none"
-                              name="search"                data-endpoint="GETapi-v1-visits"
-               value="architecto"
-               data-component="query">
-    <br>
-<p>nullable Recherche par motif ou nom du visiteur. Exemple: &quot;Réunion&quot; Example: <code>architecto</code></p>
-            </div>
-                </form>
-
-                    <h2 id="visitor-management-POSTapi-v1-visits">Créer une nouvelle visite</h2>
-
-<p>
-<small class="badge badge-darkred">requires authentication</small>
-</p>
-
-
-
-<span id="example-requests-POSTapi-v1-visits">
-<blockquote>Example request:</blockquote>
-
-
-<div class="bash-example">
-    <pre><code class="language-bash">curl --request POST \
-    "http://127.0.0.1:8000/api/v1/visits" \
-    --header "Content-Type: application/json" \
-    --header "Accept: application/json" \
-    --data "{
-    \"visitor_id\": \"architecto\",
-    \"employee_visited_id\": \"architecto\",
-    \"purpose\": \"architecto\",
-    \"checkin_time\": \"architecto\",
-    \"checkout_time\": \"architecto\",
-    \"status\": \"architecto\",
-    \"visitor_uuid\": \"6ff8f7f6-1eb3-3525-be4a-3932c805afed\",
-    \"employee_visited_uuid\": \"6ff8f7f6-1eb3-3525-be4a-3932c805afed\"
-}"
-</code></pre></div>
-
-
-<div class="javascript-example">
-    <pre><code class="language-javascript">const url = new URL(
-    "http://127.0.0.1:8000/api/v1/visits"
-);
-
-const headers = {
-    "Content-Type": "application/json",
-    "Accept": "application/json",
-};
-
-let body = {
-    "visitor_id": "architecto",
-    "employee_visited_id": "architecto",
-    "purpose": "architecto",
-    "checkin_time": "architecto",
-    "checkout_time": "architecto",
-    "status": "architecto",
-    "visitor_uuid": "6ff8f7f6-1eb3-3525-be4a-3932c805afed",
-    "employee_visited_uuid": "6ff8f7f6-1eb3-3525-be4a-3932c805afed"
-};
-
-fetch(url, {
-    method: "POST",
-    headers,
-    body: JSON.stringify(body),
-}).then(response =&gt; response.json());</code></pre></div>
-
-</span>
-
-<span id="example-responses-POSTapi-v1-visits">
-            <blockquote>
-            <p>Example response (201):</p>
-        </blockquote>
-                <pre>
-
-<code class="language-json" style="max-height: 300px;">{ &quot;success&quot;: true, &quot;message&quot;: &quot;Visite cr&eacute;&eacute;e&quot;, &quot;data&quot;: {...} }</code>
- </pre>
-    </span>
-<span id="execution-results-POSTapi-v1-visits" hidden>
-    <blockquote>Received response<span
-                id="execution-response-status-POSTapi-v1-visits"></span>:
-    </blockquote>
-    <pre class="json"><code id="execution-response-content-POSTapi-v1-visits"
-      data-empty-response-text="<Empty response>" style="max-height: 400px;"></code></pre>
-</span>
-<span id="execution-error-POSTapi-v1-visits" hidden>
-    <blockquote>Request failed with error:</blockquote>
-    <pre><code id="execution-error-message-POSTapi-v1-visits">
-
-Tip: Check that you&#039;re properly connected to the network.
-If you&#039;re a maintainer of ths API, verify that your API is running and you&#039;ve enabled CORS.
-You can check the Dev Tools console for debugging information.</code></pre>
-</span>
-<form id="form-POSTapi-v1-visits" data-method="POST"
-      data-path="api/v1/visits"
-      data-authed="1"
-      data-hasfiles="0"
-      data-isarraybody="0"
-      autocomplete="off"
-      onsubmit="event.preventDefault(); executeTryOut('POSTapi-v1-visits', this);">
-    <h3>
-        Request&nbsp;&nbsp;&nbsp;
-                    <button type="button"
-                    style="background-color: #8fbcd4; padding: 5px 10px; border-radius: 5px; border-width: thin;"
-                    id="btn-tryout-POSTapi-v1-visits"
-                    onclick="tryItOut('POSTapi-v1-visits');">Try it out ⚡
-            </button>
-            <button type="button"
-                    style="background-color: #c97a7e; padding: 5px 10px; border-radius: 5px; border-width: thin;"
-                    id="btn-canceltryout-POSTapi-v1-visits"
-                    onclick="cancelTryOut('POSTapi-v1-visits');" hidden>Cancel 🛑
-            </button>&nbsp;&nbsp;
-            <button type="submit"
-                    style="background-color: #6ac174; padding: 5px 10px; border-radius: 5px; border-width: thin;"
-                    id="btn-executetryout-POSTapi-v1-visits"
-                    data-initial-text="Send Request 💥"
-                    data-loading-text="⏱ Sending..."
-                    hidden>Send Request 💥
-            </button>
-            </h3>
-            <p>
-            <small class="badge badge-black">POST</small>
-            <b><code>api/v1/visits</code></b>
-        </p>
-                <h4 class="fancy-heading-panel"><b>Headers</b></h4>
-                                <div style="padding-left: 28px; clear: unset;">
-                <b style="line-height: 2;"><code>Content-Type</code></b>&nbsp;&nbsp;
-&nbsp;
- &nbsp;
-                <input type="text" style="display: none"
-                              name="Content-Type"                data-endpoint="POSTapi-v1-visits"
-               value="application/json"
-               data-component="header">
-    <br>
-<p>Example: <code>application/json</code></p>
-            </div>
-                                <div style="padding-left: 28px; clear: unset;">
-                <b style="line-height: 2;"><code>Accept</code></b>&nbsp;&nbsp;
-&nbsp;
- &nbsp;
-                <input type="text" style="display: none"
-                              name="Accept"                data-endpoint="POSTapi-v1-visits"
-               value="application/json"
-               data-component="header">
-    <br>
-<p>Example: <code>application/json</code></p>
-            </div>
-                                <h4 class="fancy-heading-panel"><b>Body Parameters</b></h4>
-        <div style=" padding-left: 28px;  clear: unset;">
-            <b style="line-height: 2;"><code>visitor_id</code></b>&nbsp;&nbsp;
-<small>string</small>&nbsp;
- &nbsp;
-                <input type="text" style="display: none"
-                              name="visitor_id"                data-endpoint="POSTapi-v1-visits"
-               value="architecto"
-               data-component="body">
-    <br>
-<p>The <code>id</code> of an existing record in the visitors table. Example: <code>architecto</code></p>
-        </div>
-                <div style=" padding-left: 28px;  clear: unset;">
-            <b style="line-height: 2;"><code>employee_visited_id</code></b>&nbsp;&nbsp;
-<small>string</small>&nbsp;
- &nbsp;
-                <input type="text" style="display: none"
-                              name="employee_visited_id"                data-endpoint="POSTapi-v1-visits"
-               value="architecto"
-               data-component="body">
-    <br>
-<p>The <code>id</code> of an existing record in the employees table. Example: <code>architecto</code></p>
-        </div>
-                <div style=" padding-left: 28px;  clear: unset;">
-            <b style="line-height: 2;"><code>purpose</code></b>&nbsp;&nbsp;
-<small>string</small>&nbsp;
- &nbsp;
-                <input type="text" style="display: none"
-                              name="purpose"                data-endpoint="POSTapi-v1-visits"
-               value="architecto"
-               data-component="body">
-    <br>
-<p>Motif de la visite. Exemple: &quot;Réunion&quot; Example: <code>architecto</code></p>
-        </div>
-                <div style=" padding-left: 28px;  clear: unset;">
-            <b style="line-height: 2;"><code>checkin_time</code></b>&nbsp;&nbsp;
-<small>datetime</small>&nbsp;
-<i>optional</i> &nbsp;
-                <input type="text" style="display: none"
-                              name="checkin_time"                data-endpoint="POSTapi-v1-visits"
-               value="architecto"
-               data-component="body">
-    <br>
-<p>nullable Date et heure de l'arrivée. Exemple: &quot;2025-09-22 11:22:17&quot; Example: <code>architecto</code></p>
-        </div>
-                <div style=" padding-left: 28px;  clear: unset;">
-            <b style="line-height: 2;"><code>checkout_time</code></b>&nbsp;&nbsp;
-<small>datetime</small>&nbsp;
-<i>optional</i> &nbsp;
-                <input type="text" style="display: none"
-                              name="checkout_time"                data-endpoint="POSTapi-v1-visits"
-               value="architecto"
-               data-component="body">
-    <br>
-<p>nullable Date et heure de la sortie. Exemple: &quot;2025-09-22 11:22:17&quot; Example: <code>architecto</code></p>
-        </div>
-                <div style=" padding-left: 28px;  clear: unset;">
-            <b style="line-height: 2;"><code>status</code></b>&nbsp;&nbsp;
-<small>string</small>&nbsp;
-<i>optional</i> &nbsp;
-                <input type="text" style="display: none"
-                              name="status"                data-endpoint="POSTapi-v1-visits"
-               value="architecto"
-               data-component="body">
-    <br>
-<p>nullable Statut de la visite. Exemple: &quot;En cours&quot; Example: <code>architecto</code></p>
-        </div>
-                <div style=" padding-left: 28px;  clear: unset;">
-            <b style="line-height: 2;"><code>visitor_uuid</code></b>&nbsp;&nbsp;
-<small>string</small>&nbsp;
- &nbsp;
-                <input type="text" style="display: none"
-                              name="visitor_uuid"                data-endpoint="POSTapi-v1-visits"
-               value="6ff8f7f6-1eb3-3525-be4a-3932c805afed"
-               data-component="body">
-    <br>
-<p>UUID du visiteur. Exemple: &quot;550e8400-e29b-41d4-a716-446655440000&quot; Example: <code>6ff8f7f6-1eb3-3525-be4a-3932c805afed</code></p>
-        </div>
-                <div style=" padding-left: 28px;  clear: unset;">
-            <b style="line-height: 2;"><code>employee_visited_uuid</code></b>&nbsp;&nbsp;
-<small>string</small>&nbsp;
- &nbsp;
-                <input type="text" style="display: none"
-                              name="employee_visited_uuid"                data-endpoint="POSTapi-v1-visits"
-               value="6ff8f7f6-1eb3-3525-be4a-3932c805afed"
-               data-component="body">
-    <br>
-<p>UUID de l'employé visité. Exemple: &quot;550e8400-e29b-41d4-a716-446655440001&quot; Example: <code>6ff8f7f6-1eb3-3525-be4a-3932c805afed</code></p>
-        </div>
-        </form>
-
-                    <h2 id="visitor-management-GETapi-v1-visits--uuid-">Afficher une visite</h2>
-
-<p>
-<small class="badge badge-darkred">requires authentication</small>
-</p>
-
-
-
-<span id="example-requests-GETapi-v1-visits--uuid-">
-<blockquote>Example request:</blockquote>
-
-
-<div class="bash-example">
-    <pre><code class="language-bash">curl --request GET \
-    --get "http://127.0.0.1:8000/api/v1/visits/6ff8f7f6-1eb3-3525-be4a-3932c805afed" \
-    --header "Content-Type: application/json" \
-    --header "Accept: application/json"</code></pre></div>
-
-
-<div class="javascript-example">
-    <pre><code class="language-javascript">const url = new URL(
-    "http://127.0.0.1:8000/api/v1/visits/6ff8f7f6-1eb3-3525-be4a-3932c805afed"
-);
-
-const headers = {
-    "Content-Type": "application/json",
-    "Accept": "application/json",
-};
-
-fetch(url, {
-    method: "GET",
-    headers,
-}).then(response =&gt; response.json());</code></pre></div>
-
-</span>
-
-<span id="example-responses-GETapi-v1-visits--uuid-">
-            <blockquote>
-            <p>Example response (200):</p>
-        </blockquote>
-                <pre>
-
-<code class="language-json" style="max-height: 300px;">{ &quot;success&quot;: true, &quot;message&quot;: &quot;D&eacute;tails de la visite&quot;, &quot;data&quot;: {...} }</code>
- </pre>
-    </span>
-<span id="execution-results-GETapi-v1-visits--uuid-" hidden>
-    <blockquote>Received response<span
-                id="execution-response-status-GETapi-v1-visits--uuid-"></span>:
-    </blockquote>
-    <pre class="json"><code id="execution-response-content-GETapi-v1-visits--uuid-"
-      data-empty-response-text="<Empty response>" style="max-height: 400px;"></code></pre>
-</span>
-<span id="execution-error-GETapi-v1-visits--uuid-" hidden>
-    <blockquote>Request failed with error:</blockquote>
-    <pre><code id="execution-error-message-GETapi-v1-visits--uuid-">
-
-Tip: Check that you&#039;re properly connected to the network.
-If you&#039;re a maintainer of ths API, verify that your API is running and you&#039;ve enabled CORS.
-You can check the Dev Tools console for debugging information.</code></pre>
-</span>
-<form id="form-GETapi-v1-visits--uuid-" data-method="GET"
-      data-path="api/v1/visits/{uuid}"
-      data-authed="1"
-      data-hasfiles="0"
-      data-isarraybody="0"
-      autocomplete="off"
-      onsubmit="event.preventDefault(); executeTryOut('GETapi-v1-visits--uuid-', this);">
-    <h3>
-        Request&nbsp;&nbsp;&nbsp;
-                    <button type="button"
-                    style="background-color: #8fbcd4; padding: 5px 10px; border-radius: 5px; border-width: thin;"
-                    id="btn-tryout-GETapi-v1-visits--uuid-"
-                    onclick="tryItOut('GETapi-v1-visits--uuid-');">Try it out ⚡
-            </button>
-            <button type="button"
-                    style="background-color: #c97a7e; padding: 5px 10px; border-radius: 5px; border-width: thin;"
-                    id="btn-canceltryout-GETapi-v1-visits--uuid-"
-                    onclick="cancelTryOut('GETapi-v1-visits--uuid-');" hidden>Cancel 🛑
-            </button>&nbsp;&nbsp;
-            <button type="submit"
-                    style="background-color: #6ac174; padding: 5px 10px; border-radius: 5px; border-width: thin;"
-                    id="btn-executetryout-GETapi-v1-visits--uuid-"
-                    data-initial-text="Send Request 💥"
-                    data-loading-text="⏱ Sending..."
-                    hidden>Send Request 💥
-            </button>
-            </h3>
-            <p>
-            <small class="badge badge-green">GET</small>
-            <b><code>api/v1/visits/{uuid}</code></b>
-        </p>
-                <h4 class="fancy-heading-panel"><b>Headers</b></h4>
-                                <div style="padding-left: 28px; clear: unset;">
-                <b style="line-height: 2;"><code>Content-Type</code></b>&nbsp;&nbsp;
-&nbsp;
- &nbsp;
-                <input type="text" style="display: none"
-                              name="Content-Type"                data-endpoint="GETapi-v1-visits--uuid-"
-               value="application/json"
-               data-component="header">
-    <br>
-<p>Example: <code>application/json</code></p>
-            </div>
-                                <div style="padding-left: 28px; clear: unset;">
-                <b style="line-height: 2;"><code>Accept</code></b>&nbsp;&nbsp;
-&nbsp;
- &nbsp;
-                <input type="text" style="display: none"
-                              name="Accept"                data-endpoint="GETapi-v1-visits--uuid-"
-               value="application/json"
-               data-component="header">
-    <br>
-<p>Example: <code>application/json</code></p>
-            </div>
-                        <h4 class="fancy-heading-panel"><b>URL Parameters</b></h4>
-                    <div style="padding-left: 28px; clear: unset;">
-                <b style="line-height: 2;"><code>uuid</code></b>&nbsp;&nbsp;
-<small>string</small>&nbsp;
- &nbsp;
-                <input type="text" style="display: none"
-                              name="uuid"                data-endpoint="GETapi-v1-visits--uuid-"
-               value="6ff8f7f6-1eb3-3525-be4a-3932c805afed"
-               data-component="url">
-    <br>
-<p>Example: <code>6ff8f7f6-1eb3-3525-be4a-3932c805afed</code></p>
-            </div>
-                    <div style="padding-left: 28px; clear: unset;">
-                <b style="line-height: 2;"><code>visit</code></b>&nbsp;&nbsp;
-<small>string</small>&nbsp;
-<i>optional</i> &nbsp;
-                <input type="text" style="display: none"
-                              name="visit"                data-endpoint="GETapi-v1-visits--uuid-"
-               value="architecto"
-               data-component="url">
-    <br>
-<p>Visit required Instance de la visite. Example: <code>architecto</code></p>
-            </div>
-                    </form>
-
-                    <h2 id="visitor-management-PUTapi-v1-visits--uuid-">Mettre à jour une visite</h2>
-
-<p>
-<small class="badge badge-darkred">requires authentication</small>
-</p>
-
-
-
-<span id="example-requests-PUTapi-v1-visits--uuid-">
-<blockquote>Example request:</blockquote>
-
-
-<div class="bash-example">
-    <pre><code class="language-bash">curl --request PUT \
-    "http://127.0.0.1:8000/api/v1/visits/6ff8f7f6-1eb3-3525-be4a-3932c805afed" \
-    --header "Content-Type: application/json" \
-    --header "Accept: application/json" \
-    --data "{
-    \"employee_visited_id\": \"architecto\",
-    \"purpose\": \"architecto\",
-    \"checkin_time\": \"architecto\",
-    \"checkout_time\": \"architecto\",
-    \"status\": \"architecto\",
-    \"visitor_uuid\": \"6ff8f7f6-1eb3-3525-be4a-3932c805afed\",
-    \"employee_visited_uuid\": \"6ff8f7f6-1eb3-3525-be4a-3932c805afed\"
-}"
-</code></pre></div>
-
-
-<div class="javascript-example">
-    <pre><code class="language-javascript">const url = new URL(
-    "http://127.0.0.1:8000/api/v1/visits/6ff8f7f6-1eb3-3525-be4a-3932c805afed"
-);
-
-const headers = {
-    "Content-Type": "application/json",
-    "Accept": "application/json",
-};
-
-let body = {
-    "employee_visited_id": "architecto",
-    "purpose": "architecto",
-    "checkin_time": "architecto",
-    "checkout_time": "architecto",
-    "status": "architecto",
-    "visitor_uuid": "6ff8f7f6-1eb3-3525-be4a-3932c805afed",
-    "employee_visited_uuid": "6ff8f7f6-1eb3-3525-be4a-3932c805afed"
-};
-
-fetch(url, {
-    method: "PUT",
-    headers,
-    body: JSON.stringify(body),
-}).then(response =&gt; response.json());</code></pre></div>
-
-</span>
-
-<span id="example-responses-PUTapi-v1-visits--uuid-">
-            <blockquote>
-            <p>Example response (200):</p>
-        </blockquote>
-                <pre>
-
-<code class="language-json" style="max-height: 300px;">{ &quot;success&quot;: true, &quot;message&quot;: &quot;Visite mise &agrave; jour&quot;, &quot;data&quot;: {...} }</code>
- </pre>
-    </span>
-<span id="execution-results-PUTapi-v1-visits--uuid-" hidden>
-    <blockquote>Received response<span
-                id="execution-response-status-PUTapi-v1-visits--uuid-"></span>:
-    </blockquote>
-    <pre class="json"><code id="execution-response-content-PUTapi-v1-visits--uuid-"
-      data-empty-response-text="<Empty response>" style="max-height: 400px;"></code></pre>
-</span>
-<span id="execution-error-PUTapi-v1-visits--uuid-" hidden>
-    <blockquote>Request failed with error:</blockquote>
-    <pre><code id="execution-error-message-PUTapi-v1-visits--uuid-">
-
-Tip: Check that you&#039;re properly connected to the network.
-If you&#039;re a maintainer of ths API, verify that your API is running and you&#039;ve enabled CORS.
-You can check the Dev Tools console for debugging information.</code></pre>
-</span>
-<form id="form-PUTapi-v1-visits--uuid-" data-method="PUT"
-      data-path="api/v1/visits/{uuid}"
-      data-authed="1"
-      data-hasfiles="0"
-      data-isarraybody="0"
-      autocomplete="off"
-      onsubmit="event.preventDefault(); executeTryOut('PUTapi-v1-visits--uuid-', this);">
-    <h3>
-        Request&nbsp;&nbsp;&nbsp;
-                    <button type="button"
-                    style="background-color: #8fbcd4; padding: 5px 10px; border-radius: 5px; border-width: thin;"
-                    id="btn-tryout-PUTapi-v1-visits--uuid-"
-                    onclick="tryItOut('PUTapi-v1-visits--uuid-');">Try it out ⚡
-            </button>
-            <button type="button"
-                    style="background-color: #c97a7e; padding: 5px 10px; border-radius: 5px; border-width: thin;"
-                    id="btn-canceltryout-PUTapi-v1-visits--uuid-"
-                    onclick="cancelTryOut('PUTapi-v1-visits--uuid-');" hidden>Cancel 🛑
-            </button>&nbsp;&nbsp;
-            <button type="submit"
-                    style="background-color: #6ac174; padding: 5px 10px; border-radius: 5px; border-width: thin;"
-                    id="btn-executetryout-PUTapi-v1-visits--uuid-"
-                    data-initial-text="Send Request 💥"
-                    data-loading-text="⏱ Sending..."
-                    hidden>Send Request 💥
-            </button>
-            </h3>
-            <p>
-            <small class="badge badge-darkblue">PUT</small>
-            <b><code>api/v1/visits/{uuid}</code></b>
-        </p>
-            <p>
-            <small class="badge badge-purple">PATCH</small>
-            <b><code>api/v1/visits/{uuid}</code></b>
-        </p>
-                <h4 class="fancy-heading-panel"><b>Headers</b></h4>
-                                <div style="padding-left: 28px; clear: unset;">
-                <b style="line-height: 2;"><code>Content-Type</code></b>&nbsp;&nbsp;
-&nbsp;
- &nbsp;
-                <input type="text" style="display: none"
-                              name="Content-Type"                data-endpoint="PUTapi-v1-visits--uuid-"
-               value="application/json"
-               data-component="header">
-    <br>
-<p>Example: <code>application/json</code></p>
-            </div>
-                                <div style="padding-left: 28px; clear: unset;">
-                <b style="line-height: 2;"><code>Accept</code></b>&nbsp;&nbsp;
-&nbsp;
- &nbsp;
-                <input type="text" style="display: none"
-                              name="Accept"                data-endpoint="PUTapi-v1-visits--uuid-"
-               value="application/json"
-               data-component="header">
-    <br>
-<p>Example: <code>application/json</code></p>
-            </div>
-                        <h4 class="fancy-heading-panel"><b>URL Parameters</b></h4>
-                    <div style="padding-left: 28px; clear: unset;">
-                <b style="line-height: 2;"><code>uuid</code></b>&nbsp;&nbsp;
-<small>string</small>&nbsp;
- &nbsp;
-                <input type="text" style="display: none"
-                              name="uuid"                data-endpoint="PUTapi-v1-visits--uuid-"
-               value="6ff8f7f6-1eb3-3525-be4a-3932c805afed"
-               data-component="url">
-    <br>
-<p>Example: <code>6ff8f7f6-1eb3-3525-be4a-3932c805afed</code></p>
-            </div>
-                    <div style="padding-left: 28px; clear: unset;">
-                <b style="line-height: 2;"><code>visit</code></b>&nbsp;&nbsp;
-<small>string</small>&nbsp;
-<i>optional</i> &nbsp;
-                <input type="text" style="display: none"
-                              name="visit"                data-endpoint="PUTapi-v1-visits--uuid-"
-               value="architecto"
-               data-component="url">
-    <br>
-<p>Visit required Instance de la visite. Example: <code>architecto</code></p>
-            </div>
-                            <h4 class="fancy-heading-panel"><b>Body Parameters</b></h4>
-        <div style=" padding-left: 28px;  clear: unset;">
-            <b style="line-height: 2;"><code>employee_visited_id</code></b>&nbsp;&nbsp;
-<small>string</small>&nbsp;
- &nbsp;
-                <input type="text" style="display: none"
-                              name="employee_visited_id"                data-endpoint="PUTapi-v1-visits--uuid-"
-               value="architecto"
-               data-component="body">
-    <br>
-<p>The <code>id</code> of an existing record in the employees table. Example: <code>architecto</code></p>
-        </div>
-                <div style=" padding-left: 28px;  clear: unset;">
-            <b style="line-height: 2;"><code>purpose</code></b>&nbsp;&nbsp;
-<small>string</small>&nbsp;
-<i>optional</i> &nbsp;
-                <input type="text" style="display: none"
-                              name="purpose"                data-endpoint="PUTapi-v1-visits--uuid-"
-               value="architecto"
-               data-component="body">
-    <br>
-<p>nullable Motif de la visite. Exemple: &quot;Réunion&quot; Example: <code>architecto</code></p>
-        </div>
-                <div style=" padding-left: 28px;  clear: unset;">
-            <b style="line-height: 2;"><code>checkin_time</code></b>&nbsp;&nbsp;
-<small>datetime</small>&nbsp;
-<i>optional</i> &nbsp;
-                <input type="text" style="display: none"
-                              name="checkin_time"                data-endpoint="PUTapi-v1-visits--uuid-"
-               value="architecto"
-               data-component="body">
-    <br>
-<p>nullable Date et heure de l'arrivée. Exemple: &quot;2025-09-22 11:22:17&quot; Example: <code>architecto</code></p>
-        </div>
-                <div style=" padding-left: 28px;  clear: unset;">
-            <b style="line-height: 2;"><code>checkout_time</code></b>&nbsp;&nbsp;
-<small>datetime</small>&nbsp;
-<i>optional</i> &nbsp;
-                <input type="text" style="display: none"
-                              name="checkout_time"                data-endpoint="PUTapi-v1-visits--uuid-"
-               value="architecto"
-               data-component="body">
-    <br>
-<p>nullable Date et heure de la sortie. Exemple: &quot;2025-09-22 11:22:17&quot; Example: <code>architecto</code></p>
-        </div>
-                <div style=" padding-left: 28px;  clear: unset;">
-            <b style="line-height: 2;"><code>status</code></b>&nbsp;&nbsp;
-<small>string</small>&nbsp;
-<i>optional</i> &nbsp;
-                <input type="text" style="display: none"
-                              name="status"                data-endpoint="PUTapi-v1-visits--uuid-"
-               value="architecto"
-               data-component="body">
-    <br>
-<p>nullable Statut de la visite. Exemple: &quot;En cours&quot; Example: <code>architecto</code></p>
-        </div>
-                <div style=" padding-left: 28px;  clear: unset;">
-            <b style="line-height: 2;"><code>visitor_uuid</code></b>&nbsp;&nbsp;
-<small>string</small>&nbsp;
-<i>optional</i> &nbsp;
-                <input type="text" style="display: none"
-                              name="visitor_uuid"                data-endpoint="PUTapi-v1-visits--uuid-"
-               value="6ff8f7f6-1eb3-3525-be4a-3932c805afed"
-               data-component="body">
-    <br>
-<p>nullable UUID du visiteur. Exemple: &quot;550e8400-e29b-41d4-a716-446655440000&quot; Example: <code>6ff8f7f6-1eb3-3525-be4a-3932c805afed</code></p>
-        </div>
-                <div style=" padding-left: 28px;  clear: unset;">
-            <b style="line-height: 2;"><code>employee_visited_uuid</code></b>&nbsp;&nbsp;
-<small>string</small>&nbsp;
-<i>optional</i> &nbsp;
-                <input type="text" style="display: none"
-                              name="employee_visited_uuid"                data-endpoint="PUTapi-v1-visits--uuid-"
-               value="6ff8f7f6-1eb3-3525-be4a-3932c805afed"
-               data-component="body">
-    <br>
-<p>nullable UUID de l'employé visité. Exemple: &quot;550e8400-e29b-41d4-a716-446655440001&quot; Example: <code>6ff8f7f6-1eb3-3525-be4a-3932c805afed</code></p>
-        </div>
-        </form>
-
-                    <h2 id="visitor-management-DELETEapi-v1-visits--uuid-">Supprimer une visite</h2>
-
-<p>
-<small class="badge badge-darkred">requires authentication</small>
-</p>
-
-
-
-<span id="example-requests-DELETEapi-v1-visits--uuid-">
-<blockquote>Example request:</blockquote>
-
-
-<div class="bash-example">
-    <pre><code class="language-bash">curl --request DELETE \
-    "http://127.0.0.1:8000/api/v1/visits/6ff8f7f6-1eb3-3525-be4a-3932c805afed" \
-    --header "Content-Type: application/json" \
-    --header "Accept: application/json"</code></pre></div>
-
-
-<div class="javascript-example">
-    <pre><code class="language-javascript">const url = new URL(
-    "http://127.0.0.1:8000/api/v1/visits/6ff8f7f6-1eb3-3525-be4a-3932c805afed"
-);
-
-const headers = {
-    "Content-Type": "application/json",
-    "Accept": "application/json",
-};
-
-fetch(url, {
-    method: "DELETE",
-    headers,
-}).then(response =&gt; response.json());</code></pre></div>
-
-</span>
-
-<span id="example-responses-DELETEapi-v1-visits--uuid-">
-            <blockquote>
-            <p>Example response (200):</p>
-        </blockquote>
-                <pre>
-
-<code class="language-json" style="max-height: 300px;">{
-    &quot;success&quot;: true,
-    &quot;message&quot;: &quot;Visite supprim&eacute;e&quot;
-}</code>
- </pre>
-    </span>
-<span id="execution-results-DELETEapi-v1-visits--uuid-" hidden>
-    <blockquote>Received response<span
-                id="execution-response-status-DELETEapi-v1-visits--uuid-"></span>:
-    </blockquote>
-    <pre class="json"><code id="execution-response-content-DELETEapi-v1-visits--uuid-"
-      data-empty-response-text="<Empty response>" style="max-height: 400px;"></code></pre>
-</span>
-<span id="execution-error-DELETEapi-v1-visits--uuid-" hidden>
-    <blockquote>Request failed with error:</blockquote>
-    <pre><code id="execution-error-message-DELETEapi-v1-visits--uuid-">
-
-Tip: Check that you&#039;re properly connected to the network.
-If you&#039;re a maintainer of ths API, verify that your API is running and you&#039;ve enabled CORS.
-You can check the Dev Tools console for debugging information.</code></pre>
-</span>
-<form id="form-DELETEapi-v1-visits--uuid-" data-method="DELETE"
-      data-path="api/v1/visits/{uuid}"
-      data-authed="1"
-      data-hasfiles="0"
-      data-isarraybody="0"
-      autocomplete="off"
-      onsubmit="event.preventDefault(); executeTryOut('DELETEapi-v1-visits--uuid-', this);">
-    <h3>
-        Request&nbsp;&nbsp;&nbsp;
-                    <button type="button"
-                    style="background-color: #8fbcd4; padding: 5px 10px; border-radius: 5px; border-width: thin;"
-                    id="btn-tryout-DELETEapi-v1-visits--uuid-"
-                    onclick="tryItOut('DELETEapi-v1-visits--uuid-');">Try it out ⚡
-            </button>
-            <button type="button"
-                    style="background-color: #c97a7e; padding: 5px 10px; border-radius: 5px; border-width: thin;"
-                    id="btn-canceltryout-DELETEapi-v1-visits--uuid-"
-                    onclick="cancelTryOut('DELETEapi-v1-visits--uuid-');" hidden>Cancel 🛑
-            </button>&nbsp;&nbsp;
-            <button type="submit"
-                    style="background-color: #6ac174; padding: 5px 10px; border-radius: 5px; border-width: thin;"
-                    id="btn-executetryout-DELETEapi-v1-visits--uuid-"
-                    data-initial-text="Send Request 💥"
-                    data-loading-text="⏱ Sending..."
-                    hidden>Send Request 💥
-            </button>
-            </h3>
-            <p>
-            <small class="badge badge-red">DELETE</small>
-            <b><code>api/v1/visits/{uuid}</code></b>
-        </p>
-                <h4 class="fancy-heading-panel"><b>Headers</b></h4>
-                                <div style="padding-left: 28px; clear: unset;">
-                <b style="line-height: 2;"><code>Content-Type</code></b>&nbsp;&nbsp;
-&nbsp;
- &nbsp;
-                <input type="text" style="display: none"
-                              name="Content-Type"                data-endpoint="DELETEapi-v1-visits--uuid-"
-               value="application/json"
-               data-component="header">
-    <br>
-<p>Example: <code>application/json</code></p>
-            </div>
-                                <div style="padding-left: 28px; clear: unset;">
-                <b style="line-height: 2;"><code>Accept</code></b>&nbsp;&nbsp;
-&nbsp;
- &nbsp;
-                <input type="text" style="display: none"
-                              name="Accept"                data-endpoint="DELETEapi-v1-visits--uuid-"
-               value="application/json"
-               data-component="header">
-    <br>
-<p>Example: <code>application/json</code></p>
-            </div>
-                        <h4 class="fancy-heading-panel"><b>URL Parameters</b></h4>
-                    <div style="padding-left: 28px; clear: unset;">
-                <b style="line-height: 2;"><code>uuid</code></b>&nbsp;&nbsp;
-<small>string</small>&nbsp;
- &nbsp;
-                <input type="text" style="display: none"
-                              name="uuid"                data-endpoint="DELETEapi-v1-visits--uuid-"
-               value="6ff8f7f6-1eb3-3525-be4a-3932c805afed"
-               data-component="url">
-    <br>
-<p>Example: <code>6ff8f7f6-1eb3-3525-be4a-3932c805afed</code></p>
-            </div>
-                    <div style="padding-left: 28px; clear: unset;">
-                <b style="line-height: 2;"><code>visit</code></b>&nbsp;&nbsp;
-<small>string</small>&nbsp;
-<i>optional</i> &nbsp;
-                <input type="text" style="display: none"
-                              name="visit"                data-endpoint="DELETEapi-v1-visits--uuid-"
-               value="architecto"
-               data-component="url">
-    <br>
-<p>Visit required Instance de la visite. Example: <code>architecto</code></p>
-            </div>
-                    </form>
-
-                    <h2 id="visitor-management-GETapi-v1-access_logs">Liste des logs d&#039;accès</h2>
-
-<p>
-<small class="badge badge-darkred">requires authentication</small>
-</p>
-
-
-
-<span id="example-requests-GETapi-v1-access_logs">
-<blockquote>Example request:</blockquote>
-
-
-<div class="bash-example">
-    <pre><code class="language-bash">curl --request GET \
-    --get "http://127.0.0.1:8000/api/v1/access_logs?page=16&amp;limit=16&amp;search=architecto" \
-    --header "Content-Type: application/json" \
-    --header "Accept: application/json"</code></pre></div>
-
-
-<div class="javascript-example">
-    <pre><code class="language-javascript">const url = new URL(
-    "http://127.0.0.1:8000/api/v1/access_logs"
-);
-
-const params = {
-    "page": "16",
-    "limit": "16",
-    "search": "architecto",
-};
-Object.keys(params)
-    .forEach(key =&gt; url.searchParams.append(key, params[key]));
-
-const headers = {
-    "Content-Type": "application/json",
-    "Accept": "application/json",
-};
-
-fetch(url, {
-    method: "GET",
-    headers,
-}).then(response =&gt; response.json());</code></pre></div>
-
-</span>
-
-<span id="example-responses-GETapi-v1-access_logs">
-            <blockquote>
-            <p>Example response (200):</p>
-        </blockquote>
-                <pre>
-
-<code class="language-json" style="max-height: 300px;">{ &quot;success&quot;: true, &quot;message&quot;: &quot;Liste des logs d&#039;acc&egrave;s&quot;, &quot;data&quot;: [...] }</code>
- </pre>
-    </span>
-<span id="execution-results-GETapi-v1-access_logs" hidden>
-    <blockquote>Received response<span
-                id="execution-response-status-GETapi-v1-access_logs"></span>:
-    </blockquote>
-    <pre class="json"><code id="execution-response-content-GETapi-v1-access_logs"
-      data-empty-response-text="<Empty response>" style="max-height: 400px;"></code></pre>
-</span>
-<span id="execution-error-GETapi-v1-access_logs" hidden>
-    <blockquote>Request failed with error:</blockquote>
-    <pre><code id="execution-error-message-GETapi-v1-access_logs">
-
-Tip: Check that you&#039;re properly connected to the network.
-If you&#039;re a maintainer of ths API, verify that your API is running and you&#039;ve enabled CORS.
-You can check the Dev Tools console for debugging information.</code></pre>
-</span>
-<form id="form-GETapi-v1-access_logs" data-method="GET"
-      data-path="api/v1/access_logs"
-      data-authed="1"
-      data-hasfiles="0"
-      data-isarraybody="0"
-      autocomplete="off"
-      onsubmit="event.preventDefault(); executeTryOut('GETapi-v1-access_logs', this);">
-    <h3>
-        Request&nbsp;&nbsp;&nbsp;
-                    <button type="button"
-                    style="background-color: #8fbcd4; padding: 5px 10px; border-radius: 5px; border-width: thin;"
-                    id="btn-tryout-GETapi-v1-access_logs"
-                    onclick="tryItOut('GETapi-v1-access_logs');">Try it out ⚡
-            </button>
-            <button type="button"
-                    style="background-color: #c97a7e; padding: 5px 10px; border-radius: 5px; border-width: thin;"
-                    id="btn-canceltryout-GETapi-v1-access_logs"
-                    onclick="cancelTryOut('GETapi-v1-access_logs');" hidden>Cancel 🛑
-            </button>&nbsp;&nbsp;
-            <button type="submit"
-                    style="background-color: #6ac174; padding: 5px 10px; border-radius: 5px; border-width: thin;"
-                    id="btn-executetryout-GETapi-v1-access_logs"
-                    data-initial-text="Send Request 💥"
-                    data-loading-text="⏱ Sending..."
-                    hidden>Send Request 💥
-            </button>
-            </h3>
-            <p>
-            <small class="badge badge-green">GET</small>
-            <b><code>api/v1/access_logs</code></b>
-        </p>
-                <h4 class="fancy-heading-panel"><b>Headers</b></h4>
-                                <div style="padding-left: 28px; clear: unset;">
-                <b style="line-height: 2;"><code>Content-Type</code></b>&nbsp;&nbsp;
-&nbsp;
- &nbsp;
-                <input type="text" style="display: none"
-                              name="Content-Type"                data-endpoint="GETapi-v1-access_logs"
-               value="application/json"
-               data-component="header">
-    <br>
-<p>Example: <code>application/json</code></p>
-            </div>
-                                <div style="padding-left: 28px; clear: unset;">
-                <b style="line-height: 2;"><code>Accept</code></b>&nbsp;&nbsp;
-&nbsp;
- &nbsp;
-                <input type="text" style="display: none"
-                              name="Accept"                data-endpoint="GETapi-v1-access_logs"
-               value="application/json"
-               data-component="header">
-    <br>
-<p>Example: <code>application/json</code></p>
-            </div>
-                            <h4 class="fancy-heading-panel"><b>Query Parameters</b></h4>
-                                    <div style="padding-left: 28px; clear: unset;">
-                <b style="line-height: 2;"><code>page</code></b>&nbsp;&nbsp;
-<small>integer</small>&nbsp;
-<i>optional</i> &nbsp;
-                <input type="number" style="display: none"
-               step="any"               name="page"                data-endpoint="GETapi-v1-access_logs"
-               value="16"
-               data-component="query">
-    <br>
-<p>nullable Page actuelle. Exemple: 1 Example: <code>16</code></p>
-            </div>
-                                    <div style="padding-left: 28px; clear: unset;">
-                <b style="line-height: 2;"><code>limit</code></b>&nbsp;&nbsp;
-<small>integer</small>&nbsp;
-<i>optional</i> &nbsp;
-                <input type="number" style="display: none"
-               step="any"               name="limit"                data-endpoint="GETapi-v1-access_logs"
-               value="16"
-               data-component="query">
-    <br>
-<p>nullable Nombre d'éléments par page. Exemple: 10 Example: <code>16</code></p>
-            </div>
-                                    <div style="padding-left: 28px; clear: unset;">
-                <b style="line-height: 2;"><code>search</code></b>&nbsp;&nbsp;
-<small>string</small>&nbsp;
-<i>optional</i> &nbsp;
-                <input type="text" style="display: none"
-                              name="search"                data-endpoint="GETapi-v1-access_logs"
-               value="architecto"
-               data-component="query">
-    <br>
-<p>nullable Recherche par motif de visite ou nom de zone. Exemple: &quot;Réunion&quot; Example: <code>architecto</code></p>
-            </div>
-                </form>
-
-                    <h2 id="visitor-management-POSTapi-v1-access_logs">Créer un nouveau log d&#039;accès</h2>
-
-<p>
-<small class="badge badge-darkred">requires authentication</small>
-</p>
-
-
-
-<span id="example-requests-POSTapi-v1-access_logs">
-<blockquote>Example request:</blockquote>
-
-
-<div class="bash-example">
-    <pre><code class="language-bash">curl --request POST \
-    "http://127.0.0.1:8000/api/v1/access_logs" \
-    --header "Content-Type: application/json" \
-    --header "Accept: application/json" \
-    --data "{
-    \"visit_id\": 16,
-    \"zone_id\": 16,
-    \"accessed_at\": \"architecto\",
-    \"authorized_by\": 16
-}"
-</code></pre></div>
-
-
-<div class="javascript-example">
-    <pre><code class="language-javascript">const url = new URL(
-    "http://127.0.0.1:8000/api/v1/access_logs"
-);
-
-const headers = {
-    "Content-Type": "application/json",
-    "Accept": "application/json",
-};
-
-let body = {
-    "visit_id": 16,
-    "zone_id": 16,
-    "accessed_at": "architecto",
-    "authorized_by": 16
-};
-
-fetch(url, {
-    method: "POST",
-    headers,
-    body: JSON.stringify(body),
-}).then(response =&gt; response.json());</code></pre></div>
-
-</span>
-
-<span id="example-responses-POSTapi-v1-access_logs">
-            <blockquote>
-            <p>Example response (201):</p>
-        </blockquote>
-                <pre>
-
-<code class="language-json" style="max-height: 300px;">{ &quot;success&quot;: true, &quot;message&quot;: &quot;Log d&#039;acc&egrave;s cr&eacute;&eacute;&quot;, &quot;data&quot;: { ... } }</code>
- </pre>
-    </span>
-<span id="execution-results-POSTapi-v1-access_logs" hidden>
-    <blockquote>Received response<span
-                id="execution-response-status-POSTapi-v1-access_logs"></span>:
-    </blockquote>
-    <pre class="json"><code id="execution-response-content-POSTapi-v1-access_logs"
-      data-empty-response-text="<Empty response>" style="max-height: 400px;"></code></pre>
-</span>
-<span id="execution-error-POSTapi-v1-access_logs" hidden>
-    <blockquote>Request failed with error:</blockquote>
-    <pre><code id="execution-error-message-POSTapi-v1-access_logs">
-
-Tip: Check that you&#039;re properly connected to the network.
-If you&#039;re a maintainer of ths API, verify that your API is running and you&#039;ve enabled CORS.
-You can check the Dev Tools console for debugging information.</code></pre>
-</span>
-<form id="form-POSTapi-v1-access_logs" data-method="POST"
-      data-path="api/v1/access_logs"
-      data-authed="1"
-      data-hasfiles="0"
-      data-isarraybody="0"
-      autocomplete="off"
-      onsubmit="event.preventDefault(); executeTryOut('POSTapi-v1-access_logs', this);">
-    <h3>
-        Request&nbsp;&nbsp;&nbsp;
-                    <button type="button"
-                    style="background-color: #8fbcd4; padding: 5px 10px; border-radius: 5px; border-width: thin;"
-                    id="btn-tryout-POSTapi-v1-access_logs"
-                    onclick="tryItOut('POSTapi-v1-access_logs');">Try it out ⚡
-            </button>
-            <button type="button"
-                    style="background-color: #c97a7e; padding: 5px 10px; border-radius: 5px; border-width: thin;"
-                    id="btn-canceltryout-POSTapi-v1-access_logs"
-                    onclick="cancelTryOut('POSTapi-v1-access_logs');" hidden>Cancel 🛑
-            </button>&nbsp;&nbsp;
-            <button type="submit"
-                    style="background-color: #6ac174; padding: 5px 10px; border-radius: 5px; border-width: thin;"
-                    id="btn-executetryout-POSTapi-v1-access_logs"
-                    data-initial-text="Send Request 💥"
-                    data-loading-text="⏱ Sending..."
-                    hidden>Send Request 💥
-            </button>
-            </h3>
-            <p>
-            <small class="badge badge-black">POST</small>
-            <b><code>api/v1/access_logs</code></b>
-        </p>
-                <h4 class="fancy-heading-panel"><b>Headers</b></h4>
-                                <div style="padding-left: 28px; clear: unset;">
-                <b style="line-height: 2;"><code>Content-Type</code></b>&nbsp;&nbsp;
-&nbsp;
- &nbsp;
-                <input type="text" style="display: none"
-                              name="Content-Type"                data-endpoint="POSTapi-v1-access_logs"
-               value="application/json"
-               data-component="header">
-    <br>
-<p>Example: <code>application/json</code></p>
-            </div>
-                                <div style="padding-left: 28px; clear: unset;">
-                <b style="line-height: 2;"><code>Accept</code></b>&nbsp;&nbsp;
-&nbsp;
- &nbsp;
-                <input type="text" style="display: none"
-                              name="Accept"                data-endpoint="POSTapi-v1-access_logs"
-               value="application/json"
-               data-component="header">
-    <br>
-<p>Example: <code>application/json</code></p>
-            </div>
-                                <h4 class="fancy-heading-panel"><b>Body Parameters</b></h4>
-        <div style=" padding-left: 28px;  clear: unset;">
-            <b style="line-height: 2;"><code>visit_id</code></b>&nbsp;&nbsp;
-<small>integer</small>&nbsp;
- &nbsp;
-                <input type="number" style="display: none"
-               step="any"               name="visit_id"                data-endpoint="POSTapi-v1-access_logs"
-               value="16"
-               data-component="body">
-    <br>
-<p>ID de la visite. Exemple: 1 Example: <code>16</code></p>
-        </div>
-                <div style=" padding-left: 28px;  clear: unset;">
-            <b style="line-height: 2;"><code>zone_id</code></b>&nbsp;&nbsp;
-<small>integer</small>&nbsp;
- &nbsp;
-                <input type="number" style="display: none"
-               step="any"               name="zone_id"                data-endpoint="POSTapi-v1-access_logs"
-               value="16"
-               data-component="body">
-    <br>
-<p>ID de la zone. Exemple: 1 Example: <code>16</code></p>
-        </div>
-                <div style=" padding-left: 28px;  clear: unset;">
-            <b style="line-height: 2;"><code>accessed_at</code></b>&nbsp;&nbsp;
-<small>date</small>&nbsp;
-<i>optional</i> &nbsp;
-                <input type="text" style="display: none"
-                              name="accessed_at"                data-endpoint="POSTapi-v1-access_logs"
-               value="architecto"
-               data-component="body">
-    <br>
-<p>nullable Date d'accès. Exemple: &quot;2025-09-03 12:00:00&quot; Example: <code>architecto</code></p>
-        </div>
-                <div style=" padding-left: 28px;  clear: unset;">
-            <b style="line-height: 2;"><code>authorized_by</code></b>&nbsp;&nbsp;
-<small>integer</small>&nbsp;
-<i>optional</i> &nbsp;
-                <input type="number" style="display: none"
-               step="any"               name="authorized_by"                data-endpoint="POSTapi-v1-access_logs"
-               value="16"
-               data-component="body">
-    <br>
-<p>nullable ID de l'utilisateur autorisant. Exemple: 1 Example: <code>16</code></p>
-        </div>
-        </form>
-
-                    <h2 id="visitor-management-GETapi-v1-access_logs--uuid-">Afficher un log d&#039;accès</h2>
-
-<p>
-<small class="badge badge-darkred">requires authentication</small>
-</p>
-
-
-
-<span id="example-requests-GETapi-v1-access_logs--uuid-">
-<blockquote>Example request:</blockquote>
-
-
-<div class="bash-example">
-    <pre><code class="language-bash">curl --request GET \
-    --get "http://127.0.0.1:8000/api/v1/access_logs/6ff8f7f6-1eb3-3525-be4a-3932c805afed" \
-    --header "Content-Type: application/json" \
-    --header "Accept: application/json"</code></pre></div>
-
-
-<div class="javascript-example">
-    <pre><code class="language-javascript">const url = new URL(
-    "http://127.0.0.1:8000/api/v1/access_logs/6ff8f7f6-1eb3-3525-be4a-3932c805afed"
-);
-
-const headers = {
-    "Content-Type": "application/json",
-    "Accept": "application/json",
-};
-
-fetch(url, {
-    method: "GET",
-    headers,
-}).then(response =&gt; response.json());</code></pre></div>
-
-</span>
-
-<span id="example-responses-GETapi-v1-access_logs--uuid-">
-            <blockquote>
-            <p>Example response (200):</p>
-        </blockquote>
-                <pre>
-
-<code class="language-json" style="max-height: 300px;">{ &quot;success&quot;: true, &quot;message&quot;: &quot;D&eacute;tails du log d&#039;acc&egrave;s&quot;, &quot;data&quot;: { ... } }</code>
- </pre>
-    </span>
-<span id="execution-results-GETapi-v1-access_logs--uuid-" hidden>
-    <blockquote>Received response<span
-                id="execution-response-status-GETapi-v1-access_logs--uuid-"></span>:
-    </blockquote>
-    <pre class="json"><code id="execution-response-content-GETapi-v1-access_logs--uuid-"
-      data-empty-response-text="<Empty response>" style="max-height: 400px;"></code></pre>
-</span>
-<span id="execution-error-GETapi-v1-access_logs--uuid-" hidden>
-    <blockquote>Request failed with error:</blockquote>
-    <pre><code id="execution-error-message-GETapi-v1-access_logs--uuid-">
-
-Tip: Check that you&#039;re properly connected to the network.
-If you&#039;re a maintainer of ths API, verify that your API is running and you&#039;ve enabled CORS.
-You can check the Dev Tools console for debugging information.</code></pre>
-</span>
-<form id="form-GETapi-v1-access_logs--uuid-" data-method="GET"
-      data-path="api/v1/access_logs/{uuid}"
-      data-authed="1"
-      data-hasfiles="0"
-      data-isarraybody="0"
-      autocomplete="off"
-      onsubmit="event.preventDefault(); executeTryOut('GETapi-v1-access_logs--uuid-', this);">
-    <h3>
-        Request&nbsp;&nbsp;&nbsp;
-                    <button type="button"
-                    style="background-color: #8fbcd4; padding: 5px 10px; border-radius: 5px; border-width: thin;"
-                    id="btn-tryout-GETapi-v1-access_logs--uuid-"
-                    onclick="tryItOut('GETapi-v1-access_logs--uuid-');">Try it out ⚡
-            </button>
-            <button type="button"
-                    style="background-color: #c97a7e; padding: 5px 10px; border-radius: 5px; border-width: thin;"
-                    id="btn-canceltryout-GETapi-v1-access_logs--uuid-"
-                    onclick="cancelTryOut('GETapi-v1-access_logs--uuid-');" hidden>Cancel 🛑
-            </button>&nbsp;&nbsp;
-            <button type="submit"
-                    style="background-color: #6ac174; padding: 5px 10px; border-radius: 5px; border-width: thin;"
-                    id="btn-executetryout-GETapi-v1-access_logs--uuid-"
-                    data-initial-text="Send Request 💥"
-                    data-loading-text="⏱ Sending..."
-                    hidden>Send Request 💥
-            </button>
-            </h3>
-            <p>
-            <small class="badge badge-green">GET</small>
-            <b><code>api/v1/access_logs/{uuid}</code></b>
-        </p>
-                <h4 class="fancy-heading-panel"><b>Headers</b></h4>
-                                <div style="padding-left: 28px; clear: unset;">
-                <b style="line-height: 2;"><code>Content-Type</code></b>&nbsp;&nbsp;
-&nbsp;
- &nbsp;
-                <input type="text" style="display: none"
-                              name="Content-Type"                data-endpoint="GETapi-v1-access_logs--uuid-"
-               value="application/json"
-               data-component="header">
-    <br>
-<p>Example: <code>application/json</code></p>
-            </div>
-                                <div style="padding-left: 28px; clear: unset;">
-                <b style="line-height: 2;"><code>Accept</code></b>&nbsp;&nbsp;
-&nbsp;
- &nbsp;
-                <input type="text" style="display: none"
-                              name="Accept"                data-endpoint="GETapi-v1-access_logs--uuid-"
-               value="application/json"
-               data-component="header">
-    <br>
-<p>Example: <code>application/json</code></p>
-            </div>
-                        <h4 class="fancy-heading-panel"><b>URL Parameters</b></h4>
-                    <div style="padding-left: 28px; clear: unset;">
-                <b style="line-height: 2;"><code>uuid</code></b>&nbsp;&nbsp;
-<small>string</small>&nbsp;
- &nbsp;
-                <input type="text" style="display: none"
-                              name="uuid"                data-endpoint="GETapi-v1-access_logs--uuid-"
-               value="6ff8f7f6-1eb3-3525-be4a-3932c805afed"
-               data-component="url">
-    <br>
-<p>Example: <code>6ff8f7f6-1eb3-3525-be4a-3932c805afed</code></p>
-            </div>
-                    <div style="padding-left: 28px; clear: unset;">
-                <b style="line-height: 2;"><code>accessLog</code></b>&nbsp;&nbsp;
-<small>string</small>&nbsp;
-<i>optional</i> &nbsp;
-                <input type="text" style="display: none"
-                              name="accessLog"                data-endpoint="GETapi-v1-access_logs--uuid-"
-               value="architecto"
-               data-component="url">
-    <br>
-<p>AccessLog required Instance du log d'accès. Example: <code>architecto</code></p>
-            </div>
-                    </form>
-
-                    <h2 id="visitor-management-PUTapi-v1-access_logs--uuid-">Mettre à jour un log d&#039;accès</h2>
-
-<p>
-<small class="badge badge-darkred">requires authentication</small>
-</p>
-
-
-
-<span id="example-requests-PUTapi-v1-access_logs--uuid-">
-<blockquote>Example request:</blockquote>
-
-
-<div class="bash-example">
-    <pre><code class="language-bash">curl --request PUT \
-    "http://127.0.0.1:8000/api/v1/access_logs/6ff8f7f6-1eb3-3525-be4a-3932c805afed" \
-    --header "Content-Type: application/json" \
-    --header "Accept: application/json" \
-    --data "{
-    \"accessed_at\": \"architecto\",
-    \"authorized_by\": 16
-}"
-</code></pre></div>
-
-
-<div class="javascript-example">
-    <pre><code class="language-javascript">const url = new URL(
-    "http://127.0.0.1:8000/api/v1/access_logs/6ff8f7f6-1eb3-3525-be4a-3932c805afed"
-);
-
-const headers = {
-    "Content-Type": "application/json",
-    "Accept": "application/json",
-};
-
-let body = {
-    "accessed_at": "architecto",
-    "authorized_by": 16
-};
-
-fetch(url, {
-    method: "PUT",
-    headers,
-    body: JSON.stringify(body),
-}).then(response =&gt; response.json());</code></pre></div>
-
-</span>
-
-<span id="example-responses-PUTapi-v1-access_logs--uuid-">
-            <blockquote>
-            <p>Example response (200):</p>
-        </blockquote>
-                <pre>
-
-<code class="language-json" style="max-height: 300px;">{ &quot;success&quot;: true, &quot;message&quot;: &quot;Log d&#039;acc&egrave;s mis &agrave; jour&quot;, &quot;data&quot;: { ... } }</code>
- </pre>
-    </span>
-<span id="execution-results-PUTapi-v1-access_logs--uuid-" hidden>
-    <blockquote>Received response<span
-                id="execution-response-status-PUTapi-v1-access_logs--uuid-"></span>:
-    </blockquote>
-    <pre class="json"><code id="execution-response-content-PUTapi-v1-access_logs--uuid-"
-      data-empty-response-text="<Empty response>" style="max-height: 400px;"></code></pre>
-</span>
-<span id="execution-error-PUTapi-v1-access_logs--uuid-" hidden>
-    <blockquote>Request failed with error:</blockquote>
-    <pre><code id="execution-error-message-PUTapi-v1-access_logs--uuid-">
-
-Tip: Check that you&#039;re properly connected to the network.
-If you&#039;re a maintainer of ths API, verify that your API is running and you&#039;ve enabled CORS.
-You can check the Dev Tools console for debugging information.</code></pre>
-</span>
-<form id="form-PUTapi-v1-access_logs--uuid-" data-method="PUT"
-      data-path="api/v1/access_logs/{uuid}"
-      data-authed="1"
-      data-hasfiles="0"
-      data-isarraybody="0"
-      autocomplete="off"
-      onsubmit="event.preventDefault(); executeTryOut('PUTapi-v1-access_logs--uuid-', this);">
-    <h3>
-        Request&nbsp;&nbsp;&nbsp;
-                    <button type="button"
-                    style="background-color: #8fbcd4; padding: 5px 10px; border-radius: 5px; border-width: thin;"
-                    id="btn-tryout-PUTapi-v1-access_logs--uuid-"
-                    onclick="tryItOut('PUTapi-v1-access_logs--uuid-');">Try it out ⚡
-            </button>
-            <button type="button"
-                    style="background-color: #c97a7e; padding: 5px 10px; border-radius: 5px; border-width: thin;"
-                    id="btn-canceltryout-PUTapi-v1-access_logs--uuid-"
-                    onclick="cancelTryOut('PUTapi-v1-access_logs--uuid-');" hidden>Cancel 🛑
-            </button>&nbsp;&nbsp;
-            <button type="submit"
-                    style="background-color: #6ac174; padding: 5px 10px; border-radius: 5px; border-width: thin;"
-                    id="btn-executetryout-PUTapi-v1-access_logs--uuid-"
-                    data-initial-text="Send Request 💥"
-                    data-loading-text="⏱ Sending..."
-                    hidden>Send Request 💥
-            </button>
-            </h3>
-            <p>
-            <small class="badge badge-darkblue">PUT</small>
-            <b><code>api/v1/access_logs/{uuid}</code></b>
-        </p>
-            <p>
-            <small class="badge badge-purple">PATCH</small>
-            <b><code>api/v1/access_logs/{uuid}</code></b>
-        </p>
-                <h4 class="fancy-heading-panel"><b>Headers</b></h4>
-                                <div style="padding-left: 28px; clear: unset;">
-                <b style="line-height: 2;"><code>Content-Type</code></b>&nbsp;&nbsp;
-&nbsp;
- &nbsp;
-                <input type="text" style="display: none"
-                              name="Content-Type"                data-endpoint="PUTapi-v1-access_logs--uuid-"
-               value="application/json"
-               data-component="header">
-    <br>
-<p>Example: <code>application/json</code></p>
-            </div>
-                                <div style="padding-left: 28px; clear: unset;">
-                <b style="line-height: 2;"><code>Accept</code></b>&nbsp;&nbsp;
-&nbsp;
- &nbsp;
-                <input type="text" style="display: none"
-                              name="Accept"                data-endpoint="PUTapi-v1-access_logs--uuid-"
-               value="application/json"
-               data-component="header">
-    <br>
-<p>Example: <code>application/json</code></p>
-            </div>
-                        <h4 class="fancy-heading-panel"><b>URL Parameters</b></h4>
-                    <div style="padding-left: 28px; clear: unset;">
-                <b style="line-height: 2;"><code>uuid</code></b>&nbsp;&nbsp;
-<small>string</small>&nbsp;
- &nbsp;
-                <input type="text" style="display: none"
-                              name="uuid"                data-endpoint="PUTapi-v1-access_logs--uuid-"
-               value="6ff8f7f6-1eb3-3525-be4a-3932c805afed"
-               data-component="url">
-    <br>
-<p>Example: <code>6ff8f7f6-1eb3-3525-be4a-3932c805afed</code></p>
-            </div>
-                    <div style="padding-left: 28px; clear: unset;">
-                <b style="line-height: 2;"><code>accessLog</code></b>&nbsp;&nbsp;
-<small>string</small>&nbsp;
-<i>optional</i> &nbsp;
-                <input type="text" style="display: none"
-                              name="accessLog"                data-endpoint="PUTapi-v1-access_logs--uuid-"
-               value="architecto"
-               data-component="url">
-    <br>
-<p>AccessLog required Instance du log d'accès. Example: <code>architecto</code></p>
-            </div>
-                            <h4 class="fancy-heading-panel"><b>Body Parameters</b></h4>
-        <div style=" padding-left: 28px;  clear: unset;">
-            <b style="line-height: 2;"><code>visit_id</code></b>&nbsp;&nbsp;
-<small>string</small>&nbsp;
-<i>optional</i> &nbsp;
-                <input type="text" style="display: none"
-                              name="visit_id"                data-endpoint="PUTapi-v1-access_logs--uuid-"
-               value=""
-               data-component="body">
-    <br>
-<p>The <code>id</code> of an existing record in the visits table.</p>
-        </div>
-                <div style=" padding-left: 28px;  clear: unset;">
-            <b style="line-height: 2;"><code>zone_id</code></b>&nbsp;&nbsp;
-<small>string</small>&nbsp;
-<i>optional</i> &nbsp;
-                <input type="text" style="display: none"
-                              name="zone_id"                data-endpoint="PUTapi-v1-access_logs--uuid-"
-               value=""
-               data-component="body">
-    <br>
-<p>The <code>id</code> of an existing record in the access_zones table.</p>
-        </div>
-                <div style=" padding-left: 28px;  clear: unset;">
-            <b style="line-height: 2;"><code>accessed_at</code></b>&nbsp;&nbsp;
-<small>date</small>&nbsp;
-<i>optional</i> &nbsp;
-                <input type="text" style="display: none"
-                              name="accessed_at"                data-endpoint="PUTapi-v1-access_logs--uuid-"
-               value="architecto"
-               data-component="body">
-    <br>
-<p>nullable Nouvelle date d'accès. Exemple: &quot;2025-09-03 13:00:00&quot; Example: <code>architecto</code></p>
-        </div>
-                <div style=" padding-left: 28px;  clear: unset;">
-            <b style="line-height: 2;"><code>authorized_by</code></b>&nbsp;&nbsp;
-<small>integer</small>&nbsp;
-<i>optional</i> &nbsp;
-                <input type="number" style="display: none"
-               step="any"               name="authorized_by"                data-endpoint="PUTapi-v1-access_logs--uuid-"
-               value="16"
-               data-component="body">
-    <br>
-<p>nullable Nouvel ID de l'utilisateur autorisant. Exemple: 2 Example: <code>16</code></p>
-        </div>
-        </form>
-
-                    <h2 id="visitor-management-DELETEapi-v1-access_logs--uuid-">Supprimer un log d&#039;accès</h2>
-
-<p>
-<small class="badge badge-darkred">requires authentication</small>
-</p>
-
-
-
-<span id="example-requests-DELETEapi-v1-access_logs--uuid-">
-<blockquote>Example request:</blockquote>
-
-
-<div class="bash-example">
-    <pre><code class="language-bash">curl --request DELETE \
-    "http://127.0.0.1:8000/api/v1/access_logs/6ff8f7f6-1eb3-3525-be4a-3932c805afed" \
-    --header "Content-Type: application/json" \
-    --header "Accept: application/json"</code></pre></div>
-
-
-<div class="javascript-example">
-    <pre><code class="language-javascript">const url = new URL(
-    "http://127.0.0.1:8000/api/v1/access_logs/6ff8f7f6-1eb3-3525-be4a-3932c805afed"
-);
-
-const headers = {
-    "Content-Type": "application/json",
-    "Accept": "application/json",
-};
-
-fetch(url, {
-    method: "DELETE",
-    headers,
-}).then(response =&gt; response.json());</code></pre></div>
-
-</span>
-
-<span id="example-responses-DELETEapi-v1-access_logs--uuid-">
-            <blockquote>
-            <p>Example response (204):</p>
-        </blockquote>
-                <pre>
-<code>Empty response</code>
- </pre>
-    </span>
-<span id="execution-results-DELETEapi-v1-access_logs--uuid-" hidden>
-    <blockquote>Received response<span
-                id="execution-response-status-DELETEapi-v1-access_logs--uuid-"></span>:
-    </blockquote>
-    <pre class="json"><code id="execution-response-content-DELETEapi-v1-access_logs--uuid-"
-      data-empty-response-text="<Empty response>" style="max-height: 400px;"></code></pre>
-</span>
-<span id="execution-error-DELETEapi-v1-access_logs--uuid-" hidden>
-    <blockquote>Request failed with error:</blockquote>
-    <pre><code id="execution-error-message-DELETEapi-v1-access_logs--uuid-">
-
-Tip: Check that you&#039;re properly connected to the network.
-If you&#039;re a maintainer of ths API, verify that your API is running and you&#039;ve enabled CORS.
-You can check the Dev Tools console for debugging information.</code></pre>
-</span>
-<form id="form-DELETEapi-v1-access_logs--uuid-" data-method="DELETE"
-      data-path="api/v1/access_logs/{uuid}"
-      data-authed="1"
-      data-hasfiles="0"
-      data-isarraybody="0"
-      autocomplete="off"
-      onsubmit="event.preventDefault(); executeTryOut('DELETEapi-v1-access_logs--uuid-', this);">
-    <h3>
-        Request&nbsp;&nbsp;&nbsp;
-                    <button type="button"
-                    style="background-color: #8fbcd4; padding: 5px 10px; border-radius: 5px; border-width: thin;"
-                    id="btn-tryout-DELETEapi-v1-access_logs--uuid-"
-                    onclick="tryItOut('DELETEapi-v1-access_logs--uuid-');">Try it out ⚡
-            </button>
-            <button type="button"
-                    style="background-color: #c97a7e; padding: 5px 10px; border-radius: 5px; border-width: thin;"
-                    id="btn-canceltryout-DELETEapi-v1-access_logs--uuid-"
-                    onclick="cancelTryOut('DELETEapi-v1-access_logs--uuid-');" hidden>Cancel 🛑
-            </button>&nbsp;&nbsp;
-            <button type="submit"
-                    style="background-color: #6ac174; padding: 5px 10px; border-radius: 5px; border-width: thin;"
-                    id="btn-executetryout-DELETEapi-v1-access_logs--uuid-"
-                    data-initial-text="Send Request 💥"
-                    data-loading-text="⏱ Sending..."
-                    hidden>Send Request 💥
-            </button>
-            </h3>
-            <p>
-            <small class="badge badge-red">DELETE</small>
-            <b><code>api/v1/access_logs/{uuid}</code></b>
-        </p>
-                <h4 class="fancy-heading-panel"><b>Headers</b></h4>
-                                <div style="padding-left: 28px; clear: unset;">
-                <b style="line-height: 2;"><code>Content-Type</code></b>&nbsp;&nbsp;
-&nbsp;
- &nbsp;
-                <input type="text" style="display: none"
-                              name="Content-Type"                data-endpoint="DELETEapi-v1-access_logs--uuid-"
-               value="application/json"
-               data-component="header">
-    <br>
-<p>Example: <code>application/json</code></p>
-            </div>
-                                <div style="padding-left: 28px; clear: unset;">
-                <b style="line-height: 2;"><code>Accept</code></b>&nbsp;&nbsp;
-&nbsp;
- &nbsp;
-                <input type="text" style="display: none"
-                              name="Accept"                data-endpoint="DELETEapi-v1-access_logs--uuid-"
-               value="application/json"
-               data-component="header">
-    <br>
-<p>Example: <code>application/json</code></p>
-            </div>
-                        <h4 class="fancy-heading-panel"><b>URL Parameters</b></h4>
-                    <div style="padding-left: 28px; clear: unset;">
-                <b style="line-height: 2;"><code>uuid</code></b>&nbsp;&nbsp;
-<small>string</small>&nbsp;
- &nbsp;
-                <input type="text" style="display: none"
-                              name="uuid"                data-endpoint="DELETEapi-v1-access_logs--uuid-"
-               value="6ff8f7f6-1eb3-3525-be4a-3932c805afed"
-               data-component="url">
-    <br>
-<p>Example: <code>6ff8f7f6-1eb3-3525-be4a-3932c805afed</code></p>
-            </div>
-                    <div style="padding-left: 28px; clear: unset;">
-                <b style="line-height: 2;"><code>accessLog</code></b>&nbsp;&nbsp;
-<small>string</small>&nbsp;
-<i>optional</i> &nbsp;
-                <input type="text" style="display: none"
-                              name="accessLog"                data-endpoint="DELETEapi-v1-access_logs--uuid-"
-               value="architecto"
-               data-component="url">
-    <br>
-<p>AccessLog required Instance du log d'accès. Example: <code>architecto</code></p>
-            </div>
-                    </form>
-
-                    <h2 id="visitor-management-GETapi-v1-access_zones">Liste des zones d&#039;accès</h2>
-
-<p>
-<small class="badge badge-darkred">requires authentication</small>
-</p>
-
-
-
-<span id="example-requests-GETapi-v1-access_zones">
-<blockquote>Example request:</blockquote>
-
-
-<div class="bash-example">
-    <pre><code class="language-bash">curl --request GET \
-    --get "http://127.0.0.1:8000/api/v1/access_zones?page=16&amp;limit=16&amp;search=architecto" \
-    --header "Content-Type: application/json" \
-    --header "Accept: application/json"</code></pre></div>
-
-
-<div class="javascript-example">
-    <pre><code class="language-javascript">const url = new URL(
-    "http://127.0.0.1:8000/api/v1/access_zones"
-);
-
-const params = {
-    "page": "16",
-    "limit": "16",
-    "search": "architecto",
-};
-Object.keys(params)
-    .forEach(key =&gt; url.searchParams.append(key, params[key]));
-
-const headers = {
-    "Content-Type": "application/json",
-    "Accept": "application/json",
-};
-
-fetch(url, {
-    method: "GET",
-    headers,
-}).then(response =&gt; response.json());</code></pre></div>
-
-</span>
-
-<span id="example-responses-GETapi-v1-access_zones">
-            <blockquote>
-            <p>Example response (200):</p>
-        </blockquote>
-                <pre>
-
-<code class="language-json" style="max-height: 300px;">{ &quot;success&quot;: true, &quot;message&quot;: &quot;Liste des zones d&#039;acc&egrave;s&quot;, &quot;data&quot;: [...] }</code>
- </pre>
-    </span>
-<span id="execution-results-GETapi-v1-access_zones" hidden>
-    <blockquote>Received response<span
-                id="execution-response-status-GETapi-v1-access_zones"></span>:
-    </blockquote>
-    <pre class="json"><code id="execution-response-content-GETapi-v1-access_zones"
-      data-empty-response-text="<Empty response>" style="max-height: 400px;"></code></pre>
-</span>
-<span id="execution-error-GETapi-v1-access_zones" hidden>
-    <blockquote>Request failed with error:</blockquote>
-    <pre><code id="execution-error-message-GETapi-v1-access_zones">
-
-Tip: Check that you&#039;re properly connected to the network.
-If you&#039;re a maintainer of ths API, verify that your API is running and you&#039;ve enabled CORS.
-You can check the Dev Tools console for debugging information.</code></pre>
-</span>
-<form id="form-GETapi-v1-access_zones" data-method="GET"
-      data-path="api/v1/access_zones"
-      data-authed="1"
-      data-hasfiles="0"
-      data-isarraybody="0"
-      autocomplete="off"
-      onsubmit="event.preventDefault(); executeTryOut('GETapi-v1-access_zones', this);">
-    <h3>
-        Request&nbsp;&nbsp;&nbsp;
-                    <button type="button"
-                    style="background-color: #8fbcd4; padding: 5px 10px; border-radius: 5px; border-width: thin;"
-                    id="btn-tryout-GETapi-v1-access_zones"
-                    onclick="tryItOut('GETapi-v1-access_zones');">Try it out ⚡
-            </button>
-            <button type="button"
-                    style="background-color: #c97a7e; padding: 5px 10px; border-radius: 5px; border-width: thin;"
-                    id="btn-canceltryout-GETapi-v1-access_zones"
-                    onclick="cancelTryOut('GETapi-v1-access_zones');" hidden>Cancel 🛑
-            </button>&nbsp;&nbsp;
-            <button type="submit"
-                    style="background-color: #6ac174; padding: 5px 10px; border-radius: 5px; border-width: thin;"
-                    id="btn-executetryout-GETapi-v1-access_zones"
-                    data-initial-text="Send Request 💥"
-                    data-loading-text="⏱ Sending..."
-                    hidden>Send Request 💥
-            </button>
-            </h3>
-            <p>
-            <small class="badge badge-green">GET</small>
-            <b><code>api/v1/access_zones</code></b>
-        </p>
-                <h4 class="fancy-heading-panel"><b>Headers</b></h4>
-                                <div style="padding-left: 28px; clear: unset;">
-                <b style="line-height: 2;"><code>Content-Type</code></b>&nbsp;&nbsp;
-&nbsp;
- &nbsp;
-                <input type="text" style="display: none"
-                              name="Content-Type"                data-endpoint="GETapi-v1-access_zones"
-               value="application/json"
-               data-component="header">
-    <br>
-<p>Example: <code>application/json</code></p>
-            </div>
-                                <div style="padding-left: 28px; clear: unset;">
-                <b style="line-height: 2;"><code>Accept</code></b>&nbsp;&nbsp;
-&nbsp;
- &nbsp;
-                <input type="text" style="display: none"
-                              name="Accept"                data-endpoint="GETapi-v1-access_zones"
-               value="application/json"
-               data-component="header">
-    <br>
-<p>Example: <code>application/json</code></p>
-            </div>
-                            <h4 class="fancy-heading-panel"><b>Query Parameters</b></h4>
-                                    <div style="padding-left: 28px; clear: unset;">
-                <b style="line-height: 2;"><code>page</code></b>&nbsp;&nbsp;
-<small>integer</small>&nbsp;
-<i>optional</i> &nbsp;
-                <input type="number" style="display: none"
-               step="any"               name="page"                data-endpoint="GETapi-v1-access_zones"
-               value="16"
-               data-component="query">
-    <br>
-<p>nullable Page actuelle. Exemple: 1 Example: <code>16</code></p>
-            </div>
-                                    <div style="padding-left: 28px; clear: unset;">
-                <b style="line-height: 2;"><code>limit</code></b>&nbsp;&nbsp;
-<small>integer</small>&nbsp;
-<i>optional</i> &nbsp;
-                <input type="number" style="display: none"
-               step="any"               name="limit"                data-endpoint="GETapi-v1-access_zones"
-               value="16"
-               data-component="query">
-    <br>
-<p>nullable Nombre d'éléments par page. Exemple: 10 Example: <code>16</code></p>
-            </div>
-                                    <div style="padding-left: 28px; clear: unset;">
-                <b style="line-height: 2;"><code>search</code></b>&nbsp;&nbsp;
-<small>string</small>&nbsp;
-<i>optional</i> &nbsp;
-                <input type="text" style="display: none"
-                              name="search"                data-endpoint="GETapi-v1-access_zones"
-               value="architecto"
-               data-component="query">
-    <br>
-<p>nullable Recherche par nom ou description. Exemple: &quot;Bureau&quot; Example: <code>architecto</code></p>
-            </div>
-                </form>
-
-                    <h2 id="visitor-management-POSTapi-v1-access_zones">Créer une nouvelle zone d&#039;accès</h2>
-
-<p>
-<small class="badge badge-darkred">requires authentication</small>
-</p>
-
-
-
-<span id="example-requests-POSTapi-v1-access_zones">
-<blockquote>Example request:</blockquote>
-
-
-<div class="bash-example">
-    <pre><code class="language-bash">curl --request POST \
-    "http://127.0.0.1:8000/api/v1/access_zones" \
-    --header "Content-Type: application/json" \
-    --header "Accept: application/json" \
-    --data "{
-    \"name\": \"architecto\",
-    \"description\": \"Eius et animi quos velit et.\",
-    \"status\": \"architecto\"
-}"
-</code></pre></div>
-
-
-<div class="javascript-example">
-    <pre><code class="language-javascript">const url = new URL(
-    "http://127.0.0.1:8000/api/v1/access_zones"
-);
-
-const headers = {
-    "Content-Type": "application/json",
-    "Accept": "application/json",
-};
-
-let body = {
-    "name": "architecto",
-    "description": "Eius et animi quos velit et.",
-    "status": "architecto"
-};
-
-fetch(url, {
-    method: "POST",
-    headers,
-    body: JSON.stringify(body),
-}).then(response =&gt; response.json());</code></pre></div>
-
-</span>
-
-<span id="example-responses-POSTapi-v1-access_zones">
-            <blockquote>
-            <p>Example response (201):</p>
-        </blockquote>
-                <pre>
-
-<code class="language-json" style="max-height: 300px;">{ &quot;success&quot;: true, &quot;message&quot;: &quot;Zone d&#039;acc&egrave;s cr&eacute;&eacute;e&quot;, &quot;data&quot;: {...} }</code>
- </pre>
-    </span>
-<span id="execution-results-POSTapi-v1-access_zones" hidden>
-    <blockquote>Received response<span
-                id="execution-response-status-POSTapi-v1-access_zones"></span>:
-    </blockquote>
-    <pre class="json"><code id="execution-response-content-POSTapi-v1-access_zones"
-      data-empty-response-text="<Empty response>" style="max-height: 400px;"></code></pre>
-</span>
-<span id="execution-error-POSTapi-v1-access_zones" hidden>
-    <blockquote>Request failed with error:</blockquote>
-    <pre><code id="execution-error-message-POSTapi-v1-access_zones">
-
-Tip: Check that you&#039;re properly connected to the network.
-If you&#039;re a maintainer of ths API, verify that your API is running and you&#039;ve enabled CORS.
-You can check the Dev Tools console for debugging information.</code></pre>
-</span>
-<form id="form-POSTapi-v1-access_zones" data-method="POST"
-      data-path="api/v1/access_zones"
-      data-authed="1"
-      data-hasfiles="0"
-      data-isarraybody="0"
-      autocomplete="off"
-      onsubmit="event.preventDefault(); executeTryOut('POSTapi-v1-access_zones', this);">
-    <h3>
-        Request&nbsp;&nbsp;&nbsp;
-                    <button type="button"
-                    style="background-color: #8fbcd4; padding: 5px 10px; border-radius: 5px; border-width: thin;"
-                    id="btn-tryout-POSTapi-v1-access_zones"
-                    onclick="tryItOut('POSTapi-v1-access_zones');">Try it out ⚡
-            </button>
-            <button type="button"
-                    style="background-color: #c97a7e; padding: 5px 10px; border-radius: 5px; border-width: thin;"
-                    id="btn-canceltryout-POSTapi-v1-access_zones"
-                    onclick="cancelTryOut('POSTapi-v1-access_zones');" hidden>Cancel 🛑
-            </button>&nbsp;&nbsp;
-            <button type="submit"
-                    style="background-color: #6ac174; padding: 5px 10px; border-radius: 5px; border-width: thin;"
-                    id="btn-executetryout-POSTapi-v1-access_zones"
-                    data-initial-text="Send Request 💥"
-                    data-loading-text="⏱ Sending..."
-                    hidden>Send Request 💥
-            </button>
-            </h3>
-            <p>
-            <small class="badge badge-black">POST</small>
-            <b><code>api/v1/access_zones</code></b>
-        </p>
-                <h4 class="fancy-heading-panel"><b>Headers</b></h4>
-                                <div style="padding-left: 28px; clear: unset;">
-                <b style="line-height: 2;"><code>Content-Type</code></b>&nbsp;&nbsp;
-&nbsp;
- &nbsp;
-                <input type="text" style="display: none"
-                              name="Content-Type"                data-endpoint="POSTapi-v1-access_zones"
-               value="application/json"
-               data-component="header">
-    <br>
-<p>Example: <code>application/json</code></p>
-            </div>
-                                <div style="padding-left: 28px; clear: unset;">
-                <b style="line-height: 2;"><code>Accept</code></b>&nbsp;&nbsp;
-&nbsp;
- &nbsp;
-                <input type="text" style="display: none"
-                              name="Accept"                data-endpoint="POSTapi-v1-access_zones"
-               value="application/json"
-               data-component="header">
-    <br>
-<p>Example: <code>application/json</code></p>
-            </div>
-                                <h4 class="fancy-heading-panel"><b>Body Parameters</b></h4>
-        <div style=" padding-left: 28px;  clear: unset;">
-            <b style="line-height: 2;"><code>name</code></b>&nbsp;&nbsp;
-<small>string</small>&nbsp;
- &nbsp;
-                <input type="text" style="display: none"
-                              name="name"                data-endpoint="POSTapi-v1-access_zones"
-               value="architecto"
-               data-component="body">
-    <br>
-<p>Nom de la zone. Exemple: &quot;Bureau Principal&quot; Example: <code>architecto</code></p>
-        </div>
-                <div style=" padding-left: 28px;  clear: unset;">
-            <b style="line-height: 2;"><code>description</code></b>&nbsp;&nbsp;
-<small>text</small>&nbsp;
-<i>optional</i> &nbsp;
-                <input type="text" style="display: none"
-                              name="description"                data-endpoint="POSTapi-v1-access_zones"
-               value="Eius et animi quos velit et."
-               data-component="body">
-    <br>
-<p>nullable Description. Exemple: &quot;Zone d'accès principal&quot; Example: <code>Eius et animi quos velit et.</code></p>
-        </div>
-                <div style=" padding-left: 28px;  clear: unset;">
-            <b style="line-height: 2;"><code>status</code></b>&nbsp;&nbsp;
-<small>string</small>&nbsp;
-<i>optional</i> &nbsp;
-                <input type="text" style="display: none"
-                              name="status"                data-endpoint="POSTapi-v1-access_zones"
-               value="architecto"
-               data-component="body">
-    <br>
-<p>nullable Statut. Exemple: &quot;active&quot; Example: <code>architecto</code></p>
-        </div>
-        </form>
-
-                    <h2 id="visitor-management-GETapi-v1-access_zones--id-">Afficher une zone d&#039;accès</h2>
-
-<p>
-<small class="badge badge-darkred">requires authentication</small>
-</p>
-
-
-
-<span id="example-requests-GETapi-v1-access_zones--id-">
-<blockquote>Example request:</blockquote>
-
-
-<div class="bash-example">
-    <pre><code class="language-bash">curl --request GET \
-    --get "http://127.0.0.1:8000/api/v1/access_zones/architecto" \
-    --header "Content-Type: application/json" \
-    --header "Accept: application/json"</code></pre></div>
-
-
-<div class="javascript-example">
-    <pre><code class="language-javascript">const url = new URL(
-    "http://127.0.0.1:8000/api/v1/access_zones/architecto"
-);
-
-const headers = {
-    "Content-Type": "application/json",
-    "Accept": "application/json",
-};
-
-fetch(url, {
-    method: "GET",
-    headers,
-}).then(response =&gt; response.json());</code></pre></div>
-
-</span>
-
-<span id="example-responses-GETapi-v1-access_zones--id-">
-            <blockquote>
-            <p>Example response (200):</p>
-        </blockquote>
-                <pre>
-
-<code class="language-json" style="max-height: 300px;">{ &quot;success&quot;: true, &quot;message&quot;: &quot;D&eacute;tails de la zone d&#039;acc&egrave;s&quot;, &quot;data&quot;: {...} }</code>
- </pre>
-    </span>
-<span id="execution-results-GETapi-v1-access_zones--id-" hidden>
-    <blockquote>Received response<span
-                id="execution-response-status-GETapi-v1-access_zones--id-"></span>:
-    </blockquote>
-    <pre class="json"><code id="execution-response-content-GETapi-v1-access_zones--id-"
-      data-empty-response-text="<Empty response>" style="max-height: 400px;"></code></pre>
-</span>
-<span id="execution-error-GETapi-v1-access_zones--id-" hidden>
-    <blockquote>Request failed with error:</blockquote>
-    <pre><code id="execution-error-message-GETapi-v1-access_zones--id-">
-
-Tip: Check that you&#039;re properly connected to the network.
-If you&#039;re a maintainer of ths API, verify that your API is running and you&#039;ve enabled CORS.
-You can check the Dev Tools console for debugging information.</code></pre>
-</span>
-<form id="form-GETapi-v1-access_zones--id-" data-method="GET"
-      data-path="api/v1/access_zones/{id}"
-      data-authed="1"
-      data-hasfiles="0"
-      data-isarraybody="0"
-      autocomplete="off"
-      onsubmit="event.preventDefault(); executeTryOut('GETapi-v1-access_zones--id-', this);">
-    <h3>
-        Request&nbsp;&nbsp;&nbsp;
-                    <button type="button"
-                    style="background-color: #8fbcd4; padding: 5px 10px; border-radius: 5px; border-width: thin;"
-                    id="btn-tryout-GETapi-v1-access_zones--id-"
-                    onclick="tryItOut('GETapi-v1-access_zones--id-');">Try it out ⚡
-            </button>
-            <button type="button"
-                    style="background-color: #c97a7e; padding: 5px 10px; border-radius: 5px; border-width: thin;"
-                    id="btn-canceltryout-GETapi-v1-access_zones--id-"
-                    onclick="cancelTryOut('GETapi-v1-access_zones--id-');" hidden>Cancel 🛑
-            </button>&nbsp;&nbsp;
-            <button type="submit"
-                    style="background-color: #6ac174; padding: 5px 10px; border-radius: 5px; border-width: thin;"
-                    id="btn-executetryout-GETapi-v1-access_zones--id-"
-                    data-initial-text="Send Request 💥"
-                    data-loading-text="⏱ Sending..."
-                    hidden>Send Request 💥
-            </button>
-            </h3>
-            <p>
-            <small class="badge badge-green">GET</small>
-            <b><code>api/v1/access_zones/{id}</code></b>
-        </p>
-                <h4 class="fancy-heading-panel"><b>Headers</b></h4>
-                                <div style="padding-left: 28px; clear: unset;">
-                <b style="line-height: 2;"><code>Content-Type</code></b>&nbsp;&nbsp;
-&nbsp;
- &nbsp;
-                <input type="text" style="display: none"
-                              name="Content-Type"                data-endpoint="GETapi-v1-access_zones--id-"
-               value="application/json"
-               data-component="header">
-    <br>
-<p>Example: <code>application/json</code></p>
-            </div>
-                                <div style="padding-left: 28px; clear: unset;">
-                <b style="line-height: 2;"><code>Accept</code></b>&nbsp;&nbsp;
-&nbsp;
- &nbsp;
-                <input type="text" style="display: none"
-                              name="Accept"                data-endpoint="GETapi-v1-access_zones--id-"
-               value="application/json"
-               data-component="header">
-    <br>
-<p>Example: <code>application/json</code></p>
-            </div>
-                        <h4 class="fancy-heading-panel"><b>URL Parameters</b></h4>
-                    <div style="padding-left: 28px; clear: unset;">
-                <b style="line-height: 2;"><code>id</code></b>&nbsp;&nbsp;
-<small>string</small>&nbsp;
- &nbsp;
-                <input type="text" style="display: none"
-                              name="id"                data-endpoint="GETapi-v1-access_zones--id-"
-               value="architecto"
-               data-component="url">
-    <br>
-<p>The ID of the access zone. Example: <code>architecto</code></p>
-            </div>
-                    <div style="padding-left: 28px; clear: unset;">
-                <b style="line-height: 2;"><code>access_zone</code></b>&nbsp;&nbsp;
-<small>string</small>&nbsp;
-<i>optional</i> &nbsp;
-                <input type="text" style="display: none"
-                              name="access_zone"                data-endpoint="GETapi-v1-access_zones--id-"
-               value="architecto"
-               data-component="url">
-    <br>
-<p>AccessZone required Instance de la zone d'accès. Example: <code>architecto</code></p>
-            </div>
-                    </form>
-
-                    <h2 id="visitor-management-PUTapi-v1-access_zones--id-">Mettre à jour une zone d&#039;accès</h2>
-
-<p>
-<small class="badge badge-darkred">requires authentication</small>
-</p>
-
-
-
-<span id="example-requests-PUTapi-v1-access_zones--id-">
-<blockquote>Example request:</blockquote>
-
-
-<div class="bash-example">
-    <pre><code class="language-bash">curl --request PUT \
-    "http://127.0.0.1:8000/api/v1/access_zones/architecto" \
-    --header "Content-Type: application/json" \
-    --header "Accept: application/json" \
-    --data "{
-    \"name\": \"architecto\",
-    \"description\": \"Eius et animi quos velit et.\",
-    \"status\": \"architecto\"
-}"
-</code></pre></div>
-
-
-<div class="javascript-example">
-    <pre><code class="language-javascript">const url = new URL(
-    "http://127.0.0.1:8000/api/v1/access_zones/architecto"
-);
-
-const headers = {
-    "Content-Type": "application/json",
-    "Accept": "application/json",
-};
-
-let body = {
-    "name": "architecto",
-    "description": "Eius et animi quos velit et.",
-    "status": "architecto"
-};
-
-fetch(url, {
-    method: "PUT",
-    headers,
-    body: JSON.stringify(body),
-}).then(response =&gt; response.json());</code></pre></div>
-
-</span>
-
-<span id="example-responses-PUTapi-v1-access_zones--id-">
-            <blockquote>
-            <p>Example response (200):</p>
-        </blockquote>
-                <pre>
-
-<code class="language-json" style="max-height: 300px;">{ &quot;success&quot;: true, &quot;message&quot;: &quot;Zone d&#039;acc&egrave;s mise &agrave; jour&quot;, &quot;data&quot;: {...} }</code>
- </pre>
-    </span>
-<span id="execution-results-PUTapi-v1-access_zones--id-" hidden>
-    <blockquote>Received response<span
-                id="execution-response-status-PUTapi-v1-access_zones--id-"></span>:
-    </blockquote>
-    <pre class="json"><code id="execution-response-content-PUTapi-v1-access_zones--id-"
-      data-empty-response-text="<Empty response>" style="max-height: 400px;"></code></pre>
-</span>
-<span id="execution-error-PUTapi-v1-access_zones--id-" hidden>
-    <blockquote>Request failed with error:</blockquote>
-    <pre><code id="execution-error-message-PUTapi-v1-access_zones--id-">
-
-Tip: Check that you&#039;re properly connected to the network.
-If you&#039;re a maintainer of ths API, verify that your API is running and you&#039;ve enabled CORS.
-You can check the Dev Tools console for debugging information.</code></pre>
-</span>
-<form id="form-PUTapi-v1-access_zones--id-" data-method="PUT"
-      data-path="api/v1/access_zones/{id}"
-      data-authed="1"
-      data-hasfiles="0"
-      data-isarraybody="0"
-      autocomplete="off"
-      onsubmit="event.preventDefault(); executeTryOut('PUTapi-v1-access_zones--id-', this);">
-    <h3>
-        Request&nbsp;&nbsp;&nbsp;
-                    <button type="button"
-                    style="background-color: #8fbcd4; padding: 5px 10px; border-radius: 5px; border-width: thin;"
-                    id="btn-tryout-PUTapi-v1-access_zones--id-"
-                    onclick="tryItOut('PUTapi-v1-access_zones--id-');">Try it out ⚡
-            </button>
-            <button type="button"
-                    style="background-color: #c97a7e; padding: 5px 10px; border-radius: 5px; border-width: thin;"
-                    id="btn-canceltryout-PUTapi-v1-access_zones--id-"
-                    onclick="cancelTryOut('PUTapi-v1-access_zones--id-');" hidden>Cancel 🛑
-            </button>&nbsp;&nbsp;
-            <button type="submit"
-                    style="background-color: #6ac174; padding: 5px 10px; border-radius: 5px; border-width: thin;"
-                    id="btn-executetryout-PUTapi-v1-access_zones--id-"
-                    data-initial-text="Send Request 💥"
-                    data-loading-text="⏱ Sending..."
-                    hidden>Send Request 💥
-            </button>
-            </h3>
-            <p>
-            <small class="badge badge-darkblue">PUT</small>
-            <b><code>api/v1/access_zones/{id}</code></b>
-        </p>
-            <p>
-            <small class="badge badge-purple">PATCH</small>
-            <b><code>api/v1/access_zones/{id}</code></b>
-        </p>
-                <h4 class="fancy-heading-panel"><b>Headers</b></h4>
-                                <div style="padding-left: 28px; clear: unset;">
-                <b style="line-height: 2;"><code>Content-Type</code></b>&nbsp;&nbsp;
-&nbsp;
- &nbsp;
-                <input type="text" style="display: none"
-                              name="Content-Type"                data-endpoint="PUTapi-v1-access_zones--id-"
-               value="application/json"
-               data-component="header">
-    <br>
-<p>Example: <code>application/json</code></p>
-            </div>
-                                <div style="padding-left: 28px; clear: unset;">
-                <b style="line-height: 2;"><code>Accept</code></b>&nbsp;&nbsp;
-&nbsp;
- &nbsp;
-                <input type="text" style="display: none"
-                              name="Accept"                data-endpoint="PUTapi-v1-access_zones--id-"
-               value="application/json"
-               data-component="header">
-    <br>
-<p>Example: <code>application/json</code></p>
-            </div>
-                        <h4 class="fancy-heading-panel"><b>URL Parameters</b></h4>
-                    <div style="padding-left: 28px; clear: unset;">
-                <b style="line-height: 2;"><code>id</code></b>&nbsp;&nbsp;
-<small>string</small>&nbsp;
- &nbsp;
-                <input type="text" style="display: none"
-                              name="id"                data-endpoint="PUTapi-v1-access_zones--id-"
-               value="architecto"
-               data-component="url">
-    <br>
-<p>The ID of the access zone. Example: <code>architecto</code></p>
-            </div>
-                    <div style="padding-left: 28px; clear: unset;">
-                <b style="line-height: 2;"><code>access_zone</code></b>&nbsp;&nbsp;
-<small>string</small>&nbsp;
-<i>optional</i> &nbsp;
-                <input type="text" style="display: none"
-                              name="access_zone"                data-endpoint="PUTapi-v1-access_zones--id-"
-               value="architecto"
-               data-component="url">
-    <br>
-<p>AccessZone required Instance de la zone d'accès. Example: <code>architecto</code></p>
-            </div>
-                            <h4 class="fancy-heading-panel"><b>Body Parameters</b></h4>
-        <div style=" padding-left: 28px;  clear: unset;">
-            <b style="line-height: 2;"><code>name</code></b>&nbsp;&nbsp;
-<small>string</small>&nbsp;
-<i>optional</i> &nbsp;
-                <input type="text" style="display: none"
-                              name="name"                data-endpoint="PUTapi-v1-access_zones--id-"
-               value="architecto"
-               data-component="body">
-    <br>
-<p>nullable Nouveau nom. Exemple: &quot;Bureau Principal Modifié&quot; Example: <code>architecto</code></p>
-        </div>
-                <div style=" padding-left: 28px;  clear: unset;">
-            <b style="line-height: 2;"><code>description</code></b>&nbsp;&nbsp;
-<small>text</small>&nbsp;
-<i>optional</i> &nbsp;
-                <input type="text" style="display: none"
-                              name="description"                data-endpoint="PUTapi-v1-access_zones--id-"
-               value="Eius et animi quos velit et."
-               data-component="body">
-    <br>
-<p>nullable Nouvelle description. Exemple: &quot;Zone modifiée&quot; Example: <code>Eius et animi quos velit et.</code></p>
-        </div>
-                <div style=" padding-left: 28px;  clear: unset;">
-            <b style="line-height: 2;"><code>status</code></b>&nbsp;&nbsp;
-<small>string</small>&nbsp;
-<i>optional</i> &nbsp;
-                <input type="text" style="display: none"
-                              name="status"                data-endpoint="PUTapi-v1-access_zones--id-"
-               value="architecto"
-               data-component="body">
-    <br>
-<p>nullable Nouveau statut. Exemple: &quot;inactive&quot; Example: <code>architecto</code></p>
-        </div>
-        </form>
-
-                    <h2 id="visitor-management-DELETEapi-v1-access_zones--id-">Supprimer une zone d&#039;accès</h2>
-
-<p>
-<small class="badge badge-darkred">requires authentication</small>
-</p>
-
-
-
-<span id="example-requests-DELETEapi-v1-access_zones--id-">
-<blockquote>Example request:</blockquote>
-
-
-<div class="bash-example">
-    <pre><code class="language-bash">curl --request DELETE \
-    "http://127.0.0.1:8000/api/v1/access_zones/architecto" \
-    --header "Content-Type: application/json" \
-    --header "Accept: application/json"</code></pre></div>
-
-
-<div class="javascript-example">
-    <pre><code class="language-javascript">const url = new URL(
-    "http://127.0.0.1:8000/api/v1/access_zones/architecto"
-);
-
-const headers = {
-    "Content-Type": "application/json",
-    "Accept": "application/json",
-};
-
-fetch(url, {
-    method: "DELETE",
-    headers,
-}).then(response =&gt; response.json());</code></pre></div>
-
-</span>
-
-<span id="example-responses-DELETEapi-v1-access_zones--id-">
-            <blockquote>
-            <p>Example response (204):</p>
-        </blockquote>
-                <pre>
-<code>Empty response</code>
- </pre>
-    </span>
-<span id="execution-results-DELETEapi-v1-access_zones--id-" hidden>
-    <blockquote>Received response<span
-                id="execution-response-status-DELETEapi-v1-access_zones--id-"></span>:
-    </blockquote>
-    <pre class="json"><code id="execution-response-content-DELETEapi-v1-access_zones--id-"
-      data-empty-response-text="<Empty response>" style="max-height: 400px;"></code></pre>
-</span>
-<span id="execution-error-DELETEapi-v1-access_zones--id-" hidden>
-    <blockquote>Request failed with error:</blockquote>
-    <pre><code id="execution-error-message-DELETEapi-v1-access_zones--id-">
-
-Tip: Check that you&#039;re properly connected to the network.
-If you&#039;re a maintainer of ths API, verify that your API is running and you&#039;ve enabled CORS.
-You can check the Dev Tools console for debugging information.</code></pre>
-</span>
-<form id="form-DELETEapi-v1-access_zones--id-" data-method="DELETE"
-      data-path="api/v1/access_zones/{id}"
-      data-authed="1"
-      data-hasfiles="0"
-      data-isarraybody="0"
-      autocomplete="off"
-      onsubmit="event.preventDefault(); executeTryOut('DELETEapi-v1-access_zones--id-', this);">
-    <h3>
-        Request&nbsp;&nbsp;&nbsp;
-                    <button type="button"
-                    style="background-color: #8fbcd4; padding: 5px 10px; border-radius: 5px; border-width: thin;"
-                    id="btn-tryout-DELETEapi-v1-access_zones--id-"
-                    onclick="tryItOut('DELETEapi-v1-access_zones--id-');">Try it out ⚡
-            </button>
-            <button type="button"
-                    style="background-color: #c97a7e; padding: 5px 10px; border-radius: 5px; border-width: thin;"
-                    id="btn-canceltryout-DELETEapi-v1-access_zones--id-"
-                    onclick="cancelTryOut('DELETEapi-v1-access_zones--id-');" hidden>Cancel 🛑
-            </button>&nbsp;&nbsp;
-            <button type="submit"
-                    style="background-color: #6ac174; padding: 5px 10px; border-radius: 5px; border-width: thin;"
-                    id="btn-executetryout-DELETEapi-v1-access_zones--id-"
-                    data-initial-text="Send Request 💥"
-                    data-loading-text="⏱ Sending..."
-                    hidden>Send Request 💥
-            </button>
-            </h3>
-            <p>
-            <small class="badge badge-red">DELETE</small>
-            <b><code>api/v1/access_zones/{id}</code></b>
-        </p>
-                <h4 class="fancy-heading-panel"><b>Headers</b></h4>
-                                <div style="padding-left: 28px; clear: unset;">
-                <b style="line-height: 2;"><code>Content-Type</code></b>&nbsp;&nbsp;
-&nbsp;
- &nbsp;
-                <input type="text" style="display: none"
-                              name="Content-Type"                data-endpoint="DELETEapi-v1-access_zones--id-"
-               value="application/json"
-               data-component="header">
-    <br>
-<p>Example: <code>application/json</code></p>
-            </div>
-                                <div style="padding-left: 28px; clear: unset;">
-                <b style="line-height: 2;"><code>Accept</code></b>&nbsp;&nbsp;
-&nbsp;
- &nbsp;
-                <input type="text" style="display: none"
-                              name="Accept"                data-endpoint="DELETEapi-v1-access_zones--id-"
-               value="application/json"
-               data-component="header">
-    <br>
-<p>Example: <code>application/json</code></p>
-            </div>
-                        <h4 class="fancy-heading-panel"><b>URL Parameters</b></h4>
-                    <div style="padding-left: 28px; clear: unset;">
-                <b style="line-height: 2;"><code>id</code></b>&nbsp;&nbsp;
-<small>string</small>&nbsp;
- &nbsp;
-                <input type="text" style="display: none"
-                              name="id"                data-endpoint="DELETEapi-v1-access_zones--id-"
-               value="architecto"
-               data-component="url">
-    <br>
-<p>The ID of the access zone. Example: <code>architecto</code></p>
-            </div>
-                    <div style="padding-left: 28px; clear: unset;">
-                <b style="line-height: 2;"><code>access_zone</code></b>&nbsp;&nbsp;
-<small>string</small>&nbsp;
-<i>optional</i> &nbsp;
-                <input type="text" style="display: none"
-                              name="access_zone"                data-endpoint="DELETEapi-v1-access_zones--id-"
-               value="architecto"
-               data-component="url">
-    <br>
-<p>AccessZone required Instance de la zone d'accès. Example: <code>architecto</code></p>
-            </div>
-                    </form>
-
-                    <h2 id="visitor-management-PUTapi-v1-access_zones--access_zone--disable">Désactiver une zone d&#039;accès</h2>
-
-<p>
-<small class="badge badge-darkred">requires authentication</small>
-</p>
-
-
-
-<span id="example-requests-PUTapi-v1-access_zones--access_zone--disable">
-<blockquote>Example request:</blockquote>
-
-
-<div class="bash-example">
-    <pre><code class="language-bash">curl --request PUT \
-    "http://127.0.0.1:8000/api/v1/access_zones/architecto/disable" \
-    --header "Content-Type: application/json" \
-    --header "Accept: application/json"</code></pre></div>
-
-
-<div class="javascript-example">
-    <pre><code class="language-javascript">const url = new URL(
-    "http://127.0.0.1:8000/api/v1/access_zones/architecto/disable"
-);
-
-const headers = {
-    "Content-Type": "application/json",
-    "Accept": "application/json",
-};
-
-fetch(url, {
-    method: "PUT",
-    headers,
-}).then(response =&gt; response.json());</code></pre></div>
-
-</span>
-
-<span id="example-responses-PUTapi-v1-access_zones--access_zone--disable">
-            <blockquote>
-            <p>Example response (200):</p>
-        </blockquote>
-                <pre>
-
-<code class="language-json" style="max-height: 300px;">{ &quot;success&quot;: true, &quot;message&quot;: &quot;Zone d&#039;acc&egrave;s d&eacute;sactiv&eacute;e&quot;, &quot;data&quot;: {...} }</code>
- </pre>
-    </span>
-<span id="execution-results-PUTapi-v1-access_zones--access_zone--disable" hidden>
-    <blockquote>Received response<span
-                id="execution-response-status-PUTapi-v1-access_zones--access_zone--disable"></span>:
-    </blockquote>
-    <pre class="json"><code id="execution-response-content-PUTapi-v1-access_zones--access_zone--disable"
-      data-empty-response-text="<Empty response>" style="max-height: 400px;"></code></pre>
-</span>
-<span id="execution-error-PUTapi-v1-access_zones--access_zone--disable" hidden>
-    <blockquote>Request failed with error:</blockquote>
-    <pre><code id="execution-error-message-PUTapi-v1-access_zones--access_zone--disable">
-
-Tip: Check that you&#039;re properly connected to the network.
-If you&#039;re a maintainer of ths API, verify that your API is running and you&#039;ve enabled CORS.
-You can check the Dev Tools console for debugging information.</code></pre>
-</span>
-<form id="form-PUTapi-v1-access_zones--access_zone--disable" data-method="PUT"
-      data-path="api/v1/access_zones/{access_zone}/disable"
-      data-authed="1"
-      data-hasfiles="0"
-      data-isarraybody="0"
-      autocomplete="off"
-      onsubmit="event.preventDefault(); executeTryOut('PUTapi-v1-access_zones--access_zone--disable', this);">
-    <h3>
-        Request&nbsp;&nbsp;&nbsp;
-                    <button type="button"
-                    style="background-color: #8fbcd4; padding: 5px 10px; border-radius: 5px; border-width: thin;"
-                    id="btn-tryout-PUTapi-v1-access_zones--access_zone--disable"
-                    onclick="tryItOut('PUTapi-v1-access_zones--access_zone--disable');">Try it out ⚡
-            </button>
-            <button type="button"
-                    style="background-color: #c97a7e; padding: 5px 10px; border-radius: 5px; border-width: thin;"
-                    id="btn-canceltryout-PUTapi-v1-access_zones--access_zone--disable"
-                    onclick="cancelTryOut('PUTapi-v1-access_zones--access_zone--disable');" hidden>Cancel 🛑
-            </button>&nbsp;&nbsp;
-            <button type="submit"
-                    style="background-color: #6ac174; padding: 5px 10px; border-radius: 5px; border-width: thin;"
-                    id="btn-executetryout-PUTapi-v1-access_zones--access_zone--disable"
-                    data-initial-text="Send Request 💥"
-                    data-loading-text="⏱ Sending..."
-                    hidden>Send Request 💥
-            </button>
-            </h3>
-            <p>
-            <small class="badge badge-darkblue">PUT</small>
-            <b><code>api/v1/access_zones/{access_zone}/disable</code></b>
-        </p>
-                <h4 class="fancy-heading-panel"><b>Headers</b></h4>
-                                <div style="padding-left: 28px; clear: unset;">
-                <b style="line-height: 2;"><code>Content-Type</code></b>&nbsp;&nbsp;
-&nbsp;
- &nbsp;
-                <input type="text" style="display: none"
-                              name="Content-Type"                data-endpoint="PUTapi-v1-access_zones--access_zone--disable"
-               value="application/json"
-               data-component="header">
-    <br>
-<p>Example: <code>application/json</code></p>
-            </div>
-                                <div style="padding-left: 28px; clear: unset;">
-                <b style="line-height: 2;"><code>Accept</code></b>&nbsp;&nbsp;
-&nbsp;
- &nbsp;
-                <input type="text" style="display: none"
-                              name="Accept"                data-endpoint="PUTapi-v1-access_zones--access_zone--disable"
-               value="application/json"
-               data-component="header">
-    <br>
-<p>Example: <code>application/json</code></p>
-            </div>
-                        <h4 class="fancy-heading-panel"><b>URL Parameters</b></h4>
-                    <div style="padding-left: 28px; clear: unset;">
-                <b style="line-height: 2;"><code>access_zone</code></b>&nbsp;&nbsp;
-<small>string</small>&nbsp;
-<i>optional</i> &nbsp;
-                <input type="text" style="display: none"
-                              name="access_zone"                data-endpoint="PUTapi-v1-access_zones--access_zone--disable"
-               value="architecto"
-               data-component="url">
-    <br>
-<p>AccessZone required Instance de la zone d'accès. Example: <code>architecto</code></p>
             </div>
                     </form>
 

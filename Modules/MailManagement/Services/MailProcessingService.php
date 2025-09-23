@@ -7,15 +7,37 @@ use Modules\MailManagement\Enums\MailActionType;
 use Modules\MailManagement\Entities\MailTreatment;
 use Modules\MailManagement\Entities\MailAssignment;
 use Modules\FileManagement\Services\DocumentService;
+use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
+use Modules\MailManagement\Repositories\Eloquent\MailProcessingRepository;
 
 class MailProcessingService 
 {
-    public function __construct(protected MailHistoryLogService $history_log_service, protected DocumentService $document_service) {}
+    public function __construct(protected MailProcessingRepository $mail_processing_repository, protected MailHistoryLogService $history_log_service, protected DocumentService $document_service) {}
     
+    /**
+     * Récupère tous les traitements d'un courrier
+     *
+     * @param MailAssignment $assignment
+     * @return AnonymousResourceCollection
+     */
+    public function getAllMailAssignments(MailAssignment $assignment) :AnonymousResourceCollection
+    {
+        return $this->mail_processing_repository->getAllMailAssignments($assignment);
+    }
+
+    /**
+     * Enregistre un traitement sur un courrier
+     *
+     * @param MailAssignment $assignment
+     * @param array $data
+     * @return MailTreatment
+     */
     public function storeTreatment(MailAssignment $assignment, array $data)
     {
         return DB::transaction(function () use ($assignment, $data) {
             // Créer l'enregistrement du traitement
+            
+            
             $treatment = MailTreatment::create([
                 'mail_id' => $assignment->mail_id,
                 'mail_assignment_id' => $assignment->id,
@@ -23,15 +45,17 @@ class MailProcessingService
                 'comment' => $data['comment'],
             ]);
 
-            // Gérer les pièces jointes si elles existent
-            $attachmentCount = 0;
-            if (!empty($data['attachments'])) {
-                foreach ($data['attachments'] as $file) {
-                    // On utilise le DocumentService pour lier le fichier au traitement
-                    $this->document_service->createDocument($treatment, $file, 'mail_treatments_attachments');
-                }
-                $attachmentCount = count($data['attachments']);
-            }
+            $this->mail_processing_repository->storeTreatment($assignment, $data);
+           
+             // Gérer les pièces jointes si elles existent
+             $attachmentCount = 0;
+             if (!empty($data['attachments'])) {
+                 foreach ($data['attachments'] as $file) {
+                     // On utilise le DocumentService pour lier le fichier au traitement
+                     $this->document_service->createDocument($treatment, $file, 'mail_treatments_attachments');
+                 }
+                 $attachmentCount = count($data['attachments']);
+             }
 
             // Logger cette action dans l'historique global du courrier
             $this->history_log_service->logAction(
@@ -45,8 +69,6 @@ class MailProcessingService
                 "Nouveau traitement ajouté par " . auth()->user()->first_name . " avec {$attachmentCount} pièce(s) jointe(s)."
             );
 
-
-
             return $treatment;
 
         });
@@ -56,7 +78,7 @@ class MailProcessingService
     {
         // Mettre à jour le statut de l'affectation
         $assignment->update(['status' => 'in_progress']);
-
+        
         // Logger l'action
         $this->history_log_service->logAction(
             $assignment->mailItem,
@@ -82,6 +104,7 @@ class MailProcessingService
 
     public function addComment(MailAssignment $assignment, string $comment): void
     {
+        $this->mail_processing_repository->addComment($assignment, $comment);
         // Ici, on ne change pas le statut, on logge juste le commentaire
         $this->history_log_service->logAction(
             $assignment->mailItem,
@@ -119,6 +142,8 @@ class MailProcessingService
             ['assignment_id' => $treatment->id],
             "Le traitement a été validé par {$treatment->user->full_name}."
         );
+        
+        
     }
 
 }

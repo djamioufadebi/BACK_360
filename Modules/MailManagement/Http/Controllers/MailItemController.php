@@ -137,6 +137,7 @@ class MailItemController extends Controller
      */
     public function disable(MailItem $mail_item)
     {
+        dd($mail_item);
         $this->mail_service->disableMail($mail_item);
         $customMessage = $mail_item->is_active ? 'Courriel activé avec succès' : 'Courriel désactivé avec succès';
         return successResponse($customMessage);

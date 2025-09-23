@@ -12,16 +12,16 @@ use Modules\VisitorManagement\Http\Requests\AccessZone\StoreAccessZoneRequest;
 use Modules\VisitorManagement\Http\Requests\AccessZone\UpdateAccessZoneRequest;
 
 /**
- * @group Visitor Management
+ * @group Access Zone Management
  * Gestion des zones d'accès
  */
 class AccessZoneController extends Controller
 {
     public function __construct(protected AccessZoneService $accessZone_service) {}
 
-    /**
-     * Liste des zones d'accès
+    /**@group Access Zone Management
      * @authenticated
+     * Liste des zones d'accès
      * @queryParam page integer nullable Page actuelle. Exemple: 1
      * @queryParam limit integer nullable Nombre d'éléments par page. Exemple: 10
      * @queryParam search string nullable Recherche par nom ou description. Exemple: "Bureau"
@@ -33,9 +33,9 @@ class AccessZoneController extends Controller
         return successResponse('Liste des zones d\'accès', AccessZoneResource::collection($accessZones));
     }
 
-    /**
-     * Créer une nouvelle zone d'accès
+    /**@group Access Zone Management
      * @authenticated
+     * Créer une nouvelle zone d'accès
      * @bodyParam name string required Nom de la zone. Exemple: "Bureau Principal"
      * @bodyParam description text nullable Description. Exemple: "Zone d'accès principal"
      * @bodyParam status string nullable Statut. Exemple: "active"
@@ -47,9 +47,9 @@ class AccessZoneController extends Controller
         return successResponse('Zone d\'accès créée', new AccessZoneResource($accessZone));
     }
 
-    /**
-     * Afficher une zone d'accès
+    /**@group Access Zone Management
      * @authenticated
+     * Afficher une zone d'accès
      * @urlParam access_zone AccessZone required Instance de la zone d'accès.
      * @response 200 { "success": true, "message": "Détails de la zone d'accès", "data": {...} }
      */
@@ -58,9 +58,9 @@ class AccessZoneController extends Controller
         return successResponse('Détails de la zone d\'accès', new AccessZoneResource($access_zone));
     }
 
-    /**
-     * Mettre à jour une zone d'accès
+    /**@group Access Zone Management
      * @authenticated
+     * Mettre à jour une zone d'accès
      * @urlParam access_zone AccessZone required Instance de la zone d'accès.
      * @bodyParam name string nullable Nouveau nom. Exemple: "Bureau Principal Modifié"
      * @bodyParam description text nullable Nouvelle description. Exemple: "Zone modifiée"
@@ -73,9 +73,9 @@ class AccessZoneController extends Controller
         return successResponse('Zone d\'accès mise à jour', new AccessZoneResource($updatedAccessZone));
     }
 
-    /**
-     * Supprimer une zone d'accès
+    /**@group Access Zone Management
      * @authenticated
+     * Supprimer une zone d'accès
      * @urlParam access_zone AccessZone required Instance de la zone d'accès.
      * @response 204 { "success": true, "message": "Zone d'accès supprimée" }
      */
@@ -85,9 +85,9 @@ class AccessZoneController extends Controller
         return successResponse('Zone d\'accès supprimée');
     }
 
-    /**
-     * Désactiver une zone d'accès
+    /**@group Access Zone Management
      * @authenticated
+     * Désactiver une zone d'accès
      * @urlParam access_zone AccessZone required Instance de la zone d'accès.
      * @response 200 { "success": true, "message": "Zone d'accès désactivée", "data": {...} }
      */

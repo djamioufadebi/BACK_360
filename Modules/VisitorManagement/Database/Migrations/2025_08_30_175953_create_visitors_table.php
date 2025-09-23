@@ -16,7 +16,6 @@ return new class extends Migration
         Schema::create('visitors', function (Blueprint $table) {
             $table->id();
             $table->string('uuid')->unique();
-            //full_name, email, phone, organization, identity_doc_type, identity_number
             $table->string('full_name');
             $table->string('email')->unique()->index();
             $table->string('phone')->nullable();

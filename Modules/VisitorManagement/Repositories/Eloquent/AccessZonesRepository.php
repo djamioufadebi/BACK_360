@@ -14,7 +14,7 @@ class AccessZonesRepository implements AccessZoneInterface
    
     public function all(Request $request) : AnonymousResourceCollection
     {
-        $query = AccessZone::with('visits');
+        $query = AccessZone::with('accessLogs');
 
         if ($request->has('search')) {
             $query->where('name', 'like', '%' . $request->search . '%')

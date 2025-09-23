@@ -74,7 +74,6 @@ class MailItemRepository implements MailItemInterface
         return Employee::find($id);
     }
 
-
     public function create(array $data): MailItem
     {
         return DB::transaction(function () use ($data) {
@@ -146,12 +145,14 @@ class MailItemRepository implements MailItemInterface
                 $this->document_service->deleteDocument($mailItemDocument, 'mail_items_attachments');
             }
 
+            $mailItem->historyLogs()->delete();
             $mailItem->assignments()->delete();
+            $mailItem->treatments()->delete();
 
-            $mailItem->delete();
-            return true;
+            return $mailItem->delete();
         });
     }
+
 
     public function findByReferenceCode(string $referenceCode): ?MailItem
     {

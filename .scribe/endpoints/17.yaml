@@ -1,18 +1,21 @@
-name: 'Administrative Management - Les historiques des courriels'
+name: 'Administrative Management - Traitement des Courriers'
 description: ''
 endpoints:
   -
     httpMethods:
-      - GET
-    uri: 'api/v1/mail-items/{mail-item}/history-logs'
+      - PUT
+    uri: 'api/v1/mail-assignments/{assignment_uuid}/start-processing'
     metadata:
-      groupName: 'Administrative Management - Les historiques des courriels'
+      groupName: 'Administrative Management - Traitement des Courriers'
       groupDescription: ''
       subgroup: |-
         Mail Management
-        Gestion des historiques des courriels
+        Commencer le traitement
+
+        Marque une affectation avec le statut "en cours".
+        Ceci signifie que le traitement du courrier a commencé.
       subgroupDescription: ''
-      title: 'Liste des historiques pour un courriel'
+      title: ''
       description: ''
       authenticated: true
       custom: []
@@ -20,86 +23,31 @@ endpoints:
       Content-Type: application/json
       Accept: application/json
     urlParameters:
-      mail-item:
-        name: mail-item
+      assignment_uuid:
+        name: assignment_uuid
         description: ''
         required: true
-        example: architecto
+        example: f34cbf2d-f81a-437b-b54c-d58b7013782e
         type: string
         enumValues: []
         exampleWasSpecified: false
         nullable: false
         custom: []
-      mail:
-        name: mail
-        description: "MailItem required L'instance du mail item."
-        required: false
-        example: architecto
+      assignment:
+        name: assignment
+        description: "L'UUID de l'affectation."
+        required: true
+        example: '"96b5b5b0-5b5b-4b5b-8b5b-5b5b5b5b5b5b"'
         type: string
         enumValues: []
-        exampleWasSpecified: false
+        exampleWasSpecified: true
         nullable: false
         custom: []
     cleanUrlParameters:
-      mail-item: architecto
-      mail: architecto
-    queryParameters:
-      page:
-        name: page
-        description: 'nullable Page actuelle. Exemple: 1'
-        required: false
-        example: 16
-        type: integer
-        enumValues: []
-        exampleWasSpecified: false
-        nullable: false
-        custom: []
-      per_page:
-        name: per_page
-        description: "nullable Nombre d'éléments par page. Exemple: 10"
-        required: false
-        example: 16
-        type: integer
-        enumValues: []
-        exampleWasSpecified: false
-        nullable: false
-        custom: []
-      search:
-        name: search
-        description: 'nullable Recherche par action ou remarques. Exemple: "envoyé"'
-        required: false
-        example: architecto
-        type: string
-        enumValues: []
-        exampleWasSpecified: false
-        nullable: false
-        custom: []
-      sort:
-        name: sort
-        description: 'nullable Tri. Exemple: done_at'
-        required: false
-        example: architecto
-        type: string
-        enumValues: []
-        exampleWasSpecified: false
-        nullable: false
-        custom: []
-      order:
-        name: order
-        description: 'nullable Ordre. Valeurs possibles: asc, desc. Exemple: desc'
-        required: false
-        example: architecto
-        type: string
-        enumValues: []
-        exampleWasSpecified: false
-        nullable: false
-        custom: []
-    cleanQueryParameters:
-      page: 16
-      per_page: 16
-      search: architecto
-      sort: architecto
-      order: architecto
+      assignment_uuid: f34cbf2d-f81a-437b-b54c-d58b7013782e
+      assignment: '"96b5b5b0-5b5b-4b5b-8b5b-5b5b5b5b5b5b"'
+    queryParameters: []
+    cleanQueryParameters: []
     bodyParameters: []
     cleanBodyParameters: []
     fileParameters: []
@@ -108,25 +56,94 @@ endpoints:
         status: 200
         content: |-
           {
-            "success": true,
-            "message": "Liste des historiques",
-            "data": [
-              {
-                "uuid": "550e8400-e29b-41d4-a716-446655440000",
-                "action": "created",
-                "details": {"remarks": "Création initiale"},
-                "done_at": "2025-09-02 09:00:00",
-                "done_by": {...},
-                "mail": {...}
-              }
-            ]
+          "success": true,
+          "message": "Le traitement du courrier a commencé."
           }
         headers: []
         description: ''
         custom: []
       -
         status: 404
-        content: '{ "success": false, "message": "Aucun historique trouvé." }'
+        content: |-
+          {
+          "message": "Affectation non trouvée."
+          }
+        headers: []
+        description: ''
+        custom: []
+    responseFields: []
+    auth: []
+    controller: null
+    method: null
+    route: null
+    custom: []
+  -
+    httpMethods:
+      - PUT
+    uri: 'api/v1/mail-assignments/{assignment_uuid}/complete-processing'
+    metadata:
+      groupName: 'Administrative Management - Traitement des Courriers'
+      groupDescription: ''
+      subgroup: |-
+        Mail Management
+        Compléter le traitement
+
+        Marque une affectation avec le statut "complété".
+        Ceci signifie que le travail requis sur le courrier est terminé.
+      subgroupDescription: ''
+      title: ''
+      description: ''
+      authenticated: true
+      custom: []
+    headers:
+      Content-Type: application/json
+      Accept: application/json
+    urlParameters:
+      assignment_uuid:
+        name: assignment_uuid
+        description: ''
+        required: true
+        example: f34cbf2d-f81a-437b-b54c-d58b7013782e
+        type: string
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        custom: []
+      assignment:
+        name: assignment
+        description: "L'UUID de l'affectation."
+        required: true
+        example: '"96b5b5b0-5b5b-4b5b-8b5b-5b5b5b5b5b5b"'
+        type: string
+        enumValues: []
+        exampleWasSpecified: true
+        nullable: false
+        custom: []
+    cleanUrlParameters:
+      assignment_uuid: f34cbf2d-f81a-437b-b54c-d58b7013782e
+      assignment: '"96b5b5b0-5b5b-4b5b-8b5b-5b5b5b5b5b5b"'
+    queryParameters: []
+    cleanQueryParameters: []
+    bodyParameters: []
+    cleanBodyParameters: []
+    fileParameters: []
+    responses:
+      -
+        status: 200
+        content: |-
+          {
+          "success": true,
+          "message": "Le courrier a été marqué comme traité."
+          }
+        headers: []
+        description: ''
+        custom: []
+      -
+        status: 404
+        content: |-
+          {
+          "message": "Affectation non trouvée."
+          }
         headers: []
         description: ''
         custom: []
@@ -139,401 +156,108 @@ endpoints:
   -
     httpMethods:
       - POST
-    uri: 'api/v1/mail-items/{mail-item}/history-logs'
+    uri: 'api/v1/mail-assignments/{assignment_uuid}/treatments'
     metadata:
-      groupName: 'Administrative Management - Les historiques des courriels'
+      groupName: 'Administrative Management - Traitement des Courriers'
       groupDescription: ''
       subgroup: |-
         Mail Management
-        Gestion des historiques des courriels
+        Ajouter un traitement (compte-rendu et fichiers)
+
+        C'est l'endpoint principal pour documenter une action de traitement. Il permet d'enregistrer
+        un compte-rendu détaillé (commentaire) et d'y joindre des fichiers justificatifs (scans, réponses, etc.).
+        Chaque appel à cet endpoint crée une nouvelle entrée dans le dossier de traitement du courrier.
       subgroupDescription: ''
-      title: 'Créer un nouvel historique pour un courriel'
+      title: ''
       description: ''
       authenticated: true
       custom: []
     headers:
-      Content-Type: application/json
+      Content-Type: multipart/form-data
       Accept: application/json
     urlParameters:
-      mail-item:
-        name: mail-item
+      assignment_uuid:
+        name: assignment_uuid
         description: ''
         required: true
-        example: architecto
+        example: f34cbf2d-f81a-437b-b54c-d58b7013782e
         type: string
         enumValues: []
         exampleWasSpecified: false
         nullable: false
         custom: []
-      mail:
-        name: mail
-        description: "MailItem required L'instance du mail item."
-        required: false
-        example: architecto
+      assignment:
+        name: assignment
+        description: "L'UUID de l'affectation."
+        required: true
+        example: '"96b5b5b0-5b5b-4b5b-8b5b-5b5b5b5b5b5b"'
         type: string
         enumValues: []
-        exampleWasSpecified: false
+        exampleWasSpecified: true
         nullable: false
         custom: []
     cleanUrlParameters:
-      mail-item: architecto
-      mail: architecto
+      assignment_uuid: f34cbf2d-f81a-437b-b54c-d58b7013782e
+      assignment: '"96b5b5b0-5b5b-4b5b-8b5b-5b5b5b5b5b5b"'
     queryParameters: []
     cleanQueryParameters: []
     bodyParameters:
-      action:
-        name: action
-        description: 'Action effectuée. Exemple: "created"'
+      comment:
+        name: comment
+        description: "Le compte-rendu de l'action de traitement."
         required: true
-        example: architecto
+        example: '"Le document a été validé et envoyé au service comptabilité pour archivage."'
         type: string
+        enumValues: []
+        exampleWasSpecified: true
+        nullable: false
+        custom: []
+      attachments:
+        name: attachments
+        description: 'nullable Un tableau de fichiers à joindre. Formats autorisés : PDF, DOC, DOCX, JPG, PNG. Taille max : 10MB par fichier.'
+        required: false
+        example:
+          - null
+        type: 'file[]'
         enumValues: []
         exampleWasSpecified: false
         nullable: false
         custom: []
-      details:
-        name: details
-        description: 'nullable Détails de l''action. Exemple: {"status": "pending"}'
-        required: false
-        example: architecto
-        type: json
-        enumValues: []
-        exampleWasSpecified: false
-        nullable: true
-        custom: []
-      remarks:
-        name: remarks
-        description: 'nullable Remarques supplémentaires. Exemple: "Création manuelle"'
-        required: false
-        example: architecto
-        type: string
-        enumValues: []
-        exampleWasSpecified: false
-        nullable: true
-        custom: []
     cleanBodyParameters:
-      action: architecto
-      details: architecto
-      remarks: architecto
-    fileParameters: []
+      comment: '"Le document a été validé et envoyé au service comptabilité pour archivage."'
+    fileParameters:
+      attachments:
+        - null
     responses:
       -
-        status: 201
+        status: 200
         content: |-
           {
-            "success": true,
-            "message": "Historique créé avec succès",
-            "data": {"uuid": "550e8400-e29b-41d4-a716-446655440000", "action": "created", "details": {...}, "done_at": "2025-09-02 09:00:00", ...}
+          "success": true,
+          "message": "Traitement ajouté avec succès au dossier du courrier."
+          }
+        headers: []
+        description: ''
+        custom: []
+      -
+        status: 404
+        content: |-
+          {
+          "message": "Affectation non trouvée."
           }
         headers: []
         description: ''
         custom: []
       -
         status: 422
-        content: '{ "success": false, "message": "Erreur de validation", "errorsList": {...} }'
-        headers: []
-        description: ''
-        custom: []
-    responseFields: []
-    auth: []
-    controller: null
-    method: null
-    route: null
-    custom: []
-  -
-    httpMethods:
-      - GET
-    uri: 'api/v1/mail-items/{mail-item}/history-logs/{id}'
-    metadata:
-      groupName: 'Administrative Management - Les historiques des courriels'
-      groupDescription: ''
-      subgroup: |-
-        Mail Management
-        Gestion des historiques des courriels
-      subgroupDescription: ''
-      title: 'Afficher un historique'
-      description: ''
-      authenticated: true
-      custom: []
-    headers:
-      Content-Type: application/json
-      Accept: application/json
-    urlParameters:
-      mail-item:
-        name: mail-item
-        description: ''
-        required: true
-        example: architecto
-        type: string
-        enumValues: []
-        exampleWasSpecified: false
-        nullable: false
-        custom: []
-      id:
-        name: id
-        description: 'The ID of the history log.'
-        required: true
-        example: architecto
-        type: string
-        enumValues: []
-        exampleWasSpecified: false
-        nullable: false
-        custom: []
-      mail:
-        name: mail
-        description: "MailItem required L'instance du mail item."
-        required: false
-        example: architecto
-        type: string
-        enumValues: []
-        exampleWasSpecified: false
-        nullable: false
-        custom: []
-      history_log:
-        name: history_log
-        description: "MailHistoryLog required L'instance de l'historique."
-        required: false
-        example: architecto
-        type: string
-        enumValues: []
-        exampleWasSpecified: false
-        nullable: false
-        custom: []
-    cleanUrlParameters:
-      mail-item: architecto
-      id: architecto
-      mail: architecto
-      history_log: architecto
-    queryParameters: []
-    cleanQueryParameters: []
-    bodyParameters: []
-    cleanBodyParameters: []
-    fileParameters: []
-    responses:
-      -
-        status: 500
-        content: '{"message":"Une erreur interne est survenue. Veuillez r\u00e9essayer."}'
-        headers:
-          cache-control: 'no-cache, private'
-          content-type: application/json
-          x-content-type-options: nosniff
-          x-frame-options: DENY
-          content-security-policy: "default-src 'self';script-src 'self';style-src 'self';img-src 'self' data: https://bpt001.s3.eu-central-003.backblazeb2.com;font-src 'self';connect-src 'self';frame-ancestors 'self';form-action 'self';object-src 'none';base-uri 'self';"
-          vary: Origin
-        description: null
-        custom: []
-    responseFields: []
-    auth: []
-    controller: null
-    method: null
-    route: null
-    custom: []
-  -
-    httpMethods:
-      - PUT
-      - PATCH
-    uri: 'api/v1/mail-items/{mail-item}/history-logs/{id}'
-    metadata:
-      groupName: 'Administrative Management - Les historiques des courriels'
-      groupDescription: ''
-      subgroup: |-
-        Mail Management
-        Gestion des historiques des courriels
-      subgroupDescription: ''
-      title: 'Mettre à jour un historique'
-      description: ''
-      authenticated: true
-      custom: []
-    headers:
-      Content-Type: application/json
-      Accept: application/json
-    urlParameters:
-      mail-item:
-        name: mail-item
-        description: ''
-        required: true
-        example: architecto
-        type: string
-        enumValues: []
-        exampleWasSpecified: false
-        nullable: false
-        custom: []
-      id:
-        name: id
-        description: 'The ID of the history log.'
-        required: true
-        example: architecto
-        type: string
-        enumValues: []
-        exampleWasSpecified: false
-        nullable: false
-        custom: []
-      mail:
-        name: mail
-        description: "MailItem required L'instance du mail item."
-        required: false
-        example: architecto
-        type: string
-        enumValues: []
-        exampleWasSpecified: false
-        nullable: false
-        custom: []
-      history_log:
-        name: history_log
-        description: "MailHistoryLog required L'instance de l'historique."
-        required: false
-        example: architecto
-        type: string
-        enumValues: []
-        exampleWasSpecified: false
-        nullable: false
-        custom: []
-    cleanUrlParameters:
-      mail-item: architecto
-      id: architecto
-      mail: architecto
-      history_log: architecto
-    queryParameters: []
-    cleanQueryParameters: []
-    bodyParameters:
-      action:
-        name: action
-        description: 'nullable Nouvelle action. Exemple: "updated"'
-        required: false
-        example: architecto
-        type: string
-        enumValues: []
-        exampleWasSpecified: false
-        nullable: true
-        custom: []
-      details:
-        name: details
-        description: 'nullable Nouveaux détails. Exemple: {"status": "completed"}'
-        required: false
-        example: architecto
-        type: json
-        enumValues: []
-        exampleWasSpecified: false
-        nullable: true
-        custom: []
-      remarks:
-        name: remarks
-        description: 'nullable Nouvelles remarques. Exemple: "Mise à jour manuelle"'
-        required: false
-        example: architecto
-        type: string
-        enumValues: []
-        exampleWasSpecified: false
-        nullable: true
-        custom: []
-    cleanBodyParameters:
-      action: architecto
-      details: architecto
-      remarks: architecto
-    fileParameters: []
-    responses:
-      -
-        status: 200
         content: |-
           {
-            "success": true,
-            "message": "Historique mis à jour",
-            "data": {"uuid": "550e8400-e29b-41d4-a716-446655440000", "action": "updated", "details": {...}, "done_at": "2025-09-02 09:00:00", ...}
+          "success": false,
+          "message": "Erreur de validation",
+          "errorsList": {
+          "comment": ["Le champ commentaire est obligatoire."]
           }
-        headers: []
-        description: ''
-        custom: []
-      -
-        status: 404
-        content: '{ "success": false, "message": "Historique non trouvé." }'
-        headers: []
-        description: ''
-        custom: []
-    responseFields: []
-    auth: []
-    controller: null
-    method: null
-    route: null
-    custom: []
-  -
-    httpMethods:
-      - DELETE
-    uri: 'api/v1/mail-items/{mail-item}/history-logs/{id}'
-    metadata:
-      groupName: 'Administrative Management - Les historiques des courriels'
-      groupDescription: ''
-      subgroup: |-
-        Mail Management
-        Gestion des historiques des courriels
-      subgroupDescription: ''
-      title: 'Supprimer un historique'
-      description: ''
-      authenticated: true
-      custom: []
-    headers:
-      Content-Type: application/json
-      Accept: application/json
-    urlParameters:
-      mail-item:
-        name: mail-item
-        description: ''
-        required: true
-        example: architecto
-        type: string
-        enumValues: []
-        exampleWasSpecified: false
-        nullable: false
-        custom: []
-      id:
-        name: id
-        description: 'The ID of the history log.'
-        required: true
-        example: architecto
-        type: string
-        enumValues: []
-        exampleWasSpecified: false
-        nullable: false
-        custom: []
-      mail:
-        name: mail
-        description: "MailItem required L'instance du mail item."
-        required: false
-        example: architecto
-        type: string
-        enumValues: []
-        exampleWasSpecified: false
-        nullable: false
-        custom: []
-      history_log:
-        name: history_log
-        description: "MailHistoryLog required L'instance de l'historique."
-        required: false
-        example: architecto
-        type: string
-        enumValues: []
-        exampleWasSpecified: false
-        nullable: false
-        custom: []
-    cleanUrlParameters:
-      mail-item: architecto
-      id: architecto
-      mail: architecto
-      history_log: architecto
-    queryParameters: []
-    cleanQueryParameters: []
-    bodyParameters: []
-    cleanBodyParameters: []
-    fileParameters: []
-    responses:
-      -
-        status: 204
-        content: '{ "success": true, "message": "Historique supprimé" }'
-        headers: []
-        description: ''
-        custom: []
-      -
-        status: 404
-        content: '{ "success": false, "message": "Historique non trouvé." }'
+          }
         headers: []
         description: ''
         custom: []

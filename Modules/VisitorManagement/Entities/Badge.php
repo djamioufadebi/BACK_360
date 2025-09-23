@@ -3,17 +3,17 @@
 namespace Modules\VisitorManagement\Entities;
 
 use App\Models\User;
+use App\Traits\HasUuid;
 use App\Traits\TrackUser;
 use Illuminate\Database\Eloquent\Model;
-use Illuminate\Database\Eloquent\Concerns\HasUuids;
-use Illuminate\Database\Eloquent\Concerns\SoftDeletes;
+use Modules\VisitorManagement\Entities\Visit;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 
 class Badge extends Model
 {
-    use HasFactory, HasUuids, TrackUser;
+    use HasFactory, HasUuid, TrackUser;
 
-    protected $fillable = ['badge_code', 'status', 'is_active', 'assigned_to_visit_id', 'issued_at'];
+    protected $fillable = ['badge_code', 'status', 'is_active', 'assigned_to_visit_id', 'issued_at', 'created_at', 'updated_at', 'created_by', 'updated_by'];
 
     protected $casts = [
         'issued_at' => 'datetime',

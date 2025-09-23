@@ -3,6 +3,7 @@
 namespace Modules\VisitorManagement\Entities;
 
 use App\Models\User;
+use App\Traits\HasUuid;
 use App\Traits\TrackUser;
 use Illuminate\Database\Eloquent\Model;
 use Modules\HRManagement\Entities\Employee;
@@ -11,11 +12,15 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 
 class Visit extends Model
 {
-    use HasFactory, HasUuids, TrackUser;
+    use HasFactory, HasUuid, TrackUser;
 
 
     protected $fillable = [
         'visitor_id', 'employee_visited_id', 'purpose', 'checkin_time', 'checkout_time', 'status',
+        'created_at',
+        'updated_at',
+        'created_by',
+        'updated_by',
     ];
 
     protected $casts = [

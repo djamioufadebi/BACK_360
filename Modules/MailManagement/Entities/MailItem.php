@@ -9,6 +9,7 @@ use Illuminate\Database\Eloquent\Model;
 use Modules\HRManagement\Entities\Employee;
 use Modules\MailManagement\Entities\Contact;
 use Modules\FileManagement\Entities\Document;
+use Modules\MailManagement\Entities\MailTreatment;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Modules\MailManagement\Entities\MailAssignment;
 use Modules\MailManagement\Entities\MailAttachment;
@@ -37,6 +38,7 @@ class MailItem extends Model
         'date_received',
         'assigne_to_id',
         'content',
+        'status',
         'created_by',
         'updated_by'
     ];
@@ -68,6 +70,11 @@ class MailItem extends Model
     public function assignments(): HasMany
     {
         return $this->hasMany(MailAssignment::class, 'mail_id');
+    }
+
+    public function treatments(): HasMany
+    {
+        return $this->hasMany(MailTreatment::class, 'mail_id');
     }
 
     public function historyLogs(): HasMany

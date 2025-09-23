@@ -15,17 +15,23 @@ class StoreMailRequest extends FormRequest
 
     protected function prepareForValidation()
     {
-        //On va faire sender_uuid ou recipient_uuid 
+        // On vérifie si au moins un des UUIDs est présent
         if ($this->has('sender_uuid') || $this->has('recipient_uuid') || $this->has('assigne_to_uuid')) {
-            // On récupère les IDs des contacts en fonction des UUIDs fournis
-            $sender = $this->has('sender_uuid') ? Contact::where('uuid', $this->sender_uuid)->first()->id : null;
-            $recipient = $this->has('recipient_uuid') ? Contact::where('uuid', $this->recipient_uuid)->first()->id : null;
-            $assigne_to = $this->has('assigne_to_uuid') ? Employee::where('uuid', $this->assigne_to_uuid)->first()->id : null;
+            
+            // Pour l'expéditeur (sender)
+            $senderModel = $this->has('sender_uuid') ? Contact::where('uuid', $this->sender_uuid)->first() : null;
+            
+            // Pour le destinataire (recipient)
+            $recipientModel = $this->has('recipient_uuid') ? Contact::where('uuid', $this->recipient_uuid)->first() : null;
 
+            // Pour l'agent assigné (assigne_to)
+            $assigneeModel = $this->has('assigne_to_uuid') ? Employee::where('uuid', $this->assigne_to_uuid)->first() : null;
+
+            // On fusionne les IDs seulement si les modèles ont été trouvés
             $this->merge([
-                'sender_id' => $sender,
-                'recipient_id' => $recipient,
-                'assigne_to_id' => $assigne_to,
+                'sender_id' => $senderModel ? $senderModel->id : null,
+                'recipient_id' => $recipientModel ? $recipientModel->id : null,
+                'assigne_to_id' => $assigneeModel ? $assigneeModel->id : null,
             ]);
         }
     }
@@ -43,7 +49,7 @@ class StoreMailRequest extends FormRequest
             'date_sent' => 'nullable',
             'date_received' => 'nullable',
             'content' => 'required|string',
-            'attachments' => 'nullable|array',
+            'attachments' => 'nullable',
             'attachments.*' => 'nullable|file|mimes:pdf,doc,docx|max:2048',
             'assigne_to_id' => 'nullable|exists:employees,id|required_if:confidentiality,confidential',
         ];
@@ -65,6 +71,5 @@ class StoreMailRequest extends FormRequest
             'assigne_to_id.required_if' => 'L\'assigné à est obligatoire si la courrier est confidentiel.',
         ];
     }
-
 
 }
