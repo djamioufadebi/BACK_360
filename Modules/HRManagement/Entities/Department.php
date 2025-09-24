@@ -9,6 +9,7 @@ use Illuminate\Database\Eloquent\Model;
 use Modules\HRManagement\Entities\Employee;
 
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Modules\MailManagement\Entities\MailAssignment;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 
 class Department extends Model
@@ -44,6 +45,14 @@ class Department extends Model
     public function getRouteKeyName(): string
     {
         return 'uuid';
+    }
+
+    /**
+     * Obtenir toutes les affectations de courrier pour cet employé.
+     */
+    public function mailAssignments()
+    {
+        return $this->morphToMany(MailAssignment::class, 'assignable');
     }
 
 

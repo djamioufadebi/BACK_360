@@ -19,6 +19,7 @@ class AccessManagementDatabaseSeeder extends Seeder
          $this->call([
             RolesAndPermissionsSeeder::class,
             AdminSeeder::class,
+            PresidentSeederTableSeeder::class,
         ]);
 
         Model::reguard();

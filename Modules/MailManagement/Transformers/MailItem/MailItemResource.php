@@ -2,6 +2,7 @@
 
 namespace Modules\MailManagement\Transformers\MailItem;
 
+use Modules\MailManagement\Enums\MailStatus;
 use Modules\MailManagement\Enums\MailItemType;
 use Illuminate\Http\Resources\Json\JsonResource;
 use Modules\AccessManagement\Transformers\UserResource;
@@ -37,7 +38,7 @@ class MailItemResource extends JsonResource
             'date_sent' => $this->date_sent,
             'date_received' => $this->date_received,
             'content' => $this->content,
-            'status' => $this->status,
+            'status' => MailStatus::getLabel($this->status),
             'is_archived' => $this->is_archived,
             'assigne_to_id' => $this->assigne_to_id,
             'assigne_to' => EmployeeResource::make($this->whenLoaded('assignee')),

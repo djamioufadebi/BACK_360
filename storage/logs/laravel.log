@@ -549,3 +549,150 @@ Did you mean one of these?
 #3 C:\\laragon\\www\\INOV360\\backend\\artisan(35): Illuminate\\Foundation\\Console\\Kernel->handle(Object(Symfony\\Component\\Console\\Input\\ArgvInput), Object(Symfony\\Component\\Console\\Output\\ConsoleOutput))
 #4 {main}
 "} 
+[2025-09-24 11:22:00] local.ERROR: Command "module:make-seeder" is not defined.
+
+Did you mean one of these?
+    model:prune
+    model:show
+    module:delete
+    module:disable
+    module:dump
+    module:enable
+    module:install
+    module:list
+    module:make
+    module:make-command
+    module:make-component
+    module:make-component-view
+    module:make-controller
+    module:make-event
+    module:make-factory
+    module:make-interface
+    module:make-job
+    module:make-listener
+    module:make-mail
+    module:make-middleware
+    module:make-migration
+    module:make-model
+    module:make-notification
+    module:make-policy
+    module:make-provider
+    module:make-repository
+    module:make-request
+    module:make-resource
+    module:make-rule
+    module:make-seed
+    module:make-service
+    module:make-test
+    module:migrate
+    module:migrate-fresh
+    module:migrate-refresh
+    module:migrate-reset
+    module:migrate-rollback
+    module:migrate-status
+    module:publish
+    module:publish-config
+    module:publish-migration
+    module:publish-translation
+    module:route-provider
+    module:seed
+    module:setup
+    module:unuse
+    module:update
+    module:use
+    module:v6:migrate {"exception":"[object] (Symfony\\Component\\Console\\Exception\\CommandNotFoundException(code: 0): Command \"module:make-seeder\" is not defined.
+
+Did you mean one of these?
+    model:prune
+    model:show
+    module:delete
+    module:disable
+    module:dump
+    module:enable
+    module:install
+    module:list
+    module:make
+    module:make-command
+    module:make-component
+    module:make-component-view
+    module:make-controller
+    module:make-event
+    module:make-factory
+    module:make-interface
+    module:make-job
+    module:make-listener
+    module:make-mail
+    module:make-middleware
+    module:make-migration
+    module:make-model
+    module:make-notification
+    module:make-policy
+    module:make-provider
+    module:make-repository
+    module:make-request
+    module:make-resource
+    module:make-rule
+    module:make-seed
+    module:make-service
+    module:make-test
+    module:migrate
+    module:migrate-fresh
+    module:migrate-refresh
+    module:migrate-reset
+    module:migrate-rollback
+    module:migrate-status
+    module:publish
+    module:publish-config
+    module:publish-migration
+    module:publish-translation
+    module:route-provider
+    module:seed
+    module:setup
+    module:unuse
+    module:update
+    module:use
+    module:v6:migrate at C:\\laragon\\www\\INOV360\\backend\\vendor\\symfony\\console\\Application.php:737)
+[stacktrace]
+#0 C:\\laragon\\www\\INOV360\\backend\\vendor\\symfony\\console\\Application.php(266): Symfony\\Component\\Console\\Application->find('module:make-see...')
+#1 C:\\laragon\\www\\INOV360\\backend\\vendor\\symfony\\console\\Application.php(175): Symfony\\Component\\Console\\Application->doRun(Object(Symfony\\Component\\Console\\Input\\ArgvInput), Object(Symfony\\Component\\Console\\Output\\ConsoleOutput))
+#2 C:\\laragon\\www\\INOV360\\backend\\vendor\\laravel\\framework\\src\\Illuminate\\Foundation\\Console\\Kernel.php(201): Symfony\\Component\\Console\\Application->run(Object(Symfony\\Component\\Console\\Input\\ArgvInput), Object(Symfony\\Component\\Console\\Output\\ConsoleOutput))
+#3 C:\\laragon\\www\\INOV360\\backend\\artisan(35): Illuminate\\Foundation\\Console\\Kernel->handle(Object(Symfony\\Component\\Console\\Input\\ArgvInput), Object(Symfony\\Component\\Console\\Output\\ConsoleOutput))
+#4 {main}
+"} 
+[2025-09-24 11:32:55] local.INFO: Rôles et permissions chargés avec succès  
+[2025-09-24 11:32:55] local.INFO: Administrateur déjà existant : admin@inov360.com  
+[2025-09-24 11:32:56] local.INFO: Utilisateur créé avec succès : user1@inov360.com  
+[2025-09-24 11:32:57] local.INFO: Utilisateur créé avec succès : user2@inov360.com  
+[2025-09-24 11:32:57] local.INFO: Utilisateur créé avec succès : user3@inov360.com  
+[2025-09-24 11:32:57] local.INFO: Président déjà existant : djamioufadebi2@gmail.com  
+[2025-09-24 11:32:57] local.INFO: Président intérimaire créé avec succès : florentganiero1@gmail.com  
+[2025-09-24 23:47:37] local.ERROR: The "--a" option does not exist. {"exception":"[object] (Symfony\\Component\\Console\\Exception\\RuntimeException(code: 0): The \"--a\" option does not exist. at C:\\laragon\\www\\INOV360\\backend\\vendor\\symfony\\console\\Input\\ArgvInput.php:223)
+[stacktrace]
+#0 C:\\laragon\\www\\INOV360\\backend\\vendor\\symfony\\console\\Input\\ArgvInput.php(152): Symfony\\Component\\Console\\Input\\ArgvInput->addLongOption('a', NULL)
+#1 C:\\laragon\\www\\INOV360\\backend\\vendor\\symfony\\console\\Input\\ArgvInput.php(85): Symfony\\Component\\Console\\Input\\ArgvInput->parseLongOption('--a')
+#2 C:\\laragon\\www\\INOV360\\backend\\vendor\\symfony\\console\\Input\\ArgvInput.php(74): Symfony\\Component\\Console\\Input\\ArgvInput->parseToken('--a', true)
+#3 C:\\laragon\\www\\INOV360\\backend\\vendor\\symfony\\console\\Input\\Input.php(56): Symfony\\Component\\Console\\Input\\ArgvInput->parse()
+#4 C:\\laragon\\www\\INOV360\\backend\\vendor\\symfony\\console\\Command\\Command.php(285): Symfony\\Component\\Console\\Input\\Input->bind(Object(Symfony\\Component\\Console\\Input\\InputDefinition))
+#5 C:\\laragon\\www\\INOV360\\backend\\vendor\\laravel\\framework\\src\\Illuminate\\Console\\Command.php(180): Symfony\\Component\\Console\\Command\\Command->run(Object(Symfony\\Component\\Console\\Input\\ArgvInput), Object(Illuminate\\Console\\OutputStyle))
+#6 C:\\laragon\\www\\INOV360\\backend\\vendor\\symfony\\console\\Application.php(1096): Illuminate\\Console\\Command->run(Object(Symfony\\Component\\Console\\Input\\ArgvInput), Object(Symfony\\Component\\Console\\Output\\ConsoleOutput))
+#7 C:\\laragon\\www\\INOV360\\backend\\vendor\\symfony\\console\\Application.php(324): Symfony\\Component\\Console\\Application->doRunCommand(Object(Nwidart\\Modules\\Commands\\ModelMakeCommand), Object(Symfony\\Component\\Console\\Input\\ArgvInput), Object(Symfony\\Component\\Console\\Output\\ConsoleOutput))
+#8 C:\\laragon\\www\\INOV360\\backend\\vendor\\symfony\\console\\Application.php(175): Symfony\\Component\\Console\\Application->doRun(Object(Symfony\\Component\\Console\\Input\\ArgvInput), Object(Symfony\\Component\\Console\\Output\\ConsoleOutput))
+#9 C:\\laragon\\www\\INOV360\\backend\\vendor\\laravel\\framework\\src\\Illuminate\\Foundation\\Console\\Kernel.php(201): Symfony\\Component\\Console\\Application->run(Object(Symfony\\Component\\Console\\Input\\ArgvInput), Object(Symfony\\Component\\Console\\Output\\ConsoleOutput))
+#10 C:\\laragon\\www\\INOV360\\backend\\artisan(35): Illuminate\\Foundation\\Console\\Kernel->handle(Object(Symfony\\Component\\Console\\Input\\ArgvInput), Object(Symfony\\Component\\Console\\Output\\ConsoleOutput))
+#11 {main}
+"} 
+[2025-09-24 23:47:43] local.ERROR: The "-a" option does not exist. {"exception":"[object] (Symfony\\Component\\Console\\Exception\\RuntimeException(code: 0): The \"-a\" option does not exist. at C:\\laragon\\www\\INOV360\\backend\\vendor\\symfony\\console\\Input\\ArgvInput.php:208)
+[stacktrace]
+#0 C:\\laragon\\www\\INOV360\\backend\\vendor\\symfony\\console\\Input\\ArgvInput.php(110): Symfony\\Component\\Console\\Input\\ArgvInput->addShortOption('a', NULL)
+#1 C:\\laragon\\www\\INOV360\\backend\\vendor\\symfony\\console\\Input\\ArgvInput.php(87): Symfony\\Component\\Console\\Input\\ArgvInput->parseShortOption('-a')
+#2 C:\\laragon\\www\\INOV360\\backend\\vendor\\symfony\\console\\Input\\ArgvInput.php(74): Symfony\\Component\\Console\\Input\\ArgvInput->parseToken('-a', true)
+#3 C:\\laragon\\www\\INOV360\\backend\\vendor\\symfony\\console\\Input\\Input.php(56): Symfony\\Component\\Console\\Input\\ArgvInput->parse()
+#4 C:\\laragon\\www\\INOV360\\backend\\vendor\\symfony\\console\\Command\\Command.php(285): Symfony\\Component\\Console\\Input\\Input->bind(Object(Symfony\\Component\\Console\\Input\\InputDefinition))
+#5 C:\\laragon\\www\\INOV360\\backend\\vendor\\laravel\\framework\\src\\Illuminate\\Console\\Command.php(180): Symfony\\Component\\Console\\Command\\Command->run(Object(Symfony\\Component\\Console\\Input\\ArgvInput), Object(Illuminate\\Console\\OutputStyle))
+#6 C:\\laragon\\www\\INOV360\\backend\\vendor\\symfony\\console\\Application.php(1096): Illuminate\\Console\\Command->run(Object(Symfony\\Component\\Console\\Input\\ArgvInput), Object(Symfony\\Component\\Console\\Output\\ConsoleOutput))
+#7 C:\\laragon\\www\\INOV360\\backend\\vendor\\symfony\\console\\Application.php(324): Symfony\\Component\\Console\\Application->doRunCommand(Object(Nwidart\\Modules\\Commands\\ModelMakeCommand), Object(Symfony\\Component\\Console\\Input\\ArgvInput), Object(Symfony\\Component\\Console\\Output\\ConsoleOutput))
+#8 C:\\laragon\\www\\INOV360\\backend\\vendor\\symfony\\console\\Application.php(175): Symfony\\Component\\Console\\Application->doRun(Object(Symfony\\Component\\Console\\Input\\ArgvInput), Object(Symfony\\Component\\Console\\Output\\ConsoleOutput))
+#9 C:\\laragon\\www\\INOV360\\backend\\vendor\\laravel\\framework\\src\\Illuminate\\Foundation\\Console\\Kernel.php(201): Symfony\\Component\\Console\\Application->run(Object(Symfony\\Component\\Console\\Input\\ArgvInput), Object(Symfony\\Component\\Console\\Output\\ConsoleOutput))
+#10 C:\\laragon\\www\\INOV360\\backend\\artisan(35): Illuminate\\Foundation\\Console\\Kernel->handle(Object(Symfony\\Component\\Console\\Input\\ArgvInput), Object(Symfony\\Component\\Console\\Output\\ConsoleOutput))
+#11 {main}
+"} 

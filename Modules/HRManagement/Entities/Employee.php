@@ -9,6 +9,7 @@ use Illuminate\Database\Eloquent\Model;
 use Modules\HRManagement\Entities\Group;
 use Modules\FileManagement\Entities\Document;
 use Modules\HRManagement\Entities\Department;
+use Modules\MailManagement\Entities\MailAssignment;
 use Illuminate\Database\Eloquent\Relations\MorphOne;
 use Modules\AdministrativeManagement\Entities\Event;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -104,6 +105,15 @@ class Employee extends Model
     public function editor()
     {
         return $this->belongsTo(User::class, 'updated_by');
+    }
+
+
+    /**
+     * Obtenir toutes les affectations de courrier pour cet employé.
+     */
+    public function mailAssignments()
+    {
+        return $this->morphToMany(MailAssignment::class, 'assignable');
     }
 
     /**

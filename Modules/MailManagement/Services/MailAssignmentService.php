@@ -6,6 +6,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Mail;
 use Modules\HRManagement\Entities\Employee;
+use Modules\HRManagement\Entities\Department;
 use Modules\MailManagement\Entities\MailItem;
 use Modules\MailManagement\Enums\MailActionType;
 use Modules\MailManagement\Entities\MailAssignment;
@@ -25,12 +26,33 @@ class MailAssignmentService
         return Employee::pluck('id')->toArray();
     }
 
+    public function findDepartmentResponsable($departmentId)
+    {
+        $department = Department::find($departmentId);
+        if (!$department) {
+            throw new ModelNotFoundException('Département non trouvé');
+        }
+        //si c'est un seul employé on le prend comme responsable, sinon on prend le responsable du département
+        if ($department->employees->count() == 1) {
+            return $department->employees->first();
+        }
+        else if ($department->responsable) {
+            return $department->responsable;
+        }
+        return null;
+    }
+
     public function sendNotification(MailAssignment $assignment)
     {
-        $employeesData = Employee::whereIn('id', $this->getAllEmployeeIds())->get();
+        if ($assignment->assigned_to) {
+        $employeesData = Employee::whereIn('id', $assignment->assigned_to)->get();
+        } elseif ($assignment->processing_department_id) {
+            $department = $this->findDepartmentResponsable($assignment->processing_department_id);
+            $employeesData = $department;
+        }
+
         foreach ($employeesData as $employee) {
             $emailData = [
-                'url' => url('/mail/' . $assignment->uuid),
                 'employee_name' => trim("{$employee->first_name} {$employee->last_name}"),
                 'deadline' => $assignment->deadline->format('d/m/Y H:i'),
                 'instructions' => $assignment->instructions
@@ -119,7 +141,7 @@ class MailAssignmentService
                 ], 409) 
             );
         }
-
+        
         $assignment = $this->assignment_repository->create($data, $mail);
 
         $mail->update(['status' => 'assigned']);
@@ -137,7 +159,6 @@ class MailAssignmentService
 
         // Envoi de la notification de l'affectation
         $this->sendNotification($assignment);
-
         // Lancement des rappels
         $this->scheduleDeadlineReminders($assignment);
 

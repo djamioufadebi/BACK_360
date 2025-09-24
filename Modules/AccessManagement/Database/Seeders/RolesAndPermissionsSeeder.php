@@ -193,7 +193,10 @@ class RolesAndPermissionsSeeder extends Seeder
 
             // Administrateur
             $roleAdmin = Role::firstOrCreate(['name' => 'admin', 'guard_name' => 'api'], ['label' => 'Administrateur']);
-                $roleAdmin->givePermissionTo(Permission::pluck('name')->all()); // Tous les permissions
+            $rolePresident = Role::firstOrCreate(['name' => 'president', 'guard_name' => 'api'], ['label' => 'Président']);
+            $roleAdmin->givePermissionTo(Permission::pluck('name')->all()); // Tous les permissions
+            
+            $rolePresident->givePermissionTo(Permission::pluck('name')->all()); 
 
                 Log::info('Rôles et permissions chargés avec succès');
                 DB::commit();

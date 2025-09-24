@@ -1,11 +1,12 @@
 <?php
 
-use Illuminate\Contracts\Database\Eloquent\Builder;
-use Illuminate\Contracts\Pagination\LengthAwarePaginator;
-use Illuminate\Support\Facades\Config;
+use Illuminate\Support\Str;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
-use Illuminate\Support\Str;
+use Illuminate\Support\Facades\Config;
+use Modules\MailManagement\Entities\MailItem;
+use Illuminate\Contracts\Database\Eloquent\Builder;
+use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 
 // Gération d'une chaine de carctères aléatoire de 10 carctères
 if (! function_exists('generateRandomString')) {
@@ -79,5 +80,27 @@ if (!function_exists('displayLog')) {
     function displayLog($type, $message, $data = [])
     {
         Log::$type($message, $data);
+    }
+}
+
+
+if (!function_exists('generateInternalReference')) {
+    function generateInternalReference($mail_type): string
+    {
+            $full_year = now()->year;
+
+            $last_mail = MailItem::where('year', $full_year)->orderByDesc('number')->first();
+
+            $next_number = $last_mail ? $last_mail->number + 1 : 1;
+
+            $number_formatted = str_pad($next_number, 3, '0', STR_PAD_LEFT);
+
+            if ($mail_type == 'incoming') {
+                $type = "A";
+            } else {
+                $type = "D";
+            }
+
+        return "INOV{$full_year}{$type}-{$number_formatted}";
     }
 }

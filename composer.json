@@ -47,8 +47,7 @@
             "app/Helpers/ApiResponseHelper.php",
             "app/Helpers/FileUploaderHelper.php",            
             "app/Helpers/DataBaseHelper.php",
-            "app/Helpers/ReferenceCodeHelper.php"  ,
-            "app/Helpers/ReferenceHelper.php"          
+            "app/Helpers/ReferenceHelper.php"         
         ]
     },
     "scripts": {

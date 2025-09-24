@@ -9,6 +9,7 @@ use Illuminate\Database\Eloquent\Model;
 use Modules\HRManagement\Entities\Employee;
 use Modules\MailManagement\Entities\Contact;
 use Modules\FileManagement\Entities\Document;
+use Modules\HRManagement\Entities\Department;
 use Modules\MailManagement\Entities\MailTreatment;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Modules\MailManagement\Entities\MailAssignment;
@@ -39,6 +40,10 @@ class MailItem extends Model
         'assigne_to_id',
         'content',
         'status',
+        'mail_date',
+        'internal_reference',
+        'year',
+        'number',
         'created_by',
         'updated_by'
     ];
@@ -46,6 +51,7 @@ class MailItem extends Model
     protected $casts = [
         'date_sent' => 'datetime',
         'date_received' => 'datetime',
+        'mail_date' => 'datetime',
         'created_at' => 'datetime',
         'updated_at' => 'datetime',
         'is_submitted' => 'boolean',
@@ -69,7 +75,23 @@ class MailItem extends Model
 
     public function assignments(): HasMany
     {
-        return $this->hasMany(MailAssignment::class, 'mail_id');
+        return $this->hasMany(MailAssignment::class);
+    }
+    
+    /**
+     * Obtenir tous les employés assignés à cette affectation.
+     */
+    public function employees()
+    {
+        return $this->morphedByMany(Employee::class, 'assignable');
+    }
+
+    /**
+     * Obtenir tous les départements assignés à cette affectation.
+     */
+    public function departments()
+    {
+        return $this->morphedByMany(Department::class, 'assignable');
     }
 
     public function treatments(): HasMany

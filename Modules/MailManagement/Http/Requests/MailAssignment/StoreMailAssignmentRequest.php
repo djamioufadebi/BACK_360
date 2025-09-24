@@ -44,6 +44,8 @@ class StoreMailAssignmentRequest extends FormRequest
             'status' => 'nullable',
             'deadline' => 'nullable',
             'remarks' => 'nullable|string',
+            'reference_code' => 'nullable|string',
+            'mail_date' => 'nullable',
         ];
     }
 
@@ -59,6 +61,8 @@ class StoreMailAssignmentRequest extends FormRequest
             'status.required' => 'Le statut est obligatoire.',
             'deadline.required' => 'La date limite est obligatoire.',
             'remarks.required' => 'Les remarques sont obligatoires.',
+            'reference_code.required' => 'Le code de référence est obligatoire.',
+            'mail_date.required' => 'La date du courrier est obligatoire.',
         ];
     }
 }

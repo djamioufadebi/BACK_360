@@ -27,18 +27,19 @@ class MailItemService
         return $this->mail_repository->all($request);
     }
 
-    protected function getAllAdminIds(): array
+    protected function getPresidentAndPresidentInterimIds(): array
     {
-        $userIds = User::whereHas('roles', function ($query) {
-            $query->where('name', 'admin');
-        })->pluck('id')->toArray();
-        return $userIds;
+        // TODO: recupérer les ids des president et president interim ids/ Laravel/spatie
+        $user = auth()->user();
+        $user->loadMissing('roles');
+
+        return $user->id;
     }
 
 
     public function sendNotification(MailItem $mail_item)
     {
-        $usersData = User::whereIn('id', $this->getAllAdminIds())->get();
+        $usersData = User::whereIn('id', $this->getPresidentAndPresidentInterimIds())->get();
 
         foreach ($usersData as $user) {
             $emailData = [
@@ -63,6 +64,8 @@ class MailItemService
     public function createMail(array $data): MailItem
     {
         return DB::transaction(function () use ($data) {
+
+            $data['internal_reference'] = generateInternalReference($data['mail_type']);
 
             if (isset($data['sender_uuid']) && !empty($data['sender_uuid'])) {
                 $data['sender_id'] = $this->mail_repository->findContactByUuid($data['sender_uuid'])->id;
