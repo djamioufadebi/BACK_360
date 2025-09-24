@@ -17,11 +17,11 @@ class UpdateMailAssignmentRequest extends FormRequest
     protected function prepareForValidation()
     {
          //On va faire assign_to_uuid 
-         if ($this->has('assign_to_uuid') || $this->has('department_uuid')) {
+         if ($this->has('assign_to_uuid') || $this->has('processing_department_uuid')) {
             // On récupère l'ID de l'employé en fonction de l'UUID fourni
             $assign_to = Employee::where('uuid', $this->assign_to_uuid)->first()->id;
 
-            $department_id = Department::where('uuid', $this->input('department_uuid'))->value('id');
+            $department_id = Department::where('uuid', $this->input('processing_department_uuid'))->value('id');
 
             if (!$department_id) {
                 throw new ModelNotFoundException("Le département n'a pas été trouvé");
@@ -29,7 +29,7 @@ class UpdateMailAssignmentRequest extends FormRequest
 
             $this->merge([
                 'assigned_to' => $assign_to,
-                'department_id' => $department_id,
+                'processing_department_id' => $department_id,
             ]);
         }
     }
@@ -38,7 +38,7 @@ class UpdateMailAssignmentRequest extends FormRequest
     {
         return [
             'assigned_to' => 'nullable|exists:employees,id',
-            'department_id' => 'nullable|exists:departments,id',
+            'processing_department_id' => 'nullable|exists:departments,id',
             'instructions' => 'nullable|string',
             'priority' => 'nullable|string',
             'status' => 'nullable',
@@ -51,9 +51,9 @@ class UpdateMailAssignmentRequest extends FormRequest
     {
         return [
             'assigned_to.required' => 'Lemployé est obligatoire.',
-            'department_id.required' => 'Le département est obligatoire.',
+            'processing_department_id.required' => 'Le département est obligatoire.',
             'assigned_to.exists' => 'Lemployé n\'existe pas.',
-            'department_id.exists' => 'Le département n\'existe pas.',
+            'processing_department_id.exists' => 'Le département n\'existe pas.',
             'instructions.required' => 'Les instructions sont obligatoires.',
             'priority.required' => 'La priorité est obligatoire.',
             'status.required' => 'Le statut est obligatoire.',

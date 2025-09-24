@@ -70,6 +70,7 @@ class DepartmentController extends Controller
      * @bodyParam description string nullable La description du département. Exemple: Département informatique
      * @bodyParam code string required Le code du département. Exemple: DEP-IT
      * @bodyParam parent_uuid string nullable L'UUID du département parent. Exemple: 550e8400-e29b-41d4-a716-446655440000
+     * @bodyParam responsible_uuid string nullable L'UUID du responsable du département. Exemple: 550e8400-e29b-41d4-a716-446655440000
      *
      * @response 201 {
      *   "success": true,
@@ -80,7 +81,8 @@ class DepartmentController extends Controller
      *     "name": "IT Department",
      *     "description": "Département informatique",
      *     "code": "IT",
-     *     "parent_uuid": "550e8400-e29b-41d4-a716-446655440000"
+     *     "parent_uuid": "550e8400-e29b-41d4-a716-446655440000",
+     *     "responsible_uuid": "550e8400-e29b-41d4-a716-446655440000"
      *   }
      * }
      * @response 422 {

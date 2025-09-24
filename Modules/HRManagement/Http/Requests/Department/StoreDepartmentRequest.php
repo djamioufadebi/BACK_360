@@ -3,9 +3,8 @@
 namespace Modules\HRManagement\Http\Requests\Department;
 
 use Illuminate\Foundation\Http\FormRequest;
-use Illuminate\Contracts\Validation\Validator;
-use Illuminate\Http\Exceptions\HttpResponseException;
 use Modules\HRManagement\Entities\Department;
+use Modules\HRManagement\Entities\Employee;
 
 class StoreDepartmentRequest extends FormRequest
 {
@@ -22,6 +21,7 @@ class StoreDepartmentRequest extends FormRequest
     protected function prepareForValidation()
     {
         $parent_uuid_from_request = $this->input('parent_uuid');
+        $responsible_uuid_from_request = $this->input('responsible_uuid');
 
         // Seulement si parent_id est fourni et est une chaîne (potentiellement un UUID)
         if ($parent_uuid_from_request !== null && is_string($parent_uuid_from_request)) {
@@ -41,6 +41,24 @@ class StoreDepartmentRequest extends FormRequest
                 ]);
             }
         }
+        // Seulement si parent_id est fourni et est une chaîne (potentiellement un UUID)
+        if ($responsible_uuid_from_request !== null && is_string($responsible_uuid_from_request)) {
+
+            // Cherche le département par son UUID
+            $employee = Employee::where('uuid', $responsible_uuid_from_request)->first();
+            
+            if ($employee) {
+                // Si le département est trouvée
+                $this->merge([
+                    'responsible_id' => $employee->id,
+                ]);
+            } else {
+                // Si l'UUID n'existe pas dans la base de données,
+                $this->merge([
+                    'responsible_id' => 0,
+                ]);
+            }
+        }
     }
 
     /**
@@ -54,7 +72,8 @@ class StoreDepartmentRequest extends FormRequest
             'name' => 'required|string|min:2|max:255|unique:departments,name',
             'description' => 'nullable|string',
             'code' => 'required|string|max:100|unique:departments,code',
-            'parent_id' => 'nullable|integer|exists:departments,id',
+            'parent_id' => 'nullable|exists:departments,id',
+            'responsible_id' => 'required|exists:employees,id',
         ];
     }
 
@@ -81,6 +100,9 @@ class StoreDepartmentRequest extends FormRequest
             'code.string' => 'Le code doit être une chaîne de caractères.',
             'code.max' => 'Le code ne doit pas dépasser 100 caractères.',
             'code.unique' => 'Ce code de département est déjà utilisé.',
+
+            'responsible_id.required' => 'Le responsable du département est obligatoire.',
+            'responsible_id.exists' => 'Le responsable du département sélectionné n\'est pas valide.',
 
             'parent_id.exists' => 'Le département parent sélectionné n\'est pas valide.',
         ];

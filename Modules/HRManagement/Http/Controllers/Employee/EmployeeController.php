@@ -82,6 +82,7 @@ class EmployeeController extends Controller
      * @bodyParam nationality string nullable Nationalité. Exemple: French
      * @bodyParam contact_person string nullable Personne à contacter. Exemple: Jane Doe
      * @bodyParam active boolean required Statut actif. Exemple: true
+     * @bodyParam is_responsible boolean nullable Statut responsable. Exemple: false
      * @bodyParam system_access boolean required Accès système (0 pour non, 1 pour oui). Exemple: true
      *
      * @response 201 {
@@ -179,6 +180,7 @@ class EmployeeController extends Controller
      * @bodyParam nationality string nullable Nouvelle nationalité. Exemple: French
      * @bodyParam contact_person string nullable Nouvelle personne à contacter. Exemple: Jane Doe Updated
      * @bodyParam active boolean nullable Nouveau statut actif. Exemple: true
+     * @bodyParam is_responsible boolean nullable Nouveau statut responsable. Exemple: false
      * @bodyParam system_access boolean nullable Nouvel accès système (0 pour non, 1 pour oui). Exemple: false
      *
      * @response 200 {
@@ -239,6 +241,32 @@ class EmployeeController extends Controller
     {
         $this->employee_service->deleteEmployee($employee);
         return successResponse('Employé supprimé avec succès.');
+    }
+
+    /**
+     * @group Administration - Employés
+     * @subgroup Gestion des employés
+     *
+     * Marquer un employé comme responsable de son département
+     *
+     * Marque un employé spécifique comme responsable de son département.
+     *
+     * @authenticated
+     * @urlParam employee string required L'UUID de l'employé. Exemple: 550e8400-e29b-41d4-a716-446655440001
+     *
+     * @response 200 {
+     *   "success": true,
+     *   "message": "Employé marqué comme responsable avec succès."
+     * }
+     * @response 404 {
+     *   "success": false,
+     *   "message": "Employé non trouvé."
+     * }
+     */
+    public function markAsResponsible(Employee $employee)
+    {
+        $this->employee_service->markAsResponsible($employee);
+        return successResponse('Employé marqué comme responsable avec succès.');
     }
 
 }

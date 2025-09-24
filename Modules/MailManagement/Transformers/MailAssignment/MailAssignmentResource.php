@@ -7,6 +7,7 @@ use Modules\AccessManagement\Transformers\UserResource;
 use Modules\FileManagement\Transformers\DocumentResource;
 use Modules\HRManagement\Transformers\Employee\EmployeeResource;
 use Modules\MailManagement\Transformers\MailItem\MailItemResource;
+use Modules\HRManagement\Transformers\Department\DepartmentResource;
 
 class MailAssignmentResource extends JsonResource
 {
@@ -25,8 +26,10 @@ class MailAssignmentResource extends JsonResource
             'instructions' => $this->instructions,
             'mail' => new MailItemResource($this->whenLoaded('mailItem')),
             'assigned_to' => new EmployeeResource($this->whenLoaded('assignedTo')),
+            'processing_department' => new DepartmentResource($this->whenLoaded('processingDepartment')),
             'status' => $this->status,
             'deadline' => $this->deadline?->format('Y-m-d'),
+            'remarks' => $this->remarks,
             'created_by' => new UserResource($this->whenLoaded('creator')),
             'updated_by' => new UserResource($this->whenLoaded('editor')),
             'created_at' => $this->created_at->format('Y-m-d H:i:s'),

@@ -7,6 +7,7 @@ use App\Traits\HasUuid;
 use App\Traits\TrackUser;
 use Illuminate\Database\Eloquent\Model;
 use Modules\HRManagement\Entities\Employee;
+use Modules\HRManagement\Entities\Department;
 use Modules\MailManagement\Entities\MailItem;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -16,7 +17,7 @@ class MailAssignment extends Model
     use HasFactory, HasUuid, TrackUser;
 
 
-    protected $fillable = ['mail_id', 'assigned_to', 'instructions', 'priority', 'status', 'deadline', 'scheduled_reminder_ids'];
+    protected $fillable = ['mail_id', 'assigned_to', 'instructions', 'priority', 'status', 'deadline', 'scheduled_reminder_ids', 'processing_department_id'];
 
     protected $casts = [
         'deadline' => 'datetime',
@@ -33,6 +34,11 @@ class MailAssignment extends Model
     public function assignedTo(): BelongsTo
     {
         return $this->belongsTo(Employee::class, 'assigned_to');
+    }
+
+    public function processingDepartment(): BelongsTo
+    {
+        return $this->belongsTo(Department::class, 'processing_department_id');
     }
 
     public function creator()

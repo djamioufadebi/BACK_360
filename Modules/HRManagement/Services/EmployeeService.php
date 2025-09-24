@@ -118,4 +118,25 @@ class EmployeeService
             return $employee->delete();
         });
     }
+
+
+    public function markAsResponsible(Employee $employee)
+    {
+        return DB::transaction(function () use ($employee) {
+           
+            $status = !$employee->is_responsible;
+            //mettre à jour le département
+            $employee->department->update([
+                'responsible_id' => $employee->id
+            ]);
+
+            //mettre à jour l'employé
+            $employee->update([
+                'is_responsible' => $status
+            ]);
+
+            return $employee;
+        });
+    }
+
 }

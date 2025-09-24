@@ -54,7 +54,8 @@ class StoreEmployeeRequest extends FormRequest
             'system_access' => 'nullable|boolean',
             'roles' => 'required_if:system_access,true|array',
             'roles.*' => 'exists:roles,name',
-            'birthday' => 'nullable|before:today|after:1900-01-01'
+            'birthday' => 'nullable|before:today|after:1900-01-01',
+            'is_responsible' => 'nullable|boolean',
         ];
     }
 

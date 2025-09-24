@@ -2,6 +2,7 @@
 
 namespace Modules\MailManagement\Transformers\MailItem;
 
+use Modules\MailManagement\Enums\MailItemType;
 use Illuminate\Http\Resources\Json\JsonResource;
 use Modules\AccessManagement\Transformers\UserResource;
 use Modules\FileManagement\Transformers\DocumentResource;
@@ -26,7 +27,7 @@ class MailItemResource extends JsonResource
             'uuid' => $this->uuid,
             'subject' => $this->subject,
             'reference_code' => $this->reference_code,
-            'mail_type' => $this->mail_type,
+            'mail_type' => MailItemType::getLabel($this->mail_type),
             'priority' => $this->priority,
             'confidentiality' => $this->confidentiality,
             'sender_id' => $this->sender_id,

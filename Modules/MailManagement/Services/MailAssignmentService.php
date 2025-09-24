@@ -107,17 +107,6 @@ class MailAssignmentService
 
     public function createAssignment(array $data, MailItem $mail): MailAssignment
     {
-        //on affete uniquement les courrier official 
-
-        if ($mail->confidentiality !== 'official') {
-            throw new HttpResponseException(
-                response()->json([
-                    'success' => false,
-                    'message' => 'Ce courrier n\'est pas officiel. il est confidentiel',
-                    'errorsList' => ['mail_id' => ['Ce courrier n\'est pas officiel.']]
-                ], 409) 
-            );
-        }
 
         $existingAssignment = $this->assignment_repository->findByMailId($mail->id);
 

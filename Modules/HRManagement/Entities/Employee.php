@@ -48,6 +48,7 @@ class Employee extends Model
         'contact_person',
         'active',
         'system_access',
+        'is_responsible',
     ];
 
     /**
@@ -60,6 +61,7 @@ class Employee extends Model
         'seniority' => 'datetime',
         'active' => 'boolean',
         'system_access' => 'boolean',
+        'is_responsible' => 'boolean',
         'created_at' => 'datetime',
         'updated_at' => 'datetime'
     ];

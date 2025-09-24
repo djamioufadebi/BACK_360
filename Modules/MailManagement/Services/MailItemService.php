@@ -119,36 +119,16 @@ class MailItemService
     {
         return DB::transaction(function () use ($mail) {
             
-            // ÉTAPE 1 : On loggue l'intention de supprimer PENDANT QUE LE COURRIER EXISTE ENCORE
-            $this->history_log_service->logAction(
-                $mail,
-                MailActionType::DELETED->value,
-                ['mail_subject' => $mail->subject],
-                'Le courrier a été supprimé par ' . auth()->user()->first_name
-            );
+            // $this->history_log_service->logAction(
+            //     $mail,
+            //     MailActionType::DELETED->value,
+            //     ['mail_subject' => $mail->subject],
+            //     'Le courrier a été supprimé par ' . auth()->user()->first_name
+            // );
 
-            // ÉTAPE 2 : On appelle le Repository qui va faire le "sale boulot"
-            // (supprimer les enfants puis le parent)
             return $this->mail_repository->delete($mail);
         });
     }
-
-    // public function deleteMail(MailItem $mail): bool
-    // {
-    //     return DB::transaction(function () use ($mail) {
-        
-    //          // Log de la suppression du mail
-    //          $this->history_log_service->logAction(
-    //             $mail,
-    //             MailActionType::DELETED->value,
-    //             [],
-    //             'Courrier supprimé.'
-    //         );
-
-    //         $this->mail_repository->delete($mail);
-    //         return true;
-    //     });
-    // }
 
     public function findByReferenceCode(string $referenceCode): ?MailItem
     {
