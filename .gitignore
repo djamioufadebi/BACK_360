@@ -19,6 +19,7 @@ yarn-error.log
 /.fleet
 /.idea
 /.vscode
+.scribe/
 /stubs/
 /storage/*
 !/storage/app
