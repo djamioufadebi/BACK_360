@@ -9,6 +9,7 @@ use Modules\AccessManagement\Transformers\UserResource;
 
 class MailAttachmentResource extends JsonResource
 {
+
     /**
      * Transform the resource into an array.
      *
@@ -32,4 +33,5 @@ class MailAttachmentResource extends JsonResource
             'updated_by' => new UserResource($this->whenLoaded('editor')),
         ];
     }
+    
 }

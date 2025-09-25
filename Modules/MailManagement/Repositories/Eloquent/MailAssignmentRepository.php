@@ -2,19 +2,20 @@
 
 namespace Modules\MailManagement\Repositories\Eloquent;
 
-use Modules\MailManagement\Repositories\Contracts\MailAssignmentInterface;
 use Illuminate\Http\Request;
-use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
-use Modules\MailManagement\Entities\MailAssignment;
-use Modules\MailManagement\Transformers\MailAssignment\MailAssignmentResource;
 use Modules\MailManagement\Entities\MailItem;
+use Modules\MailManagement\Entities\MailAssignment;
+use Illuminate\Database\Eloquent\ModelNotFoundException;
+use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
+use Modules\MailManagement\Repositories\Contracts\MailAssignmentInterface;
+use Modules\MailManagement\Transformers\MailAssignment\MailAssignmentResource;
 
 class MailAssignmentRepository implements MailAssignmentInterface
 {
 
     public function getAllMailAssignments(Request $request)
     {
-        $query = MailAssignment::with(['mailItem', 'assignedTo'])
+        $query = MailAssignment::with(['mailItem', 'employees', 'departments'])
             ->orderBy($request->input('sort', 'deadline'), $request->input('order', 'desc'));
 
         if ($request->has('search')) {
@@ -28,7 +29,7 @@ class MailAssignmentRepository implements MailAssignmentInterface
 
     public function all(Request $request, MailItem $mail): AnonymousResourceCollection
     {
-        $query = MailAssignment::with(['mailItem', 'assignedTo'])
+        $query = MailAssignment::with(['mailItem', 'employees', 'departments'])
             ->where('mail_id', $mail->id)
             ->orderBy($request->input('sort', 'deadline'), $request->input('order', 'desc'));
 
@@ -43,18 +44,18 @@ class MailAssignmentRepository implements MailAssignmentInterface
 
     public function findById(int $id): MailAssignment
     {
-        $assignment = MailAssignment::with(['mailItem', 'assignedTo'])->find($id);
+        $assignment = MailAssignment::with(['mailItem', 'employees', 'departments'])->find($id);
         if (!$assignment) {
-            throw new \Illuminate\Database\Eloquent\ModelNotFoundException('Affectation non trouvée');
+            throw new ModelNotFoundException('Affectation non trouvée');
         }
         return $assignment;
     }
 
     public function findByUuid(string $uuid): MailAssignment
     {
-        $assignment = MailAssignment::with(['mailItem', 'assignedTo'])->where('uuid', $uuid)->first();
+        $assignment = MailAssignment::with(['mailItem', 'employees', 'departments'])->where('uuid', $uuid)->first();
         if (!$assignment) {
-            throw new \Illuminate\Database\Eloquent\ModelNotFoundException('Affectation non trouvée');
+            throw new ModelNotFoundException('Affectation non trouvée');
         }
         return $assignment;
     }
@@ -80,7 +81,7 @@ class MailAssignmentRepository implements MailAssignmentInterface
 
     public function findByMailId(int $mailId): ?MailAssignment
     {
-        return MailAssignment::with(['mailItem', 'assignedTo' ])->where('mail_id', $mailId)->first();
+        return MailAssignment::with(['mailItem', 'employees', 'departments' ])->where('mail_id', $mailId)->first();
     }
 
     

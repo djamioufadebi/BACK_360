@@ -23,6 +23,7 @@ enum MailActionType: string
     case PROCESSING_STARTED = 'mail_processing_started';
     case PROCESSED = 'mail_processed';
     case COMMENT_ADDED = 'mail_comment_added';
+    case COMMENT_DELETED = 'mail_comment_deleted';
     case FORWARDED = 'mail_forwarded';
     case TREATMENT_STORED = 'mail_treatment_stored';
     case COMMENT_STORED = 'mail_comment_stored';

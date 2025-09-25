@@ -4,6 +4,8 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 use Modules\MailManagement\Http\Controllers\ContactController;
 use Modules\MailManagement\Http\Controllers\MailItemController;
+use Modules\MailManagement\Http\Controllers\MailCommentController;
+use Modules\MailManagement\Http\Controllers\MailTreatmentController;
 use Modules\MailManagement\Http\Controllers\MailAssignmentController;
 use Modules\MailManagement\Http\Controllers\MailHistoryLogController;
 use Modules\MailManagement\Http\Controllers\MailProcessingController;
@@ -41,10 +43,17 @@ Route::prefix('v1')->middleware('auth:api')->group(function () {
     Route::get('mail-items/assignments/all', [MailAssignmentController::class, 'getAllMailAssignments']);
     
     // Routes pour les actions spécifiques sur UNE affectation
-    Route::prefix('mail-assignments/{assignment}')->name('mail-assignments.')->group(function () {
-        Route::put('start-processing', [MailProcessingController::class, 'startProcessing'])->name('start-processing');
-        Route::put('complete-processing', [MailProcessingController::class, 'completeProcessing'])->name('complete-processing');
-        Route::post('treatments', [MailProcessingController::class, 'storeTreatment'])->name('treatments.store');
+    Route::prefix('mail-assignments/{assignment}')->group(function () {
+        Route::put('start-processing', [MailProcessingController::class, 'startProcessing']);
+        Route::put('complete-processing', [MailProcessingController::class, 'completeProcessing']);
+        Route::apiResource('treatments', MailTreatmentController::class)->scoped();
     });
+
+    // Routes pour les actions spécifiques sur UN traitement/commentaire
+    Route::prefix('mail-treatments/{treatment}')->group(function () {
+        Route::put('validate', [MailTreatmentController::class, 'validateTreatment']);
+        Route::apiResource('comments', MailCommentController::class)->scoped();
+    });
+    
 
 });

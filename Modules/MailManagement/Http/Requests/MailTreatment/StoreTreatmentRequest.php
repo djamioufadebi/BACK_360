@@ -14,7 +14,7 @@ class StoreTreatmentRequest extends FormRequest
     public function rules(): array
     {
         return [
-           'comment' => 'required|string',
+            'comment' => 'required|string',
             'attachments' => 'nullable|array',
             'attachments.*' => 'file|mimes:pdf,docx,doc,jpg,jpeg,png|max:10240',
         ];

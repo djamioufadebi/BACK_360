@@ -13,22 +13,19 @@ return new class extends Migration
      */
     public function up()
     {
-        Schema::create('mail_comments', function (Blueprint $table) {
+        Schema::create('mail_treatment_attachments', function (Blueprint $table) {
             $table->id();
             $table->uuid('uuid')->unique();
-            $table->unsignedBigInteger('mail_treatment_id')->constrained('mail_treatments')->cascadeOnDelete();
-
-            $table->text('content');
-            $table->string('status')->default('pending');
-
-            $table->string('document_path')->nullable();
-            $table->unsignedBigInteger('user_id')->constrained('users')->cascadeOnDelete();
-
+            $table->unsignedBigInteger('mail_treatment_id')->nullable();
+            $table->string('file_path');
+            $table->string('file_name');
+            $table->string('file_size')->nullable();
+            $table->string('file_type')->nullable();
+            $table->foreign('mail_treatment_id')->references('id')->on('mail_treatments');
             $table->unsignedBigInteger('created_by')->nullable();
             $table->unsignedBigInteger('updated_by')->nullable();
             $table->foreign('created_by')->references('id')->on('users');
             $table->foreign('updated_by')->references('id')->on('users');
-
             $table->timestamps();
         });
     }
@@ -40,6 +37,6 @@ return new class extends Migration
      */
     public function down()
     {
-        Schema::dropIfExists('mail_comments');
+        Schema::dropIfExists('mail_treatment_attachments');
     }
 };

@@ -6,16 +6,31 @@ use App\Models\User;
 use App\Traits\HasUuid;
 use App\Traits\TrackUser;
 use Illuminate\Database\Eloquent\Model;
+use Modules\FileManagement\Entities\Document;
 use Modules\MailManagement\Entities\MailTreatment;
+use Illuminate\Database\Eloquent\Relations\MorphOne;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 
-class MailComment extends Model
+class MailTreatmentAttachment extends Model
 {
-    use HasFactory, HasUuid, TrackUser;
+    use HasFactory , HasUuid, TrackUser;
 
-    protected $fillable = ['mail_treatment_id', 'comment', 'status', 'document_path', 'created_by', 'updated_by'];
+    protected $fillable = [
+        'mail_treatment_id', 
+        'file_path', 
+        'file_name', 
+        'file_size', 
+        'file_type', 
+        'created_by', 
+        'updated_by'
+    ];
     
+    protected $casts = [
+        'created_at' => 'datetime',
+        'updated_at' => 'datetime',
+    ];
+
     public function mailTreatment(): BelongsTo
     {
         return $this->belongsTo(MailTreatment::class, 'mail_treatment_id');
@@ -35,4 +50,5 @@ class MailComment extends Model
     {
         return 'uuid';
     }
+    
 }

@@ -40,6 +40,8 @@ class MailItem extends Model
         'assigne_to_id',
         'content',
         'status',
+        'is_treated',
+        'treatment_date',
         'mail_date',
         'internal_reference',
         'year',
@@ -56,6 +58,8 @@ class MailItem extends Model
         'updated_at' => 'datetime',
         'is_submitted' => 'boolean',
         'submit_date' => 'datetime',
+        'is_treated' => 'boolean',
+        'treatment_date' => 'datetime',
     ];
 
     public function sender(): BelongsTo

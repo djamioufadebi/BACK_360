@@ -37,6 +37,8 @@ return new class extends Migration
 
             $table->boolean('is_submitted')->default(false);
             $table->date('submit_date')->nullable();
+            $table->date('treatment_date')->nullable();
+            $table->boolean('is_treated')->default(false);
             $table->unsignedBigInteger('submitted_by')->nullable();
             $table->foreign('submitted_by')->references('id')->on('users');
          

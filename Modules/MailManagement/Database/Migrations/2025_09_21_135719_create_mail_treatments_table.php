@@ -16,16 +16,14 @@ return new class extends Migration
         Schema::create('mail_treatments', function (Blueprint $table) {
             $table->id();
             $table->uuid('uuid')->unique();
-            $table->foreignId('mail_id')->constrained('mail_items')->cascadeOnDelete();
-            $table->foreignId('mail_assignment_id')->nullable()->constrained('mail_assignments')->nullOnDelete();
-            $table->foreignId('user_id')->constrained('users');
-            $table->string('status')->default('active');
+            $table->unsignedBigInteger('mail_assignment_id')->nullable();
+            $table->string('status')->default('pending');
             $table->text('comment');
+            $table->foreign('mail_assignment_id')->references('id')->on('mail_assignments');
             $table->unsignedBigInteger('created_by')->nullable();
             $table->unsignedBigInteger('updated_by')->nullable();
             $table->foreign('created_by')->references('id')->on('users');
             $table->foreign('updated_by')->references('id')->on('users');
-
 
             $table->timestamps();
         });

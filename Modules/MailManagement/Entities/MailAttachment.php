@@ -15,11 +15,9 @@ class MailAttachment extends Model
 {
     use HasFactory, HasUuid, TrackUser;
 
-    protected $fillable = ['mail_id', 'file_path', 'file_name'];
+    protected $fillable = ['mail_id', 'file_path', 'file_name', 'created_by', 'updated_by'];
 
-    protected $casts = [
-        'file_path' => 'string',
-        'file_name' => 'string',
+    protected $casts = [   
         'created_at' => 'datetime',
         'updated_at' => 'datetime',
     ];
