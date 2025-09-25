@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta http-equiv="X-UA-Compatible" content="ie=edge">
-    <title>Notification : Nouvelle affectation de courrier - INOV360</title>
+    <title>Notification : Soumission de courrier - INOV360</title>
     <style>
         body { font-family: 'Helvetica', Arial, sans-serif; line-height: 1.6; color: #333; margin: 0; padding: 0; }
         .container { max-width: 600px; margin: 0 auto; padding: 20px; background: #f9f9f9; }
@@ -20,9 +20,9 @@
 </head>
 <body>
     <div class="container">
-    <h2>Bonjour {{ $emailData['employee_name'] }},</h2>
+    <h2>Bonjour {{ $user->first_name . ' ' . $user->last_name }},</h2>
     <p>
-        Un nouveau courrier vient d'être soumis à votre traitement.
+        Un nouveau courrier vient d'être soumis par {{ $mail_item->submitted_by->first_name . ' ' . $mail_item->submitted_by->last_name }}.
     </p>
     
     <ul>

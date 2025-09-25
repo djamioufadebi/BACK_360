@@ -61,10 +61,16 @@ class MailAssignmentController extends Controller
      * Créer une nouvelle affectation
      * @authenticated
      * @urlParam mail MailItem required le mail item instance.
-     * @bodyParam assign_to_uuid string nullable UUID of the user assigned. Exemple: "550e8400-e29b-41d4-a716-446655440000"
-     * @bodyParam department_uuid string nullable UUID of the department. Exemple: "550e8400-e29b-41d4-a716-446655440001"
-     * @bodyParam status string required Status of assignment. Valeurs possibles: pending, in_progress, completed. Exemple: pending
-     * @bodyParam deadline date nullable Deadline for assignment. Exemple: 2025-09-05
+     * @bodyParam employees array nullable UUID of the user assigned. Exemple: ["550e8400-e29b-41d4-a716-446655440000"]
+     * @bodyParam departments array nullable UUID of the department. Exemple: ["550e8400-e29b-41d4-a716-446655440001"]
+     * @bodyParam instructions string nullable Instructions for assignment. Exemple: "Instructions"
+     * @bodyParam priority string nullable Priority of assignment. Valeurs possibles: high, medium, low. Exemple: high
+     * @bodyParam action string nullable Action of assignment. Valeurs possibles: read, reply, forward. Exemple: read
+     * @bodyParam status string required Le statut. Valeurs possibles: pending, in_progress, completed. Exemple: pending
+     * @bodyParam deadline date nullable La date limite. Exemple: 2025-09-05
+     * @bodyParam remarks string nullable Les remarques. Exemple: "Remarks"
+     * @bodyParam reference_code string nullable Le code de référence. Exemple: "Reference code"
+     * @bodyParam mail_date date nullable La date du courrier. Exemple: 2025-09-05
      * @response 201 { "success": true, "message": "Affectation créée avec succès", "data": {"uuid": "550e8400-e29b-41d4-a716-446655440000", ...} }
      * @response 422 { "success": false, "message": "Erreur de validation", "errorsList": {...} }
      */
@@ -81,10 +87,16 @@ class MailAssignmentController extends Controller
      * @authenticated
      * @urlParam mail MailItem required le mail item instance.
      * @urlParam assignment MailAssignment required l'affectation instance.
-     * @bodyParam assign_to_uuid string nullable Updated user ID. Exemple: "550e8400-e29b-41d4-a716-446655440000"
-     * @bodyParam department_uuid string nullable Updated department ID. Exemple: "550e8400-e29b-41d4-a716-446655440001"
+     * @bodyParam employees array nullable Updated user IDs. Exemple: ["550e8400-e29b-41d4-a716-446655440000"]
+     * @bodyParam departments array nullable Updated department IDs. Exemple: ["550e8400-e29b-41d4-a716-446655440001"]
      * @bodyParam status string nullable Updated status. Valeurs possibles: pending, in_progress, completed. Exemple: in_progress
      * @bodyParam deadline date nullable Updated deadline. Exemple: 2025-09-05
+     * @bodyParam instructions string nullable Updated instructions. Exemple: "Instructions"
+     * @bodyParam priority string nullable Updated priority. Valeurs possibles: high, medium, low. Exemple: high
+     * @bodyParam action string nullable Updated action. Valeurs possibles: read, reply, forward. Exemple: read
+     * @bodyParam remarks string nullable Updated remarks. Exemple: "Remarks"
+     * @bodyParam reference_code string nullable Updated reference code. Exemple: "Reference code"
+     * @bodyParam mail_date date nullable Updated mail date. Exemple: 2025-09-05
      * @response 200 { "success": true, "message": "Affectation mise à jour", "data": {"uuid": "550e8400-e29b-41d4-a716-446655440000", ...} }
      */
     public function update(MailItem $mail_item, MailAssignment $assignment, UpdateMailAssignmentRequest $request)

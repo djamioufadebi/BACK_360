@@ -7,22 +7,23 @@ use Illuminate\Mail\Mailable;
 use Illuminate\Queue\SerializesModels;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Modules\MailManagement\Entities\MailAssignment;
+use Modules\HRManagement\Entities\Employee;
 
 class MailAssignedNotification extends Mailable
 {
     use Queueable, SerializesModels;
 
     public $assignment;
-    public $emailData;
+    public $employee;
     /**
      * Create a new message instance.
      *
      * @return void
      */
-    public function __construct(MailAssignment $assignment, array $emailData)
+    public function __construct(MailAssignment $assignment, Employee $employee)
     {
         $this->assignment = $assignment;
-        $this->emailData = $emailData;
+        $this->employee = $employee;
     }
 
     /**
@@ -37,7 +38,7 @@ class MailAssignedNotification extends Mailable
                     ->subject('Nouvelle affectation de courrier')
                     ->with([
                         'assignment' => $this->assignment,
-                        'emailData' => $this->emailData
+                        'employee' => $this->employee
                     ]);
     }
 }

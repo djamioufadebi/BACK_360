@@ -16,7 +16,7 @@ class MailAssignment extends Model
 {
     use HasFactory, HasUuid, TrackUser;
 
-    protected $fillable = ['mail_id', 'instructions', 'priority', 'status', 'deadline', 'scheduled_reminder_ids', 'processing_department_id', 'action'];
+    protected $fillable = ['mail_id', 'instructions', 'priority', 'status', 'deadline', 'scheduled_reminder_ids', 'action'];
 
     protected $casts = [
         'deadline' => 'datetime',
@@ -30,15 +30,6 @@ class MailAssignment extends Model
         return $this->belongsTo(MailItem::class, 'mail_id');
     }
 
-    public function assignedTo(): BelongsTo
-    {
-        return $this->belongsTo(Employee::class, 'assigned_to');
-    }
-
-    public function processingDepartment(): BelongsTo
-    {
-        return $this->belongsTo(Department::class, 'processing_department_id');
-    }
 
     public function creator()
     {
@@ -48,6 +39,22 @@ class MailAssignment extends Model
     public function editor()
     {
         return $this->belongsTo(User::class, 'updated_by');
+    }
+
+    /**
+     * Obtenir tous les employés assignés 
+     */
+    public function employees()
+    {
+        return $this->morphedByMany(Employee::class, 'assignable');
+    }
+
+    /**
+     * Obtenir tous les départements assignés
+     */
+    public function departments()
+    {
+        return $this->morphedByMany(Department::class, 'assignable');
     }
 
     public function getRouteKeyName(): string

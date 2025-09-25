@@ -56,6 +56,7 @@ class UpdateMailRequest extends FormRequest
             'recipient_id' => 'nullable|exists:contacts,id',
             'assigne_to_id' => 'nullable|exists:employees,id|required_if:confidentiality,confidential',
             'date_sent' => 'nullable',
+            'mail_date' => 'nullable',
             'date_received' => 'nullable',
             'content' => 'required|string',
             'attachments' => 'nullable',

@@ -14,13 +14,12 @@ return new class extends Migration
     public function up()
     {
         Schema::create('assignables', function (Blueprint $table) {
-            $table->id();
-            $table->foreignId('mail_assignment_id')->constrained('mail_assignments')->cascadeOnDelete();
+            $table->unsignedBigInteger('mail_assignment_id')->nullable();
+            $table->foreign('mail_assignment_id')->references('id')->on('mail_assignments');
             // Crée `assignable_id` (BIGINT) et `assignable_type` (VARCHAR)
             // assignable_id contiendra l'ID de l'employé ou du département.
             // assignable_type contiendra le nom du modèle (ex: Modules\HRManagement\Entities\Employee).
             $table->morphs('assignable'); 
-
             $table->primary(['mail_assignment_id', 'assignable_id', 'assignable_type']);
             $table->timestamps();
         });

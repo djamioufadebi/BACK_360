@@ -20,7 +20,7 @@
 </head>
 <body>
     <div class="container">
-    <h2>Bonjour {{ $assignment->assignedTo->first_name }},</h2>
+    <h2>Bonjour {{ $employee->first_name }},</h2>
 
     <p>
         Un nouveau courrier vous a été affecté pour traitement.
@@ -28,7 +28,7 @@
 
     <ul>
         <li><strong>Sujet :</strong> {{ $assignment->mailItem->subject }}</li>
-        <li><strong>Référence :</strong> {{ $assignment->mailItem->reference_code }}</li>
+        <li><strong>Référence :</strong> {{ $assignment->mailItem->internal_reference }}</li>
         <li><strong>Priorité :</strong> {{ $assignment->priority }}</li>
         <li><strong>Délai de traitement :</strong> <strong style="color: red;">{{ $assignment->deadline->format('d/m/Y à H:i') }}</strong></li>
     </ul>

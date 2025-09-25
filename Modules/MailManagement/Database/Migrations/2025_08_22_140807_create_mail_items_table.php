@@ -18,21 +18,30 @@ return new class extends Migration
             $table->uuid('uuid')->unique()->index();
             $table->string('subject', 255)->nullable(false);
             $table->string('reference_code', 50)->nullable()->index();
-            $table->string('mail_type')->default('internal');
+            $table->string('internal_reference', 40)->nullable();
+            $table->string('mail_type')->default('incoming');
             $table->string('priority')->default('low');
-            $table->string('confidentiality')->default('public');
-
+            $table->string('confidentiality')->default('official');
+            $table->unsignedBigInteger('assigne_to_id')->nullable();
+            $table->foreign('assigne_to_id')->references('id')->on('employees');
             $table->unsignedBigInteger('sender_id')->nullable();
             $table->foreign('sender_id')->references('id')->on('contacts');
-
             $table->unsignedBigInteger('recipient_id')->nullable();
             $table->foreign('recipient_id')->references('id')->on('contacts');
+            $table->date('mail_date')->nullable();
 
             $table->dateTime('date_sent')->nullable();
             $table->dateTime('date_received')->nullable();
             $table->longText('content')->nullable(false);
-            $table->string('status', 50)->nullable()->default('draft');
-            $table->json('metadata')->nullable();
+            $table->string('status', 50)->nullable()->default('indexed');
+
+            $table->boolean('is_submitted')->default(false);
+            $table->date('submit_date')->nullable();
+            $table->unsignedBigInteger('submitted_by')->nullable();
+            $table->foreign('submitted_by')->references('id')->on('users');
+         
+            $table->integer('year')->nullable();
+            $table->integer('number')->nullable();
             $table->unsignedBigInteger('created_by')->nullable();
             $table->unsignedBigInteger('updated_by')->nullable();
             $table->foreign('created_by')->references('id')->on('users');

@@ -20,12 +20,13 @@ return new class extends Migration
             $table->foreignId('mail_assignment_id')->nullable()->constrained('mail_assignments')->nullOnDelete();
             $table->foreignId('user_id')->constrained('users');
             $table->string('status')->default('active');
+            $table->text('comment');
             $table->unsignedBigInteger('created_by')->nullable();
             $table->unsignedBigInteger('updated_by')->nullable();
             $table->foreign('created_by')->references('id')->on('users');
             $table->foreign('updated_by')->references('id')->on('users');
 
-            $table->text('comment');
+
             $table->timestamps();
         });
     }

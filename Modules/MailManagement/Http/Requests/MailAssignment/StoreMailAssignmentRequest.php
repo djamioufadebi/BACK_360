@@ -14,34 +14,37 @@ class StoreMailAssignmentRequest extends FormRequest
         return true;
     }
 
+
     protected function prepareForValidation()
     {
-        //On va faire assign_to_uuid 
-        if ($this->has('assign_to_uuid') || $this->has('processing_department_uuid')) {
-            // On récupère l'ID de l'employé en fonction de l'UUID fourni
-            $assign_to = Employee::where('uuid', $this->assign_to_uuid)->first()->id;
+        // Gérer le tableau d'UUIDs pour les employés
+        if ($this->has('employees') && is_array($this->employees)) {
+            // Utilise whereIn pour trouver tous les employés correspondants en une seule requête
+            // pluck('id') récupère uniquement leurs IDs
+            $employees = Employee::whereIn('uuid', $this->employees)->pluck('id')->toArray();
+            
+            // On fusionne le tableau d'IDs dans la requête pour la validation
+            $this->merge(['employees' => $employees]);
+        }
 
-            $department_id = Department::where('uuid', $this->input('processing_department_uuid'))->value('id');
-
-            if (!$department_id) {
-                throw new ModelNotFoundException("Le département n'a pas été trouvé");
-            }
-
-            $this->merge([
-                'assigned_to' => $assign_to,
-                'processing_department_id' => $department_id,
-            ]);
+        // Gérer le tableau d'UUIDs pour les départements
+        if ($this->has('departments') && is_array($this->departments)) {
+            $departments = Department::whereIn('uuid', $this->departments)->pluck('id')->toArray();
+            $this->merge(['departments' => $departments]);
         }
     }
 
     public function rules(): array
     {
         return [
-            'assigned_to' => 'nullable|exists:employees,id',
-            'processing_department_id' => 'nullable|exists:departments,id',
+            'employees' => 'nullable',
+            'employees.*' => 'nullable|exists:employees,id',
+            'departments' => 'nullable',
+            'departments.*' => 'nullable|exists:departments,id',
             'instructions' => 'nullable|string',
             'priority' => 'nullable|string',
-            'status' => 'nullable',
+            'action' => 'nullable|string',
+            'status' => 'nullable|string',
             'deadline' => 'nullable',
             'remarks' => 'nullable|string',
             'reference_code' => 'nullable|string',
@@ -52,12 +55,13 @@ class StoreMailAssignmentRequest extends FormRequest
     public function messages(): array
     {
         return [
-            'assigned_to.required' => 'Lemployé est obligatoire.',
-            'processing_department_id.required' => 'Le département est obligatoire.',
-            'assigned_to.exists' => 'Lemployé n\'existe pas.',
-            'processing_department_id.exists' => 'Le département n\'existe pas.',
+            'employees.*.required' => 'Les employés sont obligatoires.',
+            'departments.*.required' => 'Les départements sont obligatoires.',
+            'employees.*.exists' => 'Les employés n\'existent pas.',
+            'departments.*.exists' => 'Les départements n\'existent pas.',
             'instructions.required' => 'Les instructions sont obligatoires.',
             'priority.required' => 'La priorité est obligatoire.',
+            'action.required' => 'Laction est obligatoire.',
             'status.required' => 'Le statut est obligatoire.',
             'deadline.required' => 'La date limite est obligatoire.',
             'remarks.required' => 'Les remarques sont obligatoires.',

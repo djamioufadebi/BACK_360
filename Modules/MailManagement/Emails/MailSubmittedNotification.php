@@ -2,6 +2,7 @@
 
 namespace Modules\MailManagement\Emails;
 
+use App\Models\User;
 use Illuminate\Bus\Queueable;
 use Illuminate\Mail\Mailable;
 use Illuminate\Queue\SerializesModels;
@@ -13,17 +14,17 @@ class MailSubmittedNotification extends Mailable
     use Queueable, SerializesModels;
 
     public $mail_item;
-    public $emailData;
+    public $user;
 
     /**
      * Create a new message instance.
      *
      * @return void
      */
-    public function __construct(MailItem $mail_item, array $emailData)
+    public function __construct(MailItem $mail_item, User $user)
     {
         $this->mail_item = $mail_item;
-        $this->emailData = $emailData;
+        $this->user = $user;
     }
 
     /**
@@ -38,7 +39,7 @@ class MailSubmittedNotification extends Mailable
         ->subject('Nouvelle affectation de courrier')
         ->with([
             'mail_item' => $this->mail_item,
-            'emailData' => $this->emailData
+            'user' => $this->user
         ]);
     }
 }

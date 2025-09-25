@@ -29,31 +29,28 @@ class MailItemService
 
     protected function getPresidentAndPresidentInterimIds(): array
     {
-        // TODO: recupérer les ids des president et president interim ids/ Laravel/spatie
-        $user = auth()->user();
-        $user->loadMissing('roles');
-
-        return $user->id;
+        $presidentAndPresidentInterimIds = User::role(['president', 'interim-president'])->pluck('id')->toArray();
+        return $presidentAndPresidentInterimIds;
     }
 
 
+
+     /**
+     * Envoie une notification aux présidents.
+     */
     public function sendNotification(MailItem $mail_item)
     {
         $usersData = User::whereIn('id', $this->getPresidentAndPresidentInterimIds())->get();
 
         foreach ($usersData as $user) {
-            $emailData = [
-                'employee_name' => trim("{$user->first_name} {$user->last_name}"),
-            ];
-
-            Mail::to($user->email)->queue(new MailSubmittedNotification($mail_item, $emailData));
+            Mail::to($user->email)->queue(new MailSubmittedNotification($mail_item, $user));
         }
     }
 
     public function getById(int $id): ?MailItem
     {
         $mail = $this->mail_repository->findById($id);
-        return $mail->fresh(['attachments', 'sender', 'recipient', 'assignments', 'historyLogs', 'assignee']);
+        return $mail->fresh(['attachments', 'sender', 'recipient','historyLogs', 'assignee']);
     }
 
     public function findEmployeeById(int $id): ?Employee
@@ -64,18 +61,23 @@ class MailItemService
     public function createMail(array $data): MailItem
     {
         return DB::transaction(function () use ($data) {
+ 
+            $data['year'] = now()->year;
 
             $data['internal_reference'] = generateInternalReference($data['mail_type']);
 
             if (isset($data['sender_uuid']) && !empty($data['sender_uuid'])) {
                 $data['sender_id'] = $this->mail_repository->findContactByUuid($data['sender_uuid'])->id;
             }
+
             if (isset($data['recipient_uuid']) && !empty($data['recipient_uuid'])) {
                 $data['recipient_id'] = $this->mail_repository->findContactByUuid($data['recipient_uuid'])->id;
             }
+            
             if (isset($data['assigne_to_id']) && !empty($data['assigne_to_id'])) {
                 $data['assigne_to_id'] = $this->mail_repository->findEmployeeById($data['assigne_to_id'])->id;
             }
+
             $mail = $this->mail_repository->create($data);
 
             // Log de la creation du mail
@@ -86,7 +88,7 @@ class MailItemService
                 'Courrier créé initialement.'
             );
 
-            return $mail->fresh(['attachments', 'sender', 'recipient', 'assignments', 'historyLogs', 'assignee']);
+            return $mail->fresh(['attachments', 'sender', 'recipient', 'historyLogs']);
         });
     }
 
@@ -114,7 +116,7 @@ class MailItemService
                 'Courrier mis à jour.'
             );
 
-            return $mail->fresh(['attachments', 'sender', 'recipient', 'assignments', 'historyLogs', 'assignee', 'submittedBy']);
+            return $mail->fresh(['attachments', 'sender', 'recipient', 'historyLogs', 'assignee', 'submittedBy']);
         });
     }
 
@@ -136,13 +138,13 @@ class MailItemService
     public function findByReferenceCode(string $referenceCode): ?MailItem
     {
         $mail = $this->mail_repository->findByReferenceCode($referenceCode);
-        return $mail->fresh(['document', 'attachments', 'sender', 'recipient', 'assignments', 'historyLogs', 'submittedBy']);
+        return $mail->fresh(['document', 'attachments', 'sender', 'recipient', 'historyLogs', 'submittedBy']);
     }
 
     public function findByUuid(string $uuid): MailItem
     {
         $mail = $this->mail_repository->findByUuid($uuid);
-        return $mail->fresh(['document', 'attachments', 'sender', 'recipient', 'assignments', 'historyLogs', 'submittedBy']);
+        return $mail->fresh(['document', 'attachments', 'sender', 'recipient', 'historyLogs', 'submittedBy']);
     }
 
     public function findContactByUuid(string $uuid): Contact
@@ -151,22 +153,35 @@ class MailItemService
     }
 
 
-    public function submitMail(MailItem $mail): MailItem
+    public function submitMail(MailItem $mail_item): MailItem
     {
 
-        $mail->update(
-            [
-            'is_submitted' => true,
-            'submit_date' => now(),
-            'submitted_by' => auth()->user()->id,
-            'status' => 'submitted'
-            ]
-        );
-        $this->sendNotification($mail);
-
-        return $mail->fresh(['document', 'attachments', 'sender', 'recipient', 'assignments', 'historyLogs', 'submittedBy']);
+        return DB::transaction(function () use ($mail_item) {
+        
+           if(!$mail_item->is_submitted) {
+                $mail_item->update(
+                    [
+                    'is_submitted' => true,
+                    'submit_date' => now(),
+                    'submitted_by' => auth()->user()->id,
+                    'status' => 'submitted'
+                    ]
+                );
+                $this->sendNotification($mail_item);
+            }
+            else {
+                $mail_item->update(
+                    [
+                    'is_submitted' => false,
+                    'submit_date' => null,
+                    'submitted_by' => null,
+                    'status' => 'indexed'
+                    ]
+                );
+            }
+            return $mail_item->fresh(['document', 'attachments', 'sender', 'recipient', 'historyLogs', 'submittedBy']);
+        });
     }
-    
     public function disableMail(MailItem $mail): MailItem
     {
         if($mail->is_active) {
@@ -179,7 +194,7 @@ class MailItemService
                 ['is_active' => true]
             );
         }
-        return $mail->fresh(['document', 'attachments', 'sender', 'recipient', 'assignments', 'historyLogs', 'submittedBy']);
+        return $mail->fresh(['document', 'attachments', 'sender', 'recipient', 'historyLogs', 'submittedBy']);
     }
 
     public function markAsRead(MailItem $mail): MailItem
@@ -198,8 +213,7 @@ class MailItemService
             ['from' => $mail->is_read ? 'unread' : 'read', 'to' => $mail->is_read ? 'read' : 'unread'],
             'Statut de lecture modifié.'
         );
-        return $mail->fresh(['document', 'attachments', 'sender', 'recipient', 'assignments', 'historyLogs', 'submittedBy']);
+        return $mail->fresh(['document', 'attachments', 'sender', 'recipient', 'historyLogs', 'submittedBy']);
     }
-
    
 }

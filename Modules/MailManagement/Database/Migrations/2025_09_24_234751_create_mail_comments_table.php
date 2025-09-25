@@ -20,7 +20,7 @@ return new class extends Migration
 
             $table->text('content');
             $table->string('status')->default('pending');
-            //file
+
             $table->string('document_path')->nullable();
             $table->unsignedBigInteger('user_id')->constrained('users')->cascadeOnDelete();
 

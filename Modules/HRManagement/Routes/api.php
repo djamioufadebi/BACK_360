@@ -31,7 +31,7 @@ Route::prefix('v1/admin')
         Route::apiResource('departments', DepartmentController::class);
 
         //marquer un employé comme responsable/
-        Route::post('employees/{employee}/mark-as-responsible', [EmployeeController::class, 'markAsResponsible']);
+        Route::put('employees/{employee}/mark-as-responsible', [EmployeeController::class, 'markAsResponsible']);
         
         /*->middleware([
                 'permission:view departments',

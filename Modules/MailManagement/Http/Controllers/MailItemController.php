@@ -49,6 +49,7 @@ class MailItemController extends Controller
      * @bodyParam assigne_to_uuid string nullable UUID de l'employé assigné, requis si le courrier est confidantiel. Exemple: "550e8400-e29b-41d4-a716-446655440002"
      * @bodyParam sender_uuid string required UUID du contact expéditeur. Exemple: "550e8400-e29b-41d4-a716-446655440000"
      * @bodyParam recipient_uuid string required UUID du contact destinataire. Exemple: "550e8400-e29b-41d4-a716-446655440001"
+     * @bodyParam mail_date date nullable Date du courriel. Exemple: 2025-08-22
      * @bodyParam date_sent date nullable Date d'envoi. Exemple: 2025-08-22
      * @bodyParam date_received date nullable Date de réception. Exemple: 2025-08-22
      * @bodyParam content string required Contenu du courriel. Exemple: Contenu du message
@@ -74,6 +75,7 @@ class MailItemController extends Controller
      * @bodyParam assigne_to_uuid string nullable UUID de l'employé assigné, requis si le courrier est confidantiel. Exemple: "550e8400-e29b-41d4-a716-446655440002"
      * @bodyParam sender_uuid string nullable UUID du contact expéditeur. Exemple: "550e8400-e29b-41d4-a716-446655440000"
      * @bodyParam recipient_uuid string nullable UUID du contact destinataire. Exemple: "550e8400-e29b-41d4-a716-446655440001"
+     * @bodyParam mail_date date nullable Date du courriel. Exemple: 2025-08-22
      * @bodyParam date_sent date nullable Date d'envoi. Exemple: 2025-08-22
      * @bodyParam date_received date nullable Date de réception. Exemple: 2025-08-22
      * @bodyParam content string nullable Contenu du courriel. Exemple: Contenu du message
@@ -124,7 +126,8 @@ class MailItemController extends Controller
     public function submit(MailItem $mail_item)
     {
         $this->mail_service->submitMail($mail_item);
-        return successResponse('Courriel soumis avec succès');
+        $customMessage = $mail_item->is_submitted ? 'Soumission du courriel avec succès' : 'Annulation de la soumission du courriel avec succès';
+        return successResponse($customMessage);
     }
 
 

@@ -75,25 +75,9 @@ class MailItem extends Model
 
     public function assignments(): HasMany
     {
-        return $this->hasMany(MailAssignment::class);
+        return $this->hasMany(MailAssignment::class, 'mail_item_id'); 
     }
     
-    /**
-     * Obtenir tous les employés assignés à cette affectation.
-     */
-    public function employees()
-    {
-        return $this->morphedByMany(Employee::class, 'assignable');
-    }
-
-    /**
-     * Obtenir tous les départements assignés à cette affectation.
-     */
-    public function departments()
-    {
-        return $this->morphedByMany(Department::class, 'assignable');
-    }
-
     public function treatments(): HasMany
     {
         return $this->hasMany(MailTreatment::class, 'mail_id');
