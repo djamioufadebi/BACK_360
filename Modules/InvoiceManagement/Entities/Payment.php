@@ -6,6 +6,7 @@ use App\Models\User;
 use App\Traits\HasUuid;
 use App\Traits\TrackUser;
 use Illuminate\Database\Eloquent\Model;
+use Modules\InvoiceManagement\Entities\Invoice;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 
 class Payment extends Model

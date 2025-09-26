@@ -16,38 +16,40 @@ use Modules\InvoiceManagement\Transformers\ProformaResource;
 
 class ProformaRepository implements ProformaRepositoryInterface
 {
-    use DynamicFilterable;
+    //use DynamicFilterable;
 
     public function getAllProformas(Request $request)
     {
         $query = Proforma::query()->with(['client'])->orderBy('created_at', 'desc');
 
         // Définir la config des filtres
-        $filterConfig = [
-            'filter_text' => [
-                'champs' => ['num_proforma'], // recherche textuelle
-            ],
-            'filter_equals' => [
-                'champs' => ['client_id', 'status'], // égalité
-            ],
-            'filter_numeric_interval' => [
-                [
-                    'champ' => 'montant_total',
-                    'min'   => 'min_total',
-                    'max'   => 'max_total',
-                ]
-            ],
-            'filter_date_interval' => [
-                [
-                    'champ' => 'date_proforma',
-                    'start' => 'start_date',
-                    'end'   => 'end_date',
-                ]
-            ]
-        ];
+        // $filterConfig = [
+        //     'filter_text' => [
+        //         'champs' => ['num_proforma'], // recherche textuelle
+        //     ],
+        //     'filter_equals' => [
+        //         'champs' => ['client_id', 'status'], // égalité
+        //     ],
+        //     'filter_numeric_interval' => [
+        //         [
+        //             'champ' => 'montant_total',
+        //             'min'   => 'min_total',
+        //             'max'   => 'max_total',
+        //         ]
+        //     ],
+        //     'filter_date_interval' => [
+        //         [
+        //             'champ' => 'date_proforma',
+        //             'start' => 'start_date',
+        //             'end'   => 'end_date',
+        //         ]
+        //     ]
+        // ];
 
         // Appliquer filtres + pagination via ton trait
-        $proformas = $this->applyFiltersAndPaginate($request, $query, $filterConfig, 10);
+        //$proformas = $this->applyFiltersAndPaginate($request, $query, $filterConfig, 10);
+
+        $proformas = $query->paginate(10);
 
         return $proformas;
     }
@@ -70,31 +72,32 @@ class ProformaRepository implements ProformaRepositoryInterface
 
         $query = $client->proformas()->getQuery()->with('client')->orderBy('created_at', 'desc');
 
-        $filterConfig = [
-            'filter_text' => [
-                // champs textuels recherchables
-                'champs' => ['num_proforma', 'subject', 'notes'],
-            ],
-            'filter_equals' => [
-                'champs' => ['status'],
-            ],
-            'filter_numeric_interval' => [
-                [
-                    'champ' => 'total_amount_ht',
-                    'min'   => 'min_amount',
-                    'max'   => 'max_amount',
-                ],
-            ],
-            'filter_date_interval' => [
-                [
-                    'champ' => 'date_proforma',
-                    'start' => 'start_date',
-                    'end'   => 'end_date',
-                ],
-            ],
-        ];
+        // $filterConfig = [
+        //     'filter_text' => [
+        //         // champs textuels recherchables
+        //         'champs' => ['num_proforma', 'subject', 'notes'],
+        //     ],
+        //     'filter_equals' => [
+        //         'champs' => ['status'],
+        //     ],
+        //     'filter_numeric_interval' => [
+        //         [
+        //             'champ' => 'total_amount_ht',
+        //             'min'   => 'min_amount',
+        //             'max'   => 'max_amount',
+        //         ],
+        //     ],
+        //     'filter_date_interval' => [
+        //         [
+        //             'champ' => 'date_proforma',
+        //             'start' => 'start_date',
+        //             'end'   => 'end_date',
+        //         ],
+        //     ],
+        // ];
 
-        $proformas = $this->applyFiltersAndPaginate($request, $query, $filterConfig, 20);
+        //$proformas = $this->applyFiltersAndPaginate($request, $query, $filterConfig, 20);
+        $proformas = $query->paginate(10);
 
 
         return ProformaResource::collection($proformas);

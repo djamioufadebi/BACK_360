@@ -74,8 +74,8 @@ class UpdateCategoryRequest extends FormRequest
                     }
                 },
             ],
-            'image' => 'required',
-            'icon' => 'required',
+            'image' => 'nullable',
+            'icon' => 'nullable',
             'is_in_catalog' => 'nullable|boolean',
 
         ];
@@ -99,10 +99,6 @@ class UpdateCategoryRequest extends FormRequest
             'parent_id.exists' => 'La catégorie parente sélectionnée est invalide.',
 
             'is_in_catalog' => 'nullable|boolean',
-            
-            'image.required' => 'L\'image est obligatoire.',
-
-            'icon.required' => 'L\'icône est obligatoire.',
 
             'parent_id.exists' => 'La catégorie parente sélectionnée n\'est pas valide.',
 

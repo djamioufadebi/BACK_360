@@ -24,23 +24,40 @@ if (!function_exists('getNextModelID')) {
     }
 }
 
-
 if (!function_exists('getNextModelIDForProduct')) {
 
-    function getNextModelIDForProduct($product_type): int
+    function getNextModelIDForProduct(string $product_type): int
     {
-
-        $model_class = Product::class;
-
-        return DB::transaction(function () use ($model_class, $product_type) {
-            $max_id = $model_class::query()
-                ->whereHas('category', function ($query) use ($product_type) {
-                    $query->where('product_type', $product_type);
-                })
-                ->lockForUpdate()
-                ->max('id');
-
-            return ($max_id ?? 0) + 1;
+        return DB::transaction(function () use ($product_type) {
+            $lastProduct = Product::whereHas('category', function ($query) use ($product_type) {
+                                        $query->where('product_type', $product_type);
+                                    })
+                                    ->orderBy('id', 'desc')
+                                    ->lockForUpdate()
+                                    ->first();
+            
+            return ($lastProduct ? $lastProduct->id : 0) + 1;
         });
     }
 }
+
+
+// if (!function_exists('getNextModelIDForProduct')) {
+
+//     function getNextModelIDForProduct($product_type): int
+//     {
+
+//         $model_class = Product::class;
+
+//         return DB::transaction(function () use ($model_class, $product_type) {
+//             $max_id = $model_class::query()
+//                 ->whereHas('category', function ($query) use ($product_type) {
+//                     $query->where('product_type', $product_type);
+//                 })
+//                 ->lockForUpdate()
+//                 ->max('id');
+
+//             return ($max_id ?? 0) + 1;
+//         });
+//     }
+// }

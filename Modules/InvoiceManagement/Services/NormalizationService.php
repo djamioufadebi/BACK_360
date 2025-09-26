@@ -2,16 +2,16 @@
 
 namespace Modules\InvoiceManagement\Services;
 
-use App\Exceptions\BusinessRuleException;
-use App\Exceptions\NormalizationException;
 use Carbon\Carbon;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Http;
+use App\Exceptions\BusinessRuleException;
+use App\Exceptions\NormalizationException;
 use Modules\InvoiceManagement\Entities\Invoice;
+use Modules\ProductManagement\Entities\Product;
 use Modules\InvoiceManagement\Entities\InvoicesMecef;
 use Modules\InvoiceManagement\Repositories\Eloquent\InvoiceRepository;
-use Modules\ProductManagement\Entities\Product;
 
 class NormalizationService
 {

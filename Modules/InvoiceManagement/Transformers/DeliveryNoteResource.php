@@ -38,7 +38,7 @@ class DeliveryNoteResource extends JsonResource
             'uuid' => $this->uuid,
             'num_delivery_note' => $this->num_delivery_note,
             'delivery_note_date' => $this->delivery_note_date?->format('Y-m-d H:i:s'),
-            'order' => new OrderResource($this->whenLoaded('order')),
+            // 'order' => new OrderResource($this->whenLoaded('order')),
             'client' => new ClientResource($this->whenLoaded('client')),
             'year' => $this->year,
             'number' => $this->number,

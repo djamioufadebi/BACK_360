@@ -3,6 +3,8 @@
 namespace Modules\ProductManagement\Entities;
 
 use Illuminate\Database\Eloquent\Model;
+use Modules\ProductManagement\Entities\Store;
+use Modules\ProductManagement\Entities\Product;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 
 class ProductStore extends Model

@@ -3,8 +3,8 @@
 namespace Modules\ProductManagement\Transformers;
 
 use Illuminate\Http\Resources\Json\JsonResource;
-use Modules\HRManagement\Transformers\EmployeeResource;
 use Modules\ProductManagement\Enums\SupplyRequestStatuses;
+use Modules\HRManagement\Transformers\Employee\EmployeeResource;
 
 class SupplyRequestResource extends JsonResource
 {

@@ -1,6 +1,6 @@
 <?php
 
-namespace Modules\ClientManagement\Repositories;
+namespace Modules\ClientManagement\Repositories\Eloquent;
 
 use Illuminate\Http\Request;
 use Illuminate\Database\Eloquent\Collection;

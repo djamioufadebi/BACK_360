@@ -2,22 +2,23 @@
 
 namespace Modules\ProductManagement\Services;
 
-use App\Exceptions\BusinessRuleException;
-use App\Helpers\FileUploaderHelper;
-use Carbon\Carbon;
 use Exception;
-use Illuminate\Database\Eloquent\ModelNotFoundException;
+use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
+use App\Helpers\FileUploaderHelper;
 use Illuminate\Support\Facades\Log;
+use App\Exceptions\BusinessRuleException;
 use Illuminate\Validation\ValidationException;
-use Modules\OrderManagement\Entities\OrderDetail;
-use Modules\OrderManagement\Entities\TemporaryCustom;
 use Modules\ProductManagement\Entities\Product;
-use Modules\ProductManagement\Repositories\Eloquent\OtherCaracteristicRepository;
-use Modules\ProductManagement\Repositories\Eloquent\ProductRepository;
+use Modules\OrderManagement\Entities\OrderDetail;
+use Modules\FileManagement\Services\DocumentService;
+use Modules\OrderManagement\Entities\TemporaryCustom;
+use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Modules\ProductManagement\Repositories\Eloquent\TagRepository;
+use Modules\ProductManagement\Repositories\Eloquent\ProductRepository;
+use Modules\ProductManagement\Repositories\Eloquent\OtherCaracteristicRepository;
 
 class ProductService
 {
@@ -211,11 +212,11 @@ class ProductService
     public function deleteProduct($product): bool
     {
         return DB::transaction(function () use ($product) {
-            $is_ordered = OrderDetail::where('product_id', $product->id)->exists();
+            //$is_ordered = OrderDetail::where('product_id', $product->id)->exists();
 
-            if ($is_ordered) {
-                throw new BusinessRuleException("Ce produit ne peut pas être supprimé car il a déjà été commandé.");
-            }
+            // if ($is_ordered) {
+            //     throw new BusinessRuleException("Ce produit ne peut pas être supprimé car il a déjà été commandé.");
+            // }
 
             $product->loadMissing('caracteristics', 'tags', 'documents');
 
@@ -461,13 +462,13 @@ class ProductService
     }
 
 
-    public function resumeCustomization($token)
-    {
-        $temporary_custom = TemporaryCustom::where('access_token', hash('sha256', $token))->first();
+    // public function resumeCustomization($token)
+    // {
+    //     $temporary_custom = TemporaryCustom::where('access_token', hash('sha256', $token))->first();
 
-        if (!$temporary_custom || Carbon::now()->greaterThan($temporary_custom->token_expires_at) || $temporary_custom->token_used_at) {
-            return null;
-        }
-        return $temporary_custom;
-    }
+    //     if (!$temporary_custom || Carbon::now()->greaterThan($temporary_custom->token_expires_at) || $temporary_custom->token_used_at) {
+    //         return null;
+    //     }
+    //     return $temporary_custom;
+    // }
 }

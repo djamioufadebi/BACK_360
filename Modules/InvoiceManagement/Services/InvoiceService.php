@@ -2,31 +2,31 @@
 
 namespace Modules\InvoiceManagement\Services;
 
-use App\Exceptions\BusinessRuleException;
 use Carbon\Carbon;
-use Illuminate\Database\Eloquent\ModelNotFoundException;
-use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
-use Modules\ClientManagement\Repositories\Eloquent\ClientRepository;
+use Illuminate\Support\Facades\Auth;
+use App\Exceptions\BusinessRuleException;
 use Modules\InvoiceManagement\Entities\CashBox;
-use Modules\InvoiceManagement\Entities\CashBoxOperation;
-use Modules\InvoiceManagement\Entities\DeliveryNote;
 use Modules\InvoiceManagement\Entities\Invoice;
-use Modules\InvoiceManagement\Entities\OperationCategory;
 use Modules\InvoiceManagement\Entities\Payment;
 use Modules\InvoiceManagement\Entities\Proforma;
-use Modules\InvoiceManagement\Repositories\Eloquent\CashBoxRepository;
-use Modules\InvoiceManagement\Repositories\Eloquent\DeliveryNoteRepository;
-use Modules\InvoiceManagement\Repositories\Eloquent\InvoiceRepository;
 use Modules\OrderManagement\Services\OrderService;
+use Modules\InvoiceManagement\Entities\DeliveryNote;
 use Modules\ProductManagement\Services\ProductService;
+use Illuminate\Database\Eloquent\ModelNotFoundException;
+use Modules\InvoiceManagement\Entities\CashBoxOperation;
+use Modules\InvoiceManagement\Entities\OperationCategory;
+use Modules\ClientManagement\Repositories\Eloquent\ClientRepository;
+use Modules\InvoiceManagement\Repositories\Eloquent\CashBoxRepository;
+use Modules\InvoiceManagement\Repositories\Eloquent\InvoiceRepository;
+use Modules\InvoiceManagement\Repositories\Eloquent\DeliveryNoteRepository;
 
 class InvoiceService
 {
     public function __construct(
         protected InvoiceRepository $invoice_repository,
         protected ProductService $product_service,
-        protected OrderService $order_service,
+        //protected OrderService $order_service,
         protected PaymentService $payment_service,
         protected CashBoxOperationService $cash_box_operation_service,
         protected CashBoxRepository $cash_box_repository,

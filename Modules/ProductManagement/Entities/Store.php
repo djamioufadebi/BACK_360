@@ -4,7 +4,10 @@ namespace Modules\ProductManagement\Entities;
 
 use App\Traits\HasUuid;
 use Illuminate\Database\Eloquent\Model;
+use Modules\ProductManagement\Entities\Supply;
+use Modules\ProductManagement\Entities\StockRemoval;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Modules\ProductManagement\Entities\StockAdjustment;
 
 class Store extends Model
 {

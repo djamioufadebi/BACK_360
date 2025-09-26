@@ -4,12 +4,13 @@ namespace Modules\ProductManagement\Entities;
 
 use App\Traits\HasUuid;
 use App\Traits\TrackUser;
-use Illuminate\Database\Eloquent\Factories\HasFactory;
-use Illuminate\Database\Eloquent\Model;
-use Illuminate\Database\Eloquent\Relations\MorphMany;
-use Modules\OrderManagement\Entities\TreatmentLog;
 use Spatie\Sluggable\HasSlug;
 use Spatie\Sluggable\SlugOptions;
+use Illuminate\Database\Eloquent\Model;
+use Modules\FileManagement\Entities\Document;
+use Modules\OrderManagement\Entities\TreatmentLog;
+use Illuminate\Database\Eloquent\Relations\MorphMany;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
 
 class Product extends Model
 {
@@ -134,8 +135,8 @@ class Product extends Model
         return $this->hasMany(StockRemoval::class);
     }
 
-    public function treatment_logs()
-    {
-        return $this->hasMany(TreatmentLog::class, 'product_id', 'id');
-    }
+    // public function treatment_logs()
+    // {
+    //     return $this->hasMany(TreatmentLog::class, 'product_id', 'id');
+    // }
 }

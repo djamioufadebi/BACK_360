@@ -2,21 +2,22 @@
 
 namespace Modules\InvoiceManagement\Providers;
 
+use Illuminate\Support\Facades\Config;
 use Illuminate\Support\ServiceProvider;
-use Modules\InvoiceManagement\Repositories\Contracts\CashBoxOperationRepoInterface;
-use Modules\InvoiceManagement\Repositories\Contracts\CashBoxRepositoryInterface;
-use Modules\InvoiceManagement\Repositories\Contracts\DeliveryNoteRepoInterface;
-use Modules\InvoiceManagement\Repositories\Contracts\InvoiceRepositoryInterface;
-use Modules\InvoiceManagement\Repositories\Contracts\OperationCategoryRepoInterface;
-use Modules\InvoiceManagement\Repositories\Contracts\PaymentRepositoryInterface;
-use Modules\InvoiceManagement\Repositories\Contracts\ProformaRepositoryInterface;
-use Modules\InvoiceManagement\Repositories\Eloquent\CashBoxOperationRepository;
 use Modules\InvoiceManagement\Repositories\Eloquent\CashBoxRepository;
-use Modules\InvoiceManagement\Repositories\Eloquent\DeliveryNoteRepository;
 use Modules\InvoiceManagement\Repositories\Eloquent\InvoiceRepository;
-use Modules\InvoiceManagement\Repositories\Eloquent\OperationCategoryRepository;
 use Modules\InvoiceManagement\Repositories\Eloquent\PaymentRepository;
 use Modules\InvoiceManagement\Repositories\Eloquent\ProformaRepository;
+use Modules\InvoiceManagement\Repositories\Eloquent\DeliveryNoteRepository;
+use Modules\InvoiceManagement\Repositories\Contracts\DeliveryNoteRepoInterface;
+use Modules\InvoiceManagement\Repositories\Eloquent\CashBoxOperationRepository;
+use Modules\InvoiceManagement\Repositories\Contracts\CashBoxRepositoryInterface;
+use Modules\InvoiceManagement\Repositories\Contracts\InvoiceRepositoryInterface;
+use Modules\InvoiceManagement\Repositories\Contracts\PaymentRepositoryInterface;
+use Modules\InvoiceManagement\Repositories\Eloquent\OperationCategoryRepository;
+use Modules\InvoiceManagement\Repositories\Contracts\ProformaRepositoryInterface;
+use Modules\InvoiceManagement\Repositories\Contracts\CashBoxOperationRepoInterface;
+use Modules\InvoiceManagement\Repositories\Contracts\OperationCategoryRepoInterface;
 
 class InvoiceManagementServiceProvider extends ServiceProvider
 {
@@ -125,7 +126,7 @@ class InvoiceManagementServiceProvider extends ServiceProvider
     private function getPublishableViewPaths(): array
     {
         $paths = [];
-        foreach (\Config::get('view.paths') as $path) {
+        foreach (Config::get('view.paths') as $path) {
             if (is_dir($path . '/modules/' . $this->moduleNameLower)) {
                 $paths[] = $path . '/modules/' . $this->moduleNameLower;
             }

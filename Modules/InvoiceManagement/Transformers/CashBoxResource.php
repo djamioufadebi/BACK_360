@@ -2,9 +2,9 @@
 
 namespace Modules\InvoiceManagement\Transformers;
 
-use Illuminate\Http\Resources\Json\JsonResource;
 use Modules\HRManagement\Entities\Employee;
-use Modules\HRManagement\Transformers\EmployeeResource;
+use Illuminate\Http\Resources\Json\JsonResource;
+use Modules\HRManagement\Transformers\Employee\EmployeeResource;
 
 class CashBoxResource extends JsonResource
 {

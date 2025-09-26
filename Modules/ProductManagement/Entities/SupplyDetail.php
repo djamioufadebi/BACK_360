@@ -5,7 +5,10 @@ namespace Modules\ProductManagement\Entities;
 use App\Traits\HasUuid;
 use App\Traits\TrackUser;
 use Illuminate\Database\Eloquent\Model;
+use Modules\ProductManagement\Entities\Supply;
+use Modules\ProductManagement\Entities\Product;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Modules\ProductManagement\Entities\SupplyAllocation;
 
 class SupplyDetail extends Model
 {

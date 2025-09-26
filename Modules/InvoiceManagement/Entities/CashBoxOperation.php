@@ -6,7 +6,9 @@ use App\Models\User;
 use App\Traits\HasUuid;
 use App\Traits\TrackUser;
 use Illuminate\Database\Eloquent\Model;
+use Modules\InvoiceManagement\Entities\CashBox;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Modules\InvoiceManagement\Entities\OperationCategory;
 
 class CashBoxOperation extends Model
 {

@@ -2,16 +2,17 @@
 
 namespace Modules\ProductManagement\Services;
 
-use App\Exceptions\BusinessRuleException;
-use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Http\Request;
-use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Illuminate\Support\Facades\DB;
-use Modules\ClientManagement\Repositories\Eloquent\ClientRepository;
-use Modules\HRManagement\Repositories\Eloquent\EmployeeRepository;
+use App\Exceptions\BusinessRuleException;
+use Modules\HRManagement\Entities\Employee;
+use Modules\ProductManagement\Entities\Store;
 use Modules\ProductManagement\Entities\ProductStore;
 use Modules\ProductManagement\Entities\StockRemoval;
-use Modules\ProductManagement\Entities\Store;
+use Illuminate\Database\Eloquent\ModelNotFoundException;
+use Modules\ClientManagement\Repositories\Eloquent\ClientRepository;
+use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
+use Modules\HRManagement\Repositories\Eloquent\EmployeeRepository;
 use Modules\ProductManagement\Repositories\Eloquent\ProductRepository;
 use Modules\ProductManagement\Repositories\Eloquent\StockRemovalRepository;
 
@@ -38,6 +39,7 @@ class StockRemovalService
         return $stock_removal;
     }
 
+
     public function createStockRemoval(Store $store, $data): StockRemoval
     {
         $next_order_id = getNextModelID(StockRemoval::class);
@@ -49,7 +51,7 @@ class StockRemovalService
                 throw new ModelNotFoundException('Client non trouvé.');
             }
         } elseif ($data['type'] === 'employee') {
-            $receiver = $this->employee_repository->getEmployeeByUuid($data['receiver_uuid']);
+            $receiver = $this->employee_repository->findByUuid($data['receiver_uuid']);
             if (!$receiver) {
                 throw new ModelNotFoundException('Employé non trouvé.');
             }

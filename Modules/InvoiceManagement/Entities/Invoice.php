@@ -2,15 +2,19 @@
 
 namespace Modules\InvoiceManagement\Entities;
 
+use Carbon\Carbon;
 use App\Models\User;
 use App\Traits\HasUuid;
 use App\Traits\TrackUser;
-use Carbon\Carbon;
-use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Model;
-use Illuminate\Database\Eloquent\Factories\HasFactory;
-use Modules\ClientManagement\Entities\Client;
 use Modules\OrderManagement\Entities\Order;
+use Modules\ClientManagement\Entities\Client;
+use Modules\InvoiceManagement\Entities\CashBox;
+use Modules\InvoiceManagement\Entities\Payment;
+use Illuminate\Database\Eloquent\Casts\Attribute;
+use Modules\InvoiceManagement\Entities\DeliveryNote;
+use Modules\InvoiceManagement\Entities\InvoicesMecef;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
 
 class Invoice extends Model
 {
@@ -90,10 +94,10 @@ class Invoice extends Model
     }
 
 
-    public function order()
-    {
-        return $this->belongsTo(Order::class);
-    }
+    // public function order()
+    // {
+    //     return $this->belongsTo(Order::class);
+    // }
 
 
     public function cash_box()

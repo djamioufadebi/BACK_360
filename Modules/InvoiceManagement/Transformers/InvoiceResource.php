@@ -65,7 +65,7 @@ class InvoiceResource extends JsonResource
             'is_avoir' => $this->is_avoir,
             'is_normalize' => $this->is_normalize,
             'is_archived' => $this->is_archived,
-            'order' => new OrderResource($this->whenLoaded('order')),
+            // 'order' => new OrderResource($this->whenLoaded('order')),
             'client' => new ClientResource($this->whenLoaded('client')),
             'cash_box' => new CashBoxResource($this->whenLoaded('cash_box')),
             'created_by' => new UserResource($this->whenLoaded('creator')),

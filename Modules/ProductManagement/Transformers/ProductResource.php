@@ -3,6 +3,7 @@
 namespace Modules\ProductManagement\Transformers;
 
 use Illuminate\Http\Resources\Json\JsonResource;
+use Modules\FileManagement\Transformers\DocumentResource;
 
 class ProductResource extends JsonResource
 {

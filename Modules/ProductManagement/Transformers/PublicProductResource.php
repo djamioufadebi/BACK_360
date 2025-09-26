@@ -2,8 +2,9 @@
 
 namespace Modules\ProductManagement\Transformers;
 
-use Illuminate\Http\Resources\Json\JsonResource;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Http\Resources\Json\JsonResource;
+use Modules\FileManagement\Transformers\DocumentResource;
 
 class PublicProductResource extends JsonResource
 {

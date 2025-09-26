@@ -2,25 +2,25 @@
 
 namespace Modules\InvoiceManagement\Services;
 
-use App\Exceptions\BusinessRuleException;
 use Carbon\Carbon;
+use Illuminate\Support\Str;
 use Illuminate\Http\Request;
-use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
-use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Mail;
-use Modules\AccessManagement\Repositories\Eloquent\UserRepository;
-use Illuminate\Support\Str;
+use App\Exceptions\BusinessRuleException;
 use Modules\ClientManagement\Entities\Client;
-use Modules\ClientManagement\Repositories\Eloquent\ClientRepository;
-use Modules\ClientManagement\Services\ClientService;
-use Modules\InvoiceManagement\Emails\ResumeProformaLinkMail;
 use Modules\InvoiceManagement\Entities\Proforma;
-use Modules\InvoiceManagement\Repositories\Eloquent\ProformaRepository;
+use Modules\ClientManagement\Services\ClientService;
+use Modules\ClientManagement\Repositories\Eloquent\ClientRepository;
+use Modules\InvoiceManagement\Emails\ResumeProformaLinkMail;
 use Modules\InvoiceManagement\Transformers\ProformaResource;
-use Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException;
+use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
+use Modules\AccessManagement\Repositories\Eloquent\UserRepository;
+use Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException;
+use Modules\InvoiceManagement\Repositories\Eloquent\ProformaRepository;
 
 class ProformaService
 {

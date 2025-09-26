@@ -15,7 +15,7 @@ use Modules\InvoiceManagement\Transformers\DeliveryNoteResource;
 
 class DeliveryNoteRepository implements DeliveryNoteRepoInterface
 {
-    use DynamicFilterable;
+    //use DynamicFilterable;
 
     public function getAllDeliveryNotes(Request $request)
     {
@@ -59,34 +59,37 @@ class DeliveryNoteRepository implements DeliveryNoteRepoInterface
 
         $client = $target;
 
-        $query = $client->proformas()->getQuery()->with('client');
+        //$query = $client->proformas()->getQuery()->with('client');
+        
+        $query = $client->delivery_notes()->getQuery()->with('client');
 
-        $filterConfig = [
-            'filter_text' => [
-                // champs textuels recherchables
-                'champs' => ['num_proforma', 'subject', 'notes'],
-            ],
-            'filter_equals' => [
-                'champs' => ['status'],
-            ],
-            'filter_numeric_interval' => [
-                [
-                    'champ' => 'total_amount_ht',
-                    'min'   => 'min_amount',
-                    'max'   => 'max_amount',
-                ],
-            ],
-            'filter_date_interval' => [
-                [
-                    'champ' => 'date_proforma',
-                    'start' => 'start_date',
-                    'end'   => 'end_date',
-                ],
-            ],
-        ];
+        // $filterConfig = [
+        //     'filter_text' => [
+        //         // champs textuels recherchables
+        //         'champs' => ['num_proforma', 'subject', 'notes'],
+        //     ],
+        //     'filter_equals' => [
+        //         'champs' => ['status'],
+        //     ],
+        //     'filter_numeric_interval' => [
+        //         [
+        //             'champ' => 'total_amount_ht',
+        //             'min'   => 'min_amount',
+        //             'max'   => 'max_amount',
+        //         ],
+        //     ],
+        //     'filter_date_interval' => [
+        //         [
+        //             'champ' => 'date_proforma',
+        //             'start' => 'start_date',
+        //             'end'   => 'end_date',
+        //         ],
+        //     ],
+        // ];
 
-        $deliver_notes = $this->applyFiltersAndPaginate($request, $query, $filterConfig, 10);
+        //$deliver_notes = $this->applyFiltersAndPaginate($request, $query, $filterConfig, 10);
 
+        $deliver_notes = $query->paginate(10);
 
         return DeliveryNoteResource::collection($deliver_notes);
     }

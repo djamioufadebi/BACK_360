@@ -3,6 +3,7 @@
 namespace Modules\InvoiceManagement\Entities;
 
 use Illuminate\Database\Eloquent\Model;
+use Modules\InvoiceManagement\Entities\Invoice;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 
 class InvoicesMecef extends Model

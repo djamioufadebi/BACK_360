@@ -5,6 +5,7 @@ namespace Modules\ProductManagement\Entities;
 use App\Traits\HasUuid;
 use App\Traits\TrackUser;
 use Illuminate\Database\Eloquent\Model;
+use Modules\ProductManagement\Entities\Store;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 
 class StockAdjustment extends Model

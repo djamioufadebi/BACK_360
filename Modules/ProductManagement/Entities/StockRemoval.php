@@ -5,8 +5,10 @@ namespace Modules\ProductManagement\Entities;
 use App\Traits\HasUuid;
 use App\Traits\TrackUser;
 use Illuminate\Database\Eloquent\Model;
-use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Modules\ProductManagement\Entities\Store;
 use Illuminate\Database\Eloquent\Relations\MorphTo;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Modules\ProductManagement\Entities\StockRemovalDetail;
 
 class StockRemoval extends Model
 {

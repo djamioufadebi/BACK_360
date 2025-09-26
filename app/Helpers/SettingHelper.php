@@ -5,6 +5,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Config;
 use Modules\MailManagement\Entities\MailItem;
+use Modules\InvoiceManagement\Entities\CashBox;
 use Illuminate\Contracts\Database\Eloquent\Builder;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 
@@ -104,3 +105,33 @@ if (!function_exists('generateInternalReference')) {
         return "INOV{$full_year}{$type}-{$number_formatted}";
     }
 }
+
+
+if (!function_exists('getNextModelIDForCashBox')) {
+    function getNextModelIDForCashBox(string $country): int
+    {
+        return DB::transaction(function () use ($country) {
+            $lastCashBox = CashBox::where('country', $country)
+                                  ->orderBy('id', 'desc')
+                                  ->lockForUpdate()
+                                  ->first();
+            return ($lastCashBox ? $lastCashBox->id : 0) + 1;
+        });
+    }
+}
+
+// if (!function_exists('getNextModelIDForCashBox')) {
+
+//     function getNextModelIDForCashBox($country): int
+//     {
+//         $model_class = CashBox::class;
+
+//         return DB::transaction(function () use ($model_class, $country) {
+//             $max_id = $model_class::query()
+//                 ->where('country', $country)
+//                 ->lockForUpdate()
+//                 ->max('id');
+//             return ($max_id ?? 0) + 1;
+//         });
+//     }
+// }

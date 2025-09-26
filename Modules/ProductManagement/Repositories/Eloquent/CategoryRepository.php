@@ -10,7 +10,7 @@ use Modules\ProductManagement\Repositories\Contracts\CategoryRepositoryInterface
 
 class CategoryRepository implements CategoryRepositoryInterface
 {
-    use DynamicFilterable;
+    //use DynamicFilterable;
 
     public function getAllCategories(Request $request)
     {
@@ -19,17 +19,20 @@ class CategoryRepository implements CategoryRepositoryInterface
         // Charger les relations nécessaires
         $query->with(['childrenRecursive.parent', 'products', 'parent']);
 
-        $filterConfig = [
-            'filter_text' => [
-                'champs' => ['name', 'description'],
-            ],
-            'filter_equals' => [
-                'champs' => ['id', 'parent_id'],
-            ],
+        // $filterConfig = [
+        //     'filter_text' => [
+        //         'champs' => ['name', 'description'],
+        //     ],
+        //     'filter_equals' => [
+        //         'champs' => ['id', 'parent_id'],
+        //     ],
 
-        ];
+        // ];
 
-        return $this->applyFiltersAndPaginate($request, $query, $filterConfig);
+
+        return $query->paginate($request->per_page);
+        //return $this->applyFiltersAndPaginate($request, $query, $filterConfig);
+        //return $this->applyFilters($request, $query);
     }
 
     /**

@@ -2,22 +2,22 @@
 
 namespace Modules\InvoiceManagement\Services;
 
-use App\Exceptions\BusinessRuleException;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
-use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
-use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
-use Modules\AccessManagement\Repositories\Eloquent\UserRepository;
+use Illuminate\Support\Facades\Auth;
+use App\Exceptions\BusinessRuleException;
+use Modules\OrderManagement\Entities\Order;
 use Modules\ClientManagement\Entities\Client;
-use Modules\ClientManagement\Repositories\Eloquent\ClientRepository;
+use Modules\InvoiceManagement\Entities\Invoice;
+use Modules\OrderManagement\Services\OrderService;
 use Modules\ClientManagement\Services\ClientService;
 use Modules\InvoiceManagement\Entities\DeliveryNote;
-use Modules\InvoiceManagement\Entities\Invoice;
+use Modules\ClientManagement\Repositories\Eloquent\ClientRepository;
+use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
+use Modules\AccessManagement\Repositories\Eloquent\UserRepository;
 use Modules\InvoiceManagement\Repositories\Eloquent\DeliveryNoteRepository;
-use Modules\OrderManagement\Entities\Order;
-use Modules\OrderManagement\Services\OrderService;
 
 class DeliveryNoteService
 {
@@ -27,7 +27,7 @@ class DeliveryNoteService
         protected ClientRepository $client_repository,
         protected ClientService $client_service,
         protected InvoiceService $invoice_service,
-        protected OrderService $order_service
+        // protected OrderService $order_service
     ) {}
 
     public function getAllDeliveryNotes(Request $request)

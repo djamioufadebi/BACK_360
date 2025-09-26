@@ -1,6 +1,8 @@
 <?php
 
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Route;
+use Modules\ClientManagement\Http\Controllers\ClientController;
 
 /*
 |--------------------------------------------------------------------------
@@ -13,6 +15,13 @@ use Illuminate\Http\Request;
 |
 */
 
-Route::middleware('auth:api')->get('/clientmanagement', function (Request $request) {
-    return $request->user();
-});
+Route::prefix('v1/admin')
+    ->middleware('auth:api')
+    ->group(function () {
+        Route::post('clients/{client}/type', [ClientController::class, 'setClientType']);
+        Route::post('clients/{client}/category', [ClientController::class, 'setClientCategory']);
+
+        Route::apiResource('clients', ClientController::class)->only(['index', 'show', 'store', 'update', 'destroy']);
+
+
+    });
