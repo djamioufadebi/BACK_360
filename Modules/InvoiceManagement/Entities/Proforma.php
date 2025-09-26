@@ -15,7 +15,7 @@ class Proforma extends Model
     use HasFactory, HasUuid, TrackUser;
 
     protected $fillable = [
-        'order_id',
+        // 'order_id',
         'client_id',
         'num_proforma',
         'year',
@@ -50,10 +50,10 @@ class Proforma extends Model
         return 'uuid';
     }
 
-    public function order()
-    {
-        return $this->belongsTo(Order::class);
-    }
+    // public function order()
+    // {
+    //     return $this->belongsTo(Order::class);
+    // }
 
     public function client()
     {
@@ -65,8 +65,8 @@ class Proforma extends Model
         return $this->belongsTo(User::class, 'created_by');
     }
 
-    public function invoice()
-    {
-        return $this->hasOne(Invoice::class, 'order_id', 'order_id');
-    }
+    // public function invoice()
+    // {
+    //     return $this->hasOne(Invoice::class, 'order_id', 'order_id');
+    // }
 }

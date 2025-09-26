@@ -16,7 +16,7 @@ return new class extends Migration
         Schema::create('delivery_notes', function (Blueprint $table) {
             $table->id();
             $table->uuid('uuid')->unique();
-            $table->unsignedBigInteger('order_id')->nullable();
+            // $table->unsignedBigInteger('order_id')->nullable();
             $table->unsignedBigInteger('client_id');
             $table->string('num_delivery_note', 50)->unique();
             $table->timestamp('delivery_note_date');
@@ -30,7 +30,7 @@ return new class extends Migration
             $table->unsignedBigInteger('updated_by')->nullable();
 
             $table->timestamps();
-            $table->foreign('order_id')->references('id')->on('orders');
+            // $table->foreign('order_id')->references('id')->on('orders');
             $table->foreign('client_id')->references('id')->on('clients');
             $table->foreign('created_by')->references('id')->on('users');
             $table->foreign('updated_by')->references('id')->on('users');

@@ -16,7 +16,7 @@ return new class extends Migration
         Schema::create('proformas', function (Blueprint $table) {
             $table->id();
             $table->uuid('uuid');
-            $table->unsignedBigInteger('order_id')->nullable();
+            // $table->unsignedBigInteger('order_id')->nullable();
             $table->unsignedBigInteger('client_id')->nullable();
             $table->string('num_proforma', 50)->unique();
             $table->timestamp('date_proforma');
@@ -38,7 +38,7 @@ return new class extends Migration
             $table->unsignedBigInteger('updated_by')->nullable();
 
             $table->timestamps();
-            $table->foreign('order_id')->references('id')->on('orders');
+            // $table->foreign('order_id')->references('id')->on('orders');
             $table->foreign('client_id')->references('id')->on('clients');
             $table->foreign('created_by')->references('id')->on('users');
             $table->foreign('updated_by')->references('id')->on('users');
@@ -54,7 +54,7 @@ return new class extends Migration
     {
         Schema::dropIfExists('treatment_logs');
 
-        Schema::dropIfExists('order_details');
+        // Schema::dropIfExists('order_details');
 
         Schema::dropIfExists('invoices_mecefs');
 

@@ -28,14 +28,14 @@ class InvoiceRequest extends FormRequest
             throw new ModelNotFoundException("Caisse non trouvée");
         }
 
-        $order_id = null;
-        if (!empty($this->input('order_uuid'))) {
-            $order = Order::where('uuid', $this->input('order_uuid'))->first();
-            if (!$order) {
-                throw new ModelNotFoundException("Commande non trouvée");
-            }
-            $order_id = $order->id;
-        }
+        // $order_id = null;
+        // if (!empty($this->input('order_uuid'))) {
+        //     $order = Order::where('uuid', $this->input('order_uuid'))->first();
+        //     if (!$order) {
+        //         throw new ModelNotFoundException("Commande non trouvée");
+        //     }
+        //     $order_id = $order->id;
+        // }
 
         $products = $this->input('products');
         $transformed_products = [];
@@ -70,7 +70,7 @@ class InvoiceRequest extends FormRequest
             'products' => $transformed_products,
             'client_id' => $client_id,
             'cash_box_id' => $cash_box_id,
-            'order_id' => $order_id,
+            //'order_id' => $order_id,
         ]);
     }
 
@@ -78,7 +78,7 @@ class InvoiceRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'order_id' => 'nullable|integer|exists:orders,id',
+           // 'order_id' => 'nullable|integer|exists:orders,id',
             'client_id' => 'required|integer|exists:clients,id',
             'invoice_date' => 'required',
             'discount' => 'nullable|numeric|min:0',

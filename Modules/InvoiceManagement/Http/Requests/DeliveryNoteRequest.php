@@ -23,14 +23,14 @@ class DeliveryNoteRequest extends FormRequest
             throw new ModelNotFoundException("Client non trouvé");
         }
 
-        $order_id = null;
-        if (!empty($this->input('order_uuid'))) {
-            $order = Order::where('uuid', $this->input('order_uuid'))->first();
-            if (!$order) {
-                throw new ModelNotFoundException("Commande non trouvée");
-            }
-            $order_id = $order->id;
-        }
+        // $order_id = null;
+        // if (!empty($this->input('order_uuid'))) {
+        //     $order = Order::where('uuid', $this->input('order_uuid'))->first();
+        //     if (!$order) {
+        //         throw new ModelNotFoundException("Commande non trouvée");
+        //     }
+        //     $order_id = $order->id;
+        // }
 
         $products = $this->input('products');
 
@@ -72,7 +72,7 @@ class DeliveryNoteRequest extends FormRequest
         $this->merge([
             'products' => $transformed_products,
             'client_id' => $client_id,
-            'order_id' => $order_id
+            //'order_id' => $order_id
         ]);
     }
 
@@ -81,7 +81,7 @@ class DeliveryNoteRequest extends FormRequest
         return [
             'delivery_note_date' => 'required',
             'client_id' => 'required|integer|exists:clients,id',
-            'order_id' => 'nullable|integer|exists:orders,id',
+           // 'order_id' => 'nullable|integer|exists:orders,id',
             'comment' => 'nullable',
             'country' => 'required|string',
             'transporter' => 'nullable',
@@ -104,8 +104,8 @@ class DeliveryNoteRequest extends FormRequest
             'country.required' => 'Le pays est obligatoire.',
             'country.string' => 'Le code pays est une chaine de caractères.',
 
-            'order_id.integer' => 'L\'identifiant de la commande doit être un identifiant valide.',
-            'order_id.exists' => 'La commande sélectionnée n\'existe pas.',
+            //'order_id.integer' => 'L\'identifiant de la commande doit être un identifiant valide.',
+            //'order_id.exists' => 'La commande sélectionnée n\'existe pas.',
 
             'products.*.product_id.required' => 'Le produit est obligatoire.',
             'products.*.product_id.exists' => 'Le produit sélectionné n\'existe pas.',
