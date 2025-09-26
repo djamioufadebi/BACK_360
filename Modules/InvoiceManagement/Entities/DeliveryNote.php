@@ -15,7 +15,7 @@ class DeliveryNote extends Model
     use HasFactory, HasUuid, TrackUser;
 
     protected $fillable = [
-        'order_id',
+        
         'client_id',
         'num_delivery_note',
         'delivery_note_date',

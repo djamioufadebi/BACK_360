@@ -60,7 +60,7 @@ class DeliveryNoteService
             $reference = $this->generateDeliveryNoteReference();
 
             $delivery_note_data = [
-                'order_id' => $data['order_id'] ?? null,
+                //'order_id' => $data['order_id'] ?? null,
                 'client_id' => $data['client_id'],
                 'num_delivery_note' => $reference,
                 'delivery_note_date' => $now,
@@ -88,7 +88,9 @@ class DeliveryNoteService
         return DB::transaction(function () use ($deliveryNote, $data) {
             $update_data = [];
 
-            $fields = ['comment', 'transporter', 'receiver', 'delivery_note_date', 'client_id', 'order_id'];
+            $fields = ['comment', 'transporter', 'receiver', 'delivery_note_date', 'client_id', 
+            //'order_id'
+            ];
             foreach ($fields as $field) {
                 // On vérifie si la clé existe dans les données
                 if (array_key_exists($field, $data)) {
@@ -149,7 +151,7 @@ class DeliveryNoteService
             })->values()->all();
 
             $delivery_note_data = [
-                'order_id' => $invoice->order_id,
+                //'order_id' => $invoice->order_id,
                 'client_id' => $invoice->client_id,
                 'num_delivery_note' => $this->generateDeliveryNoteReference(),
                 'delivery_note_date' => now(),

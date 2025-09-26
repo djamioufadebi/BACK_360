@@ -105,12 +105,12 @@ class InvoiceService
 
     public function createInvoice($data): Invoice
     {
-        if (!empty($data['order_id'])) {
-            $order_exists = $this->checkIfOrderIsAlreadyFactured($data['order_id']);
-            if ($order_exists) {
-                throw new BusinessRuleException('Impossible d\'enregistrer cette facture. Commande déjà facturée.');
-            }
-        }
+        // if (!empty($data['order_id'])) {
+        //     $order_exists = $this->checkIfOrderIsAlreadyFactured($data['order_id']);
+        //     if ($order_exists) {
+        //         throw new BusinessRuleException('Impossible d\'enregistrer cette facture. Commande déjà facturée.');
+        //     }
+        // }
 
         $amount_received_from_client = $data['amount_received_from_client'] ?? 0;
         $products_data = $data['products'] ?? [];
@@ -123,7 +123,7 @@ class InvoiceService
             $taib = isset($data['taib']) ? $data['taib'] / 100 : 0;
 
             $invoice_data = [
-                'order_id' => $data['order_id'] ?? null,
+                //'order_id' => $data['order_id'] ?? null,
                 'client_id' => $data['client_id'],
                 'num_invoice' => $reference,
                 'invoice_date' => $data['invoice_date'],
@@ -280,10 +280,10 @@ class InvoiceService
         return $this->invoice_repository->delete($invoice);
     }
 
-    private function checkIfOrderIsAlreadyFactured($order_id): bool
-    {
-        return Invoice::where('order_id', $order_id)->exists();
-    }
+    // private function checkIfOrderIsAlreadyFactured($order_id): bool
+    // {
+    //     return Invoice::where('order_id', $order_id)->exists();
+    // }
 
     public function createInvoiceFromProforma(Proforma $proforma, CashBox $cash_box): Invoice
     {
@@ -303,7 +303,7 @@ class InvoiceService
                 ];
             })->values()->all();
             $invoice_data = [
-                'order_id' => $proforma->order_id,
+                //'order_id' => $proforma->order_id,
                 'client_id' => $proforma->client_id,
                 'note' => $proforma->note,
                 'data' => $products,
@@ -360,7 +360,7 @@ class InvoiceService
             $totals = $this->calculateTotals($products_with_prices);
             $new_reference = $this->generateInvoiceReference();
             $invoice_data = [
-                'order_id' => $delivery_note->order_id,
+                //'order_id' => $delivery_note->order_id,
                 'client_id' => $delivery_note->client_id,
                 'num_invoice' => $new_reference,
                 'invoice_date' => now(),

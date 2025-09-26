@@ -36,7 +36,7 @@ class MakeModuleRepository extends Command
             return;
         }
 
-        $namespace = "Modules\\{$module}\\Repositories";
+        $namespace = "Modules\\{$module}\\Repositories\\Eloquent";
         $stub = <<<EOT
 <?php
 

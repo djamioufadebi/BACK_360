@@ -17,7 +17,7 @@ class Invoice extends Model
     use HasFactory, HasUuid, TrackUser;
 
     protected $fillable = [
-        'order_id',
+        
         'client_id',
         'num_invoice',
         'invoice_date',

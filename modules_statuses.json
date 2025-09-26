@@ -5,6 +5,5 @@
     "MailManagement": true,
     "VisitorManagement": true,
     "FileManagement": true,
-    "InvoiceManagement": true,
-    "ProductManagement": true
+    "InvoiceManagement": true
 }
