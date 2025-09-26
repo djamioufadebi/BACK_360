@@ -44,15 +44,13 @@ Route::prefix('v1')->middleware('auth:api')->group(function () {
     
     // Routes pour les actions spécifiques sur UNE affectation
     Route::prefix('mail-assignments/{assignment}')->group(function () {
-        Route::put('start-processing', [MailProcessingController::class, 'startProcessing']);
-        Route::put('complete-processing', [MailProcessingController::class, 'completeProcessing']);
+       
         Route::apiResource('treatments', MailTreatmentController::class)->scoped();
     });
 
     // Routes pour les actions spécifiques sur UN traitement/commentaire
     Route::prefix('mail-treatments/{treatment}')->group(function () {
         Route::put('validate', [MailTreatmentController::class, 'validateTreatment']);
-        Route::apiResource('comments', MailCommentController::class)->scoped();
     });
     
 

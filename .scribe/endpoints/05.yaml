@@ -926,7 +926,7 @@ endpoints:
         name: expiration_date
         description: validation.after_or_equal.
         required: false
-        example: '2051-10-17'
+        example: '2051-10-20'
         type: string
         enumValues: []
         exampleWasSpecified: false
@@ -944,7 +944,7 @@ endpoints:
         nullable: false
         custom: []
     cleanBodyParameters:
-      expiration_date: '2051-10-17'
+      expiration_date: '2051-10-20'
       employee_uuids:
         - architecto
     fileParameters: []

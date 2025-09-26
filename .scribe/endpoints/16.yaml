@@ -1,645 +1,21 @@
-name: 'Administrative Management - Mail Assignments'
-description: ''
+name: 'Gestion des Caisses  '
+description: |-
+
+  Ces points de terminaisons permettent de gérer les caisses.
 endpoints:
   -
     httpMethods:
       - GET
-    uri: 'api/v1/mail-items/{mail_item_id}/assignments'
+    uri: api/v1/admin/cash-boxes
     metadata:
-      groupName: 'Administrative Management - Mail Assignments'
-      groupDescription: ''
-      subgroup: 'Mail Management'
+      groupName: 'Gestion des Caisses  '
+      groupDescription: |-
+
+        Ces points de terminaisons permettent de gérer les caisses.
+      subgroup: ''
       subgroupDescription: ''
-      title: ''
-      description: ''
-      authenticated: true
-      custom: []
-    headers:
-      Content-Type: application/json
-      Accept: application/json
-    urlParameters:
-      mail_item_id:
-        name: mail_item_id
-        description: 'The ID of the mail item.'
-        required: true
-        example: architecto
-        type: string
-        enumValues: []
-        exampleWasSpecified: false
-        nullable: false
-        custom: []
-      mail:
-        name: mail
-        description: "MailItem required le mail est l'instance du mail item."
-        required: false
-        example: architecto
-        type: string
-        enumValues: []
-        exampleWasSpecified: false
-        nullable: false
-        custom: []
-    cleanUrlParameters:
-      mail_item_id: architecto
-      mail: architecto
-    queryParameters:
-      page:
-        name: page
-        description: 'nullable Page actuelle. Exemple: 1'
-        required: false
-        example: 16
-        type: integer
-        enumValues: []
-        exampleWasSpecified: false
-        nullable: false
-        custom: []
-      limit:
-        name: limit
-        description: "nullable Nombre d'éléments par page. Exemple: 10"
-        required: false
-        example: 16
-        type: integer
-        enumValues: []
-        exampleWasSpecified: false
-        nullable: false
-        custom: []
-      search:
-        name: search
-        description: 'nullable Recherche. Exemple: assignment'
-        required: false
-        example: architecto
-        type: string
-        enumValues: []
-        exampleWasSpecified: false
-        nullable: false
-        custom: []
-      sort:
-        name: sort
-        description: 'nullable Tri. Exemple: deadline'
-        required: false
-        example: architecto
-        type: string
-        enumValues: []
-        exampleWasSpecified: false
-        nullable: false
-        custom: []
-      order:
-        name: order
-        description: 'nullable Ordre. Valeurs possibles: asc, desc. Exemple: asc'
-        required: false
-        example: architecto
-        type: string
-        enumValues: []
-        exampleWasSpecified: false
-        nullable: false
-        custom: []
-    cleanQueryParameters:
-      page: 16
-      limit: 16
-      search: architecto
-      sort: architecto
-      order: architecto
-    bodyParameters: []
-    cleanBodyParameters: []
-    fileParameters: []
-    responses:
-      -
-        status: 200
-        content: '{ "success": true, "message": "Liste des affectations", "data": [ {"uuid": "550e8400-e29b-41d4-a716-446655440000", ...} ] }'
-        headers: []
-        description: ''
-        custom: []
-      -
-        status: 404
-        content: '{ "success": false, "message": "Aucune affectation trouvée." }'
-        headers: []
-        description: ''
-        custom: []
-    responseFields: []
-    auth: []
-    controller: null
-    method: null
-    route: null
-    custom: []
-  -
-    httpMethods:
-      - POST
-    uri: 'api/v1/mail-items/{mail_item_id}/assignments'
-    metadata:
-      groupName: 'Administrative Management - Mail Assignments'
-      groupDescription: ''
-      subgroup: |-
-        Mail Management
-        Créer une nouvelle affectation
-      subgroupDescription: ''
-      title: ''
-      description: ''
-      authenticated: true
-      custom: []
-    headers:
-      Content-Type: application/json
-      Accept: application/json
-    urlParameters:
-      mail_item_id:
-        name: mail_item_id
-        description: 'The ID of the mail item.'
-        required: true
-        example: architecto
-        type: string
-        enumValues: []
-        exampleWasSpecified: false
-        nullable: false
-        custom: []
-      mail:
-        name: mail
-        description: 'MailItem required le mail item instance.'
-        required: false
-        example: architecto
-        type: string
-        enumValues: []
-        exampleWasSpecified: false
-        nullable: false
-        custom: []
-    cleanUrlParameters:
-      mail_item_id: architecto
-      mail: architecto
-    queryParameters: []
-    cleanQueryParameters: []
-    bodyParameters:
-      assigned_to:
-        name: assigned_to
-        description: 'The <code>id</code> of an existing record in the employees table.'
-        required: false
-        example: null
-        type: string
-        enumValues: []
-        exampleWasSpecified: false
-        nullable: true
-        custom: []
-      department_id:
-        name: department_id
-        description: 'The <code>id</code> of an existing record in the departments table.'
-        required: false
-        example: null
-        type: string
-        enumValues: []
-        exampleWasSpecified: false
-        nullable: true
-        custom: []
-      instructions:
-        name: instructions
-        description: ''
-        required: false
-        example: architecto
-        type: string
-        enumValues: []
-        exampleWasSpecified: false
-        nullable: true
-        custom: []
-      priority:
-        name: priority
-        description: ''
-        required: false
-        example: architecto
-        type: string
-        enumValues: []
-        exampleWasSpecified: false
-        nullable: true
-        custom: []
-      status:
-        name: status
-        description: 'Status of assignment. Valeurs possibles: pending, in_progress, completed. Exemple: pending'
-        required: true
-        example: architecto
-        type: string
-        enumValues: []
-        exampleWasSpecified: false
-        nullable: true
-        custom: []
-      deadline:
-        name: deadline
-        description: 'nullable Deadline for assignment. Exemple: 2025-09-05'
-        required: false
-        example: architecto
-        type: date
-        enumValues: []
-        exampleWasSpecified: false
-        nullable: true
-        custom: []
-      remarks:
-        name: remarks
-        description: ''
-        required: false
-        example: architecto
-        type: string
-        enumValues: []
-        exampleWasSpecified: false
-        nullable: true
-        custom: []
-      assign_to_uuid:
-        name: assign_to_uuid
-        description: 'nullable UUID of the user assigned. Exemple: "550e8400-e29b-41d4-a716-446655440000"'
-        required: false
-        example: 6ff8f7f6-1eb3-3525-be4a-3932c805afed
-        type: string
-        enumValues: []
-        exampleWasSpecified: false
-        nullable: false
-        custom: []
-      department_uuid:
-        name: department_uuid
-        description: 'nullable UUID of the department. Exemple: "550e8400-e29b-41d4-a716-446655440001"'
-        required: false
-        example: 6ff8f7f6-1eb3-3525-be4a-3932c805afed
-        type: string
-        enumValues: []
-        exampleWasSpecified: false
-        nullable: false
-        custom: []
-    cleanBodyParameters:
-      instructions: architecto
-      priority: architecto
-      status: architecto
-      deadline: architecto
-      remarks: architecto
-      assign_to_uuid: 6ff8f7f6-1eb3-3525-be4a-3932c805afed
-      department_uuid: 6ff8f7f6-1eb3-3525-be4a-3932c805afed
-    fileParameters: []
-    responses:
-      -
-        status: 201
-        content: '{ "success": true, "message": "Affectation créée avec succès", "data": {"uuid": "550e8400-e29b-41d4-a716-446655440000", ...} }'
-        headers: []
-        description: ''
-        custom: []
-      -
-        status: 422
-        content: '{ "success": false, "message": "Erreur de validation", "errorsList": {...} }'
-        headers: []
-        description: ''
-        custom: []
-    responseFields: []
-    auth: []
-    controller: null
-    method: null
-    route: null
-    custom: []
-  -
-    httpMethods:
-      - GET
-    uri: 'api/v1/mail-items/{mail_item_id}/assignments/{uuid}'
-    metadata:
-      groupName: 'Administrative Management - Mail Assignments'
-      groupDescription: ''
-      subgroup: |-
-        Mail Management
-        Détails d'une affectation
-      subgroupDescription: ''
-      title: ''
-      description: ''
-      authenticated: true
-      custom: []
-    headers:
-      Content-Type: application/json
-      Accept: application/json
-    urlParameters:
-      mail_item_id:
-        name: mail_item_id
-        description: 'The ID of the mail item.'
-        required: true
-        example: architecto
-        type: string
-        enumValues: []
-        exampleWasSpecified: false
-        nullable: false
-        custom: []
-      uuid:
-        name: uuid
-        description: ''
-        required: true
-        example: f34cbf2d-f81a-437b-b54c-d58b7013782e
-        type: string
-        enumValues: []
-        exampleWasSpecified: false
-        nullable: false
-        custom: []
-      mail:
-        name: mail
-        description: 'MailItem required le mail item instance.'
-        required: false
-        example: architecto
-        type: string
-        enumValues: []
-        exampleWasSpecified: false
-        nullable: false
-        custom: []
-      assignment:
-        name: assignment
-        description: "MailAssignment required l'affectation instance."
-        required: false
-        example: architecto
-        type: string
-        enumValues: []
-        exampleWasSpecified: false
-        nullable: false
-        custom: []
-    cleanUrlParameters:
-      mail_item_id: architecto
-      uuid: f34cbf2d-f81a-437b-b54c-d58b7013782e
-      mail: architecto
-      assignment: architecto
-    queryParameters: []
-    cleanQueryParameters: []
-    bodyParameters: []
-    cleanBodyParameters: []
-    fileParameters: []
-    responses:
-      -
-        status: 200
-        content: '{ "success": true, "message": "Détails de l>affectation", "data": {"uuid": "550e8400-e29b-41d4-a716-446655440000", ...} }'
-        headers: []
-        description: ''
-        custom: []
-    responseFields: []
-    auth: []
-    controller: null
-    method: null
-    route: null
-    custom: []
-  -
-    httpMethods:
-      - PUT
-      - PATCH
-    uri: 'api/v1/mail-items/{mail_item_id}/assignments/{uuid}'
-    metadata:
-      groupName: 'Administrative Management - Mail Assignments'
-      groupDescription: ''
-      subgroup: |-
-        Mail Management
-        Mettre à jour une affectation
-      subgroupDescription: ''
-      title: ''
-      description: ''
-      authenticated: true
-      custom: []
-    headers:
-      Content-Type: application/json
-      Accept: application/json
-    urlParameters:
-      mail_item_id:
-        name: mail_item_id
-        description: 'The ID of the mail item.'
-        required: true
-        example: architecto
-        type: string
-        enumValues: []
-        exampleWasSpecified: false
-        nullable: false
-        custom: []
-      uuid:
-        name: uuid
-        description: ''
-        required: true
-        example: f34cbf2d-f81a-437b-b54c-d58b7013782e
-        type: string
-        enumValues: []
-        exampleWasSpecified: false
-        nullable: false
-        custom: []
-      mail:
-        name: mail
-        description: 'MailItem required le mail item instance.'
-        required: false
-        example: architecto
-        type: string
-        enumValues: []
-        exampleWasSpecified: false
-        nullable: false
-        custom: []
-      assignment:
-        name: assignment
-        description: "MailAssignment required l'affectation instance."
-        required: false
-        example: architecto
-        type: string
-        enumValues: []
-        exampleWasSpecified: false
-        nullable: false
-        custom: []
-    cleanUrlParameters:
-      mail_item_id: architecto
-      uuid: f34cbf2d-f81a-437b-b54c-d58b7013782e
-      mail: architecto
-      assignment: architecto
-    queryParameters: []
-    cleanQueryParameters: []
-    bodyParameters:
-      assigned_to:
-        name: assigned_to
-        description: 'The <code>id</code> of an existing record in the employees table.'
-        required: false
-        example: null
-        type: string
-        enumValues: []
-        exampleWasSpecified: false
-        nullable: true
-        custom: []
-      department_id:
-        name: department_id
-        description: 'The <code>id</code> of an existing record in the departments table.'
-        required: false
-        example: null
-        type: string
-        enumValues: []
-        exampleWasSpecified: false
-        nullable: true
-        custom: []
-      instructions:
-        name: instructions
-        description: ''
-        required: false
-        example: architecto
-        type: string
-        enumValues: []
-        exampleWasSpecified: false
-        nullable: true
-        custom: []
-      priority:
-        name: priority
-        description: ''
-        required: false
-        example: architecto
-        type: string
-        enumValues: []
-        exampleWasSpecified: false
-        nullable: true
-        custom: []
-      status:
-        name: status
-        description: 'nullable Updated status. Valeurs possibles: pending, in_progress, completed. Exemple: in_progress'
-        required: false
-        example: architecto
-        type: string
-        enumValues: []
-        exampleWasSpecified: false
-        nullable: true
-        custom: []
-      deadline:
-        name: deadline
-        description: 'nullable Updated deadline. Exemple: 2025-09-05'
-        required: false
-        example: architecto
-        type: date
-        enumValues: []
-        exampleWasSpecified: false
-        nullable: true
-        custom: []
-      remarks:
-        name: remarks
-        description: ''
-        required: false
-        example: architecto
-        type: string
-        enumValues: []
-        exampleWasSpecified: false
-        nullable: true
-        custom: []
-      assign_to_uuid:
-        name: assign_to_uuid
-        description: 'nullable Updated user ID. Exemple: "550e8400-e29b-41d4-a716-446655440000"'
-        required: false
-        example: 6ff8f7f6-1eb3-3525-be4a-3932c805afed
-        type: string
-        enumValues: []
-        exampleWasSpecified: false
-        nullable: false
-        custom: []
-      department_uuid:
-        name: department_uuid
-        description: 'nullable Updated department ID. Exemple: "550e8400-e29b-41d4-a716-446655440001"'
-        required: false
-        example: 6ff8f7f6-1eb3-3525-be4a-3932c805afed
-        type: string
-        enumValues: []
-        exampleWasSpecified: false
-        nullable: false
-        custom: []
-    cleanBodyParameters:
-      instructions: architecto
-      priority: architecto
-      status: architecto
-      deadline: architecto
-      remarks: architecto
-      assign_to_uuid: 6ff8f7f6-1eb3-3525-be4a-3932c805afed
-      department_uuid: 6ff8f7f6-1eb3-3525-be4a-3932c805afed
-    fileParameters: []
-    responses:
-      -
-        status: 200
-        content: '{ "success": true, "message": "Affectation mise à jour", "data": {"uuid": "550e8400-e29b-41d4-a716-446655440000", ...} }'
-        headers: []
-        description: ''
-        custom: []
-    responseFields: []
-    auth: []
-    controller: null
-    method: null
-    route: null
-    custom: []
-  -
-    httpMethods:
-      - DELETE
-    uri: 'api/v1/mail-items/{mail_item_id}/assignments/{uuid}'
-    metadata:
-      groupName: 'Administrative Management - Mail Assignments'
-      groupDescription: ''
-      subgroup: |-
-        Mail Management
-        Supprimer une affectation
-      subgroupDescription: ''
-      title: ''
-      description: ''
-      authenticated: true
-      custom: []
-    headers:
-      Content-Type: application/json
-      Accept: application/json
-    urlParameters:
-      mail_item_id:
-        name: mail_item_id
-        description: 'The ID of the mail item.'
-        required: true
-        example: architecto
-        type: string
-        enumValues: []
-        exampleWasSpecified: false
-        nullable: false
-        custom: []
-      uuid:
-        name: uuid
-        description: ''
-        required: true
-        example: f34cbf2d-f81a-437b-b54c-d58b7013782e
-        type: string
-        enumValues: []
-        exampleWasSpecified: false
-        nullable: false
-        custom: []
-      mail:
-        name: mail
-        description: 'MailItem required le mail item instance.'
-        required: false
-        example: architecto
-        type: string
-        enumValues: []
-        exampleWasSpecified: false
-        nullable: false
-        custom: []
-      assignment:
-        name: assignment
-        description: "MailAssignment required l'affectation instance."
-        required: false
-        example: architecto
-        type: string
-        enumValues: []
-        exampleWasSpecified: false
-        nullable: false
-        custom: []
-    cleanUrlParameters:
-      mail_item_id: architecto
-      uuid: f34cbf2d-f81a-437b-b54c-d58b7013782e
-      mail: architecto
-      assignment: architecto
-    queryParameters: []
-    cleanQueryParameters: []
-    bodyParameters: []
-    cleanBodyParameters: []
-    fileParameters: []
-    responses:
-      -
-        status: 204
-        content: '{ "success": true, "message": "Affectation supprimée" }'
-        headers: []
-        description: ''
-        custom: []
-    responseFields: []
-    auth: []
-    controller: null
-    method: null
-    route: null
-    custom: []
-  -
-    httpMethods:
-      - GET
-    uri: api/v1/mail-items/assignments/all
-    metadata:
-      groupName: 'Administrative Management - Mail Assignments'
-      groupDescription: ''
-      subgroup: |-
-        Mail Management
-        Liste des affectations
-      subgroupDescription: ''
-      title: ''
-      description: ''
+      title: 'Obtenir toutes les caisses'
+      description: "Ce point de terminaison permet d'accéder à la liste des caisses."
       authenticated: true
       custom: []
     headers:
@@ -665,6 +41,325 @@ endpoints:
           vary: Origin
         description: null
         custom: []
+    responseFields: []
+    auth: []
+    controller: null
+    method: null
+    route: null
+    custom: []
+  -
+    httpMethods:
+      - POST
+    uri: api/v1/admin/cash-boxes
+    metadata:
+      groupName: 'Gestion des Caisses  '
+      groupDescription: |-
+
+        Ces points de terminaisons permettent de gérer les caisses.
+      subgroup: ''
+      subgroupDescription: ''
+      title: 'Ajouter une caisse'
+      description: |-
+        Ce point de terminaison permet d'ajouter une caisse.
+
+        Les types possibles sont :
+        - **FACTURATION**
+        - **STANDARD**
+      authenticated: true
+      custom: []
+    headers:
+      Content-Type: application/json
+      Accept: application/json
+    urlParameters: []
+    cleanUrlParameters: []
+    queryParameters: []
+    cleanQueryParameters: []
+    bodyParameters:
+      name:
+        name: name
+        description: validation.max.
+        required: true
+        example: b
+        type: string
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        custom: []
+      balance:
+        name: balance
+        description: validation.min.
+        required: true
+        example: 39
+        type: integer
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        custom: []
+      type:
+        name: type
+        description: validation.max.
+        required: true
+        example: g
+        type: string
+        enumValues:
+          - FACTURATION
+          - STANDARD
+        exampleWasSpecified: false
+        nullable: false
+        custom: []
+      country:
+        name: country
+        description: validation.max.
+        required: true
+        example: z
+        type: string
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        custom: []
+      status:
+        name: status
+        description: ''
+        required: false
+        example: true
+        type: boolean
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        custom: []
+      employees:
+        name: employees
+        description: 'The <code>id</code> of an existing record in the employees table.'
+        required: true
+        example:
+          - 16
+        type: 'integer[]'
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        custom: []
+    cleanBodyParameters:
+      name: b
+      balance: 39
+      type: g
+      country: z
+      status: true
+      employees:
+        - 16
+    fileParameters: []
+    responses: []
+    responseFields: []
+    auth: []
+    controller: null
+    method: null
+    route: null
+    custom: []
+  -
+    httpMethods:
+      - GET
+    uri: 'api/v1/admin/cash-boxes/{id}'
+    metadata:
+      groupName: 'Gestion des Caisses  '
+      groupDescription: |-
+
+        Ces points de terminaisons permettent de gérer les caisses.
+      subgroup: ''
+      subgroupDescription: ''
+      title: "Obtenir le détail d'une caisse"
+      description: "Ce point de terminaison permet d'avoir le détail d'une caisse."
+      authenticated: true
+      custom: []
+    headers:
+      Content-Type: application/json
+      Accept: application/json
+    urlParameters:
+      id:
+        name: id
+        description: 'The ID of the cash box.'
+        required: true
+        example: architecto
+        type: string
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        custom: []
+    cleanUrlParameters:
+      id: architecto
+    queryParameters: []
+    cleanQueryParameters: []
+    bodyParameters: []
+    cleanBodyParameters: []
+    fileParameters: []
+    responses:
+      -
+        status: 401
+        content: '{"message":"Acc\u00e8s non autoris\u00e9. Veuillez vous authentifier."}'
+        headers:
+          cache-control: 'no-cache, private'
+          content-type: application/json
+          x-content-type-options: nosniff
+          x-frame-options: DENY
+          content-security-policy: "default-src 'self';script-src 'self';style-src 'self';img-src 'self' data: https://bpt001.s3.eu-central-003.backblazeb2.com;font-src 'self';connect-src 'self';frame-ancestors 'self';form-action 'self';object-src 'none';base-uri 'self';"
+          vary: Origin
+        description: null
+        custom: []
+    responseFields: []
+    auth: []
+    controller: null
+    method: null
+    route: null
+    custom: []
+  -
+    httpMethods:
+      - PUT
+      - PATCH
+    uri: 'api/v1/admin/cash-boxes/{id}'
+    metadata:
+      groupName: 'Gestion des Caisses  '
+      groupDescription: |-
+
+        Ces points de terminaisons permettent de gérer les caisses.
+      subgroup: ''
+      subgroupDescription: ''
+      title: "Obtenir la mise à jour d'une caisse"
+      description: "Ce point de terminaison permet d'avoir le détail d'une caisse."
+      authenticated: true
+      custom: []
+    headers:
+      Content-Type: application/json
+      Accept: application/json
+    urlParameters:
+      id:
+        name: id
+        description: 'The ID of the cash box.'
+        required: true
+        example: architecto
+        type: string
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        custom: []
+    cleanUrlParameters:
+      id: architecto
+    queryParameters: []
+    cleanQueryParameters: []
+    bodyParameters:
+      name:
+        name: name
+        description: validation.max.
+        required: true
+        example: b
+        type: string
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        custom: []
+      balance:
+        name: balance
+        description: validation.min.
+        required: true
+        example: 39
+        type: integer
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        custom: []
+      type:
+        name: type
+        description: validation.max.
+        required: true
+        example: g
+        type: string
+        enumValues:
+          - FACTURATION
+          - STANDARD
+        exampleWasSpecified: false
+        nullable: false
+        custom: []
+      country:
+        name: country
+        description: validation.max.
+        required: true
+        example: z
+        type: string
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        custom: []
+      status:
+        name: status
+        description: ''
+        required: false
+        example: true
+        type: boolean
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        custom: []
+      employees:
+        name: employees
+        description: 'The <code>id</code> of an existing record in the employees table.'
+        required: true
+        example:
+          - 16
+        type: 'integer[]'
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        custom: []
+    cleanBodyParameters:
+      name: b
+      balance: 39
+      type: g
+      country: z
+      status: true
+      employees:
+        - 16
+    fileParameters: []
+    responses: []
+    responseFields: []
+    auth: []
+    controller: null
+    method: null
+    route: null
+    custom: []
+  -
+    httpMethods:
+      - DELETE
+    uri: 'api/v1/admin/cash-boxes/{id}'
+    metadata:
+      groupName: 'Gestion des Caisses  '
+      groupDescription: |-
+
+        Ces points de terminaisons permettent de gérer les caisses.
+      subgroup: ''
+      subgroupDescription: ''
+      title: "Obtenir la suppression d'une caisse"
+      description: 'Ce point de terminaison permet de supprimer une caisse.'
+      authenticated: true
+      custom: []
+    headers:
+      Content-Type: application/json
+      Accept: application/json
+    urlParameters:
+      id:
+        name: id
+        description: 'The ID of the cash box.'
+        required: true
+        example: architecto
+        type: string
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        custom: []
+    cleanUrlParameters:
+      id: architecto
+    queryParameters: []
+    cleanQueryParameters: []
+    bodyParameters: []
+    cleanBodyParameters: []
+    fileParameters: []
+    responses: []
     responseFields: []
     auth: []
     controller: null

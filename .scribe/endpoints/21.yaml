@@ -1,14 +1,16 @@
-name: 'Access Zone Management'
-description: "Gestion des zones d'accès"
+name: 'Administrative Management - Mail Items'
+description: ''
 endpoints:
   -
     httpMethods:
       - GET
-    uri: api/v1/access_zones
+    uri: api/v1/mail-items
     metadata:
-      groupName: 'Access Zone Management'
-      groupDescription: "Gestion des zones d'accès"
-      subgroup: ''
+      groupName: 'Administrative Management - Mail Items'
+      groupDescription: ''
+      subgroup: |-
+        Mail Management
+        Gestion des courriels
       subgroupDescription: ''
       title: ''
       description: ''
@@ -17,8 +19,63 @@ endpoints:
     headers:
       Content-Type: application/json
       Accept: application/json
-    urlParameters: []
-    cleanUrlParameters: []
+    urlParameters:
+      page:
+        name: page
+        description: 'nullable Page actuelle. Exemple: 1'
+        required: false
+        example: 16
+        type: integer
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        custom: []
+      limit:
+        name: limit
+        description: "nullable Nombre d'éléments par page. Exemple: 10"
+        required: false
+        example: 16
+        type: integer
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        custom: []
+      search:
+        name: search
+        description: 'nullable Recherche. Exemple: courriel'
+        required: false
+        example: architecto
+        type: string
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        custom: []
+      sort:
+        name: sort
+        description: 'nullable Tri. Exemple: subject'
+        required: false
+        example: architecto
+        type: string
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        custom: []
+      order:
+        name: order
+        description: 'nullable Ordre. Valeurs possibles: asc, desc. Exemple: asc'
+        required: false
+        example: architecto
+        type: string
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        custom: []
+    cleanUrlParameters:
+      page: 16
+      limit: 16
+      search: architecto
+      sort: architecto
+      order: architecto
     queryParameters: []
     cleanQueryParameters: []
     bodyParameters: []
@@ -26,16 +83,16 @@ endpoints:
     fileParameters: []
     responses:
       -
-        status: 401
-        content: '{"message":"Acc\u00e8s non autoris\u00e9. Veuillez vous authentifier."}'
-        headers:
-          cache-control: 'no-cache, private'
-          content-type: application/json
-          x-content-type-options: nosniff
-          x-frame-options: DENY
-          content-security-policy: "default-src 'self';script-src 'self';style-src 'self';img-src 'self' data: https://bpt001.s3.eu-central-003.backblazeb2.com;font-src 'self';connect-src 'self';frame-ancestors 'self';form-action 'self';object-src 'none';base-uri 'self';"
-          vary: Origin
-        description: null
+        status: 200
+        content: '{ "success": true, "message": "Liste des courriels", "data": {...} }'
+        headers: []
+        description: ''
+        custom: []
+      -
+        status: 404
+        content: '{ "success": false, "message": "Aucun courriel trouvé." }'
+        headers: []
+        description: ''
         custom: []
     responseFields: []
     auth: []
@@ -46,47 +103,79 @@ endpoints:
   -
     httpMethods:
       - POST
-    uri: api/v1/access_zones
+    uri: api/v1/mail-items
     metadata:
-      groupName: 'Access Zone Management'
-      groupDescription: "Gestion des zones d'accès"
-      subgroup: ''
+      groupName: 'Administrative Management - Mail Items'
+      groupDescription: ''
+      subgroup: |-
+        Mail Management
+        Gestion des courriels
       subgroupDescription: ''
       title: ''
       description: ''
-      authenticated: false
+      authenticated: true
       custom: []
     headers:
-      Content-Type: application/json
+      Content-Type: multipart/form-data
       Accept: application/json
     urlParameters: []
     cleanUrlParameters: []
     queryParameters: []
     cleanQueryParameters: []
     bodyParameters:
-      name:
-        name: name
-        description: validation.max.
+      subject:
+        name: subject
+        description: 'Titre du courriel. Exemple: Nouveau courriel'
         required: true
-        example: b
+        example: architecto
         type: string
         enumValues: []
         exampleWasSpecified: false
         nullable: false
         custom: []
-      description:
-        name: description
-        description: ''
+      reference_code:
+        name: reference_code
+        description: 'nullable Code de référence. Exemple: REF-2025-001'
         required: false
-        example: 'Eius et animi quos velit et.'
+        example: architecto
         type: string
         enumValues: []
         exampleWasSpecified: false
         nullable: true
         custom: []
-      status:
-        name: status
-        description: ''
+      mail_type:
+        name: mail_type
+        description: 'Type de courriel. Valeurs possibles: outgoing, incoming. Exemple: outgoing'
+        required: true
+        example: architecto
+        type: string
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        custom: []
+      priority:
+        name: priority
+        description: 'Priorité du courriel. Valeurs possibles: low, medium, high. Exemple: high'
+        required: true
+        example: architecto
+        type: string
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        custom: []
+      confidentiality:
+        name: confidentiality
+        description: 'Confidentialité. Valeurs possibles: official, confidential. Exemple: confidential'
+        required: true
+        example: architecto
+        type: string
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: true
+        custom: []
+      sender_id:
+        name: sender_id
+        description: 'This field is required when <code>mail_type</code> is <code>incoming</code>. The <code>id</code> of an existing record in the contacts table.'
         required: false
         example: null
         type: string
@@ -94,11 +183,134 @@ endpoints:
         exampleWasSpecified: false
         nullable: true
         custom: []
+      recipient_id:
+        name: recipient_id
+        description: 'This field is required when <code>mail_type</code> is <code>outgoing</code>. The <code>id</code> of an existing record in the contacts table.'
+        required: false
+        example: null
+        type: string
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: true
+        custom: []
+      mail_date:
+        name: mail_date
+        description: 'nullable Date du courriel. Exemple: 2025-08-22'
+        required: false
+        example: architecto
+        type: date
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: true
+        custom: []
+      date_sent:
+        name: date_sent
+        description: "nullable Date d'envoi. Exemple: 2025-08-22"
+        required: false
+        example: architecto
+        type: date
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: true
+        custom: []
+      date_received:
+        name: date_received
+        description: 'nullable Date de réception. Exemple: 2025-08-22'
+        required: false
+        example: architecto
+        type: date
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: true
+        custom: []
+      content:
+        name: content
+        description: 'Contenu du courriel. Exemple: Contenu du message'
+        required: true
+        example: architecto
+        type: string
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        custom: []
+      attachments:
+        name: attachments
+        description: 'nullable Pièces jointes (PDF, DOC, DOCX, JPG, JPEG, PNG, max 10MB). Exemple: file1.pdf'
+        required: false
+        example: null
+        type: file
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: true
+        custom: []
+      assigne_to_id:
+        name: assigne_to_id
+        description: 'This field is required when <code>confidentiality</code> is <code>confidential</code>. The <code>id</code> of an existing record in the employees table.'
+        required: false
+        example: null
+        type: string
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: true
+        custom: []
+      assigne_to_uuid:
+        name: assigne_to_uuid
+        description: 'nullable UUID de l''employé assigné, requis si le courrier est confidantiel. Exemple: "550e8400-e29b-41d4-a716-446655440002"'
+        required: false
+        example: 6ff8f7f6-1eb3-3525-be4a-3932c805afed
+        type: string
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        custom: []
+      sender_uuid:
+        name: sender_uuid
+        description: 'UUID du contact expéditeur. Exemple: "550e8400-e29b-41d4-a716-446655440000"'
+        required: true
+        example: 6ff8f7f6-1eb3-3525-be4a-3932c805afed
+        type: string
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        custom: []
+      recipient_uuid:
+        name: recipient_uuid
+        description: 'UUID du contact destinataire. Exemple: "550e8400-e29b-41d4-a716-446655440001"'
+        required: true
+        example: 6ff8f7f6-1eb3-3525-be4a-3932c805afed
+        type: string
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        custom: []
     cleanBodyParameters:
-      name: b
-      description: 'Eius et animi quos velit et.'
-    fileParameters: []
-    responses: []
+      subject: architecto
+      reference_code: architecto
+      mail_type: architecto
+      priority: architecto
+      confidentiality: architecto
+      mail_date: architecto
+      date_sent: architecto
+      date_received: architecto
+      content: architecto
+      assigne_to_uuid: 6ff8f7f6-1eb3-3525-be4a-3932c805afed
+      sender_uuid: 6ff8f7f6-1eb3-3525-be4a-3932c805afed
+      recipient_uuid: 6ff8f7f6-1eb3-3525-be4a-3932c805afed
+    fileParameters:
+      attachments: null
+    responses:
+      -
+        status: 201
+        content: '{ "success": true, "message": "Courriel créé avec succès", "data": { "uuid": "550e8400-e29b-41d4-a716-446655440000", "subject": "Nouveau courriel", "sender": {...}, "recipient": {...}, "attachments": [...], "assignments": [...], "historyLogs": [...] } }'
+        headers: []
+        description: ''
+        custom: []
+      -
+        status: 422
+        content: '{ "success": false, "error": true, "message": "Erreur de validation", "errorsList": {...} }'
+        headers: []
+        description: ''
+        custom: []
     responseFields: []
     auth: []
     controller: null
@@ -108,15 +320,17 @@ endpoints:
   -
     httpMethods:
       - GET
-    uri: 'api/v1/access_zones/{id}'
+    uri: 'api/v1/mail-items/{id}'
     metadata:
-      groupName: 'Access Zone Management'
-      groupDescription: "Gestion des zones d'accès"
-      subgroup: ''
+      groupName: 'Administrative Management - Mail Items'
+      groupDescription: ''
+      subgroup: |-
+        Mail Management
+        Gestion des courriels
       subgroupDescription: ''
-      title: ''
+      title: 'Obtenir un courriel'
       description: ''
-      authenticated: false
+      authenticated: true
       custom: []
     headers:
       Content-Type: application/json
@@ -124,7 +338,7 @@ endpoints:
     urlParameters:
       id:
         name: id
-        description: 'The ID of the access zone.'
+        description: 'The ID of the mail item.'
         required: true
         example: architecto
         type: string
@@ -132,8 +346,19 @@ endpoints:
         exampleWasSpecified: false
         nullable: false
         custom: []
+      uuid:
+        name: uuid
+        description: "L'UUID du courriel. Exemple: 550e8400-e29b-41d4-a716-446655440000"
+        required: true
+        example: 6ff8f7f6-1eb3-3525-be4a-3932c805afed
+        type: string
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        custom: []
     cleanUrlParameters:
       id: architecto
+      uuid: 6ff8f7f6-1eb3-3525-be4a-3932c805afed
     queryParameters: []
     cleanQueryParameters: []
     bodyParameters: []
@@ -141,16 +366,16 @@ endpoints:
     fileParameters: []
     responses:
       -
-        status: 401
-        content: '{"message":"Acc\u00e8s non autoris\u00e9. Veuillez vous authentifier."}'
-        headers:
-          cache-control: 'no-cache, private'
-          content-type: application/json
-          x-content-type-options: nosniff
-          x-frame-options: DENY
-          content-security-policy: "default-src 'self';script-src 'self';style-src 'self';img-src 'self' data: https://bpt001.s3.eu-central-003.backblazeb2.com;font-src 'self';connect-src 'self';frame-ancestors 'self';form-action 'self';object-src 'none';base-uri 'self';"
-          vary: Origin
-        description: null
+        status: 200
+        content: '{ "success": true, "message": "Courriel récupéré avec succès", "data": {"uuid": "550e8400-e29b-41d4-a716-446655440000", "subject": "Nouveau courriel", "sender": {...}, "recipient": {...}, "attachments": [...], "assignments": [...], "historyLogs": [...] } }'
+        headers: []
+        description: ''
+        custom: []
+      -
+        status: 404
+        content: '{ "success": false, "message": "Courriel non trouvé." }'
+        headers: []
+        description: ''
         custom: []
     responseFields: []
     auth: []
@@ -162,23 +387,25 @@ endpoints:
     httpMethods:
       - PUT
       - PATCH
-    uri: 'api/v1/access_zones/{id}'
+    uri: 'api/v1/mail-items/{id}'
     metadata:
-      groupName: 'Access Zone Management'
-      groupDescription: "Gestion des zones d'accès"
-      subgroup: ''
+      groupName: 'Administrative Management - Mail Items'
+      groupDescription: ''
+      subgroup: |-
+        Mail Management
+        Gestion des courriels
       subgroupDescription: ''
-      title: ''
+      title: 'Mettre à jour un courriel'
       description: ''
-      authenticated: false
+      authenticated: true
       custom: []
     headers:
-      Content-Type: application/json
+      Content-Type: multipart/form-data
       Accept: application/json
     urlParameters:
       id:
         name: id
-        description: 'The ID of the access zone.'
+        description: 'The ID of the mail item.'
         required: true
         example: architecto
         type: string
@@ -186,27 +413,148 @@ endpoints:
         exampleWasSpecified: false
         nullable: false
         custom: []
-    cleanUrlParameters:
-      id: architecto
-    queryParameters: []
-    cleanQueryParameters: []
-    bodyParameters:
-      name:
-        name: name
-        description: 'validation.min validation.max.'
+      uuid:
+        name: uuid
+        description: "L'UUID du courriel. Exemple: 550e8400-e29b-41d4-a716-446655440000"
         required: true
-        example: b
+        example: 6ff8f7f6-1eb3-3525-be4a-3932c805afed
         type: string
         enumValues: []
         exampleWasSpecified: false
         nullable: false
         custom: []
-      description:
-        name: description
-        description: ''
+    cleanUrlParameters:
+      id: architecto
+      uuid: 6ff8f7f6-1eb3-3525-be4a-3932c805afed
+    queryParameters: []
+    cleanQueryParameters: []
+    bodyParameters:
+      subject:
+        name: subject
+        description: 'nullable Titre du courriel. Exemple: Nouveau courriel'
         required: false
-        example: 'Eius et animi quos velit et.'
+        example: architecto
         type: string
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        custom: []
+      reference_code:
+        name: reference_code
+        description: 'nullable Code de référence. Exemple: REF-2025-001'
+        required: false
+        example: architecto
+        type: string
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        custom: []
+      mail_type:
+        name: mail_type
+        description: 'nullable Type de courriel. Valeurs possibles: internal, external. Exemple: internal'
+        required: false
+        example: architecto
+        type: string
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        custom: []
+      priority:
+        name: priority
+        description: 'nullable Priorité du courriel. Valeurs possibles: low, medium, high. Exemple: high'
+        required: false
+        example: architecto
+        type: string
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: true
+        custom: []
+      confidentiality:
+        name: confidentiality
+        description: 'nullable Confidentialité. Valeurs possibles: official, confidential. Exemple: confidential'
+        required: false
+        example: architecto
+        type: string
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: true
+        custom: []
+      sender_id:
+        name: sender_id
+        description: 'The <code>id</code> of an existing record in the contacts table.'
+        required: false
+        example: null
+        type: string
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: true
+        custom: []
+      recipient_id:
+        name: recipient_id
+        description: 'The <code>id</code> of an existing record in the contacts table.'
+        required: false
+        example: null
+        type: string
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: true
+        custom: []
+      assigne_to_id:
+        name: assigne_to_id
+        description: 'This field is required when <code>confidentiality</code> is <code>confidential</code>. The <code>id</code> of an existing record in the employees table.'
+        required: false
+        example: null
+        type: string
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: true
+        custom: []
+      date_sent:
+        name: date_sent
+        description: "nullable Date d'envoi. Exemple: 2025-08-22"
+        required: false
+        example: architecto
+        type: date
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: true
+        custom: []
+      mail_date:
+        name: mail_date
+        description: 'nullable Date du courriel. Exemple: 2025-08-22'
+        required: false
+        example: architecto
+        type: date
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: true
+        custom: []
+      date_received:
+        name: date_received
+        description: 'nullable Date de réception. Exemple: 2025-08-22'
+        required: false
+        example: architecto
+        type: date
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: true
+        custom: []
+      content:
+        name: content
+        description: 'nullable Contenu du courriel. Exemple: Contenu du message'
+        required: false
+        example: architecto
+        type: string
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        custom: []
+      attachments:
+        name: attachments
+        description: 'nullable Pièces jointes (PDF, DOC, DOCX, JPG, JPEG, PNG, max 10MB). Exemple: file1.pdf'
+        required: false
+        example: null
+        type: file
         enumValues: []
         exampleWasSpecified: false
         nullable: true
@@ -215,17 +563,81 @@ endpoints:
         name: status
         description: ''
         required: false
+        example: architecto
+        type: string
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: true
+        custom: []
+      deadline:
+        name: deadline
+        description: ''
+        required: false
         example: null
         type: string
         enumValues: []
         exampleWasSpecified: false
         nullable: true
         custom: []
+      assigne_to_uuid:
+        name: assigne_to_uuid
+        description: 'nullable UUID de l''employé assigné, requis si le courrier est confidantiel. Exemple: "550e8400-e29b-41d4-a716-446655440002"'
+        required: false
+        example: 6ff8f7f6-1eb3-3525-be4a-3932c805afed
+        type: string
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        custom: []
+      sender_uuid:
+        name: sender_uuid
+        description: 'nullable UUID du contact expéditeur. Exemple: "550e8400-e29b-41d4-a716-446655440000"'
+        required: false
+        example: 6ff8f7f6-1eb3-3525-be4a-3932c805afed
+        type: string
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        custom: []
+      recipient_uuid:
+        name: recipient_uuid
+        description: 'nullable UUID du contact destinataire. Exemple: "550e8400-e29b-41d4-a716-446655440001"'
+        required: false
+        example: 6ff8f7f6-1eb3-3525-be4a-3932c805afed
+        type: string
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        custom: []
     cleanBodyParameters:
-      name: b
-      description: 'Eius et animi quos velit et.'
-    fileParameters: []
-    responses: []
+      subject: architecto
+      reference_code: architecto
+      mail_type: architecto
+      priority: architecto
+      confidentiality: architecto
+      date_sent: architecto
+      mail_date: architecto
+      date_received: architecto
+      content: architecto
+      status: architecto
+      assigne_to_uuid: 6ff8f7f6-1eb3-3525-be4a-3932c805afed
+      sender_uuid: 6ff8f7f6-1eb3-3525-be4a-3932c805afed
+      recipient_uuid: 6ff8f7f6-1eb3-3525-be4a-3932c805afed
+    fileParameters:
+      attachments: null
+    responses:
+      -
+        status: 200
+        content: '{ "success": true, "message": "Courriel mis à jour avec succès", "data": {"uuid": "550e8400-e29b-41d4-a716-446655440000", "subject": "Nouveau courriel", "sender": {...}, "recipient": {...}, "attachments": [...], "assignments": [...], "historyLogs": [...] } }'
+        headers: []
+        description: ''
+        custom: []
+      -
+        status: 404
+        content: '{ "success": false, "message": "Courriel non trouvé." }'
+        headers: []
+        description: ''
+        custom: []
     responseFields: []
     auth: []
     controller: null
@@ -235,15 +647,17 @@ endpoints:
   -
     httpMethods:
       - DELETE
-    uri: 'api/v1/access_zones/{id}'
+    uri: 'api/v1/mail-items/{id}'
     metadata:
-      groupName: 'Access Zone Management'
-      groupDescription: "Gestion des zones d'accès"
-      subgroup: ''
+      groupName: 'Administrative Management - Mail Items'
+      groupDescription: ''
+      subgroup: |-
+        Mail Management
+        Gestion des courriels
       subgroupDescription: ''
-      title: ''
+      title: 'Supprimer un courriel'
       description: ''
-      authenticated: false
+      authenticated: true
       custom: []
     headers:
       Content-Type: application/json
@@ -251,7 +665,7 @@ endpoints:
     urlParameters:
       id:
         name: id
-        description: 'The ID of the access zone.'
+        description: 'The ID of the mail item.'
         required: true
         example: architecto
         type: string
@@ -259,14 +673,37 @@ endpoints:
         exampleWasSpecified: false
         nullable: false
         custom: []
+      uuid:
+        name: uuid
+        description: "L'UUID du courriel. Exemple: 550e8400-e29b-41d4-a716-446655440000"
+        required: true
+        example: 6ff8f7f6-1eb3-3525-be4a-3932c805afed
+        type: string
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        custom: []
     cleanUrlParameters:
       id: architecto
+      uuid: 6ff8f7f6-1eb3-3525-be4a-3932c805afed
     queryParameters: []
     cleanQueryParameters: []
     bodyParameters: []
     cleanBodyParameters: []
     fileParameters: []
-    responses: []
+    responses:
+      -
+        status: 204
+        content: '{ "success": true, "message": "Courriel supprimé avec succès" }'
+        headers: []
+        description: ''
+        custom: []
+      -
+        status: 404
+        content: '{ "success": false, "message": "Courriel non trouvé." }'
+        headers: []
+        description: ''
+        custom: []
     responseFields: []
     auth: []
     controller: null
@@ -276,38 +713,195 @@ endpoints:
   -
     httpMethods:
       - PUT
-    uri: 'api/v1/access_zones/{access_zone}/disable'
+    uri: 'api/v1/mail-items/{mail_item}/submit'
     metadata:
-      groupName: 'Access Zone Management'
-      groupDescription: "Gestion des zones d'accès"
-      subgroup: ''
+      groupName: 'Administrative Management - Mail Items'
+      groupDescription: ''
+      subgroup: |-
+        Mail Management
+        Gestion des courriels
       subgroupDescription: ''
-      title: ''
+      title: 'Soumettre un courriel'
       description: ''
-      authenticated: false
+      authenticated: true
       custom: []
     headers:
       Content-Type: application/json
       Accept: application/json
     urlParameters:
-      access_zone:
-        name: access_zone
+      mail_item:
+        name: mail_item
         description: ''
         required: true
-        example: 35a35b7c-475d-4c05-b225-4e3b69bb16ed
+        example: ba976108-229e-49f6-a3d1-8e44d9c59fb9
+        type: string
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        custom: []
+      uuid:
+        name: uuid
+        description: "L'UUID du courriel. Exemple: 550e8400-e29b-41d4-a716-446655440000"
+        required: true
+        example: 6ff8f7f6-1eb3-3525-be4a-3932c805afed
         type: string
         enumValues: []
         exampleWasSpecified: false
         nullable: false
         custom: []
     cleanUrlParameters:
-      access_zone: 35a35b7c-475d-4c05-b225-4e3b69bb16ed
+      mail_item: ba976108-229e-49f6-a3d1-8e44d9c59fb9
+      uuid: 6ff8f7f6-1eb3-3525-be4a-3932c805afed
     queryParameters: []
     cleanQueryParameters: []
     bodyParameters: []
     cleanBodyParameters: []
     fileParameters: []
-    responses: []
+    responses:
+      -
+        status: 200
+        content: '{ "success": true, "message": "Courriel soumis avec succès" }'
+        headers: []
+        description: ''
+        custom: []
+      -
+        status: 404
+        content: '{ "success": false, "message": "Courriel non trouvé." }'
+        headers: []
+        description: ''
+        custom: []
+    responseFields: []
+    auth: []
+    controller: null
+    method: null
+    route: null
+    custom: []
+  -
+    httpMethods:
+      - PUT
+    uri: 'api/v1/mail-items/{mail_item}/disable'
+    metadata:
+      groupName: 'Administrative Management - Mail Items'
+      groupDescription: ''
+      subgroup: |-
+        Mail Management
+        Gestion des courriels
+      subgroupDescription: ''
+      title: 'Désactiver un courriel'
+      description: ''
+      authenticated: true
+      custom: []
+    headers:
+      Content-Type: application/json
+      Accept: application/json
+    urlParameters:
+      mail_item:
+        name: mail_item
+        description: ''
+        required: true
+        example: ba976108-229e-49f6-a3d1-8e44d9c59fb9
+        type: string
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        custom: []
+      uuid:
+        name: uuid
+        description: "L'UUID du courriel. Exemple: 550e8400-e29b-41d4-a716-446655440000"
+        required: true
+        example: 6ff8f7f6-1eb3-3525-be4a-3932c805afed
+        type: string
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        custom: []
+    cleanUrlParameters:
+      mail_item: ba976108-229e-49f6-a3d1-8e44d9c59fb9
+      uuid: 6ff8f7f6-1eb3-3525-be4a-3932c805afed
+    queryParameters: []
+    cleanQueryParameters: []
+    bodyParameters: []
+    cleanBodyParameters: []
+    fileParameters: []
+    responses:
+      -
+        status: 200
+        content: '{ "success": true, "message": "Courriel désactivé avec succès" }'
+        headers: []
+        description: ''
+        custom: []
+      -
+        status: 404
+        content: '{ "success": false, "message": "Courriel non trouvé." }'
+        headers: []
+        description: ''
+        custom: []
+    responseFields: []
+    auth: []
+    controller: null
+    method: null
+    route: null
+    custom: []
+  -
+    httpMethods:
+      - PUT
+    uri: 'api/v1/mail-items/{mail_item}/mark-as-read'
+    metadata:
+      groupName: 'Administrative Management - Mail Items'
+      groupDescription: ''
+      subgroup: |-
+        Mail Management
+        Gestion des courriels
+      subgroupDescription: ''
+      title: 'Marquer un courriel comme lu'
+      description: ''
+      authenticated: true
+      custom: []
+    headers:
+      Content-Type: application/json
+      Accept: application/json
+    urlParameters:
+      mail_item:
+        name: mail_item
+        description: ''
+        required: true
+        example: ba976108-229e-49f6-a3d1-8e44d9c59fb9
+        type: string
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        custom: []
+      uuid:
+        name: uuid
+        description: "L'UUID du courriel. Exemple: 550e8400-e29b-41d4-a716-446655440000"
+        required: true
+        example: 6ff8f7f6-1eb3-3525-be4a-3932c805afed
+        type: string
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        custom: []
+    cleanUrlParameters:
+      mail_item: ba976108-229e-49f6-a3d1-8e44d9c59fb9
+      uuid: 6ff8f7f6-1eb3-3525-be4a-3932c805afed
+    queryParameters: []
+    cleanQueryParameters: []
+    bodyParameters: []
+    cleanBodyParameters: []
+    fileParameters: []
+    responses:
+      -
+        status: 200
+        content: '{ "success": true, "message": "Courriel marqué comme lu" }'
+        headers: []
+        description: ''
+        custom: []
+      -
+        status: 404
+        content: '{ "success": false, "message": "Courriel non trouvé." }'
+        headers: []
+        description: ''
+        custom: []
     responseFields: []
     auth: []
     controller: null

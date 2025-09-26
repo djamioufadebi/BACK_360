@@ -1,134 +1,45 @@
-name: 'Administrative Management - Les historiques des courriels'
-description: ''
+name: 'Gestion Proformas - Admin'
+description: |-
+
+  Ces points de terminaisons permettent de gérer les proformas du côté des admins.
 endpoints:
   -
     httpMethods:
       - GET
-    uri: 'api/v1/mail-items/{mail_item_id}/history-logs'
+    uri: api/v1/admin/proformas
     metadata:
-      groupName: 'Administrative Management - Les historiques des courriels'
-      groupDescription: ''
-      subgroup: |-
-        Mail Management
-        Gestion des historiques des courriels
+      groupName: 'Gestion Proformas - Admin'
+      groupDescription: |-
+
+        Ces points de terminaisons permettent de gérer les proformas du côté des admins.
+      subgroup: ''
       subgroupDescription: ''
-      title: 'Liste des historiques pour un courriel'
-      description: ''
+      title: 'Obtenir toutes les proformas'
+      description: "Ce point de terminaison permet d'accéder à la liste des proformas."
       authenticated: true
       custom: []
     headers:
       Content-Type: application/json
       Accept: application/json
-    urlParameters:
-      mail_item_id:
-        name: mail_item_id
-        description: 'The ID of the mail item.'
-        required: true
-        example: architecto
-        type: string
-        enumValues: []
-        exampleWasSpecified: false
-        nullable: false
-        custom: []
-      mail:
-        name: mail
-        description: "MailItem required L'instance du mail item."
-        required: false
-        example: architecto
-        type: string
-        enumValues: []
-        exampleWasSpecified: false
-        nullable: false
-        custom: []
-    cleanUrlParameters:
-      mail_item_id: architecto
-      mail: architecto
-    queryParameters:
-      page:
-        name: page
-        description: 'nullable Page actuelle. Exemple: 1'
-        required: false
-        example: 16
-        type: integer
-        enumValues: []
-        exampleWasSpecified: false
-        nullable: false
-        custom: []
-      per_page:
-        name: per_page
-        description: "nullable Nombre d'éléments par page. Exemple: 10"
-        required: false
-        example: 16
-        type: integer
-        enumValues: []
-        exampleWasSpecified: false
-        nullable: false
-        custom: []
-      search:
-        name: search
-        description: 'nullable Recherche par action ou remarques. Exemple: "envoyé"'
-        required: false
-        example: architecto
-        type: string
-        enumValues: []
-        exampleWasSpecified: false
-        nullable: false
-        custom: []
-      sort:
-        name: sort
-        description: 'nullable Tri. Exemple: done_at'
-        required: false
-        example: architecto
-        type: string
-        enumValues: []
-        exampleWasSpecified: false
-        nullable: false
-        custom: []
-      order:
-        name: order
-        description: 'nullable Ordre. Valeurs possibles: asc, desc. Exemple: desc'
-        required: false
-        example: architecto
-        type: string
-        enumValues: []
-        exampleWasSpecified: false
-        nullable: false
-        custom: []
-    cleanQueryParameters:
-      page: 16
-      per_page: 16
-      search: architecto
-      sort: architecto
-      order: architecto
+    urlParameters: []
+    cleanUrlParameters: []
+    queryParameters: []
+    cleanQueryParameters: []
     bodyParameters: []
     cleanBodyParameters: []
     fileParameters: []
     responses:
       -
-        status: 200
-        content: |-
-          {
-            "success": true,
-            "message": "Liste des historiques",
-            "data": [
-              {
-                "uuid": "550e8400-e29b-41d4-a716-446655440000",
-                "action": "created",
-                "details": {"remarks": "Création initiale"},
-                "done_at": "2025-09-02 09:00:00",
-                "done_by": {...},
-                "mail": {...}
-              }
-            ]
-          }
-        headers: []
-        description: ''
-        custom: []
-      -
-        status: 404
-        content: '{ "success": false, "message": "Aucun historique trouvé." }'
-        headers: []
-        description: ''
+        status: 401
+        content: '{"message":"Acc\u00e8s non autoris\u00e9. Veuillez vous authentifier."}'
+        headers:
+          cache-control: 'no-cache, private'
+          content-type: application/json
+          x-content-type-options: nosniff
+          x-frame-options: DENY
+          content-security-policy: "default-src 'self';script-src 'self';style-src 'self';img-src 'self' data: https://bpt001.s3.eu-central-003.backblazeb2.com;font-src 'self';connect-src 'self';frame-ancestors 'self';form-action 'self';object-src 'none';base-uri 'self';"
+          vary: Origin
+        description: null
         custom: []
     responseFields: []
     auth: []
@@ -139,51 +50,109 @@ endpoints:
   -
     httpMethods:
       - POST
-    uri: 'api/v1/mail-items/{mail_item_id}/history-logs'
+    uri: api/v1/admin/proformas
     metadata:
-      groupName: 'Administrative Management - Les historiques des courriels'
-      groupDescription: ''
-      subgroup: |-
-        Mail Management
-        Gestion des historiques des courriels
+      groupName: 'Gestion Proformas - Admin'
+      groupDescription: |-
+
+        Ces points de terminaisons permettent de gérer les proformas du côté des admins.
+      subgroup: ''
       subgroupDescription: ''
-      title: 'Créer un nouvel historique pour un courriel'
-      description: ''
-      authenticated: true
+      title: 'Créer une proforma'
+      description: 'Ce point de terminaison permet au client de générer une proforma.'
+      authenticated: false
       custom: []
     headers:
       Content-Type: application/json
       Accept: application/json
-    urlParameters:
-      mail_item_id:
-        name: mail_item_id
-        description: 'The ID of the mail item.'
-        required: true
-        example: architecto
-        type: string
-        enumValues: []
-        exampleWasSpecified: false
-        nullable: false
-        custom: []
-      mail:
-        name: mail
-        description: "MailItem required L'instance du mail item."
-        required: false
-        example: architecto
-        type: string
-        enumValues: []
-        exampleWasSpecified: false
-        nullable: false
-        custom: []
-    cleanUrlParameters:
-      mail_item_id: architecto
-      mail: architecto
+    urlParameters: []
+    cleanUrlParameters: []
     queryParameters: []
     cleanQueryParameters: []
     bodyParameters:
-      action:
-        name: action
-        description: 'Action effectuée. Exemple: "created"'
+      client_id:
+        name: client_id
+        description: 'The <code>id</code> of an existing record in the clients table.'
+        required: true
+        example: 16
+        type: integer
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        custom: []
+      notes:
+        name: notes
+        description: ''
+        required: false
+        example: null
+        type: string
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: true
+        custom: []
+      subject:
+        name: subject
+        description: ''
+        required: false
+        example: null
+        type: string
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: true
+        custom: []
+      condition_payment:
+        name: condition_payment
+        description: ''
+        required: false
+        example: null
+        type: string
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: true
+        custom: []
+      discount:
+        name: discount
+        description: validation.min.
+        required: false
+        example: 39
+        type: number
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: true
+        custom: []
+      taxe:
+        name: taxe
+        description: validation.min.
+        required: false
+        example: 84
+        type: number
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: true
+        custom: []
+      taib:
+        name: taib
+        description: validation.min.
+        required: false
+        example: 12
+        type: number
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: true
+        custom: []
+      delivery_cost:
+        name: delivery_cost
+        description: validation.min.
+        required: false
+        example: 77
+        type: number
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: true
+        custom: []
+      country:
+        name: country
+        description: ''
         required: true
         example: architecto
         type: string
@@ -191,49 +160,61 @@ endpoints:
         exampleWasSpecified: false
         nullable: false
         custom: []
-      details:
-        name: details
-        description: 'nullable Détails de l''action. Exemple: {"status": "pending"}'
-        required: false
-        example: architecto
-        type: json
+      products:
+        name: products
+        description: validation.min.
+        required: true
+        example:
+          - []
+        type: 'object[]'
         enumValues: []
         exampleWasSpecified: false
-        nullable: true
+        nullable: false
         custom: []
-      remarks:
-        name: remarks
-        description: 'nullable Remarques supplémentaires. Exemple: "Création manuelle"'
-        required: false
+      'products[].product_id':
+        name: 'products[].product_id'
+        description: 'The <code>id</code> of an existing record in the products table.'
+        required: true
         example: architecto
         type: string
         enumValues: []
         exampleWasSpecified: false
-        nullable: true
+        nullable: false
+        custom: []
+      'products[].quantity':
+        name: 'products[].quantity'
+        description: validation.min.
+        required: true
+        example: 39
+        type: number
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        custom: []
+      'products[].unit_price':
+        name: 'products[].unit_price'
+        description: validation.min.
+        required: true
+        example: 84
+        type: number
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
         custom: []
     cleanBodyParameters:
-      action: architecto
-      details: architecto
-      remarks: architecto
+      client_id: 16
+      discount: 39
+      taxe: 84
+      taib: 12
+      delivery_cost: 77
+      country: architecto
+      products:
+        -
+          product_id: architecto
+          quantity: 39
+          unit_price: 84
     fileParameters: []
-    responses:
-      -
-        status: 201
-        content: |-
-          {
-            "success": true,
-            "message": "Historique créé avec succès",
-            "data": {"uuid": "550e8400-e29b-41d4-a716-446655440000", "action": "created", "details": {...}, "done_at": "2025-09-02 09:00:00", ...}
-          }
-        headers: []
-        description: ''
-        custom: []
-      -
-        status: 422
-        content: '{ "success": false, "message": "Erreur de validation", "errorsList": {...} }'
-        headers: []
-        description: ''
-        custom: []
+    responses: []
     responseFields: []
     auth: []
     controller: null
@@ -243,67 +224,34 @@ endpoints:
   -
     httpMethods:
       - GET
-    uri: 'api/v1/mail-items/{mail_item_id}/history-logs/{id}'
+    uri: 'api/v1/admin/proformas/{uuid}'
     metadata:
-      groupName: 'Administrative Management - Les historiques des courriels'
-      groupDescription: ''
-      subgroup: |-
-        Mail Management
-        Gestion des historiques des courriels
+      groupName: 'Gestion Proformas - Admin'
+      groupDescription: |-
+
+        Ces points de terminaisons permettent de gérer les proformas du côté des admins.
+      subgroup: ''
       subgroupDescription: ''
-      title: 'Afficher un historique'
-      description: ''
+      title: "Obtenir le détail d'une proforma"
+      description: "Ce point de terminaison permet d'avoir le détail d'une proforma."
       authenticated: true
       custom: []
     headers:
       Content-Type: application/json
       Accept: application/json
     urlParameters:
-      mail_item_id:
-        name: mail_item_id
-        description: 'The ID of the mail item.'
+      uuid:
+        name: uuid
+        description: ''
         required: true
-        example: architecto
-        type: string
-        enumValues: []
-        exampleWasSpecified: false
-        nullable: false
-        custom: []
-      id:
-        name: id
-        description: 'The ID of the history log.'
-        required: true
-        example: architecto
-        type: string
-        enumValues: []
-        exampleWasSpecified: false
-        nullable: false
-        custom: []
-      mail:
-        name: mail
-        description: "MailItem required L'instance du mail item."
-        required: false
-        example: architecto
-        type: string
-        enumValues: []
-        exampleWasSpecified: false
-        nullable: false
-        custom: []
-      history_log:
-        name: history_log
-        description: "MailHistoryLog required L'instance de l'historique."
-        required: false
-        example: architecto
+        example: ff6d32a0-06e7-457d-9906-fdbc75941404
         type: string
         enumValues: []
         exampleWasSpecified: false
         nullable: false
         custom: []
     cleanUrlParameters:
-      mail_item_id: architecto
-      id: architecto
-      mail: architecto
-      history_log: architecto
+      uuid: ff6d32a0-06e7-457d-9906-fdbc75941404
     queryParameters: []
     cleanQueryParameters: []
     bodyParameters: []
@@ -332,123 +280,182 @@ endpoints:
     httpMethods:
       - PUT
       - PATCH
-    uri: 'api/v1/mail-items/{mail_item_id}/history-logs/{id}'
+    uri: 'api/v1/admin/proformas/{uuid}'
     metadata:
-      groupName: 'Administrative Management - Les historiques des courriels'
-      groupDescription: ''
-      subgroup: |-
-        Mail Management
-        Gestion des historiques des courriels
+      groupName: 'Gestion Proformas - Admin'
+      groupDescription: |-
+
+        Ces points de terminaisons permettent de gérer les proformas du côté des admins.
+      subgroup: ''
       subgroupDescription: ''
-      title: 'Mettre à jour un historique'
-      description: ''
-      authenticated: true
+      title: "Obtenir la mise à jour d'une proforma"
+      description: "Ce point de terminaison permet d'obtenir la mise à jour d'une proforma."
+      authenticated: false
       custom: []
     headers:
       Content-Type: application/json
       Accept: application/json
     urlParameters:
-      mail_item_id:
-        name: mail_item_id
-        description: 'The ID of the mail item.'
+      uuid:
+        name: uuid
+        description: ''
         required: true
-        example: architecto
-        type: string
-        enumValues: []
-        exampleWasSpecified: false
-        nullable: false
-        custom: []
-      id:
-        name: id
-        description: 'The ID of the history log.'
-        required: true
-        example: architecto
-        type: string
-        enumValues: []
-        exampleWasSpecified: false
-        nullable: false
-        custom: []
-      mail:
-        name: mail
-        description: "MailItem required L'instance du mail item."
-        required: false
-        example: architecto
-        type: string
-        enumValues: []
-        exampleWasSpecified: false
-        nullable: false
-        custom: []
-      history_log:
-        name: history_log
-        description: "MailHistoryLog required L'instance de l'historique."
-        required: false
-        example: architecto
+        example: ff6d32a0-06e7-457d-9906-fdbc75941404
         type: string
         enumValues: []
         exampleWasSpecified: false
         nullable: false
         custom: []
     cleanUrlParameters:
-      mail_item_id: architecto
-      id: architecto
-      mail: architecto
-      history_log: architecto
+      uuid: ff6d32a0-06e7-457d-9906-fdbc75941404
     queryParameters: []
     cleanQueryParameters: []
     bodyParameters:
-      action:
-        name: action
-        description: 'nullable Nouvelle action. Exemple: "updated"'
+      client_id:
+        name: client_id
+        description: 'The <code>id</code> of an existing record in the clients table.'
+        required: true
+        example: 16
+        type: integer
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        custom: []
+      notes:
+        name: notes
+        description: ''
         required: false
-        example: architecto
+        example: null
         type: string
         enumValues: []
         exampleWasSpecified: false
         nullable: true
         custom: []
-      details:
-        name: details
-        description: 'nullable Nouveaux détails. Exemple: {"status": "completed"}'
+      subject:
+        name: subject
+        description: ''
         required: false
-        example: architecto
-        type: json
-        enumValues: []
-        exampleWasSpecified: false
-        nullable: true
-        custom: []
-      remarks:
-        name: remarks
-        description: 'nullable Nouvelles remarques. Exemple: "Mise à jour manuelle"'
-        required: false
-        example: architecto
+        example: null
         type: string
         enumValues: []
         exampleWasSpecified: false
         nullable: true
+        custom: []
+      condition_payment:
+        name: condition_payment
+        description: ''
+        required: false
+        example: null
+        type: string
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: true
+        custom: []
+      discount:
+        name: discount
+        description: validation.min.
+        required: false
+        example: 39
+        type: number
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: true
+        custom: []
+      taxe:
+        name: taxe
+        description: validation.min.
+        required: false
+        example: 84
+        type: number
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: true
+        custom: []
+      taib:
+        name: taib
+        description: validation.min.
+        required: false
+        example: 12
+        type: number
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: true
+        custom: []
+      delivery_cost:
+        name: delivery_cost
+        description: validation.min.
+        required: false
+        example: 77
+        type: number
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: true
+        custom: []
+      country:
+        name: country
+        description: ''
+        required: true
+        example: architecto
+        type: string
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        custom: []
+      products:
+        name: products
+        description: validation.min.
+        required: true
+        example:
+          - []
+        type: 'object[]'
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        custom: []
+      'products[].product_id':
+        name: 'products[].product_id'
+        description: 'The <code>id</code> of an existing record in the products table.'
+        required: true
+        example: architecto
+        type: string
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        custom: []
+      'products[].quantity':
+        name: 'products[].quantity'
+        description: validation.min.
+        required: true
+        example: 39
+        type: number
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        custom: []
+      'products[].unit_price':
+        name: 'products[].unit_price'
+        description: validation.min.
+        required: true
+        example: 84
+        type: number
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
         custom: []
     cleanBodyParameters:
-      action: architecto
-      details: architecto
-      remarks: architecto
+      client_id: 16
+      discount: 39
+      taxe: 84
+      taib: 12
+      delivery_cost: 77
+      country: architecto
+      products:
+        -
+          product_id: architecto
+          quantity: 39
+          unit_price: 84
     fileParameters: []
-    responses:
-      -
-        status: 200
-        content: |-
-          {
-            "success": true,
-            "message": "Historique mis à jour",
-            "data": {"uuid": "550e8400-e29b-41d4-a716-446655440000", "action": "updated", "details": {...}, "done_at": "2025-09-02 09:00:00", ...}
-          }
-        headers: []
-        description: ''
-        custom: []
-      -
-        status: 404
-        content: '{ "success": false, "message": "Historique non trouvé." }'
-        headers: []
-        description: ''
-        custom: []
+    responses: []
     responseFields: []
     auth: []
     controller: null
@@ -458,85 +465,40 @@ endpoints:
   -
     httpMethods:
       - DELETE
-    uri: 'api/v1/mail-items/{mail_item_id}/history-logs/{id}'
+    uri: 'api/v1/admin/proformas/{uuid}'
     metadata:
-      groupName: 'Administrative Management - Les historiques des courriels'
-      groupDescription: ''
-      subgroup: |-
-        Mail Management
-        Gestion des historiques des courriels
+      groupName: 'Gestion Proformas - Admin'
+      groupDescription: |-
+
+        Ces points de terminaisons permettent de gérer les proformas du côté des admins.
+      subgroup: ''
       subgroupDescription: ''
-      title: 'Supprimer un historique'
-      description: ''
+      title: "Obtenir la suppression d'une proforma"
+      description: 'Ce point de terminaison permet de supprimer une proforma.'
       authenticated: true
       custom: []
     headers:
       Content-Type: application/json
       Accept: application/json
     urlParameters:
-      mail_item_id:
-        name: mail_item_id
-        description: 'The ID of the mail item.'
+      uuid:
+        name: uuid
+        description: ''
         required: true
-        example: architecto
-        type: string
-        enumValues: []
-        exampleWasSpecified: false
-        nullable: false
-        custom: []
-      id:
-        name: id
-        description: 'The ID of the history log.'
-        required: true
-        example: architecto
-        type: string
-        enumValues: []
-        exampleWasSpecified: false
-        nullable: false
-        custom: []
-      mail:
-        name: mail
-        description: "MailItem required L'instance du mail item."
-        required: false
-        example: architecto
-        type: string
-        enumValues: []
-        exampleWasSpecified: false
-        nullable: false
-        custom: []
-      history_log:
-        name: history_log
-        description: "MailHistoryLog required L'instance de l'historique."
-        required: false
-        example: architecto
+        example: ff6d32a0-06e7-457d-9906-fdbc75941404
         type: string
         enumValues: []
         exampleWasSpecified: false
         nullable: false
         custom: []
     cleanUrlParameters:
-      mail_item_id: architecto
-      id: architecto
-      mail: architecto
-      history_log: architecto
+      uuid: ff6d32a0-06e7-457d-9906-fdbc75941404
     queryParameters: []
     cleanQueryParameters: []
     bodyParameters: []
     cleanBodyParameters: []
     fileParameters: []
-    responses:
-      -
-        status: 204
-        content: '{ "success": true, "message": "Historique supprimé" }'
-        headers: []
-        description: ''
-        custom: []
-      -
-        status: 404
-        content: '{ "success": false, "message": "Historique non trouvé." }'
-        headers: []
-        description: ''
-        custom: []
+    responses: []
     responseFields: []
     auth: []
     controller: null

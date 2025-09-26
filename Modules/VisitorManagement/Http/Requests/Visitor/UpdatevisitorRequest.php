@@ -13,13 +13,15 @@ class UpdatevisitorRequest extends FormRequest
 
     public function rules(): array
     {
+        $visitor = $this->route('visitor');
+        $ignore_id = $visitor ? $visitor->id : null;
         return [
             'full_name' => 'required|string',
-            'email' => 'required|email|unique:visitors,email,' . $this->visitor->id,
+            'email' => 'required|email|unique:visitors,email,' . $ignore_id,
             'phone' => 'nullable',
             'organization' => 'nullable',
             'identity_doc_type' => 'nullable',
-            'identity_number' => 'nullable|unique:visitors,identity_number,' . $this->visitor->id,
+            'identity_number' => 'nullable|unique:visitors,identity_number,' . $ignore_id,
         ];
     }
 

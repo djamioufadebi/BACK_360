@@ -143,11 +143,21 @@ endpoints:
         name: parent_id
         description: 'The <code>id</code> of an existing record in the departments table.'
         required: false
-        example: 16
-        type: integer
+        example: null
+        type: string
         enumValues: []
         exampleWasSpecified: false
         nullable: true
+        custom: []
+      responsible_id:
+        name: responsible_id
+        description: 'The <code>id</code> of an existing record in the employees table.'
+        required: true
+        example: architecto
+        type: string
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
         custom: []
       parent_uuid:
         name: parent_uuid
@@ -159,12 +169,23 @@ endpoints:
         exampleWasSpecified: false
         nullable: false
         custom: []
+      responsible_uuid:
+        name: responsible_uuid
+        description: "nullable L'UUID du responsable du département. Exemple: 550e8400-e29b-41d4-a716-446655440000"
+        required: false
+        example: 6ff8f7f6-1eb3-3525-be4a-3932c805afed
+        type: string
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        custom: []
     cleanBodyParameters:
       name: architecto
       description: 'Eius et animi quos velit et.'
       code: architecto
-      parent_id: 16
+      responsible_id: architecto
       parent_uuid: 6ff8f7f6-1eb3-3525-be4a-3932c805afed
+      responsible_uuid: 6ff8f7f6-1eb3-3525-be4a-3932c805afed
     fileParameters: []
     responses:
       -
@@ -179,7 +200,8 @@ endpoints:
               "name": "IT Department",
               "description": "Département informatique",
               "code": "IT",
-              "parent_uuid": "550e8400-e29b-41d4-a716-446655440000"
+              "parent_uuid": "550e8400-e29b-41d4-a716-446655440000",
+              "responsible_uuid": "550e8400-e29b-41d4-a716-446655440000"
             }
           }
         headers: []

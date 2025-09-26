@@ -23,6 +23,7 @@ class UpdateClientFromAdmin extends FormRequest
     public function rules(): array
     {
         $client = $this->route('client');
+        $ignore_id = $client ? $client->id : null;
         return [
             'last_name' => 'required|string|max:30',
             'first_name' => 'required|string|max:50',
@@ -32,7 +33,7 @@ class UpdateClientFromAdmin extends FormRequest
                 'string',
                 'email',
                 'max:100',
-                Rule::unique('clients', 'email')->ignore($client->id),
+                Rule::unique('clients', 'email')->ignore($ignore_id),
             ],
             'phone1' => 'required|string|max:20',
             'phone2' => 'nullable|string|max:20',
