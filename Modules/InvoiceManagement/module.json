@@ -1,0 +1,11 @@
+{
+    "name": "InvoiceManagement",
+    "alias": "invoicemanagement",
+    "description": "",
+    "keywords": [],
+    "priority": 0,
+    "providers": [
+        "Modules\\InvoiceManagement\\Providers\\InvoiceManagementServiceProvider"
+    ],
+    "files": []
+}
