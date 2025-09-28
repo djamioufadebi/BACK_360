@@ -45,20 +45,26 @@ Route::prefix('v1')->middleware('auth:api')->group(function () {
         //route pour soumettre le traitement à ....(à celui qui le lui a affecté)
         Route::post('/reassignment', [MailAssignmentController::class, 'reassignment']);
 
+        
+        // Un agent transmet son traitement à un supérieur pour validation
+        Route::put('forward', [MailAssignmentController::class, 'forwardTreatment']);
+
         Route::apiResource('treatments', MailTreatmentController::class);
 
+        // Un supérieur retourne un traitement à l'agent pour correction
+        Route::put('return', [MailTreatmentController::class, 'returnTreatment']);
 
-        //
+
+         // Clôturer définitivement le traitement d'un courrier.
+         Route::put('close', [MailItemController::class, 'close']);
 
     });
 
     Route::get('mail-items/assignments/all', [MailAssignmentController::class, 'getAllMailAssignments']);
     
-
     // Routes pour les actions spécifiques sur UN traitement/commentaire
     Route::prefix('mail-treatments/{treatment}')->group(function () {
         Route::put('validate', [MailTreatmentController::class, 'validateTreatment']);
     });
-    
 
 });

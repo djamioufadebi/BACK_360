@@ -8,6 +8,7 @@ use Modules\MailManagement\Entities\MailItem;
 use Modules\MailManagement\Entities\MailAssignment;
 use Illuminate\Http\Exceptions\HttpResponseException;
 use Modules\MailManagement\Services\MailAssignmentService;
+use Modules\MailManagement\Http\Requests\MailAssignment\MailReAssignmentRequest;
 use Modules\MailManagement\Transformers\MailAssignment\MailAssignmentResource;
 use Modules\MailManagement\Http\Requests\MailAssignment\StoreMailAssignmentRequest;
 use Modules\MailManagement\Http\Requests\MailAssignment\UpdateMailAssignmentRequest;
@@ -133,9 +134,32 @@ class MailAssignmentController extends Controller
         return successResponse('Liste des affectations', MailAssignmentResource::collection($assignments));
     }
 
+    /**
+     * @group Administrative Management - Mail Assignments
+     * @subgroup Mail Management
+     * Reassigner une affectation
+     * @authenticated
+     * @urlParam mail MailItem required le mail item instance.
+     * @urlParam assignment MailAssignment required l'affectation instance.
+     * @response 200 { "success": true, "message": "Affectation reassignée avec succès" }
+     */
+    public function reassignment(MailItem $mail_item, MailAssignment $assignment, MailReAssignmentRequest $request){
+        $this->assignment_service->reAssignMail($mail_item, $assignment, $request->validated());
+        return successResponse('Affectation reassignée avec succès');
+    }
 
-    public function reassignment(MailItem $mail_item, MailAssignment $assignment){
-        
+    /**
+     * @group Administrative Management - Mail Assignments
+     * @subgroup Mail Management
+     * Transmettre une affectation
+     * @authenticated
+     * @urlParam mail MailItem required le mail item instance.
+     * @urlParam assignment MailAssignment required l'affectation instance.
+     * @response 200 { "success": true, "message": "Affectation forwardée avec succès" }
+     */
+    public function forwardTreatment(MailItem $mail_item, MailAssignment $assignment){
+        $this->assignment_service->forwardAssignment($assignment, $assignment->toArray());
+        return successResponse('Affectation forwardée avec succès');
     }
 
 }

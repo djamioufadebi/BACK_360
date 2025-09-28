@@ -11,6 +11,8 @@ use Modules\MailManagement\Entities\MailTreatment;
 use Modules\MailManagement\Entities\MailAssignment;
 use Modules\MailManagement\Services\MailTreatmentService;
 use Modules\MailManagement\Transformers\MailTreatmentResource;
+use Modules\MailManagement\Http\Requests\ReturnTreatmentRequest;
+use Modules\MailManagement\Http\Requests\ForwardTreatmentRequest;
 use Modules\MailManagement\Http\Requests\ValidateTreatmentRequest;
 use Modules\MailManagement\Http\Requests\MailComment\StoreMailCommentRequest;
 use Modules\MailManagement\Http\Requests\MailTreatment\StoreTreatmentRequest;
@@ -127,6 +129,74 @@ class MailTreatmentController extends Controller
         $mailtreatmentValidated = $this->treatment_service->validateTreatment($mail_treatment, $request->validated());
         return successResponse('Traitement validé avec succès.', new MailTreatmentResource($mailtreatmentValidated));
     }
+
+    /**
+     * @group Administrative Management - Traitement des Courriers
+     * @subgroup Mail Management
+     * Transmettre un traitement
+     *
+     * Transmet un courrier à un autre utilisateur.
+     *
+     * @authenticated
+     * @urlParam treatment string required L'UUID du traitement. Example: "96b5b5b0-5b5b-4b5b-8b5b-5b5b5b5b5b5b"
+     * @bodyParam validator_uuid string nullable L'UUID de l'utilisateur qui valide le traitement. Example: "96b5b5b0-5b5b-4b5b-8b5b-5b5b5b5b5b5b"
+     *
+     * @response 200 {
+     * "success": true,
+     * "message": "Traitement transmis pour validation."
+     * }
+     * @response 422 {
+     * "success": false,
+     * "message": "Erreur de validation",
+        * "errorsList": {
+        * .....
+        * }
+     * }
+     * @response 404 {
+     * "message": "Traitement non trouvé."
+     * }
+     */
+    public function forwardTreatment(ForwardTreatmentRequest $request, MailTreatment $treatment)
+    {
+        $validatedData = $request->validated();
+        $treatment = $this->treatment_service->forwardTreatment($treatment, $validatedData);
+        return successResponse('Traitement transmis pour validation.', new MailTreatmentResource($treatment));
+    }
+
+    /**
+     * @group Administrative Management - Traitement des Courriers
+     * @subgroup Mail Management
+     * Retourner un traitement
+     *
+     * Retourne un traitement spécifique.
+     *
+     * @authenticated
+     * @urlParam treatment string required L'UUID du traitement. Example: "96b5b5b0-5b5b-4b5b-8b5b-5b5b5b5b5b5b"
+     * @bodyParam comment string required Le compte-rendu de l'action de traitement. Example: "Le document a été validé et envoyé au service comptabilité pour archivage."
+     * @bodyParam attachments file[] nullable Un tableau de fichiers à joindre. Formats autorisés : PDF, DOC, DOCX, JPG, PNG. Taille max : 10MB par fichier.
+     *
+     * @response 200 {
+     * "success": true,
+     * "message": "Traitement retourné pour correction."
+     * }
+     * @response 422 {
+     * "success": false,
+     * "message": "Erreur de validation",
+     * "errorsList": {
+     * "comment": ["Le champ commentaire est obligatoire."]
+     * }
+     * }
+     * @response 404 {
+     * "message": "Traitement non trouvé."
+     * }
+     */
+    public function returnTreatment(ReturnTreatmentRequest $request, MailTreatment $treatment)
+    {
+        $validatedData = $request->validated();
+        $treatment = $this->treatment_service->returnTreatment($treatment, $validatedData);
+        return successResponse('Traitement retourné pour correction.', new MailTreatmentResource($treatment));
+    }
+
 
 
 }

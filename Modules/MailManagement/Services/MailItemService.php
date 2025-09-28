@@ -221,5 +221,31 @@ class MailItemService
         );
         return $mail->fresh(['document', 'attachments', 'sender', 'recipient', 'historyLogs', 'submittedBy']);
     }
-   
+
+    /**
+     * Clôture définitivement le cycle de traitement d'un courrier.
+     */
+    public function closeMail(MailItem $mail_item, array $data): MailItem
+    {
+        // Règle: On ne peut clôturer qu'un courrier dont le traitement est validé.
+        $hasValidatedTreatment = $mail_item->treatments()->where('status', 'validated')->exists();
+
+        if (!$hasValidatedTreatment) {
+            throw new \Exception("Le courrier ne peut pas être clôturé sans un traitement validé.");
+        }
+
+        $mail_item->update([
+            'status' => 'completed',
+            // On pourrait ajouter des infos sur la clôture ici
+        ]);
+
+        $this->history_log_service->logAction(
+            $mail_item, 
+            MailActionType::CLOSED->value, 
+            ['reason' => $data['reason'] ?? 'Traitement terminé.'],
+            "Le courrier a été clôturé."
+        );
+        
+        return $mail_item;
+    }
 }

@@ -61,6 +61,37 @@ class MailAssignmentService
         });
     }
 
+    public function forwardAssignment(MailAssignment $parentAssignment, array $data): MailAssignment
+    {
+        return DB::transaction(function () use ($parentAssignment, $data) {
+            // 1. Créer la nouvelle affectation "enfant"
+
+            $data['parent_id'] = $parentAssignment->id;
+            $childAssignment = $this->assignment_repository->create($data, $parentAssignment->mailItem);
+
+            // 2. Assigner les nouveaux employés/départements à l'affectation enfant
+            if (!empty($data['employees'])) {
+                $childAssignment->employees()->attach($data['employees']);
+            }
+            if (!empty($data['departments'])) {
+                $childAssignment->departments()->attach($data['departments']);
+            }
+            
+            // 3. Mettre à jour les statuts
+            $parentAssignment->update(['status' => 'in_progress']);
+            $parentAssignment->mailItem->update(['status' => 'in_progress']);
+            
+            // Charger les relations pour la notification et le log
+            $childAssignment->load(['employees', 'departments', 'mailItem']);
+
+            // 4. Notifier les nouveaux assignés et logger l'action
+            $this->sendAssignmentNotifications($childAssignment);
+            $this->logAssignmentForward($parentAssignment, $childAssignment);
+
+            return $childAssignment;
+        });
+    }
+
     public function updateAssignment(MailItem $mail, MailAssignment $assignment, array $data): MailAssignment
     {
 
@@ -259,6 +290,19 @@ class MailAssignmentService
         );
     }
 
+    private function logAssignmentForward(MailAssignment $parentAssignment, MailAssignment $childAssignment): void
+    {
+        $this->history_log_service->logAction(
+            $parentAssignment->mailItem,
+            MailActionType::FORWARDED->value,
+            [
+                'parent_assignment_id' => $parentAssignment->id,
+                'child_assignment_id' => $childAssignment->id,
+            ],
+            "Courrier transmis à {$childAssignment->assignedTo->full_name}."
+        );
+    }
+
     private function logAssignmentUpdate(MailAssignment $assignment): void
     {
         $employeesData = $assignment->employees()->get();
@@ -272,5 +316,12 @@ class MailAssignmentService
             "L'affectation a été mise à jour. Nouvel agent : {$assignedTo}."
         );
     }
+
+    public function reAssignMail(MailItem $mail, MailAssignment $assignment, array $data): MailAssignment
+    {
+        return $this->updateAssignment($mail, $assignment, $data);
+    }
+
+
 
 }

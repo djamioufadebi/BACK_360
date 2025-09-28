@@ -10,6 +10,8 @@ enum MailActionType: string
     case ARCHIVED = 'mail_archived';
     case DELETED = 'mail_deleted';
     case READ_STATUS_CHANGED = 'mail_read_status_changed';
+    case CLOSED = 'mail_closed';
+    case COMPLETED = 'mail_completed';
 
     case FORWARD_STORED = 'mail_forward_stored';
 
@@ -18,6 +20,10 @@ enum MailActionType: string
     case REASSIGNED = 'mail_reassigned';
     case UNASSIGNED = 'mail_unassigned';
     case ASSIGNMENT_UPDATED = 'mail_assignment_updated';
+
+    case TREATMENT_FORWARDED = 'mail_treatment_forwarded';
+    case TREATMENT_RETURNED = 'mail_treatment_returned';
+    case TREATMENT_VALIDATED = 'mail_treatment_validated';
 
     // Actions de traitement par l'utilisateur affecté
     case PROCESSING_STARTED = 'mail_processing_started';

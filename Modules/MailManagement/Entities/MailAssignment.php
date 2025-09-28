@@ -9,14 +9,16 @@ use Illuminate\Database\Eloquent\Model;
 use Modules\HRManagement\Entities\Employee;
 use Modules\HRManagement\Entities\Department;
 use Modules\MailManagement\Entities\MailItem;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+
 
 class MailAssignment extends Model
 {
     use HasFactory, HasUuid, TrackUser;
 
-    protected $fillable = ['mail_id', 'instructions', 'priority', 'status', 'deadline', 'scheduled_reminder_ids', 'action'];
+    protected $fillable = ['mail_id', 'instructions', 'priority', 'parent_id', 'status', 'deadline', 'scheduled_reminder_ids', 'action'];
 
     protected $casts = [
         'deadline' => 'datetime',
@@ -39,6 +41,22 @@ class MailAssignment extends Model
     public function editor()
     {
         return $this->belongsTo(User::class, 'updated_by');
+    }
+
+      /**
+     * Obtenir l'affectation parente (si elle existe).
+     */
+    public function parent(): BelongsTo
+    {
+        return $this->belongsTo(MailAssignment::class, 'parent_id');
+    }
+
+    /**
+     * Obtenir les affectations enfants (déléguées).
+     */
+    public function children(): HasMany
+    {
+        return $this->hasMany(MailAssignment::class, 'parent_id');
     }
 
     /**

@@ -36,7 +36,10 @@ class MailTreatmentService
         return DB::transaction(function () use ($mail_item, $data) {
             // Créer l'enregistrement du traitement
 
+
             $data['mail_item_id'] = $mail_item->id;
+
+
 
             $treatment = $this->mail_treatment_repository->create($data);
            
@@ -59,6 +62,13 @@ class MailTreatmentService
                  }
                  
              }
+
+             //mettre à jour le statut du courrier dès qu'il y a au moins un traitement
+            if ($mail_item->treatments()->count() > 0) {
+                $mail_item->update([
+                        'status' => 'in_progress',
+                ]);
+            }
 
             // Logger cette action dans l'historique global du courrier
             $this->history_log_service->logAction(
@@ -161,15 +171,56 @@ class MailTreatmentService
         });
     }
 
-    public function validateTreatment(MailTreatment $treatment): MailTreatment
+    /**
+     * Un agent transmet son traitement pour validation.
+     */
+    public function forwardTreatment(MailTreatment $treatment, array $data): MailTreatment
     {
-        // Mettre à jour le statut de l'affectation
+
         $treatment->update([
-            'status' => 'validated',
+            'status' => 'pending_validation',
+        ]);
+
+        $this->history_log_service->logAction(
+            $treatment->mailItem, 
+            MailActionType::TREATMENT_FORWARDED->value,
+            ['treatment_id' => $treatment->id],
+            "Le traitement a été transmis pour validation."
+        );
+
+        return $treatment;
+    }
+
+    /**
+     * Un supérieur retourne un traitement pour correction.
+     */
+    public function returnTreatment(MailTreatment $treatment, array $data): MailTreatment
+    {
+
+        $treatment->update(['status' => 'in_progress']); 
+
+        $this->history_log_service->logAction(
+            $treatment->mailItem, 
+            MailActionType::TREATMENT_RETURNED->value,
+            ['treatment_id' => $treatment->id, 'reason' => $data['comment']],
+            "Le traitement a été retourné pour correction."
+        );
+
+        return $treatment;
+    }
+
+    /**
+     * Un supérieur valide un traitement.
+     */
+    public function validateTreatment(MailTreatment $treatment): MailTreatment
+     {
+         // Mettre à jour le statut de l'affectation
+         $treatment->update([
+             'status' => 'validated',
             'is_validated' => true,
             'validated_by' => auth()->user()->id,
-            'validated_at' => now(),
-        ]);
+         'validated_at' => now(),
+         ]);
 
         // Mettre à jour le statut du courrier
         $treatment->mailItem->update([
@@ -178,12 +229,11 @@ class MailTreatmentService
             'treated_at' => now(),
         ]);
 
-        // Logger l'action
         $this->history_log_service->logAction(
-            $treatment->mailItem,
-            MailActionType::VALIDATED->value,
-            ['assignment_id' => $treatment->id],
-            "Le traitement a été validé par {$treatment->user->full_name}."
+        $treatment->mailItem, 
+        MailActionType::TREATMENT_VALIDATED->value, 
+        ['treatment_id' => $treatment->id], 
+        "Le traitement a été validé."
         );
         
         return $treatment->load('attachments', 'assignment');

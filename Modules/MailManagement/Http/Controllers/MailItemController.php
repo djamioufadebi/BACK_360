@@ -7,6 +7,7 @@ use Illuminate\Routing\Controller;
 use Modules\MailManagement\Entities\MailItem;
 use Symfony\Component\HttpFoundation\Response;
 use Modules\MailManagement\Services\MailItemService;
+use Modules\MailManagement\Http\Requests\CloseMailRequest;
 use Modules\MailManagement\Http\Requests\StoreMailItemRequest;
 use Modules\MailManagement\Http\Requests\UpdateMailItemRequest;
 use Modules\MailManagement\Transformers\MailItem\MailItemResource;
@@ -170,6 +171,21 @@ class MailItemController extends Controller
     {
         $mails = $this->mail_service->getAssignedMails();
         return successResponse('Liste des courriels affectés', MailItemResource::collection($mails));
+    }
+
+    /**
+     * Clôturer définitivement le traitement d'un courrier.
+     * @authenticated
+     * @urlParam uuid string required L'UUID du courriel. Exemple: 550e8400-e29b-41d4-a716-446655440000
+     * @bodyParam reason string nullable Motif de clôture. Exemple: Motif de clôture
+     * @response 200 { "success": true, "message": "Courriel clôturé avec succès" }
+     * @response 404 { "success": false, "message": "Courriel non trouvé." }
+     */
+    public function close(CloseMailRequest $request, MailItem $mail_item)
+    {
+        $validatedData = $request->validated();
+        $closedMail = $this->mail_service->closeMail($mail_item, $validatedData);
+        return successResponse('Le courrier a été clôturé avec succès.', new MailItemResource($closedMail));
     }
 
 }
