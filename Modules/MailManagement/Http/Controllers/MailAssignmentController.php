@@ -135,7 +135,7 @@ class MailAssignmentController extends Controller
 
 
     public function reassignment(MailItem $mail_item, MailAssignment $assignment){
-    
+        
     }
 
 }
