@@ -42,7 +42,13 @@ Route::prefix('v1')->middleware('auth:api')->group(function () {
         Route::apiResource('history-logs', MailHistoryLogController::class);
         Route::apiResource('assignments', MailAssignmentController::class);
 
+        //route pour soumettre le traitement à ....(à celui qui le lui a affecté)
+        Route::post('/reassignment', [MailAssignmentController::class, 'reassignment']);
+
         Route::apiResource('treatments', MailTreatmentController::class);
+
+
+        //
 
     });
 

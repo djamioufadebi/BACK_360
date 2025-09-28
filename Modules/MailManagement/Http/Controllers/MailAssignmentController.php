@@ -133,4 +133,9 @@ class MailAssignmentController extends Controller
         return successResponse('Liste des affectations', MailAssignmentResource::collection($assignments));
     }
 
+
+    public function reassignment(MailItem $mail_item, MailAssignment $assignment){
+    
+    }
+
 }

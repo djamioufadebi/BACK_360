@@ -9,15 +9,13 @@ use Modules\MailManagement\Entities\MailTreatment;
 use Modules\MailManagement\Transformers\MailTreatmentResource;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Modules\MailManagement\Repositories\Contracts\MailTreatmentInterface;
-use Modules\MailManagement\Transformers\MailTreatmentAttachmentResource;
 
 class MailTreatmentRepository implements MailTreatmentInterface
 {
     use DynamicQueryTrait;
     public function all(Request $request, MailItem $mail_item) :AnonymousResourceCollection
     {
-        $query = MailTreatment::with([ 'assignment.employees', 'assignment.departments', 'attachments'])
-            ->orderBy($request->input('sort', 'created_at'), $request->input('order', 'desc'))->get();
+        $query = MailTreatment::orderBy($request->input('sort', 'created_at'), $request->input('order', 'desc'))->get();
        
        return MailTreatmentResource::collection($query->paginate($request->input('per_page', 10)));
     }
