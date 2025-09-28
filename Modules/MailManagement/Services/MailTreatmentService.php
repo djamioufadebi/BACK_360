@@ -3,7 +3,9 @@
 namespace Modules\MailManagement\Services;
 
 use Illuminate\Http\Request;
+use App\Traits\DynamicQueryTrait;
 use Illuminate\Support\Facades\DB;
+use Modules\MailManagement\Entities\MailItem;
 use Modules\MailManagement\Enums\MailActionType;
 use Modules\MailManagement\Entities\MailTreatment;
 use Modules\MailManagement\Entities\MailAssignment;
@@ -15,28 +17,28 @@ use Modules\MailManagement\Repositories\Eloquent\MailTreatmentRepository;
 
 class MailTreatmentService 
 {
+    use DynamicQueryTrait;
     public function __construct(protected MailTreatmentRepository $mail_treatment_repository, protected MailHistoryLogService $history_log_service, protected DocumentService $document_service) {}
 
     /**
      * Récupère tous les traitements d'un courrier
      *
-     * @param MailAssignment $assignment
+     * @param MailItem $mail_item
      * @return AnonymousResourceCollection
      */
-    public function getAllMailTreatment(Request $request, MailAssignment $assignment) :AnonymousResourceCollection
+    public function getAllMailTreatment(Request $request, MailItem $mail_item) :AnonymousResourceCollection
     {
-        return $this->mail_treatment_repository->all($request, $assignment);
+        return $this->mail_treatment_repository->all($request, $mail_item);
     }
 
-    public function storeTreatment(MailAssignment $assignment, array $data)
+    public function storeTreatment(MailItem $mail_item, array $data)
     {
-        return DB::transaction(function () use ($assignment, $data) {
+        return DB::transaction(function () use ($mail_item, $data) {
             // Créer l'enregistrement du traitement
 
-            $data['mail_assignment_id'] = $assignment->id;
+            $data['mail_item_id'] = $mail_item->id;
 
             $treatment = $this->mail_treatment_repository->create($data);
-
            
              // Gérer les pièces jointes si elles existent
              $attachmentCount = 0;
@@ -60,11 +62,11 @@ class MailTreatmentService
 
             // Logger cette action dans l'historique global du courrier
             $this->history_log_service->logAction(
-                $assignment->mailItem,
+                $mail_item,
                 MailActionType::TREATMENT_STORED->value,
                 [
                     'treatment_id' => $treatment->id,
-                    'assignment_id' => $assignment->id,
+                    'mail_item_id' => $mail_item->id,
                     'attachments_added' => $attachmentCount,
                 ],
                 "Nouveau traitement ajouté par " . auth()->user()->first_name . " avec {$attachmentCount} pièce(s) jointe(s)."
@@ -79,8 +81,7 @@ class MailTreatmentService
 
         return DB::transaction(function () use ($treatment, $data) {
 
-                $data['mail_id'] = $treatment->mail_id;
-                $data['mail_assignment_id'] = $treatment->mail_assignment_id;
+                $data['mail_item_id'] = $treatment->mail_item_id;
 
                 $this->mail_treatment_repository->update($treatment, $data);
 
@@ -129,7 +130,7 @@ class MailTreatmentService
         return $this->mail_treatment_repository->showTreatment($treatment);
     }
 
-    public function destroyTreatment(MailTreatment $treatment): MailTreatment
+    public function destroyTreatment(MailTreatment $treatment): bool
     {
 
         return DB::transaction(function () use ($treatment) {
@@ -156,7 +157,7 @@ class MailTreatmentService
                 ],
                 "Commentaire supprimé par {$treatment->user->first_name} {$treatment->user->last_name}."
             );
-            return $treatment;
+            return true;
         });
     }
 

@@ -37,11 +37,6 @@ class MailAttachment extends Model
         return $this->belongsTo(User::class, 'updated_by');
     }
 
-    public function document(): MorphMany
-    {
-        return $this->morphMany(Document::class, 'target');
-    }
-
     /**
      * Obtenir le nom de la colonne pour la résolution implicite du modèle de route.
      * C'est la méthode clé pour le Route Model Binding par UUID.

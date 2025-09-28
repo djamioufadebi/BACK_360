@@ -73,7 +73,7 @@ class StoreDepartmentRequest extends FormRequest
             'description' => 'nullable|string',
             'code' => 'required|string|max:100|unique:departments,code',
             'parent_id' => 'nullable|exists:departments,id',
-            'responsible_id' => 'required|exists:employees,id',
+            'responsible_id' => 'nullable|exists:employees,id',
         ];
     }
 

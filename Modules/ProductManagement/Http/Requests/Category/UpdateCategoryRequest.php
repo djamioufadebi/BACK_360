@@ -18,18 +18,14 @@ class UpdateCategoryRequest extends FormRequest
     {
         $parent_id_from_request = $this->input('parent_id');
 
-        // Seulement si parent_id est fourni et est une chaîne (potentiellement un UUID)
         if ($parent_id_from_request !== null && is_string($parent_id_from_request)) {
 
-            // Cherche la catégorie par son UUID
             $category = Category::where('uuid', $parent_id_from_request)->first();
             if ($category) {
-                // Si la catégorie est trouvée
                 $this->merge([
                     'parent_id' => $category->id,
                 ]);
             } else {
-                // Si l'UUID n'existe pas dans la base de données,
                 $this->merge([
                     'parent_id' => 0,
                 ]);
@@ -40,8 +36,6 @@ class UpdateCategoryRequest extends FormRequest
     public function rules(): array
     {
         $category = $this->route('category');
-        // Si $product est null (par exemple, pendant la génération de documentation),
-        // $ignoreId sera null, ce qui est géré correctement par Rule::unique()->ignore().
         $ignore_id = $category ? $category->id : null;
 
         return [
@@ -57,11 +51,10 @@ class UpdateCategoryRequest extends FormRequest
             'parent_id' => [
                 'nullable',
                 'integer',
-                'exists:categories,id', // Le parent_id doit exister dans la table categories
-                // Règle personnalisée pour empêcher les boucles récursives
+                'exists:categories,id',
                 function ($attribute, $value, $fail) use ($ignore_id) {
                     if ($value === null) {
-                        return; // Si pas de parent, pas de problème
+                        return;
                     }
 
                     if ((int) $value === $ignore_id) {
@@ -109,13 +102,11 @@ class UpdateCategoryRequest extends FormRequest
     {
         while ($parent_uuid) {
             if ($parent_uuid === $current_uuid) {
-                // boucle détectée
                 return true;
             }
 
             $parent = Category::where('uuid', $parent_uuid)->first();
             if (!$parent) break;
-            // remonter à l’ancêtre suivant
             $parent_uuid = $parent->parent_id;
         }
 

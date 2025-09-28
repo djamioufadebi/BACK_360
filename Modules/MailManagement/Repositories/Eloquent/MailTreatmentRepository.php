@@ -3,25 +3,23 @@
 namespace Modules\MailManagement\Repositories\Eloquent;
 
 use Illuminate\Http\Request;
+use App\Traits\DynamicQueryTrait;
+use Modules\MailManagement\Entities\MailItem;
 use Modules\MailManagement\Entities\MailTreatment;
-use Modules\MailManagement\Entities\MailAssignment;
 use Modules\MailManagement\Transformers\MailTreatmentResource;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Modules\MailManagement\Repositories\Contracts\MailTreatmentInterface;
+use Modules\MailManagement\Transformers\MailTreatmentAttachmentResource;
 
 class MailTreatmentRepository implements MailTreatmentInterface
 {
-    public function all(Request $request, MailAssignment $assignment) :AnonymousResourceCollection
+    use DynamicQueryTrait;
+    public function all(Request $request, MailItem $mail_item) :AnonymousResourceCollection
     {
         $query = MailTreatment::with([ 'assignment.employees', 'assignment.departments', 'attachments'])
-            ->orderBy($request->input('sort', 'created_at'), $request->input('order', 'desc'));
-        $query->where('mail_assignment_id', $assignment->id);
-        if ($request->has('search')) {
-            $query->whereHas('mailItem', function ($q) use ($request) {
-                $q->where('subject', 'like', '%' . $request->search . '%');
-            });
-        }
-        return MailTreatmentResource::collection($query->paginate($request->input('per_page', 10)));
+            ->orderBy($request->input('sort', 'created_at'), $request->input('order', 'desc'))->get();
+       
+       return MailTreatmentResource::collection($query->paginate($request->input('per_page', 10)));
     }
 
     public function findById(int $id): MailTreatment
@@ -69,7 +67,8 @@ class MailTreatmentRepository implements MailTreatmentInterface
 
     public function destroy(MailTreatment $treatment): bool
     {
-        return $treatment->delete();
+        $treatment->delete();
+        return true;
     }
 
 }

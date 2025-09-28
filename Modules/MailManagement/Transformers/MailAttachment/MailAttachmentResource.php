@@ -22,7 +22,6 @@ class MailAttachmentResource extends JsonResource
             'uuid' => $this->uuid,
             'mail_id' => $this->mail_id,
             'mail' => MailItemResource::make($this->whenLoaded('mail')),
-            'document' => DocumentResource::make($this->whenLoaded('document')),
             'file_path' => $this->file_path,
             'file_name' => $this->file_name,
             'file_type' => $this->file_type,

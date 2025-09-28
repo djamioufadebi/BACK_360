@@ -61,4 +61,6 @@ class MailAssignment extends Model
     {
         return 'uuid';
     }
+
+    
 }

@@ -27,6 +27,11 @@ class MailItemService
         return $this->mail_repository->all($request);
     }
 
+    public function getAssignedMails()
+    {
+        return $this->mail_repository->getAssignedMailItems();
+    }
+
     protected function getPresidentAndPresidentInterimIds(): array
     {
         $presidentAndPresidentInterimIds = User::role(['president', 'interim-president'])->pluck('id')->toArray();
@@ -182,6 +187,7 @@ class MailItemService
             return $mail_item->fresh(['document', 'attachments', 'sender', 'recipient', 'historyLogs', 'submittedBy']);
         });
     }
+    
     public function disableMail(MailItem $mail): MailItem
     {
         if($mail->is_active) {

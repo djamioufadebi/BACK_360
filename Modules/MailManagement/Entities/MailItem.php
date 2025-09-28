@@ -112,6 +112,7 @@ class MailItem extends Model
         return $this->belongsTo(Employee::class, 'assigne_to_id');
     }
 
+
     public function document(): MorphMany
     {
         return $this->morphMany(Document::class, 'target');

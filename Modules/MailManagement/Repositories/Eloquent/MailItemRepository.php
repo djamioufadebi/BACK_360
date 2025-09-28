@@ -15,6 +15,8 @@ use Modules\MailManagement\Entities\MailHistoryLog;
 use Modules\FileManagement\Services\DocumentService;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
+use Illuminate\Support\Facades\Auth;
+use Modules\MailManagement\Entities\Assignable;
 use Modules\MailManagement\Transformers\MailItem\MailItemResource;
 use Modules\MailManagement\Repositories\Contracts\MailItemInterface;
 
@@ -26,6 +28,7 @@ class MailItemRepository implements MailItemInterface
 
     public function all(Request $request): AnonymousResourceCollection
     {
+        //En fonction de l'utilisateur connecté, on récupère les courriers qui lui sont assignés
         $query = MailItem::with(['sender', 'recipient', 'attachments', 'historyLogs', 'document'])->orderBy('created_at', 'desc');
 
         // Définir les colonnes recherchables
@@ -64,9 +67,32 @@ class MailItemRepository implements MailItemInterface
         return MailItemResource::collection($mails);
     }
 
+    public function getAssignedMailItems(): AnonymousResourceCollection
+    {
+        $user = Auth::user();
+        $mailAssignmentIds = Assignable::query()
+            ->where('assignable_id', $user->target->id)
+            ->where('assignable_type', Employee::class)
+            ->pluck('mail_assignment_id')
+            ->unique();
+
+        $mailIds = MailAssignment::query()
+            ->whereIn('id', $mailAssignmentIds)
+            ->pluck('mail_id')
+            ->unique();
+
+        $mails = MailItem::
+            whereIn('id', $mailIds)
+            ->orderByDesc('created_at')
+            ->get();
+
+
+        return MailItemResource::collection($mails);
+    }
+
     public function findById(int $id): ?MailItem
     {
-        return MailItem::with(['sender', 'recipient', 'attachments' , 'assignments', 'historyLogs', 'document', 'assignee'])->find($id);
+        return MailItem::with(['sender', 'recipient', 'attachments', 'assignments', 'historyLogs', 'document', 'assignee'])->find($id);
     }
 
     public function findEmployeeById(int $id): ?Employee
@@ -87,7 +113,7 @@ class MailItemRepository implements MailItemInterface
                         'file_name' => $document->document_title,
                         'file_type' => $document->document_type,
                         'file_size' => $document->document_size,
-                        ]);
+                    ]);
                 }
             }
             return $mailItem->fresh(['document', 'attachments', 'sender', 'recipient', 'historyLogs', 'assignee']);
@@ -102,14 +128,14 @@ class MailItemRepository implements MailItemInterface
 
             // Gestion du document
             $existingDocument = $mailItem->document()->first();
-            
+
             if (isset($data['attachments']) && $data['attachments']) {
-                foreach ($data['attachments'] as $attachment) {    
+                foreach ($data['attachments'] as $attachment) {
                     $document = $this->document_service->updateDocument(
-                        $existingDocument,  
-                        $mailItem,      
-                        $attachment,  
-                        'mail_items_attachments'  
+                        $existingDocument,
+                        $mailItem,
+                        $attachment,
+                        'mail_items_attachments'
                     );
                     MailAttachment::create([
                         'mail_id' => $mailItem->id,
@@ -117,11 +143,11 @@ class MailItemRepository implements MailItemInterface
                         'file_name' => $document->document_title,
                         'file_type' => $document->document_type,
                         'file_size' => $document->document_size,
-                        ]);
+                    ]);
                 }
             } elseif ($existingDocument) {
                 $this->document_service->deleteDocument($existingDocument, 'mail_items_attachments');
-                MailAttachment::where('mail_id', $mailItem->id)->delete(); 
+                MailAttachment::where('mail_id', $mailItem->id)->delete();
             }
 
             return $mailItem->fresh(['attachments', 'sender', 'recipient', 'historyLogs', 'document', 'assignee']);
@@ -158,7 +184,7 @@ class MailItemRepository implements MailItemInterface
     {
         $mailItem = MailItem::with(['attachments', 'historyLogs', 'sender', 'recipient', 'document', 'assignee'])
             ->where('reference_code', $referenceCode)->first();
-        
+
         return $mailItem->fresh(['attachments', 'sender', 'recipient', 'historyLogs', 'document', 'assignee']);
     }
 
@@ -183,6 +209,4 @@ class MailItemRepository implements MailItemInterface
         }
         return $contact;
     }
-
-   
 }

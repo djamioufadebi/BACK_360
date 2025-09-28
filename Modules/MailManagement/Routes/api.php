@@ -29,6 +29,9 @@ Route::prefix('v1')->middleware('auth:api')->group(function () {
     // Route de base pour la ressource MailItem
     Route::apiResource('mail-items', MailItemController::class);
 
+        //Reciupérer les mails affectué d'un utilisateurs
+        Route::get('assigned', [MailItemController::class, 'getAssignedMailItems']);
+
     // Routes pour les actions spécifiques sur UN courrier
     Route::prefix('mail-items/{mail_item}')->name('mail-items.')->group(function() {
         Route::put('submit', [MailItemController::class, 'submit'])->name('submit');
@@ -38,15 +41,13 @@ Route::prefix('v1')->middleware('auth:api')->group(function () {
         // Ressources imbriquées appartenant à UN courrier
         Route::apiResource('history-logs', MailHistoryLogController::class);
         Route::apiResource('assignments', MailAssignmentController::class);
+
+        Route::apiResource('treatments', MailTreatmentController::class);
+
     });
 
     Route::get('mail-items/assignments/all', [MailAssignmentController::class, 'getAllMailAssignments']);
     
-    // Routes pour les actions spécifiques sur UNE affectation
-    Route::prefix('mail-assignments/{assignment}')->group(function () {
-       
-        Route::apiResource('treatments', MailTreatmentController::class)->scoped();
-    });
 
     // Routes pour les actions spécifiques sur UN traitement/commentaire
     Route::prefix('mail-treatments/{treatment}')->group(function () {

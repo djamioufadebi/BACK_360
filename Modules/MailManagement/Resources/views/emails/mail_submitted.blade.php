@@ -22,7 +22,7 @@
     <div class="container">
     <h2>Bonjour {{ $user->first_name . ' ' . $user->last_name }},</h2>
     <p>
-        Un nouveau courrier vient d'être soumis par {{ $mail_item->submitted_by->first_name . ' ' . $mail_item->submitted_by->last_name }}.
+        Un nouveau courrier vient d'être soumis.
     </p>
     
     <ul>

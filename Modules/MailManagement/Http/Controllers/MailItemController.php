@@ -160,4 +160,16 @@ class MailItemController extends Controller
         return successResponse($customMessage);
     }
 
+    /**
+     * Obtenir les courriels affectés à un utilisateur
+     * @authenticated
+     * @response 200 { "success": true, "message": "Liste des courriels affectés", "data": {...} }
+     * @response 404 { "success": false, "message": "Aucun courriel trouvé." }
+     */
+    public function getAssignedMailItems()
+    {
+        $mails = $this->mail_service->getAssignedMails();
+        return successResponse('Liste des courriels affectés', MailItemResource::collection($mails));
+    }
+
 }

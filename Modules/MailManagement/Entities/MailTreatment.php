@@ -36,6 +36,11 @@ class MailTreatment extends Model
         return $this->hasMany(MailTreatmentAttachment::class, 'mail_treatment_id');
     }
 
+    public function document(): BelongsTo
+    {
+        return $this->belongsTo(Document::class, 'document_id');
+    }
+    
     public function getRouteKeyName(): string
     {
         return 'uuid';

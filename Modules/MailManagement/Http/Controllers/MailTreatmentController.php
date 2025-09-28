@@ -4,7 +4,9 @@ namespace Modules\MailManagement\Http\Controllers;
 
 use Illuminate\Http\Request;
 use Illuminate\Routing\Controller;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Contracts\Support\Renderable;
+use Modules\MailManagement\Entities\MailItem;
 use Modules\MailManagement\Entities\MailTreatment;
 use Modules\MailManagement\Entities\MailAssignment;
 use Modules\MailManagement\Services\MailTreatmentService;
@@ -30,9 +32,9 @@ class MailTreatmentController extends Controller
      * @authenticated
      * @urlParam assignment string required L'UUID de l'affectation. Exemple: "550e8400-e29b-41d4-a716-446655440000"
      */
-    public function index(Request $request, MailAssignment $assignment)
+    public function index(Request $request, MailItem $mail_item)
     {
-        $treatments = $this->treatment_service->getAllMailTreatment($request, $assignment);
+        $treatments = $this->treatment_service->getAllMailTreatment($request, $mail_item);
         return successResponse('Liste des traitements', MailTreatmentResource::collection($treatments));
     }
 
@@ -62,33 +64,13 @@ class MailTreatmentController extends Controller
      * "message": "Affectation non trouvée."
      * }
      */
-    public function store(MailAssignment $assignment, StoreTreatmentRequest $request)
+    public function store(StoreTreatmentRequest $request, MailItem $mail_item)
     {
-        $treatment = $this->treatment_service->storeTreatment($assignment, $request->validated());
+        
+        $treatment = $this->treatment_service->storeTreatment($mail_item, $request->validated());
         return successResponse('Le traitement du courrier a été enregistré.', new MailTreatmentResource($treatment));
     }
 
-    /**
-     * @group Administrative Management - Traitement des Courriers
-     * @subgroup Mail Management
-     * Afficher un traitement
-     *
-     * Affiche un traitement spécifique.
-     *
-     * @authenticated
-     * @urlParam treatment string required L'UUID du traitement. Example: "96b5b5b0-5b5b-4b5b-8b5b-5b5b5b5b5b5b"
-     * @response 200 {
-     * "success": true,
-     * "message": "Le traitement a été affiché."
-     * }
-     * @response 404 {
-     * "message": "Traitement non trouvé."
-     * }
-     */
-    public function show(MailTreatment $mail_treatment)
-    {
-        return successResponse('Le traitement a été affiché.', new MailTreatmentResource($mail_treatment));
-    }
 
     /**
      * @group Administrative Management - Traitement des Courriers

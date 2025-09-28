@@ -2,12 +2,13 @@
 
 namespace Modules\HRManagement\Http\Requests\Department;
 
+use Illuminate\Validation\Rule;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Foundation\Http\FormRequest;
+use Modules\HRManagement\Entities\Employee;
+use Modules\HRManagement\Entities\Department;
 use Illuminate\Contracts\Validation\Validator;
 use Illuminate\Http\Exceptions\HttpResponseException;
-use Illuminate\Validation\Rule;
-use Modules\HRManagement\Entities\Department;
-use Illuminate\Support\Facades\Log;
 
 class UpdateDepartmentRequest extends FormRequest
 {
@@ -19,6 +20,8 @@ class UpdateDepartmentRequest extends FormRequest
     protected function prepareForValidation()
     {
         $parent_uuid_from_request = $this->input('parent_uuid');
+
+        $responsible_uuid_from_request = $this->input('responsible_uuid');
 
 
         // Seulement si parent_id est fourni et est une chaîne (potentiellement un UUID)
@@ -41,6 +44,25 @@ class UpdateDepartmentRequest extends FormRequest
             }
 
             Log::info('Parent department found: ' . $department);
+        }
+
+           // Seulement si parent_id est fourni et est une chaîne (potentiellement un UUID)
+           if ($responsible_uuid_from_request !== null && is_string($responsible_uuid_from_request)) {
+
+            // Cherche le département par son UUID
+            $employee = Employee::where('uuid', $responsible_uuid_from_request)->first();
+            
+            if ($employee) {
+                // Si le département est trouvée
+                $this->merge([
+                    'responsible_id' => $employee->id,
+                ]);
+            } else {
+                // Si l'UUID n'existe pas dans la base de données,
+                $this->merge([
+                    'responsible_id' => 0,
+                ]);
+            }
         }
     }
 
@@ -88,6 +110,7 @@ class UpdateDepartmentRequest extends FormRequest
                     }
                 },
             ],
+            'responsible_id' => 'nullable|exists:employees,id',
         ];
     }
 

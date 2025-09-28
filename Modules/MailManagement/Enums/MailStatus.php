@@ -9,7 +9,6 @@ class MailStatus
     const assigned = 'assigned';
     const in_progress = 'in_progress';
     const completed = 'completed';
-    const canceled = 'canceled';
 
     public static function toArray()
     {
@@ -19,7 +18,6 @@ class MailStatus
             self::assigned => 'Affecté',
             self::in_progress => 'En cours',
             self::completed => 'Completé',
-            self::canceled => 'Annulé',
         ];
     }   
 
