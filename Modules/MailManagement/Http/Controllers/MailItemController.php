@@ -179,7 +179,7 @@ class MailItemController extends Controller
      * Clôturer définitivement le traitement d'un courrier.
      * @authenticated
      * @urlParam uuid string required L'UUID du courriel. Exemple: 550e8400-e29b-41d4-a716-446655440000
-     * @bodyParam reason string nullable Motif de clôture. Exemple: Motif de clôture
+     * @bodyParam decision string nullable Décision sur le courriel. 
      * @response 200 { "success": true, "message": "Courriel clôturé avec succès" }
      * @response 404 { "success": false, "message": "Courriel non trouvé." }
      */
@@ -187,35 +187,32 @@ class MailItemController extends Controller
     {
         $validatedData = $request->validated();
         $closedMail = $this->mail_service->closeMail($mail_item, $validatedData);
-        return successResponse('Le courrier a été clôturé avec succès.', new MailItemResource($closedMail));
+        return successResponse('Le courriel a été clôturé avec succès.', new MailItemResource($closedMail));
     }
 
 
         /**
      * @group Administrative Management - Traitement des Courriers
      * @subgroup Mail Management
-     * Retourner un traitement
+     * Retourner un courriel pour correction
      *
-     * Retourne un traitement spécifique.
+     * Retourne un courriel pour correction.
      *
      * @authenticated
-     * @urlParam treatment string required L'UUID du traitement. Example: "96b5b5b0-5b5b-4b5b-8b5b-5b5b5b5b5b5b"
-     * @bodyParam comment string required Le compte-rendu de l'action de traitement. Example: "Le document a été validé et envoyé au service comptabilité pour archivage."
-     * @bodyParam attachments file[] nullable Un tableau de fichiers à joindre. Formats autorisés : PDF, DOC, DOCX, JPG, PNG. Taille max : 10MB par fichier.
+     * @urlParam uuid string required L'UUID du courriel. Example: "96b5b5b0-5b5b-4b5b-8b5b-5b5b5b5b5b5b"
+     * @bodyParam decision string required Le compte-rendu de l'action de traitement. Example: "Le document a été validé et envoyé au service comptabilité pour archivage."
      *
      * @response 200 {
      * "success": true,
-     * "message": "Traitement retourné pour correction."
+     * "message": "Courriel retourné pour correction."
      * }
      * @response 422 {
      * "success": false,
-     * "message": "Erreur de validation",
-     * "errorsList": {
-     * "comment": ["Le champ commentaire est obligatoire."]
-     * }
+     * "message": "Erreur de validation"
      * }
      * @response 404 {
-     * "message": "Traitement non trouvé."
+     * "success": false,
+     * "message": "Courriel non trouvé."
      * }
      */
     public function return(ReturnMailRequest $request, MailItem $mail_item)

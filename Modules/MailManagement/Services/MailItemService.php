@@ -227,26 +227,24 @@ class MailItemService
      */
     public function closeMail(MailItem $mail_item, array $data): MailItem
     {
-        // Règle: On ne peut clôturer qu'un courrier dont le traitement est validé.
-        $hasValidatedTreatment = $mail_item->treatments()->where('status', 'validated')->exists();
 
-        if (!$hasValidatedTreatment) {
-            throw new \Exception("Le courrier ne peut pas être clôturé sans un traitement validé.");
-        }
+        $decision = $data['decision'];
 
         $mail_item->update([
             'status' => 'completed',
-            // On pourrait ajouter des infos sur la clôture ici
+            'decision' => $decision,
         ]);
 
         $this->history_log_service->logAction(
             $mail_item, 
             MailActionType::CLOSED->value, 
-            ['reason' => $data['reason'] ?? 'Traitement terminé.'],
+            ['reason' => $decision,
+            "clôturé par " . auth()->user()->first_name . " " . auth()->user()->last_name,
+            'clôturé le ' . now()->format('Y-m-d H:i:s')],
             "Le courrier a été clôturé."
         );
         
-        return $mail_item;
+        return $mail_item->fresh(['document', 'attachments', 'sender', 'recipient', 'historyLogs', 'submittedBy']);
     }
 
 
@@ -254,10 +252,13 @@ class MailItemService
     {
 
         return DB::transaction(function () use ($mailItem, $data) {
-            $reason = $data['reason'];
+            $decision = $data['decision'];
 
-            // Mettre à jour le statut du courrier principal
-            $mailItem->update(['status' => 'in_progress']);
+            // Mettre à jour le courrier
+            $mailItem->update([
+                'status' => 'in_progress',
+                'decision' => $decision
+            ]); 
 
             // Mettre à jour le statut de la dernière affectation active
             $activeAssignment = $mailItem->assignments()->where('status', '!=', 'completed')->latest()->first();
@@ -269,15 +270,12 @@ class MailItemService
             $this->history_log_service->logAction(
                 $mailItem, 
                 MailActionType::RETURNED_FOR_CORRECTION->value, 
-                ['reason' => $reason],
+                ['decision' => $decision],
                 "Courrier retourné pour correction."
             );
-        
+    
 
-            // Notifier les personnes concernées
-            //$this->sendReturnNotification($mailItem, $reason);
-
-            return $mailItem;
+            return $mailItem->fresh(['document', 'attachments', 'sender', 'recipient', 'historyLogs', 'submittedBy']);
         });
     }
 

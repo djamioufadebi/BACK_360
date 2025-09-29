@@ -14,14 +14,14 @@ class CloseMailRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'reason' => 'nullable|string',
+            'decision' => 'nullable|string',
         ];
     }
 
     public function messages(): array
     {
         return [
-            'reason.string' => 'Le champ raison doit être une chaîne de caractères.',
+            'decision.string' => 'Le champ décision doit être une chaîne de caractères.',
         ];
     }
 }
