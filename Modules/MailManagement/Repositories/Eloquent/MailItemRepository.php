@@ -6,18 +6,19 @@ use Illuminate\Http\Request;
 use App\Traits\DynamicQueryTrait;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Auth;
 use Modules\HRManagement\Entities\Employee;
 use Modules\MailManagement\Entities\Contact;
 use Modules\MailManagement\Entities\MailItem;
+use Modules\MailManagement\Entities\Assignable;
 use Modules\MailManagement\Entities\MailAssignment;
 use Modules\MailManagement\Entities\MailAttachment;
 use Modules\MailManagement\Entities\MailHistoryLog;
 use Modules\FileManagement\Services\DocumentService;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
-use Illuminate\Support\Facades\Auth;
-use Modules\MailManagement\Entities\Assignable;
 use Modules\MailManagement\Transformers\MailItem\MailItemResource;
+use Modules\MailManagement\Transformers\MailItem\MailListResource;
 use Modules\MailManagement\Repositories\Contracts\MailItemInterface;
 
 class MailItemRepository implements MailItemInterface
@@ -29,8 +30,7 @@ class MailItemRepository implements MailItemInterface
     public function all(Request $request): AnonymousResourceCollection
     {
         //En fonction de l'utilisateur connecté, on récupère les courriers qui lui sont assignés
-        $query = MailItem::with(['assignments', 'assignments.employees', 'assignments.departments'])
-            ->orderBy('created_at', 'desc');
+        $query = MailItem::orderBy('created_at', 'desc');
 
         // Définir les colonnes recherchables
         $searchableColumns = [
@@ -65,7 +65,7 @@ class MailItemRepository implements MailItemInterface
             Log::warning('Aucune donnée de courriel trouvée avec les filtres appliqués.');
         }
 
-        return MailItemResource::collection($mails);
+        return MailListResource::collection($mails);
     }
 
     public function getAssignedMailItems(): AnonymousResourceCollection
@@ -88,7 +88,7 @@ class MailItemRepository implements MailItemInterface
             ->get();
 
 
-        return MailItemResource::collection($mails);
+        return MailListResource::collection($mails);
     }
 
     public function findById(int $id): ?MailItem
@@ -210,4 +210,6 @@ class MailItemRepository implements MailItemInterface
         }
         return $contact;
     }
+
+    
 }
