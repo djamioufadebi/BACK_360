@@ -97,15 +97,8 @@ class Invoice extends Model
     public function contact() 
     {
         // On spécifie la clé étrangère 'contact_id'
-        return $this->belongsTo(Contact::class, 'contact_id');
+        return $this->belongsTo(Contact::class, 'client_id');
     }
-
-
-    // public function order()
-    // {
-    //     return $this->belongsTo(Order::class);
-    // }
-
 
     public function cash_box()
     {
