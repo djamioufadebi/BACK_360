@@ -2,10 +2,11 @@
 
 namespace Modules\InvoiceManagement\Http\Requests;
 
-use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Foundation\Http\FormRequest;
+use Modules\MailManagement\Entities\Contact;
 use Modules\ClientManagement\Entities\Client;
 use Modules\ProductManagement\Entities\Product;
+use Illuminate\Database\Eloquent\ModelNotFoundException;
 
 class StoreAdminProformaRequest extends FormRequest
 {
@@ -16,7 +17,7 @@ class StoreAdminProformaRequest extends FormRequest
 
     protected function prepareForValidation()
     {
-        $client_id = Client::where('uuid', $this->input('client_uuid'))->value('id');
+        $client_id = Contact::where('uuid', $this->input('client_uuid'))->value('id');
         if(!$client_id){
             throw new ModelNotFoundException("Client non trouvé");
         }
@@ -65,7 +66,7 @@ class StoreAdminProformaRequest extends FormRequest
     {
         return [
             //'date_proforma' => 'required',
-            'client_id' => 'required|integer|exists:clients,id',
+            'client_id' => 'required|integer|exists:contacts,id',
             'notes' => 'nullable',
             'subject' => 'nullable',
             'condition_payment' => 'nullable',

@@ -2,12 +2,13 @@
 
 namespace Modules\InvoiceManagement\Http\Requests;
 
-use Illuminate\Database\Eloquent\ModelNotFoundException;
-use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Support\Facades\Log;
-use Modules\ClientManagement\Entities\Client;
+use Illuminate\Foundation\Http\FormRequest;
 use Modules\OrderManagement\Entities\Order;
+use Modules\MailManagement\Entities\Contact;
+use Modules\ClientManagement\Entities\Client;
 use Modules\ProductManagement\Entities\Product;
+use Illuminate\Database\Eloquent\ModelNotFoundException;
 
 class DeliveryNoteRequest extends FormRequest
 {
@@ -18,7 +19,7 @@ class DeliveryNoteRequest extends FormRequest
 
     protected function prepareForValidation()
     {
-        $client_id = Client::where('uuid', $this->input('client_uuid'))->value('id');
+        $client_id = Contact::where('uuid', $this->input('client_uuid'))->value('id');
         if (!$client_id) {
             throw new ModelNotFoundException("Client non trouvé");
         }
@@ -80,7 +81,7 @@ class DeliveryNoteRequest extends FormRequest
     {
         return [
             'delivery_note_date' => 'required',
-            'client_id' => 'required|integer|exists:clients,id',
+            'client_id' => 'required|integer|exists:contacts,id',
            // 'order_id' => 'nullable|integer|exists:orders,id',
             'comment' => 'nullable',
             'country' => 'required|string',

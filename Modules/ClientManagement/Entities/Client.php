@@ -13,7 +13,7 @@ class Client extends Model
     use HasFactory, HasUuid, TrackUser;
 
     // Dire à ce modèle d'utiliser la table 'contacts'
-    protected $table = 'contacts';
+    // protected $table = 'contacts';
 
     /**
      * fillable
@@ -46,21 +46,21 @@ class Client extends Model
     }
 
     // S'assurer que chaque requête sur ce modèle filtre par type 'CLIENT'
-    protected static function booted()
-    {
-        static::addGlobalScope('client', function (Builder $builder) {
-            $builder->where('type', 'CLIENT');
-        });
-    }
+    // protected static function booted()
+    // {
+    //     static::addGlobalScope('client', function (Builder $builder) {
+    //         $builder->where('type', 'CLIENT');
+    //     });
+    // }
 
-    // Lors de la création d'un Client, forcer le type à 'CLIENT'
-    protected static function boot()
-    {
-        parent::boot();
-        static::creating(function ($model) {
-            $model->type = 'CLIENT';
-        });
-    }
+    // // Lors de la création d'un Client, forcer le type à 'CLIENT'
+    // protected static function boot()
+    // {
+    //     parent::boot();
+    //     static::creating(function ($model) {
+    //         $model->type = 'CLIENT';
+    //     });
+    // }
     
    
 }
