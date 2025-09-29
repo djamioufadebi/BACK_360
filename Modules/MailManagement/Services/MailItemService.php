@@ -248,4 +248,38 @@ class MailItemService
         
         return $mail_item;
     }
+
+
+    public function returnMailForCorrection(MailItem $mailItem, array $data): MailItem
+    {
+
+        return DB::transaction(function () use ($mailItem, $data) {
+            $reason = $data['reason'];
+
+            // Mettre à jour le statut du courrier principal
+            $mailItem->update(['status' => 'in_progress']);
+
+            // Mettre à jour le statut de la dernière affectation active
+            $activeAssignment = $mailItem->assignments()->where('status', '!=', 'completed')->latest()->first();
+            if ($activeAssignment) {
+                $activeAssignment->update(['status' => 'in_progress']);
+            }
+            
+            // Logger l'événement dans l'historique
+            $this->history_log_service->logAction(
+                $mailItem, 
+                MailActionType::RETURNED_FOR_CORRECTION->value, 
+                ['reason' => $reason],
+                "Courrier retourné pour correction."
+            );
+        
+
+            // Notifier les personnes concernées
+            //$this->sendReturnNotification($mailItem, $reason);
+
+            return $mailItem;
+        });
+    }
+
+
 }

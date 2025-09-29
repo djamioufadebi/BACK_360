@@ -12,6 +12,7 @@ enum MailActionType: string
     case READ_STATUS_CHANGED = 'mail_read_status_changed';
     case CLOSED = 'mail_closed';
     case COMPLETED = 'mail_completed';
+    case RETURNED_FOR_CORRECTION = 'mail_returned_for_correction';
 
     case FORWARD_STORED = 'mail_forward_stored';
 

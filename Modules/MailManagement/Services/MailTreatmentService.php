@@ -192,24 +192,6 @@ class MailTreatmentService
     }
 
     /**
-     * Un supérieur retourne un traitement pour correction.
-     */
-    public function returnTreatment(MailTreatment $treatment, array $data): MailTreatment
-    {
-
-        $treatment->update(['status' => 'in_progress']); 
-
-        $this->history_log_service->logAction(
-            $treatment->mailItem, 
-            MailActionType::TREATMENT_RETURNED->value,
-            ['treatment_id' => $treatment->id, 'reason' => $data['comment']],
-            "Le traitement a été retourné pour correction."
-        );
-
-        return $treatment;
-    }
-
-    /**
      * Un supérieur valide un traitement.
      */
     public function validateTreatment(MailTreatment $treatment): MailTreatment

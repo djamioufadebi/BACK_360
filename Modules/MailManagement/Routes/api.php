@@ -59,7 +59,7 @@ Route::prefix('v1')->middleware('auth:api')->group(function () {
         Route::apiResource('treatments', MailTreatmentController::class);
 
         // Un supérieur retourne un traitement à l'agent pour correction
-        Route::put('return', [MailTreatmentController::class, 'returnTreatment']);
+        Route::put('return', [MailItemController::class, 'return']);
 
     });
 

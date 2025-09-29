@@ -8,8 +8,10 @@ use Modules\MailManagement\Entities\MailItem;
 use Symfony\Component\HttpFoundation\Response;
 use Modules\MailManagement\Services\MailItemService;
 use Modules\MailManagement\Http\Requests\CloseMailRequest;
+use Modules\MailManagement\Http\Requests\ReturnMailRequest;
 use Modules\MailManagement\Http\Requests\StoreMailItemRequest;
 use Modules\MailManagement\Http\Requests\UpdateMailItemRequest;
+use Modules\MailManagement\Http\Requests\ReturnTreatmentRequest;
 use Modules\MailManagement\Transformers\MailItem\MailItemResource;
 use Modules\MailManagement\Http\Requests\MailItem\StoreMailRequest;
 use Modules\MailManagement\Http\Requests\MailItem\UpdateMailRequest;
@@ -187,5 +189,41 @@ class MailItemController extends Controller
         $closedMail = $this->mail_service->closeMail($mail_item, $validatedData);
         return successResponse('Le courrier a été clôturé avec succès.', new MailItemResource($closedMail));
     }
+
+
+        /**
+     * @group Administrative Management - Traitement des Courriers
+     * @subgroup Mail Management
+     * Retourner un traitement
+     *
+     * Retourne un traitement spécifique.
+     *
+     * @authenticated
+     * @urlParam treatment string required L'UUID du traitement. Example: "96b5b5b0-5b5b-4b5b-8b5b-5b5b5b5b5b5b"
+     * @bodyParam comment string required Le compte-rendu de l'action de traitement. Example: "Le document a été validé et envoyé au service comptabilité pour archivage."
+     * @bodyParam attachments file[] nullable Un tableau de fichiers à joindre. Formats autorisés : PDF, DOC, DOCX, JPG, PNG. Taille max : 10MB par fichier.
+     *
+     * @response 200 {
+     * "success": true,
+     * "message": "Traitement retourné pour correction."
+     * }
+     * @response 422 {
+     * "success": false,
+     * "message": "Erreur de validation",
+     * "errorsList": {
+     * "comment": ["Le champ commentaire est obligatoire."]
+     * }
+     * }
+     * @response 404 {
+     * "message": "Traitement non trouvé."
+     * }
+     */
+    public function return(ReturnMailRequest $request, MailItem $mail_item)
+    {
+        $validatedData = $request->validated();
+        $mail_item = $this->mail_service->returnMailForCorrection($mail_item, $validatedData);
+        return successResponse('Le courrier a été retourné pour correction.', new MailItemResource($mail_item));
+    }
+
 
 }
