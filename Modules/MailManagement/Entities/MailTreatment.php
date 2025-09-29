@@ -40,6 +40,16 @@ class MailTreatment extends Model
     {
         return $this->belongsTo(Document::class, 'document_id');
     }
+
+    public function creator()
+    {
+        return $this->belongsTo(User::class, 'created_by');
+    }
+
+    public function editor()
+    {
+        return $this->belongsTo(User::class, 'updated_by');
+    }
     
     public function getRouteKeyName(): string
     {

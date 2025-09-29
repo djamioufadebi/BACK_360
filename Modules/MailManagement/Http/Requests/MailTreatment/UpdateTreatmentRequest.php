@@ -15,7 +15,7 @@ class UpdateTreatmentRequest extends FormRequest
     {
         return [
             'comment' => 'required|string',
-            'attachments' => 'nullable|array',
+            'attachments' => 'nullable',
             'attachments.*' => 'file|mimes:pdf,docx,doc,jpg,jpeg,png|max:10240',
         ];
     }

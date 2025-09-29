@@ -17,7 +17,7 @@ class MailTreatmentRepository implements MailTreatmentInterface
     {
         $query = MailTreatment::orderBy($request->input('sort', 'created_at'), $request->input('order', 'desc'))->get();
        
-       return MailTreatmentResource::collection($query->paginate($request->input('per_page', 10)));
+       return MailTreatmentResource::collection($query);
     }
 
     public function findById(int $id): MailTreatment

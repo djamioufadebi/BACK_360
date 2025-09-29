@@ -36,11 +36,6 @@ class MailTreatmentService
         return DB::transaction(function () use ($mail_item, $data) {
             // Créer l'enregistrement du traitement
 
-
-            $data['mail_item_id'] = $mail_item->id;
-
-
-
             $treatment = $this->mail_treatment_repository->create($data);
            
              // Gérer les pièces jointes si elles existent
@@ -62,13 +57,10 @@ class MailTreatmentService
                  }
                  
              }
-
-             //mettre à jour le statut du courrier dès qu'il y a au moins un traitement
-            if ($mail_item->treatments()->count() > 0) {
                 $mail_item->update([
                         'status' => 'in_progress',
                 ]);
-            }
+          
 
             // Logger cette action dans l'historique global du courrier
             $this->history_log_service->logAction(

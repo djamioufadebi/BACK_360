@@ -53,7 +53,6 @@ class MailItemResource extends JsonResource
              'attachments' => $this->whenLoaded('attachments', fn () => MailAttachmentResource::collection($this->attachments)),
              'history_logs' => $this->whenLoaded('historyLogs', fn () => MailHistoryLogResource::collection($this->historyLogs)),
              'assignments' => $this->whenLoaded('assignments', fn () => MailAssignmentResource::collection($this->assignments)),
-             'treatments' => $this->whenLoaded('treatments', fn () => MailTreatmentResource::collection($this->treatments)),
             'created_by' => new UserResource($this->whenLoaded('creator')),
             'updated_by' => new UserResource($this->whenLoaded('editor')),
             'updated_at' => $this->updated_at?->format('Y-m-d H:i:s'),

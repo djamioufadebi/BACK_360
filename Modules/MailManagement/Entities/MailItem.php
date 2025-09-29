@@ -82,11 +82,7 @@ class MailItem extends Model
     {
         return $this->hasMany(MailAssignment::class, 'mail_id'); 
     }
-    
-    public function treatments(): HasMany
-    {
-        return $this->hasMany(MailTreatment::class, 'mail_id');
-    }
+
 
     public function historyLogs(): HasMany
     {

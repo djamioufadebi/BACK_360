@@ -68,7 +68,6 @@ class MailTreatmentController extends Controller
      */
     public function store(StoreTreatmentRequest $request, MailItem $mail_item)
     {
-        
         $treatment = $this->treatment_service->storeTreatment($mail_item, $request->validated());
         return successResponse('Le traitement du courrier a été enregistré.', new MailTreatmentResource($treatment));
     }

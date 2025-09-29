@@ -9,6 +9,7 @@ use Illuminate\Database\Eloquent\Model;
 use Modules\HRManagement\Entities\Employee;
 use Modules\HRManagement\Entities\Department;
 use Modules\MailManagement\Entities\MailItem;
+use Modules\MailManagement\Entities\MailTreatment;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -30,6 +31,11 @@ class MailAssignment extends Model
     public function MailItem(): BelongsTo
     {
         return $this->belongsTo(MailItem::class, 'mail_id');
+    }
+
+    public function treatments(): HasMany
+    {
+        return $this->hasMany(MailTreatment::class, 'mail_assignment_id');
     }
 
 
