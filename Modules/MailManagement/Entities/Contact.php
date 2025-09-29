@@ -19,6 +19,7 @@ class Contact extends Model
         'organization',
         'phone',
         'email',
+        'type',
         'address',
         'city',
         'country',

@@ -23,5 +23,4 @@ Route::prefix('v1/admin')
 
         Route::apiResource('clients', ClientController::class)->only(['index', 'show', 'store', 'update', 'destroy']);
 
-
     });

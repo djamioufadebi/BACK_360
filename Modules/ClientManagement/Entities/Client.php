@@ -19,14 +19,14 @@ class Client extends Model
     protected $fillable = [
         'last_name',
         'first_name',
-        'phone1',
-        'phone2',
         'email',
         'address',
         'type_client',
         'ifu',
         'rccm',
         'country',
+        'phone1',
+        'phone2',
         'social_reason',
         'logo',
     ];

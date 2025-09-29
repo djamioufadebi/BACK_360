@@ -24,6 +24,7 @@ class UpdateContactRequest extends FormRequest
             'city' => 'nullable|string|max:255',
             'country' => 'nullable|string|max:255',
             'notes' => 'nullable|string',
+            'type' => 'nullable|string|max:255',
         ];
     }
 

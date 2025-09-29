@@ -57,6 +57,8 @@ Route::prefix('v1/admin')->middleware('auth:api')->group(function () {
     Route::delete('payments/{payment}', [InvoiceManagementController::class, 'cancelPayment']);
 
     Route::get('payment-methods', [InvoiceManagementController::class, 'paymentMethods']);
+
+    
 });
 
 

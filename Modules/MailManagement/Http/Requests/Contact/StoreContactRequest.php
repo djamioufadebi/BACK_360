@@ -24,6 +24,7 @@ class StoreContactRequest extends FormRequest
             'city' => 'nullable|string|max:255',
             'country' => 'nullable|string|max:255',
             'notes' => 'nullable|string',
+            'type' => 'nullable|string|max:255',
         ];
     }
 
@@ -40,6 +41,6 @@ class StoreContactRequest extends FormRequest
             'city.required' => 'La ville est requise.',
             'country.required' => 'Le pays est requis.',
             'notes.required' => 'Les notes sont requises.',
-        ];
+            ];
     }
 }
