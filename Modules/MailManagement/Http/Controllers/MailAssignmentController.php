@@ -145,9 +145,9 @@ class MailAssignmentController extends Controller
      * @urlParam assignment MailAssignment required l'affectation instance.
      * @response 200 { "success": true, "message": "Affectation forwardée avec succès" }
      */
-    public function forwardAssignment(ForwardMailAssignmentRequest $request, MailItem $mail_item, MailAssignment $assignment)
+    public function forwardAssignment(ForwardMailAssignmentRequest $request, MailItem $mail_item)
     {
-        $childAssignment = $this->assignment_service->forwardAssignment($mail_item, $assignment, $request->validated());
+        $childAssignment = $this->assignment_service->forwardAssignment($mail_item, $request->validated());
         return successResponse('Courrier transmis avec succès.', new MailAssignmentResource($childAssignment));
     }
 

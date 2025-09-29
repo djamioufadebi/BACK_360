@@ -5,6 +5,7 @@ namespace Modules\MailManagement\Services;
 use Illuminate\Http\Request;
 use App\Traits\DynamicQueryTrait;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
 use Modules\MailManagement\Entities\MailItem;
 use Modules\MailManagement\Enums\MailActionType;
 use Modules\MailManagement\Entities\MailTreatment;
@@ -35,7 +36,7 @@ class MailTreatmentService
     {
         return DB::transaction(function () use ($mail_item, $data) {
             // Créer l'enregistrement du traitement
-
+            Log::info($data);
             $treatment = $this->mail_treatment_repository->create($data);
            
              // Gérer les pièces jointes si elles existent
@@ -74,7 +75,7 @@ class MailTreatmentService
                 "Nouveau traitement ajouté par " . auth()->user()->first_name . " avec {$attachmentCount} pièce(s) jointe(s)."
             );
 
-            return $treatment->load('assignment', 'attachments'); 
+            return $treatment->load('assignment', 'attachments', 'creator'); 
        });
     }
 

@@ -39,7 +39,7 @@ return new class extends Migration
 
             $table->timestamps();
             // $table->foreign('order_id')->references('id')->on('orders');
-            $table->foreign('client_id')->references('id')->on('clients');
+            $table->foreign('client_id')->references('id')->on('contacts');
             $table->foreign('created_by')->references('id')->on('users');
             $table->foreign('updated_by')->references('id')->on('users');
         });

@@ -4,6 +4,7 @@ namespace Modules\MailManagement\Services;
 
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Mail;
 use Modules\HRManagement\Entities\Employee;
 use Modules\HRManagement\Entities\Department;
@@ -31,6 +32,7 @@ class MailAssignmentService
 
         return DB::transaction(function () use ($data, $mail) {
             
+            Log::info($data);
             $assignment = $this->assignment_repository->create($data, $mail);
 
         
@@ -61,11 +63,15 @@ class MailAssignmentService
         });
     }
 
-    public function forwardAssignment(MailItem $mail_item, MailAssignment $parentAssignment, array $data): MailAssignment
+    public function forwardAssignment(MailItem $mail_item, array $data): MailItem
     {
-        return DB::transaction(function () use ($mail_item, $parentAssignment, $data) {
+        return DB::transaction(function () use ($mail_item, $data) {
             // Créer la nouvelle affectation "enfant"
-            $data['parent_id'] = $parentAssignment->id;
+            $parentMail = $mail_item;
+
+            Log::info($parentMail);
+            $data['parent_id'] =$parentMail->id;
+
             $childAssignment = $this->assignment_repository->create($data, $mail_item);
 
             // Assigner les nouveaux employés/départements à l'affectation enfant
@@ -77,7 +83,7 @@ class MailAssignmentService
             }
             
             // Mettre à jour les statuts
-            $parentAssignment->update(['status' => 'reassigned']);
+            $parentMail->update(['status' => 'reassigned']);
             $mail_item->update(['status' => 'reassigned']);
             
             // Charger les relations pour la notification et le log
@@ -85,9 +91,9 @@ class MailAssignmentService
 
             // Notifier les nouveaux assignés et logger l'action
             $this->sendAssignmentNotifications($childAssignment);
-            $this->logAssignmentForward($parentAssignment, $childAssignment);
+            //$this->logAssignmentForward($parentMail, $childAssignment);
 
-            return $childAssignment->load(['employees', 'departments', 'mailItem', 'parent']);
+            return $mail_item;
         });
     }
 

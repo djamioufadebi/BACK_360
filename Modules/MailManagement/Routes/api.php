@@ -53,7 +53,7 @@ Route::prefix('v1')->middleware('auth:api')->group(function () {
         Route::apiResource('assignments', MailAssignmentController::class);
 
         // Transmettre une affectation
-        Route::post('/assignments/{assignment}/forward', [MailAssignmentController::class, 'forwardAssignment']);
+        Route::post('/forward', [MailAssignmentController::class, 'forwardAssignment']);
 
         // Ressources imbriquées appartenant à UN courrier
         Route::apiResource('treatments', MailTreatmentController::class);

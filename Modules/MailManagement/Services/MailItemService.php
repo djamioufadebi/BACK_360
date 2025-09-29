@@ -228,7 +228,7 @@ class MailItemService
     public function closeMail(MailItem $mail_item, array $data): MailItem
     {
 
-        $decision = $data['decision'];
+        $decision = isset($data['decision']) ?? null ;
 
         $mail_item->update([
             'status' => 'completed',
@@ -244,7 +244,7 @@ class MailItemService
             "Le courrier a été clôturé."
         );
         
-        return $mail_item->fresh(['document', 'attachments', 'sender', 'recipient', 'historyLogs', 'submittedBy']);
+        return $mail_item;
     }
 
 

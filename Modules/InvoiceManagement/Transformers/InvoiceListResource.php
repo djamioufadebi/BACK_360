@@ -5,6 +5,7 @@ namespace Modules\InvoiceManagement\Transformers;
 use Illuminate\Http\Resources\Json\JsonResource;
 use Modules\ClientManagement\Transformers\ClientResource;
 use Modules\InvoiceManagement\Enums\PaymentMethods;
+use Modules\MailManagement\Transformers\Contact\ContactResource;
 
 class InvoiceListResource extends JsonResource
 {
@@ -27,7 +28,7 @@ class InvoiceListResource extends JsonResource
             'is_avoir' => $this->is_avoir,
             'is_normalize' => $this->is_normalize,
             'is_archived' => $this->is_archived,
-            'client' => new ClientResource($this->whenLoaded('client')),
+            'client' => new ContactResource($this->whenLoaded('client')),
         ];
     }
 }

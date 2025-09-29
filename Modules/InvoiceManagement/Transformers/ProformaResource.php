@@ -6,6 +6,7 @@ use Illuminate\Http\Resources\Json\JsonResource;
 use Modules\AccessManagement\Transformers\UserResource;
 use Modules\ClientManagement\Transformers\ClientResource;
 use Modules\InvoiceManagement\Enums\ProformaStatuses;
+use Modules\MailManagement\Transformers\Contact\ContactResource;
 use Modules\ProductManagement\Entities\Product;
 use Modules\ProductManagement\Transformers\ProductResource;
 
@@ -49,7 +50,7 @@ class ProformaResource extends JsonResource
             'aib_amount' => round($this->aib_amount, 2),
             'data' => $products_with_details,
             'client' => $this->whenLoaded('client', function () {
-                return new ClientResource($this->client);
+                return new ContactResource($this->client);
             }),
             'created_by' => new UserResource($this->whenLoaded('creator')),
             'created_at' => $this->created_at?->format('Y-m-d H:i:s'),

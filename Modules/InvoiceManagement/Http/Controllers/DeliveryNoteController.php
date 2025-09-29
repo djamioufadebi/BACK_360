@@ -54,7 +54,7 @@ class DeliveryNoteController extends Controller
      */
     public function show(DeliveryNote $delivery_note)
     {
-        $delivery_note->loadMissing(['client', 'order', 'creator']);
+        $delivery_note->loadMissing(['client', 'creator']);
         return successResponse('Détail bordereau de livraison', new DeliveryNoteResource($delivery_note));
     }
 

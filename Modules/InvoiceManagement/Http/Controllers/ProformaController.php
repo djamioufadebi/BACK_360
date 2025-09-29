@@ -56,7 +56,7 @@ class ProformaController extends Controller
      */
     public function show(Proforma $proforma)
     {
-        $proforma->loadMissing(['client', 'order', 'creator']);
+        $proforma->loadMissing(['client', 'creator']);
         return successResponse('Détail proforma', new ProformaResource($proforma));
     }
 

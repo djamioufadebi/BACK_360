@@ -14,7 +14,7 @@ return new class extends Migration
     public function up()
     {
         Schema::table('proformas', function (Blueprint $table) {
-            $table->double('taib')->default(0)->after('data');
+            $table->double('taib')->nullable()->after('data');
             $table->double('aib_amount')->default(0)->after('taib');
         });
     }

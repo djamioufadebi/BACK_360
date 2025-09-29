@@ -21,8 +21,8 @@ class LoginRequest extends FormRequest
                     'string',
                     'min:8',
                 ],
-                'client_id' => 'required|exists:oauth_clients,id',
-                'client_secret' => 'required|string',
+                // 'client_id' => 'required|exists:oauth_clients,id',
+                // 'client_secret' => 'required|string',
             ];
     }
 

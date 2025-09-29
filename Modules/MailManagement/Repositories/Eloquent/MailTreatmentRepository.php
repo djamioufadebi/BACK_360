@@ -15,7 +15,7 @@ class MailTreatmentRepository implements MailTreatmentInterface
     use DynamicQueryTrait;
     public function all(Request $request, MailItem $mail_item) :AnonymousResourceCollection
     {
-        $query = MailTreatment::orderBy($request->input('sort', 'created_at'), $request->input('order', 'desc'))->get();
+        $query = MailTreatment::with(['assignment', 'attachments', 'document', 'creator', 'editor'])->orderBy($request->input('sort', 'created_at'), $request->input('order', 'asc'))->get();
        
        return MailTreatmentResource::collection($query);
     }

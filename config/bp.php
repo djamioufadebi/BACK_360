@@ -7,5 +7,11 @@ return [
 
     'mail_assignments_url' => env('MAIL_ASSIGNMENTS_URL', 'https://inov360.site-client.shop/assignments/detail/'),
 
-    'si_url_login' => env('SI_URL_LOGIN')
+    'si_url_login' => env('SI_URL_LOGIN'),
+
+    'emecef_api_token' => env('EMCEF_API_TOKEN'),
+
+    'entreprise_ifu' => env('ENTERPRISE_IFU'),
+
+    'emcef_invoice_api_url' => env('EMCEF_INVOICE_API_URL'),
 ];
