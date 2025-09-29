@@ -2,14 +2,15 @@
 
 namespace Modules\InvoiceManagement\Transformers;
 
-use Illuminate\Http\Resources\Json\JsonResource;
 use Illuminate\Support\Facades\Log;
-use Modules\AccessManagement\Transformers\UserResource;
-use Modules\ClientManagement\Transformers\ClientResource;
-use Modules\InvoiceManagement\Enums\PaymentMethods;
-use Modules\OrderManagement\Transformers\OrderResource;
 use Modules\ProductManagement\Entities\Product;
+use Illuminate\Http\Resources\Json\JsonResource;
+use Modules\InvoiceManagement\Enums\PaymentMethods;
+use Modules\AccessManagement\Transformers\UserResource;
+use Modules\OrderManagement\Transformers\OrderResource;
+use Modules\ClientManagement\Transformers\ClientResource;
 use Modules\ProductManagement\Transformers\ProductResource;
+use Modules\MailManagement\Transformers\Contact\ContactResource;
 
 class InvoiceResource extends JsonResource
 {
@@ -66,7 +67,8 @@ class InvoiceResource extends JsonResource
             'is_normalize' => $this->is_normalize,
             'is_archived' => $this->is_archived,
             // 'order' => new OrderResource($this->whenLoaded('order')),
-            'client' => new ClientResource($this->whenLoaded('client')),
+            'client' => new ContactResource($this->whenLoaded('client')),
+            //'contact' => new ContactResource($this->whenLoaded('contact')),
             'cash_box' => new CashBoxResource($this->whenLoaded('cash_box')),
             'created_by' => new UserResource($this->whenLoaded('creator')),
             'updated_by' => new UserResource($this->whenLoaded('editor')),

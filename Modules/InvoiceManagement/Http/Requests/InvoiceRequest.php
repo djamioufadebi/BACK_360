@@ -2,13 +2,14 @@
 
 namespace Modules\InvoiceManagement\Http\Requests;
 
-use Illuminate\Database\Eloquent\ModelNotFoundException;
-use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Foundation\Http\FormRequest;
+use Modules\OrderManagement\Entities\Order;
+use Modules\MailManagement\Entities\Contact;
 use Modules\ClientManagement\Entities\Client;
 use Modules\InvoiceManagement\Entities\CashBox;
-use Modules\OrderManagement\Entities\Order;
 use Modules\ProductManagement\Entities\Product;
+use Illuminate\Database\Eloquent\ModelNotFoundException;
 
 class InvoiceRequest extends FormRequest
 {
@@ -19,7 +20,8 @@ class InvoiceRequest extends FormRequest
 
     protected function prepareForValidation()
     {
-        $client_id = Client::where('uuid', $this->input('client_uuid'))->value('id');
+        //$client_id = Client::where('uuid', $this->input('client_uuid'))->value('id');
+        $client_id = Contact::where('uuid', $this->input('client_uuid'))->value('id');
         if (!$client_id) {
             throw new ModelNotFoundException("Client non trouvé");
         }
@@ -78,8 +80,8 @@ class InvoiceRequest extends FormRequest
     public function rules(): array
     {
         return [
-           // 'order_id' => 'nullable|integer|exists:orders,id',
-            'client_id' => 'required|integer|exists:clients,id',
+            'client_id' => 'required|integer|exists:contacts,id',
+            //'client_id' => 'required|integer|exists:clients,id',
             'invoice_date' => 'required',
             'discount' => 'nullable|numeric|min:0',
             'subject' => 'nullable|max:255',

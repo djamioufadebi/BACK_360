@@ -8,6 +8,7 @@ use App\Traits\HasUuid;
 use App\Traits\TrackUser;
 use Illuminate\Database\Eloquent\Model;
 use Modules\OrderManagement\Entities\Order;
+use Modules\MailManagement\Entities\Contact;
 use Modules\ClientManagement\Entities\Client;
 use Modules\InvoiceManagement\Entities\CashBox;
 use Modules\InvoiceManagement\Entities\Payment;
@@ -91,6 +92,12 @@ class Invoice extends Model
     public function client()
     {
         return $this->belongsTo(Client::class);
+    }
+
+    public function contact() 
+    {
+        // On spécifie la clé étrangère 'contact_id'
+        return $this->belongsTo(Contact::class, 'contact_id');
     }
 
 

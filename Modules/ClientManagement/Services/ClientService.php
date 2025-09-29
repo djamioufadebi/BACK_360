@@ -203,6 +203,8 @@ class ClientService
             $client = $this->client_repository->createClient($data);
             return $client;
         });
+
+        
     }
 
 }

@@ -59,7 +59,7 @@ class InvoiceManagementController extends Controller
     public function show(Invoice $invoice)
     {
         $this->invoice_service->getInvoiceByUuid($invoice);
-        $invoice->loadMissing(['client', 'cash_box', 'order', 'creator', 'editor', 'emecef_detail']);
+        $invoice->loadMissing(['contact', 'client', 'cash_box', 'creator', 'editor', 'emecef_detail']);
         return successResponse('Détail facture', new InvoiceResource($invoice));
     }
 

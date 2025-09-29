@@ -6,10 +6,14 @@ use App\Traits\HasUuid;
 use App\Traits\TrackUser;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Builder;
 
 class Client extends Model
 {
     use HasFactory, HasUuid, TrackUser;
+
+    // Dire à ce modèle d'utiliser la table 'contacts'
+    protected $table = 'contacts';
 
     /**
      * fillable
@@ -39,6 +43,23 @@ class Client extends Model
     public function getRouteKeyName(): string
     {
         return 'uuid';
+    }
+
+    // S'assurer que chaque requête sur ce modèle filtre par type 'CLIENT'
+    protected static function booted()
+    {
+        static::addGlobalScope('client', function (Builder $builder) {
+            $builder->where('type', 'CLIENT');
+        });
+    }
+
+    // Lors de la création d'un Client, forcer le type à 'CLIENT'
+    protected static function boot()
+    {
+        parent::boot();
+        static::creating(function ($model) {
+            $model->type = 'CLIENT';
+        });
     }
     
    
