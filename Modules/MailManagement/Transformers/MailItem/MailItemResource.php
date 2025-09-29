@@ -7,6 +7,7 @@ use Modules\MailManagement\Enums\MailItemType;
 use Illuminate\Http\Resources\Json\JsonResource;
 use Modules\AccessManagement\Transformers\UserResource;
 use Modules\FileManagement\Transformers\DocumentResource;
+use Modules\MailManagement\Transformers\MailTreatmentResource;
 use Modules\HRManagement\Transformers\Employee\EmployeeResource;
 use Modules\MailManagement\Transformers\Contact\ContactResource;
 use Modules\MailManagement\Transformers\MailAssignment\MailAssignmentResource;
@@ -40,6 +41,7 @@ class MailItemResource extends JsonResource
             'date_sent' => $this->date_sent,
             'date_received' => $this->date_received,
             'content' => $this->content,
+            'decision' => $this->decision,
             'status' => $this->status,
             'status_label' => MailStatus::getLabel($this->status),
             'is_archived' => $this->is_archived,
@@ -50,6 +52,8 @@ class MailItemResource extends JsonResource
             'submitted_by' => UserResource::make($this->whenLoaded('submittedBy')),
              'attachments' => $this->whenLoaded('attachments', fn () => MailAttachmentResource::collection($this->attachments)),
              'history_logs' => $this->whenLoaded('historyLogs', fn () => MailHistoryLogResource::collection($this->historyLogs)),
+             'assignments' => $this->whenLoaded('assignments', fn () => MailAssignmentResource::collection($this->assignments)),
+             'treatments' => $this->whenLoaded('treatments', fn () => MailTreatmentResource::collection($this->treatments)),
             'created_by' => new UserResource($this->whenLoaded('creator')),
             'updated_by' => new UserResource($this->whenLoaded('editor')),
             'updated_at' => $this->updated_at?->format('Y-m-d H:i:s'),

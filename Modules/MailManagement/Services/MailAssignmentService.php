@@ -57,19 +57,18 @@ class MailAssignmentService
 
 
 
-            return $assignment->load(['employees', 'departments.responsible', 'mailItem']);
+            return $assignment->load(['employees', 'departments', 'mailItem']);
         });
     }
 
-    public function forwardAssignment(MailAssignment $parentAssignment, array $data): MailAssignment
+    public function forwardAssignment(MailItem $mail_item, MailAssignment $parentAssignment, array $data): MailAssignment
     {
-        return DB::transaction(function () use ($parentAssignment, $data) {
-            // 1. Créer la nouvelle affectation "enfant"
-
+        return DB::transaction(function () use ($mail_item, $parentAssignment, $data) {
+            // Créer la nouvelle affectation "enfant"
             $data['parent_id'] = $parentAssignment->id;
-            $childAssignment = $this->assignment_repository->create($data, $parentAssignment->mailItem);
+            $childAssignment = $this->assignment_repository->create($data, $mail_item);
 
-            // 2. Assigner les nouveaux employés/départements à l'affectation enfant
+            // Assigner les nouveaux employés/départements à l'affectation enfant
             if (!empty($data['employees'])) {
                 $childAssignment->employees()->attach($data['employees']);
             }
@@ -77,18 +76,18 @@ class MailAssignmentService
                 $childAssignment->departments()->attach($data['departments']);
             }
             
-            // 3. Mettre à jour les statuts
-            $parentAssignment->update(['status' => 'in_progress']);
-            $parentAssignment->mailItem->update(['status' => 'in_progress']);
+            // Mettre à jour les statuts
+            $parentAssignment->update(['status' => 'reassigned']);
+            $mail_item->update(['status' => 'reassigned']);
             
             // Charger les relations pour la notification et le log
-            $childAssignment->load(['employees', 'departments', 'mailItem']);
+            $childAssignment->load(['employees', 'departments', 'mailItem', 'parent']);
 
-            // 4. Notifier les nouveaux assignés et logger l'action
+            // Notifier les nouveaux assignés et logger l'action
             $this->sendAssignmentNotifications($childAssignment);
             $this->logAssignmentForward($parentAssignment, $childAssignment);
 
-            return $childAssignment;
+            return $childAssignment->load(['employees', 'departments', 'mailItem', 'parent']);
         });
     }
 
@@ -299,7 +298,7 @@ class MailAssignmentService
                 'parent_assignment_id' => $parentAssignment->id,
                 'child_assignment_id' => $childAssignment->id,
             ],
-            "Courrier transmis à {$childAssignment->assignedTo->full_name}."
+            "Courrier reaffecté "
         );
     }
 

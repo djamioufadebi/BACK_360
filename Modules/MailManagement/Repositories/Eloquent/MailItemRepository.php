@@ -29,7 +29,8 @@ class MailItemRepository implements MailItemInterface
     public function all(Request $request): AnonymousResourceCollection
     {
         //En fonction de l'utilisateur connecté, on récupère les courriers qui lui sont assignés
-        $query = MailItem::orderBy('created_at', 'desc');
+        $query = MailItem::with(['assignments', 'assignments.employees', 'assignments.departments'])
+            ->orderBy('created_at', 'desc');
 
         // Définir les colonnes recherchables
         $searchableColumns = [

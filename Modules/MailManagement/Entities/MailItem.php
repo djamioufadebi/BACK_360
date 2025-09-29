@@ -45,6 +45,7 @@ class MailItem extends Model
         'mail_date',
         'internal_reference',
         'year',
+        'decision',
         'number',
         'created_by',
         'updated_by'
@@ -79,7 +80,7 @@ class MailItem extends Model
 
     public function assignments(): HasMany
     {
-        return $this->hasMany(MailAssignment::class, 'mail_item_id'); 
+        return $this->hasMany(MailAssignment::class, 'mail_id'); 
     }
     
     public function treatments(): HasMany

@@ -16,7 +16,7 @@ class MailAssignmentRepository implements MailAssignmentInterface
     public function getAllMailAssignments(Request $request)
     {
         $query = MailAssignment::with(['mailItem', 'employees', 'departments'])
-            ->orderBy($request->input('sort', 'deadline'), $request->input('order', 'desc'));
+            ->orderBy('created_at', 'desc');
 
         if ($request->has('search')) {
             $query->whereHas('mailItem', function ($q) use ($request) {
@@ -31,7 +31,7 @@ class MailAssignmentRepository implements MailAssignmentInterface
     {
         $query = MailAssignment::with(['mailItem', 'employees', 'departments'])
             ->where('mail_id', $mail->id)
-            ->orderBy($request->input('sort', 'deadline'), $request->input('order', 'desc'));
+            ->orderBy('created_at', 'desc');
 
         if ($request->has('search')) {
             $query->whereHas('mailItem', function ($q) use ($request) {

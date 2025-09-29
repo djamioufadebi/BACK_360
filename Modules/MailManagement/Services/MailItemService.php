@@ -55,7 +55,7 @@ class MailItemService
     public function getById(int $id): ?MailItem
     {
         $mail = $this->mail_repository->findById($id);
-        return $mail->fresh(['attachments', 'sender', 'recipient','historyLogs', 'assignee']);
+        return $mail->fresh(['attachments', 'sender', 'recipient','historyLogs', 'assignments']);
     }
 
     public function findEmployeeById(int $id): ?Employee
@@ -143,7 +143,7 @@ class MailItemService
     public function findByReferenceCode(string $referenceCode): ?MailItem
     {
         $mail = $this->mail_repository->findByReferenceCode($referenceCode);
-        return $mail->fresh(['document', 'attachments', 'sender', 'recipient', 'historyLogs', 'submittedBy']);
+        return $mail->fresh(['document', 'attachments', 'sender', 'recipient', 'historyLogs', 'submittedBy', 'assignments']);
     }
 
     public function findByUuid(string $uuid): MailItem

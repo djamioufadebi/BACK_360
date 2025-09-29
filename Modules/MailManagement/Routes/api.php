@@ -34,29 +34,32 @@ Route::prefix('v1')->middleware('auth:api')->group(function () {
 
     // Routes pour les actions spécifiques sur UN courrier
     Route::prefix('mail-items/{mail_item}')->name('mail-items.')->group(function() {
+
+        //Soumettre un courrier
         Route::put('submit', [MailItemController::class, 'submit'])->name('submit');
+
+         // Clôturer définitivement le traitement d'un courrier.
+         Route::put('close', [MailItemController::class, 'close']);
+
+         // Désactiver un courrier
         Route::put('disable', [MailItemController::class, 'disable'])->name('disable');
+
+        // Marquer un courrier comme lu
         Route::put('mark-as-read', [MailItemController::class, 'markAsRead'])->name('mark-as-read');
 
         // Ressources imbriquées appartenant à UN courrier
         Route::apiResource('history-logs', MailHistoryLogController::class);
+        
         Route::apiResource('assignments', MailAssignmentController::class);
 
-        //route pour soumettre le traitement à ....(à celui qui le lui a affecté)
-        Route::post('/reassignment', [MailAssignmentController::class, 'reassignment']);
+        // Transmettre une affectation
+        Route::post('/assignments/{assignment}/forward', [MailAssignmentController::class, 'forwardAssignment']);
 
-        
-        // Un agent transmet son traitement à un supérieur pour validation
-        Route::put('forward', [MailAssignmentController::class, 'forwardTreatment']);
-
+        // Ressources imbriquées appartenant à UN courrier
         Route::apiResource('treatments', MailTreatmentController::class);
 
         // Un supérieur retourne un traitement à l'agent pour correction
         Route::put('return', [MailTreatmentController::class, 'returnTreatment']);
-
-
-         // Clôturer définitivement le traitement d'un courrier.
-         Route::put('close', [MailItemController::class, 'close']);
 
     });
 
