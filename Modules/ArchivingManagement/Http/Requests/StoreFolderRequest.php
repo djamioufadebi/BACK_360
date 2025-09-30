@@ -15,26 +15,19 @@ class StoreFolderRequest extends FormRequest
 
     protected function prepareForValidation()
     {
-        if ($this->has('department_uuid') ) {
-            // On récupère les IDs des employés en fonction des UUIDs fournis
-            $department = Department::whereIn('uuid', $this->department_uuid)
-                ->pluck('id')
-                ->toArray();
+        if ($this->has('department_uuid') && $this->department_uuid !== null ) {
+            $department = Department::where('uuid', $this->department_uuid)->first();
 
             $this->merge([
-                'department_id' => $department,
-
+                'department_id' => $department ? $department->id : null,
             ]);
         }
 
-        if ($this->has('parent_uuid') ) {
-            // On récupère les IDs des employés en fonction des UUIDs fournis
-            $folders = Folder::whereIn('uuid', $this->parent_uuid)
-                ->pluck('id')
-                ->toArray();
+        if ($this->has('parent_uuid') && $this->parent_uuid !== null ) {
+            $folder = Folder::where('uuid', $this->parent_uuid)->first();
 
             $this->merge([
-                'parent_id' => $folders,
+                'parent_id' => $folder ? $folder->id : null,
             ]);
         }
     }
@@ -43,6 +36,7 @@ class StoreFolderRequest extends FormRequest
     {
         return [
             'name' => 'required|string|max:255',
+            'notes' => 'nullable|string',
             'parent_id' => 'nullable|exists:folders,id',
             'department_id' => 'nullable|exists:departments,id',
         ];

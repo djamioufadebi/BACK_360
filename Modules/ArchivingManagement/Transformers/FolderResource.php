@@ -23,6 +23,12 @@ class FolderResource extends JsonResource
             'updated_at' => $this->updated_at,
             'files' => FileListResource::collection($this->whenLoaded('files')),
             'children' => FolderListResource::collection($this->whenLoaded('children')),
+            'parent' => $this->whenLoaded('parent', function () {
+                return [
+                    'uuid' => $this->parent->uuid,
+                    'name' => $this->parent->name,
+                ];
+            }),
         ];
     }
 }

@@ -16,7 +16,15 @@ use Modules\ArchivingManagement\Repositories\Contracts\FolderRepositoryInterface
 class FolderRepository implements FolderRepositoryInterface
 {
 
-    public function __construct(protected FileRepositoryInterface $file_repository) {}
+    public function all(Request $request): AnonymousResourceCollection
+    {
+        $folders = Folder::query()
+            ->when($request->has('parent_id'), fn($query) => $query->where('parent_id', $request->parent_id))
+            ->with(['childrenRecursive.parent', 'childrenRecursive.children', 'files'])
+            ->get();
+
+        return FolderListResource::collection($folders);
+    }
     
     public function getFolderById($id): Folder
     {
@@ -24,7 +32,7 @@ class FolderRepository implements FolderRepositoryInterface
         if (! $folder) {
             throw new ModelNotFoundException('Dossier non trouvé.');
         }
-        return $folder;
+        return $folder->load(['childrenRecursive.parent', 'childrenRecursive.children', 'files']);
     }
 
     public function getFolderByUuid($uuid): Folder
@@ -33,17 +41,7 @@ class FolderRepository implements FolderRepositoryInterface
         if (! $folder) {
             throw new ModelNotFoundException('Dossier non trouvé.');
         }
-        return $folder;
-    }
-
-    public function all(Request $request): AnonymousResourceCollection
-    {
-        $folders = Folder::query()
-            ->when($request->has('parent_id'), fn($query) => $query->where('parent_id', $request->parent_id))
-            ->with(['parent', 'children'])
-            ->get();
-
-        return FolderListResource::collection($folders);
+        return $folder->load(['parent', 'children', 'files']);
     }
 
     public function uploadFolder(int $folderId, UploadedFile $uploadedFile): ?File
@@ -70,12 +68,12 @@ class FolderRepository implements FolderRepositoryInterface
 
     public function findById(int $id): ?Folder
     {
-        return Folder::find($id);
+        return Folder::find($id)->load(['childrenRecursive.parent', 'children', 'files']);
     }
 
     public function findByUuid(string $uuid): ?Folder
     {
-        return Folder::where('uuid', $uuid)->firstOrFail();
+        return Folder::where('uuid', $uuid)->firstOrFail()->load(['childrenRecursive.parent', 'children', 'files']);
     }
 
     public function create(array $data): Folder

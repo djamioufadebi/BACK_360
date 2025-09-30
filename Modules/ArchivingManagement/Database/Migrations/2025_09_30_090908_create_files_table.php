@@ -18,7 +18,7 @@ return new class extends Migration
             $table->uuid('uuid')->unique();
             $table->unsignedBigInteger('department_id')->nullable();
             $table->foreignId('folder_id')->constrained()->onDelete('cascade');
-            $table->foreignId('uploaded_by')->constrained('employees')->onDelete('cascade');
+            $table->foreignId('uploaded_by')->constrained('users')->onDelete('cascade');
 
             $table->string('original_name');
             $table->string('storage_path')->unique();
@@ -33,6 +33,7 @@ return new class extends Migration
             $table->foreign('department_id')->references('id')->on('departments');
             $table->foreign('created_by')->references('id')->on('users');
             $table->foreign('updated_by')->references('id')->on('users');
+            $table->timestamps();
         });
     }
 

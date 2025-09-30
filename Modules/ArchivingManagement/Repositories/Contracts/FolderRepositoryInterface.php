@@ -20,8 +20,6 @@ interface FolderRepositoryInterface
 
     public function uploadFolder(int $folderId, UploadedFile $uploadedFile): ?File;
 
-    public function deleteFile(File $file): bool;
-
     public function update(Folder $folder, array $data): Folder;
 
     public function delete(Folder $folder): bool;

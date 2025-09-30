@@ -1,6 +1,9 @@
 <?php
 
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Route;
+use Modules\ArchivingManagement\Http\Controllers\FileController;
+use Modules\ArchivingManagement\Http\Controllers\FolderController;
 
 /*
 |--------------------------------------------------------------------------
@@ -13,6 +16,14 @@ use Illuminate\Http\Request;
 |
 */
 
-Route::middleware('auth:api')->get('/archivingmanagement', function (Request $request) {
-    return $request->user();
+Route::prefix('v1')->middleware('auth:api')->group(function () {
+ // Folders
+ Route::apiResource('/folders', FolderController::class);
+
+  // Endpoint spécifique pour uploader un ou plusieurs fichiers DANS un dossier
+  Route::post('folders/{folder}/upload-files', [FileController::class, 'uploadFiles']);
+
+ // Files
+ Route::apiResource('/files', FileController::class);
+
 });

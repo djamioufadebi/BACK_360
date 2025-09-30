@@ -2,78 +2,144 @@
 
 namespace Modules\ArchivingManagement\Http\Controllers;
 
-use Illuminate\Contracts\Support\Renderable;
 use Illuminate\Http\Request;
 use Illuminate\Routing\Controller;
+use Modules\ArchivingManagement\Entities\File;
+use Modules\ArchivingManagement\Entities\Folder;
+use Modules\ArchivingManagement\Services\FileService;
+use Modules\ArchivingManagement\Transformers\FileListResource;
+use Modules\ArchivingManagement\Http\Requests\StoreFileRequest;
+use Modules\ArchivingManagement\Http\Requests\UpdateFileRequest;
+use Modules\ArchivingManagement\Transformers\FileDetailResource;
+use Modules\ArchivingManagement\Http\Requests\UploadFilesRequest;
 
 class FileController extends Controller
 {
+    public function __construct(protected FileService $file_service) {}
+
     /**
-     * Display a listing of the resource.
-     * @return Renderable
+     * @group Administration - Fichiers
+     *
+     * Obtenir tous les fichiers
+     *
+     * Récupère la liste paginée des fichiers avec une recherche optionnelle par titre et une personnalisation de la pagination.
+     * L'endpoint prend en compte les paramètres de recherche et de tri définis dans le repository.
+     *
+     * @authenticated
+     * @queryParam folder_uuid uuid The ID of the parent folder. Example: "550e8400-e29b-41d4-a716-446655440000"
+     * @response 200 scenario=success {
+     *     "data": [
+     *         {"id": 1, "name": "Root", ...},
+     *         ...
+     *     ]
+     * }
      */
-    public function index()
+    public function index(Request $request)
     {
-        return view('archivingmanagement::index');
+        $files = $this->file_service->getAll($request);
+        return successResponse('Liste des fichiers', FileListResource::collection($files));
     }
 
     /**
-     * Show the form for creating a new resource.
-     * @return Renderable
+     * @group Administration - Fichiers
+     *
+     * Obtenir un fichier
+     *
+     * Récupère un fichier avec l'ID fourni.
+     *
+     * @authenticated
+     * @urlParam file : uuid L'uuid du fichier à récupérer. Example: "550e8400-e29b-41d4-a716-446655440000"
+     * @response 200 scenario=success {
+     *     "data": {
+     *         "id": 1,
+     *         "name": "Root",
+     *         "parent_id": 1,
+     *         "created_at": "2025-08-12T09:00:00Z",
+     *         "updated_at": "2025-08-12T09:00:00Z"
+     *     }
+     * }
      */
-    public function create()
+    public function show(File $file)
     {
-        return view('archivingmanagement::create');
+        $file = $this->file_service->findById($file->id);
+        return successResponse('Fichier récupéré avec succès', new FileDetailResource($file));
     }
 
     /**
-     * Store a newly created resource in storage.
-     * @param Request $request
-     * @return Renderable
+     * @group Administration - Fichiers
+     *
+     * Mettre à jour un fichier
+     *
+     * Met à jour un fichier avec les données fournies dans la requête.
+     *
+     * @authenticated
+     * @urlParam file : uuid L'uuid du fichier à mettre à jour. Example: "550e8400-e29b-41d4-a716-446655440000"
+     * @bodyParam name string required Le nom du fichier. Example: Fichier test
+     * @bodyParam folder_uuid nullable le uuid du dossier, optionnel. Example: "550e8400-e29b-41d4-a716-446655440000"
+     * @response 200 scenario=success {
+     *     "data": {
+     *         "id": 1,
+     *         "name": "Root",
+     *         "parent_id": 1,
+     *         "created_at": "2025-08-12T09:00:00Z",
+     *         "updated_at": "2025-08-12T09:00:00Z"
+     *     }
+     * }
      */
-    public function store(Request $request)
+    public function update(File $file, UpdateFileRequest $request)
     {
-        //
+        $file = $this->file_service->updateFile($file, $request->validated());
+        return successResponse('Fichier mis à jour avec succès', new FileListResource($file));
     }
 
     /**
-     * Show the specified resource.
-     * @param int $id
-     * @return Renderable
+     * @group Administration - Fichiers
+     *
+     * Supprimer un fichier
+     *
+     * Supprime un fichier avec l'ID fourni.
+     *
+     * @authenticated
+     * @urlParam file : uuid L'uuid du fichier à supprimer. Example: "550e8400-e29b-41d4-a716-446655440000"
+     * @response 200 scenario=success {
+     *     "data": {
+     *         "id": 1,
+     *         "name": "Root",
+     *         "parent_id": 1,
+     *         "created_at": "2025-08-12T09:00:00Z",
+     *         "updated_at": "2025-08-12T09:00:00Z"
+     *     }
+     * }
      */
-    public function show($id)
+    public function destroy(File $file)
     {
-        return view('archivingmanagement::show');
+        $this->file_service->deleteFile($file);
+        return successResponse('Fichier supprimé avec succès');
     }
 
     /**
-     * Show the form for editing the specified resource.
-     * @param int $id
-     * @return Renderable
+     * Uploader un ou plusieurs fichiers dans un dossier
+     *
+     * Cet endpoint accepte un tableau de fichiers et les enregistre
+     * dans le dossier spécifié.
+     *
+     * @authenticated
+     * @urlParam folder string required L'UUID du dossier parent. Example: "uuid-du-dossier"
+     * @bodyParam files file[] required Un tableau de fichiers à uploader.
+     *
+     * @response 201 { "success": true, "message": "Fichiers uploadés avec succès", "data": [...] }
+     * @response 422 { "message": "Erreur de validation." }
      */
-    public function edit($id)
+    public function uploadFiles(Folder $folder, UploadFilesRequest $request)
     {
-        return view('archivingmanagement::edit');
+        $uploadedFiles = $this->file_service->storeMultipleFiles($folder, $request->validated());
+        return createdResponse(
+            'Fichiers uploadés avec succès', 
+            FileListResource::collection($uploadedFiles)
+        );
     }
 
-    /**
-     * Update the specified resource in storage.
-     * @param Request $request
-     * @param int $id
-     * @return Renderable
-     */
-    public function update(Request $request, $id)
-    {
-        //
-    }
 
-    /**
-     * Remove the specified resource from storage.
-     * @param int $id
-     * @return Renderable
-     */
-    public function destroy($id)
-    {
-        //
-    }
+
+
 }

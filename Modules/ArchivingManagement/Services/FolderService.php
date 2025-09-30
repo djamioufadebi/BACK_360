@@ -6,7 +6,7 @@ use Illuminate\Http\Request;
 use Illuminate\Http\UploadedFile;
 use Modules\ArchivingManagement\Entities\Folder;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
-use Modules\ArchivingManagement\Repositories\Contracts\FolderRepositoryInterface;
+use Modules\ArchivingManagement\Repositories\Eloquent\FolderRepository;
 
 class FolderService 
 {
@@ -16,7 +16,7 @@ class FolderService
         return $this->folder_repository->all($request);
     }
 
-    public function __construct(protected FolderRepositoryInterface $folder_repository) {}
+    public function __construct(protected FolderRepository $folder_repository) {}
 
     public function createFolder(array $data): Folder
     {

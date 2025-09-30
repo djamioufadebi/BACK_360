@@ -16,8 +16,15 @@ class FileListResource extends JsonResource
     {
         return [
             'uuid' => $this->uuid,
-            'name' => $this->name,
-            'created_at' => $this->created_at,
+            'department_id' => $this->department_id,
+            'folder_id' => $this->folder_id,
+            'uploaded_by' => $this->uploaded_by,
+            'original_name' => $this->original_name,
+            'storage_path' => $this->storage_path,
+            'size_bytes' => $this->size_bytes,
+            'mime_type' => $this->mime_type,
+            'is_archived' => $this->is_archived,
+            'archived_at' => $this->archived_at,
             'updated_at' => $this->updated_at,
         ];
     }

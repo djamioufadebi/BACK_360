@@ -2,25 +2,41 @@
 
 namespace Modules\ArchivingManagement\Services;
 
-use Modules\ArchivingManagement\Repositories\Contracts\FileRepositoryInterface;
-use Illuminate\Http\UploadedFile;
-use Modules\ArchivingManagement\Entities\File;
 use Illuminate\Http\Request;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
+use Modules\ArchivingManagement\Entities\File;
+use Illuminate\Database\Eloquent\Collection;   
+use Modules\ArchivingManagement\Entities\Folder;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
+use Modules\ArchivingManagement\Repositories\Eloquent\FileRepository;
 
 class FileService 
 {
-    public function __construct(protected FileRepositoryInterface $file_repository) {}
+    public function __construct(protected FileRepository $file_repository) {}
     
 
-    public function all(Request $request): AnonymousResourceCollection
+    public function getAll(Request $request): AnonymousResourceCollection
     {
         return $this->file_repository->all($request);
     }
 
-    public function storeFile(int $folderId, UploadedFile $uploadedFile): File
+    public function storeMultipleFiles(Folder $folder, array $uploadedFiles): Collection
     {
-        return $this->file_repository->storeFile($folderId, $uploadedFile);
+
+        Log::info($uploadedFiles['files']);
+        $createdFiles = new Collection();
+        
+
+        return DB::transaction(function () use ($folder, $uploadedFiles, &$createdFiles) {
+            foreach ($uploadedFiles['files'] as $uploadedFile) {
+                $createdFiles->push(
+                    $this->file_repository->storeFile($folder, $uploadedFile)
+                );
+            }
+            return $createdFiles;
+        });
     }
 
     public function updateFile(File $file, array $data): File
