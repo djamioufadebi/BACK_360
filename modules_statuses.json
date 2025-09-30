@@ -7,5 +7,6 @@
     "FileManagement": true,
     "InvoiceManagement": true,
     "ProductManagement": true,
-    "ClientManagement": true
+    "ClientManagement": true,
+    "ArchivingManagement": true
 }

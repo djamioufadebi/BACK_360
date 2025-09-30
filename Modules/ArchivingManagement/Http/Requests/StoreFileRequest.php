@@ -1,6 +1,6 @@
 <?php
 
-namespace Modules\AdministrativeManagement\Http\Requests\Archiving;
+namespace Modules\ArchivingManagement\Http\Requests;
 
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rules\File as FileRule;
@@ -19,8 +19,8 @@ class StoreFileRequest extends FormRequest
             'archive_file' => [
                 'required', 
                 FileRule::default()
-                    ->max(500 * 1024) // Ex: 500MB max
-                    ->mimes(['zip', 'rar', 'tar', 'gz']), // Types d'archives
+                    ->max(500 * 1024) 
+                    ->mimes(['zip', 'rar', 'tar', 'gz']), 
             ],
         ];
     }

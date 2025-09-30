@@ -1,17 +1,19 @@
 <?php
 
-namespace Modules\AdministrativeManagement\Entities;
+namespace Modules\ArchivingManagement\Entities;
 
 use App\Traits\HasUuid;
 use App\Traits\TrackUser;
 use Illuminate\Database\Eloquent\Model;
+use Modules\ArchivingManagement\Entities\File;
+
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 
 class Folder extends Model
 {
     use HasFactory, HasUuid, TrackUser;
 
-    protected $fillable = ['department_id', 'name', 'parent_id', 'created_by'];
+    protected $fillable = ['department_id', 'name', 'notes', 'parent_id', 'is_active', 'created_by'];
 
     public function files()
     {
