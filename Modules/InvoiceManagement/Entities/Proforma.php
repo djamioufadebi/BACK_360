@@ -8,6 +8,7 @@ use App\Traits\TrackUser;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Modules\ClientManagement\Entities\Client;
+use Modules\MailManagement\Entities\Contact;
 use Modules\OrderManagement\Entities\Order;
 
 class Proforma extends Model
@@ -57,7 +58,7 @@ class Proforma extends Model
 
     public function client()
     {
-        return $this->belongsTo(Client::class, 'client_id');
+        return $this->belongsTo(Contact::class, 'client_id');
     }
 
     public function creator()
