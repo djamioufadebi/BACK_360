@@ -4,6 +4,8 @@ namespace Modules\AdministrativeManagement\Providers;
 
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Database\Eloquent\Factory;
+use Modules\AdministrativeManagement\Repositories\Contracts\FileRepositoryInterface;
+use Nwidart\Modules\FileRepository;
 
 class AdministrativeManagementServiceProvider extends ServiceProvider
 {
@@ -38,6 +40,7 @@ class AdministrativeManagementServiceProvider extends ServiceProvider
     public function register()
     {
         $this->app->register(RouteServiceProvider::class);
+        $this->app->bind(FileRepositoryInterface::class, FileRepository::class);
     }
 
     /**

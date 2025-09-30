@@ -1,0 +1,11 @@
+{
+    "name": "ArchivingManagement",
+    "alias": "archivingmanagement",
+    "description": "",
+    "keywords": [],
+    "priority": 0,
+    "providers": [
+        "Modules\\ArchivingManagement\\Providers\\ArchivingManagementServiceProvider"
+    ],
+    "files": []
+}
