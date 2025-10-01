@@ -8,5 +8,6 @@
     "InvoiceManagement": true,
     "ProductManagement": true,
     "ClientManagement": true,
-    "ArchivingManagement": true
+    "ArchivingManagement": true,
+    "TaskManagement": true
 }

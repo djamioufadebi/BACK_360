@@ -1,0 +1,43 @@
+<?php
+
+namespace Modules\TaskManagement\Transformers;
+
+use Illuminate\Http\Resources\Json\JsonResource;
+use Modules\AccessManagement\Transformers\UserResource;
+
+class TaskResource extends JsonResource
+{
+    /**
+     * Transform the resource into an array.
+     *
+     * @param  \Illuminate\Http\Request
+     * @return array
+     */
+    public function toArray($request)
+    {
+        return [
+            'uuid' => $this->uuid,
+            'name' => $this->name,
+            'description' => $this->description,
+            'due_on' => $this->due_on,
+            'is_completed' => $this->is_completed,
+            'completed_at' => $this->completed_at,
+            'priority' => $this->priority,
+            'order' => $this->order,
+            'assignee' => new UserResource($this->whenLoaded('assignee')),
+            'parent_id' => $this->parent_id,
+            'parent' => $this->whenLoaded('parent'),
+            'children' => $this->whenLoaded('children'),
+            'subtasks' => $this->whenLoaded('subtasks'),
+            'blocking_tasks' => $this->whenLoaded('blockingTasks'),
+            'blocked_tasks' => $this->whenLoaded('blockedTasks'),
+            'comments' => $this->whenLoaded('comments'),
+            'tags' => $this->whenLoaded('tags'),
+            'dependencies' => $this->whenLoaded('dependencies'),
+            'created_at' => $this->created_at?->format('Y-m-d H:i:s'),
+            'updated_at' => $this->updated_at?->format('Y-m-d H:i:s'),
+            'created_by' => new UserResource($this->whenLoaded('creator')),
+            'updated_by' => new UserResource($this->whenLoaded('editor')),
+        ];
+    }
+}
