@@ -75,7 +75,7 @@ class DepartmentSeedeerTableSeeder extends Seeder
             'description' => 'Direction des services de communication',
             'code' => 'DSC',
             'responsible_id' => null,
-            'parent_id' => $departmentGeneral->id,
+            'parent_id' => $departmentTechnicalAndInformationServices->id,
         ]);
        
     }

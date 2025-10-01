@@ -2,8 +2,12 @@
 
 namespace Modules\AccessManagement\Database\Seeders;
 
-use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Seeder;
+use Illuminate\Database\Eloquent\Model;
+use Modules\AccessManagement\Database\Seeders\DepartmentSeedeerTableSeeder;
+use Modules\AccessManagement\Database\Seeders\EmployeeSeedeerTableSeeder;
+use Modules\AccessManagement\Database\Seeders\GroupSeedeerTableSeeder;
+use Modules\AccessManagement\Database\Seeders\PresidentSeederTableSeeder;
 
 class AccessManagementDatabaseSeeder extends Seeder
 {
@@ -19,6 +23,9 @@ class AccessManagementDatabaseSeeder extends Seeder
          $this->call([
             RolesAndPermissionsSeeder::class,
             AdminSeeder::class,
+            DepartmentSeedeerTableSeeder::class,
+            EmployeeSeedeerTableSeeder::class,
+            GroupSeedeerTableSeeder::class,
             PresidentSeederTableSeeder::class,
         ]);
 
