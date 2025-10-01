@@ -25,7 +25,7 @@ class EmployeeSeedeerTableSeeder extends Seeder
            'uuid' => Str::uuid()->toString(),
            'last_name' => 'Folbih',
            'first_name' => 'Bd',
-           'email' => 'folbihbd@gmail.com',
+           'email' => 'afolabibusiness@gmail.com',
            'phone' => '0655555555',
            'birthday' => Carbon::now(),
            'department_id' => 1,
