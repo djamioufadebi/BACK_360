@@ -18,9 +18,10 @@ class FolderRepository implements FolderRepositoryInterface
 
     public function all(Request $request): AnonymousResourceCollection
     {
+        //recuperer les dossiers dont le parent_id est null avec leurs enfants et leurs fichiers
         $folders = Folder::query()
-            ->when($request->has('parent_id'), fn($query) => $query->where('parent_id', $request->parent_id))
-            ->with(['childrenRecursive.parent', 'childrenRecursive.children', 'files'])
+            ->where('parent_id', null)
+            ->with(['childrenRecursive.parent',  'childrenRecursive.children', 'files'])
             ->get();
 
         return FolderListResource::collection($folders);
@@ -68,12 +69,12 @@ class FolderRepository implements FolderRepositoryInterface
 
     public function findById(int $id): ?Folder
     {
-        return Folder::find($id)->load(['childrenRecursive.parent', 'children', 'files']);
+        return Folder::find($id)->load(['childrenRecursive',  'parent', 'files']);
     }
 
     public function findByUuid(string $uuid): ?Folder
     {
-        return Folder::where('uuid', $uuid)->firstOrFail()->load(['childrenRecursive.parent', 'children', 'files']);
+        return Folder::where('uuid', $uuid)->firstOrFail()->load(['childrenRecursive', 'parent', 'files']);
     }
 
     public function create(array $data): Folder

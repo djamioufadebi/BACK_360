@@ -69,7 +69,7 @@ class FileRepository implements FileRepositoryInterface
         //Recupérer la liste des fichiers et les trier par date d'archivage et en fonction de l'utilisateur connecté et propriétaire du dossier
         $files = File::query()
             ->when($request->has('folder_id'), fn($query) => $query->where('folder_id', $request->folder_id))
-            ->with(['folder'])
+            ->with(['folder', 'uploader'])
             ->orderBy('archived_at', 'desc')
             ->get();
 

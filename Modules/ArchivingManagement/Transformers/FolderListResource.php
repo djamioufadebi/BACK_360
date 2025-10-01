@@ -2,8 +2,9 @@
 
 namespace Modules\ArchivingManagement\Transformers;
 
-use Modules\ArchivingManagement\Transformers\FileListResource;
 use Illuminate\Http\Resources\Json\JsonResource;
+use Modules\AccessManagement\Transformers\UserResource;
+use Modules\ArchivingManagement\Transformers\FileListResource;
 
 class FolderListResource extends JsonResource
 {
@@ -18,9 +19,13 @@ class FolderListResource extends JsonResource
         return [
             'uuid' => $this->uuid,
             'name' => $this->name,
-            'notes' => $this->notes, 
-            'created_at' => $this->created_at,
-            'updated_at' => $this->updated_at,
+            'type' => 'folder',
+            'notes' => $this->notes,
+
+            'created_at' => $this->created_at?->format('Y-m-d H:i:s'),
+            'updated_at' => $this->updated_at?->format('Y-m-d H:i:s'),
+            'created_by' => new UserResource($this->whenLoaded('creator')),
+            'updated_by' => new UserResource($this->whenLoaded('updater')),
         ];
     }
 }

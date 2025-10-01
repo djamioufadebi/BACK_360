@@ -116,11 +116,9 @@ class FolderController extends Controller
     public function show(Folder $folder)
     {
         $folder = $this->folder_service->getFolderById($folder->id);
+        $folder->loadMissing(['childrenRecursive', 'parent', 'files']);
         return successResponse('Dossier récupéré avec succès', new FolderResource($folder));
     }
-
-
-
 
     /**
      * @group Administration - Dossiers

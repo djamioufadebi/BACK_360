@@ -3,6 +3,7 @@
 namespace Modules\ArchivingManagement\Transformers;
 
 use Illuminate\Http\Resources\Json\JsonResource;
+use Modules\AccessManagement\Transformers\UserResource;
 
 class FileListResource extends JsonResource
 {
@@ -18,7 +19,7 @@ class FileListResource extends JsonResource
             'uuid' => $this->uuid,
             'department_id' => $this->department_id,
             'folder_id' => $this->folder_id,
-            'uploaded_by' => $this->uploaded_by,
+            
             'original_name' => $this->original_name,
             'storage_path' => $this->storage_path,
             'size_bytes' => $this->size_bytes,
@@ -26,6 +27,8 @@ class FileListResource extends JsonResource
             'is_archived' => $this->is_archived,
             'archived_at' => $this->archived_at,
             'updated_at' => $this->updated_at,
+            'uploaded_by' => $this->uploaded_by,
+            'uploader' => new UserResource($this->whenLoaded('uploader')),
         ];
     }
 }
