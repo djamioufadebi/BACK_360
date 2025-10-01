@@ -89,14 +89,8 @@ class Invoice extends Model
         return 'uuid';
     }
 
-    public function client()
-    {
-        return $this->belongsTo(Client::class);
-    }
-
     public function contact() 
     {
-        // On spécifie la clé étrangère 'contact_id'
         return $this->belongsTo(Contact::class, 'client_id');
     }
 

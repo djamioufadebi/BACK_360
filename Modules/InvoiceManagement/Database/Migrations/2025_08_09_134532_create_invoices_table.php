@@ -32,7 +32,7 @@ return new class extends Migration
             $table->boolean('is_sold_out')->default(false);
             $table->json('data');
             $table->double('aib_amount')->default(0);
-            $table->double('taib')->default(0);
+            $table->double('taib')->nullable()->default(0);
             $table->unsignedBigInteger('cash_box_id');
             $table->string('bl_code')->nullable();
             $table->timestamp('register_at')->nullable();
@@ -50,7 +50,7 @@ return new class extends Migration
             $table->timestamps();
             //$table->foreign('order_id')->references('id')->on('orders');
             $table->foreign('cash_box_id')->references('id')->on('cash_boxes');
-            $table->foreign('client_id')->references('id')->on('clients');
+            $table->foreign('client_id')->references('id')->on('contacts');
             $table->foreign('created_by')->references('id')->on('users');
             $table->foreign('updated_by')->references('id')->on('users');
         });

@@ -6,9 +6,10 @@ use App\Models\User;
 use App\Traits\HasUuid;
 use App\Traits\TrackUser;
 use Illuminate\Database\Eloquent\Model;
-use Illuminate\Database\Eloquent\Factories\HasFactory;
-use Modules\ClientManagement\Entities\Client;
 use Modules\OrderManagement\Entities\Order;
+use Modules\MailManagement\Entities\Contact;
+use Modules\ClientManagement\Entities\Client;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
 
 class DeliveryNote extends Model
 {
@@ -43,16 +44,13 @@ class DeliveryNote extends Model
     }
 
 
-    // public function order()
-    // {
-    //     return $this->belongsTo(Order::class);
-    // }
 
-
-    public function client()
+    public function client() 
     {
-        return $this->belongsTo(Client::class);
+        return $this->belongsTo(Contact::class, 'client_id');
     }
+
+
 
 
     public function creator()

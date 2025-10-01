@@ -22,9 +22,8 @@ return new class extends Migration
             $table->timestamp('date_proforma');
             $table->integer('year');
             $table->integer('number'); // numéro de facture dans l’année
-            $table->enum('status', ['DRAFT', 'VALIDATED', 'CANCELED']);
+            $table->string('status', 30);
             $table->double('total_amount_ht');
-            $table->double('taxe')->default(0);
             $table->double('total_amount_ttc');
             $table->double('discount')->default(0);
             //Conditions de paiement précisées (ex. 30 jours)
@@ -33,7 +32,13 @@ return new class extends Migration
             // Remarques ou notes additionnelles.
             $table->string('subject', 255)->nullable();
             $table->json('data');
-
+            $table->double('taib')->nullable();
+            $table->double('aib_amount')->default(0);
+            $table->double('taxe_amount')->default(0);
+            $table->string('country', 5);
+            $table->string('access_token')->unique();
+            $table->timestamp('token_expires_at')->nullable();
+            $table->timestamp('token_used_at')->nullable();
             $table->unsignedBigInteger('created_by')->nullable();
             $table->unsignedBigInteger('updated_by')->nullable();
 

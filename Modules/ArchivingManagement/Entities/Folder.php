@@ -47,6 +47,11 @@ class Folder extends Model
         return $this->belongsTo(User::class, 'created_by');
     }
 
+    public function editor()
+    {
+        return $this->belongsTo(User::class, 'updated_by');
+    }
+
     
     /**
      * Obtenir le nom de la colonne pour la résolution implicite du modèle de route.

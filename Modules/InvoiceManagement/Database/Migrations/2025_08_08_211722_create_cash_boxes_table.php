@@ -18,7 +18,6 @@ return new class extends Migration
             $table->uuid('uuid')->unique();
             $table->string('code', 30)->unique();
             $table->string('name', 70);
-            $table->timestamp('invoice_date');
             $table->integer('balance')->default(0);
             $table->string('type', 50);
             $table->string('country', 5);
