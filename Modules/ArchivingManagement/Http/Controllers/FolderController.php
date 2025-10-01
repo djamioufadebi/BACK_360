@@ -144,4 +144,5 @@ class FolderController extends Controller
         $this->folder_service->deleteFolder($folder);
         return successResponse('Dossier supprimé avec succès');
     }
+    
 }

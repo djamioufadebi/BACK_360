@@ -89,7 +89,7 @@ class Invoice extends Model
         return 'uuid';
     }
 
-    public function contact() 
+    public function client() 
     {
         return $this->belongsTo(Contact::class, 'client_id');
     }

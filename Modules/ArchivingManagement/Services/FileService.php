@@ -11,10 +11,11 @@ use Illuminate\Database\Eloquent\Collection;
 use Modules\ArchivingManagement\Entities\Folder;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Modules\ArchivingManagement\Repositories\Eloquent\FileRepository;
+use Modules\ArchivingManagement\Repositories\Eloquent\FolderRepository;
 
 class FileService 
 {
-    public function __construct(protected FileRepository $file_repository) {}
+    public function __construct(protected FileRepository $file_repository, protected FolderRepository $folder_repository) {}
     
 
     public function getAll(Request $request): AnonymousResourceCollection
@@ -36,6 +37,29 @@ class FileService
                 );
             }
             return $createdFiles;
+        });
+    }
+
+     /**
+     * Gère un upload structuré : recrée les dossiers et place les fichiers.
+     */
+    public function handleUploadedStructure(Folder $parentFolder, array $uploadedFiles): void
+    {
+        DB::transaction(function () use ($parentFolder, $uploadedFiles) {
+            foreach ($uploadedFiles['files'] as $uploadedFile) {
+                // Le "nom" du fichier est son chemin relatif (ex: "Dossier/rapport.pdf")
+                $relativePath = $uploadedFile->getClientOriginalName();
+
+                // On sépare le chemin du dossier du nom du fichier
+                $folderPath = pathinfo($relativePath, PATHINFO_DIRNAME);
+                $fileName = pathinfo($relativePath, PATHINFO_BASENAME);
+
+                // On trouve ou on crée le dossier de destination à partir du chemin
+                $destinationFolder = $this->folder_repository->findOrCreatePath($parentFolder, $folderPath);
+
+                // On stocke le fichier dans ce dossier de destination
+                $this->file_repository->storeFile($destinationFolder, $uploadedFile, $fileName);
+            }
         });
     }
 

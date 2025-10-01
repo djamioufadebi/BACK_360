@@ -43,7 +43,9 @@ class FileRepository implements FileRepositoryInterface
             'department_id' => $folder->department_id,
             'folder_id' => $folder->id,
             'uploaded_by' => auth()->id(),
-            'original_name' => $uploadedFile->getClientOriginalName(),
+            // On utilise le nom de fichier fourni, ou le nom original complet s'il n'y en a pas
+            'original_name' => $fileName ?? $uploadedFile->getClientOriginalName(),
+            //'original_name' => $uploadedFile->getClientOriginalName(),
             'storage_path' => $filePath,
             'size_bytes' => $uploadedFile->getSize(),
             'mime_type' => $uploadedFile->getClientMimeType(),

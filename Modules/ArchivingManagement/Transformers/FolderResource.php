@@ -4,6 +4,7 @@ namespace Modules\ArchivingManagement\Transformers;
 
 use Illuminate\Http\Resources\Json\JsonResource;
 use Modules\ArchivingManagement\Entities\Folder;
+use Modules\AccessManagement\Transformers\UserResource;
 use Modules\ArchivingManagement\Transformers\FileListResource;
 use Modules\ArchivingManagement\Transformers\FolderListResource;
 
@@ -33,6 +34,9 @@ class FolderResource extends JsonResource
             'type' => 'folder',
             'created_at' => $this->created_at,
             'updated_at' => $this->updated_at,
+
+            'created_by' => new UserResource($this->whenLoaded('creator')),
+            'updated_by' => new UserResource($this->whenLoaded('editor')),
             'files' => FileListResource::collection($this->whenLoaded('files')),
             'children' => FolderListResource::collection($this->whenLoaded('childrenRecursive')),
             'parent_uuid' => $parent_uuid,

@@ -21,11 +21,58 @@ class FolderRepository implements FolderRepositoryInterface
         //recuperer les dossiers dont le parent_id est null avec leurs enfants et leurs fichiers
         $folders = Folder::query()
             ->where('parent_id', null)
-            ->with(['childrenRecursive.parent',  'childrenRecursive.children', 'files'])
+            ->with(['childrenRecursive.parent',  'childrenRecursive.children', 'files', 'creator', 'editor'])
+            ->orderBy('created_at', 'desc')
             ->get();
 
         return FolderListResource::collection($folders);
     }
+
+    public function findOrCreatePath(Folder $root, string $path): Folder
+    {
+        $currentFolder = $root;
+
+        // Si le chemin est "." (racine) ou vide, on reste dans le dossier de base.
+        if ($path === '.' || empty($path)) {
+            return $currentFolder;
+        }
+
+        $pathParts = explode('/', $path);
+
+        foreach ($pathParts as $part) {
+            // Cherche si le sous-dossier existe déjà dans le dossier courant
+            $childFolder = $currentFolder->children()->where('name', $part)->first();
+
+            if ($childFolder) {
+                // Si oui, on "descend" dans ce dossier pour la prochaine itération
+                $currentFolder = $childFolder;
+            } else {
+                // Si non, on le crée...
+                $newFolder = $this->create([
+                    'name' => $part,
+                    'parent_id' => $currentFolder->id,
+                    'department_id' => $currentFolder->department_id, // Hérite du département du parent
+                    'created_by' => auth()->id(),
+                ]);
+                // ...et on "descend" dans le dossier qu'on vient de créer.
+                $currentFolder = $newFolder;
+            }
+        }
+
+        return $currentFolder; // Retourne le dossier de destination final
+    }
+
+    // public function findOrCreatePath(Folder $parentFolder, string $path): Folder
+    // {
+    //     $folders = explode('/', $path);
+    //     $currentFolder = $parentFolder;
+    //     foreach ($folders as $folderName) {
+    //         $currentFolder = $currentFolder->children()->firstOrCreate([
+    //             'name' => $folderName,
+    //         ]);
+    //     }
+    //     return $currentFolder;
+    // }
     
     public function getFolderById($id): Folder
     {

@@ -139,7 +139,29 @@ class FileController extends Controller
         );
     }
 
-
+    /**
+     * @group Administration - Fichiers
+     * Uploader une structure de fichiers et/ou dossiers
+     *
+     * Cet endpoint intelligent accepte une liste de fichiers. 
+     * Si les fichiers ont un chemin relatif (upload de dossier), il recrée
+     * l'arborescence sur le serveur. S'ils n'en ont pas, il les place
+     * directement dans le dossier parent.
+     *
+     * @authenticated
+     * @urlParam folder string required L'UUID du dossier parent où la structure sera créée.
+     * @bodyParam files file[] required Un tableau de fichiers.
+     *
+     * @response 201 { "success": true, "message": "Structure uploadée avec succès." }
+     */
+    public function uploadStructure(UploadFilesRequest $request, Folder $folder)
+    {
+        $this->file_service->handleUploadedStructure(
+            $folder,
+            $request->validated()
+        );
+        return createdResponse('Structure uploadée avec succès');
+    }
 
 
 }
