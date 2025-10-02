@@ -2,8 +2,10 @@
 
 namespace Modules\VisitorManagement\Http\Requests\Badge;
 
+use Illuminate\Validation\Rule;
 use Illuminate\Foundation\Http\FormRequest;
 use Modules\VisitorManagement\Entities\Visit;
+use Modules\VisitorManagement\Enums\BadgeStatus;
 
 class StoreBadgeRequest extends FormRequest
 {
@@ -21,7 +23,14 @@ class StoreBadgeRequest extends FormRequest
             $visit = Visit::where('uuid', $this->visit_uuid)->first();
 
             $this->merge([
-                'visit_id' => $visit->id,
+                'visit_id' => $visit ? $visit->id : null,
+            ]);
+        }
+
+        // AJOUT : Définir la valeur par défaut pour 'status'
+        if (!$this->has('status')) {
+            $this->merge([
+                'status' => BadgeStatus::ACTIVE,
             ]);
         }
     }
@@ -29,18 +38,22 @@ class StoreBadgeRequest extends FormRequest
     public function rules(): array
     {
         return [
+            'visit_id' => 'nullable|exists:visits,id',
             'badge_code' => 'required|string|unique:badges,badge_code',
-            'name' => 'nullable|string',
-            'visit_id' => 'required|exists:visits,id',
-            'issued_at' => 'nullable',
-            'status' => 'nullable',
+            'description' => 'nullable|string',
+            'is_active' => 'nullable|boolean',
+            'issued_at' => ['nullable', ],
+            'expired_at' => ['nullable'],
+            'status' => [
+                'nullable',
+                Rule::in(array_column(BadgeStatus::cases(), 'value')),
+            ],
         ];
     }
 
     public function messages()
     {
         return [
-            'visit_id.exists' => 'Le visiteur n\'existe pas.',
             'badge_code.unique' => 'Le code du badge existe déjà.',
         ];
     }

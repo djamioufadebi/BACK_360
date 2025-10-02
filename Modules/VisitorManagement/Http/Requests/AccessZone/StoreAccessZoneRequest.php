@@ -18,7 +18,10 @@ class StoreAccessZoneRequest extends FormRequest
         return [
             'name' => 'required|string|max:255|unique:access_zones,name',
             'description' => 'nullable|string',
+            'allowed_hours' => 'nullable|array',
             'status' => 'nullable',
+            'is_active' => 'nullable',
+            'is_disabled' => 'nullable',
         ];
     }
 
@@ -26,7 +29,7 @@ class StoreAccessZoneRequest extends FormRequest
     {
         return [
             'name.required' => 'Le nom est obligatoire',
-            'name.unique' => 'Le nom doit être unique',
+            'name.unique' => 'Ce nom de zone d\'accès est deja utilisé',
         ];
     }
 }

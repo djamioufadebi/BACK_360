@@ -24,6 +24,7 @@ return new class extends Migration
             $table->unsignedBigInteger('badge_id')->nullable();
             $table->foreign('badge_id')->references('id')->on('badges');
             $table->string('purpose')->nullable();
+            $table->text('notes')->nullable();
             $table->timestamp('checkin_time')->nullable();
             $table->timestamp('checkout_time')->nullable();
             $table->string('status')->nullable();
@@ -33,6 +34,7 @@ return new class extends Migration
             $table->foreign('updated_by')->references('id')->on('users');
 
             $table->timestamps();
+            $table->softDeletes();
         });
     }
 

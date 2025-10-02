@@ -2,8 +2,9 @@
 
 namespace Modules\TaskManagement\Http\Requests;
 
-use Illuminate\Foundation\Http\FormRequest;
+use App\Models\User;
 use Modules\TaskManagement\Entities\Task;
+use Illuminate\Foundation\Http\FormRequest;
 
 class StoreTaskRequest extends FormRequest
 {
@@ -15,6 +16,7 @@ class StoreTaskRequest extends FormRequest
     protected function prepareForValidation()
     {
         $parent_uuid_from_request = $this->input('parent_uuid');
+        $assignee_uuid_from_request = $this->input('assignee_uuid');
 
         // Seulement si parent_id est fourni et est une chaîne (potentiellement un UUID)
         if ($parent_uuid_from_request !== null && is_string($parent_uuid_from_request)) {
@@ -33,7 +35,24 @@ class StoreTaskRequest extends FormRequest
                 ]);
             }
         }
-      
+
+        // Seulement si assignee_id est fourni et est une chaîne (potentiellement un UUID)
+        if ($assignee_uuid_from_request !== null && is_string($assignee_uuid_from_request)) {
+
+            $user = User::where('uuid', $assignee_uuid_from_request)->first();
+            
+            if ($user) {
+                // Si le département est trouvée
+                $this->merge([
+                    'assignee_id' => $user->id,
+                ]);
+            } else {
+                // Si l'UUID n'existe pas dans la base de données,
+                $this->merge([
+                    'assignee_id' => 0,
+                ]);
+            }
+        }      
     }
 
     public function rules(): array

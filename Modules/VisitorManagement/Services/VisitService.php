@@ -44,9 +44,7 @@ class VisitService
 
     public function checkIn(Visit $visit): Visit
     {
-        if ($visit->status !== 'scheduled') {
-            throw new \Exception("Cette visite ne peut pas être démarrée.");
-        }
+
         $visit->update([
             'status' => 'checked_in',
             'checkin_time' => now(),
@@ -57,9 +55,6 @@ class VisitService
 
     public function checkOut(Visit $visit): Visit
     {
-        if ($visit->status !== 'checked_in') {
-            throw new \Exception("Cette visite n'est pas en cours.");
-        }
         $visit->update([
             'status' => 'checked_out',
             'checkout_time' => now(),
@@ -69,9 +64,6 @@ class VisitService
 
     public function issueBadge(Visit $visit): Badge
     {
-        if ($visit->badge) {
-            throw new \Exception("Un badge a déjà été émis pour cette visite.");
-        }
         $badge = Badge::create([
             'badge_code' => Str::uuid(),
             'status' => 'active',
@@ -99,9 +91,6 @@ class VisitService
      */
     public function logAccess(Visit $visit, array $data): AccessLog
     {
-        if ($visit->status !== 'checked_in') {
-            throw new Exception("Impossible d'enregistrer l'accès : la visite n'est pas en cours.");
-        }
         $zone = $this->getAccessZoneById($data['zone_id']);
 
         $log = AccessLog::create([
@@ -112,6 +101,11 @@ class VisitService
         ]);
 
         return $log;
+    }
+
+    public function export(Request $request): string
+    {
+        return $this->visit_repository->export($request);
     }
 
 }

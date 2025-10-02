@@ -39,6 +39,9 @@ class AccessZoneController extends Controller
      * @bodyParam name string required Nom de la zone. Exemple: "Bureau Principal"
      * @bodyParam description text nullable Description. Exemple: "Zone d'accès principal"
      * @bodyParam status string nullable Statut. Exemple: "active"
+     * @bodyParam is_active boolean nullable Activer la zone. Exemple: true
+     * @bodyParam allowed_hours array nullable Heures autorisées. Exemple: [  "08:00", "17:00"]
+     * @bodyParam is_disabled boolean nullable Désactiver la zone. Exemple: false
      * @response 201 { "success": true, "message": "Zone d'accès créée", "data": {...} }
      */
     public function store(StoreAccessZoneRequest $request)
@@ -65,6 +68,9 @@ class AccessZoneController extends Controller
      * @bodyParam name string nullable Nouveau nom. Exemple: "Bureau Principal Modifié"
      * @bodyParam description text nullable Nouvelle description. Exemple: "Zone modifiée"
      * @bodyParam status string nullable Nouveau statut. Exemple: "inactive"
+     * @bodyParam is_active boolean nullable Activer la zone. Exemple: true
+     * @bodyParam allowed_hours array nullable Heures autorisées. Exemple: [  "08:00", "17:00"]
+     * @bodyParam is_disabled boolean nullable Désactiver la zone. Exemple: false
      * @response 200 { "success": true, "message": "Zone d'accès mise à jour", "data": {...} }
      */
     public function update(UpdateAccessZoneRequest $request, AccessZone $access_zone)

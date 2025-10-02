@@ -7,20 +7,17 @@ use App\Traits\HasUuid;
 use App\Traits\TrackUser;
 use Illuminate\Database\Eloquent\Model;
 use Modules\HRManagement\Entities\Employee;
+use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 
 class Visit extends Model
 {
-    use HasFactory, HasUuid, TrackUser;
-
+    use HasFactory, HasUuid, TrackUser, SoftDeletes;
 
     protected $fillable = [
-        'visitor_id', 'employee_visited_id', 'purpose', 'checkin_time', 'checkout_time', 'status', 'badge_id',
-        'created_at',
-        'updated_at',
-        'created_by',
-        'updated_by',
+        'visitor_id', 'employee_visited_id', 'badge_id', 'purpose', 'notes',
+        'checkin_time', 'checkout_time', 'status', 'created_by', 'updated_by'
     ];
 
     protected $casts = [
@@ -28,6 +25,7 @@ class Visit extends Model
         'checkout_time' => 'datetime',
         'created_at' => 'datetime',
         'updated_at' => 'datetime',
+        'deleted_at' => 'datetime',
     ];
 
     public function visitor()
@@ -42,7 +40,7 @@ class Visit extends Model
 
     public function badge()
     {
-        return $this->hasOne(Badge::class, 'visit_id');
+        return $this->belongsTo(Badge::class, 'badge_id');
     }
 
     public function accessLogs()
@@ -59,7 +57,6 @@ class Visit extends Model
     {
         return $this->belongsTo(User::class, 'updated_by');
     }
-
 
     public function getRouteKeyName(): string
     {

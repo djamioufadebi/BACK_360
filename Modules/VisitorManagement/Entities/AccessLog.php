@@ -7,12 +7,16 @@ use App\Traits\HasUuid;
 use App\Traits\TrackUser;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\SoftDeletes;
 
 class AccessLog extends Model
 {
-    use HasUuid, HasFactory, TrackUser;
+    use HasUuid, HasFactory, TrackUser, SoftDeletes;
 
-    protected $fillable = ['visit_id', 'zone_id', 'status', 'accessed_at', 'authorized_by', 'created_at', 'updated_at', 'created_by', 'updated_by'];
+    protected $fillable = [
+        'visit_id', 'zone_id', 'access_method', 'accessed_at',
+        'authorized_by', 'status', 'created_by', 'updated_by'
+    ];
 
     protected $casts = [
         'accessed_at' => 'datetime',
@@ -45,7 +49,6 @@ class AccessLog extends Model
     {
         return $this->belongsTo(User::class, 'updated_by');
     }
-
 
     public function getRouteKeyName(): string
     {

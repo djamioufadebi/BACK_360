@@ -101,9 +101,9 @@ class VisitController extends Controller
      * @urlParam visit Visit required Instance de la visite.
      * @response 200 { "success": true, "message": "Visite check-in effectuée" }
      */
-    public function checkIn(Visit $visit)
+    public function checkIn(Visit $visit, StoreAccessLogRequest $request)
     {
-        $this->visit_service->checkIn($visit);
+        $this->visit_service->checkIn($visit, $request->validated());
         return successResponse('La Visite a été check-in avec succès');
     }
 
@@ -133,6 +133,21 @@ class VisitController extends Controller
     {
         $this->visit_service->issueBadge($visit);
         return successResponse('Le Badge a été émis avec succès');
+    }
+
+    /**
+     * @group Visit Management
+     * Exporter les visites
+     *
+     * @authenticated
+     * @queryParam start_date string nullable Date de début. Exemple: "2025-09-01"
+     * @queryParam end_date string nullable Date de fin. Exemple: "2025-09-30"
+     * @response 200 {"success": true, "message": "Exportation réussie", "data": {...}}
+     */
+    public function export(Request $request)
+    {
+        $file = $this->visit_service->export($request);
+        return response()->download($file)->deleteFileAfterSend(true);
     }
 
     /**

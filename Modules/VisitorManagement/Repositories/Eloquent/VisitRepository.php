@@ -7,6 +7,7 @@ use Modules\VisitorManagement\Entities\Visit;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Modules\VisitorManagement\Transformers\Visit\VisitResource;
 use Modules\VisitorManagement\Repositories\Contracts\VisitInterface;
+use Illuminate\Support\Facades\File;
 
 class VisitRepository implements VisitInterface
 {
@@ -63,5 +64,59 @@ class VisitRepository implements VisitInterface
     {
         $visit->update(['status' => 'checked_out']);
         return $visit->load(['visitor', 'employeeVisited', 'badge']);
+    }
+
+    public function export(Request $request): string
+    {
+        $query = Visit::with(['visitor', 'employeeVisited', 'badge'])
+            ->orderBy($request->input('sort', 'checkin_time'), $request->input('order', 'desc'));
+
+        if ($request->has('search')) {
+            $query->where(function ($q) use ($request) {
+                $q->where('purpose', 'like', '%' . $request->search . '%')
+                  ->orWhereHas('visitor', function ($q) use ($request) {
+                      $q->where('full_name', 'like', '%' . $request->search . '%');
+                  });
+            });
+        }
+
+        $visits = $query->get();
+
+        $exportDir = storage_path('app/exports');
+        if (!File::exists($exportDir)) {
+            File::makeDirectory($exportDir, 0755, true);
+        }
+
+        $filePath = $exportDir . '/visits_' . now()->format('Ymd_His') . '.csv';
+
+        $handle = fopen($filePath, 'w');
+        // CSV header
+        fputcsv($handle, [
+            'ID',
+            'Visitor',
+            'Employee Visited',
+            'Purpose',
+            'Status',
+            'Check-in Time',
+            'Check-out Time',
+            'Badge Code',
+        ]);
+
+        foreach ($visits as $visit) {
+            fputcsv($handle, [
+                $visit->id,
+                $visit->visitor?->full_name ?? '',
+                $visit->employeeVisited?->full_name ?? '',
+                $visit->purpose,
+                $visit->status,
+                $visit->checkin_time,
+                $visit->checkout_time,
+                $visit->badge?->badge_code ?? '',
+            ]);
+        }
+
+        fclose($handle);
+
+        return $filePath;
     }
 }

@@ -2,9 +2,12 @@
 
 namespace Modules\VisitorManagement\Http\Requests\Visit;
 
+use Illuminate\Validation\Rule;
 use Illuminate\Foundation\Http\FormRequest;
 use Modules\HRManagement\Entities\Employee;
+use Modules\VisitorManagement\Entities\Badge;
 use Modules\VisitorManagement\Entities\Visitor;
+use Modules\VisitorManagement\Enums\VisitStatus;
 
 class StoreVisitRequest extends FormRequest
 {
@@ -33,6 +36,15 @@ class StoreVisitRequest extends FormRequest
                 'visitor_id' => $visitor->id,
             ]);
         }
+
+        if ($this->has('badge_uuid')) {
+            // On récupère l'ID du badge en fonction de l'UUID fourni
+            $badge = Badge::where('uuid', $this->badge_uuid)->first();
+
+            $this->merge([
+                'badge_id' => $badge ? $badge->id : null
+            ]);
+        }
     }
 
     public function rules(): array
@@ -40,10 +52,32 @@ class StoreVisitRequest extends FormRequest
         return [
             'visitor_id' => 'required|exists:visitors,id',
             'employee_visited_id' => 'required|exists:employees,id',
-            'purpose' => 'required|string|max:255',
+            'badge_id' => 'nullable|exists:badges,id',
+            'purpose' => 'required|string',
+            'notes' => 'nullable|string',
             'checkin_time' => 'nullable',
             'checkout_time' => 'nullable|after_or_equal:checkin_time',
-            'status' => 'nullable',
+            'status' => [
+                'nullable',
+                Rule::in(array_column(VisitStatus::cases(), 'value')),
+                'default' => VisitStatus::SCHEDULED->value,
+            ],
+        ];
+    }
+
+    public function messages(): array
+    {
+        return [
+            'visitor_id.required' => 'Le visiteur est requis.',
+            'visitor_id.exists' => 'Le visiteur n\'existe pas.',
+            'employee_visited_id.required' => 'L\'employé visité est requis.',
+            'employee_visited_id.exists' => 'L\'employé visité n\'existe pas.',
+            'badge_id.exists' => 'Le badge n\'existe pas.',
+            'purpose.required' => 'Le but de la visite est requis.',
+           
+            'notes.string' => 'Les notes doivent être une chaîne de caractères.',
+            'checkin_time.after_or_equal' => 'La date de check-in doit être antérieure ou égale à la date de check-out.',
+            'checkout_time.after_or_equal' => 'La date de check-out doit être antérieure ou égale à la date de check-in.',
         ];
     }
 }

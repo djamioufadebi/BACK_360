@@ -8,23 +8,29 @@ use App\Traits\TrackUser;
 use Illuminate\Database\Eloquent\Model;
 use Modules\VisitorManagement\Entities\Visit;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\SoftDeletes;
 
 class Badge extends Model
 {
-    use HasFactory, HasUuid, TrackUser;
+    use HasFactory, HasUuid, TrackUser, SoftDeletes;
 
-    protected $fillable = ['badge_code', 'name', 'status', 'is_active', 'assigned_to_visit_id', 'issued_at', 'created_at', 'updated_at', 'created_by', 'updated_by'];
+    protected $fillable = [
+        'badge_code', 'description', 'visit_id', 'issued_at', 'expired_at',
+        'status', 'is_active', 'created_by', 'updated_by'
+    ];
 
     protected $casts = [
         'issued_at' => 'datetime',
+        'expired_at' => 'datetime',
         'created_at' => 'datetime',
         'updated_at' => 'datetime',
+        'deleted_at' => 'datetime',
         'is_active' => 'boolean',
     ];
 
     public function visit()
     {
-        return $this->belongsTo(Visit::class, 'assigned_to_visit_id');
+        return $this->belongsTo(Visit::class, 'visit_id');
     }
 
     public function creator()
