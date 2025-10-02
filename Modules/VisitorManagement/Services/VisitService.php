@@ -114,4 +114,9 @@ class VisitService
         return $log;
     }
 
+    public function export(Request $request): string
+    {
+        return $this->visit_repository->export($request);
+    }
+
 }

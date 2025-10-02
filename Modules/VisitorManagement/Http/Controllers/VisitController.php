@@ -136,6 +136,21 @@ class VisitController extends Controller
     }
 
     /**
+     * @group Visit Management
+     * Exporter les visites
+     *
+     * @authenticated
+     * @queryParam start_date string nullable Date de début. Exemple: "2025-09-01"
+     * @queryParam end_date string nullable Date de fin. Exemple: "2025-09-30"
+     * @response 200 {"success": true, "message": "Exportation réussie", "data": {...}}
+     */
+    public function export(Request $request)
+    {
+        $file = $this->visit_service->export($request);
+        return response()->download($file)->deleteFileAfterSend(true);
+    }
+
+    /**
      * @group Visitor Management
      * Enregistrer un accès pour une visite
      *

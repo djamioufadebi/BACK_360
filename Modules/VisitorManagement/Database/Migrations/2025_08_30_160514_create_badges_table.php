@@ -19,8 +19,8 @@ return new class extends Migration
             $table->string('uuid')->unique();
             //reference_code
             //$table->string('reference_code')->unique()->index();
-            $table->unsignedBigInteger('visit_id')->nullable();
-            $table->foreign('visit_id')->references('id')->on('visits')->onDelete('set null');
+            // $table->unsignedBigInteger('visit_id')->nullable();
+            // $table->foreign('visit_id')->references('id')->on('visits')->onDelete('set null');
             $table->string('badge_code')->unique()->index();
             $table->string('description')->nullable();                                                                                                                                                                                                                                                                                                                                                                                 
             $table->timestamp('issued_at')->nullable();
@@ -32,6 +32,7 @@ return new class extends Migration
             $table->foreign('created_by')->references('id')->on('users');
             $table->foreign('updated_by')->references('id')->on('users');
             $table->timestamps();
+            $table->softDeletes();
         });
     }
 

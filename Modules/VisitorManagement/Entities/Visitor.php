@@ -8,11 +8,12 @@ use App\Traits\HasUuid;
 use App\Traits\TrackUser;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\SoftDeletes;
 
 
 class Visitor extends Model
 {
-    use HasFactory, HasUuid, TrackUser;
+    use HasFactory, HasUuid, TrackUser, SoftDeletes;
 
     protected $fillable = [
         'full_name', 
@@ -32,6 +33,7 @@ class Visitor extends Model
     protected $casts = [
         'created_at' => 'datetime',
         'updated_at' => 'datetime',
+        'deleted_at' => 'datetime',
         'is_active' => 'boolean',
     ];
 
@@ -39,12 +41,6 @@ class Visitor extends Model
     {
         return $this->hasMany(Visit::class, 'visitor_id');
     }
-
-    public function badges()
-    {
-        return $this->hasMany(Badge::class, 'visitor_id');
-    }
-
 
     public function creator()
     {

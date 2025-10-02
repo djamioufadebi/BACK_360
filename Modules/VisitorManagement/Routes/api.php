@@ -29,22 +29,26 @@ Route::prefix('v1')->middleware('auth:api')->group(function () {
 
     Route::apiResource('access_logs', AccessLogController::class);
 
-    Route::prefix('visits')->group(function () {
-        Route::put('{visit}/disable', [VisitController::class, 'disable']);
-        Route::put('{visit}/mark-as-read', [VisitController::class, 'markAsRead']);
+    Route::prefix('visits/visit')->group(function () {
+        //route pour check-in
+        Route::post('/check-in', [VisitController::class, 'checkIn']);
+        //route pour check-out
+        Route::post('/check-out', [VisitController::class, 'checkOut']);
+        //route pour issue-badge
+        Route::post('/issue-badge', [VisitController::class, 'issueBadge']);
+        //route pour log-access
+        Route::post('/log-access', [VisitController::class, 'logAccess']);
+
+        //route pour exporter les visites
+        Route::get('/export', [VisitController::class, 'export']);
     });
 
-    // Actions spécifiques sur une visite (le "coeur" du module)
-    Route::post('visits/{visit}/check-in', [VisitController::class, 'checkIn']);
-    Route::post('visits/{visit}/check-out', [VisitController::class, 'checkOut']);
-
-    Route::apiResource('access_zones', AccessZoneController::class);
-
-    Route::prefix('access_zones')->group(function () {
-        Route::put('{access_zone}/disable', [AccessZoneController::class, 'disable'])->name('access_zones.disable');
+    Route::prefix('access_zones/access_zone')->group(function () {
+        //route pour disable
+        Route::put('/disable', [AccessZoneController::class, 'disable']);
+        //route pour report
+        Route::get('/report', [AccessZoneController::class, 'report']);
     });
 
-    Route::post('visits/{visit}/issue-badge', [VisitController::class, 'issueBadge']);
-    Route::post('visits/{visit}/log-access', [VisitController::class, 'logAccess']);
 
 });

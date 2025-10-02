@@ -23,8 +23,9 @@ return new class extends Migration
             $table->timestamp('accessed_at')->nullable();
             $table->unsignedBigInteger('authorized_by')->nullable();
             $table->foreign('authorized_by')->references('id')->on('users');
-
-            $table->string('status')->nullable();
+            $table->string('access_method')->nullable();
+            $table->string('status')->nullable()->default('active');
+            $table->boolean('is_active')->default(true);
 
             $table->unsignedBigInteger('created_by')->nullable();
             $table->unsignedBigInteger('updated_by')->nullable();
@@ -32,6 +33,7 @@ return new class extends Migration
             $table->foreign('updated_by')->references('id')->on('users');
 
             $table->timestamps();
+            $table->softDeletes();
         });
     }
 
