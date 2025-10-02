@@ -2,24 +2,44 @@
 
 namespace Modules\TaskManagement\Services;
 
+use Illuminate\Http\Request;
+use Modules\TaskManagement\Entities\Section;
+use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
+use Modules\TaskManagement\Repositories\Eloquent\SectionRepository;
+
 class SectionService 
 {
     public function __construct(
-        protected SectionInterface $sectionInterface
+        protected SectionRepository $sectionRepository
     ) {}
 
-    public function create($data)
+    public function getAllSection(Request $request): AnonymousResourceCollection
     {
-        return $this->sectionInterface->create($data);
+        return $this->sectionRepository->getAllSection($request);
     }
 
-    public function update($data)
+    public function createSection(array $data): Section
     {
-        return $this->sectionInterface->update($data);
+        return $this->sectionRepository->create($data);
     }
 
-    public function delete($data)
+    public function updateSection(Section $section, array $data): Section
     {
-        return $this->sectionInterface->delete($data);
+        return $this->sectionRepository->update($section, $data);
+    }
+
+    public function deleteSection(Section $section): bool
+    {
+        return $this->sectionRepository->delete($section);
+    }
+
+    public function getSectionById(int $id): ?Section
+    {
+        return $this->sectionRepository->getSectionById($id);
+    }
+
+    public function getSectionByUuid(string $uuid): ?Section
+    {
+        return $this->sectionRepository->getSectionByUuid($uuid);
     }
 }
