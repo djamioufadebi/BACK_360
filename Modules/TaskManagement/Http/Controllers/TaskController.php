@@ -7,10 +7,11 @@ use Illuminate\Routing\Controller;
 use Modules\TaskManagement\Entities\Task;
 use Illuminate\Contracts\Support\Renderable;
 use Modules\TaskManagement\Services\TaskService;
+use Modules\TaskManagement\Transformers\TaskResource;
 use Modules\TaskManagement\Transformers\TaskListResource;
 use Modules\TaskManagement\Http\Requests\StoreTaskRequest;
 use Modules\TaskManagement\Http\Requests\UpdateTaskRequest;
-use Modules\TaskManagement\Transformers\TaskResource;
+use Modules\TaskManagement\Http\Requests\AssigneeTaskRequest;
 
 class TaskController extends Controller
 {
@@ -136,4 +137,80 @@ class TaskController extends Controller
         $this->taskService->deleteTask($task);
         return successResponse('Tâche supprimée avec succès');
     }
+
+
+    /**
+     * @group Administration - Tâches
+     *
+     * Marquer une tâche comme terminée
+     *
+     * Marque une tâche par son uuid comme terminée.
+     *
+     * @authenticated
+     * @queryParam uuid le uuid de la tâche. Example: "550e8400-e29b-41d4-a716-446655440000"
+     * @response 200 scenario=success {
+     *     "data": {
+     *         "id": 1,
+     *         "name": "Tâche test",
+     *         "created_at": "2025-08-12T09:00:00Z",
+     *         "updated_at": "2025-08-12T09:00:00Z"
+     *     }
+     * }
+     */
+    public function complete(Task $task)
+    {
+        $this->taskService->completeTask($task);
+        return successResponse('Tâche marquée comme terminée avec succès');
+    }
+
+    /**
+     * @group Administration - Tâches
+     *
+     * Affecter une tâche à un utilisateur
+     *
+     * Affecte une tâche par son uuid à un utilisateur.
+     *
+     * @authenticated
+     * @queryParam uuid le uuid de la tâche. Example: "550e8400-e29b-41d4-a716-446655440000"
+     * @response 200 scenario=success {
+     *     "data": {
+     *         "id": 1,
+     *         "name": "Tâche test",
+     *         "created_at": "2025-08-12T09:00:00Z",
+     *         "updated_at": "2025-08-12T09:00:00Z"
+     *     }
+     * }
+     */
+    public function assignee(Task $task, AssigneeTaskRequest $request)
+    {
+        $this->taskService->assigneeTask($task, $request->validated());
+        return successResponse('Tâche affectée avec succès');
+    }
+
+    /**
+     * @group Administration - Tâches
+     *
+     * Archiver une tâche
+     *
+     * Archive une tâche par son uuid.
+     *
+     * @authenticated
+     * @queryParam uuid le uuid de la tâche. Example: "550e8400-e29b-41d4-a716-446655440000"
+     * @response 200 scenario=success {
+     *     "data": {
+     *         "id": 1,
+     *         "name": "Tâche test",
+     *         "created_at": "2025-08-12T09:00:00Z",
+     *         "updated_at": "2025-08-12T09:00:00Z"
+     *     }
+     * }
+     */
+    public function archive(Task $task)
+    {
+        $this->taskService->archiveTask($task);
+        return successResponse('Tâche archivée avec succès');
+    }
+
+
+
 }

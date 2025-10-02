@@ -2,6 +2,7 @@
 
 namespace Modules\TaskManagement\Transformers;
 
+use Modules\TaskManagement\Enums\TaskPriority;
 use Illuminate\Http\Resources\Json\JsonResource;
 use Modules\AccessManagement\Transformers\UserResource;
 
@@ -23,9 +24,11 @@ class TaskResource extends JsonResource
             'is_completed' => $this->is_completed,
             'completed_at' => $this->completed_at?->format('Y-m-d H:i:s'),
             'priority' => $this->priority,
+            'priority_color' => $this->priority->color(),
+            'priority_label' => TaskPriority::getLabel($this->priority),
             'order' => $this->order,
             'assignee' => new UserResource($this->whenLoaded('assignee')),
-            //'parent_id' => $this->parent_id,
+            'parent_id' => $this->parent_id,
             'parent' => $this->whenLoaded('parent'),
             'children' => $this->whenLoaded('children'),
             'subtasks' => $this->whenLoaded('subtasks'),

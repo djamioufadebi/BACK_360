@@ -23,6 +23,17 @@ Route::prefix('v1')->middleware('auth:api')->group(function () {
     Route::apiResource('sections', SectionController::class);
 
     Route::apiResource('tasks', TaskController::class);
+
+
+    Route::prefix('tasks')->group(function () {
+        //complete task
+        Route::put('{task}/complete', [TaskController::class, 'complete']);
+        //disable task
+        Route::put('{task}/assignee', [TaskController::class, 'assignee']);
+        //archive task
+        Route::put('{task}/archive', [TaskController::class, 'archive']);
+    });
+
     Route::resource('tasks.comments', TaskCommentController::class)
         ->only(['index', 'store', 'update', 'destroy']);
 });

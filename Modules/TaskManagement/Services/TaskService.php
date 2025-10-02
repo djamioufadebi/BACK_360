@@ -41,4 +41,19 @@ class TaskService
     {
         return $this->taskRepository->findByUuid($uuid);
     }
+
+    public function assigneeTask(Task $task, array $data): Task
+    {
+        return $this->taskRepository->assigneeTask($task, $data);
+    }
+
+    public function completeTask(Task $task): Task
+    {
+        return $this->taskRepository->completeTask($task);
+    }
+
+    public function archiveTask(Task $task): Task
+    {
+        return $this->taskRepository->archiveTask($task);
+    }
 }
