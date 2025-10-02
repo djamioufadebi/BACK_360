@@ -10,7 +10,7 @@ use Modules\TaskManagement\Entities\Task;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\MorphToMany;
 
-class Tags extends Model
+class TaskTag extends Model
 {
     use HasFactory, HasUuid, TrackUser;
 

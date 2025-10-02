@@ -13,6 +13,7 @@ use App\Traits\HasUuid;
 class Comment extends Model
 {
     use HasFactory, HasUuid, TrackUser;
+    
     protected $fillable = [
         'body',
         'created_by',

@@ -4,6 +4,8 @@ namespace Modules\TaskManagement\Providers;
 
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Database\Eloquent\Factory;
+use Modules\TaskManagement\Repositories\Contracts\TaskTagRepositoryInterface;
+use Modules\TaskManagement\Repositories\Eloquent\TaskTagRepository;
 
 class TaskManagementServiceProvider extends ServiceProvider
 {
@@ -38,6 +40,7 @@ class TaskManagementServiceProvider extends ServiceProvider
     public function register()
     {
         $this->app->register(RouteServiceProvider::class);
+        $this->app->bind(TaskTagRepositoryInterface::class, TaskTagRepository::class);
     }
 
     /**

@@ -2,14 +2,13 @@
 
 namespace Modules\TaskManagement\Http\Controllers;
 
-use Illuminate\Http\Request;
 use Illuminate\Routing\Controller;
-use Modules\TaskManagement\Entities\Tags;
-use Illuminate\Contracts\Support\Renderable;
 use Modules\TaskManagement\Services\TagService;
-use Modules\TaskManagement\Transformers\TagResource;
 use Modules\ProductManagement\Http\Requests\Tag\StoreTagRequest;
 use Modules\ProductManagement\Http\Requests\Tag\UpdateTagRequest;
+use Modules\ProductManagement\Transformers\TagResource;
+use Modules\TaskManagement\Entities\TaskTag;
+use Modules\TaskManagement\Transformers\TaskTagResource;
 
 class TagsController extends Controller
 {
@@ -38,7 +37,7 @@ class TagsController extends Controller
     public function index()
     {
         $tags = $this->tagService->getAllTags(request());
-        return successResponse('Liste des tags', TagResource::collection($tags));
+        return successResponse('Liste des tags', TaskTagResource::collection($tags));
     }
 
     /**
@@ -83,10 +82,10 @@ class TagsController extends Controller
      *     }
      * }
      */
-    public function show(Tags $tag)
+    public function show(TaskTag $tag)
     {
         $tag = $this->tagService->getTagById($tag->id);
-        return successResponse('Tag récupéré avec succès', $tag);
+        return successResponse('Tag récupéré avec succès', new TagResource($tag));
     }
 
     /**
@@ -107,10 +106,10 @@ class TagsController extends Controller
      *     }
      * }
      */
-    public function update(UpdateTagRequest $request, Tags $tag)
+    public function update(UpdateTagRequest $request, TaskTag $tag)
     {
         $tag = $this->tagService->updateTag($tag, $request->validated());
-        return successResponse('Tag mis à jour avec succès', $tag);
+        return successResponse('Tag mis à jour avec succès', new TagResource($tag));
     }
 
     /**
@@ -131,7 +130,7 @@ class TagsController extends Controller
      *     }
      * }
      */
-    public function destroy(Tags $tag)
+    public function destroy(TaskTag $tag)
     {
         $this->tagService->deleteTag($tag);
         return successResponse('Tag supprimé avec succès');

@@ -2,8 +2,9 @@
 
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
-use Modules\TaskManagement\Http\Controllers\TaskController;
 use Modules\TaskManagement\Http\Controllers\CommentController;
+use Modules\TaskManagement\Http\Controllers\TaskCommentController;
+use Modules\TaskManagement\Http\Controllers\TaskController;
 
 /*
 |--------------------------------------------------------------------------
@@ -19,6 +20,6 @@ use Modules\TaskManagement\Http\Controllers\CommentController;
 Route::prefix('v1')->middleware('auth:api')->group(function () {
 
     Route::apiResource('tasks', TaskController::class);
-    Route::apiResource('comments', CommentController::class);
-    
+    Route::resource('tasks.comments', TaskCommentController::class)
+        ->only(['index', 'store', 'update', 'destroy']);
 });

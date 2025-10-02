@@ -29,7 +29,7 @@ return new class extends Migration
 
             $table->boolean('is_completed')->default(false);
             $table->timestamp('completed_at')->nullable();
-            $table->string('priority', ['low', 'medium', 'high', 'urgent'])->default('medium');
+            $table->enum('priority', ['low', 'medium', 'high', 'urgent'])->default('medium');
             $table->integer('order')->default(0);
             $table->timestamps();
 

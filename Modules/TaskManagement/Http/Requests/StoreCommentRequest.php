@@ -14,7 +14,14 @@ class StoreCommentRequest extends FormRequest
     public function rules(): array
     {
         return [
-            // Ajoute tes règles ici
+            'body' => 'required',
+        ];
+    }
+
+    public function messages(): array
+    {
+        return [
+            'body.required' => 'Le champ body est obligatoire.',
         ];
     }
 }

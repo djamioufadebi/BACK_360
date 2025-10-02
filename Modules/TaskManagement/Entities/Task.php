@@ -64,21 +64,6 @@ class Task extends Model
         return $this->belongsTo(Task::class, 'parent_id');
     }
 
-    public function children()
-    {
-        return $this->hasMany(Task::class, 'parent_id');
-    }
-
-     /**
-     * Pour charger toute la hiérarchie récursive
-     *
-     * @return HasMany
-     */
-    public function childrenRecursive(): HasMany
-    {
-        return $this->children()->with('childrenRecursive');
-    }
-
     /**
      * Get the sub-tasks for the task.
      */
@@ -114,9 +99,9 @@ class Task extends Model
     /**
      * Get all of the tags for the task.
      */
-    public function tags(): MorphToMany
+    public function taskTags(): MorphToMany
     {
-        return $this->morphToMany(Tag::class, 'taggable');
+        return $this->morphToMany(TaskTag::class, 'taggable');
     }
 
 
