@@ -241,6 +241,7 @@ class InvoiceService
             'amount' => $amount_paid,
             'operation_category_id' => $operation_category_id,
             'type' => 'REVENUE',
+            'operation_date' => Carbon::now(),
             'after_balance' => $current_balance + $amount_paid,
             'payment_method' => $payment_data['payment_method'],
         ];

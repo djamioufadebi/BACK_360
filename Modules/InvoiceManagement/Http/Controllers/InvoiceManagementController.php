@@ -144,7 +144,7 @@ class InvoiceManagementController extends Controller
      *
      * @authenticated
      */
-    public function invoicePayment(Invoice $invoice, PaymentRequest $request)
+    public function invoicePayment(PaymentRequest $request, Invoice $invoice)
     {
         $payment = $this->invoice_service->processInvoicePayment($invoice, $request->validated());
         return successResponse('Réglement effectué avec succès', new PaymentResource($payment));
