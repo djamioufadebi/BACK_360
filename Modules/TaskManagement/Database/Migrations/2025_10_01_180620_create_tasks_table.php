@@ -24,6 +24,9 @@ return new class extends Migration
             $table->text('description')->nullable();
             $table->date('due_on')->nullable();
 
+            $table->unsignedBigInteger('section_id')->nullable();
+            $table->foreign('section_id')->references('id')->on('sections');
+
             $table->unsignedBigInteger('created_by')->nullable();
             $table->unsignedBigInteger('updated_by')->nullable();
 

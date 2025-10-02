@@ -8,6 +8,7 @@ use App\Traits\TrackUser;
 use Illuminate\Database\Eloquent\Model;
 use Modules\ProductManagement\Entities\Tag;
 use Modules\TaskManagement\Entities\Comment;
+use Modules\TaskManagement\Entities\Section;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Modules\TaskManagement\Entities\TaskDependency;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -26,6 +27,7 @@ class Task extends Model
         'updated_by',
         'assignee_id',
         'parent_id',
+        'section_id',
         'name',
         'description',
         'due_on',
@@ -46,6 +48,11 @@ class Task extends Model
     public function dependencies()
     {
         return $this->hasMany(TaskDependency::class);
+    }
+
+    public function section(): BelongsTo
+    {
+        return $this->belongsTo(Section::class);
     }
 
     /**
