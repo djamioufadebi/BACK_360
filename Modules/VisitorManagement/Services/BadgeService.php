@@ -20,22 +20,22 @@ class BadgeService
         return $this->badge_repository->findById($id);
     }
 
-    public function create(array $data): Badge
+    public function createBadge(array $data): Badge
     {
         return $this->badge_repository->create($data);
     }
 
-    public function update(Badge $badge, array $data): Badge
+    public function updateBadge(Badge $badge, array $data): Badge
     {
         return $this->badge_repository->update($badge, $data);
     }
 
-    public function delete(Badge $badge): bool
+    public function deleteBadge(Badge $badge): bool
     {
         return $this->badge_repository->delete($badge);
     }
 
-    public function disable(Badge $badge): Badge
+    public function disableBadge(Badge $badge): Badge
     {
         return $this->badge_repository->disable($badge);
     }

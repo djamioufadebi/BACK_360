@@ -17,9 +17,15 @@ return new class extends Migration
         Schema::create('badges', function (Blueprint $table) {
             $table->id();
             $table->string('uuid')->unique();
+            //reference_code
+            //$table->string('reference_code')->unique()->index();
+            $table->unsignedBigInteger('visit_id')->nullable();
+            $table->foreign('visit_id')->references('id')->on('visits')->onDelete('set null');
             $table->string('badge_code')->unique()->index();
-            $table->string('name')->nullable();                                                                                                                                                                                                                                                                                                                                                                                 
-            $table->string('status')->nullable();
+            $table->string('description')->nullable();                                                                                                                                                                                                                                                                                                                                                                                 
+            $table->timestamp('issued_at')->nullable();
+            $table->timestamp('expired_at')->nullable();
+            $table->string('status')->nullable()->default('active');
             $table->boolean('is_active')->default(true);
             $table->unsignedBigInteger('created_by')->nullable();
             $table->unsignedBigInteger('updated_by')->nullable();

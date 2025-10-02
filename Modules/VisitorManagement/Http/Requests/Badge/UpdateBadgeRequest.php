@@ -13,18 +13,18 @@ class UpdateBadgeRequest extends FormRequest
         return true;
     }
 
-    protected function prepareForValidation()
-    {
-        //On va faire visit_uuid 
-        if ($this->has('visit_uuid')) {
-            // On récupère l'ID de l'employé en fonction de l'UUID fourni
-            $visit = Visit::where('uuid', $this->visit_uuid)->first();
+    // protected function prepareForValidation()
+    // {
+    //     //On va faire visit_uuid 
+    //     if ($this->has('visit_uuid')) {
+    //         // On récupère l'ID de l'employé en fonction de l'UUID fourni
+    //         $visit = Visit::where('uuid', $this->visit_uuid)->first();
 
-            $this->merge([
-                'visit_id' => $visit->id,
-            ]);
-        }
-    }
+    //         $this->merge([
+    //             'visit_id' => $visit->id,
+    //         ]);
+    //     }
+    // }
 
     public function rules(): array
     {
@@ -33,8 +33,7 @@ class UpdateBadgeRequest extends FormRequest
         return [
             'badge_code' => 'required|string|unique:badges,badge_code,' . ($ignore_id ?? 'NULL') . ',id',
             'status' => 'nullable',
-            'issued_at' => 'nullable',
-            'visit_id' => 'sometimes|exists:visits,id'
+            'is_active' => 'nullable|boolean',
         ];
     }
 
@@ -42,7 +41,6 @@ class UpdateBadgeRequest extends FormRequest
     {
         return [
             'badge_code.unique' => 'Ce code de badge existe déjà.',
-            'visit_id.exists' => 'Le visiteur n\'existe pas.'
         ];
     }
 }

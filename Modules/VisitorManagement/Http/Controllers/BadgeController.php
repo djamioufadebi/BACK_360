@@ -43,7 +43,7 @@ class BadgeController extends Controller
      */
     public function store(StoreBadgeRequest $request)
     {
-        $badge = $this->badge_service->create($request->validated());
+        $badge = $this->badge_service->createBadge($request->validated());
         return successResponse('Badge créé', new BadgeResource($badge));
     }
 
@@ -68,7 +68,7 @@ class BadgeController extends Controller
      */
     public function update(UpdateBadgeRequest $request, Badge $badge)
     {
-        $updatedBadge = $this->badge_service->update($badge, $request->validated());
+        $updatedBadge = $this->badge_service->updateBadge($badge, $request->validated());
         return successResponse('Badge mis à jour', new BadgeResource($updatedBadge));
     }
 
@@ -80,7 +80,7 @@ class BadgeController extends Controller
      */
     public function destroy(Badge $badge)
     {
-        $this->badge_service->delete($badge);
+        $this->badge_service->deleteBadge($badge);
         return successResponse('Badge supprimé');
     }
 
@@ -92,7 +92,7 @@ class BadgeController extends Controller
      */
     public function disable(Badge $badge)
     {
-        $this->badge_service->disable($badge);
+        $this->badge_service->disableBadge($badge);
         $custom_message = $badge->is_disabled ? "Badge désactivé" : "Badge non désactivé";
         return successResponse($custom_message);
     }

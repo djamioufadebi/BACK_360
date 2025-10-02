@@ -13,10 +13,9 @@ class Badge extends Model
 {
     use HasFactory, HasUuid, TrackUser;
 
-    protected $fillable = ['badge_code', 'name', 'status', 'is_active', 'assigned_to_visit_id', 'issued_at', 'created_at', 'updated_at', 'created_by', 'updated_by'];
+    protected $fillable = ['badge_code', 'description', 'status', 'is_active', 'created_at', 'updated_at', 'created_by', 'updated_by'];
 
     protected $casts = [
-        'issued_at' => 'datetime',
         'created_at' => 'datetime',
         'updated_at' => 'datetime',
         'is_active' => 'boolean',
@@ -24,7 +23,7 @@ class Badge extends Model
 
     public function visit()
     {
-        return $this->belongsTo(Visit::class, 'assigned_to_visit_id');
+        return $this->belongsTo(Visit::class, 'visit_id');
     }
 
     public function creator()
