@@ -6,6 +6,7 @@ use Illuminate\Database\Migrations\Migration;
 
 return new class extends Migration
 {
+
     /**
      * Run the migrations.
      *
@@ -16,11 +17,9 @@ return new class extends Migration
         Schema::create('badges', function (Blueprint $table) {
             $table->id();
             $table->string('uuid')->unique();
-            $table->unsignedBigInteger('visit_id')->nullable();
-            $table->foreign('visit_id')->references('id')->on('visits');
             $table->string('badge_code')->unique()->index();
+            $table->string('name')->nullable();                                                                                                                                                                                                                                                                                                                                                                                 
             $table->string('status')->nullable();
-            //is_active
             $table->boolean('is_active')->default(true);
             $table->unsignedBigInteger('created_by')->nullable();
             $table->unsignedBigInteger('updated_by')->nullable();
@@ -39,4 +38,6 @@ return new class extends Migration
     {
         Schema::dropIfExists('badges');
     }
+
+
 };

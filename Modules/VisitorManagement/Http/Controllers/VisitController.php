@@ -59,6 +59,8 @@ class VisitController extends Controller
      */
     public function show(Visit $visit)
     {
+        $visit = $this->visit_service->findVisitById($visit->id);
+        $visit->loadMissing('visitor', 'employeeVisited', 'badge', 'accessLogs');
         return successResponse('Détails de la visite', new VisitResource($visit));
     }
 

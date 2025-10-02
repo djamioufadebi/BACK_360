@@ -27,12 +27,12 @@ class VisitorRepository implements VisitorInterface
 
     public function findById(int $id): ?Visitor
     {
-        return Visitor::with('visits')->find($id);
+        return Visitor::with(['visits', 'badges', 'creator', 'editor'])->find($id);
     }
 
     public function findByUuid(string $uuid): ?Visitor
     {
-        return Visitor::with('visits')->where('uuid', $uuid)->first();
+        return Visitor::with(['visits', 'badges', 'creator', 'editor'])->where('uuid', $uuid)->first();
     }
 
     public function create(array $data): Visitor

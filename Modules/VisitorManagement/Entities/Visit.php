@@ -16,7 +16,7 @@ class Visit extends Model
 
 
     protected $fillable = [
-        'visitor_id', 'employee_visited_id', 'purpose', 'checkin_time', 'checkout_time', 'status',
+        'visitor_id', 'employee_visited_id', 'purpose', 'checkin_time', 'checkout_time', 'status', 'badge_id',
         'created_at',
         'updated_at',
         'created_by',
@@ -32,7 +32,7 @@ class Visit extends Model
 
     public function visitor()
     {
-        return $this->belongsTo(Visitor::class, 'visitor_id');
+        return $this->belongsTo(Visitor::class);
     }
 
     public function employeeVisited()
@@ -42,7 +42,7 @@ class Visit extends Model
 
     public function badge()
     {
-        return $this->hasOne(Badge::class, 'assigned_to_visit_id');
+        return $this->hasOne(Badge::class, 'visit_id');
     }
 
     public function accessLogs()

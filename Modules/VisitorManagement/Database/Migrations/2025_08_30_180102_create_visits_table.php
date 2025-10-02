@@ -20,6 +20,9 @@ return new class extends Migration
             $table->foreign('visitor_id')->references('id')->on('visitors');
             $table->unsignedBigInteger('employee_visited_id')->nullable();
             $table->foreign('employee_visited_id')->references('id')->on('employees');
+
+            $table->unsignedBigInteger('badge_id')->nullable();
+            $table->foreign('badge_id')->references('id')->on('badges');
             $table->string('purpose')->nullable();
             $table->timestamp('checkin_time')->nullable();
             $table->timestamp('checkout_time')->nullable();

@@ -13,7 +13,7 @@ class Badge extends Model
 {
     use HasFactory, HasUuid, TrackUser;
 
-    protected $fillable = ['badge_code', 'status', 'is_active', 'assigned_to_visit_id', 'issued_at', 'created_at', 'updated_at', 'created_by', 'updated_by'];
+    protected $fillable = ['badge_code', 'name', 'status', 'is_active', 'assigned_to_visit_id', 'issued_at', 'created_at', 'updated_at', 'created_by', 'updated_by'];
 
     protected $casts = [
         'issued_at' => 'datetime',

@@ -2,6 +2,7 @@
 
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
+use Modules\VisitorManagement\Http\Controllers\BadgeController;
 use Modules\VisitorManagement\Http\Controllers\VisitController;
 use Modules\VisitorManagement\Http\Controllers\VisitorController;
 use Modules\VisitorManagement\Http\Controllers\AccessLogController;
@@ -23,6 +24,8 @@ Route::prefix('v1')->middleware('auth:api')->group(function () {
     Route::apiResource('visitors', VisitorController::class);
 
     Route::apiResource('visits', VisitController::class);
+    
+    Route::apiResource('badges', BadgeController::class);
 
     Route::apiResource('access_logs', AccessLogController::class);
 

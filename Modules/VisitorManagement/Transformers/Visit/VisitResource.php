@@ -2,8 +2,9 @@
 
 namespace Modules\VisitorManagement\Transformers\Visit;
 
-use Modules\HRManagement\Transformers\Employee\EmployeeResource;
 use Illuminate\Http\Resources\Json\JsonResource;
+use Modules\AccessManagement\Transformers\UserResource;
+use Modules\HRManagement\Transformers\Employee\EmployeeResource;
 
 class VisitResource extends JsonResource
 {
@@ -27,6 +28,8 @@ class VisitResource extends JsonResource
             'updated_at' => $this->updated_at,
             'visitor' => new VisitorResource($this->whenLoaded('visitor')),
             'employee_visited' => new EmployeeResource($this->whenLoaded('employeeVisited')),
+            'created_by' => new UserResource($this->whenLoaded('creator')),
+            'updated_by' => new UserResource($this->whenLoaded('editor')),
         ];
     }
 }

@@ -28,7 +28,6 @@ class UpdateBadgeRequest extends FormRequest
 
     public function rules(): array
     {
-        
         $badge = $this->route('badge');
         $ignore_id = $badge ? $badge->id : null;
         return [

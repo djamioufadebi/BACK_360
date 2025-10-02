@@ -81,7 +81,7 @@ class BadgeController extends Controller
     public function destroy(Badge $badge)
     {
         $this->badge_service->delete($badge);
-        return successResponse('Badge supprimé', [], 204);
+        return successResponse('Badge supprimé');
     }
 
     /**@group Badge Management

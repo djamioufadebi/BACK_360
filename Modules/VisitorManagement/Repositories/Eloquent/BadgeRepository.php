@@ -25,12 +25,12 @@ class BadgeRepository implements BadgeInterface
 
     public function findById(int $id): ?Badge
     {
-        return Badge::with('visit')->find($id);
+        return Badge::with('visit', 'creator', 'editor')->find($id);
     }
 
     public function findByUuid(string $uuid): ?Badge
     {
-        return Badge::with('visit')->where('uuid', $uuid)->first();
+        return Badge::with('visit', 'creator', 'editor')->where('uuid', $uuid)->first();
     }
 
     public function create(array $data): Badge

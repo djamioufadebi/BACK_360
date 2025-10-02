@@ -30,6 +30,7 @@ class StoreBadgeRequest extends FormRequest
     {
         return [
             'badge_code' => 'required|string|unique:badges,badge_code',
+            'name' => 'nullable|string',
             'visit_id' => 'required|exists:visits,id',
             'issued_at' => 'nullable',
             'status' => 'nullable',
