@@ -15,10 +15,13 @@ return new class extends Migration
     {
         Schema::create('taggables', function (Blueprint $table) {
             $table->id();
-            $table->foreignId('tag_id')->constrained()->cascadeOnDelete();
-            $table->morphs('taggable');
 
-            $table->primary(['tag_id', 'taggable_id', 'taggable_type']);
+            $table->unsignedBigInteger('task_tag_id');
+            $table->unsignedBigInteger('taggable_id');
+            $table->string('taggable_type');
+
+            // Contrainte d'unicité au lieu de clé primaire composite
+            $table->unique(['task_tag_id', 'taggable_id', 'taggable_type']);
             $table->timestamps();
         });
     }

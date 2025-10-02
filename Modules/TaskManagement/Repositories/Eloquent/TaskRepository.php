@@ -30,7 +30,7 @@ class TaskRepository implements TaskRepositoryInterface
 
     public function findByUuid(string $uuid): Task
     {
-        $task = Task::whereUuid($uuid)->first();
+        $task = Task::with(['creator', 'editor', 'assignee', 'parent', 'subtasks', 'blockingTasks', 'blockedTasks', 'comments', 'taskTags'])->whereUuid($uuid)->first();
         if(!$task){
            throw new ModelNotFoundException('Tâche non trouvée');
         }
@@ -39,7 +39,7 @@ class TaskRepository implements TaskRepositoryInterface
 
     public function findById(int $id): Task
     {
-        $task = Task::whereId($id)->first();
+        $task = Task::with(['creator', 'editor', 'assignee', 'parent', 'subtasks', 'blockingTasks', 'blockedTasks', 'comments', 'taskTags'])->whereId($id)->first();
         if(!$task){
            throw new ModelNotFoundException('Tâche non trouvée');
         }
@@ -48,7 +48,7 @@ class TaskRepository implements TaskRepositoryInterface
 
     public function getAll(Request $request): AnonymousResourceCollection
     {
-        $task = Task::OrderBy('created_at', 'desc');
+        $task = Task::where('parent_id', null)->OrderBy('created_at', 'desc')->get();
 
         return TaskListResource::collection($task);
     }

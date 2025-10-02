@@ -5,7 +5,7 @@ namespace Modules\TaskManagement\Transformers;
 use Illuminate\Http\Resources\Json\JsonResource;
 use Modules\AccessManagement\Transformers\UserResource;
 
-class TagResource extends JsonResource
+class TaskTagResource extends JsonResource
 {
     /**
      * Transform the resource into an array.

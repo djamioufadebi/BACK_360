@@ -10,6 +10,7 @@ use Modules\TaskManagement\Services\TaskService;
 use Modules\TaskManagement\Transformers\TaskListResource;
 use Modules\TaskManagement\Http\Requests\StoreTaskRequest;
 use Modules\TaskManagement\Http\Requests\UpdateTaskRequest;
+use Modules\TaskManagement\Transformers\TaskResource;
 
 class TaskController extends Controller
 {
@@ -37,7 +38,7 @@ class TaskController extends Controller
     public function index()
     {
         $tasks = $this->taskService->getAllTask(request());
-        return successResponse('Liste des tâches', TaskListResource::collection($tasks));
+        return successResponse('Liste des tâches', $tasks);
     }
 
     /**
@@ -61,7 +62,7 @@ class TaskController extends Controller
     public function store(StoreTaskRequest $request)
     {
         $task = $this->taskService->createTask($request->validated());
-        return createdResponse('Tâche créée avec succès', $task);
+        return createdResponse('Tâche créée avec succès', new TaskResource($task));
     }
 
     /**
@@ -85,7 +86,7 @@ class TaskController extends Controller
     public function show(Task $task)
     {
         $task = $this->taskService->getTaskById($task->id);
-        return successResponse('Tâche récupérée avec succès', $task);
+        return successResponse('Tâche récupérée avec succès', new TaskResource($task));
     }
 
     /**
@@ -109,7 +110,7 @@ class TaskController extends Controller
     public function update(UpdateTaskRequest $request, Task $task)
     {
         $task = $this->taskService->updateTask($task, $request->validated());
-        return successResponse('Tâche mise à jour avec succès', $task);
+        return successResponse('Tâche mise à jour avec succès', new TaskResource($task));
     }
 
     /**
