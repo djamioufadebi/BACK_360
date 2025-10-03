@@ -57,12 +57,7 @@ class UpdateVisitRequest extends FormRequest
             'notes' => 'sometimes|required|string',
             'checkin_time' => 'sometimes|nullable|date',
             'checkout_time' => 'sometimes|nullable|date|after_or_equal:checkin_time',
-            'status' => [
-                'sometimes',
-                'nullable',
-                Rule::in(array_column(VisitStatus::cases(), 'value')),
-                'default' => VisitStatus::SCHEDULED->value,
-            ],
+            'status' => 'nullable',
         ];
     }
 

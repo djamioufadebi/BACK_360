@@ -49,17 +49,31 @@ class TaskRepository implements TaskRepositoryInterface
 
     public function getAll(Request $request): AnonymousResourceCollection
     {
-        //récupérer les taches de l'utilisateur connecté et les tâches qui sont assignées à l'utilisateur connecté
         $user_id = Auth::id();
-        $task = Task::where('parent_id', null)->OrderBy('created_at', 'desc')->Where('created_by', $user_id)->orWhere('assignee_id', $user_id)->get();
-        return TaskListResource::collection($task);
+
+        $tasks = Task::query()
+            ->whereNull('parent_id')
+            ->where(function ($query) use ($user_id) {
+                $query->where('created_by', $user_id)
+                      ->orWhereHas('assignees', function ($subQuery) use ($user_id) {
+                          $subQuery->where('users.id', $user_id);
+                      });
+            })->with(['assignees', 'creator'])->latest()->paginate($request->input('per_page', 15));
+            
+        return TaskListResource::collection($tasks);
     }
 
     public function assigneeTask(Task $task, array $data): Task
     {
-        $task->assignee_id = $data['assignee_id'];
-        $task->save();
-        return $task;
+        if (isset($data['assignee_id']) && !empty($data['assignee_id']) ) {
+            $task->assignees()->sync($data['assignee_id']);
+        }
+
+        $task->update([
+            'status' => 'assigned',
+        ]);
+
+        return $task->load('assignees');
     }
 
     public function completeTask(Task $task): Task

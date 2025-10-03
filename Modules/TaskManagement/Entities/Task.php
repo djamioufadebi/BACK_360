@@ -30,6 +30,7 @@ class Task extends Model
         'section_id',
         'name',
         'description',
+        'status',
         'due_on',
         'is_completed',
         'completed_at',
@@ -61,6 +62,12 @@ class Task extends Model
     public function assignee(): BelongsTo
     {
         return $this->belongsTo(User::class, 'assignee_id');
+    }
+
+  
+    public function assignees(): BelongsToMany
+    {
+        return $this->belongsToMany(User::class, 'task_user', 'task_id', 'user_id');
     }
     
     /**

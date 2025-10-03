@@ -23,7 +23,6 @@ return new class extends Migration
             $table->string('name');
             $table->text('description')->nullable();
             $table->date('due_on')->nullable();
-
             $table->unsignedBigInteger('section_id')->nullable();
             $table->foreign('section_id')->references('id')->on('sections');
 

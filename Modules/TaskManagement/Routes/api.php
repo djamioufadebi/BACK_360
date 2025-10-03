@@ -28,8 +28,8 @@ Route::prefix('v1')->middleware('auth:api')->group(function () {
     Route::prefix('tasks')->group(function () {
         //complete task
         Route::put('{task}/complete', [TaskController::class, 'complete']);
-        //disable task
-        Route::put('{task}/assignee', [TaskController::class, 'assignee']);
+        //assignees task
+        Route::post('{task}/assignees', [TaskController::class, 'assignees']);
         //archive task
         Route::put('{task}/archive', [TaskController::class, 'archive']);
     });

@@ -14,18 +14,13 @@ class AssigneeTaskRequest extends FormRequest
 
     public function prepareForValidation()
     {
-        $assignee_uuid_from_request = $this->input('assignee_uuid');
+         if ($this->has('assignee_uuids') && is_array($this->assignee_uuids)) {
 
-         // Seulement si assignee_uuid est fourni et est une chaîne (potentiellement un UUID)
-         if ($assignee_uuid_from_request !== null && is_string($assignee_uuid_from_request)) {
-
-            $assignee = User::where('uuid', $assignee_uuid_from_request)->first();
+            $assignee = User::whereIn('uuid', $this->assignee_uuids)->pluck('id')->toArray();
             
-          
-                // Si le département est trouvée
-                $this->merge([
-                    'assignee_id' => $assignee->id,
-                ]);
+            $this->merge([
+                'assignee_id' => $assignee,
+            ]);
           
         }
     }
@@ -33,15 +28,16 @@ class AssigneeTaskRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'assignee_id' => 'required|exists:users,id',
+            'assignee_id' => 'required|array|min:1',
+            'assignee_id.*' => 'exists:users,id',
         ];
     }
 
     public function messages(): array
     {
         return [
-            'assignee_id.required' => 'L\'assigné est requis.',
-            'assignee_id.exists' => 'L\'assigné n\'existe pas.',
+            'assignee_id.required' => 'L\'utilisateur à assigner est requis.',
+            'assignee_id.*.exists' => 'L\'utilisateur à assigner n\'existe pas.',
         ];
     }
 }

@@ -57,11 +57,7 @@ class StoreVisitRequest extends FormRequest
             'notes' => 'nullable|string',
             'checkin_time' => 'nullable',
             'checkout_time' => 'nullable|after_or_equal:checkin_time',
-            'status' => [
-                'nullable',
-                Rule::in(array_column(VisitStatus::cases(), 'value')),
-                'default' => VisitStatus::SCHEDULED->value,
-            ],
+            'status' => 'nullable',
         ];
     }
 
@@ -74,7 +70,7 @@ class StoreVisitRequest extends FormRequest
             'employee_visited_id.exists' => 'L\'employé visité n\'existe pas.',
             'badge_id.exists' => 'Le badge n\'existe pas.',
             'purpose.required' => 'Le but de la visite est requis.',
-           
+            
             'notes.string' => 'Les notes doivent être une chaîne de caractères.',
             'checkin_time.after_or_equal' => 'La date de check-in doit être antérieure ou égale à la date de check-out.',
             'checkout_time.after_or_equal' => 'La date de check-out doit être antérieure ou égale à la date de check-in.',

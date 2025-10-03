@@ -24,10 +24,9 @@ class TaskResource extends JsonResource
             'is_completed' => $this->is_completed,
             'completed_at' => $this->completed_at?->format('Y-m-d H:i:s'),
             'priority' => $this->priority,
-            // 'priority_color' => TaskPriority::getColor($this->priority),
-            // 'priority_label' => TaskPriority::getLabel($this->priority),
+            
             'order' => $this->order,
-            'assignee' => new UserResource($this->whenLoaded('assignee')),
+            'assignees' => UserResource::collection($this->whenLoaded('assignees')),
             'parent_id' => $this->parent_id,
             'parent' => $this->whenLoaded('parent'),
             'children' => $this->whenLoaded('children'),

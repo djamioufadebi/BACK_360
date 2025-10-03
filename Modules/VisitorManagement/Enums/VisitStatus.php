@@ -4,18 +4,18 @@ namespace Modules\VisitorManagement\Enums;
 
 enum VisitStatus: string
 {
-    case SCHEDULED = 'scheduled';
-    case CHECKED_IN = 'checked_in';
-    case CHECKED_OUT = 'checked_out';
-    case CANCELLED = 'cancelled';
+    const scheduled = 'scheduled';
+    const checked_in = 'checked_in';
+    const checked_out = 'checked_out';
+    const cancelled = 'cancelled';
 
     public static function toArray()
     {
         return [
-            self::SCHEDULED => 'Programmé',
-            self::CHECKED_IN => 'Entrée',
-            self::CHECKED_OUT => 'Sortie',
-            self::CANCELLED => 'Annulé',
+            self::scheduled => 'Programmé',
+            self::checked_in => 'Entrée',
+            self::checked_out => 'Sortie',
+            self::cancelled => 'Annulé',
         ];
     }
 

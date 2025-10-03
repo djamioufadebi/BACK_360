@@ -181,7 +181,7 @@ class TaskController extends Controller
      *     }
      * }
      */
-    public function assignee(Task $task, AssigneeTaskRequest $request)
+    public function assignees(Task $task, AssigneeTaskRequest $request)
     {
         $this->taskService->assigneeTask($task, $request->validated());
         return successResponse('Tâche affectée avec succès');
@@ -210,7 +210,6 @@ class TaskController extends Controller
         $this->taskService->archiveTask($task);
         return successResponse('Tâche archivée avec succès');
     }
-
 
 
 }
