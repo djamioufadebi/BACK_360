@@ -129,9 +129,10 @@ class MailItemController extends Controller
      */
     public function submit(MailItem $mail_item)
     {
-        $this->mail_service->submitMail($mail_item);
+        $mail_item = $this->mail_service->submitMail($mail_item);
+        $mail_item->loadMissing('document', 'attachments', 'sender', 'recipient', 'historyLogs', 'submittedBy');
         $customMessage = $mail_item->is_submitted ? 'Soumission du courriel avec succès' : 'Annulation de la soumission du courriel avec succès';
-        return successResponse($customMessage);
+        return successResponse($customMessage, new MailItemResource($mail_item));
     }
 
 

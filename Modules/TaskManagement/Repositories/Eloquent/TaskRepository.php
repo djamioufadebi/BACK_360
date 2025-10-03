@@ -31,7 +31,7 @@ class TaskRepository implements TaskRepositoryInterface
 
     public function findByUuid(string $uuid): Task
     {
-        $task = Task::with(['creator', 'editor', 'assignee', 'parent', 'subtasks', 'blockingTasks', 'blockedTasks', 'comments', 'taskTags'])->whereUuid($uuid)->first();
+        $task = Task::with(['creator', 'editor', 'assignees', 'parent', 'subtasks', 'blockingTasks', 'blockedTasks', 'comments', 'taskTags'])->whereUuid($uuid)->first();
         if(!$task){
            throw new ModelNotFoundException('Tâche non trouvée');
         }
@@ -40,7 +40,7 @@ class TaskRepository implements TaskRepositoryInterface
 
     public function findById(int $id): Task
     {
-        $task = Task::with(['creator', 'editor', 'assignee', 'parent', 'subtasks', 'blockingTasks', 'blockedTasks', 'comments', 'taskTags'])->whereId($id)->first();
+        $task = Task::with(['creator', 'editor', 'assignees', 'parent', 'subtasks', 'blockingTasks', 'blockedTasks', 'comments', 'taskTags'])->whereId($id)->first();
         if(!$task){
            throw new ModelNotFoundException('Tâche non trouvée');
         }

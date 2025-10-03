@@ -39,7 +39,7 @@ class TaskController extends Controller
     public function index()
     {
         $tasks = $this->taskService->getAllTask(request());
-        return successResponse('Liste des tâches', $tasks);
+        return successResponse('Liste des tâches', TaskListResource::collection($tasks));
     }
 
     /**
@@ -87,6 +87,7 @@ class TaskController extends Controller
     public function show(Task $task)
     {
         $task = $this->taskService->getTaskById($task->id);
+        $task->loadMissing('assignees', 'creator', 'editor', 'parent', 'subtasks', 'blockingTasks', 'blockedTasks', 'comments', 'taskTags');
         return successResponse('Tâche récupérée avec succès', new TaskResource($task));
     }
 
