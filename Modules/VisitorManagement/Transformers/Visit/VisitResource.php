@@ -27,7 +27,7 @@ class VisitResource extends JsonResource
             'checkout_time' => $this->checkout_time,
             'notes' => $this->notes,
             'status' => $this->status,
-            'status_label' => VisitStatus::getLabel($this->status),
+            // 'status_label' => VisitStatus::getLabel($this->status),
             'created_at' => $this->created_at?->format('Y-m-d H:i:s'),
             'updated_at' => $this->updated_at?->format('Y-m-d H:i:s'),
             'visitor' => new VisitorResource($this->whenLoaded('visitor')),
