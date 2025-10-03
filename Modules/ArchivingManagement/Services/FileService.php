@@ -40,24 +40,23 @@ class FileService
         });
     }
 
-     /**
-     * Gère un upload structuré : recrée les dossiers et place les fichiers.
-     */
     public function handleUploadedStructure(Folder $parentFolder, array $uploadedFiles): void
     {
         DB::transaction(function () use ($parentFolder, $uploadedFiles) {
-            foreach ($uploadedFiles['files'] as $uploadedFile) {
-                // Le "nom" du fichier est son chemin relatif (ex: "Dossier/rapport.pdf")
+            foreach ($uploadedFiles as $uploadedFile) {
+                // Le "nom" envoyé par le navigateur est le chemin relatif du fichier
+                // Ex: "Rapports Q3/Annexes/graphique.png"
                 $relativePath = $uploadedFile->getClientOriginalName();
 
-                // On sépare le chemin du dossier du nom du fichier
+                // On sépare le chemin du dossier du nom final du fichier
                 $folderPath = pathinfo($relativePath, PATHINFO_DIRNAME);
                 $fileName = pathinfo($relativePath, PATHINFO_BASENAME);
 
-                // On trouve ou on crée le dossier de destination à partir du chemin
+                // On demande au FolderRepository de trouver ou créer l'arborescence
+                // et de nous retourner le dossier de destination final.
                 $destinationFolder = $this->folder_repository->findOrCreatePath($parentFolder, $folderPath);
 
-                // On stocke le fichier dans ce dossier de destination
+                // On demande au FileRepository de stocker le fichier dans ce dossier.
                 $this->file_repository->storeFile($destinationFolder, $uploadedFile, $fileName);
             }
         });

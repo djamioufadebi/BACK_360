@@ -61,18 +61,6 @@ class FolderRepository implements FolderRepositoryInterface
 
         return $currentFolder; // Retourne le dossier de destination final
     }
-
-    // public function findOrCreatePath(Folder $parentFolder, string $path): Folder
-    // {
-    //     $folders = explode('/', $path);
-    //     $currentFolder = $parentFolder;
-    //     foreach ($folders as $folderName) {
-    //         $currentFolder = $currentFolder->children()->firstOrCreate([
-    //             'name' => $folderName,
-    //         ]);
-    //     }
-    //     return $currentFolder;
-    // }
     
     public function getFolderById($id): Folder
     {

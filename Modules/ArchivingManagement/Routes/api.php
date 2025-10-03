@@ -23,7 +23,6 @@ Route::prefix('v1')->middleware('auth:api')->group(function () {
   // Endpoint spécifique pour uploader un ou plusieurs fichiers DANS un dossier
   Route::post('folders/{folder}/upload-files', [FileController::class, 'uploadFiles']);
 
-  // C'est le seul endpoint d'upload dont vous avez besoin.
   Route::post('folders/{folder}/upload-structure', [FileController::class, 'uploadStructure']);
 
  // Files

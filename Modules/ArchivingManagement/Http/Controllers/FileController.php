@@ -12,6 +12,7 @@ use Modules\ArchivingManagement\Http\Requests\StoreFileRequest;
 use Modules\ArchivingManagement\Http\Requests\UpdateFileRequest;
 use Modules\ArchivingManagement\Transformers\FileDetailResource;
 use Modules\ArchivingManagement\Http\Requests\UploadFilesRequest;
+use Modules\ArchivingManagement\Http\Requests\UploadStructureRequest;
 
 class FileController extends Controller
 {
@@ -154,12 +155,16 @@ class FileController extends Controller
      *
      * @response 201 { "success": true, "message": "Structure uploadée avec succès." }
      */
-    public function uploadStructure(UploadFilesRequest $request, Folder $folder)
+    public function uploadStructure(UploadStructureRequest $request, Folder $folder)
     {
+        $validated = $request->validated();
+        
+        // 2. On passe le dossier parent et la liste des fichiers au service
         $this->file_service->handleUploadedStructure(
             $folder,
-            $request->validated()
+            $validated['files'] 
         );
+
         return createdResponse('Structure uploadée avec succès');
     }
 
