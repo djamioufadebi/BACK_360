@@ -91,7 +91,6 @@ class MailItem extends Model
 
     public function canBeTreatedBy(?User $user): bool
     {
-        $user = auth()->user();
 
         $employee = $user->target;
 

@@ -2,14 +2,15 @@
 
 namespace Modules\AccessManagement\Database\Seeders;
 
-use App\Models\User;
 use Carbon\Carbon;
+use App\Models\User;
 use Illuminate\Support\Str;
 use Illuminate\Database\Seeder;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Database\Eloquent\Model;
-use Illuminate\Support\Facades\Log;
 use Modules\AccessManagement\Entities\Role;
+use Modules\HRManagement\Entities\Employee;
 
 class PresidentSeederTableSeeder extends Seeder
 {
@@ -37,6 +38,30 @@ class PresidentSeederTableSeeder extends Seeder
             $rolePresident = Role::firstOrCreate(['name' => 'president', 'guard_name' => 'api'], ['label' => 'Président']);
             $userPresident->assignRole($rolePresident);
 
+            Employee::firstOrCreate([
+                'uuid' => Str::uuid()->toString(),
+                'last_name' => 'President',
+                'first_name' => 'System',
+                'email' => $presidentEmail,
+                'phone' => '0655555555',
+                'birthday' => Carbon::now(),
+                'department_id' => 3,
+                'created_by' => 1,  
+                'updated_by' => 1,
+                'matricule' => '12349974P',
+                'cnss_number' => '1230149700MLP',
+                'ifu' => '1234OIUE025P',
+                'marital_status' => 'Single',
+                'sex' => 'M',
+                'address' => 'Cotonou Bénin',
+                'seniority' => Carbon::now()->format('Y-m-d'),
+                'picture_path' => 'https://via.placeholder.com/150',
+                'nationality' => 'Béninois',
+                'contact_person' => 'Florent Ganiero',
+                'active' => true,
+                'system_access' => true,
+            ]);
+
             Log::info('Président créé avec succès : ' . $presidentEmail);
         } else {
             Log::info('Président déjà existant : ' . $presidentEmail);
@@ -54,6 +79,31 @@ class PresidentSeederTableSeeder extends Seeder
                 'is_true_password' => true,
                 'email_verified_at' => Carbon::now(),
             ]);
+
+             Employee::firstOrCreate([
+                'uuid' => Str::uuid()->toString(),
+                'last_name' => 'Ganiero',
+                'first_name' => 'Florent',
+                'email' => 'florentganiero1@gmail.com',
+                'phone' => '0655555555',
+                'birthday' => Carbon::now(),
+                'department_id' => 1,
+                'created_by' => 1,  
+                'updated_by' => 1,
+                'matricule' => '123456MLK',
+                'cnss_number' => '12300000LK',
+                'ifu' => '1234569706YZZE',
+                'marital_status' => 'Single',
+                'sex' => 'M',
+                'address' => 'Cotonou Bénin',
+                'seniority' => Carbon::now()->format('Y-m-d'),
+                'picture_path' => 'https://via.placeholder.com/150',
+                'nationality' => 'Béninois',
+                'contact_person' => 'Florent Ganiero',
+                'active' => true,
+                'system_access' => true,
+            ]);
+     
 
             $rolePresidentInterim = Role::firstOrCreate(['name' => 'interim-president', 'guard_name' => 'api'], ['label' => 'Président Intérimaire']);
             $userPresidentInterim->assignRole($rolePresidentInterim);
@@ -80,31 +130,82 @@ class PresidentSeederTableSeeder extends Seeder
             $roleEmployee = Role::firstOrCreate(['name' => 'employee', 'guard_name' => 'api'], ['label' => 'Employé']);
             $userEmployee->assignRole($roleEmployee);
 
+            Employee::firstOrCreate([
+                'uuid' => Str::uuid()->toString(),
+                'last_name' => 'Employee',
+                'first_name' => 'Technology',
+                'email' => $employeeEmail,
+                'phone' => '0655555555',
+                'birthday' => Carbon::now(),
+                'department_id' => 2,
+                'created_by' => $userEmployee->id,  
+                'updated_by' => $userEmployee->id,
+                'matricule' => '123456MLJE',
+                'cnss_number' => '12300000MLJE',
+                'ifu' => '12345697896443MLJE',
+                'marital_status' => 'Single',
+                'sex' => 'M',
+                'address' => 'Cotonou Bénin',
+                'seniority' => Carbon::now()->format('Y-m-d'),
+                'picture_path' => 'https://via.placeholder.com/150',
+                'nationality' => 'Béninois',
+                'contact_person' => 'Florent Ganiero',
+                'active' => true,
+                'system_access' => true,
+            ]);
+
             Log::info('Employé créé avec succès : ' . $employeeEmail);
         } else {
             Log::info('Employé déjà existant : ' . $employeeEmail);
         }
 
         //employé direction assistant
-        $employeeDirectionAssistantEmail = 'employee-direction-assistant1@gmail.com';
+        $employeeDirectionAssistantEmail = 'aboudousaliou284@gmail.com';
         if (!User::where('email', $employeeDirectionAssistantEmail)->exists()) {
             $userEmployeeDirectionAssistant = User::create([
                 'uuid' => Str::uuid()->toString(),
-                'last_name' => 'Direction Assistant',
-                'first_name' => 'Employee',
+                'last_name' => 'Saliou',
+                'first_name' => 'Aboudou',
                 'email' => $employeeDirectionAssistantEmail,
-                'password' => Hash::make('EmployeeDirectionAssistant1@Inov360@2025'),
+                'password' => Hash::make('Aboudou@Inov360@2025'),
                 'is_true_password' => true,
                 'email_verified_at' => Carbon::now(),
             ]);
 
-            $roleEmployeeDirectionAssistant = Role::firstOrCreate(['name' => 'employee-direction-assistant', 'guard_name' => 'api'], ['label' => 'Employé Direction Assistant']);
+            Employee::firstOrCreate([
+                'uuid' => Str::uuid()->toString(),
+                'last_name' => 'Saliou',
+                'first_name' => 'Aboudou',
+                'email' => $employeeDirectionAssistantEmail,
+                'phone' => '0655555555',
+                'birthday' => Carbon::now(),
+                'department_id' => 3,
+                'created_by' => 1,  
+                'updated_by' => 1,
+                'matricule' => 'MATR000001',
+                'cnss_number' => '12300BBGZE',
+                'ifu' => '50006978964',
+                'marital_status' => 'Single',
+                'sex' => 'M',
+                'address' => 'Cotonou Bénin',
+                'seniority' => Carbon::now()->format('Y-m-d'),
+                'picture_path' => 'https://via.placeholder.com/150',
+                'nationality' => 'Béninois',
+                'contact_person' => 'Florent Ganiero',
+                'active' => true,
+                'system_access' => true,
+            ]);
+
+            $roleEmployeeDirectionAssistant = Role::firstOrCreate(['name' => 'direction-assistant', 'guard_name' => 'api'], ['label' => 'Direction Assistant']);
             $userEmployeeDirectionAssistant->assignRole($roleEmployeeDirectionAssistant);
 
-            Log::info('Employé Direction Assistant créé avec succès : ' . $employeeDirectionAssistantEmail);
+            Log::info(' Assistant de direction créé avec succès : ' . $employeeDirectionAssistantEmail);
         } else {
-            Log::info('Employé Direction Assistant déjà existant : ' . $employeeDirectionAssistantEmail);
+            Log::info('Assistant de direction déjà existant : ' . $employeeDirectionAssistantEmail);
         }
+
+
+        //employé assistant direction
 
     }
 }
