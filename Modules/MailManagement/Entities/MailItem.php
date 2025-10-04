@@ -91,9 +91,13 @@ class MailItem extends Model
 
     public function canBeTreatedBy(?User $user): bool
     {
+        $user = auth()->user();
+
+        $employee = $user->target;
+
 
         // Si aucun utilisateur n'est connecté, il ne peut rien faire.
-        if (is_null($user) || is_null($user->target)) {
+        if (is_null($user) || is_null($employee)) {
             return false;
         }
 
@@ -134,12 +138,12 @@ class MailItem extends Model
 
     public function canReturnForCorrection(?User $user): bool
     {
-        if (is_null($user)) {
+        if ((!$user)) {
             return false;
         }
 
         // Règle 1 : Le statut doit être en cours de traitement.
-        if (!in_array($this->status, ['in_progress'])) {
+        if (!in_array($this->status, ['in_progress', 'assigned'])) {
             return false;
         }
 
