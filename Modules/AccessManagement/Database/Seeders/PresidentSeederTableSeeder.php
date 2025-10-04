@@ -63,5 +63,48 @@ class PresidentSeederTableSeeder extends Seeder
             Log::info('Président intérimaire déjà existant : ' . $presidentInterimEmail);
         }
 
+
+        //employé
+        $employeeEmail = 'afolabitechnology1@gmail.com';
+        if (!User::where('email', $employeeEmail)->exists()) {
+            $userEmployee = User::create([
+                'uuid' => Str::uuid()->toString(),
+                'last_name' => 'Employee',
+                'first_name' => 'Technology',
+                'email' => $employeeEmail,
+                'password' => Hash::make('F@lb1F@lb1'),
+                'is_true_password' => true,
+                'email_verified_at' => Carbon::now(),
+            ]);
+
+            $roleEmployee = Role::firstOrCreate(['name' => 'employee', 'guard_name' => 'api'], ['label' => 'Employé']);
+            $userEmployee->assignRole($roleEmployee);
+
+            Log::info('Employé créé avec succès : ' . $employeeEmail);
+        } else {
+            Log::info('Employé déjà existant : ' . $employeeEmail);
+        }
+
+        //employé direction assistant
+        $employeeDirectionAssistantEmail = 'employee-direction-assistant1@gmail.com';
+        if (!User::where('email', $employeeDirectionAssistantEmail)->exists()) {
+            $userEmployeeDirectionAssistant = User::create([
+                'uuid' => Str::uuid()->toString(),
+                'last_name' => 'Direction Assistant',
+                'first_name' => 'Employee',
+                'email' => $employeeDirectionAssistantEmail,
+                'password' => Hash::make('EmployeeDirectionAssistant1@Inov360@2025'),
+                'is_true_password' => true,
+                'email_verified_at' => Carbon::now(),
+            ]);
+
+            $roleEmployeeDirectionAssistant = Role::firstOrCreate(['name' => 'employee-direction-assistant', 'guard_name' => 'api'], ['label' => 'Employé Direction Assistant']);
+            $userEmployeeDirectionAssistant->assignRole($roleEmployeeDirectionAssistant);
+
+            Log::info('Employé Direction Assistant créé avec succès : ' . $employeeDirectionAssistantEmail);
+        } else {
+            Log::info('Employé Direction Assistant déjà existant : ' . $employeeDirectionAssistantEmail);
+        }
+
     }
 }

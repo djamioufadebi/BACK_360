@@ -35,8 +35,8 @@ class MailTreatmentService
     public function storeTreatment(MailItem $mail_item, array $data)
     {
         return DB::transaction(function () use ($mail_item, $data) {
-            // Créer l'enregistrement du traitement
-            Log::info($data);
+
+            $data['mail_item_id'] = $mail_item->id;
             $treatment = $this->mail_treatment_repository->create($data);
            
              // Gérer les pièces jointes si elles existent
@@ -59,6 +59,7 @@ class MailTreatmentService
                  
              }
                 $mail_item->update([
+                    
                         'status' => 'in_progress',
                 ]);
           

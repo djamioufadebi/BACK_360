@@ -20,6 +20,7 @@ class MailTreatment extends Model
 
     protected $fillable = [
         'mail_assignment_id',
+        'mail_item_id',
         'comment',
         'status',
         'created_by',
@@ -34,6 +35,11 @@ class MailTreatment extends Model
     public function attachments(): HasMany
     {
         return $this->hasMany(MailTreatmentAttachment::class, 'mail_treatment_id');
+    }
+
+    public function mailItem(): BelongsTo
+    {
+        return $this->belongsTo(MailItem::class, 'mail_item_id');
     }
 
     public function document(): BelongsTo

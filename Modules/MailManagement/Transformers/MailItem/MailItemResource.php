@@ -25,6 +25,11 @@ class MailItemResource extends JsonResource
      */
     public function toArray($request)
     {
+
+        $user = auth()->user();
+        $can_treat = $this->canBeTreatedBy($user);
+        $can_return = $this->canReturnForCorrection($user);
+        $can_close = $this->canBeClosedBy($user);
         return [
             'uuid' => $this->uuid,
             'subject' => $this->subject,
@@ -43,10 +48,11 @@ class MailItemResource extends JsonResource
             'content' => $this->content,
             'decision' => $this->decision,
             'status' => $this->status,
+            'can_treat' => $can_treat,
+            'can_return' => $can_return,
+            'can_close' => $can_close,
             'status_label' => MailStatus::getLabel($this->status),
             'is_archived' => $this->is_archived,
-            'assigne_to_id' => $this->assigne_to_id,
-            'assigne_to' => EmployeeResource::make($this->whenLoaded('assignee')),
             'is_submitted' => $this->is_submitted,
             'submit_date' => $this->submit_date,
             'submitted_by' => UserResource::make($this->whenLoaded('submittedBy')),
