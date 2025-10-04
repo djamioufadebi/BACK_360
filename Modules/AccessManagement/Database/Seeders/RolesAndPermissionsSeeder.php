@@ -143,6 +143,24 @@ class RolesAndPermissionsSeeder extends Seeder
             ['name' => 'delete processing_steps'],
             ['name' => 'view processing_steps'],
 
+            //gestion de courrier :mailitem
+            ['name' => 'create mailitem'],
+            ['name' => 'edit mailitem'],
+            ['name' => 'delete mailitem'],
+            ['name' => 'view mailitem'],
+            ['name' => 'submit mailitem'],
+            ['name' => 'sign mailitem'],
+            ['name' => 'assign mailitem'],
+            ['name' => 'archive mailitem'],
+
+            //gestion des tâches
+            ['name' => 'create tasks'],
+            ['name' => 'edit tasks'],
+            ['name' => 'delete tasks'],
+            ['name' => 'view tasks'],
+            ['name' => 'assign tasks'],
+            ['name' => 'archive tasks'],
+
             // Validation de livraison
             ['name' => 'validate delivery'],
 
@@ -187,14 +205,65 @@ class RolesAndPermissionsSeeder extends Seeder
             // RH
             $roleHR = Role::firstOrCreate(['label' => 'Ressources Humaines', 'name' => 'human-resource', 'guard_name' => 'api']);
             $roleHR->givePermissionTo([
+                'create employees',
                 'edit employees',
+                'delete employees',
+                'view employees',
                 'evaluate employees',
+                'create promotions',
+                'edit promotions',
+                'delete promotions',
+                'view promotions',
+                'create appointments',
+                'edit appointments',
+                'delete appointments',
+                'view appointments',
             ]);
 
             // Administrateur
             $roleAdmin = Role::firstOrCreate(['name' => 'admin', 'guard_name' => 'api'], ['label' => 'Administrateur']);
             $rolePresident = Role::firstOrCreate(['name' => 'president', 'guard_name' => 'api'], ['label' => 'Président']);
-            $roleAdmin->givePermissionTo(Permission::pluck('name')->all()); // Tous les permissions
+            //roleEmployee
+            $roleEmployee = Role::firstOrCreate(['name' => 'employee', 'guard_name' => 'api'], ['label' => 'Employé']);
+            $roleDirectionAssistant = Role::firstOrCreate(['name' => 'direction-assistant', 'guard_name' => 'api'], ['label' => 'Assistant Direction']);
+
+            $roleDirectionAssistant->givePermissionTo([
+                'view orders',
+                'create tickets',
+                'edit tickets',
+                'delete tickets',
+                'view tickets',
+                'create appointments',
+                'edit appointments',
+                'delete appointments',
+                'view appointments',
+                //courriers
+                'create mailitem',
+                'edit mailitem',
+                'delete mailitem',
+                'view mailitem',
+                'submit mailitem',
+                'archive mailitem',
+            ]);
+
+            $roleEmployee->givePermissionTo([
+                'view orders',
+                'create tickets',
+                'edit tickets',
+                'delete tickets',
+                'view tickets',
+                'create appointments',
+                'edit appointments',
+                'delete appointments',
+                'view appointments',
+                //courriers
+                'create mailitem',
+                'edit mailitem',
+                'delete mailitem',
+                'view mailitem'
+            ]);
+
+            $roleAdmin->givePermissionTo(Permission::pluck('name')->all()); 
             
             $rolePresident->givePermissionTo(Permission::pluck('name')->all()); 
 
@@ -204,16 +273,5 @@ class RolesAndPermissionsSeeder extends Seeder
                 DB::rollBack();
                 Log::error('Erreur lors du chargement des rôles et permissions : ' . $e->getMessage());
             }
-
-        /* $roleAdmin = Role::firstOrCreate(['label' => 'Administrateur', 'name' => 'admin', 'guard_name' => 'api']);
-            $roleAdmin->syncPermissions(Permission::all());
-
-            Log::info('Rôles et permissions chargées avec succès');
-            DB::commit();
-        } catch (\Throwable $e) {
-            DB::rollBack();
-            Log::info($e);
-            Log::error('Erreur lors du chargement des rôles et permissions');
-        }*/
     }
 }

@@ -4,7 +4,6 @@ namespace Modules\MailManagement\Http\Requests\MailItem;
 
 use Illuminate\Validation\Rule;
 use Illuminate\Foundation\Http\FormRequest;
-use Modules\HRManagement\Entities\Employee;
 use Modules\MailManagement\Entities\Contact;
 
 class UpdateMailRequest extends FormRequest
@@ -22,18 +21,18 @@ class UpdateMailRequest extends FormRequest
     {
         if ($this->has('sender_uuid')) {
             $senderModel = Contact::where('uuid', $this->sender_uuid)->first();
-            $this->merge(['sender_id' => $senderModel ? $senderModel->id : null]);
+            $this->merge([
+                'sender_id' => $senderModel ? $senderModel->id : null,
+            ]);
         }
 
         if ($this->has('recipient_uuid')) {
             $recipientModel = Contact::where('uuid', $this->recipient_uuid)->first();
-            $this->merge(['recipient_id' => $recipientModel ? $recipientModel->id : null]);
+            $this->merge([
+                'recipient_id' => $recipientModel ? $recipientModel->id : null,
+            ]);
         }
-        
-        if ($this->has('assigne_to_uuid')) {
-            $assigneeModel = Employee::where('uuid', $this->assigne_to_uuid)->first();
-            $this->merge(['assigne_to_id' => $assigneeModel ? $assigneeModel->id : null]);
-        }
+    
     }
 
     public function rules(): array
@@ -54,7 +53,6 @@ class UpdateMailRequest extends FormRequest
             'confidentiality' => 'nullable|string',
             'sender_id' => 'nullable|exists:contacts,id',
             'recipient_id' => 'nullable|exists:contacts,id',
-            'assigne_to_id' => 'nullable|exists:employees,id|required_if:confidentiality,confidential',
             'date_sent' => 'nullable',
             'mail_date' => 'nullable',
             'date_received' => 'nullable',
@@ -77,7 +75,6 @@ class UpdateMailRequest extends FormRequest
             'confidentiality.required' => 'La Confidentialité est obligatoire.',
             'sender_id.required' => 'Le expéditeur est obligatoire.',
             'recipient_id.required' => 'Le destinataire est obligatoire.',
-            'assigne_to_id.required' => 'L\'assigné à est obligatoire.',
             'date_sent.required' => 'Le Date d\'envoi est obligatoire.',
             'date_received.required' => 'Le Date de réception est obligatoire.',
             'content.required' => 'Le Contenu est obligatoire.',

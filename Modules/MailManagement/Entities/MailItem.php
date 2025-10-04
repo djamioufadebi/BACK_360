@@ -73,6 +73,11 @@ class MailItem extends Model
         return $this->belongsTo(Contact::class, 'recipient_id');
     }
 
+    public function treatments(): HasMany
+    {
+        return $this->hasMany(MailTreatment::class);
+    }
+
     public function attachments(): HasMany
     {
         return $this->hasMany(MailAttachment::class, 'mail_id');

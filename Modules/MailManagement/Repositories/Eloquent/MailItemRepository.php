@@ -158,7 +158,6 @@ class MailItemRepository implements MailItemInterface
     public function delete(MailItem $mailItem): bool
     {
         return DB::transaction(function () use ($mailItem) {
-            // Supprimer les pièces jointes (MailAttachment) d'abord
             $attachments = MailAttachment::where('mail_id', $mailItem->id)->get();
             foreach ($attachments as $attachment) {
                 $document = $attachment->document()->first();
@@ -175,7 +174,7 @@ class MailItemRepository implements MailItemInterface
             $mailItem->historyLogs()->delete();
             $mailItem->assignments()->delete();
             $mailItem->treatments()->delete();
-
+            
             return $mailItem->delete();
         });
     }

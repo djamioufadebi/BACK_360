@@ -128,13 +128,6 @@ class MailItemService
     public function deleteMail(MailItem $mail): bool
     {
         return DB::transaction(function () use ($mail) {
-            
-            // $this->history_log_service->logAction(
-            //     $mail,
-            //     MailActionType::DELETED->value,
-            //     ['mail_subject' => $mail->subject],
-            //     'Le courrier a été supprimé par ' . auth()->user()->first_name
-            // );
 
             return $this->mail_repository->delete($mail);
         });

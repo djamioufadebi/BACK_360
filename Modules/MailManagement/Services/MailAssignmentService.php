@@ -32,7 +32,6 @@ class MailAssignmentService
 
         return DB::transaction(function () use ($data, $mail) {
             
-            Log::info($data);
             $assignment = $this->assignment_repository->create($data, $mail);
 
         
@@ -42,6 +41,13 @@ class MailAssignmentService
             }
             if (isset($data['departments']) && !empty($data['departments'])) {
                 $assignment->departments()->attach($data['departments']);
+            }
+            //reference_code et/ou mail_date
+            if (isset($data['reference_code']) || isset($data['mail_date'])) {
+                $mail->update(array_filter([
+                    'reference_code' => $data['reference_code'] ?? null,
+                    'mail_date' => $data['mail_date'] ?? null
+                ]));
             }
 
             $mail->update(['status' => 'assigned']);

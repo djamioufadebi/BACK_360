@@ -24,15 +24,19 @@ class EmployeeFactory extends Factory
      */
     public function definition()
     {
-        $firstNames = ['John', 'Jane', 'Ahmed', 'Fatima', 'Mohamed'];
-        $lastNames = ['Doe', 'Smith', 'Benali', 'Zahra', 'Khalid'];
-        $nationalities = ['Moroccan', 'French', 'Spanish', 'Tunisian'];
-        $maritalStatuses = ['single', 'married', 'divorced'];
-        $sexes = ['male', 'female'];
+        $firstNames = ['Ali', 'Amina', 'Fatima', 'Hafsa', 'Mohamed'];
+        $lastNames = ['Benali', 'El Ouafi', 'Khalid', 'Moussaoui', 'Zahra'];
+        $nationalities = ['Marocain', 'Français', 'Espagnol', 'Tunisien'];
+        $maritalStatuses = ['Célibataire', 'Marié(e)', 'Divorcé(e)'];
+        $sexes = ['M', 'F'];
 
         $department = Department::inRandomOrder()->first() ?? Department::factory()->create(['name' => $this->faker->word()]);
 
-        $role = Role::where('name', 'human-resource')->first() ?? Role::factory()->create(['name' => 'human-resource']);
+        $roleHR = Role::where('name', 'human-resource')->first() ?? Role::factory()->create(['name' => 'human-resource']);
+
+        $roleDirectionAssistant = Role::where('name', 'direction-assistant')->first() ?? Role::factory()->create(['name' => 'direction-assistant']);
+
+        $roleDirectionAssistant = Role::where('name', 'direction-assistant')->first() ?? Role::factory()->create(['name' => 'direction-assistant']);
 
         return [
             'last_name' => $this->faker->randomElement($lastNames),
@@ -41,7 +45,7 @@ class EmployeeFactory extends Factory
             'birthday' => $this->faker->dateTimeBetween('-40 years', '-20 years')->format('Y-m-d'),
             'email' => $this->faker->unique()->safeEmail(),
             'department_id' => $department->id,
-            'roles' => [Role::where('name', 'human-resource')->first()->id ?? Role::factory()->create(['name' => 'human-resource'])->id],
+            'roles' => [$roleHR->id],
             'matricule' => $this->faker->unique()->numerify('EMP####'),
             'cnss_number' => $this->faker->unique()->numerify('CNSS#####'),
             'ifu' => $this->faker->unique()->numerify('IFU#####'),
