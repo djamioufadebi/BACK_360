@@ -42,7 +42,7 @@ class MailTreatmentService
              // Gérer les pièces jointes si elles existent
              $attachmentCount = 0;
              if (isset($data['attachments']) && !empty($data['attachments'])) {
-                Log::info($data['Tu es ici']);
+                Log::info("Tu es ici");
                  foreach ($data['attachments'] as $file) {
                   Log::info('Tu es ici aussi' . $file);
                      $document = $this->document_service->createDocument($treatment, $file, 'mail_treatment_attachments');
