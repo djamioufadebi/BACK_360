@@ -168,9 +168,9 @@ class MailItemController extends Controller
      * @response 200 { "success": true, "message": "Liste des courriels affectés", "data": {...} }
      * @response 404 { "success": false, "message": "Aucun courriel trouvé." }
      */
-    public function getAssignedMailItems()
+    public function getAssignedMailItems(Request $request)
     {
-        $mails = $this->mail_service->getAssignedMails();
+        $mails = $this->mail_service->getAssignedMails($request);
         return successResponse('Liste des courriels affectés', MailItemResource::collection($mails));
     }
 

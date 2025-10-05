@@ -68,32 +68,78 @@ class MailItemRepository implements MailItemInterface
         return MailListResource::collection($mails);
     }
 
-    public function getAssignedMailItems(): AnonymousResourceCollection
+    public function getAssignedMailItems(Request $request) : AnonymousResourceCollection // On passe la requête pour la pagination
     {
         $user = Auth::user();
+        $employeeId = $user->target->id; 
 
-        $userRole = $user->hasAnyRole(['admin', 'super_admin', 'president', 'interim_president']);
-        if ($userRole) {
-            return MailListResource::collection(MailItem::orderByDesc('created_at')->get());
-        }
-        $mailAssignmentIds = Assignable::query()
-            ->where('assignable_id', $user->target->id)
-            ->where('assignable_type', Employee::class)
-            ->pluck('mail_assignment_id')
-            ->unique();
+        $mails = MailItem::query()
+            // On veut charger les relations en avance pour éviter les problèmes N+1
+            ->with([
+                'sender', 
+                'recipient', 
+                'assignments.employees', 
+                'assignments.departments'
+            ])
+            
+            // La clause principale qui filtre les courriers pertinents
+            ->where(function ($query) use ($user, $employeeId) {
+                
+                // Condition 1: Le courrier m'est assigné (directement ou via mon département)
+                $query->whereHas('assignments', function ($assignmentQuery) use ($employeeId) {
+                    $assignmentQuery->where('status', '!=', 'completed') // On ne prend que les affectations actives
+                        ->where(function ($q) use ($employeeId) {
+                            // a) Je suis directement dans la liste des employés assignés
+                            $q->whereHas('employees', function ($employeeQuery) use ($employeeId) {
+                                $employeeQuery->where('employees.id', $employeeId);
+                            })
+                            // b) OU je suis le responsable d'un des départements assignés
+                            ->orWhereHas('departments', function ($departmentQuery) use ($employeeId) {
+                                $departmentQuery->where('responsible_id', $employeeId);
+                            });
+                        });
+                });
 
-        $mailIds = MailAssignment::query()
-            ->whereIn('id', $mailAssignmentIds)
-            ->pluck('mail_id')
-            ->unique();
+                // Condition 2: Le courrier a été affecté par moi (ET j'ai le rôle 'president')
+                if ($user->hasRole(['president', 'interim-president'])) {
+                    $query->orWhereHas('assignments', function ($assignmentQuery) use ($user) {
+                        $assignmentQuery->where('created_by', $user->id);
+                    });
+                }
+            })
+            ->latest() // Raccourci pour orderBy('created_at', 'desc')
+            ->paginate($request->input('per_page', 15));
 
-        $mails = MailItem::whereIn('id', $mailIds)
-            ->orderByDesc('created_at')
-            ->get();
-
-
+        // Le repository retourne l'objet paginateur. Le contrôleur s'occupera de la ressource.
         return MailListResource::collection($mails);
     }
+
+    // public function getAssignedMailItems(): AnonymousResourceCollection
+    // {
+    //     $user = Auth::user();
+
+    //     $userRole = $user->hasAnyRole(['admin', 'super_admin', 'president', 'interim_president']);
+    //     if ($userRole) {
+    //         return MailListResource::collection(MailItem::orderByDesc('created_at')->get());
+    //     }
+    //     $mailAssignmentIds = Assignable::query()
+    //         ->where('assignable_id', $user->target->id)
+    //         ->where('assignable_type', Employee::class)
+    //         ->pluck('mail_assignment_id')
+    //         ->unique();
+
+    //     $mailIds = MailAssignment::query()
+    //         ->whereIn('id', $mailAssignmentIds)
+    //         ->pluck('mail_id')
+    //         ->unique();
+
+    //     $mails = MailItem::whereIn('id', $mailIds)
+    //         ->orderByDesc('created_at')
+    //         ->get();
+
+
+    //     return MailListResource::collection($mails);
+    // }
 
     public function findById(int $id): ?MailItem
     {
@@ -183,7 +229,6 @@ class MailItemRepository implements MailItemInterface
         });
     }
 
-
     public function findByReferenceCode(string $referenceCode): ?MailItem
     {
         $mailItem = MailItem::with(['attachments', 'historyLogs', 'sender', 'recipient', 'document', 'assignee'])
@@ -217,7 +262,7 @@ class MailItemRepository implements MailItemInterface
     public function getUserMailStats(): array
     {
         $user = Auth::user();
-        $employeeId = $user->employee->id ?? null; // si relation user -> employee
+        $employeeId = $user->target->id ?? null; // si relation user -> employee
 
         // Récupérer les IDs des courriers liés à l’utilisateur via mail_assignments/assignables
         $assignedMailIds = DB::table('mail_assignments')
@@ -232,10 +277,6 @@ class MailItemRepository implements MailItemInterface
             ->where(function ($q) use ($user, $employeeId, $assignedMailIds) {
                 $q->where('created_by', $user->id);
 
-                if ($employeeId) {
-                    $q->orWhere('assigne_to_id', $employeeId);
-                }
-
                 if (!empty($assignedMailIds)) {
                     $q->orWhereIn('id', $assignedMailIds);
                 }
@@ -246,9 +287,11 @@ class MailItemRepository implements MailItemInterface
 
         return [
             'indexed'     => $counts->get('indexed', 0),
+            'submited'    => $counts->get('submited', 0),
             'assigned'    => $counts->get('assigned', 0),
             'in_progress' => $counts->get('in_progress', 0),
             'completed'   => $counts->get('completed', 0),
+            'archived'    => $counts->get('archived', 0),
         ];
     }
 }

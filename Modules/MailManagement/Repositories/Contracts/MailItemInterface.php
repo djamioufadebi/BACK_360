@@ -16,6 +16,6 @@ interface MailItemInterface
     public function delete(MailItem $mailItem): bool;
     public function findByReferenceCode(string $referenceCode): ?MailItem;
 
-    public function getAssignedMailItems(): AnonymousResourceCollection;
+    public function getAssignedMailItems(Request $request): AnonymousResourceCollection;
 
 }
