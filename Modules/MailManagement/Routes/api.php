@@ -1,14 +1,11 @@
 <?php
 
-use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 use Modules\MailManagement\Http\Controllers\ContactController;
 use Modules\MailManagement\Http\Controllers\MailItemController;
-use Modules\MailManagement\Http\Controllers\MailCommentController;
 use Modules\MailManagement\Http\Controllers\MailTreatmentController;
 use Modules\MailManagement\Http\Controllers\MailAssignmentController;
 use Modules\MailManagement\Http\Controllers\MailHistoryLogController;
-use Modules\MailManagement\Http\Controllers\MailProcessingController;
 
 /*
 |--------------------------------------------------------------------------
@@ -23,51 +20,46 @@ use Modules\MailManagement\Http\Controllers\MailProcessingController;
 
 Route::prefix('v1')->middleware('auth:api')->group(function () {
 
-    // Ressource pour les contacts.
-    Route::apiResource('contacts', ContactController::class);
+   // Ressource pour les contacts.
+   Route::apiResource('contacts', ContactController::class);
 
-    // Route de base pour la ressource MailItem
-    Route::apiResource('mail-items', MailItemController::class);
+   // Routes globales pour les mails
+   Route::get('mail-items/stats', [MailItemController::class, 'stats']);
+   Route::get('assigned', [MailItemController::class, 'getAssignedMailItems']);
+   Route::get('mail-items/assignments/all', [MailAssignmentController::class, 'getAllMailAssignments']);
 
-        //Reciupérer les mails affectué d'un utilisateurs
-        Route::get('assigned', [MailItemController::class, 'getAssignedMailItems']);
+   // Ressource de base pour les MailItems
+   Route::apiResource('mail-items', MailItemController::class);
 
-    // Routes pour les actions spécifiques sur UN courrier
-    Route::prefix('mail-items/{mail_item}')->name('mail-items.')->group(function() {
+   // Routes spécifiques pour UN courrier
+   Route::prefix('mail-items/{mail_item}')->name('mail-items.')->group(function () {
 
-        //Soumettre un courrier
-        Route::put('submit', [MailItemController::class, 'submit'])->name('submit');
+       // Soumettre un courrier
+       Route::put('submit', [MailItemController::class, 'submit'])->name('submit');
 
-         // Clôturer définitivement le traitement d'un courrier.
-         Route::put('close', [MailItemController::class, 'close']);
+       // Clôturer définitivement le traitement d'un courrier.
+       Route::put('close', [MailItemController::class, 'close']);
 
-         // Désactiver un courrier
-        Route::put('disable', [MailItemController::class, 'disable'])->name('disable');
+       // Désactiver un courrier
+       Route::put('disable', [MailItemController::class, 'disable'])->name('disable');
 
-        // Marquer un courrier comme lu
-        Route::put('mark-as-read', [MailItemController::class, 'markAsRead'])->name('mark-as-read');
+       // Marquer un courrier comme lu
+       Route::put('mark-as-read', [MailItemController::class, 'markAsRead'])->name('mark-as-read');
 
-        // Ressources imbriquées appartenant à UN courrier
-        Route::apiResource('history-logs', MailHistoryLogController::class);
-        
-        Route::apiResource('assignments', MailAssignmentController::class);
+       // Ressources imbriquées appartenant à UN courrier
+       Route::apiResource('history-logs', MailHistoryLogController::class);
+       Route::apiResource('assignments', MailAssignmentController::class);
+       Route::apiResource('treatments', MailTreatmentController::class);
 
-        // Transmettre une affectation
-        Route::post('/forward', [MailAssignmentController::class, 'forwardAssignment']);
+       // Transmettre une affectation
+       Route::post('/forward', [MailAssignmentController::class, 'forwardAssignment']);
 
-        // Ressources imbriquées appartenant à UN courrier
-        Route::apiResource('treatments', MailTreatmentController::class);
+       // Un supérieur retourne un traitement à l'agent pour correction
+       Route::put('return', [MailItemController::class, 'return']);
+   });
 
-        // Un supérieur retourne un traitement à l'agent pour correction
-        Route::put('return', [MailItemController::class, 'return']);
-
-    });
-
-    Route::get('mail-items/assignments/all', [MailAssignmentController::class, 'getAllMailAssignments']);
-    
-    // Routes pour les actions spécifiques sur UN traitement/commentaire
-    Route::prefix('mail-treatments/{treatment}')->group(function () {
-        Route::put('validate', [MailTreatmentController::class, 'validateTreatment']);
-    });
-
+   // Routes pour les actions spécifiques sur UN traitement/commentaire
+   Route::prefix('mail-treatments/{treatment}')->group(function () {
+       Route::put('validate', [MailTreatmentController::class, 'validateTreatment']);
+   });
 });

@@ -210,5 +210,23 @@ class MailItemRepository implements MailItemInterface
         return $contact;
     }
 
+    public function getUserMailStats(): array
+    {
+        $userId = Auth::id();
+
+        $counts = MailItem::where('user_id', $userId)
+            ->selectRaw("status, COUNT(*) as total")
+            ->groupBy('status')
+            ->pluck('total', 'status');
+
+        return [
+            'indexed'    => $counts->get('indexed', 0),
+            'submitted'    => $counts->get('submitted', 0),
+            'assigned'   => $counts->get('assigned', 0),
+            'in_progress'=> $counts->get('in_progress', 0),
+            'completed'  => $counts->get('completed', 0),
+        ];
+    }
+
     
 }
