@@ -245,7 +245,7 @@ class MailItemService
     {
 
         return DB::transaction(function () use ($mailItem, $data) {
-            $decision = $data['decision'];
+            $decision = isset($data['decision']) ?? null;
 
             // Mettre à jour le courrier
             $mailItem->update([

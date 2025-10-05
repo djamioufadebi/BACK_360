@@ -82,8 +82,7 @@ class MailItemRepository implements MailItemInterface
             ->pluck('mail_id')
             ->unique();
 
-        $mails = MailItem::
-            whereIn('id', $mailIds)
+        $mails = MailItem::whereIn('id', $mailIds)
             ->orderByDesc('created_at')
             ->get();
 
@@ -174,7 +173,7 @@ class MailItemRepository implements MailItemInterface
             $mailItem->historyLogs()->delete();
             $mailItem->assignments()->delete();
             $mailItem->treatments()->delete();
-            
+
             return $mailItem->delete();
         });
     }
@@ -210,5 +209,41 @@ class MailItemRepository implements MailItemInterface
         return $contact;
     }
 
-    
+    public function getUserMailStats(): array
+    {
+        $user = Auth::user();
+        $employeeId = $user->employee->id ?? null; // si relation user -> employee
+
+        // Récupérer les IDs des courriers liés à l’utilisateur via mail_assignments/assignables
+        $assignedMailIds = DB::table('mail_assignments')
+            ->join('assignables', 'mail_assignments.id', '=', 'assignables.mail_assignment_id')
+            ->where('assignables.assignable_type', '=', Employee::class)
+            ->where('assignables.assignable_id', '=', $employeeId)
+            ->pluck('mail_assignments.mail_id')
+            ->toArray();
+
+      
+        $counts = MailItem::query()
+            ->where(function ($q) use ($user, $employeeId, $assignedMailIds) {
+                $q->where('created_by', $user->id);
+
+                if ($employeeId) {
+                    $q->orWhere('assigne_to_id', $employeeId);
+                }
+
+                if (!empty($assignedMailIds)) {
+                    $q->orWhereIn('id', $assignedMailIds);
+                }
+            })
+            ->selectRaw("status, COUNT(*) as total")
+            ->groupBy('status')
+            ->pluck('total', 'status');
+
+        return [
+            'indexed'     => $counts->get('indexed', 0),
+            'assigned'    => $counts->get('assigned', 0),
+            'in_progress' => $counts->get('in_progress', 0),
+            'completed'   => $counts->get('completed', 0),
+        ];
+    }
 }

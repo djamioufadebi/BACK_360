@@ -9,12 +9,10 @@ use Symfony\Component\HttpFoundation\Response;
 use Modules\MailManagement\Services\MailItemService;
 use Modules\MailManagement\Http\Requests\CloseMailRequest;
 use Modules\MailManagement\Http\Requests\ReturnMailRequest;
-use Modules\MailManagement\Http\Requests\StoreMailItemRequest;
-use Modules\MailManagement\Http\Requests\UpdateMailItemRequest;
-use Modules\MailManagement\Http\Requests\ReturnTreatmentRequest;
 use Modules\MailManagement\Transformers\MailItem\MailItemResource;
 use Modules\MailManagement\Http\Requests\MailItem\StoreMailRequest;
 use Modules\MailManagement\Http\Requests\MailItem\UpdateMailRequest;
+use Modules\MailManagement\Repositories\Eloquent\MailItemRepository;
 
 /**
  * @group Administrative Management - Mail Items
@@ -23,8 +21,8 @@ use Modules\MailManagement\Http\Requests\MailItem\UpdateMailRequest;
  */
 class MailItemController extends Controller
 {
-    
-    public function __construct(protected MailItemService $mail_service) {}
+
+    public function __construct(protected MailItemService $mail_service, protected MailItemRepository $mailItemRepository) {}
 
     /**
      * @urlParam page integer nullable Page actuelle. Exemple: 1
@@ -38,7 +36,7 @@ class MailItemController extends Controller
     public function index(Request $request)
     {
         $mails = $this->mail_service->getAllMails($request);
-        return successResponse('Liste des courriels',MailItemResource::collection($mails));
+        return successResponse('Liste des courriels', MailItemResource::collection($mails));
     }
 
     /**
@@ -192,7 +190,7 @@ class MailItemController extends Controller
     }
 
 
-        /**
+    /**
      * @group Administrative Management - Traitement des Courriers
      * @subgroup Mail Management
      * Retourner un courriel pour correction
@@ -223,5 +221,15 @@ class MailItemController extends Controller
         return successResponse('Le courrier a été retourné pour correction.', new MailItemResource($mail_item));
     }
 
+    /**
+     * @authenticated
+     * @response 200 { "success": true, "message": "Liste des courriels affectés", "data": {...} }
+     * @response 404 { "success": false, "message": "Aucun courriel trouvé." }
+     */
+    public function stats()
+    {
+        $stats = $this->mailItemRepository->getUserMailStats();
 
+        return successResponse('Statistiques des courriels', $stats);
+    }
 }
