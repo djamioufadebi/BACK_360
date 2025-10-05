@@ -25,7 +25,7 @@ Route::prefix('v1')->middleware('auth:api')->group(function () {
 
    // Routes globales pour les mails
    Route::get('mail-items/stats', [MailItemController::class, 'stats']);
-   Route::get('assigned', [MailItemController::class, 'getAssignedMailItems']);
+   Route::get('mail-items/assigned', [MailItemController::class, 'getAssignedMailItems']);
    Route::get('mail-items/assignments/all', [MailAssignmentController::class, 'getAllMailAssignments']);
 
    // Ressource de base pour les MailItems

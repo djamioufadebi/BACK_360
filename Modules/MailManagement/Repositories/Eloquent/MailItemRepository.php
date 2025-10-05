@@ -71,6 +71,11 @@ class MailItemRepository implements MailItemInterface
     public function getAssignedMailItems(): AnonymousResourceCollection
     {
         $user = Auth::user();
+
+        $userRole = $user->hasAnyRole(['admin', 'super_admin', 'president', 'interim_president']);
+        if ($userRole) {
+            return MailListResource::collection(MailItem::orderByDesc('created_at')->get());
+        }
         $mailAssignmentIds = Assignable::query()
             ->where('assignable_id', $user->target->id)
             ->where('assignable_type', Employee::class)
