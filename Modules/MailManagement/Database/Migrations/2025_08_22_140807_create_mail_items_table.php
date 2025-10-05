@@ -22,8 +22,6 @@ return new class extends Migration
             $table->string('mail_type')->default('incoming');
             $table->string('priority')->default('low');
             $table->string('confidentiality')->default('official');
-            $table->unsignedBigInteger('assigne_to_id')->nullable();
-            $table->foreign('assigne_to_id')->references('id')->on('employees');
             $table->unsignedBigInteger('sender_id')->nullable();
             $table->foreign('sender_id')->references('id')->on('contacts');
             $table->unsignedBigInteger('recipient_id')->nullable();

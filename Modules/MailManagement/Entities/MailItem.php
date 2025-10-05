@@ -37,7 +37,6 @@ class MailItem extends Model
         'recipient_id',
         'date_sent',
         'date_received',
-        'assigne_to_id',
         'content',
         'status',
         'is_treated',

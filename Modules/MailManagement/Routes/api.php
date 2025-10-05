@@ -63,6 +63,9 @@ Route::prefix('v1')->middleware('auth:api')->group(function () {
 
     });
 
+    //recupérer les courriers affecté d'un utilisateur
+    Route::get('mail-items/assigned-to-me', [MailItemController::class, 'getAssignedMailItems']);
+
     Route::get('mail-items/assignments/all', [MailAssignmentController::class, 'getAllMailAssignments']);
     
     // Routes pour les actions spécifiques sur UN traitement/commentaire
