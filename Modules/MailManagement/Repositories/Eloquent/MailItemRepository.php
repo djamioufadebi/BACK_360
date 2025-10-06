@@ -130,8 +130,11 @@ class MailItemRepository implements MailItemInterface
     {
         return DB::transaction(function () use ($data) {
             $mailItem = MailItem::create($data);
+            Log::info($data);
             if (isset($data['attachments'])) {
+                Log::info('Je suis ici dans le if');
                 foreach ($data['attachments'] as $attachment) {
+                    Log::info('Je suis ici dans le foreach');
                     $document = $this->document_service->createDocument($mailItem, $attachment, 'mail_items_attachments');
                     MailAttachment::create([
                         'mail_id' => $mailItem->id,

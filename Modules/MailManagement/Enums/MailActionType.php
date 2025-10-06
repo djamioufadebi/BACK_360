@@ -38,4 +38,5 @@ enum MailActionType: string
     case PROCESSING_COMPLETED = 'mail_processing_completed';
     case PROCESSING_CANCELLED = 'mail_processing_cancelled';
     case VALIDATED = 'mail_validated';
+
 }
