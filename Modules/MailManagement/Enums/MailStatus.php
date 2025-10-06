@@ -8,6 +8,7 @@ class MailStatus
     const submitted = 'submitted';
     const assigned = 'assigned';
     const in_progress = 'in_progress';
+    const pending_validation = 'pending_validation';
     const completed = 'completed';
 
     public static function toArray()
@@ -17,6 +18,7 @@ class MailStatus
             self::submitted    => 'Soumis',
             self::assigned => 'Affecté',
             self::in_progress => 'En cours',
+            self::pending_validation => 'En attente de validation',
             self::completed => 'Completé',
         ];
     }   

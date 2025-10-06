@@ -251,7 +251,8 @@ class MailItemService
 
             // Mettre à jour le courrier
             $mailItem->update([
-                'status' => 'pending_validation',
+                //'status' => 'pending_validation',
+                'status' => 'in_progress',
                 'decision' => $decision
             ]); 
 
