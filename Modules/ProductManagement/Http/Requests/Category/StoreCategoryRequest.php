@@ -44,7 +44,7 @@ class StoreCategoryRequest extends FormRequest
             'product_type' => 'required|string',
             'is_in_catalog' => 'nullable|boolean',
             'image' => 'nullable|file|image|max:10240',
-            'icon' => 'nullable|file|mimes:svg|max:10240',
+            'icon' => 'nullable',
             'parent_id' => 'nullable|integer|exists:categories,id',
         ];
     }
@@ -68,9 +68,7 @@ class StoreCategoryRequest extends FormRequest
             'image.max' => 'L\'image ne doit pas dépasser :max kilo-octets (Ko) ou 10 Mo.',
 
             
-            'icon.file' => 'Le champ icône doit être un fichier.',
-            'icon.mimes' => 'L\'icône doit être un fichier SVG.', 
-            'icon.max' => 'La taille de l\'icône ne doit pas dépasser :max kilo-octets (Ko) ou 10 Mo.',
+            'icon' => 'nullable',   
 
             'parent_id.exists' => 'La catégorie parente sélectionnée n\'est pas valide.',
 
