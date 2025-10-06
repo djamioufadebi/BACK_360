@@ -5,6 +5,7 @@ namespace Modules\MailManagement\Http\Requests\MailAssignment;
 use Illuminate\Foundation\Http\FormRequest;
 use Modules\HRManagement\Entities\Employee;
 use Modules\HRManagement\Entities\Department;
+use Modules\MailManagement\Entities\MailAssignment;
 
 class ForwardMailAssignmentRequest extends FormRequest
 {
@@ -29,6 +30,23 @@ class ForwardMailAssignmentRequest extends FormRequest
             $departmentIds = Department::whereIn('uuid', $this->departments)->pluck('id')->toArray();
             $this->merge(['departments' => $departmentIds]);
         }
+
+        $parent_uuid_from_request = $this->input('parent_assignment_uuid');
+
+        // Seulement si parent_id est fourni et est une chaîne (potentiellement un UUID)
+        if ($parent_uuid_from_request !== null && is_string($parent_uuid_from_request)) {
+
+            // Cherche le département par son UUID
+            $parent_assignment = MailAssignment::where('uuid', $parent_uuid_from_request)->first();
+            
+            if ($parent_assignment) {
+                // Si le département est trouvée
+                $this->merge([
+                    'parent_id' => $parent_assignment->id,
+                ]);
+            }
+        }
+
     }
 
     public function rules(): array
@@ -38,6 +56,7 @@ class ForwardMailAssignmentRequest extends FormRequest
             'employees.*' => 'exists:employees,id',
             'departments' => 'nullable',
             'departments.*' => 'exists:departments,id',
+            'parent_id' => 'nullable|exists:mail_assignments,id',
             'instructions' => 'nullable|string',
             'priority' => 'nullable|string',
             'deadline' => [
@@ -47,7 +66,6 @@ class ForwardMailAssignmentRequest extends FormRequest
             ],
             'action' => 'nullable|string',
             'remarks' => 'nullable|string',
-            'parent_id' => 'nullable',
         ];
     }
 
