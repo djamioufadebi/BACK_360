@@ -16,7 +16,6 @@ return new class extends Migration
         Schema::create('mail_assignments', function (Blueprint $table) {
             $table->id();
             $table->uuid('uuid')->unique();
-            
             $table->unsignedBigInteger('mail_id')->nullable();
             $table->foreign('mail_id')->references('id')->on('mail_items');
             $table->text('instructions')->nullable();

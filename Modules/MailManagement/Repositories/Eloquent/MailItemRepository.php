@@ -132,9 +132,9 @@ class MailItemRepository implements MailItemInterface
             $mailItem = MailItem::create($data);
             Log::info($data);
             if (isset($data['attachments'])) {
-                Log::info('Je suis ici dans le if');
+
                 foreach ($data['attachments'] as $attachment) {
-                    Log::info('Je suis ici dans le foreach');
+
                     $document = $this->document_service->createDocument($mailItem, $attachment, 'mail_items_attachments');
                     MailAttachment::create([
                         'mail_id' => $mailItem->id,
@@ -188,10 +188,9 @@ class MailItemRepository implements MailItemInterface
         return DB::transaction(function () use ($mailItem) {
             $attachments = MailAttachment::where('mail_id', $mailItem->id)->get();
             foreach ($attachments as $attachment) {
-                $document = $attachment->document()->first();
-                if ($document) {
-                    $this->document_service->deleteDocument($document, 'mail_items_attachments');
-                }
+                // if ($document) {
+                //     $this->document_service->deleteDocument($document, 'mail_items_attachments');
+                // }
                 $attachment->delete();
             }
             $mailItemDocument = $mailItem->document()->first();
@@ -200,7 +199,9 @@ class MailItemRepository implements MailItemInterface
             }
 
             $mailItem->historyLogs()->delete();
+
             $mailItem->assignments()->delete();
+            
             $mailItem->treatments()->delete();
 
             return $mailItem->delete();

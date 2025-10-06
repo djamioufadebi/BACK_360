@@ -47,6 +47,7 @@ class ForwardMailAssignmentRequest extends FormRequest
             ],
             'action' => 'nullable|string',
             'remarks' => 'nullable|string',
+            'parent_id' => 'nullable',
         ];
     }
 

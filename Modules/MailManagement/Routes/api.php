@@ -51,12 +51,16 @@ Route::prefix('v1')->middleware('auth:api')->group(function () {
        Route::apiResource('assignments', MailAssignmentController::class);
        Route::apiResource('treatments', MailTreatmentController::class);
 
-       // Transmettre une affectation
-       Route::post('/forward', [MailAssignmentController::class, 'forwardAssignment']);
+       // Transmettre une courrier
+    //    Route::post('/forward', [MailAssignmentController::class, 'forwardAssignment']);
 
        // Un supérieur retourne un traitement à l'agent pour correction
        Route::put('return', [MailItemController::class, 'return']);
    });
+
+    Route::prefix('mail-assignments/{assignment}')->group(function () {
+        Route::post('forward', [MailAssignmentController::class, 'forwardAssignment']);
+    });
 
    // Routes pour les actions spécifiques sur UN traitement/commentaire
    Route::prefix('mail-treatments/{treatment}')->group(function () {
