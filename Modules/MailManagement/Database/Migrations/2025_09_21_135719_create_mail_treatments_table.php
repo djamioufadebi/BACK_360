@@ -19,7 +19,9 @@ return new class extends Migration
             $table->unsignedBigInteger('mail_assignment_id')->nullable();
             $table->string('status')->default('pending');
             $table->text('comment');
+            $table->unsignedBigInteger('mail_item_id')->nullable();
             $table->foreign('mail_assignment_id')->references('id')->on('mail_assignments');
+            $table->foreign('mail_item_id')->references('id')->on('mail_items');
             $table->unsignedBigInteger('created_by')->nullable();
             $table->unsignedBigInteger('updated_by')->nullable();
             $table->foreign('created_by')->references('id')->on('users');
