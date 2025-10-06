@@ -246,7 +246,7 @@ class MailItemRepository implements MailItemInterface
         // ===================================================================
         // Règle pour 'indexed' : visible par tous.
         // ===================================================================
-        $stats['indexed'] = MailItem::where('status', 'indexed')->count();
+        $stats['indexed'] = MailItem::count();
 
         // ===================================================================
         // Règle pour 'submitted' : visible uniquement par les présidents.
