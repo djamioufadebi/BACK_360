@@ -36,6 +36,7 @@ class MailItemController extends Controller
     public function index(Request $request)
     {
         $mails = $this->mail_service->getAllMails($request);
+        $mails->loadMissing('document', 'attachments', 'sender', 'recipient');
         return successResponse('Liste des courriels', MailItemResource::collection($mails));
     }
 

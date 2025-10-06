@@ -32,7 +32,7 @@ class MailItemRepository implements MailItemInterface
 
         Log::info($request->all());
 
-        $query = MailItem::with(['sender', 'recipient', 'assignments', 'attachments'])->orderBy('created_at', 'desc');
+        $query = MailItem::with(['sender', 'recipient', 'assignments', 'attachments', 'document'])->orderBy('created_at', 'desc');
 
         if ($request->has('status') && $request->status == 'indexed') {
             $mails = $query->paginate($request->input('per_page', 15));
