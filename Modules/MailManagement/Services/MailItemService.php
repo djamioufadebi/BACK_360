@@ -251,15 +251,14 @@ class MailItemService
 
             // Mettre à jour le courrier
             $mailItem->update([
-                //'status' => 'pending_validation',
-                'status' => 'in_progress',
+                'status' => 'pending_validation',
                 'decision' => $decision
             ]); 
 
             // Mettre à jour le statut de la dernière affectation active
             $activeAssignment = $mailItem->assignments()->where('status', '!=', 'completed')->latest()->first();
             if ($activeAssignment) {
-                $activeAssignment->update(['status' => 'in_progress']);
+                $activeAssignment->update(['status' => 'pending_validation']);
             }
             
             // Logger l'événement dans l'historique
@@ -267,7 +266,7 @@ class MailItemService
                 $mailItem, 
                 MailActionType::RETURNED_FOR_CORRECTION->value, 
                 ['decision' => $decision],
-                "Courrier retourné pour correction."
+                "Courrier retourné pour correction/validation"
             );
     
 

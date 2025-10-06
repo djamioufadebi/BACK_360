@@ -52,7 +52,7 @@ Route::prefix('v1')->middleware('auth:api')->group(function () {
        Route::apiResource('treatments', MailTreatmentController::class);
 
        // Transmettre une courrier
-    //    Route::post('/forward', [MailAssignmentController::class, 'forwardAssignment']);
+    //    Route::post('mail-items/{mail_item}/forward', [MailAssignmentController::class, 'forwardAssignment']);
 
        // Un supérieur retourne un traitement à l'agent pour correction
        Route::put('return', [MailItemController::class, 'return']);

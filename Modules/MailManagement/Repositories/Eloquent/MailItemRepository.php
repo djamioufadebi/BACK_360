@@ -244,7 +244,7 @@ class MailItemRepository implements MailItemInterface
 
         // Si l'utilisateur n'est pas valide, on retourne des zéros.
         if (!$user) {
-            return array_fill_keys(['indexed', 'submitted', 'assigned', 'in_progress', 'completed', 'archived'], 0);
+            return array_fill_keys(['indexed', 'submitted', 'assigned', 'in_progress', 'pending_validation', 'completed', 'archived'], 0);
         }
 
         $stats = [];
@@ -259,8 +259,10 @@ class MailItemRepository implements MailItemInterface
         // ===================================================================
         if ($user->hasAnyRole(['president', 'interim-president'])) {
             $stats['submitted'] = MailItem::where('status', 'submitted')->count();
+            $stats['pending_validation'] = MailItem::where('status', 'pending_validation')->count();
         } else {
             $stats['submitted'] = 0;
+            $stats['pending_validation'] = 0;
         }
 
         // ===================================================================
@@ -290,13 +292,13 @@ class MailItemRepository implements MailItemInterface
 
             $stats['assigned'] = $userCounts->get('assigned', 0);
             $stats['in_progress'] = $userCounts->get('in_progress', 0);
-            //$stats['pending_validation'] = $userCounts->get('pending_validation', 0);
+            $stats['pending_validation'] = $userCounts->get('pending_validation', 0);
 
         } else {
             // Si l'utilisateur n'a pas de profil employé, il ne peut pas être assigné.
             $stats['assigned'] = 0;
             $stats['in_progress'] = 0;
-            //$stats['pending_validation'] = 0;
+            $stats['pending_validation'] = 0;
         }
 
         // ===================================================================
