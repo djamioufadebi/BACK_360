@@ -2,6 +2,9 @@
 
 namespace Modules\MailManagement\Transformers\MailItem;
 
+use Modules\MailManagement\Enums\MailItemConfidentiality;
+use Modules\MailManagement\Enums\MailItemPriority;
+use Modules\MailManagement\Enums\MailItemType;
 use Illuminate\Http\Resources\Json\JsonResource;
 
 class MailListResource extends JsonResource
@@ -19,10 +22,9 @@ class MailListResource extends JsonResource
             'subject' => $this->subject,
             'reference_code' => $this->reference_code,
             'internal_reference' => $this->internal_reference,
-            'mail_type' => $this->mail_type,
-            'mail_date' => $this->mail_date,
-            'date_sent' => $this->date_sent,
-            'date_received' => $this->date_received,
+            'mail_type' => MailItemType::getLabel($this->mail_type),
+            'mail_priority' => MailItemPriority::getLabel($this->mail_priority),
+            'mail_confidentiality' => MailItemConfidentiality::getLabel($this->mail_confidentiality),
             'status' => $this->status,
         ];
     }
