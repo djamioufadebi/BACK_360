@@ -29,10 +29,16 @@ class MailItemRepository implements MailItemInterface
 
     public function all(Request $request): AnonymousResourceCollection
     {
-        //En fonction de l'utilisateur connecté, on récupère les courriers qui lui sont assignés
+
+        Log::info($request->all());
+
         $query = MailItem::orderBy('created_at', 'desc');
 
-        // Définir les colonnes recherchables
+        if ($request->has('status') && $request->status == 'indexed') {
+            $mails = $query->paginate($request->input('per_page', 15));
+            return MailListResource::collection($mails);
+        }
+
         $searchableColumns = [
             'subject',
             'reference_code',
@@ -55,10 +61,8 @@ class MailItemRepository implements MailItemInterface
             'archived_at'
         ];
 
-        // Appliquer la recherche dynamique
         $query = $this->applyDynamicSearch($query, $request, $searchableColumns);
 
-        // Appliquer la pagination et le tri
         $mails = $this->applyDynamicPagination($query, $request, $searchableColumns);
 
         if ($mails->isEmpty()) {
