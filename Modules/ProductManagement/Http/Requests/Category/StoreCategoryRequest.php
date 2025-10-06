@@ -63,7 +63,7 @@ class StoreCategoryRequest extends FormRequest
 
             'product_type.required' => 'Le type de produit est obligatoire.',
 
-            'image.file' => 'Le champ icône doit être un fichier.',
+            'image.file' => 'Le champ image doit être un fichier.',
             'image.image' => 'Le fichier doit être une image valide (jpeg, png, bmp, gif, svg, webp).',
             'image.max' => 'L\'image ne doit pas dépasser :max kilo-octets (Ko) ou 10 Mo.',
 
