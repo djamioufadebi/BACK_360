@@ -13,7 +13,8 @@ use Modules\MailManagement\Transformers\Contact\ContactResource;
 use Modules\MailManagement\Transformers\MailAssignment\MailAssignmentResource;
 use Modules\MailManagement\Transformers\MailAttachment\MailAttachmentResource;
 use Modules\MailManagement\Transformers\MailHistoryLog\MailHistoryLogResource;
-
+use Modules\MailManagement\Enums\MailItemPriority;
+use Modules\MailManagement\Enums\MailItemConfidentiality;
 
 class MailItemResource extends JsonResource
 {
@@ -36,8 +37,8 @@ class MailItemResource extends JsonResource
             'reference_code' => $this->reference_code,
             'internal_reference' => $this->internal_reference,
             'mail_type' => MailItemType::getLabel($this->mail_type),
-            'priority' => $this->priority,
-            'confidentiality' => $this->confidentiality,
+            'priority' => MailItemPriority::getLabel($this->priority),
+            'confidentiality' => MailItemConfidentiality::getLabel($this->confidentiality),
             'sender_id' => $this->sender_id,
             'sender'  => ContactResource::make($this->whenLoaded('sender')),
             'recipient_id' => $this->recipient_id,

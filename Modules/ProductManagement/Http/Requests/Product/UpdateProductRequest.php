@@ -90,6 +90,8 @@ class UpdateProductRequest extends FormRequest
 
             'location' => 'nullable',
 
+            'group_tax' => 'nullable',
+
             'additional_images' => 'nullable|array',
         ];
     }

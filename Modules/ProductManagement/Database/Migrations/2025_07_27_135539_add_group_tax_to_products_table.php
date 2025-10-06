@@ -14,7 +14,7 @@ return new class extends Migration
     public function up()
     {
         Schema::table('products', function (Blueprint $table) {
-            $table->enum('group_tax', ['A', 'B', 'D', 'E', 'F']);
+            $table->enum('group_tax', ['A', 'B', 'D', 'E', 'F'])->nullable();
         });
     }
 

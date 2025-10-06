@@ -55,7 +55,7 @@ class StoreProductRequest extends FormRequest
 
             'price' => 'nullable|numeric',
 
-            'group_tax' => 'required',
+            'group_tax' => 'nullable',
 
             'partner_price' => 'nullable|numeric',
 
@@ -79,7 +79,7 @@ class StoreProductRequest extends FormRequest
 
             'location' => 'nullable',
 
-            'image' => 'nullable|image|max:10240', // 10 Mo max
+            'image' => 'nullable', // 10 Mo max
 
             'additional_images' => 'nullable|array',
             'additional_images.*' => 'image|mimes:jpeg,png,jpg,gif,svg,webp|max:10240'
@@ -109,8 +109,6 @@ class StoreProductRequest extends FormRequest
             'price.numeric' => 'Le prix doit être un nombre.',
             'price.min' => 'Le prix standard doit commencer par au moins par 1.',
 
-            'group_tax.required' => 'Le groupe de taxation est obligatoire.',
-
             'partner_price.required' => 'Le prix de gros est obligatoire.',
             'partner_price.numeric' => 'Le prix de gros doit être un nombre.',
             'partner_price.min' => 'Le prix de gros doit commencer par au moins par 1.',
@@ -120,10 +118,6 @@ class StoreProductRequest extends FormRequest
 
             'caracteristics.*.label.required' => 'Le libellé de la caractéristique est obligatoire.',
             'caracteristics.*.type_label.required' => 'Le type du libellé de la caractéristique est obligatoire.',
-
-            'image.required' => 'L\'image principale est obligatoire',
-            'image.image' => 'Le fichier doit être une image valide (jpeg, png, bmp, gif, svg, webp).',
-            'image.max' => 'L\'image ne doit pas dépasser :max kilo-octets (Ko).',
 
             'additional_images.array' => 'Les images doivent être envoyées sous forme de tableau.',
             'additional_images.*.image' => 'Le fichier doit être une image.',
