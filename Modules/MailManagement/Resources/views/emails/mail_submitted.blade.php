@@ -26,7 +26,7 @@
     </p>
     
     <ul>
-        <li><strong>Sujet :</strong> {{ $mail_item->subject }}</li>
+        <li><strong>Sujet :</strong> {!! $mail_item->subject !!}</li>
         <li><strong>Référence :</strong> {{ $mail_item->reference_code }}</li>
     </ul>
     

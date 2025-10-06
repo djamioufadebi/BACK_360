@@ -88,7 +88,9 @@ class DiscussionService
                 'description' => $discussion->description,
                 'url' => url('/discussions/' . $discussion->uuid),
             ];
-            Mail::to($employee->email)->queue(new DiscussionMail($discussion, $emailData));
+            if($employee->email) {
+                Mail::to($employee->email)->send(new DiscussionMail($discussion, $emailData));
+            }
         }
     }
 

@@ -37,7 +37,9 @@ class AnnounceService
                 'observation' => $action === 'cancelled' && $announce->observation ? $announce->observation : null
             ];
 
-            Mail::to($employee->email)->queue(new AnnounceMail($announce, $emailData));
+            if($employee->email) {
+                Mail::to($employee->email)->send(new AnnounceMail($announce, $emailData));
+            }
         }
     }
 

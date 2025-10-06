@@ -86,8 +86,9 @@ class EventService
                 'published_at' => $action === 'published' && $event->published_at ? $event->published_at->format('d/m/Y H:i') : null,
                 'observation' => $action === 'cancelled' ? $event->observation : null,
             ];
-
-            Mail::to($employee->email)->queue(new EventMail($event, $emailData));
+            if($employee->email) {
+                Mail::to($employee->email)->send(new EventMail($event, $emailData));
+            }
         }
     }
 

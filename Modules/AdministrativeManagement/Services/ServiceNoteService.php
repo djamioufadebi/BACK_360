@@ -93,7 +93,9 @@ class ServiceNoteService
                 'observation' => $action === 'cancelled' && $note->observation ? $note->observation : null
             ];
     
-            Mail::to($employee->email)->queue(new ServiceNoteMail($note, $emailData));
+            if($employee->email) {
+                Mail::to($employee->email)->send(new ServiceNoteMail($note, $emailData));
+            }
         }
     }
 

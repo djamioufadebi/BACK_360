@@ -159,7 +159,7 @@ class MailAssignmentService
         // Envoyer les emails
         foreach ($uniqueRecipients as $employee) {
             if ($employee && $employee->email) {
-                Mail::to($employee->email)->queue(new MailAssignedNotification($assignment, $employee));
+                Mail::to($employee->email)->send(new MailAssignedNotification($assignment, $employee));
             }
         }
     }
@@ -193,8 +193,9 @@ class MailAssignmentService
         }
 
         foreach ($employeesData as $employee) {
-
-            Mail::to($employee->email)->queue(new MailAssignedNotification($assignment, $employee));
+            if($employee->email) {
+                Mail::to($employee->email)->send(new MailAssignedNotification($assignment, $employee));
+            }
         }
     }
 

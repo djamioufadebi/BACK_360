@@ -48,7 +48,9 @@ class MailItemService
         $usersData = User::whereIn('id', $this->getPresidentAndPresidentInterimIds())->get();
 
         foreach ($usersData as $user) {
-            Mail::to($user->email)->queue(new MailSubmittedNotification($mail_item, $user));
+            if($user->email) {
+                Mail::to($user->email)->send(new MailSubmittedNotification($mail_item, $user));
+            }
         }
     }
 

@@ -31,7 +31,7 @@
 
         <h3>Détails du courrier :</h3>
         <ul>
-            <li><strong>Sujet :</strong> {{ $assignment->mailItem->subject }}</li>
+            <li><strong>Sujet :</strong> {!! $assignment->mailItem->subject !!}</li>
             <li><strong>Référence :</strong> {{ $assignment->mailItem->reference_code }}</li>
             <li>
                 <strong>Délai de traitement :</strong>

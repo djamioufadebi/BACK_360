@@ -30,7 +30,7 @@ class DeadlineReminderNotification extends Mailable
      */
     public function build()
     {
-        return $this->from('bp@coopdicpa.com')
+        return $this->from('bp@coopdicpa.com', 'INOV360')
                     ->view('mailmanagement::emails.deadline_reminder_notification')
                     ->subject('Rappel de délai : ' . $this->assignment->mailItem->subject);
     }
