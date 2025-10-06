@@ -32,15 +32,15 @@ Route::prefix('v1/admin')
 
     // Statistiques des produits
     Route::get('products/stats', [DashboardController::class, 'getDashboardStats']);
+    //  ->middleware([
+    //   'permission:view categories',
+    //   'permission:create categories',
+    //   'permission:edit categories',
+    //   'permission:delete categories',
+    // ])
 
     // Catégories
-    Route::apiResource('categories', CategoryController::class)
-      ->middleware([
-        'permission:view categories',
-        'permission:create categories',
-        'permission:edit categories',
-        'permission:delete categories',
-      ]);
+    Route::apiResource('categories', CategoryController::class);
 
 
     // Routes pour la gestion des étapes de traitement d'une catégorie
@@ -61,20 +61,19 @@ Route::prefix('v1/admin')
     });
 
 
-    Route::get('categories-search', [CategoryController::class, 'search'])
-      ->middleware('permission:view categories');
+    Route::get('categories-search', [CategoryController::class, 'search']);
 
     // Produits 
-    Route::apiResource('products', ProductController::class)
-      ->middleware([
-        'permission:view products',
-        'permission:create products',
-        'permission:edit products',
-        'permission:delete products',
-      ]);
+    Route::apiResource('products', ProductController::class);
+    //  ->middleware([
+    //   'permission:view products',
+    //   'permission:create products',
+    //   'permission:edit products',
+    //   'permission:delete products',
+    // ]);
 
-    Route::get('products-search', [ProductController::class, 'search'])
-      ->middleware('permission:view products');
+    Route::get('products-search', [ProductController::class, 'search']);
+      //->middleware('permission:view products');
 
 
     Route::get('units-management', [UnitManagementController::class, 'unitsManagement']);
@@ -83,22 +82,22 @@ Route::prefix('v1/admin')
 
     // Étiquettes (Tags) 
     Route::apiResource('tags', TagController::class)
-      ->only(['index', 'store', 'update', 'destroy'])
-      ->middleware([
-        'permission:view tags',
-        'permission:create tags',
-        'permission:edit tags',
-        'permission:delete tags',
-      ]);
+      ->only(['index', 'store', 'update', 'destroy']);
+      // ->middleware([
+      //   'permission:view tags',
+      //   'permission:create tags',
+      //   'permission:edit tags',
+      //   'permission:delete tags',
+      // ]);
 
     // Magasins (Stores)
-    Route::apiResource('stores', StoreController::class)
-      ->middleware([
-        'permission:view stores',
-        'permission:create stores',
-        'permission:edit stores',
-        'permission:delete stores',
-      ]);
+    Route::apiResource('stores', StoreController::class);
+      // ->middleware([
+      //   'permission:view stores',
+      //   'permission:create stores',
+      //   'permission:edit stores',
+      //   'permission:delete stores',
+      // ]);
 
 
     // Demandes d'approvisionnement
@@ -108,8 +107,8 @@ Route::prefix('v1/admin')
 
 
     // Récupération de tous les produits d'un magasin spécifique (avec leur stock)
-    Route::get('stores/{store}/products', [StoreController::class, 'getProductsAvailableInStore'])
-      ->middleware('permission:view stores');
+    Route::get('stores/{store}/products', [StoreController::class, 'getProductsAvailableInStore']);
+      //->middleware('permission:view stores');
 
     // Récupération de tous les produits d'un magasin spécifique (avec leur stock)
     Route::post('stores/{store}/stock-adjustment', [StoreController::class, 'adjustStock']);
@@ -121,26 +120,25 @@ Route::prefix('v1/admin')
     // Gestion des stocks (Supplies & Stock Removals) 
     Route::controller(StockController::class)->group(function () {
       // Supplies (Approvisionnements)
-      Route::get('supplies', 'getSupplies')->middleware('permission:view stores');
-      Route::post('supplies', 'storeSupply')->middleware('permission:create stores');
-      Route::get('supplies/{supply}', 'showSupply')->middleware('permission:view stores');
-      Route::post('supplies/{supply}/cancel', 'cancelSupply')->middleware('permission:edit stores');
-      Route::post('supplies/{supply}/dispatch-in-store', 'dispatchQuantityInStore')->middleware('permission:edit stores');
-      Route::put('supplies/{supply}/status', 'setSupplyStatus')->middleware('permission:edit stores');
+      Route::get('supplies', 'getSupplies');
+      Route::post('supplies', 'storeSupply');
+      Route::get('supplies/{supply}', 'showSupply');
+      Route::post('supplies/{supply}/cancel', 'cancelSupply');
+      Route::post('supplies/{supply}/dispatch-in-store', 'dispatchQuantityInStore');
+      Route::put('supplies/{supply}/status', 'setSupplyStatus');
 
       // Stock Removals (Sorties de stock)
-      Route::get('stock-removals', 'getStockRemovals')->middleware('permission:view stores');
-      Route::post('stores/{store}/stock-removals', 'storeStockRemoval')->middleware('permission:create stores');
-      Route::get('stock-removals/{stock_removal}', 'showStockRemoval')->middleware('permission:view stores');
-      Route::post('stock-removals/{stock_removal}/cancel', 'cancelStockRemoval')->middleware('permission:edit stores');
+      Route::get('stock-removals', 'getStockRemovals');
+      Route::post('stores/{store}/stock-removals', 'storeStockRemoval');
+      Route::get('stock-removals/{stock_removal}', 'showStockRemoval');
+      Route::post('stock-removals/{stock_removal}/cancel', 'cancelStockRemoval');
     });
 
     // Liste des entrées en stock
-    Route::get('stores/{store}/supplies/allocations', [StoreController::class, 'getSupplyAllocationsByStore'])->middleware(['permission:view stores']);
+    Route::get('stores/{store}/supplies/allocations', [StoreController::class, 'getSupplyAllocationsByStore']);
 
     // Supprimer une quantité entreposée dans un magasin (action très spécifique)
-    Route::delete('supplies/details/{supply_detail}/stores/{store}', [StockController::class, 'destroySupplyAllocation'])
-      ->middleware('permission:edit stores');
+    Route::delete('supplies/details/{supply_detail}/stores/{store}', [StockController::class, 'destroySupplyAllocation']);
   });
 
 
