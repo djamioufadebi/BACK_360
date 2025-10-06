@@ -60,14 +60,11 @@ class UpdateProductRequest extends FormRequest
 
             'category_id' => 'required',
 
-            'description' => 'required|string|min:2',
+            'description' => 'nullable|string|min:2',
 
-            'price' => 'required|numeric|min:1',
+            'price' => 'nullable|numeric|min:1',
 
-            'partner_price' => 'required|numeric|min:1',
-
-            'config_code.max' => 'Le code de configuration doit contenir au plus 20 caractères.',
-            'config_code' => 'Le code de configuration est obligatoire',
+            'partner_price' => 'nullable|numeric|min:1',
 
             'caracteristics' => 'nullable|array',
             'caracteristics.*.label' => 'required|string|max:200',
@@ -84,12 +81,12 @@ class UpdateProductRequest extends FormRequest
 
             'meta_description' => 'nullable|string',
 
-            'is_highlighted_product' => 'required|boolean',
-            'is_active' => 'required|boolean',
-            'is_customizable' => 'required|boolean',
+            'is_highlighted_product' => 'nullable|boolean',
+            'is_active' => 'nullable|boolean',
+            'is_customizable' => 'nullable|boolean',
             'is_in_catalog' => 'nullable|boolean',
 
-            'config_code' => 'required|max:20',
+            'config_code' => 'nullable|max:20',
 
             'location' => 'nullable',
 

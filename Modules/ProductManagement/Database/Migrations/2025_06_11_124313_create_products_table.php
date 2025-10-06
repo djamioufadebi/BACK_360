@@ -18,15 +18,15 @@ return new class extends Migration
             $table->uuid('uuid')->unique();
             $table->string('reference', 255)->unique();
             $table->string('name', 250)->unique();
-            $table->string('slug')->unique();
-            $table->integer('price');
-            $table->string('config_code', 50);
-            $table->integer('partner_price');
-            $table->longText('description');
+            $table->string('slug')->nullable()->unique();
+            $table->integer('price')->nullable();
+            $table->string('config_code', 50)->nullable();
+            $table->integer('partner_price')->nullable();
+            $table->longText('description')->nullable();
             $table->longText('meta_title', 250)->nullable();
             $table->longText('meta_description', 250)->nullable();
             $table->text('image_path')->nullable();
-            $table->unsignedBigInteger('category_id');
+            $table->unsignedBigInteger('category_id')->nullable();
             // Pour identifier les produits mis en avant
             $table->boolean('is_highlighted_product')->default(false);
             $table->boolean('is_active')->default(true);
