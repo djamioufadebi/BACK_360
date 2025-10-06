@@ -13,7 +13,6 @@ use Modules\MailManagement\Transformers\MailItem\MailItemResource;
 use Modules\MailManagement\Http\Requests\MailItem\StoreMailRequest;
 use Modules\MailManagement\Http\Requests\MailItem\UpdateMailRequest;
 use Modules\MailManagement\Repositories\Eloquent\MailItemRepository;
-use Modules\MailManagement\Transformers\MailItem\MailListResource;
 
 /**
  * @group Administrative Management - Mail Items
@@ -37,7 +36,7 @@ class MailItemController extends Controller
     public function index(Request $request)
     {
         $mails = $this->mail_service->getAllMails($request);
-        return successResponse('Liste des courriels', MailListResource::collection($mails));
+        return successResponse('Liste des courriels', MailItemResource::collection($mails));
     }
 
     /**
@@ -172,7 +171,7 @@ class MailItemController extends Controller
     public function getAssignedMailItems(Request $request)
     {
         $mails = $this->mail_service->getAssignedMails($request);
-        return successResponse('Liste des courriels affectés', MailListResource::collection($mails));
+        return successResponse('Liste des courriels affectés', MailItemResource::collection($mails));
     }
 
     /**
