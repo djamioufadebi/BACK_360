@@ -79,7 +79,7 @@ class StoreProductRequest extends FormRequest
 
             'location' => 'nullable',
 
-            'image' => 'nullable|image|max:10240', // 10 Mo max
+            'image' => 'nullable', // 10 Mo max
 
             'additional_images' => 'nullable|array',
             'additional_images.*' => 'image|mimes:jpeg,png,jpg,gif,svg,webp|max:10240'
@@ -120,10 +120,6 @@ class StoreProductRequest extends FormRequest
 
             'caracteristics.*.label.required' => 'Le libellé de la caractéristique est obligatoire.',
             'caracteristics.*.type_label.required' => 'Le type du libellé de la caractéristique est obligatoire.',
-
-            'image.required' => 'L\'image principale est obligatoire',
-            'image.image' => 'Le fichier doit être une image valide (jpeg, png, bmp, gif, svg, webp).',
-            'image.max' => 'L\'image ne doit pas dépasser :max kilo-octets (Ko).',
 
             'additional_images.array' => 'Les images doivent être envoyées sous forme de tableau.',
             'additional_images.*.image' => 'Le fichier doit être une image.',
