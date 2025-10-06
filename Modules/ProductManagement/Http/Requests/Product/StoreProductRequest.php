@@ -55,7 +55,7 @@ class StoreProductRequest extends FormRequest
 
             'price' => 'nullable|numeric',
 
-            'group_tax' => 'required',
+            'group_tax' => 'nullable',
 
             'partner_price' => 'nullable|numeric',
 
@@ -108,8 +108,6 @@ class StoreProductRequest extends FormRequest
             'price.required' => 'Le prix standard est obligatoire.',
             'price.numeric' => 'Le prix doit être un nombre.',
             'price.min' => 'Le prix standard doit commencer par au moins par 1.',
-
-            'group_tax.required' => 'Le groupe de taxation est obligatoire.',
 
             'partner_price.required' => 'Le prix de gros est obligatoire.',
             'partner_price.numeric' => 'Le prix de gros doit être un nombre.',
