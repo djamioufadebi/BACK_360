@@ -40,7 +40,7 @@ class StoreCategoryRequest extends FormRequest
     {
         return [
             'name' => 'required|string|min:2|max:250|unique:categories',
-            'description' => 'required|string',
+            'description' => 'nullable|string',
             'product_type' => 'required|string',
             'is_in_catalog' => 'nullable|boolean',
             'image' => 'nullable|file|image|max:10240',
@@ -59,8 +59,7 @@ class StoreCategoryRequest extends FormRequest
             'name.string' => 'Le nom doit être une chaine de caractères.',
             'name.unique' => 'Le nom de cette catégorie est déjà utilisé.',
 
-            'description.required' => 'La description est obligatoire.',
-            'description.string' => 'Le nom doit être une chaine de caractères.',
+            'description.string' => 'La description doit être une chaine de caractères.',
 
             'product_type.required' => 'Le type de produit est obligatoire.',
 

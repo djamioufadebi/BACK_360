@@ -17,8 +17,8 @@ return new class extends Migration
             $table->id();
             $table->uuid('uuid')->unique();
             $table->string('name', 250)->unique();
-            $table->string('slug')->unique();
-            $table->longText('description');
+            $table->string('slug')->nullable()->unique();
+            $table->longText('description')->nullable();
             $table->enum('product_type', ['ARTICLE', 'SERVICE']);
             $table->json('processing_steps')->nullable();
             $table->text('image_path')->nullable();

@@ -51,13 +51,13 @@ class StoreProductRequest extends FormRequest
 
             'category_id' => 'required',
 
-            'description' => 'required|string|min:2',
+            'description' => 'nullable|string|min:2',
 
-            'price' => 'required|numeric',
+            'price' => 'nullable|numeric',
 
             'group_tax' => 'required',
 
-            'partner_price' => 'required|numeric',
+            'partner_price' => 'nullable|numeric',
 
             'caracteristics' => 'nullable|array',
             'caracteristics.*.label' => 'required|string|max:200',
@@ -70,16 +70,16 @@ class StoreProductRequest extends FormRequest
 
             'meta_description' => 'nullable',
 
-            'is_highlighted_product' => 'required|boolean',
-            'is_active' => 'required|boolean',
-            'is_customizable' => 'required|boolean',
+            'is_highlighted_product' => 'nullable|boolean',
+            'is_active' => 'nullable|boolean',
+            'is_customizable' => 'nullable|boolean',
             'is_in_catalog' => 'nullable|boolean',
 
-            'config_code' => 'required|max:20',
+            'config_code' => 'nullable|max:20',
 
             'location' => 'nullable',
 
-            'image' => 'required|image|max:10240', // 10 Mo max
+            'image' => 'nullable|image|max:10240', // 10 Mo max
 
             'additional_images' => 'nullable|array',
             'additional_images.*' => 'image|mimes:jpeg,png,jpg,gif,svg,webp|max:10240'
