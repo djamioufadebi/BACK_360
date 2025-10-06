@@ -249,7 +249,7 @@ class MailItemService
 
             // Mettre à jour le courrier
             $mailItem->update([
-                'status' => 'in_progress',
+                'status' => 'pending_validation',
                 'decision' => $decision
             ]); 
 

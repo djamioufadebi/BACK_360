@@ -284,11 +284,13 @@ class MailItemRepository implements MailItemInterface
 
             $stats['assigned'] = $userCounts->get('assigned', 0);
             $stats['in_progress'] = $userCounts->get('in_progress', 0);
+            $stats['pending_validation'] = $userCounts->get('pending_validation', 0);
 
         } else {
             // Si l'utilisateur n'a pas de profil employé, il ne peut pas être assigné.
             $stats['assigned'] = 0;
             $stats['in_progress'] = 0;
+            $stats['pending_validation'] = 0;
         }
 
         // ===================================================================
