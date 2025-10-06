@@ -232,7 +232,6 @@ class MailItemRepository implements MailItemInterface
         return $contact;
     }
 
-
     public function getUserMailStats(): array
     {
         $user = Auth::user();
@@ -323,51 +322,8 @@ class MailItemRepository implements MailItemInterface
         $stats['completed'] = $finalCounts->get('completed', 0);
         $stats['archived'] = $finalCounts->get('archived', 0);
 
-
         return $stats;
     }
-
-    // public function getUserMailStats(): array
-    // {
-    //     $user = Auth::user();
-    //     if (!$user || !$user->target) {
-    //         // Si l'utilisateur n'est pas connecté ou n'a pas de profil employé, il n'a pas de stats.
-    //         return ['assigned' => 0, 'in_progress' => 0, 'completed' => 0, 'archived' => 0];
-    //     }
-    //     $employeeId = $user->target->id;
-
-    //     $counts = MailItem::query()
-    //         ->where(function ($query) use ($user, $employeeId) {
-                
-    //             // Condition 1: Le courrier a été créé par moi
-    //             $query->where('created_by', $user->id)
-                
-    //             // OU Condition 2: Le courrier m'est assigné (directement ou via mon département)
-    //             ->orWhereHas('assignments', function ($assignmentQuery) use ($employeeId) {
-    //                 $assignmentQuery->where('status', '!=', 'completed') // Affectations actives
-    //                     ->where(function ($q) use ($employeeId) {
-    //                         // a) Je suis directement assigné comme employé
-    //                         $q->whereHas('employees', function ($employeeQuery) use ($employeeId) {
-    //                             $employeeQuery->where('employees.id', $employeeId);
-    //                         })
-    //                         // b) OU je suis le responsable d'un département assigné
-    //                         ->orWhereHas('departments', function ($departmentQuery) use ($employeeId) {
-    //                             $departmentQuery->where('responsible_id', $employeeId);
-    //                         });
-    //                     });
-    //             });
-    //         })
-    //         ->selectRaw("status, COUNT(*) as total")
-    //         ->groupBy('status')
-    //         ->pluck('total', 'status');
-
-    //     return [
-    //         'assigned'    => $counts->get('assigned', 0),
-    //         'in_progress' => $counts->get('in_progress', 0),
-    //         'completed'   => $counts->get('completed', 0),
-    //         'archived'    => $counts->get('archived', 0),
-    //     ];
-    // }
 
 
 }
