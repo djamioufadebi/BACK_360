@@ -34,7 +34,7 @@ return new class extends Migration
             $table->dateTime('date_received')->nullable();
             $table->longText('content')->nullable(false);
             $table->string('status', 50)->nullable()->default('indexed');
-
+            $table->longText('decision')->nullable();
             $table->boolean('is_submitted')->default(false);
             $table->date('submit_date')->nullable();
             $table->date('treatment_date')->nullable();

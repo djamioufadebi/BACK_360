@@ -114,33 +114,6 @@ class MailItemRepository implements MailItemInterface
         return MailListResource::collection($mails);
     }
 
-    // public function getAssignedMailItems(): AnonymousResourceCollection
-    // {
-    //     $user = Auth::user();
-
-    //     $userRole = $user->hasAnyRole(['admin', 'super_admin', 'president', 'interim_president']);
-    //     if ($userRole) {
-    //         return MailListResource::collection(MailItem::orderByDesc('created_at')->get());
-    //     }
-    //     $mailAssignmentIds = Assignable::query()
-    //         ->where('assignable_id', $user->target->id)
-    //         ->where('assignable_type', Employee::class)
-    //         ->pluck('mail_assignment_id')
-    //         ->unique();
-
-    //     $mailIds = MailAssignment::query()
-    //         ->whereIn('id', $mailAssignmentIds)
-    //         ->pluck('mail_id')
-    //         ->unique();
-
-    //     $mails = MailItem::whereIn('id', $mailIds)
-    //         ->orderByDesc('created_at')
-    //         ->get();
-
-
-    //     return MailListResource::collection($mails);
-    // }
-
     public function findById(int $id): ?MailItem
     {
         return MailItem::with(['sender', 'recipient', 'attachments', 'assignments', 'historyLogs', 'document', 'assignee'])->find($id);
@@ -259,39 +232,142 @@ class MailItemRepository implements MailItemInterface
         return $contact;
     }
 
+
     public function getUserMailStats(): array
     {
         $user = Auth::user();
-        $employeeId = $user->target->id ?? null; // si relation user -> employee
 
-        // Récupérer les IDs des courriers liés à l’utilisateur via mail_assignments/assignables
-        $assignedMailIds = DB::table('mail_assignments')
-            ->join('assignables', 'mail_assignments.id', '=', 'assignables.mail_assignment_id')
-            ->where('assignables.assignable_type', '=', Employee::class)
-            ->where('assignables.assignable_id', '=', $employeeId)
-            ->pluck('mail_assignments.mail_id')
-            ->toArray();
+        // Si l'utilisateur n'est pas valide, on retourne des zéros.
+        if (!$user) {
+            return array_fill_keys(['indexed', 'submitted', 'assigned', 'in_progress', 'completed', 'archived'], 0);
+        }
 
-      
-        $counts = MailItem::query()
-            ->where(function ($q) use ($user, $employeeId, $assignedMailIds) {
-                $q->where('created_by', $user->id);
+        $stats = [];
 
-                if (!empty($assignedMailIds)) {
-                    $q->orWhereIn('id', $assignedMailIds);
-                }
+        // ===================================================================
+        // Règle pour 'indexed' : visible par tous.
+        // ===================================================================
+        $stats['indexed'] = MailItem::where('status', 'indexed')->count();
+
+        // ===================================================================
+        // Règle pour 'submitted' : visible uniquement par les présidents.
+        // ===================================================================
+        if ($user->hasAnyRole(['president', 'interim-president'])) {
+            $stats['submitted'] = MailItem::where('status', 'submitted')->count();
+        } else {
+            $stats['submitted'] = 0;
+        }
+
+        // ===================================================================
+        // Règle pour 'assigned' et 'in_progress' (pour l'assigné)
+        // ===================================================================
+        $employeeId = $user->target->id ?? null;
+        if ($employeeId) {
+            // On construit une requête de base pour trouver les courriers assignés à l'utilisateur.
+            $assignedMailsQuery = MailItem::whereHas('assignments', function ($assignmentQuery) use ($employeeId) {
+                $assignmentQuery->where(function ($q) use ($employeeId) {
+                    // a) L'utilisateur est directement assigné
+                    $q->whereHas('employees', function ($employeeQuery) use ($employeeId) {
+                        $employeeQuery->where('employees.id', $employeeId);
+                    })
+                    // b) OU l'utilisateur est responsable d'un département assigné
+                    ->orWhereHas('departments', function ($departmentQuery) use ($employeeId) {
+                        $departmentQuery->where('responsible_id', $employeeId);
+                    });
+                });
+            });
+
+            // On compte les courriers assignés à l'utilisateur pour chaque statut.
+            $userCounts = (clone $assignedMailsQuery)
+                ->selectRaw("status, COUNT(*) as total")
+                ->groupBy('status')
+                ->pluck('total', 'status');
+
+            $stats['assigned'] = $userCounts->get('assigned', 0);
+            $stats['in_progress'] = $userCounts->get('in_progress', 0);
+
+        } else {
+            // Si l'utilisateur n'a pas de profil employé, il ne peut pas être assigné.
+            $stats['assigned'] = 0;
+            $stats['in_progress'] = 0;
+        }
+
+        // ===================================================================
+        // Règle additionnelle pour 'in_progress' : le président voit tout.
+        // ===================================================================
+        if ($user->hasAnyRole(['president', 'interim-president'])) {
+            // On écrase le compte personnel par le compte total.
+            $stats['in_progress'] = MailItem::where('status', 'in_progress')->count();
+        }
+
+        // ===================================================================
+        // Règle pour les statuts restants (completed, archived, etc.) :
+        // Visibles uniquement si l'utilisateur a créé ou a été assigné au courrier.
+        // ===================================================================
+        $finalCounts = MailItem::query()
+            ->where(function ($query) use ($user, $employeeId) {
+                // Le courrier a été créé par moi
+                $query->where('created_by', $user->id)
+                // OU m'a été assigné à un moment donné
+                ->orWhereHas('assignments.employees', function ($q) use ($employeeId) {
+                    $q->where('employees.id', $employeeId);
+                })
+                ->orWhereHas('assignments.departments', function ($q) use ($employeeId) {
+                    $q->where('responsible_id', $employeeId);
+                });
             })
             ->selectRaw("status, COUNT(*) as total")
             ->groupBy('status')
             ->pluck('total', 'status');
+        
+        $stats['completed'] = $finalCounts->get('completed', 0);
+        $stats['archived'] = $finalCounts->get('archived', 0);
 
-        return [
-            'indexed'     => $counts->get('indexed', 0),
-            'submited'    => $counts->get('submited', 0),
-            'assigned'    => $counts->get('assigned', 0),
-            'in_progress' => $counts->get('in_progress', 0),
-            'completed'   => $counts->get('completed', 0),
-            'archived'    => $counts->get('archived', 0),
-        ];
+
+        return $stats;
     }
+
+    // public function getUserMailStats(): array
+    // {
+    //     $user = Auth::user();
+    //     if (!$user || !$user->target) {
+    //         // Si l'utilisateur n'est pas connecté ou n'a pas de profil employé, il n'a pas de stats.
+    //         return ['assigned' => 0, 'in_progress' => 0, 'completed' => 0, 'archived' => 0];
+    //     }
+    //     $employeeId = $user->target->id;
+
+    //     $counts = MailItem::query()
+    //         ->where(function ($query) use ($user, $employeeId) {
+                
+    //             // Condition 1: Le courrier a été créé par moi
+    //             $query->where('created_by', $user->id)
+                
+    //             // OU Condition 2: Le courrier m'est assigné (directement ou via mon département)
+    //             ->orWhereHas('assignments', function ($assignmentQuery) use ($employeeId) {
+    //                 $assignmentQuery->where('status', '!=', 'completed') // Affectations actives
+    //                     ->where(function ($q) use ($employeeId) {
+    //                         // a) Je suis directement assigné comme employé
+    //                         $q->whereHas('employees', function ($employeeQuery) use ($employeeId) {
+    //                             $employeeQuery->where('employees.id', $employeeId);
+    //                         })
+    //                         // b) OU je suis le responsable d'un département assigné
+    //                         ->orWhereHas('departments', function ($departmentQuery) use ($employeeId) {
+    //                             $departmentQuery->where('responsible_id', $employeeId);
+    //                         });
+    //                     });
+    //             });
+    //         })
+    //         ->selectRaw("status, COUNT(*) as total")
+    //         ->groupBy('status')
+    //         ->pluck('total', 'status');
+
+    //     return [
+    //         'assigned'    => $counts->get('assigned', 0),
+    //         'in_progress' => $counts->get('in_progress', 0),
+    //         'completed'   => $counts->get('completed', 0),
+    //         'archived'    => $counts->get('archived', 0),
+    //     ];
+    // }
+
+
 }
