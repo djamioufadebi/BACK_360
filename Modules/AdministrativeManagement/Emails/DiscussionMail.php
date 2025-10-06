@@ -35,7 +35,7 @@ class DiscussionMail extends Mailable
         $subject = $this->data['action'] === 'added' ? 'Vous avez été ajouté(e) à la discussion' : 'Vous avez été retiré(e) de la discussion';
         return $this->view('administrativemanagement::emails.discussion_notification')
                     ->subject($subject)
-                    ->from('bp@coopdicpa.com', 'INOV360')
+                    ->from('bp@coopdicpa.com', 'INOV\'360')
                     ->with([
                         'discussion' => $this->discussion,
                 'data' => $this->data

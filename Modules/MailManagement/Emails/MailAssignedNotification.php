@@ -33,7 +33,7 @@ class MailAssignedNotification extends Mailable
      */
     public function build()
     {
-        return $this->from('bp@coopdicpa.com', 'INOV360')
+        return $this->from('bp@coopdicpa.com', 'INOV\'360')
                     ->view('mailmanagement::emails.mail_assigned_notification')
                     ->subject('Nouvelle affectation de courrier')
                     ->with([
