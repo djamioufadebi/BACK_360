@@ -30,8 +30,6 @@ class MailItemRepository implements MailItemInterface
     public function all(Request $request): AnonymousResourceCollection
     {
 
-        Log::info($request->all());
-
         $query = MailItem::with(['sender', 'recipient', 'assignments', 'attachments', 'document'])->orderBy('created_at', 'desc');
 
         if ($request->has('status') && $request->status == 'indexed') {

@@ -10,6 +10,7 @@ use Modules\MailManagement\Services\MailItemService;
 use Modules\MailManagement\Http\Requests\CloseMailRequest;
 use Modules\MailManagement\Http\Requests\ReturnMailRequest;
 use Modules\MailManagement\Transformers\MailItem\MailItemResource;
+use Modules\MailManagement\Transformers\MailItem\MailListResource;
 use Modules\MailManagement\Http\Requests\MailItem\StoreMailRequest;
 use Modules\MailManagement\Http\Requests\MailItem\UpdateMailRequest;
 use Modules\MailManagement\Repositories\Eloquent\MailItemRepository;
@@ -37,7 +38,7 @@ class MailItemController extends Controller
     {
         $mails = $this->mail_service->getAllMails($request);
         $mails->loadMissing('document', 'attachments', 'sender', 'recipient');
-        return successResponse('Liste des courriels', MailItemResource::collection($mails));
+        return successResponse('Liste des courriels', MailListResource::collection($mails));
     }
 
     /**
