@@ -185,27 +185,97 @@ class MailItemRepository implements MailItemInterface
     public function delete(MailItem $mailItem): bool
     {
         return DB::transaction(function () use ($mailItem) {
-            $attachments = MailAttachment::where('mail_id', $mailItem->id)->get();
-            foreach ($attachments as $attachment) {
-                // if ($document) {
-                //     $this->document_service->deleteDocument($document, 'mail_items_attachments');
-                // }
-                $attachment->delete();
+            
+            // 1. Charger en avance les relations qui ont des dépendances physiques (fichiers)
+            $mailItem->load('attachments', 'document', 'assignments.treatments.attachments.documents');
+
+            // 2. Supprimer les documents physiques
+            // 2a. Documents des pièces jointes
+            if ($mailItem->attachments) {
+                foreach ($mailItem->attachments as $attachment) {
+                    if($attachment->documents) {
+                        foreach ($attachment->documents as $document) {
+                            $this->document_service->deleteDocument($document);
+                        }
+                    }
+                }
             }
-            $mailItemDocument = $mailItem->document()->first();
-            if ($mailItemDocument) {
-                $this->document_service->deleteDocument($mailItemDocument, 'mail_items_attachments');
+            
+            // 2b. Document(s) principal(aux) du courrier
+            if ($mailItem->document) { 
+                 foreach ($mailItem->document as $doc) {
+                    $this->document_service->deleteDocument($doc);
+                 }
             }
 
-            $mailItem->historyLogs()->delete();
+            // 2c. Documents des traitements (en passant par les affectations)
+            if ($mailItem->assignments) {
+                foreach ($mailItem->assignments as $assignment) {
+                    if($assignment->treatments){
+                        foreach ($assignment->treatments as $treatment) {
+                            if($treatment->documents){
+                                foreach ($treatment->documents as $document) {
+                                    $this->document_service->deleteDocument($document);
+                                }
+                            }
+                        }
+                    }
+                }
+            }
 
+            // 3. Détacher les relations Many-to-Many (table pivot 'assignables')
+            foreach ($mailItem->assignments as $assignment) {
+                $assignment->employees()->detach();
+                $assignment->departments()->detach();
+            }
+
+            // On supprime les enfants des enfants d'abord...
+            foreach ($mailItem->assignments as $assignment) {
+                foreach ($assignment->treatments as $treatment) {
+                    // On supprime les pièces jointes du traitement
+                    $treatment->attachments()->delete(); 
+                }
+                // Puis les traitements eux-mêmes
+                $assignment->treatments()->delete();
+            }
+            
+            $mailItem->attachments()->delete();
             $mailItem->assignments()->delete();
-
-            $mailItem->treatments()->delete();
-
+            $mailItem->historyLogs()->delete();
+            
             return $mailItem->delete();
         });
     }
+
+    // public function delete(MailItem $mailItem): bool
+    // {
+    //     return DB::transaction(function () use ($mailItem) {
+    //         $attachments = MailAttachment::where('mail_id', $mailItem->id)->get();
+    //         foreach ($attachments as $attachment) {
+    //             // if ($document) {
+    //             //     $this->document_service->deleteDocument($document, 'mail_items_attachments');
+    //             // }
+    //             $attachment->delete();
+    //         }
+    //         $mailItemDocument = $mailItem->document()->first();
+    //         if ($mailItemDocument) {
+    //             $this->document_service->deleteDocument($mailItemDocument, 'mail_items_attachments');
+    //         }
+
+    //         foreach ($mailItem->assignments as $assignment) {
+
+    //             dd($assignment->employees());
+    //             $assignment->employees()->detach();
+    //             $assignment->departments()->detach();
+    //             $assignment->delete();
+    //         }
+            
+    //         $mailItem->historyLogs()->delete();
+    //         $mailItem->treatments()->delete();
+            
+    //         return $mailItem->delete();
+    //     });
+    // }
 
     public function findByReferenceCode(string $referenceCode): ?MailItem
     {

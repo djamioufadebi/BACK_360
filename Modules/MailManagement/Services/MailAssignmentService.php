@@ -88,8 +88,8 @@ class MailAssignmentService
             }
             
             // Mettre à jour les statuts
-            $parentAssignment->update(['status' => 'reassigned']);
-            $parentAssignment->mailItem->update(['status' => 'reassigned']);
+            $parentAssignment->update(['status' => 'assigned']);
+            $parentAssignment->mailItem->update(['status' => 'assigned']);
             
             // Charger les relations pour la notification et le log
             $childAssignment->load(['employees', 'departments', 'mailItem', 'parent']);
