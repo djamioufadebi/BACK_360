@@ -145,11 +145,17 @@ class MailAssignmentController extends Controller
      * @bodyParam parent_assignment_uuid string required UUID of the parent assignment.
      * @response 200 { "success": true, "message": "Affectation forwardée avec succès" }
      */
-    public function forwardAssignment(ForwardMailAssignmentRequest $request, MailItem $mail_item)
+    public function forwardAssignment(ForwardMailAssignmentRequest $request, MailAssignment $assignment)
     {
-        $childAssignment = $this->assignment_service->forwardAssignment($mail_item, $request->validated());
+        $childAssignment = $this->assignment_service->forwardAssignment($assignment, $request->validated());
         $childAssignment->loadMissing(['mailItem']);
         return successResponse('Courrier transmis avec succès.', new MailAssignmentResource($childAssignment));
     }
+    // public function forwardAssignment(ForwardMailAssignmentRequest $request, MailItem $mail_item)
+    // {
+    //     $childAssignment = $this->assignment_service->forwardAssignment($mail_item, $request->validated());
+    //     $childAssignment->loadMissing(['mailItem']);
+    //     return successResponse('Courrier transmis avec succès.', new MailAssignmentResource($childAssignment));
+    // }
 
 }

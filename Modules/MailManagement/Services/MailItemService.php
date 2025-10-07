@@ -27,9 +27,9 @@ class MailItemService
         return $this->mail_repository->all($request);
     }
 
-    public function getAssignedMails(Request $request)
+    public function getAssignedToMeMails(Request $request)
     {
-        return $this->mail_repository->getAssignedMailItems($request);
+        return $this->mail_repository->getAssignedToMeMailItems($request);
     }
 
     protected function getPresidentAndPresidentInterimIds(): array

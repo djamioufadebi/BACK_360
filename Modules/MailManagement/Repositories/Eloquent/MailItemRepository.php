@@ -70,11 +70,10 @@ class MailItemRepository implements MailItemInterface
         return MailListResource::collection($mails);
     }
 
-    public function getAssignedMailItems(Request $request): AnonymousResourceCollection // On passe la requête pour la pagination
+    public function getAssignedToMeMailItems(Request $request): AnonymousResourceCollection
     {
         $user = Auth::user();
         $employeeId = $user->target->id;
-
         $mails = MailItem::query()
             // On veut charger les relations en avance pour éviter les problèmes N+1
             ->with([
@@ -112,7 +111,7 @@ class MailItemRepository implements MailItemInterface
             ->latest() // Raccourci pour orderBy('created_at', 'desc')
             ->paginate($request->input('per_page', 15));
 
-        // Le repository retourne l'objet paginateur. Le contrôleur s'occupera de la ressource.
+            
         return MailListResource::collection($mails);
     }
 

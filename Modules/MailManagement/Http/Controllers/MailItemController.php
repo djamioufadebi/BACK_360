@@ -136,42 +136,14 @@ class MailItemController extends Controller
 
 
     /**
-     * Désactiver un courriel
-     * @authenticated
-     * @urlParam uuid string required L'UUID du courriel. Exemple: 550e8400-e29b-41d4-a716-446655440000
-     * @response 200 { "success": true, "message": "Courriel désactivé avec succès" }
-     * @response 404 { "success": false, "message": "Courriel non trouvé." }
-     */
-    public function disable(MailItem $mail_item)
-    {
-        $this->mail_service->disableMail($mail_item);
-        $customMessage = $mail_item->is_active ? 'Courriel activé avec succès' : 'Courriel désactivé avec succès';
-        return successResponse($customMessage);
-    }
-
-    /**
-     * Marquer un courriel comme lu
-     * @authenticated
-     * @urlParam uuid string required L'UUID du courriel. Exemple: 550e8400-e29b-41d4-a716-446655440000
-     * @response 200 { "success": true, "message": "Courriel marqué comme lu" }
-     * @response 404 { "success": false, "message": "Courriel non trouvé." }
-     */
-    public function markAsRead(MailItem $mail_item)
-    {
-        $this->mail_service->markAsRead($mail_item);
-        $customMessage = $mail_item->is_read ? 'Courriel marqué comme lu' : 'Courriel marqué comme non lu';
-        return successResponse($customMessage);
-    }
-
-    /**
      * Obtenir les courriels affectés à un utilisateur
      * @authenticated
      * @response 200 { "success": true, "message": "Liste des courriels affectés", "data": {...} }
      * @response 404 { "success": false, "message": "Aucun courriel trouvé." }
      */
-    public function getAssignedMailItems(Request $request)
+    public function getAssignedToMeMailItems(Request $request)
     {
-        $mails = $this->mail_service->getAssignedMails($request);
+        $mails = $this->mail_service->getAssignedToMeMails($request);
         return successResponse('Liste des courriels affectés', MailItemResource::collection($mails));
     }
 

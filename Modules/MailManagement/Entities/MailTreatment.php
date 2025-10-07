@@ -23,8 +23,26 @@ class MailTreatment extends Model
         'mail_item_id',
         'comment',
         'status',
+        'is_validated',
+        'validated_at',
+        'is_returned',
+        'returned_at',
+        'return_comment',
+        'validation_comment',
         'created_by',
-        'updated_by'
+        'updated_by',
+        'created_at',
+        'updated_at'
+    ];
+
+    protected $casts = [
+        'is_validated' => 'boolean',
+        'validated_at' => 'datetime',
+        'is_returned' => 'boolean',
+        
+        'returned_at' => 'datetime',
+        'created_at' => 'datetime',
+        'updated_at' => 'datetime',
     ];
 
     public function assignment(): BelongsTo

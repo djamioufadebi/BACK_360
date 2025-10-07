@@ -97,6 +97,13 @@ class MailTreatmentController extends Controller
         return successResponse('Traitement supprimé avec succès.');
     }
 
+    public function submitForValidation(MailTreatment $mail_treatment)
+    {
+        $this->treatment_service->submitTreatmentForValidation($mail_treatment);
+        return successResponse('Traitement soumis pour validation.');
+    }
+
+
     /**
      * @group Administrative Management - Traitement des Courriers
      * @subgroup Mail Management
@@ -127,9 +134,41 @@ class MailTreatmentController extends Controller
     public function validateTreatment(MailTreatment $mail_treatment, ValidateTreatmentRequest $request)
     {
         $mailtreatmentValidated = $this->treatment_service->validateTreatment($mail_treatment, $request->validated());
-        return successResponse('Traitement validé avec succès.', new MailTreatmentResource($mailtreatmentValidated));
+        return successResponse('Traitement du courrier validé avec succès.', new MailTreatmentResource($mailtreatmentValidated));
     }
 
+    /**
+     * @group Administrative Management - Traitement des Courriers
+     * @subgroup Mail Management
+     * Retourner un traitement
+     *
+     * Retourne un traitement spécifique.
+     *
+     * @authenticated
+     * @urlParam treatment string required L'UUID du traitement. Example: "96b5b5b0-5b5b-4b5b-8b5b-5b5b5b5b5b5b"
+     * @bodyParam comment string required Le compte-rendu de l'action de traitement. Example: "Le document a été validé et envoyé au service comptabilité pour archivage."
+     * @bodyParam attachments file[] nullable Un tableau de fichiers à joindre. Formats autorisés : PDF, DOC, DOCX, JPG, PNG. Taille max : 10MB par fichier.
+     *
+     * @response 200 {
+     * "success": true,
+     * "message": "Traitement validé avec succès."
+     * }
+     * @response 422 {
+     * "success": false,
+     * "message": "Erreur de validation",
+     * "errorsList": {
+     * "comment": ["Le champ commentaire est obligatoire."]
+     * }
+     * }
+     * @response 404 {
+     * "message": "Traitement non trouvé."
+     * }
+     */
+    public function return(MailTreatment $mail_treatment, ReturnTreatmentRequest $request)
+    {
+        $mailtreatmentReturned = $this->treatment_service->returnTreatment($mail_treatment, $request->validated());
+        return successResponse('Traitement du courrier retourné avec succès.', new MailTreatmentResource($mailtreatmentReturned));
+    }
 
 
 

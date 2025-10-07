@@ -69,74 +69,65 @@ class MailAssignmentService
         });
     }
 
-    // public function forwardAssignment(MailAssignment $parentAssignment, array $data): MailAssignment
-    // {
-    //     return DB::transaction(function () use ($parentAssignment, $data) {
-    //         // Créer la nouvelle affectation "enfant"
-
-    //          // Règle métier : On ne peut pas déléguer une tâche déjà terminée.
-    //         if ($parentAssignment->status === 'completed') {
-    //             throw new \Exception("Impossible de transmettre une affectation terminée.");
-    //         }
-
-    //         //recuperer l'affectation parente
-    //         $parentAssignmentId = $parentAssignment->id;
-
-    //         $data['parent_id'] =$parentAssignmentId;
-
-    //         $childAssignment = $this->assignment_repository->forwardAssignment($data, $parentAssignment->mailItem);
-
-    //         // Assigner les nouveaux employés/départements à l'affectation enfant
-    //         if (!empty($data['employees'])) {
-    //             $childAssignment->employees()->attach($data['employees']);
-    //         }
-    //         if (!empty($data['departments'])) {
-    //             $childAssignment->departments()->attach($data['departments']);
-    //         }
-            
-    //         // Mettre à jour les statuts
-    //         $parentAssignment->update(['status' => 'reassigned']);
-    //         $parentAssignment->mailItem->update(['status' => 'reassigned']);
-            
-    //         // Charger les relations pour la notification et le log
-    //         $childAssignment->load(['employees', 'departments', 'mailItem', 'parent']);
-
-    //         // Notifier les nouveaux assignés et logger l'action
-    //         $this->sendAssignmentNotifications($childAssignment);
-    //         //$this->logAssignmentForward($parentAssignment->mailItem, $childAssignment);
-
-    //         return $childAssignment->fresh();
-    //     });
-    // }
-
-
-    public function forwardAssignment(MailItem $mail_item, array $data): MailAssignment
+    public function forwardAssignment(MailAssignment $parentAssignment, array $data): MailAssignment
     {
+        return DB::transaction(function () use ($parentAssignment, $data) {
+            //recuperer l'affectation parente
+            $parentAssignmentId = $parentAssignment->id;
 
+            $data['parent_id'] =$parentAssignmentId;
 
-        return DB::transaction(function () use ($mail_item, $data) {
-            $parentAssignment = $this->assignment_repository->findById($data['parent_id']);
-            $data['parent_id'] = $parentAssignment->id;
+            $childAssignment = $this->assignment_repository->forwardAssignment($data, $parentAssignment);
 
-            $childAssignment = $this->assignment_repository->create($data, $mail_item);
-
+            // Assigner les nouveaux employés/départements à l'affectation enfant
             if (!empty($data['employees'])) {
                 $childAssignment->employees()->attach($data['employees']);
             }
             if (!empty($data['departments'])) {
                 $childAssignment->departments()->attach($data['departments']);
             }
-
-            $parentAssignment->update(['status' => 'reassigned']);
-            $mail_item->update(['status' => 'reassigned']);
             
+            // Mettre à jour les statuts
+            $parentAssignment->update(['status' => 'reassigned']);
+            $parentAssignment->mailItem->update(['status' => 'reassigned']);
+            
+            // Charger les relations pour la notification et le log
             $childAssignment->load(['employees', 'departments', 'mailItem', 'parent']);
 
+            // Notifier les nouveaux assignés et logger l'action
             $this->sendAssignmentNotifications($childAssignment);
-            
-            return $childAssignment;
+            //$this->logAssignmentForward($parentAssignment->mailItem, $childAssignment);
+
+            return $childAssignment->fresh();
         });
     }
+
+
+    // public function forwardAssignment(MailItem $mail_item, array $data): MailAssignment
+    // {
+    //     return DB::transaction(function () use ($mail_item, $data) {
+    //         $parentAssignment = $this->assignment_repository->findById($data['parent_id']);
+    //         $data['parent_id'] = $parentAssignment->id;
+
+    //         $childAssignment = $this->assignment_repository->create($data, $mail_item);
+
+    //         if (!empty($data['employees'])) {
+    //             $childAssignment->employees()->attach($data['employees']);
+    //         }
+    //         if (!empty($data['departments'])) {
+    //             $childAssignment->departments()->attach($data['departments']);
+    //         }
+
+    //         $parentAssignment->update(['status' => 'reassigned']);
+    //         $mail_item->update(['status' => 'reassigned']);
+            
+    //         $childAssignment->load(['employees', 'departments', 'mailItem', 'parent']);
+
+    //         $this->sendAssignmentNotifications($childAssignment);
+            
+    //         return $childAssignment;
+    //     });
+    // }
 
     public function updateAssignment(MailItem $mail, MailAssignment $assignment, array $data): MailAssignment
     {

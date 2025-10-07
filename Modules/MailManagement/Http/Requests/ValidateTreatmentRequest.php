@@ -14,7 +14,10 @@ class ValidateTreatmentRequest extends FormRequest
     public function rules(): array
     {
         return [
-            // Ajoute tes règles ici
+            'decision' => 'nullable',
+            'comment' => 'nullable',
+            'attachments' => 'nullable|array',
+            'attachments.*' => 'nullable|file|mimetypes:application/pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document,image/jpeg,image/png|max:10240',
         ];
     }
 }
