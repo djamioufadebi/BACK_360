@@ -53,7 +53,6 @@ Route::prefix('v1')->middleware('auth:api')->group(function () {
    });
 
     Route::prefix('mail-assignments/{assignment}')->group(function () {
-        // Action de déléguer/transmettre une affectation à d'autres personnes
         Route::post('forward', [MailAssignmentController::class, 'forwardAssignment']);
     });
 
