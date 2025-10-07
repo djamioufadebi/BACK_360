@@ -70,23 +70,23 @@ class MailItemRepository implements MailItemInterface
         return MailListResource::collection($mails);
     }
 
-    public function getAssignedMailItems(Request $request) : AnonymousResourceCollection // On passe la requête pour la pagination
+    public function getAssignedMailItems(Request $request): AnonymousResourceCollection // On passe la requête pour la pagination
     {
         $user = Auth::user();
-        $employeeId = $user->target->id; 
+        $employeeId = $user->target->id;
 
         $mails = MailItem::query()
             // On veut charger les relations en avance pour éviter les problèmes N+1
             ->with([
-                'sender', 
-                'recipient', 
-                'assignments.employees', 
+                'sender',
+                'recipient',
+                'assignments.employees',
                 'assignments.departments'
             ])
-            
+
             // La clause principale qui filtre les courriers pertinents
             ->where(function ($query) use ($user, $employeeId) {
-                
+
                 // Condition 1: Le courrier m'est assigné (directement ou via mon département)
                 $query->whereHas('assignments', function ($assignmentQuery) use ($employeeId) {
                     $assignmentQuery->where('status', '!=', 'completed') // On ne prend que les affectations actives
@@ -95,10 +95,10 @@ class MailItemRepository implements MailItemInterface
                             $q->whereHas('employees', function ($employeeQuery) use ($employeeId) {
                                 $employeeQuery->where('employees.id', $employeeId);
                             })
-                            // b) OU je suis le responsable d'un des départements assignés
-                            ->orWhereHas('departments', function ($departmentQuery) use ($employeeId) {
-                                $departmentQuery->where('responsible_id', $employeeId);
-                            });
+                                // b) OU je suis le responsable d'un des départements assignés
+                                ->orWhereHas('departments', function ($departmentQuery) use ($employeeId) {
+                                    $departmentQuery->where('responsible_id', $employeeId);
+                                });
                         });
                 });
 
@@ -201,7 +201,7 @@ class MailItemRepository implements MailItemInterface
             $mailItem->historyLogs()->delete();
 
             $mailItem->assignments()->delete();
-            
+
             $mailItem->treatments()->delete();
 
             return $mailItem->delete();
@@ -258,11 +258,17 @@ class MailItemRepository implements MailItemInterface
         // Règle pour 'submitted' : visible uniquement par les présidents.
         // ===================================================================
         if ($user->hasAnyRole(['president', 'interim-president'])) {
-            $stats['submitted'] = MailItem::where('status', 'submitted')->count();
-            $stats['pending_validation'] = MailItem::where('status', 'pending_validation')->count();
-        } else {
-            $stats['submitted'] = 0;
-            $stats['pending_validation'] = 0;
+                    $presidentCounts = MailItem::query()
+                        ->whereIn('status', ['submitted', 'pending_validation'])
+                        ->selectRaw("status, COUNT(*) as total")
+                        ->groupBy('status')
+                        ->pluck('total', 'status');
+        
+                    $stats['submitted'] = $presidentCounts->get('submitted', 0);
+                    $stats['pending_validation'] = $presidentCounts->get('pending_validation', 0);
+                } else {
+                    $stats['submitted'] = 0;
+                    $stats['pending_validation'] = 0;
         }
 
         // ===================================================================
@@ -292,13 +298,11 @@ class MailItemRepository implements MailItemInterface
 
             $stats['assigned'] = $userCounts->get('assigned', 0);
             $stats['in_progress'] = $userCounts->get('in_progress', 0);
-            $stats['pending_validation'] = $userCounts->get('pending_validation', 0);
 
         } else {
             // Si l'utilisateur n'a pas de profil employé, il ne peut pas être assigné.
             $stats['assigned'] = 0;
             $stats['in_progress'] = 0;
-            $stats['pending_validation'] = 0;
         }
 
         // ===================================================================
@@ -328,7 +332,7 @@ class MailItemRepository implements MailItemInterface
             ->selectRaw("status, COUNT(*) as total")
             ->groupBy('status')
             ->pluck('total', 'status');
-        
+
         $stats['completed'] = $finalCounts->get('completed', 0);
         $stats['archived'] = $finalCounts->get('archived', 0);
 
