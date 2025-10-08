@@ -30,9 +30,14 @@
         <li><strong>Sujet :</strong> {!! $assignment->mailItem->subject !!}</li>
         <li><strong>Référence :</strong> {{ $assignment->mailItem->internal_reference }}</li>
         <li><strong>Priorité :</strong> {{ $assignment->priority }}</li>
-        <li><strong>Délai de traitement :</strong> <strong style="color: red;">
-            {{ $assignment->deadline }}
-        </strong></li>
+        @if ($assignment->deadline)
+            <li>
+                <strong>Délai de traitement :</strong> 
+                <strong style="color: red;">{{ $assignment->deadline->format('d/m/Y à H:i') }}</strong>
+            </li>
+        @else
+            <li><strong>Délai de traitement :</strong> Aucun délai spécifié</li>
+        @endif
     </ul>
 
     @if($assignment->instructions)

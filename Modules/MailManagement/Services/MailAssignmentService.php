@@ -103,32 +103,6 @@ class MailAssignmentService
     }
 
 
-    // public function forwardAssignment(MailItem $mail_item, array $data): MailAssignment
-    // {
-    //     return DB::transaction(function () use ($mail_item, $data) {
-    //         $parentAssignment = $this->assignment_repository->findById($data['parent_id']);
-    //         $data['parent_id'] = $parentAssignment->id;
-
-    //         $childAssignment = $this->assignment_repository->create($data, $mail_item);
-
-    //         if (!empty($data['employees'])) {
-    //             $childAssignment->employees()->attach($data['employees']);
-    //         }
-    //         if (!empty($data['departments'])) {
-    //             $childAssignment->departments()->attach($data['departments']);
-    //         }
-
-    //         $parentAssignment->update(['status' => 'reassigned']);
-    //         $mail_item->update(['status' => 'reassigned']);
-            
-    //         $childAssignment->load(['employees', 'departments', 'mailItem', 'parent']);
-
-    //         $this->sendAssignmentNotifications($childAssignment);
-            
-    //         return $childAssignment;
-    //     });
-    // }
-
     public function updateAssignment(MailItem $mail, MailAssignment $assignment, array $data): MailAssignment
     {
 
