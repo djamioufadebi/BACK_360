@@ -281,7 +281,7 @@ class MailItemRepository implements MailItemInterface
         }
 
         $stats = [];
-        $employeeId = $user->target->id ?? null; // Utilise la relation 'target' comme dans votre code
+        $employeeId = $user->target->id ?? null; 
 
         // ===================================================================
         // Règle 1: 'indexed' est visible par tous
