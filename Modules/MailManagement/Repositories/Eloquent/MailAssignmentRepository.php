@@ -68,7 +68,7 @@ class MailAssignmentRepository implements MailAssignmentInterface
 
     public function forwardAssignment(array $data, MailAssignment $assignment): MailAssignment
     {
-        $assignment = MailAssignment::create(array_merge($data, ['mail_id' => $assignment->mail_id]));
+        $assignment = MailAssignment::create($data);
         $assignment->loadMissing(['mailItem', 'parent', 'employees', 'departments']);
         return $assignment;
     }

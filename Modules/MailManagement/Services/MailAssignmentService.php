@@ -73,11 +73,15 @@ class MailAssignmentService
     {
         return DB::transaction(function () use ($parentAssignment, $data) {
             //recuperer l'affectation parente
-            $parentAssignmentId = $parentAssignment->id;
+            $childAssignmentData = [
+                'mail_id'    => $parentAssignment->mail_id,
+                'parent_id'       => $parentAssignment->id,
+                'instructions'    => $data['instructions'] ?? $parentAssignment->instructions,
+                'deadline'        => $data['deadline'] ?? $parentAssignment->deadline,
+                'priority'        => $data['priority'] ?? $parentAssignment->priority,
+            ];
 
-            $data['parent_id'] =$parentAssignmentId;
-
-            $childAssignment = $this->assignment_repository->forwardAssignment($data, $parentAssignment);
+            $childAssignment = $this->assignment_repository->forwardAssignment($childAssignmentData, $parentAssignment);
 
             // Assigner les nouveaux employés/départements à l'affectation enfant
             if (!empty($data['employees'])) {
@@ -94,9 +98,8 @@ class MailAssignmentService
             // Charger les relations pour la notification et le log
             $childAssignment->load(['employees', 'departments', 'mailItem', 'parent']);
 
-            // Notifier les nouveaux assignés et logger l'action
             $this->sendAssignmentNotifications($childAssignment);
-            //$this->logAssignmentForward($parentAssignment->mailItem, $childAssignment);
+
 
             return $childAssignment->fresh();
         });

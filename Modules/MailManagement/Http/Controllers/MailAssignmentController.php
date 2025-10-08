@@ -151,11 +151,5 @@ class MailAssignmentController extends Controller
         $childAssignment->loadMissing(['mailItem']);
         return successResponse('Courrier transmis avec succès.', new MailAssignmentResource($childAssignment));
     }
-    // public function forwardAssignment(ForwardMailAssignmentRequest $request, MailItem $mail_item)
-    // {
-    //     $childAssignment = $this->assignment_service->forwardAssignment($mail_item, $request->validated());
-    //     $childAssignment->loadMissing(['mailItem']);
-    //     return successResponse('Courrier transmis avec succès.', new MailAssignmentResource($childAssignment));
-    // }
 
 }
