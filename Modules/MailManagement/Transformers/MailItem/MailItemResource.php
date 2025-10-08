@@ -55,6 +55,7 @@ class MailItemResource extends JsonResource
             'status_label' => MailStatus::getLabel($this->status),
             'is_archived' => $this->is_archived,
             'is_submitted' => $this->is_submitted,
+            'submission_deadline' => $this->submission_deadline,
             'submit_date' => $this->submit_date,
             'submitted_by' => UserResource::make($this->whenLoaded('submittedBy')),
             'attachments' => $this->whenLoaded('attachments', fn () => MailAttachmentResource::collection($this->attachments)),

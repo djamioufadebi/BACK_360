@@ -32,7 +32,8 @@ class MailListResource extends JsonResource
             'recipient_id' => $this->recipient_id,
             'recipient'  => ContactResource::make($this->whenLoaded('recipient')),
             'attachments' => $this->whenLoaded('attachments', fn () => MailAttachmentResource::collection($this->attachments)),
-            'status' => $this->status
+            'status' => $this->status,
+            'submission_deadline' => $this->submission_deadline,
         ];
     }
 }

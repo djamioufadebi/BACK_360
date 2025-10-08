@@ -18,6 +18,10 @@ class Kernel extends ConsoleKernel
                  ->hourly();
 
         $schedule->command('mail:check-deadlines')->dailyAt('08:00');
+
+        // Exécute la vérification toutes les 10 minutes
+        $schedule->command('mail:check-submissions')->everyTenMinutes();
+
     }
 
     /**

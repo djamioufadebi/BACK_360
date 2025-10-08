@@ -41,15 +41,9 @@ Route::prefix('v1')->middleware('auth:api')->group(function () {
        // Clôturer définitivement le traitement d'un courrier.
        Route::put('close', [MailItemController::class, 'close']);
 
-       // Ressources imbriquées appartenant à UN courrier
        Route::apiResource('history-logs', MailHistoryLogController::class);
        Route::apiResource('assignments', MailAssignmentController::class);
        Route::apiResource('treatments', MailTreatmentController::class);
-
-       // Transmettre une courrier : reaffectation
-      //Route::post('forward', [MailAssignmentController::class, 'forwardAssignment']);
-       // Un supérieur retourne un traitement à l'agent pour correction
-      //Route::put('return', [MailItemController::class, 'return']);
    });
 
     Route::prefix('mail-assignments/{assignment}')->group(function () {

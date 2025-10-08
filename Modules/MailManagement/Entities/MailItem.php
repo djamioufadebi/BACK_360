@@ -2,6 +2,7 @@
 
 namespace Modules\MailManagement\Entities;
 
+use Carbon\Carbon;
 use App\Models\User;
 use App\Traits\HasUuid;
 use App\Traits\TrackUser;
@@ -32,6 +33,7 @@ class MailItem extends Model
         'confidentiality',
         'sender_id',
         'is_submitted',
+        'submission_deadline',
         'submit_date',
         'submitted_by',
         'recipient_id',
@@ -56,11 +58,41 @@ class MailItem extends Model
         'mail_date' => 'datetime',
         'created_at' => 'datetime',
         'updated_at' => 'datetime',
+        'submission_deadline' => 'datetime',
         'is_submitted' => 'boolean',
         'submit_date' => 'datetime',
         'is_treated' => 'boolean',
         'treatment_date' => 'datetime',
     ];
+
+
+    protected static function boot()
+    {
+        parent::boot();
+
+        // On écoute l'événement 'creating'
+        static::creating(function ($mailItem) {
+            // Avant de sauvegarder, on calcule et on assigne la deadline de soumission.
+            $mailItem->submission_deadline = $mailItem->calculateSubmissionDeadline();
+        });
+    }
+
+     /**
+     * Calcule la date limite de soumission en fonction de la priorité.
+     */
+    public function calculateSubmissionDeadline(): ?Carbon
+    {
+        switch ($this->priority) {
+            case 'urgent':
+                return now()->addHours(1);
+            case 'very_important':
+                return now()->addHours(12);
+            case 'important':
+                return now()->addHours(24);
+            default:
+                return now()->addHours(24);
+        }
+    }
 
 
     public function isAssignedTo(?User $user): bool
