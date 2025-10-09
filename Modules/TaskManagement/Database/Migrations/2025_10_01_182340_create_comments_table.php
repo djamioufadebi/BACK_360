@@ -16,7 +16,7 @@ return new class extends Migration
         Schema::create('comments', function (Blueprint $table) {
             $table->id();
             $table->uuid('uuid')->unique()->index();
-
+            $table->foreignId('parent_id')->nullable()->constrained('comments')->cascadeOnDelete(); // Pour les réponses 
             $table->text('body')->nullable();
             $table->morphs('commentable');
             $table->unsignedBigInteger('created_by')->nullable();

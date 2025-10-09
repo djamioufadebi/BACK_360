@@ -3,12 +3,13 @@
 namespace Modules\TaskManagement\Entities;
 
 use App\Models\User;
-use Illuminate\Database\Eloquent\Factories\HasFactory;
-use Illuminate\Database\Eloquent\Model;
-use Illuminate\Database\Eloquent\Relations\BelongsTo;
-use Illuminate\Database\Eloquent\Relations\MorphTo;
-use App\Traits\TrackUser;
 use App\Traits\HasUuid;
+use App\Traits\TrackUser;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\MorphTo;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
 
 class Comment extends Model
 {
@@ -29,7 +30,6 @@ class Comment extends Model
     ];
 
 
-
     /**
      * Get the parent commentable model (task, etc.).
      */
@@ -38,15 +38,30 @@ class Comment extends Model
         return $this->morphTo();
     }
 
+
+    public function parent(): BelongsTo 
+    {
+         return $this->belongsTo(Comment::class, 'parent_id'); 
+    }
+
+
+    public function replies(): HasMany 
+    { 
+        return $this->hasMany(Comment::class, 'parent_id'); 
+    }
+
+
     public function creator()
     {
         return $this->belongsTo(User::class, 'created_by');
     }
 
+
     public function editor()
     {
         return $this->belongsTo(User::class, 'updated_by');
     }
+
 
     public function getRouteKeyName(): string
     {

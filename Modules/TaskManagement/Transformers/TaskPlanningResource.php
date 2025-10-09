@@ -1,0 +1,41 @@
+<?php
+
+namespace Modules\TaskManagement\Transformers;
+
+use Illuminate\Http\Resources\Json\JsonResource;
+use Modules\AccessManagement\Transformers\UserResource;
+use Modules\TaskManagement\Transformers\SectionResource;
+use Modules\HRManagement\Transformers\Department\DepartmentResource;
+
+class TaskPlanningResource extends JsonResource
+{
+    /**
+     * Transform the resource into an array.
+     *
+     * @param  \Illuminate\Http\Request
+     * @return array
+     */
+    public function toArray($request)
+    {
+        return [
+            'uuid' => $this->uuid,
+            'name' => $this->name,
+            'description' => $this->description,
+            'start_date' => $this->start_date,
+            'due_date' => $this->due_date,
+            'status' => $this->status,
+            'color' => $this->color,
+            'is_private' => $this->is_private,
+            'is_active' => $this->is_active,
+            'is_completed' => $this->is_completed,
+            'completed_at' => $this->completed_at,
+            'owner' => new UserResource($this->whenLoaded('owner')),
+            'department' => new DepartmentResource($this->whenLoaded('department')),
+            'sections' => SectionResource::collection($this->whenLoaded('sections')),
+            'creator' => new UserResource($this->whenLoaded('creator')),
+            'editor' => new UserResource($this->whenLoaded('editor')),
+            'created_at' => $this->created_at?->format('Y-m-d H:i:s'),
+            'updated_at' => $this->updated_at?->format('Y-m-d H:i:s'),
+        ];
+    }
+}

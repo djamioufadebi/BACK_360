@@ -35,7 +35,9 @@ class Task extends Model
         'is_completed',
         'completed_at',
         'priority',
-        'order'
+        'order', 
+        'start_on', 
+        'estimated_hours'
     ];
 
     protected $casts = [
@@ -44,6 +46,7 @@ class Task extends Model
         'is_completed' => 'boolean',
         'created_at' => 'datetime',
         'updated_at' => 'datetime',
+        'start_on' => 'datetime',
     ];
 
     public function dependencies()

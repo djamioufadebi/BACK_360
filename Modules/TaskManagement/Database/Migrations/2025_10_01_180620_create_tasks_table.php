@@ -33,6 +33,10 @@ return new class extends Migration
             $table->timestamp('completed_at')->nullable();
             $table->enum('priority', ['low', 'medium', 'high', 'urgent'])->default('medium');
             $table->integer('order')->default(0);
+
+            // --- Prévisions ---
+            $table->timestamp('start_on')->nullable(); // Pour définir une plage de dates
+            $table->decimal('estimated_hours', 8, 2)->nullable(); // Pour le suivi du temps
             $table->timestamps();
 
             $table->foreign('created_by')->references('id')->on('users');
