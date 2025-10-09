@@ -37,7 +37,7 @@ class MailItemController extends Controller
     public function index(Request $request)
     {
         $mails = $this->mail_service->getAllMails($request);
-        return successResponse('Liste des courriels', MailItemResource::collection($mails));
+        return successResponse('Liste des courriels', MailListResource::collection($mails));
     }
 
     /**
@@ -102,6 +102,7 @@ class MailItemController extends Controller
     public function show(MailItem $mail_item)
     {
         $mail_item = $this->mail_service->getById($mail_item->id);
+        $mail_item->loadMissing('document', 'attachments', 'sender', 'recipient', 'historyLogs', 'submittedBy', 'assignments', 'treatments');
         return successResponse('Courriel récupéré avec succès', new MailItemResource($mail_item));
     }
 

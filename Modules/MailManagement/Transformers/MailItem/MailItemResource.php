@@ -64,6 +64,7 @@ class MailItemResource extends JsonResource
             'treatments' => $this->whenLoaded('treatments', fn () => MailTreatmentResource::collection($this->treatments)),
             'created_by' => new UserResource($this->whenLoaded('creator')),
             'updated_by' => new UserResource($this->whenLoaded('editor')),
+            'created_at' => $this->created_at?->format('Y-m-d H:i:s'),
             'updated_at' => $this->updated_at?->format('Y-m-d H:i:s'),
         ];
     }

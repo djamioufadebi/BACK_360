@@ -24,20 +24,20 @@ class MailAssignmentResource extends JsonResource
             'mail_id' => $this->mail_id,
             'priority' => $this->priority,
             'instructions' => $this->instructions,
-            'mail' => new MailItemResource($this->whenLoaded('mailItem')),
-            'employees' => EmployeeResource::collection($this->whenLoaded('employees')),
-            'departments' => DepartmentResource::collection($this->whenLoaded('departments')),
-            'treatments' => MailTreatmentResource::collection($this->whenLoaded('treatments')),
             'status' => $this->status,
             'deadline' => $this->deadline?->format('Y-m-d'),
             'remarks' => $this->remarks,
             'action' => $this->action,
+            'mail' => new MailItemResource($this->whenLoaded('mailItem')),
+            'employees' => EmployeeResource::collection($this->whenLoaded('employees')),
+            'departments' => DepartmentResource::collection($this->whenLoaded('departments')),
+            'treatments' => MailTreatmentResource::collection($this->whenLoaded('treatments')),
             'parent_id' => $this->parent_id,
             'parent' => new MailAssignmentResource($this->whenLoaded('parent')),
             'created_by' => new UserResource($this->whenLoaded('creator')),
             'updated_by' => new UserResource($this->whenLoaded('editor')),
             'created_at' => $this->created_at->format('Y-m-d H:i:s'),
-            'updated_at' => $this->updated_at?->format('Y-m-d H:i:s'),
+            'updated_at' => $this->updated_at?->format('Y-m-d H:i:s')
         ];
     }
 }
