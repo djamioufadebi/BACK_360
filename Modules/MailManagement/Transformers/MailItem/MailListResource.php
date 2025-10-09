@@ -30,8 +30,6 @@ class MailListResource extends JsonResource
             'mail_confidentiality' => MailItemConfidentiality::getLabel($this->confidentiality),
             'date_sent' => $this->date_sent,
             'date_received' => $this->date_received,
-            'content' => $this->content,
-            'decision' => $this->decision,
             'status' => $this->status,
             'status_label' => MailStatus::getLabel($this->status),
             'is_archived' => $this->is_archived,
