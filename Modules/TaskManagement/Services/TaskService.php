@@ -90,10 +90,14 @@ class TaskService
 
                 // Si la section contient des tâches
                 if (isset($sectionData['tasks']) && is_array($sectionData['tasks'])) {
+                     // Récupérer les IDs des assignés (qui sont des IDs d'utilisateurs ici)
+                     $assigneeUserIds = $sectionData['assignee_ids'] ?? [];
                     foreach ($sectionData['tasks'] as $taskData) {
                         $task = $this->createTask($taskData, $section);
-
-                        $this->assigneeTask($task, $taskData);
+                        if (!empty($assigneeUserIds)) {
+                            //au lieu de assignee_ids, on met assignee_id pour chaque : le assigneeTask attend de assignee_id dans le repository
+                            $this->assigneeTask($task, $assigneeUserIds);
+                        }
                     }
                 }
 
@@ -102,6 +106,12 @@ class TaskService
             return $planning->fresh(['sections.tasks.assignees', 'creator', 'editor', 'sections.tasks.assignees.parent', 'sections.tasks.parent', 'sections.tasks.subtasks', 'sections.tasks.blockingTasks', 'sections.tasks.blockedTasks', 'sections.tasks.comments', 'sections.tasks.taskTags']);
 
         });
+    }
+
+
+    public function myTasks(Request $request)
+    {
+        return $this->taskRepository->myTasks($request);
     }
 
 }

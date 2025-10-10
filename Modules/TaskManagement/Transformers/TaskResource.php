@@ -5,6 +5,7 @@ namespace Modules\TaskManagement\Transformers;
 use Modules\TaskManagement\Enums\TaskPriority;
 use Illuminate\Http\Resources\Json\JsonResource;
 use Modules\AccessManagement\Transformers\UserResource;
+use Modules\TaskManagement\Transformers\SectionResource;
 
 class TaskResource extends JsonResource
 {
@@ -35,6 +36,7 @@ class TaskResource extends JsonResource
             'blocking_tasks' => $this->whenLoaded('blockingTasks'),
             'blocked_tasks' => $this->whenLoaded('blockedTasks'),
             'comments' => $this->whenLoaded('comments'),
+            'section' => new SectionResource($this->whenLoaded('section')),
             'task_tags' => $this->whenLoaded('taskTags'),
             'dependencies' => $this->whenLoaded('dependencies'),
             'created_at' => $this->created_at?->format('Y-m-d H:i:s'),

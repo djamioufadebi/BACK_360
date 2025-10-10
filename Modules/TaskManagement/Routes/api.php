@@ -38,6 +38,9 @@ Route::prefix('v1')->middleware('auth:api')->group(function () {
         Route::put('{task}/archive', [TaskController::class, 'archive']);
     });
 
+    //mes tâches qui me sont assignées
+    Route::get('my-tasks', [TaskController::class, 'myTasks']);
+
     //endpoints pour enregsitrer tous ensemble : plannings, sections, tasks
     Route::post('/task-plannings/insert-all', [TaskController::class, 'insertAll']);
 

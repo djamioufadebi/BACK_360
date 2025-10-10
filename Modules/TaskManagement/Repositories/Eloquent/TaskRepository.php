@@ -134,4 +134,19 @@ class TaskRepository implements TaskRepositoryInterface
         return $task;
     }
 
+    public function myTasks(Request $request): AnonymousResourceCollection
+    {
+        $user_id = Auth::id();
+
+        $tasks = Task::query()
+            ->where(function ($query) use ($user_id) {
+                $query->where('created_by', $user_id)
+                      ->orWhereHas('assignees', function ($subQuery) use ($user_id) {
+                          $subQuery->where('users.id', $user_id);
+                      });
+            })->with(['assignees', 'creator', 'section', 'parent', 'subtasks', 'blockingTasks', 'blockedTasks', 'comments', 'taskTags', 'section.planning', ])->orderBy('created_at', 'desc')->paginate($request->input('per_page', 15));
+            
+        return TaskListResource::collection($tasks);
+    }
+
 }

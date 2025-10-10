@@ -216,12 +216,80 @@ class TaskController extends Controller
     }
 
 
-    public function insertAll(Section $section, InsertAllRequest $request)
+    /**
+     * @group Administration - Tâches
+     *
+     * Enregistrer Plannings, Sections et Tâches avec assignations
+     *
+     * Permet d'enregistrer de manière transactionnelle un planning, ses sections et leurs tâches associées,
+     * y compris les assignations d'utilisateurs. Si une étape échoue, toutes les modifications sont annulées.
+     *
+     * @authenticated
+     * @bodyParam planning object required Les détails du planning.
+     * @bodyParam planning.name string required Le nom du planning.
+     * @bodyParam sections array required Tableau de sections.
+     * @bodyParam sections.*.name string required Le nom de la section.
+     * @bodyParam sections.*.tasks array Tableau de tâches pour la section.
+     * @bodyParam sections.*.tasks.*.name string required Le nom de la tâche.
+     * @bodyParam sections.*.tasks.*.assignee_uuids array Tableau d'UUIDs d'employés assignés.
+     *
+     * @response 201 scenario=success {
+     * "message": "Planning, sections et tâches insérés avec succès"
+     * }
+     * @response 422 scenario="Validation failed" {
+     * "message": "The given data was invalid.",
+     * "errors": {
+     * "planning.name": ["Un planning avec ce nom existe déjà."]
+     * }
+     * }
+     * @response 500 scenario="Internal Server Error" {
+     * "message": "Une erreur est survenue lors de l'insertion."
+     * }
+     */
+    public function insertAll(InsertAllRequest $request)
     {
-        $planning = $this->taskService->insertAll($request->validated(), $section);
-        $planning->loadMissing('sections', 'sections.tasks', 'creator', 'editor', 'sections.tasks.parent', 'sections.tasks.assignees', 'sections.tasks.subtasks', 'sections.tasks.blockingTasks', 'sections.tasks.blockedTasks', 'sections.tasks.comments', 'sections.tasks.taskTags', 'sections.tasks.parent', 'sections.tasks.assignees', 'sections.tasks.subtasks', 'sections.tasks.blockingTasks', 'sections.tasks.blockedTasks', 'sections.tasks.comments', 'sections.tasks.taskTags', 'sections.tasks.parent', 'sections.tasks.assignees', 'sections.tasks.subtasks', 'sections.tasks.blockingTasks', 'sections.tasks.blockedTasks', 'sections.tasks.comments', 'sections.tasks.taskTags');
-        return successResponse('Planning inséré avec succès', new TaskPlanningResource($planning));
+        $planning = $this->taskService->insertAll($request->validated());
+        return createdResponse('Planning, sections et tâches insérés avec succès', new TaskPlanningResource($planning));
     }
+
+
+    /**
+     * @group Tâches - Utilisateur
+     *
+     * Obtenir les tâches assignées à l'utilisateur connecté
+     *
+     * Récupère la liste paginée des tâches où l'utilisateur authentifié est assigné.
+     * Inclut toutes les relations nécessaires pour afficher une tâche complète.
+     *
+     * @authenticated
+     * @response 200 scenario="success" {
+     * "message": "Mes tâches récupérées avec succès",
+     * "data": [
+     * {
+     * "id": 1,
+     * "uuid": "...",
+     * "name": "Tâche assignée",
+     * "description": "...",
+     * "section": { ... },
+     * "assignees": [ { "id": 7, "name": "User 7", ... } ],
+     * "parent": { ... },
+     * "subtasks": [ ... ],
+     * "comments": [ ... ],
+     * // ... toutes les autres relations chargées
+     * }
+     * ]
+     * }
+     * @response 401 scenario="Unauthenticated" {
+     * "message": "Unauthenticated."
+     * }
+     */
+    public function myTasks(Request $request)
+    {
+        $tasks = $this->taskService->myTasks($request); 
+
+        return successResponse('Mes tâches récupérées avec succès', TaskListResource::collection($tasks));
+    }
+
 
 
 }
