@@ -25,14 +25,14 @@ class PresidentSeederTableSeeder extends Seeder
         Model::unguard();
 
         //president djamiou fadebi : djamioufadebi2@gmail.com password : President@Inov360@2025 : president
-            $presidentEmail = 'djamioufadebi2@gmail.com';
+            $presidentEmail = 'levyganiero@gmail.com';
 
             $rolePresident = Role::firstOrCreate(['name' => 'president', 'guard_name' => 'api'], ['label' => 'Président']);
 
             $employee1 = Employee::firstOrCreate([
                 'uuid' => Str::uuid()->toString(),
-                'last_name' => 'President',
-                'first_name' => 'System',
+                'last_name' => 'System',
+                'first_name' => 'President',
                 'email' => $presidentEmail,
                 'phone' => '0655555555',
                 'birthday' => Carbon::now(),
@@ -123,13 +123,13 @@ class PresidentSeederTableSeeder extends Seeder
             }
 
 
-        //employee technology employee
+        //employee technology employee //afolabitechnology1@gmail.com
 
-            $employeeEmail = 'afolabitechnology1@gmail.com';
+            $employeeEmail = 'adechinaganiero1@gmail.com';
             $employee4 = Employee::firstOrCreate([
                 'uuid' => Str::uuid()->toString(),
-                'last_name' => 'Employee',
-                'first_name' => 'Technology',
+                'last_name' => 'Ganiero',
+                'first_name' => 'Adechinan',
                 'email' => $employeeEmail,
                 'phone' => '0655555555',
                 'birthday' => Carbon::now(),
@@ -153,8 +153,8 @@ class PresidentSeederTableSeeder extends Seeder
             if (!User::where('email', $employeeEmail)->exists()) {
                 $userEmployee = User::create([
                     'uuid' => Str::uuid()->toString(),
-                    'last_name' => 'Employee',
-                    'first_name' => 'Technology',
+                    'last_name' => 'Ganiero',
+                    'first_name' => 'Adechinan',
                     'email' => $employeeEmail,
                     'password' => Hash::make('F@lb1F@lb1'),
                     'is_true_password' => true,
