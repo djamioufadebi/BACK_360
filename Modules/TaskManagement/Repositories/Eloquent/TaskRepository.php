@@ -18,12 +18,18 @@ class TaskRepository implements TaskRepositoryInterface
     public function create(array $data, Section $section): Task
     {
         return DB::transaction(function () use ($data, $section) {
+
             $data['section_id'] = $section->id;
+
+            $data['parent_id'] = $data['parent_id'] ?? null;
+
             $task = Task::create($data);
         
             if (isset($data['assignee_id']) && !empty($data['assignee_id']) ) {
                 $task->assignees()->sync($data['assignee_id']);
             }
+                
+
             $task->update([
                 'status' => 'assigned',
             ]);

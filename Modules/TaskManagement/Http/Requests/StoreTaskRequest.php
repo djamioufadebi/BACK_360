@@ -18,24 +18,17 @@ class StoreTaskRequest extends FormRequest
     protected function prepareForValidation()
     {
         $parent_uuid_from_request = $this->input('parent_uuid');
-        $section_uuid_from_request = $this->input('section_uuid');
 
         // Seulement si parent_id est fourni et est une chaîne (potentiellement un UUID)
         if ($parent_uuid_from_request !== null && is_string($parent_uuid_from_request)) {
 
             $task = Task::where('uuid', $parent_uuid_from_request)->first();
-            
-            if ($task) {
+
                 // Si le département est trouvée
                 $this->merge([
-                    'parent_id' => $task->id,
+                    'parent_id' => $task->id ?? null,
                 ]);
-            } else {
-                // Si l'UUID n'existe pas dans la base de données,
-                $this->merge([
-                    'parent_id' => 0,
-                ]);
-            }
+            
         }
 
         if ($this->has('assignee_uuids') && is_array($this->assignee_uuids)) {
@@ -55,24 +48,6 @@ class StoreTaskRequest extends FormRequest
             
         }   
 
-        // Seulement si section_id est fourni et est une chaîne (potentiellement un UUID)
-        if ($section_uuid_from_request !== null && is_string($section_uuid_from_request)) {
-
-            $section = Section::where('uuid', $section_uuid_from_request)->first();
-            
-            if ($section) {
-                // Si le département est trouvée
-                $this->merge([
-                    'section_id' => $section->id,
-                ]);
-            } else {
-                // Si l'UUID n'existe pas dans la base de données,
-                $this->merge([
-                    'section_id' => 0,
-                ]);
-            }
-        }
-
     }
 
     public function rules(): array
@@ -84,7 +59,6 @@ class StoreTaskRequest extends FormRequest
             'assignee_id' => 'nullable',
             'assignee_id.*' => 'exists:users,id',
             'parent_id' => 'nullable|exists:tasks,id',
-            'section_id' => 'nullable|exists:sections,id',
             'is_completed' => 'nullable|boolean',
             'completed_at' => 'nullable',
             'priority' => 'nullable|in:low,medium,high,urgent',
@@ -99,7 +73,6 @@ class StoreTaskRequest extends FormRequest
             'description.string' => 'La description doit être une chaîne de caractères.',
             'assignee_id.*exists' => 'L\'assigné doit exister.',
             'parent_id.exists' => 'Le parent doit exister.',
-            'section_id.exists' => 'La section doit exister.',
             'is_completed.boolean' => 'Le statut doit être un booléen.',
             'priority.in' => 'La priorité doit être une valeur parmi : low, medium, high, urgent.',
             'order.integer' => 'L\'ordre doit être un entier.',
