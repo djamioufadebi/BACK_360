@@ -41,7 +41,22 @@ class TaskPlanningRepository implements TaskPlanningInterface
         if(!$planning){
             throw new ModelNotFoundException('Planning non trouvé');
         }
-        return $planning->fresh(['owner', 'creator', 'editor', 'department', 'sections', 'sections.tasks', 'sections.tasks.comments']);
+        return $planning->fresh([
+            'owner', 
+            'creator', 
+            'editor', 
+            'department', 
+            'sections', 
+            'sections.tasks', 
+            'sections.tasks.comments', 
+            'sections.tasks.parent', 
+            'sections.tasks.assignees', 
+            'sections.tasks.subtasks', 
+            'sections.tasks.blockingTasks', 
+            'sections.tasks.blockedTasks', 
+            'sections.tasks.comments', 
+            'sections.tasks.taskTags'
+        ]);
     }
 
     public function findById(int $id): ?TaskPlanning
@@ -50,7 +65,21 @@ class TaskPlanningRepository implements TaskPlanningInterface
         if(!$planning){
             throw new ModelNotFoundException('Planning non trouvé');
         }
-        return $planning->fresh(['owner', 'creator', 'editor', 'department', 'sections', 'sections.tasks', 'sections.tasks.comments']);
+        return $planning->fresh(['owner', 
+            'creator', 
+            'editor', 
+            'department', 
+            'sections', 
+            'sections.tasks', 
+            'sections.tasks.comments', 
+            'sections.tasks.parent', 
+            'sections.tasks.assignees', 
+            'sections.tasks.subtasks', 
+            'sections.tasks.blockingTasks', 
+            'sections.tasks.blockedTasks', 
+            'sections.tasks.comments', 
+            'sections.tasks.taskTags'
+        ]);
     }
 
     public function getDepartmentById(int $id): ?Department

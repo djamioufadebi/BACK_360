@@ -10,11 +10,15 @@ use Modules\TaskManagement\Entities\Section;
 use Modules\TaskManagement\Emails\TaskAssignedNotification;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Modules\TaskManagement\Repositories\Eloquent\TaskRepository;
+use Modules\TaskManagement\Services\TaskPlanningService;
+use Modules\TaskManagement\Services\SectionService; 
 
 class TaskService 
 {
     public function __construct(
-        private TaskRepository $taskRepository
+        private TaskRepository $taskRepository, 
+        private TaskPlanningService $taskPlanningService,
+        private SectionService $sectionService,
     ) {}
     public function getAllTask(Request $request, Section $section): AnonymousResourceCollection
     {
@@ -69,8 +73,35 @@ class TaskService
     {
         foreach ($task->assignees as $user) {
             if ($user->email) {
-                Mail::to($user->email)->queue(new TaskAssignedNotification($task, $user));
+                Mail::to($user->email)->send(new TaskAssignedNotification($task, $user));
             }
         }
     }
+
+    public function insertAll(array $data)
+    {
+        return DB::transaction(function () use ($data) {
+            // 1. Créer le planning
+            $planning = $this->taskPlanningService->createPlanning($data['planning']);
+
+            // 2. Créer les sections et leurs tâches
+            foreach ($data['sections'] as $sectionData) {
+                $section = $this->sectionService->createSection($planning, $sectionData);
+
+                // Si la section contient des tâches
+                if (isset($sectionData['tasks']) && is_array($sectionData['tasks'])) {
+                    foreach ($sectionData['tasks'] as $taskData) {
+                        $task = $this->createTask($taskData, $section);
+
+                        $this->assigneeTask($task, $taskData);
+                    }
+                }
+
+            }
+
+            return $planning->fresh(['sections.tasks.assignees', 'creator', 'editor', 'sections.tasks.assignees.parent', 'sections.tasks.parent', 'sections.tasks.subtasks', 'sections.tasks.blockingTasks', 'sections.tasks.blockedTasks', 'sections.tasks.comments', 'sections.tasks.taskTags']);
+
+        });
+    }
+
 }

@@ -10,9 +10,11 @@ use Modules\TaskManagement\Entities\Section;
 use Modules\TaskManagement\Services\TaskService;
 use Modules\TaskManagement\Transformers\TaskResource;
 use Modules\TaskManagement\Transformers\TaskListResource;
+use Modules\TaskManagement\Http\Requests\InsertAllRequest;
 use Modules\TaskManagement\Http\Requests\StoreTaskRequest;
 use Modules\TaskManagement\Http\Requests\UpdateTaskRequest;
 use Modules\TaskManagement\Http\Requests\AssigneeTaskRequest;
+use Modules\TaskManagement\Transformers\TaskPlanningResource;
 
 class TaskController extends Controller
 {
@@ -211,6 +213,14 @@ class TaskController extends Controller
     {
         $this->taskService->archiveTask($task, $section);
         return successResponse('Tâche archivée avec succès');
+    }
+
+
+    public function insertAll(Section $section, InsertAllRequest $request)
+    {
+        $planning = $this->taskService->insertAll($request->validated(), $section);
+        $planning->loadMissing('sections', 'sections.tasks', 'creator', 'editor', 'sections.tasks.parent', 'sections.tasks.assignees', 'sections.tasks.subtasks', 'sections.tasks.blockingTasks', 'sections.tasks.blockedTasks', 'sections.tasks.comments', 'sections.tasks.taskTags', 'sections.tasks.parent', 'sections.tasks.assignees', 'sections.tasks.subtasks', 'sections.tasks.blockingTasks', 'sections.tasks.blockedTasks', 'sections.tasks.comments', 'sections.tasks.taskTags', 'sections.tasks.parent', 'sections.tasks.assignees', 'sections.tasks.subtasks', 'sections.tasks.blockingTasks', 'sections.tasks.blockedTasks', 'sections.tasks.comments', 'sections.tasks.taskTags');
+        return successResponse('Planning inséré avec succès', new TaskPlanningResource($planning));
     }
 
 

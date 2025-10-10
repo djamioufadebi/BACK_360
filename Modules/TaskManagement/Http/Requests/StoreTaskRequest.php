@@ -5,6 +5,7 @@ namespace Modules\TaskManagement\Http\Requests;
 use App\Models\User;
 use Modules\TaskManagement\Entities\Task;
 use Illuminate\Foundation\Http\FormRequest;
+use Modules\HRManagement\Entities\Employee;
 use Modules\TaskManagement\Entities\Section;
 
 class StoreTaskRequest extends FormRequest
@@ -39,11 +40,19 @@ class StoreTaskRequest extends FormRequest
 
         if ($this->has('assignee_uuids') && is_array($this->assignee_uuids)) {
 
-            $assignee = User::whereIn('uuid', $this->assignee_uuids)->pluck('id')->toArray();
-            
+            $employees = Employee::whereIn('uuid', $this->assignee_uuids)->get();
+
+            $assignee_id = [];
+            //foreach
+            foreach ($employees as $employee) {
+                
+                $assignee_id[] = $employee->user->id;
+            }
+
             $this->merge([
-                'assignee_id' => $assignee,
+                'assignee_id' => $assignee_id,
             ]);
+            
         }   
 
         // Seulement si section_id est fourni et est une chaîne (potentiellement un UUID)

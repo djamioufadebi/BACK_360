@@ -26,6 +26,7 @@ Route::prefix('v1')->middleware('auth:api')->group(function () {
     Route::apiResource('plannings.sections', SectionController::class);
 
 
+
     Route::apiResource('sections.tasks', TaskController::class);
 
     Route::prefix('tasks')->group(function () {
@@ -36,6 +37,9 @@ Route::prefix('v1')->middleware('auth:api')->group(function () {
         //archive task
         Route::put('{task}/archive', [TaskController::class, 'archive']);
     });
+
+    //endpoints pour enregsitrer tous ensemble : plannings, sections, tasks
+    Route::post('/task-plannings/insert-all', [TaskController::class, 'insertAll']);
 
     Route::resource('tasks.comments', TaskCommentController::class)
         ->only(['index', 'store', 'update', 'destroy']);

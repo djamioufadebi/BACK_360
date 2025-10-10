@@ -32,7 +32,8 @@ class MailItemRepository implements MailItemInterface
 
         $query = MailItem::with(['sender', 'recipient', 'assignments', 'attachments', 'document'])->orderBy('created_at', 'desc');
 
-        if ($request->has('status') && $request->status == 'indexed') {
+        //indexed ou all
+        if ($request->has('status') && $request->status == 'indexed' || $request->status == 'all') {
             $mails = $query->paginate($request->input('per_page', 15));
             return MailListResource::collection($mails);
         }
