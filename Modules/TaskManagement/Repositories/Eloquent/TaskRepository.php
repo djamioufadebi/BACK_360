@@ -145,6 +145,7 @@ class TaskRepository implements TaskRepositoryInterface
         $user_id = Auth::id();
 
         $tasks = Task::query()
+            ->whereNull('parent_id')
             ->where(function ($query) use ($user_id) {
                 $query->where('created_by', $user_id)
                       ->orWhereHas('assignees', function ($subQuery) use ($user_id) {
