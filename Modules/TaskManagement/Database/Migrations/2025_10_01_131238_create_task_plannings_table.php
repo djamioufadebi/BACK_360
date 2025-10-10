@@ -18,7 +18,7 @@ return new class extends Migration
             $table->uuid('uuid')->unique();
             // Le département du projet ou planning
             $table->unsignedBigInteger('department_id')->nullable();
-            $table->foreign('department_id')->constrained('departments')->nullOnDelete();
+            $table->foreign('department_id')->references('id')->on('departments')->nullOnDelete();
             // Le propriétaire du projet ou planning
             $table->unsignedBigInteger('owner_id')->nullable();
             $table->foreign('owner_id')->references('id')->on('users')->nullOnDelete();

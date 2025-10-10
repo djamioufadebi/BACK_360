@@ -19,11 +19,11 @@ class TaskPlanningController extends Controller
     ) {}
 
     /**
-     * @group Administration - Sections
+     * @group Administration - Plannings
      *
-     * Obtenir toutes les sections
+     * Obtenir toutes les plannings
      *
-     * Récupère la liste paginée des sections avec une recherche optionnelle par titre et une personnalisation de la pagination.
+     * Récupère la liste paginée des plannings avec une recherche optionnelle par titre et une personnalisation de la pagination.
      * L'endpoint prend en compte les paramètres de recherche et de tri définis dans le repository.
      *
      * @authenticated
@@ -43,11 +43,11 @@ class TaskPlanningController extends Controller
     }
 
     /**
-     * @group Administration - Sections
+     * @group Administration - Plannings
      *
-     * Créer une section
+     * Créer un planning
      *
-     * Crée une section avec les données fournies dans la requête.
+     * Crée un planning avec les données fournies dans la requête.
      *
      * @authenticated
      * @bodyParam name string required Le nom de la section. Example: Section test
@@ -78,11 +78,11 @@ class TaskPlanningController extends Controller
     }
 
     /**
-     * @group Administration - Sections
+     * @group Administration - Plannings
      *
-     * Obtenir une section
+     * Obtenir un planning
      *
-     * Récupère une section par son uuid.
+     * Récupère un planning par son uuid.
      *
      * @authenticated
      * @queryParam uuid le uuid de la section. Example: "550e8400-e29b-41d4-a716-446655440000"
@@ -96,10 +96,10 @@ class TaskPlanningController extends Controller
      *     }
      * }
      */
-    public function show(TaskPlanning $task_planning)
+    public function show(TaskPlanning $planning)
     {
-        $section = $this->task_planning_service->getPlanningById($task_planning->id);
-        return successResponse('Section récupérée avec succès', new TaskPlanningResource($section));
+        $section = $this->task_planning_service->getPlanningById($planning->id);
+        return successResponse('Planning récupéré avec succès', new TaskPlanningResource($section));
     }
     /**
      * Mettre à jour un planning
@@ -129,9 +129,9 @@ class TaskPlanningController extends Controller
      *     }
      * }
      */
-    public function update(UpdateTaskPlanningRequest $request, TaskPlanning $task_planning)
+    public function update(UpdateTaskPlanningRequest $request, TaskPlanning $planning)
     {
-        $section = $this->task_planning_service->updatePlanning($task_planning, $request->validated());
+        $section = $this->task_planning_service->updatePlanning($planning, $request->validated());
         return successResponse('Planning mise à jour avec succès', new TaskPlanningListResource($section));
     }
 
@@ -144,9 +144,9 @@ class TaskPlanningController extends Controller
      * @authenticated
      * @response 204 scenario=success
      */
-    public function destroy(TaskPlanning $task_planning)
+    public function destroy(TaskPlanning $planning)
     {
-        $this->task_planning_service->deletePlanning($task_planning);
-        return successResponse('Section supprimée avec succès');
+        $this->task_planning_service->deletePlanning($planning);
+        return successResponse('Planning supprimé avec succès');
     }
 }

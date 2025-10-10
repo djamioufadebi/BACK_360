@@ -25,7 +25,6 @@ return new class extends Migration
             $table->unsignedInteger('order')->default(0); 
 
             $table->boolean('is_completed')->default(false);
-            //completed_at
             $table->date('completed_at')->nullable();
 
             $table->unsignedBigInteger('created_by')->nullable();

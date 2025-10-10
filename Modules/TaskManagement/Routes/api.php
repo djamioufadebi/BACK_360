@@ -6,6 +6,7 @@ use Modules\TaskManagement\Http\Controllers\TaskController;
 use Modules\TaskManagement\Http\Controllers\CommentController;
 use Modules\TaskManagement\Http\Controllers\SectionController;
 use Modules\TaskManagement\Http\Controllers\TaskCommentController;
+use Modules\TaskManagement\Http\Controllers\TaskPlanningController;
 
 /*
 |--------------------------------------------------------------------------
@@ -20,10 +21,12 @@ use Modules\TaskManagement\Http\Controllers\TaskCommentController;
 
 Route::prefix('v1')->middleware('auth:api')->group(function () {
 
-    Route::apiResource('sections', SectionController::class);
+    Route::apiResource('plannings', TaskPlanningController::class);
+    
+    Route::apiResource('plannings.sections', SectionController::class);
 
-    Route::apiResource('tasks', TaskController::class);
 
+    Route::apiResource('sections.tasks', TaskController::class);
 
     Route::prefix('tasks')->group(function () {
         //complete task

@@ -5,11 +5,12 @@ namespace Modules\TaskManagement\Http\Controllers;
 use Illuminate\Http\Request;
 use Illuminate\Routing\Controller;
 use Illuminate\Contracts\Support\Renderable;
+use Modules\TaskManagement\Entities\Section;
+use Modules\TaskManagement\Entities\TaskPlanning;
 use Modules\TaskManagement\Services\SectionService;
+use Modules\TaskManagement\Transformers\SectionResource;
 use Modules\TaskManagement\Http\Requests\StoreSectionRequest;
 use Modules\TaskManagement\Http\Requests\UpdateSectionRequest;
-use Modules\TaskManagement\Transformers\SectionResource;
-use Modules\TaskManagement\Entities\Section;
 
 class SectionController extends Controller
 {
@@ -36,9 +37,9 @@ class SectionController extends Controller
      *     ]
      * }
      */
-    public function index(Request $request)
+    public function index(TaskPlanning $planning, Request $request)
     {
-        $sections = $this->sectionService->getAllSection($request);
+        $sections = $this->sectionService->getAllSection($planning, $request);
         return successResponse('Liste des sections', SectionResource::collection($sections));
     }
 
@@ -60,9 +61,9 @@ class SectionController extends Controller
      *     }
      * }
      */
-    public function store(StoreSectionRequest $request)
+    public function store(TaskPlanning $planning, StoreSectionRequest $request )
     {
-        $section = $this->sectionService->createSection($request->validated());
+        $section = $this->sectionService->createSection($planning, $request->validated());
         return createdResponse('Section créée avec succès', new SectionResource($section));
     }
 
@@ -84,15 +85,14 @@ class SectionController extends Controller
      *     }
      * }
      */
-    public function show(Section $section)
+    public function show( TaskPlanning $planning, Section $section)
     {
-        $section = $this->sectionService->getSectionById($section->id);
+        $section = $this->sectionService->getSectionById($planning, $section->id);
         return successResponse('Section récupérée avec succès', new SectionResource($section));
     }
     /**
      * @group Administration - Sections
      *
-     * Mettre à jour une section
      *
      * Met à jour une section par son uuid avec les données fournies.
      *
@@ -107,9 +107,9 @@ class SectionController extends Controller
      *     }
      * }
      */
-    public function update(UpdateSectionRequest $request, Section $section)
+    public function update(TaskPlanning $planning, Section $section, UpdateSectionRequest $request)
     {
-        $section = $this->sectionService->updateSection($section, $request->validated());
+        $section = $this->sectionService->updateSection($planning, $section, $request->validated());
         return successResponse('Section mise à jour avec succès', new SectionResource($section));
     }
 
@@ -131,9 +131,9 @@ class SectionController extends Controller
      *     }
      * }
      */
-    public function destroy(Section $section)
+    public function destroy(TaskPlanning $planning, Section $section)
     {
-        $this->sectionService->deleteSection($section);
+        $this->sectionService->deleteSection( $planning, $section);
         return successResponse('Section supprimée avec succès');
     }
 }

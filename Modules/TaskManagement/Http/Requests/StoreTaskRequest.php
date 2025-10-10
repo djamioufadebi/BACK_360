@@ -17,7 +17,6 @@ class StoreTaskRequest extends FormRequest
     protected function prepareForValidation()
     {
         $parent_uuid_from_request = $this->input('parent_uuid');
-        $assignee_uuid_from_request = $this->input('assignee_uuid');
         $section_uuid_from_request = $this->input('section_uuid');
 
         // Seulement si parent_id est fourni et est une chaîne (potentiellement un UUID)
@@ -38,23 +37,14 @@ class StoreTaskRequest extends FormRequest
             }
         }
 
-        // Seulement si assignee_id est fourni et est une chaîne (potentiellement un UUID)
-        if ($assignee_uuid_from_request !== null && is_string($assignee_uuid_from_request)) {
+        if ($this->has('assignee_uuids') && is_array($this->assignee_uuids)) {
 
-            $user = User::where('uuid', $assignee_uuid_from_request)->first();
+            $assignee = User::whereIn('uuid', $this->assignee_uuids)->pluck('id')->toArray();
             
-            if ($user) {
-                // Si le département est trouvée
-                $this->merge([
-                    'assignee_id' => $user->id,
-                ]);
-            } else {
-                // Si l'UUID n'existe pas dans la base de données,
-                $this->merge([
-                    'assignee_id' => 0,
-                ]);
-            }
-        }      
+            $this->merge([
+                'assignee_id' => $assignee,
+            ]);
+        }   
 
         // Seulement si section_id est fourni et est une chaîne (potentiellement un UUID)
         if ($section_uuid_from_request !== null && is_string($section_uuid_from_request)) {
@@ -72,7 +62,8 @@ class StoreTaskRequest extends FormRequest
                     'section_id' => 0,
                 ]);
             }
-        }      
+        }
+
     }
 
     public function rules(): array
@@ -81,7 +72,8 @@ class StoreTaskRequest extends FormRequest
             'name' => 'required|string',
             'description' => 'nullable|string',
             'due_on' => 'nullable',
-            'assignee_id' => 'nullable|exists:users,id',
+            'assignee_id' => 'nullable',
+            'assignee_id.*' => 'exists:users,id',
             'parent_id' => 'nullable|exists:tasks,id',
             'section_id' => 'nullable|exists:sections,id',
             'is_completed' => 'nullable|boolean',
@@ -96,7 +88,7 @@ class StoreTaskRequest extends FormRequest
         return [
             'name.required' => 'Le nom de la tâche est obligatoire.',
             'description.string' => 'La description doit être une chaîne de caractères.',
-            'assignee_id.exists' => 'L\'assigné doit exister.',
+            'assignee_id.*exists' => 'L\'assigné doit exister.',
             'parent_id.exists' => 'Le parent doit exister.',
             'section_id.exists' => 'La section doit exister.',
             'is_completed.boolean' => 'Le statut doit être un booléen.',

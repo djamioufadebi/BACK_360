@@ -25,7 +25,6 @@ class Task extends Model
         'uuid',
         'created_by',
         'updated_by',
-        'assignee_id',
         'parent_id',
         'section_id',
         'name',
@@ -57,14 +56,6 @@ class Task extends Model
     public function section(): BelongsTo
     {
         return $this->belongsTo(Section::class);
-    }
-
-    /**
-     * Get the user that is assigned to the task.
-     */
-    public function assignee(): BelongsTo
-    {
-        return $this->belongsTo(User::class, 'assignee_id');
     }
 
   

@@ -26,7 +26,7 @@ class StoreTaskPlanningRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'name' => 'required|string',
+            'name' => 'required|string|unique:task_plannings,name',
             'description' => 'nullable|string',
             'start_date' => 'nullable',
             'due_date' => 'nullable',
@@ -57,6 +57,7 @@ class StoreTaskPlanningRequest extends FormRequest
             'completed_at.date' => 'La date de terminaison doit être une date.',
             'department_id.exists' => 'Le département doit exister.',
             'owner_id.exists' => 'Le propriétaire doit exister.',
+            'name.unique' => 'Un planning de ce nom existe deja.',
         ];
     }
 

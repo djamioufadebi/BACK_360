@@ -6,6 +6,7 @@ use Illuminate\Http\Request;
 use Illuminate\Routing\Controller;
 use Modules\TaskManagement\Entities\Task;
 use Illuminate\Contracts\Support\Renderable;
+use Modules\TaskManagement\Entities\Section;
 use Modules\TaskManagement\Services\TaskService;
 use Modules\TaskManagement\Transformers\TaskResource;
 use Modules\TaskManagement\Transformers\TaskListResource;
@@ -36,9 +37,9 @@ class TaskController extends Controller
      *     ]
      * }
      */
-    public function index()
+    public function index(Request $request,Section $section)
     {
-        $tasks = $this->taskService->getAllTask(request());
+        $tasks = $this->taskService->getAllTask($request, $section);
         return successResponse('Liste des tâches', TaskListResource::collection($tasks));
     }
 
@@ -60,9 +61,9 @@ class TaskController extends Controller
      *     }
      * }
      */
-    public function store(StoreTaskRequest $request)
+    public function store(Section $section, StoreTaskRequest $request)
     {
-        $task = $this->taskService->createTask($request->validated());
+        $task = $this->taskService->createTask($request->validated(), $section);
         return createdResponse('Tâche créée avec succès', new TaskResource($task));
     }
 
@@ -84,9 +85,9 @@ class TaskController extends Controller
      *     }
      * }
      */
-    public function show(Task $task)
+    public function show(Section $section, Task $task)
     {
-        $task = $this->taskService->getTaskById($task->id);
+        $task = $this->taskService->getTaskById($section, $task->id);
         $task->loadMissing('assignees', 'creator', 'editor', 'parent', 'subtasks', 'blockingTasks', 'blockedTasks', 'comments', 'taskTags');
         return successResponse('Tâche récupérée avec succès', new TaskResource($task));
     }
@@ -109,9 +110,9 @@ class TaskController extends Controller
      *     }
      * }
      */
-    public function update(UpdateTaskRequest $request, Task $task)
+    public function update(Section $section, UpdateTaskRequest $request, Task $task)
     {
-        $task = $this->taskService->updateTask($task, $request->validated());
+        $task = $this->taskService->updateTask($task, $request->validated(), $section);
         return successResponse('Tâche mise à jour avec succès', new TaskResource($task));
     }
 
@@ -133,9 +134,9 @@ class TaskController extends Controller
      *     }
      * }
      */
-    public function destroy(Task $task)
+    public function destroy(Section $section, Task $task)
     {
-        $this->taskService->deleteTask($task);
+        $this->taskService->deleteTask($task, $section);
         return successResponse('Tâche supprimée avec succès');
     }
 
@@ -158,9 +159,9 @@ class TaskController extends Controller
      *     }
      * }
      */
-    public function complete(Task $task)
+    public function complete(Section $section, Task $task)
     {
-        $this->taskService->completeTask($task);
+        $this->taskService->completeTask($task, $section);
         return successResponse('Tâche marquée comme terminée avec succès');
     }
 
@@ -182,9 +183,9 @@ class TaskController extends Controller
      *     }
      * }
      */
-    public function assignees(Task $task, AssigneeTaskRequest $request)
+    public function assignees(Section $section, Task $task, AssigneeTaskRequest $request)
     {
-        $this->taskService->assigneeTask($task, $request->validated());
+        $this->taskService->assigneeTask($task, $request->validated(), $section);
         return successResponse('Tâche affectée avec succès');
     }
 
@@ -206,9 +207,9 @@ class TaskController extends Controller
      *     }
      * }
      */
-    public function archive(Task $task)
+    public function archive(Section $section, Task $task)
     {
-        $this->taskService->archiveTask($task);
+        $this->taskService->archiveTask($task, $section);
         return successResponse('Tâche archivée avec succès');
     }
 

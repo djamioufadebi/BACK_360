@@ -276,101 +276,189 @@ class MailItemRepository implements MailItemInterface
     public function getUserMailStats(): array
     {
         $user = Auth::user();
-        // Si l'utilisateur n'est pas valide, on retourne des zéros.
+
+        // Si l'utilisateur n'est pas valide, on retourne des zéros pour tous les statuts.
         if (!$user) {
             return array_fill_keys(['indexed', 'submitted', 'assigned', 'in_progress', 'pending_validation', 'completed', 'archived'], 0);
         }
 
-        $stats = [];
-
-        // ===================================================================
-        // Règle pour 'indexed' : visible par tous.
-        // ===================================================================
-        $stats['indexed'] = MailItem::count();
-
-        // ===================================================================
-        // Règle pour 'submitted' : visible uniquement par les présidents.
-        // ===================================================================
-        if ($user->hasAnyRole(['president', 'interim-president'])) {
-                    $presidentCounts = MailItem::query()
-                        ->whereIn('status', ['submitted', 'pending_validation'])
-                        ->selectRaw("status, COUNT(*) as total")
-                        ->groupBy('status')
-                        ->pluck('total', 'status');
-        
-                    $stats['submitted'] = $presidentCounts->get('submitted', 0);
-                    $stats['pending_validation'] = $presidentCounts->get('pending_validation', 0);
-                } else {
-                    $stats['submitted'] = 0;
-                    $stats['pending_validation'] = 0;
-        }
-
-        // ===================================================================
-        // Règle pour 'assigned' et 'in_progress' (pour l'assigné)
-        // ===================================================================
+        // Initialisation de tous les compteurs à zéro
+        $stats = array_fill_keys(['indexed', 'submitted', 'assigned', 'in_progress', 'pending_validation', 'completed', 'archived'], 0);
         $employeeId = $user->target->id ?? null;
-        if ($employeeId) {
-            // On construit une requête de base pour trouver les courriers assignés à l'utilisateur.
-            $assignedMailsQuery = MailItem::whereHas('assignments', function ($assignmentQuery) use ($employeeId) {
-                $assignmentQuery->where(function ($q) use ($employeeId) {
-                    // a) L'utilisateur est directement assigné
-                    $q->whereHas('employees', function ($employeeQuery) use ($employeeId) {
-                        $employeeQuery->where('employees.id', $employeeId);
-                    })
-                    // b) OU l'utilisateur est responsable d'un département assigné
-                    ->orWhereHas('departments', function ($departmentQuery) use ($employeeId) {
-                        $departmentQuery->where('responsible_id', $employeeId);
-                    });
-                });
-            });
+        $isPresident = $user->hasAnyRole(['president', 'interim-president']);
 
-            // On compte les courriers assignés à l'utilisateur pour chaque statut.
-            $userCounts = (clone $assignedMailsQuery)
+        // ===================================================================
+        // Logique pour le Président (et intérim-président) : Vue globale de tous les statuts.
+        // ===================================================================
+        if ($isPresident) {
+            // 'indexed' représente le total de tous les courriers, visible par tous (y compris le président)
+            $stats['indexed'] = MailItem::count();
+
+            // Requête unique pour obtenir tous les statuts (sauf 'indexed') et leurs comptes pour le président
+            $allMailCounts = MailItem::query()
+                // On pourrait ajouter ->whereNotNull('status') si certains items n'ont pas de status
                 ->selectRaw("status, COUNT(*) as total")
                 ->groupBy('status')
                 ->pluck('total', 'status');
 
-            $stats['assigned'] = $userCounts->get('assigned', 0);
-            $stats['in_progress'] = $userCounts->get('in_progress', 0);
+            // Attribution des comptes globaux pour chaque statut au président
+            $stats['submitted'] = $allMailCounts->get('submitted', 0);
+            $stats['assigned'] = $allMailCounts->get('assigned', 0);
+            $stats['in_progress'] = $allMailCounts->get('in_progress', 0);
+            $stats['pending_validation'] = $allMailCounts->get('pending_validation', 0);
+            $stats['completed'] = $allMailCounts->get('completed', 0);
+            $stats['archived'] = $allMailCounts->get('archived', 0);
 
-        } else {
-            $stats['assigned'] = 0;
-            $stats['in_progress'] = 0;
         }
+        // ===================================================================
+        // Logique pour les Employés (non-présidents) : Vue restreinte par affectation.
+        // ===================================================================
+        else {
+            // 'indexed' est le total de tous les courriers, visible par tous.
+            $stats['indexed'] = MailItem::count();
 
-        // ===================================================================
-        // Règle additionnelle pour 'in_progress' : le président voit tout.
-        // ===================================================================
-        if ($user->hasAnyRole(['president', 'interim-president'])) {
-            // On écrase le compte personnel par le compte total.
-            $stats['in_progress'] = MailItem::where('status', 'in_progress')->count();
+            // Pour les employés, on calcule seulement si $employeeId est valide
+            if ($employeeId) {
+                // Requête de base pour trouver les courriers liés à l'utilisateur (créés ou assignés à lui/son département)
+                $employeeRelevantMailQuery = MailItem::query()
+                    ->where(function ($query) use ($user, $employeeId) {
+                        // Condition 1: Le courrier a été créé par l'utilisateur
+                        $query->where('created_by', $user->id)
+                            // Condition 2: OU l'utilisateur est directement assigné à ce courrier
+                            ->orWhereHas('assignments.employees', function ($q) use ($employeeId) {
+                                $q->where('employees.id', $employeeId);
+                            })
+                            // Condition 3: OU l'utilisateur est responsable d'un département auquel le courrier est assigné
+                            ->orWhereHas('assignments.departments', function ($q) use ($employeeId) {
+                                $q->where('responsible_id', $employeeId);
+                            });
+                            // ICI, il n'y a PAS de condition pour voir les courriers assignés à D'AUTRES employés
+                            // car la logique est explicitement "si ce n'est pas à lui, on ne compte pas".
+                    });
+
+                // Compter les courriers liés pour chaque statut pour l'employé
+                $employeeCounts = (clone $employeeRelevantMailQuery)
+                    ->selectRaw("status, COUNT(*) as total")
+                    ->groupBy('status')
+                    ->pluck('total', 'status');
+
+                // Attribution des comptes spécifiques à l'employé
+                $stats['submitted'] = $employeeCounts->get('submitted', 0);
+                $stats['assigned'] = $employeeCounts->get('assigned', 0);
+                $stats['in_progress'] = $employeeCounts->get('in_progress', 0);
+                $stats['pending_validation'] = $employeeCounts->get('pending_validation', 0);
+                $stats['completed'] = $employeeCounts->get('completed', 0);
+                $stats['archived'] = $employeeCounts->get('archived', 0);
+            }
         }
-
-        // ===================================================================
-        // Règle pour les statuts restants (completed, archived, etc.) :
-        // Visibles uniquement si l'utilisateur a créé ou a été assigné au courrier.
-        // ===================================================================
-        $finalCounts = MailItem::query()
-            ->where(function ($query) use ($user, $employeeId) {
-                // Le courrier a été créé par moi
-                $query->where('created_by', $user->id)
-                // OU m'a été assigné à un moment donné
-                ->orWhereHas('assignments.employees', function ($q) use ($employeeId) {
-                    $q->where('employees.id', $employeeId);
-                })
-                ->orWhereHas('assignments.departments', function ($q) use ($employeeId) {
-                    $q->where('responsible_id', $employeeId);
-                });
-            })
-            ->selectRaw("status, COUNT(*) as total")
-            ->groupBy('status')
-            ->pluck('total', 'status');
-
-        $stats['completed'] = $finalCounts->get('completed', 0);
-        $stats['archived'] = $finalCounts->get('archived', 0);
 
         return $stats;
     }
+
+    //l'ancien code
+    // public function getUserMailStats(): array
+    // {
+    //     $user = Auth::user();
+    //     // Si l'utilisateur n'est pas valide, on retourne des zéros.
+    //     if (!$user) {
+    //         return array_fill_keys(['indexed', 'submitted', 'assigned', 'in_progress', 'pending_validation', 'completed', 'archived'], 0);
+    //     }
+
+    //     $stats = [];
+
+    //     // ===================================================================
+    //     // Règle pour 'indexed' : visible par tous.
+    //     // ===================================================================
+    //     $stats['indexed'] = MailItem::count();
+
+    //     // ===================================================================
+    //     // Règle pour 'submitted' : visible uniquement par les présidents.
+    //     // ===================================================================
+    //     if ($user->hasAnyRole(['president', 'interim-president'])) {
+    //                 $presidentCounts = MailItem::query()
+    //                     ->whereIn('status', ['submitted', 'pending_validation'])
+    //                     ->selectRaw("status, COUNT(*) as total")
+    //                     ->groupBy('status')
+    //                     ->pluck('total', 'status');
+        
+    //                 $stats['submitted'] = $presidentCounts->get('submitted', 0);
+    //                 $stats['pending_validation'] = $presidentCounts->get('pending_validation', 0);
+    //             } else {
+    //                 $stats['submitted'] = 0;
+    //                 $stats['pending_validation'] = 0;
+
+    //     }
+
+    //     // ===================================================================
+    //     // Règle pour 'assigned' et 'in_progress' (pour l'assigné et le president.intérim Président)
+    //     // ===================================================================
+    //     $employeeId = $user->target->id ?? null;
+    //     if ($employeeId) {
+    //         // On construit une requête de base pour trouver les courriers assignés à l'utilisateur.
+    //         $assignedMailsQuery = MailItem::whereHas('assignments', function ($assignmentQuery) use ($employeeId) {
+    //             $assignmentQuery->where(function ($q) use ($employeeId) {
+    //                 // a) L'utilisateur est directement assigné
+    //                 $q->whereHas('employees', function ($employeeQuery) use ($employeeId) {
+    //                     $employeeQuery->where('employees.id', $employeeId);
+    //                 })
+    //                 // b) OU l'utilisateur est responsable d'un département assigné
+    //                 ->orWhereHas('departments', function ($departmentQuery) use ($employeeId) {
+    //                     $departmentQuery->where('responsible_id', $employeeId);
+    //                 });
+    //             });
+    //         });
+
+    //         // On compte les courriers assignés à l'utilisateur pour chaque statut.
+    //         $userCounts = (clone $assignedMailsQuery)
+    //             ->selectRaw("status, COUNT(*) as total")
+    //             ->groupBy('status')
+    //             ->pluck('total', 'status');
+
+    //         $stats['assigned'] = $userCounts->get('assigned', 0);
+    //         $stats['in_progress'] = $userCounts->get('in_progress', 0);
+
+    //     } else {
+    //         $stats['assigned'] = 0;
+    //         $stats['in_progress'] = 0;
+    //     }
+
+    //     // ===================================================================
+    //     // Règle additionnelle pour 'in_progress' : le président voit tout.
+    //     // ===================================================================
+    //     if ($user->hasAnyRole(['president', 'interim-president'])) {
+    //         // On écrase le compte personnel par le compte total.
+    //         $stats['in_progress'] = MailItem::where('status', 'in_progress')->count();
+    //     }
+
+    //     // ===================================================================
+    //     // Règle pour les statuts restants (completed, archived, etc.) :
+    //     // Visibles uniquement si l'utilisateur a créé ou a été assigné au courrier.
+    //     // ===================================================================
+    //     $finalCounts = MailItem::query()
+    //         ->where(function ($query) use ($user, $employeeId) {
+    //             // Le courrier a été créé par moi
+    //             $query->where('created_by', $user->id)
+    //             // OU m'a été assigné à un moment donné
+    //             ->orWhereHas('assignments.employees', function ($q) use ($employeeId) {
+    //                 $q->where('employees.id', $employeeId);
+    //             })
+    //             ->orWhereHas('assignments.departments', function ($q) use ($employeeId) {
+    //                 $q->where('responsible_id', $employeeId);
+    //             });
+    //         })
+    //         ->selectRaw("status, COUNT(*) as total")
+    //         ->groupBy('status')
+    //         ->pluck('total', 'status');
+
+    //     $stats['completed'] = $finalCounts->get('completed', 0);
+    //     $stats['archived'] = $finalCounts->get('archived', 0);
+
+    //     return $stats;
+    // }
+
+
+
+
 
 
 }

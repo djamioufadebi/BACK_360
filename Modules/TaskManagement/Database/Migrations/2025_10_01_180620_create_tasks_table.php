@@ -17,8 +17,6 @@ return new class extends Migration
             $table->id();
             $table->uuid('uuid')->unique();
 
-            $table->unsignedBigInteger('assignee_id')->nullable();
-            $table->foreign('assignee_id')->references('id')->on('users');
             $table->unsignedBigInteger('parent_id')->nullable()->constrained('tasks')->cascadeOnDelete();
             $table->string('name');
             $table->text('description')->nullable();

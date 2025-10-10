@@ -28,7 +28,7 @@ class AssigneeTaskRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'assignee_id' => 'required|array|min:1',
+            'assignee_id' => 'required|min:1',
             'assignee_id.*' => 'exists:users,id',
         ];
     }

@@ -41,7 +41,7 @@ class TaskPlanningRepository implements TaskPlanningInterface
         if(!$planning){
             throw new ModelNotFoundException('Planning non trouvé');
         }
-        return $planning->fresh(['owner', 'creator', 'editor', 'department', 'parent', 'sections', 'sections.tasks', 'sections.tasks.comments']);
+        return $planning->fresh(['owner', 'creator', 'editor', 'department', 'sections', 'sections.tasks', 'sections.tasks.comments']);
     }
 
     public function findById(int $id): ?TaskPlanning
@@ -50,7 +50,7 @@ class TaskPlanningRepository implements TaskPlanningInterface
         if(!$planning){
             throw new ModelNotFoundException('Planning non trouvé');
         }
-        return $planning->fresh(['owner', 'creator', 'editor', 'department', 'parent', 'sections', 'sections.tasks', 'sections.tasks.comments']);
+        return $planning->fresh(['owner', 'creator', 'editor', 'department', 'sections', 'sections.tasks', 'sections.tasks.comments']);
     }
 
     public function getDepartmentById(int $id): ?Department
