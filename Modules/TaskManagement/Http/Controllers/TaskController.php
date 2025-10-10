@@ -285,9 +285,8 @@ class TaskController extends Controller
      */
     public function myTasks(Request $request)
     {
-        $tasks = $this->taskService->myTasks($request); 
-
-        return successResponse('Mes tâches récupérées avec succès', TaskListResource::collection($tasks));
+        $tasks = $this->taskService->myTasks($request);
+        return successResponse('Mes tâches récupérées avec succès', TaskResource::collection($tasks));
     }
 
 

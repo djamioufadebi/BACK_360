@@ -2,16 +2,17 @@
 
 namespace Modules\TaskManagement\Services;
 
+use Illuminate\Support\Arr;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Mail;
 use Modules\TaskManagement\Entities\Task;
 use Modules\TaskManagement\Entities\Section;
+use Modules\TaskManagement\Services\SectionService; 
+use Modules\TaskManagement\Services\TaskPlanningService;
 use Modules\TaskManagement\Emails\TaskAssignedNotification;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Modules\TaskManagement\Repositories\Eloquent\TaskRepository;
-use Modules\TaskManagement\Services\TaskPlanningService;
-use Modules\TaskManagement\Services\SectionService; 
 
 class TaskService 
 {
@@ -78,6 +79,36 @@ class TaskService
         }
     }
 
+    // public function insertAll(array $data)
+    // {
+    //     return DB::transaction(function () use ($data) {
+    //         // 1. Créer le planning
+    //         $planning = $this->taskPlanningService->createPlanning($data['planning']);
+
+    //         // 2. Créer les sections et leurs tâches
+    //         foreach ($data['sections'] as $sectionData) {
+    //             $section = $this->sectionService->createSection($planning, $sectionData);
+
+    //             // Si la section contient des tâches
+    //             if (isset($sectionData['tasks']) && is_array($sectionData['tasks'])) {
+    //                  // Récupérer les IDs des assignés (qui sont des IDs d'utilisateurs ici)
+    //                  $assigneeUserIds = $sectionData['assignee_ids'] ?? [];
+    //                 foreach ($sectionData['tasks'] as $taskData) {
+    //                     $task = $this->createTask($taskData, $section);
+    //                     if (!empty($assigneeUserIds)) {
+    //                         //au lieu de assignee_ids, on met assignee_id pour chaque : le assigneeTask attend de assignee_id dans le repository
+    //                         $this->assigneeTask($task, $assigneeUserIds);
+    //                     }
+    //                 }
+    //             }
+
+    //         }
+
+    //         return $planning->fresh(['sections.tasks.assignees', 'creator', 'editor', 'sections.tasks.assignees.parent', 'sections.tasks.parent', 'sections.tasks.subtasks', 'sections.tasks.blockingTasks', 'sections.tasks.blockedTasks', 'sections.tasks.comments', 'sections.tasks.taskTags']);
+
+    //     });
+    // }
+
     public function insertAll(array $data)
     {
         return DB::transaction(function () use ($data) {
@@ -90,21 +121,34 @@ class TaskService
 
                 // Si la section contient des tâches
                 if (isset($sectionData['tasks']) && is_array($sectionData['tasks'])) {
-                     // Récupérer les IDs des assignés (qui sont des IDs d'utilisateurs ici)
-                     $assigneeUserIds = $sectionData['assignee_ids'] ?? [];
                     foreach ($sectionData['tasks'] as $taskData) {
-                        $task = $this->createTask($taskData, $section);
+ 
+                        $taskDataForCreation = Arr::except($taskData, ['assignee_ids']);
+
+                        $task = $this->createTask($taskDataForCreation, $section); 
+
+                        $assigneeUserIds = $taskData['assignee_ids'] ?? [];
+                        
                         if (!empty($assigneeUserIds)) {
-                            //au lieu de assignee_ids, on met assignee_id pour chaque : le assigneeTask attend de assignee_id dans le repository
-                            $this->assigneeTask($task, $assigneeUserIds);
+                            
+                            $assigneeDataForTask = ['assignee_id' => $assigneeUserIds];
+                            
+                            $this->assigneeTask($task, $assigneeDataForTask);
                         }
                     }
                 }
-
             }
-
-            return $planning->fresh(['sections.tasks.assignees', 'creator', 'editor', 'sections.tasks.assignees.parent', 'sections.tasks.parent', 'sections.tasks.subtasks', 'sections.tasks.blockingTasks', 'sections.tasks.blockedTasks', 'sections.tasks.comments', 'sections.tasks.taskTags']);
-
+            return $planning->fresh([
+                'sections.tasks.assignees', 
+                'creator', 
+                'editor', 
+                'sections.tasks.parent', 
+                'sections.tasks.subtasks', 
+                'sections.tasks.blockingTasks', 
+                'sections.tasks.blockedTasks', 
+                'sections.tasks.comments', 
+                'sections.tasks.taskTags'
+            ]);
         });
     }
 
