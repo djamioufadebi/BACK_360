@@ -43,7 +43,7 @@ class StoreCategoryRequest extends FormRequest
             'description' => 'nullable|string',
             'product_type' => 'required|string',
             'is_in_catalog' => 'nullable|boolean',
-            'image' => 'nullable|file|image|max:10240',
+            'image' => 'nullable',
             'icon' => 'nullable',
             'parent_id' => 'nullable|integer|exists:categories,id',
         ];
