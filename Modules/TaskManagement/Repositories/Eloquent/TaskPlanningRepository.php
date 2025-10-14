@@ -17,7 +17,13 @@ class TaskPlanningRepository implements TaskPlanningInterface
     use DynamicQueryTrait;
     public function all(Request $request) : AnonymousResourceCollection
     {
-        $query = TaskPlanning::with('sections', 'sections.tasks', 'sections.tasks.comments');
+        $query = TaskPlanning::with('sections', 'sections.tasks', 'sections.tasks.comments', 'sections.tasks.parent', 
+            'sections.tasks.assignees', 
+            'sections.tasks.subtasks', 
+            'sections.tasks.blockingTasks', 
+            'sections.tasks.blockedTasks', 
+            'sections.tasks.comments', 
+            'sections.tasks.taskTags');
 
         $searchableColumns = [
             'name',

@@ -1,4 +1,4 @@
-@extends('pdf.layouts.master')
+@extends('pdf.Layout.master')
 
 @section('title', 'Rapport de Plannings et Tâches - INOV\'2B')
 

@@ -6,6 +6,7 @@ use Barryvdh\DomPDF\Facade\Pdf;
 use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Database\Eloquent\Relations\Relation; // <-- Garder cet import
 use Modules\TaskManagement\Entities\TaskPlanning;
 use Modules\TaskManagement\Repositories\Eloquent\TaskRepository;
 use Modules\AccessManagement\Repositories\Eloquent\UserRepository;
@@ -30,15 +31,21 @@ class ReportService
         // 1. Récupération des données selon les filtres
         $plannings = $this->getFilteredPlannings($filters);
 
+        // NOUVEAU: Calcul du score et de l'appréciation
+        $executionScore = $this->calculateOverallExecutionScore($plannings);
+        $appreciation = $this->getAppreciationFromScore($executionScore);
+
         // 2. Préparation des données pour la vue PDF
         $data = [
             'title' => 'Rapport de Plannings et Tâches - INOV\'2B',
             'date' => Carbon::now()->format('d/m/Y H:i'),
-            'filters' => $filters, // Utile pour afficher les filtres appliqués dans le rapport
-            'plannings' => $plannings, // Collection de TaskPlanning avec leurs relations pré-chargées et filtrées
+            'filters' => $filters,
+            'plannings' => $plannings,
+            'executionScore' => $executionScore, // Ajouté aux données
+            'appreciation' => $appreciation,     // Ajouté aux données
         ];
 
-        $pdf = Pdf::loadView('taskmanagement::reports.planning_report', $data);
+        $pdf = Pdf::loadView('taskmanagement::reports.plannings_report', $data);
         $pdf->setPaper('a4', 'landscape');
         $pdf->setOptions(['defaultFont' => 'sans-serif']);
 
@@ -59,7 +66,7 @@ class ReportService
     {
         $query = TaskPlanning::query();
 
-        $query->with(['creator', 'editor', 'department']);
+        $query->with(['creator', 'editor', 'department', 'owner', 'sections', 'sections.tasks', 'sections.tasks.assignees', 'sections.tasks.creator', 'sections.tasks.editor', 'sections.tasks.taskTags', 'sections.tasks.comments', 'sections.tasks.comments.creator', 'sections.tasks.subtasks', 'sections.tasks.blockingTasks', 'sections.tasks.blockedTasks']);
 
         if (isset($filters['planning_id'])) {
             $query->where('id', $filters['planning_id']);
@@ -73,28 +80,22 @@ class ReportService
 
         // 3. Pré-filtrer les sections et leurs tâches via des contraintes d'Eager Loading
         $query->with(['sections' => function ($sectionQuery) use ($filters) {
-            // S'assurer que les sections chargées contiennent des tâches qui correspondent aux critères
+            
             $sectionQuery->whereHas('tasks', function (Builder $taskQuery) use ($filters) {
                 $this->applyTaskFilters($taskQuery, $filters);
             });
 
-            // Charger les tâches de ces sections, en appliquant à nouveau les filtres
-            // C'est important pour que la collection `tasks` de chaque `section` soit déjà filtrée.
-            $sectionQuery->with(['tasks' => function (Builder $taskQuery) use ($filters) {
-                $this->applyTaskFilters($taskQuery, $filters); // Appliquer les filtres de tâches
+            $sectionQuery->with(['tasks' => function ($taskQuery) use ($filters) { 
+                $this->applyTaskFilters($taskQuery, $filters); 
 
-                // Appliquer le tri au niveau des tâches
                 $taskQuery->orderBy($filters['sort_by'] ?? 'created_at', $filters['sort_direction'] ?? 'asc');
 
-                // Charger les relations spécifiques aux tâches
                 $taskQuery->with([
-                    'assignees.employee', 
+                    'assignees', 
                     'creator',
                     'editor',
                     'taskTags',
                 ]);
-
-                // Relations conditionnelles basées sur les filtres d'inclusion
                 if ($filters['include_comments'] ?? false) {
                     // Charger les commentaires et leur créateur
                     $taskQuery->with('comments.creator'); 
@@ -116,10 +117,12 @@ class ReportService
         }]);
 
         // 4. S'assurer que le planning lui-même a au moins une section qui contient des tâches filtrées
+        // Ici, $sectionQuery est un Builder
         $query->whereHas('sections', function (Builder $sectionQuery) use ($filters) {
             if (isset($filters['section_id'])) {
                 $sectionQuery->where('id', $filters['section_id']);
             }
+            // Ici, $taskQuery est un Builder
             $sectionQuery->whereHas('tasks', function (Builder $taskQuery) use ($filters) {
                 $this->applyTaskFilters($taskQuery, $filters);
             });
@@ -129,14 +132,7 @@ class ReportService
         return $query->get();
     }
 
-    /**
-     * Méthode privée pour appliquer les filtres communs sur les tâches de manière centralisée.
-     *
-     * @param \Illuminate\Database\Eloquent\Builder $taskQuery Le builder de requête pour les tâches.
-     * @param array $filters Les critères de filtrage.
-     * @return void
-     */
-    private function applyTaskFilters(Builder $taskQuery, array $filters): void
+    private function applyTaskFilters(Builder|Relation $taskQuery, array $filters): void // <-- MODIFICATION CRUCIALE ICI (Union Type)
     {
         if (isset($filters['status']) && is_array($filters['status']) && !empty($filters['status'])) {
             $taskQuery->whereIn('status', $filters['status']);
@@ -163,6 +159,69 @@ class ReportService
         }
         if (isset($filters['end_date']) && !isset($filters['planning_id'])) {
             $taskQuery->whereDate('due_on', '<=', $filters['end_date']);
+        }
+    }
+
+    /**
+     * Calcule le score global d'exécution des tâches sur tous les plannings filtrés.
+     *
+     * C'est ici que vous définirez votre logique de calcul du score.
+     * Par exemple : (tâches complétées / total tâches) * 100
+     * ou une pondération par priorité, respect des délais, etc.
+     *
+     * @param Collection $plannings La collection des TaskPlanning filtrés.
+     * @return int Le score d'exécution en pourcentage (0-100).
+     */
+    private function calculateOverallExecutionScore(Collection $plannings): int
+    {
+        $totalTasks = 0;
+        $completedTasks = 0;
+        $delayedTasks = 0; // Si vous voulez pénaliser les tâches en retard
+
+        foreach ($plannings as $planning) {
+            foreach ($planning->sections as $section) {
+                foreach ($section->tasks as $task) {
+                    $totalTasks++;
+                    if ($task->status === 'completed') {
+                        $completedTasks++;
+                    }
+                    // Vous pouvez ajouter d'autres logiques, par exemple pour les tâches en retard
+                    if ($task->status !== 'completed' && $task->due_on && $task->due_on->isPast()) {
+                        $delayedTasks++;
+                    }
+                }
+            }
+        }
+
+        if ($totalTasks === 0) {
+            return 100; // Pas de tâches, score parfait
+        }
+
+        // Exemple de calcul simple : pourcentage de tâches complétées
+        // Vous pouvez complexifier cela avec des pénalités pour les retards, la priorité, etc.
+        $score = ($completedTasks / $totalTasks) * 100;
+
+        return (int) round($score);
+    }
+
+    /**
+     * Détermine l'appréciation textuelle basée sur le score d'exécution.
+     *
+     * @param int $score Le score d'exécution.
+     * @return string L'appréciation correspondante.
+     */
+    private function getAppreciationFromScore(int $score): string
+    {
+        if ($score >= 90) {
+            return 'Excellent ! Objectifs largement atteints.';
+        } elseif ($score >= 70) {
+            return 'Très bon. La plupart des objectifs ont été réalisés.';
+        } elseif ($score >= 50) {
+            return 'Satisfaisant. Des améliorations sont possibles.';
+        } elseif ($score >= 25) {
+            return 'Faible. Nécessite une attention particulière.';
+        } else {
+            return 'Critique. Une révision urgente est requise.';
         }
     }
 }

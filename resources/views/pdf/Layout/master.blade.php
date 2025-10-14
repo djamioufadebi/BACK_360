@@ -5,24 +5,24 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>@yield('title', 'Document PDF INOV\'2B')</title>
     <style>
-        /* Styles globaux pour le PDF */
+       
         body {
-            font-family: 'DejaVu Sans', sans-serif; /* Important pour les accents */
+            font-family: 'DejaVu Sans', sans-serif;
             font-size: 10px;
             margin: 0;
             padding: 0;
             color: #333;
             position: relative;
-            min-height: 100vh; /* Permet au footer de se positionner en bas */
+            min-height: 100vh;
         }
         .page {
             box-sizing: border-box;
-            padding: 120px 40px 80px 40px; /* Padding pour laisser la place à l'en-tête et au pied de page */
-            min-height: 100vh; /* Important pour chaque page */
-            page-break-after: always; /* Force une nouvelle page pour chaque .page, ou utilisez pour les sections de contenu */
+            padding: 120px 40px 80px 40px;
+            min-height: 100vh;
+            page-break-after: always;
         }
         .page:last-of-type {
-            page-break-after: avoid; /* Pas de saut de page après le dernier élément */
+            page-break-after: avoid;
         }
 
         /* En-tête */
@@ -165,22 +165,103 @@
             color: #777;
             margin-top: 10px;
         }
+
+        /* Pied de page */
+        .footer-pdf {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            height: 80px; /* Hauteur suffisante pour le contenu */
+            padding: 10px 40px;
+            background-color: #0056b3; /* Fond bleu */
+            color: #fff; /* Texte blanc */
+            font-size: 8px;
+            z-index: 1000;
+        }
+        .footer-pdf .footer-content-wrapper {
+            display: flex; /* Active Flexbox */
+            justify-content: space-between; /* Place un bloc à gauche et l'autre à droite */
+            align-items: center; /* Centre les blocs verticalement */
+            width: 100%;
+            height: 100%;
+        }
+
+        /* Styles pour les blocs gauche et droite */
+        .footer-block {
+            display: flex;
+            flex-direction: column; /* Les éléments à l'intérieur de chaque bloc s'empilent verticalement */
+            justify-content: center; /* Centre le contenu verticalement dans le bloc */
+        }
+        .footer-left-block {
+            align-items: flex-start; /* Aligne le texte du bloc de gauche à gauche */
+        }
+        .footer-right-block {
+            align-items: flex-end; /* Aligne le texte du bloc de droite à droite */
+            text-align: right; /* Assure que le texte est bien aligné à droite */
+        }
+        
+        /* Styles pour les éléments de contact (bloc de gauche) */
+        .contact-item {
+            display: flex;
+            align-items: center; /* Aligne l'icône et le texte verticalement */
+            margin-bottom: 5px; /* Espace entre la ligne de téléphone et d'email */
+        }
+        .contact-item:last-child {
+            margin-bottom: 0;
+        }
+        .contact-icon {
+            height: 12px; /* Taille des icônes de contact */
+            margin-right: 8px; /* Espace entre l'icône et le texte */
+            object-fit: contain;
+        }
+
+        /* Styles pour les paragraphes et labels */
+        .footer-pdf p {
+            margin: 2px 0;
+            line-height: 1.2;
+            color: #fff;
+        }
+        .footer-pdf .footer-label,
+        .footer-pdf .footer-separator {
+            font-weight: normal;
+            font-size: 9px;
+        }
+        .footer-pdf .address-line {
+            font-style: italic;
+            font-size: 9px;
+        }
+        .footer-pdf .copyright-line {
+            font-size: 7px;
+            color: #ccc;
+            margin-top: 5px;
+        }
+
+        /* Styles pour la numérotation des pages */
+        .page-number-info {
+            position: absolute;
+            left: 50%; /* Centre horizontalement */
+            transform: translateX(-50%); /* Ajustement fin pour un centrage parfait */
+            bottom: 5px;
+            font-size: 8px;
+            color: #fff;
+        }
+
+
     </style>
 </head>
 <body>
-    {{-- En-tête fixe --}}
+
     <div class="header-pdf">
         @include('pdf.partials.header', ['report_date' => $report_date ?? date('d F Y')])
     </div>
 
-    {{-- Contenu du document, chaque section de contenu doit être dans un .page --}}
     <div class="page">
         @yield('content')
     </div>
 
-    {{-- Pied de page fixe --}}
     <div class="footer-pdf">
         @include('pdf.partials.footer')
     </div>
 </body>
-</html>
+</html> 

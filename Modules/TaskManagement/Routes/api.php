@@ -48,6 +48,6 @@ Route::prefix('v1')->middleware('auth:api')->group(function () {
     Route::resource('tasks.comments', TaskCommentController::class)
         ->only(['index', 'store', 'update', 'destroy']);
 
-    Route::post('reports/planning-tasks', [ReportController::class, 'generatePlanningReport']); 
+    Route::get('reports/planning-tasks', [ReportController::class, 'generatePlanningReport']); 
 
 });

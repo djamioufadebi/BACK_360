@@ -38,8 +38,8 @@ class TaskPlanningController extends Controller
      */
     public function index(Request $request)
     {
-        $sections = $this->task_planning_service->getAllPanning($request);
-        return successResponse('Liste des plannings et projets', TaskPlanningListResource::collection($sections));
+        $planning = $this->task_planning_service->getAllPanning($request);
+        return successResponse('Liste des plannings et projets', TaskPlanningResource::collection($planning));
     }
 
     /**
