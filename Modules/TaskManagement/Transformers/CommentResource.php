@@ -19,9 +19,9 @@ class CommentResource extends JsonResource
             'uuid' => $this->uuid,
             'body' => $this->body,
             'created_at' => $this->created_at?->format('Y-m-d H:i:s'),
-            //'updated_at' => $this->updated_at?->format('Y-m-d H:i:s'),
+            'updated_at' => $this->updated_at?->format('Y-m-d H:i:s'),
             'created_by' => new UserResource($this->whenLoaded('creator')),
-            //'updated_by' => new UserResource($this->whenLoaded('editor')),
+            'updated_by' => new UserResource($this->whenLoaded('editor')),
         ];
     }
 }

@@ -21,7 +21,7 @@ class TaskResource extends JsonResource
             'uuid' => $this->uuid,
             'name' => $this->name,
             'description' => $this->description,
-            'due_on' => $this->due_on?->format('Y-m-d'),
+            'due_on' => $this->due_on?->format('Y-m-d H:i:s'),
             'is_completed' => $this->is_completed,
             'completed_at' => $this->completed_at?->format('Y-m-d H:i:s'),
             'priority' => $this->priority,

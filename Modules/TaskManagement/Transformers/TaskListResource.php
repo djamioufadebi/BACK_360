@@ -22,9 +22,9 @@ class TaskListResource extends JsonResource
             
             'assignees' => UserResource::collection($this->whenLoaded('assignees')),
             
-            'due_on' => $this->due_on,
+            'due_on' => $this->due_on?->format('Y-m-d H:i:s'),
             'is_completed' => $this->is_completed,
-            'completed_at' => $this->completed_at,
+            'completed_at' => $this->completed_at?->format('Y-m-d H:i:s'),
             'priority' => $this->priority,
             'order' => $this->order,
             'parent_id' => $this->parent_id,

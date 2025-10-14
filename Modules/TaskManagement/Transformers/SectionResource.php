@@ -2,8 +2,9 @@
 
 namespace Modules\TaskManagement\Transformers;
 
-use Modules\AccessManagement\Transformers\UserResource;
 use Illuminate\Http\Resources\Json\JsonResource;
+use Modules\TaskManagement\Transformers\TaskResource;
+use Modules\AccessManagement\Transformers\UserResource;
 
 class SectionResource extends JsonResource
 {
@@ -27,6 +28,7 @@ class SectionResource extends JsonResource
             'completed_at' => $this->completed_at?->format('Y-m-d H:i:s'),
            'created_at' => $this->created_at?->format('Y-m-d H:i:s'),
             'updated_at' => $this->updated_at?->format('Y-m-d H:i:s'),
+            'tasks' => TaskResource::collection($this->whenLoaded('tasks')),
             'created_by' => new UserResource($this->whenLoaded('creator')),
             'updated_by' => new UserResource($this->whenLoaded('editor')),
         ];

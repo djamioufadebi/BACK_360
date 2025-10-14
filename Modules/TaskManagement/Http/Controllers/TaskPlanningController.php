@@ -98,8 +98,9 @@ class TaskPlanningController extends Controller
      */
     public function show(TaskPlanning $planning)
     {
-        $section = $this->task_planning_service->getPlanningById($planning->id);
-        return successResponse('Planning récupéré avec succès', new TaskPlanningResource($section));
+        $planning = $this->task_planning_service->getPlanningById($planning->id);
+
+        return successResponse('Planning récupéré avec succès', new TaskPlanningResource($planning));
     }
     /**
      * Mettre à jour un planning

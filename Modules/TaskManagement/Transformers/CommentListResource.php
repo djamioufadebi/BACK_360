@@ -18,8 +18,8 @@ class CommentListResource extends JsonResource
         return [
             'uuid' => $this->uuid,
             'body' => $this->body,
-            'created_at' => $this->created_at,
-            'updated_at' => $this->updated_at,
+            'created_at' => $this->created_at?->format('Y-m-d H:i:s'),
+            'updated_at' => $this->updated_at?->format('Y-m-d H:i:s'),
             'creator' => new UserResource($this->creator),
             
         ];

@@ -3,6 +3,7 @@
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 use Modules\TaskManagement\Http\Controllers\TaskController;
+use Modules\TaskManagement\Http\Controllers\ReportController;
 use Modules\TaskManagement\Http\Controllers\CommentController;
 use Modules\TaskManagement\Http\Controllers\SectionController;
 use Modules\TaskManagement\Http\Controllers\TaskCommentController;
@@ -46,4 +47,7 @@ Route::prefix('v1')->middleware('auth:api')->group(function () {
 
     Route::resource('tasks.comments', TaskCommentController::class)
         ->only(['index', 'store', 'update', 'destroy']);
+
+    Route::post('reports/planning-tasks', [ReportController::class, 'generatePlanningReport']); 
+
 });

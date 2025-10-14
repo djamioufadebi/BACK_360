@@ -69,7 +69,7 @@ class TaskPlanningRepository implements TaskPlanningInterface
             'creator', 
             'editor', 
             'department', 
-            'sections', 
+            'sections',
             'sections.tasks', 
             'sections.tasks.comments', 
             'sections.tasks.parent', 
