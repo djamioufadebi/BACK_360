@@ -1,6 +1,8 @@
 <?php
 
 use Illuminate\Support\Facades\Route;
+use App\Modules\TaskManagement\Http\Controllers\TaskPlanningController;
+use Modules\AccessManagement\Http\Controllers\AccessManagementController;
 
 /*
 |--------------------------------------------------------------------------
@@ -14,6 +16,4 @@ use Illuminate\Support\Facades\Route;
 */
 
 //
-Route::get('/', function () {
-    return view('welcome');
-});
+Route::get('/pdf', [AccessManagementController::class, 'generatePdf']);

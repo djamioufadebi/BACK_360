@@ -1,9 +1,78 @@
 @extends('pdf.Layout.master')
 
-@section('title', 'Rapport de Plannings et Tâches - INOV\'2B')
+@section('pdf-title', 'Rapport de Plannings et Tâches - INOV\'2B')
 
-@section('content')
-    <h1>Rapport de la période : du {{ $filters['start_date'] ?? 'N/A' }} au {{ $filters['end_date'] ?? 'N/A' }}</h1>
+@push('pdf-styles')
+<style>
+    /* Styles spécifiques pour le rapport de planning */
+    main .report-section {
+        margin-bottom: 25px;
+        page-break-inside: avoid; /* Évite de couper une section en deux pages */
+    }
+    main h1, main h2, main h3, main h4 {
+        color: #0056b3;
+    }
+    main h1 { font-size: 16px; border-bottom: 1px solid #eee; padding-bottom: 5px; }
+    main h2 { font-size: 14px; color: #007bff; }
+
+    main table {
+        width: 100%;
+        border-collapse: collapse;
+        margin-top: 10px;
+        font-size: 9px;
+    }
+    main th, main td {
+        border: 1px solid #dee2e6;
+        padding: 6px 8px;
+        text-align: left;
+    }
+    main th {
+        background-color: #f0f8ff;
+        color: #0056b3;
+        font-weight: bold;
+    }
+    
+    /* Couleurs pour les statuts des tâches */
+    main .status-Terminé, main .status-Completed { background-color: #d4edda; color: #155724; }
+    main .status-En_cours { background-color: #fff3cd; color: #856404; }
+    main .status-En_retard { background-color: #f8d7da; color: #721c24; }
+    main .status-À_faire, main .status-Pending { background-color: #e2e6ea; color: #383d41; }
+
+    main .score-box {
+        background-color: #0056b3;
+        color: #fff;
+        padding: 10px;
+        margin-top: 20px;
+        font-size: 11px;
+        font-weight: bold;
+        text-align: center;
+    }
+    main .observation-box {
+        background-color: #e7f0fa;
+        border: 1px solid #b8daff;
+        padding: 10px;
+        margin-top: 15px;
+        font-size: 10px;
+    }
+    main .note {
+        font-style: italic;
+        color: #777;
+        margin-top: 5px;
+    }
+    main .page-break {
+        page-break-after: always; /* Force un saut de page */
+    }
+</style>
+@endpush
+
+@section('pdf-content')
+
+
+    <h1>Rapport de plannings et tâches
+        @if (isset($filters['start_date']) && isset($filters['end_date']))
+            de la période du {{ $filters['start_date'] }} au {{ $filters['end_date'] }}
+        @endif
+    </h1>
 
     @forelse ($plannings as $planning)
         <div class="report-section">
@@ -35,7 +104,7 @@
                                     <td>{{ $task->due_on?->format('d/m/Y') ?? 'N/A' }}</td>
                                     <td>
                                         @forelse ($task->assignees as $assignee)
-                                            {{ $assignee->employee->full_name ?? $assignee->full_name }}{{ !$loop->last ? ', ' : '' }}
+                                            {{ $assignee->employee->first_name ?? $assignee->first_name }} {{ $assignee->employee->last_name ?? $assignee->last_name }}{{ !$loop->last ? ', ' : '' }}
                                         @empty
                                             N/A
                                         @endforelse
@@ -49,8 +118,7 @@
                             @endforelse
                         </tbody>
                     </table>
-                @else {{-- report_type === 'summary' --}}
-                    {{-- Vous pouvez avoir un affichage plus concis ici pour le mode résumé --}}
+                @else 
                     <h4>Résumé des tâches de la section {{ $section->name }} :</h4>
                     <ul>
                         @foreach ($section->tasks as $task)
@@ -59,8 +127,7 @@
                     </ul>
                 @endif
                 
-                {{-- Si vous voulez un saut de page après chaque section très longue, vous pouvez l'ajouter ici --}}
-                {{-- <div class="page-break"></div> --}}
+                <div class="page-break"></div>
 
             @empty
                 <p class="note">Aucune section trouvée pour ce planning selon les critères.</p>
@@ -68,24 +135,20 @@
         </div>
 
         @if (!$loop->last)
-            {{-- Ajoutez une page-break entre les plannings si souhaité --}}
             <div class="page-break"></div>
         @endif
     @empty
         <p>Aucun planning trouvé selon les critères spécifiés.</p>
     @endforelse
 
-    {{-- Score d'exécution et Appréciation --}}
-    {{-- Vous devrez calculer ces valeurs dans le ReportService et les passer à la vue --}}
-    {{-- Pour l'exemple, j'utilise des valeurs statiques --}}
     @php
         $executionScore = $plannings->sum(function($planning) {
             return $planning->sections->sum(function($section) {
                 return $section->tasks->avg(fn($task) => $task->status === 'completed' ? 100 : 0);
             });
-        }) / $plannings->count(); // Calcul très simplifié, à adapter
+        }) / $plannings->count();
 
-        $appreciation = 'Faible'; // Logique à implémenter
+        $appreciation = 'Faible';
         if ($executionScore >= 80) $appreciation = 'Excellent';
         elseif ($executionScore >= 60) $appreciation = 'Bon';
         elseif ($executionScore >= 40) $appreciation = 'Moyen';
@@ -93,13 +156,12 @@
     @endphp
 
     <div class="score-box">
-        Score d'exécution : {{ round($executionScore, 2) }}% // Appréciation : {{ $appreciation }}
+        Score d'exécution : {{ round($executionScore, 2) }}% Appréciation : {{ $appreciation }}
     </div>
 
     <div class="observation-box">
         <strong>Observation globale :</strong>
         <p>
-            {{-- Mettez ici une observation générale générée ou passée par le service --}}
             Ce rapport présente un aperçu des plannings et tâches pour la période sélectionnée.
             Veuillez noter que le score d'exécution est une moyenne simplifiée et devrait être affiné avec une logique métier plus robuste.
         </p>

@@ -31,7 +31,7 @@ class TaskPlanningController extends Controller
      * @queryParam department_uuid le uuid du département. Example: "550e8400-e29b-41d4-a716-446655440000"
      * @response 200 scenario=success {
      *     "data": [
-     *         {"id": 1, "name": "Dossier test", ...},
+     *         {"id": 1, "name": "Planning test", ...},
      *         ...
      *     ]
      * }
@@ -65,7 +65,7 @@ class TaskPlanningController extends Controller
      * @response 201 scenario=success {
      *     "data": {
      *         "id": 1,
-     *         "name": "Section test",
+     *         "name": "Planning test",
      *         "created_at": "2025-08-12T09:00:00Z",
      *         "updated_at": "2025-08-12T09:00:00Z"
      *     }
@@ -85,12 +85,12 @@ class TaskPlanningController extends Controller
      * Récupère un planning par son uuid.
      *
      * @authenticated
-     * @queryParam uuid le uuid de la section. Example: "550e8400-e29b-41d4-a716-446655440000"
+     * @queryParam uuid le uuid du planning. Example: "550e8400-e29b-41d4-a716-446655440000"
      * 
      * @response 200 scenario=success {
      *     "data": {
      *         "id": 1,
-     *         "name": "Section test",
+     *         "name": "Planning test",
      *         "created_at": "2025-08-12T09:00:00Z",
      *         "updated_at": "2025-08-12T09:00:00Z"
      *     }
@@ -102,6 +102,7 @@ class TaskPlanningController extends Controller
 
         return successResponse('Planning récupéré avec succès', new TaskPlanningResource($planning));
     }
+
     /**
      * Mettre à jour un planning
      * @urlParam planning string required L'UUID du planning.
@@ -124,7 +125,7 @@ class TaskPlanningController extends Controller
      * @response 200 scenario=success {
      *     "data": {
      *         "id": 1,
-     *         "name": "Section test",
+     *         "name": "Planning test",
      *         "created_at": "2025-08-12T09:00:00Z",
      *         "updated_at": "2025-08-12T09:00:00Z"
      *     }
@@ -135,6 +136,7 @@ class TaskPlanningController extends Controller
         $section = $this->task_planning_service->updatePlanning($planning, $request->validated());
         return successResponse('Planning mise à jour avec succès', new TaskPlanningListResource($section));
     }
+
 
      /**
      * Supprimer un planning
@@ -150,4 +152,5 @@ class TaskPlanningController extends Controller
         $this->task_planning_service->deletePlanning($planning);
         return successResponse('Planning supprimé avec succès');
     }
+    
 }
