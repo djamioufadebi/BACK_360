@@ -42,6 +42,9 @@ Route::prefix('v1')->middleware('auth:api')->group(function () {
     //mes tâches qui me sont assignées
     Route::get('my-tasks', [TaskController::class, 'myTasks']);
 
+    // Nouvelle route pour les statistiques de tâches
+    Route::get('tasks-stats', [TaskController::class, 'getTasksStats']); 
+
     //endpoints pour enregsitrer tous ensemble : plannings, sections, tasks
     Route::post('/task-plannings/insert-all', [TaskController::class, 'insertAll']);
 

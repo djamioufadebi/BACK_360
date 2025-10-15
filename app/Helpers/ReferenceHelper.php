@@ -43,3 +43,20 @@ if (!function_exists('generate_reference_code')) {
         return $prefix . $paddedNumber . $suffix;
     }
 }
+
+if (!function_exists('imageToBase64')) {
+ 
+    function imageToBase64(string $path): string
+    {
+        $fullPath = public_path($path);
+
+        if (!file_exists($fullPath)) {
+            return ''; 
+        }
+
+        $type = pathinfo($fullPath, PATHINFO_EXTENSION);
+        $data = file_get_contents($fullPath);
+
+        return 'data:image/' . $type . ';base64,' . base64_encode($data);
+    }
+}

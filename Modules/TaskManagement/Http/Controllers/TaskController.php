@@ -290,5 +290,58 @@ class TaskController extends Controller
     }
 
 
+     /**
+     * @group Tâches
+     * @queryParam department_id int ID du département pour filtrer les stats. Example: 1
+     * @queryParam user_id int ID de l'utilisateur pour filtrer les stats. Example: 1
+     * @queryParam planning_id int ID du planning pour filtrer les stats. Example: 1
+     *
+     * Récupère des statistiques et les dernières tâches.
+     *
+     * Retourne le nombre total de tâches, le décompte des tâches par statut,
+     * et la liste des 5 dernières tâches créées (ou filtrées).
+     *
+     * @authenticated
+     *
+     * @response 200 {
+     * "total_tasks": 250,
+     * "tasks_by_status": {
+     * "pending": 100,
+     * "in_progress": 70,
+     * "completed": 80,
+     * "archived": 0
+     * },
+     * "latest_tasks": [
+     * {
+     * "id": 101,
+     * "name": "Dernière tâche 1",
+     * "status": "pending",
+     * "created_at": "2023-11-20T10:00:00.000000Z"
+     * },
+     * {
+     * "id": 100,
+     * "name": "Dernière tâche 2",
+     * "status": "completed",
+     * "created_at": "2023-11-19T15:30:00.000000Z"
+     * }
+     * ]
+     * }
+     */
+    public function getTasksStats(Request $request)
+    {
+        // On récupère les filtres passés dans l'URL
+        $filters = $request->only([
+            'department_id',
+            'user_id', // Si vous voulez filtrer par le créateur ou l'assigné
+            'planning_id'
+        ]);
+        
+        // Délègue la logique de récupération au service
+        $stats = $this->taskService->getTasksStats($filters);
+
+        return response()->json($stats);
+    }
+
+
 
 }

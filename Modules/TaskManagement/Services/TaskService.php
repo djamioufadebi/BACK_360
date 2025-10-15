@@ -158,4 +158,9 @@ class TaskService
         return $this->taskRepository->myTasks($request);
     }
 
+    public function getTasksStats($filters)
+    {
+        return $this->taskRepository->getTasksStatisticsAndLatest($filters);
+    }
+
 }

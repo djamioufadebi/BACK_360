@@ -49,6 +49,7 @@ class ReportController extends Controller
      */
     public function generatePlanningReport(GenerateReportRequest $request)
     {
+        
         $pdf = $this->reportService->generatePlanningReport($request->validated());
 
         $filename = 'rapport-plannings-' . now()->format('Y-m-d_H-i-s') . '.pdf';
