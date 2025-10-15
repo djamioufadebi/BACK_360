@@ -111,12 +111,14 @@ class TaskRepository implements TaskRepositoryInterface
             $task->update([
                 'is_completed' => true,
                 'completed_at' => now(),
+                'status' => 'completed',
             ]);
         }
         else {
             $task->update([
                 'is_completed' => false,
                 'completed_at' => null,
+                'status' => 'assigned',
             ]);
         }
         return $task;
