@@ -16,115 +16,98 @@ use Modules\TaskManagement\Repositories\Contracts\TaskPlanningInterface;
 class TaskPlanningRepository implements TaskPlanningInterface
 {
     use DynamicQueryTrait;
-    // public function all(Request $request): AnonymousResourceCollection
-    // {
-    //     $user = Auth::user(); 
-    //     $loggedInUserId = $user->id;
-
-    //     $query = TaskPlanning::query(); 
-
-    //     // 1- Les responsables (admin, president, interim-president) voient TOUS les plannings
-    //     if ($user->hasRole('admin') || $user->hasRole('president') || $user->hasRole('interim-president')) {
-    //         // Pas de filtre sur la requête principale TaskPlanning
-    //         // Ils verront tous les TaskPlannings
-    //     }
-    //     // 2- Le responsable d'un département verra tous les plannings de son département
-    //     else if ($user->target->is_responsible) { // Adaptez le rôle si besoin
-    //         // J'assume que le modèle User a une relation ou une propriété `department_id`
-    //         $departmentId = $user->target->department_id; 
-
-    //         if ($departmentId) {
-    //             $query->where('department_id', $departmentId);
-    //         } else {
-    //             // Si le responsable de département n'a pas de département associé,
-    //             // il ne voit que ses propres plannings (fallback)
-    //             $query->where('created_by', $loggedInUserId);
-    //         }
-    //     }
-    //     // 3- Les utilisateurs simples ne verront que les plannings qu'ils ont créés
-    //     else {
-    //         $query->where('created_by', $loggedInUserId);
-    //     }
-
-    //     // --- PARTIE 2: Chargement et filtrage des sections.tasks (les tâches à l'intérieur des plannings) ---
-    //     $query->with([
-    //         'sections',
-    //         'sections.tasks' => function ($taskQuery) use ($user, $loggedInUserId) {
-    //             // Les responsables (admin, president, interim-president) voient TOUTES les tâches
-    //             if ($user->hasRole('admin') || $user->hasRole('president') || $user->hasRole('interim-president')) {
-    //                 // Pas de filtre sur les tâches ici. Elles seront toutes chargées.
-    //             }
-    //             // Le responsable d'un département 'is_responsible' du département verra toutes les tâches de son département
-    //             else if ($user->target->is_responsible) {
-    //                  $departmentId = $user->target->department_id; 
-
-    //                 $taskQuery->where(function ($q) use ($departmentId, $loggedInUserId) {
-    //                     // S'assure que la tâche est soit du département du responsable,
-    //                     // soit créée par le responsable lui-même, soit assignée au responsable
-    //                     if ($departmentId) {
-    //                         $q->where('department_id', $departmentId)
-    //                           ->orWhere('created_by', $loggedInUserId)
-    //                           ->orWhereHas('assignees', function ($subQuery) use ($loggedInUserId) {
-    //                             $subQuery->where('user_id', $loggedInUserId);
-    //                           });
-    //                     } else {
-    //                          // Fallback si pas de département pour le responsable
-    //                         $q->orWhereHas('assignees', function ($subQuery) use ($loggedInUserId) {
-    //                             $subQuery->where('user_id', $loggedInUserId);
-    //                             $subQuery->orWhere('created_by', $loggedInUserId);
-    //                           });
-    //                     }
-    //                 });
-    //             }
-    //             // Les collaborateurs (utilisateurs simples) verront leurs tâches ou les tâches qu'on leur a assigné
-    //             else {
-    //                 $taskQuery->where(function ($q) use ($loggedInUserId) {
-    //                     $q->orWhereHas('assignees', function ($subQuery) use ($loggedInUserId) {
-    //                             $subQuery->where('user_id', $loggedInUserId);
-    //                             $subQuery->orWhere('created_by', $loggedInUserId);
-    //                       });
-    //                 });
-    //             }
-    //         },
-    //         'sections.tasks.comments',
-    //         'sections.tasks.parent',
-    //         'sections.tasks.assignees',
-    //         'sections.tasks.subtasks',
-    //         'sections.tasks.blockingTasks',
-    //         'sections.tasks.blockedTasks',
-    //         'sections.tasks.taskTags'
-    //     ]);
-
-    //     $searchableColumns = [
-    //         'name',
-    //         'description',
-    //         'created_by',
-    //         'department_id',
-    //         'parent_id',
-    //     ];
-
-    //     $query = $this->applyDynamicSearch($query, $request, $searchableColumns);
-    //     $query = $this->applyDynamicPagination($query, $request, $searchableColumns);
-
-    //     return TaskPlanningListResource::collection($query);
-    // }
     public function all(Request $request): AnonymousResourceCollection
     {
-        // Récupérer l'ID de l'utilisateur connecté
-        $loggedInUserId = Auth::id(); // ou Auth::user()->id; si vous avez l'objet User
+        $user = Auth::user(); 
+        $loggedInUserId = $user->id;
 
-        $query = TaskPlanning::with([
-            'sections',
-            'sections.tasks' => function ($query) use ($loggedInUserId) {
-                // Filtre les tâches pour n'inclure que celles assignées à l'utilisateur connecté
-                $query->whereHas('assignees', function ($subQuery) use ($loggedInUserId) {
-                    $subQuery->where('user_id', $loggedInUserId); 
-                    $subQuery->orWhere('created_by', $loggedInUserId); 
+        $query = TaskPlanning::query(); 
+
+        // 1- Les responsables (admin, president, interim-president) voient TOUS les plannings
+        if ($user->hasRole('admin') || $user->hasRole('president') || $user->hasRole('interim-president')) {
+            // Pas de filtre sur la requête principale TaskPlanning
+            // Ils verront tous les TaskPlannings
+        }
+        // 2- Le responsable d'un département verra tous les plannings de son département
+        else if ($user->target->is_responsible) {
+            $departmentId = $user->target->department_id; 
+
+            if ($departmentId) {
+                // Le responsable de département voit les plannings de son département
+                // OU les plannings qu'il a créés
+                // OU les plannings qui contiennent des tâches qui lui sont assignées
+                $query->where(function ($q) use ($departmentId, $loggedInUserId) {
+                    $q->where('department_id', $departmentId)
+                      ->orWhere('created_by', $loggedInUserId)
+                      ->orWhereHas('sections.tasks.assignees', function ($subQuery) use ($loggedInUserId) {
+                          $subQuery->where('user_id', $loggedInUserId);
+                      });
                 });
+            } else {
+                // Fallback si pas de département : voit les siens ou ceux avec des tâches assignées
+                $query->where(function ($q) use ($loggedInUserId) {
+                    $q->where('created_by', $loggedInUserId)
+                      ->orWhereHas('sections.tasks.assignees', function ($subQuery) use ($loggedInUserId) {
+                          $subQuery->where('user_id', $loggedInUserId);
+                      });
+                });
+            }
+        }
+        // 3- Les utilisateurs simples verront les plannings qu'ils ont créés OU
+        // les plannings qui contiennent des tâches qui leur sont assignées.
+        else {
+            $query->where(function ($q) use ($loggedInUserId) {
+                $q->where('created_by', $loggedInUserId)
+                  ->orWhereHas('sections.tasks.assignees', function ($subQuery) use ($loggedInUserId) {
+                      $subQuery->where('user_id', $loggedInUserId);
+                  });
+            });
+        }
+
+        // --- PARTIE 2: Chargement et filtrage des sections.tasks (les tâches à l'intérieur des plannings) ---
+        // Cette partie est correcte pour la visibilité des tâches une fois le planning chargé
+        $query->with([
+            'sections',
+            'sections.tasks' => function ($taskQuery) use ($user, $loggedInUserId) {
+                // Les responsables (admin, president, interim-president) voient TOUTES les tâches
+                if ($user->hasRole('admin') || $user->hasRole('president') || $user->hasRole('interim-president')) {
+                    // Pas de filtre sur les tâches ici. Elles seront toutes chargées.
+                }
+                // Le responsable d'un département 'is_responsible' du département verra toutes les tâches de son département
+                else if ($user->target->is_responsible) {
+                    $departmentId = $user->target->department_id; 
+
+                    $taskQuery->where(function ($q) use ($departmentId, $loggedInUserId) {
+                        // S'assure que la tâche est soit du département du responsable,
+                        // soit créée par le responsable lui-même, soit assignée au responsable
+                        if ($departmentId) {
+                            $q->where('department_id', $departmentId)
+                              ->orWhere('created_by', $loggedInUserId)
+                              ->orWhereHas('assignees', function ($subQuery) use ($loggedInUserId) {
+                                $subQuery->where('user_id', $loggedInUserId);
+                              });
+                        } else {
+                            // Fallback si pas de département pour le responsable (le responsable est créateur ou assigné)
+                            $q->where('created_by', $loggedInUserId) // Correction ici, il faut l'orWhere pour le créateur du responsable
+                              ->orWhereHas('assignees', function ($subQuery) use ($loggedInUserId) {
+                                $subQuery->where('user_id', $loggedInUserId);
+                              });
+                        }
+                    });
+                }
+                // Les collaborateurs (utilisateurs simples) verront leurs tâches ou les tâches qu'on leur a assigné
+                else {
+                    $taskQuery->where(function ($q) use ($loggedInUserId) {
+                        $q->where('created_by', $loggedInUserId) // L'utilisateur est le créateur de la tâche
+                          ->orWhereHas('assignees', function ($subQuery) use ($loggedInUserId) {
+                              $subQuery->where('user_id', $loggedInUserId);
+                          });
+                    });
+                }
             },
             'sections.tasks.comments',
             'sections.tasks.parent',
-            'sections.tasks.assignees', // Vous voulez toujours charger les assignés, même après le filtre
+            'sections.tasks.assignees',
             'sections.tasks.subtasks',
             'sections.tasks.blockingTasks',
             'sections.tasks.blockedTasks',
@@ -134,7 +117,7 @@ class TaskPlanningRepository implements TaskPlanningInterface
         $searchableColumns = [
             'name',
             'description',
-            'owner_id',
+            'created_by',
             'department_id',
             'parent_id',
         ];
@@ -144,6 +127,43 @@ class TaskPlanningRepository implements TaskPlanningInterface
 
         return TaskPlanningListResource::collection($query);
     }
+    
+    // public function all(Request $request): AnonymousResourceCollection
+    // {
+    //     // Récupérer l'ID de l'utilisateur connecté
+    //     $loggedInUserId = Auth::id(); // ou Auth::user()->id; si vous avez l'objet User
+
+    //     $query = TaskPlanning::with([
+    //         'sections',
+    //         'sections.tasks' => function ($query) use ($loggedInUserId) {
+    //             // Filtre les tâches pour n'inclure que celles assignées à l'utilisateur connecté
+    //             $query->whereHas('assignees', function ($subQuery) use ($loggedInUserId) {
+    //                 $subQuery->where('user_id', $loggedInUserId); 
+    //                 $subQuery->orWhere('created_by', $loggedInUserId); 
+    //             });
+    //         },
+    //         'sections.tasks.comments',
+    //         'sections.tasks.parent',
+    //         'sections.tasks.assignees', // Vous voulez toujours charger les assignés, même après le filtre
+    //         'sections.tasks.subtasks',
+    //         'sections.tasks.blockingTasks',
+    //         'sections.tasks.blockedTasks',
+    //         'sections.tasks.taskTags'
+    //     ]);
+
+    //     $searchableColumns = [
+    //         'name',
+    //         'description',
+    //         'owner_id',
+    //         'department_id',
+    //         'parent_id',
+    //     ];
+
+    //     $query = $this->applyDynamicSearch($query, $request, $searchableColumns);
+    //     $query = $this->applyDynamicPagination($query, $request, $searchableColumns);
+
+    //     return TaskPlanningListResource::collection($query);
+    // }
   
 
     public function findByUuid(string $uuid): ?TaskPlanning
