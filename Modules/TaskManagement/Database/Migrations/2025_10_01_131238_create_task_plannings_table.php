@@ -26,7 +26,7 @@ return new class extends Migration
             $table->text('description')->nullable();
             $table->date('start_date')->nullable();
             $table->date('due_date')->nullable();
-            $table->string('status')->default('active'); // ex: active, on_hold, completed, archived
+            $table->string('status')->default('active'); 
             //is_active
             $table->boolean('is_active')->default(true);
             //is_completed

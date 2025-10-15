@@ -76,12 +76,12 @@ class PresidentSeederTableSeeder extends Seeder
 
 
         //president intérimaire Florent Ganiero //florentganiero1@gmail.com , password : President@Inov360@2025
-            $presidentInterimEmail = 'djamioufadebi1@gmail.com';
+            $presidentInterimEmail = 'florentganiero1@gmail.com';
             $employee2 = Employee::firstOrCreate([
                 'uuid' => Str::uuid()->toString(),
-                'last_name' => 'Fadebi',
-                'first_name' => 'Djamiou',
-                'email' => 'djamioufadebi1@gmail.com',
+                'last_name' => 'Ganiero',
+                'first_name' => 'Florent',
+                'email' => 'florentganiero1@gmail.com',
                 'phone' => '0655555555',
                 'birthday' => Carbon::now(),
                 'department_id' => 1,
@@ -103,10 +103,10 @@ class PresidentSeederTableSeeder extends Seeder
             if (!User::where('email', $presidentInterimEmail)->exists()) {
                 $userPresidentInterim = User::create([
                     'uuid' => Str::uuid()->toString(),
-                    'last_name' => 'Fadebi',
-                    'first_name' => 'Djamiou',
+                    'last_name' => 'Ganiero',
+                    'first_name' => 'Florent',
                     'email' => $presidentInterimEmail,
-                    'password' => Hash::make('Djamiou@Inov360@2025'),
+                    'password' => Hash::make('Florent@Inov360@2025'),
                     'is_true_password' => true,
                     'email_verified_at' => Carbon::now(),
                     'target_id' => $employee2->id,
@@ -125,11 +125,11 @@ class PresidentSeederTableSeeder extends Seeder
 
         //employee technology employee //adechinaganiero1@gmail.com //afolabitechnology1@gmail.com
 
-            $employeeEmail = 'afolabitechnology1@gmail.com';
+            $employeeEmail = 'adechinaganiero1@gmail.com';
             $employee4 = Employee::firstOrCreate([
                 'uuid' => Str::uuid()->toString(),
-                'last_name' => 'Afolabi',
-                'first_name' => 'Technology',
+                'last_name' => 'Ganiero',
+                'first_name' => 'Adechini',
                 'email' => $employeeEmail,
                 'phone' => '0655555555',
                 'birthday' => Carbon::now(),

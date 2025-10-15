@@ -230,10 +230,6 @@ class TaskRepository implements TaskRepositoryInterface
             });
         }
 
-        // ------------------------------------------------------------------------------------------------
-        // Logique de séparation des tâches pour les responsables
-        // ------------------------------------------------------------------------------------------------
-
         $myTasksQuery = (clone $baseQuery);
         $otherTasksQuery = null; // Sera initialisé seulement pour les responsables
 
@@ -246,8 +242,6 @@ class TaskRepository implements TaskRepositoryInterface
                   });
             });
 
-            // "Autres Tâches" pour un responsable sont celles de son périmètre
-            // MAIS qui ne sont NI créées par lui NI assignées à lui
             $otherTasksQuery = (clone $baseQuery);
             $otherTasksQuery->where(function ($q) use ($loggedInUserId) {
                 $q->where('created_by', '!=', $loggedInUserId)
@@ -341,86 +335,7 @@ class TaskRepository implements TaskRepositoryInterface
     }
 
 
-    /**
-     * Récupère des statistiques et la liste des dernières tâches.
-     * Les statistiques et tâches sont filtrées en fonction des permissions de l'utilisateur connecté.
-     *
-     * @param array $filters Filtres optionnels (e.g., department_id, planning_id)
-     * @return array
-     */
-    // public function getTasksStatisticsAndLatest(array $filters = []): array
-    // {
-    //     $user = Auth::user();
-    //     $loggedInUserId = $user->id;
 
-    //     // Construire la requête de base pour les tâches
-    //     $query = Task::query();
-    //     if ($user->hasRole('admin') || $user->hasRole('president') || $user->hasRole('interim-president')) {
-    //         // Pas de filtre sur la requête de base pour ces rôles.
-    //     }
-    //     // Le responsable d'un département verra toutes les tâches de son département
-    //     else if ($user->target->is_responsible) {
-    //         $departmentId = $user->target->department_id;
-
-    //         $query->where(function ($q) use ($departmentId, $loggedInUserId) {
-    //             if ($departmentId) {
-    //                 $q->where('department_id', $departmentId)
-    //                   ->orWhere('created_by', $loggedInUserId)
-    //                   ->orWhereHas('assignees', function ($subQuery) use ($loggedInUserId) {
-    //                       $subQuery->where('user_id', $loggedInUserId);
-    //                   });
-    //             } else {
-    //                 $q->where('created_by', $loggedInUserId)
-    //                   ->orWhereHas('assignees', function ($subQuery) use ($loggedInUserId) {
-    //                       $subQuery->where('user_id', $loggedInUserId);
-    //                   });
-    //             }
-    //         });
-    //     }
-    //     // Les collaborateurs (utilisateurs simples) verront leurs tâches ou les tâches qu'on leur a assigné
-    //     else {
-    //         $query->where(function ($q) use ($loggedInUserId) {
-    //             $q->where('created_by', $loggedInUserId)
-    //               ->orWhereHas('assignees', function ($subQuery) use ($loggedInUserId) {
-    //                   $subQuery->where('user_id', $loggedInUserId);
-    //               });
-    //         });
-    //     }
-
-    //     // --- PARTIE 2: Appliquer les filtres supplémentaires de la requête (department_id, planning_id) ---
-    //     // Ces filtres s'appliquent en PLUS des filtres de visibilité
-    //     if (isset($filters['department_id'])) {
-    //         $query->where('department_id', $filters['department_id']);
-    //     }
-    //     // Le filtre 'user_id' dans $filters n'est plus pertinent ici car la visibilité est déjà basée sur Auth::id().
-    //     if (isset($filters['planning_id'])) {
-    //         $query->whereHas('section', function ($sectionQuery) use ($filters) {
-    //             $sectionQuery->where('task_planning_id', $filters['planning_id']);
-    //         });
-    //     }
-
-    //     // 1. Nombre total de tâches
-    //     $totalTasks = $query->count();
-
-    //     // 2. Nombre de tâches par statut
-    //     $tasksByStatus = (clone $query)
-    //         ->select('status', DB::raw('count(*) as count'))
-    //         ->groupBy('status')
-    //         ->pluck('count', 'status')
-    //         ->toArray();
-
-    //     // 3. Les 5 dernières tâches
-    //     $latestTasks = (clone $query)
-    //         ->orderBy('created_at', 'desc')
-    //         ->limit(5)
-    //         ->get(['id', 'uuid', 'name', 'status', 'created_at']);
-
-    //     return [
-    //         'total_tasks' => $totalTasks,
-    //         'tasks_by_status' => $tasksByStatus,
-    //         'latest_tasks' => $latestTasks,
-    //     ];
-    // }
 
 
 }
