@@ -127,44 +127,6 @@ class TaskPlanningRepository implements TaskPlanningInterface
 
         return TaskPlanningListResource::collection($query);
     }
-    
-    // public function all(Request $request): AnonymousResourceCollection
-    // {
-    //     // Récupérer l'ID de l'utilisateur connecté
-    //     $loggedInUserId = Auth::id(); // ou Auth::user()->id; si vous avez l'objet User
-
-    //     $query = TaskPlanning::with([
-    //         'sections',
-    //         'sections.tasks' => function ($query) use ($loggedInUserId) {
-    //             // Filtre les tâches pour n'inclure que celles assignées à l'utilisateur connecté
-    //             $query->whereHas('assignees', function ($subQuery) use ($loggedInUserId) {
-    //                 $subQuery->where('user_id', $loggedInUserId); 
-    //                 $subQuery->orWhere('created_by', $loggedInUserId); 
-    //             });
-    //         },
-    //         'sections.tasks.comments',
-    //         'sections.tasks.parent',
-    //         'sections.tasks.assignees', // Vous voulez toujours charger les assignés, même après le filtre
-    //         'sections.tasks.subtasks',
-    //         'sections.tasks.blockingTasks',
-    //         'sections.tasks.blockedTasks',
-    //         'sections.tasks.taskTags'
-    //     ]);
-
-    //     $searchableColumns = [
-    //         'name',
-    //         'description',
-    //         'owner_id',
-    //         'department_id',
-    //         'parent_id',
-    //     ];
-
-    //     $query = $this->applyDynamicSearch($query, $request, $searchableColumns);
-    //     $query = $this->applyDynamicPagination($query, $request, $searchableColumns);
-
-    //     return TaskPlanningListResource::collection($query);
-    // }
-  
 
     public function findByUuid(string $uuid): ?TaskPlanning
     {

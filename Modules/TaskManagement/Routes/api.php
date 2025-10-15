@@ -26,8 +26,6 @@ Route::prefix('v1')->middleware('auth:api')->group(function () {
     
     Route::apiResource('plannings.sections', SectionController::class);
 
-
-
     Route::apiResource('sections.tasks', TaskController::class);
 
     Route::prefix('tasks')->group(function () {
