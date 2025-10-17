@@ -16,7 +16,7 @@ return new class extends Migration
         Schema::create('mail_items', function (Blueprint $table) {
             $table->id();
             $table->uuid('uuid')->unique()->index();
-            $table->string('subject', 255)->nullable(false);
+            $table->string('subject', 255)->nullable();
             $table->string('reference_code', 50)->nullable()->index();
             $table->string('internal_reference', 40)->nullable();
             $table->string('mail_type')->default('incoming');
@@ -32,7 +32,7 @@ return new class extends Migration
 
             $table->dateTime('date_sent')->nullable();
             $table->dateTime('date_received')->nullable();
-            $table->longText('content')->nullable(false);
+            $table->longText('content')->nullable();
             $table->string('status', 50)->nullable()->default('indexed');
             $table->longText('decision')->nullable();
             $table->boolean('is_submitted')->default(false);

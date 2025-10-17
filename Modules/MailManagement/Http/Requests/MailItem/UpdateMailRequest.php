@@ -56,7 +56,7 @@ class UpdateMailRequest extends FormRequest
             'date_sent' => 'nullable',
             'mail_date' => 'nullable',
             'date_received' => 'nullable',
-            'content' => 'required|string',
+            'content' => 'nullable|string',
             'attachments' => 'nullable',
             'attachments.*' => 'nullable|file|mimes:pdf,doc,docx|max:2048',
             'status' => 'nullable|string',
@@ -77,10 +77,6 @@ class UpdateMailRequest extends FormRequest
             'recipient_id.required' => 'Le destinataire est obligatoire.',
             'date_sent.required' => 'Le Date d\'envoi est obligatoire.',
             'date_received.required' => 'Le Date de réception est obligatoire.',
-            'content.required' => 'Le Contenu est obligatoire.',
-            'attachments.required' => 'Le Attachments est obligatoire.',
-            'status.required' => 'Le Statut est obligatoire.',
-            'deadline.required' => 'La Date limite est obligatoire.',
         ];
     }
 }

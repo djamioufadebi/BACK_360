@@ -41,14 +41,14 @@ class StoreMailRequest extends FormRequest
             'subject' => 'required|string',
             'reference_code' => 'nullable|string|unique:mail_items,reference_code',
             'mail_type' => 'required|string|in:outgoing,incoming',
-            'priority' => 'required|string',
+            'priority' => 'nullable|string',
             'confidentiality' => 'nullable|string',
             'sender_id' => 'nullable|exists:contacts,id',
             'recipient_id' => 'nullable|exists:contacts,id',
             'mail_date' => 'nullable',
             'date_sent' => 'nullable',
             'date_received' => 'nullable',
-            'content' => 'required|string',
+            'content' => 'nullable|string',
             'attachments' => 'nullable',
             'attachments.*' => 'nullable|file|mimes:pdf,doc,docx|max:2048',
         ];
@@ -61,14 +61,8 @@ class StoreMailRequest extends FormRequest
             'mail_type.required' => 'Le Type de Courriel est obligatoire.',
             'mail_type.in' => 'Le Type de Courriel doit être entrant ou sortant.',
             'reference_code.unique' => 'Ce Code de Référence est déjà utilisé.',
-            'priority.required' => 'La Priorité est obligatoire.',
-            'priority.in' => 'La Priorité doit être low, medium ou high.',
-            'confidentiality.required' => 'La Confidentialité est obligatoire.',
-            'confidentiality.in' => 'La Confidentialité doit être official ou confidential.',
-            'content.required' => 'Le Contenu est obligatoire.',
             'sender_id.exists' => 'L\'expéditeur est obligatoire.',
             'recipient_id.exists' => 'Le destinataire est obligatoire.',
-            'attachments.required' => 'Le Attachments est obligatoire.',
         ];
     }
 

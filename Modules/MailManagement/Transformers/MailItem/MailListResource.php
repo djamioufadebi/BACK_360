@@ -7,6 +7,7 @@ use Modules\MailManagement\Enums\MailItemType;
 use Illuminate\Http\Resources\Json\JsonResource;
 use Modules\MailManagement\Enums\MailItemPriority;
 use Modules\MailManagement\Enums\MailItemConfidentiality;
+use Modules\MailManagement\Transformers\Contact\ContactResource;
 
 class MailListResource extends JsonResource
 {
@@ -36,6 +37,10 @@ class MailListResource extends JsonResource
             'is_submitted' => $this->is_submitted,
             'submission_deadline' => $this->submission_deadline,
             'submit_date' => $this->submit_date,
+            'sender_id' => $this->sender_id,
+            'sender'  => ContactResource::make($this->whenLoaded('sender')),
+            'recipient_id' => $this->recipient_id,
+            'recipient'  => ContactResource::make($this->whenLoaded('recipient')),
             'created_at' => $this->created_at?->format('Y-m-d H:i:s'),
             'updated_at' => $this->updated_at?->format('Y-m-d H:i:s')
         ];
