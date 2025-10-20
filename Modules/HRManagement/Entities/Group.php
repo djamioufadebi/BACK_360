@@ -7,6 +7,7 @@ use App\Traits\HasUuid;
 use App\Traits\TrackUser;
 use Illuminate\Database\Eloquent\Model;
 use Modules\HRManagement\Entities\Employee;
+use Modules\MailManagement\Entities\MailAssignment;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 
@@ -45,4 +46,10 @@ class Group extends Model
     {
         return 'uuid';
     }
+
+    public function mailAssignments()
+    {
+        return $this->morphedByMany(MailAssignment::class, 'assignable');
+    }
+
 }

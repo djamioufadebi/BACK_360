@@ -6,6 +6,7 @@ use App\Models\User;
 use App\Traits\HasUuid;
 use App\Traits\TrackUser;
 use Illuminate\Database\Eloquent\Model;
+use Modules\HRManagement\Entities\Group;
 use Modules\HRManagement\Entities\Employee;
 use Modules\HRManagement\Entities\Department;
 use Modules\MailManagement\Entities\MailItem;
@@ -73,6 +74,10 @@ class MailAssignment extends Model
         return $this->morphedByMany(Employee::class, 'assignable');
     }
 
+    public function groups()
+    {
+        return $this->morphedByMany(Group::class, 'assignable');
+    }
     /**
      * Obtenir tous les départements assignés
      */

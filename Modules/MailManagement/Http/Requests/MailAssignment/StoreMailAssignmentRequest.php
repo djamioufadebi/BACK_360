@@ -2,6 +2,7 @@
 
 namespace Modules\MailManagement\Http\Requests\MailAssignment;
 
+use Modules\HRManagement\Entities\Group;
 use Illuminate\Foundation\Http\FormRequest;
 use Modules\HRManagement\Entities\Employee;
 use Modules\HRManagement\Entities\Department;
@@ -32,6 +33,13 @@ class StoreMailAssignmentRequest extends FormRequest
             $departments = Department::whereIn('uuid', $this->departments)->pluck('id')->toArray();
             $this->merge(['departments' => $departments]);
         }
+
+         // Gérer le tableau d'UUIDs pour les groupes
+         if ($this->has('groups') && is_array($this->groups)) {
+            $groups = Group::whereIn('uuid', $this->groups)->pluck('id')->toArray();
+            $this->merge(['groups' => $groups]);
+        }
+
     }
 
     public function rules(): array
@@ -41,11 +49,14 @@ class StoreMailAssignmentRequest extends FormRequest
             'employees.*' => 'nullable|exists:employees,id',
             'departments' => 'nullable',
             'departments.*' => 'nullable|exists:departments,id',
+            'groups' => 'nullable',
+            'groups.*' => 'nullable|exists:groups,id',
             'instructions' => 'nullable|string',
-            'priority' => 'nullable|string',
+            'priority' => 'nullable|string|in:normal,urgent,important,very_important,urgent_important',
             'action' => 'nullable|string',
             'status' => 'nullable|string',
             'deadline' => 'nullable',
+            'sla_hours' => 'nullable|integer|min:1|max:2160', 
             'remarks' => 'nullable|string',
             'reference_code' => 'nullable|string',
             'mail_date' => 'nullable',
@@ -57,8 +68,10 @@ class StoreMailAssignmentRequest extends FormRequest
         return [
             'employees.*.required' => 'Les employés sont obligatoires.',
             'departments.*.required' => 'Les départements sont obligatoires.',
+            'groups.*.required' => 'Les groupes sont obligatoires.',
             'employees.*.exists' => 'Les employés n\'existent pas.',
             'departments.*.exists' => 'Les départements n\'existent pas.',
+            'groups.*.exists' => 'Les groupes n\'existent pas.',
             'instructions.required' => 'Les instructions sont obligatoires.',
             'priority.required' => 'La priorité est obligatoire.',
             'action.required' => 'Laction est obligatoire.',

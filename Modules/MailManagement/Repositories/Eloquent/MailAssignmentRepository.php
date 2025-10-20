@@ -15,7 +15,7 @@ class MailAssignmentRepository implements MailAssignmentInterface
 
     public function getAllMailAssignments(Request $request)
     {
-        $query = MailAssignment::with(['mailItem', 'employees', 'departments'])
+        $query = MailAssignment::with(['mailItem', 'employees', 'departments', 'groups'])
             ->orderBy('created_at', 'desc');
 
         if ($request->has('search')) {
@@ -29,7 +29,7 @@ class MailAssignmentRepository implements MailAssignmentInterface
 
     public function all(Request $request, MailItem $mail): AnonymousResourceCollection
     {
-        $query = MailAssignment::with(['mailItem', 'employees', 'departments'])
+        $query = MailAssignment::with(['mailItem', 'employees', 'departments', 'groups'])
             ->where('mail_id', $mail->id)
             ->orderBy('created_at', 'desc');
 
@@ -44,7 +44,7 @@ class MailAssignmentRepository implements MailAssignmentInterface
 
     public function findById(int $id): MailAssignment
     {
-        $assignment = MailAssignment::with(['mailItem', 'employees', 'departments'])->find($id);
+        $assignment = MailAssignment::with(['mailItem', 'employees', 'departments', 'groups'])->find($id);
         if (!$assignment) {
             throw new ModelNotFoundException('Affectation non trouvée');
         }
@@ -53,7 +53,7 @@ class MailAssignmentRepository implements MailAssignmentInterface
 
     public function findByUuid(string $uuid): MailAssignment
     {
-        $assignment = MailAssignment::with(['mailItem', 'employees', 'departments'])->where('uuid', $uuid)->first();
+        $assignment = MailAssignment::with(['mailItem', 'employees', 'departments', 'groups'])->where('uuid', $uuid)->first();
         if (!$assignment) {
             throw new ModelNotFoundException('Affectation non trouvée');
         }
@@ -89,7 +89,7 @@ class MailAssignmentRepository implements MailAssignmentInterface
 
     public function findByMailId(int $mailId): ?MailAssignment
     {
-        return MailAssignment::with(['mailItem', 'employees', 'departments' ])->where('mail_id', $mailId)->first();
+        return MailAssignment::with(['mailItem', 'employees', 'departments', 'groups'])->where('mail_id', $mailId)->first();
     }
 
     

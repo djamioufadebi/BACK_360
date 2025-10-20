@@ -144,7 +144,7 @@ class MailItemService
     public function findByUuid(string $uuid): MailItem
     {
         $mail = $this->mail_repository->findByUuid($uuid);
-        return $mail->fresh(['document', 'attachments', 'sender', 'recipient', 'historyLogs', 'submittedBy']);
+        return $mail->fresh(['document', 'attachments', 'sender', 'recipient', 'historyLogs', 'submittedBy', 'assignments', 'assignments.employees', 'assignments.departments', 'assignments.groups' ]);
     }
 
     public function findContactByUuid(string $uuid): Contact
@@ -270,7 +270,7 @@ class MailItemService
             );
     
 
-            return $mailItem->fresh(['document', 'attachments', 'sender', 'recipient', 'historyLogs', 'submittedBy']);
+            return $mailItem->fresh(['document', 'attachments', 'sender', 'recipient', 'historyLogs', 'submittedBy', 'assignments', 'assignments.employees', 'assignments.departments', 'assignments.groups']);
         });
     }
 

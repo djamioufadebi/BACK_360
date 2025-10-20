@@ -2,6 +2,7 @@
 
 namespace Modules\MailManagement\Http\Requests\MailAssignment;
 
+use Modules\HRManagement\Entities\Group;
 use Illuminate\Foundation\Http\FormRequest;
 use Modules\HRManagement\Entities\Employee;
 use Modules\HRManagement\Entities\Department;
@@ -31,6 +32,12 @@ class UpdateMailAssignmentRequest extends FormRequest
             $departments = Department::whereIn('uuid', $this->departments)->pluck('id')->toArray();
             $this->merge(['departments' => $departments]);
         }
+
+        // Gérer le tableau d'UUIDs pour les groupes
+        if ($this->has('groups') && is_array($this->groups)) {
+            $groups = Group::whereIn('uuid', $this->groups)->pluck('id')->toArray();
+            $this->merge(['groups' => $groups]);
+        }
     }
 
     public function rules(): array
@@ -40,8 +47,10 @@ class UpdateMailAssignmentRequest extends FormRequest
             'employees.*' => 'nullable|exists:employees,id',
             'departments' => 'nullable',
             'departments.*' => 'nullable|exists:departments,id',
+            'groups' => 'nullable',
+            'groups.*' => 'nullable|exists:groups,id',
             'instructions' => 'nullable|string',
-            'priority' => 'nullable|string',
+            'priority' => 'nullable|string|in:normal,urgent,important,very_important,urgent_important',
             'status' => 'nullable',
             'deadline' => 'nullable',
             'action' => 'nullable|string',
@@ -54,12 +63,12 @@ class UpdateMailAssignmentRequest extends FormRequest
     public function messages(): array
     {
         return [
-            'employees.required' => 'Lemployé est obligatoire.',
-            'departments.required' => 'Le département est obligatoire.',
             'employees.exists' => 'Lemployé n\'existe pas.',
             'departments.exists' => 'Le département n\'existe pas.',
+            'groups.exists' => 'Le groupe n\'existe pas.',
             'instructions.required' => 'Les instructions sont obligatoires.',
             'priority.required' => 'La priorité est obligatoire.',
+            'priority.in' => 'La priorité est invalide.',
             'status.required' => 'Le statut est obligatoire.',
             'deadline.required' => 'La date limite est obligatoire.',
             'action.required' => 'Laction est obligatoire.',

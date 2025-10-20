@@ -6,7 +6,9 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Mail;
+use Modules\HRManagement\Entities\Group;
 use Modules\HRManagement\Entities\Employee;
+use Illuminate\Database\Eloquent\Collection;
 use Modules\HRManagement\Entities\Department;
 use Modules\MailManagement\Entities\MailItem;
 use Modules\MailManagement\Enums\MailActionType;
@@ -17,6 +19,8 @@ use Modules\MailManagement\Jobs\SendDeadlineReminderJob;
 use Modules\MailManagement\Services\MailHistoryLogService;
 use Modules\MailManagement\Emails\MailAssignedNotification;
 use Modules\MailManagement\Repositories\Eloquent\MailAssignmentRepository;
+use Modules\MailManagement\Support\DocumentTypes;
+use Carbon\Carbon;
 
 class MailAssignmentService 
 {
@@ -26,12 +30,32 @@ class MailAssignmentService
     {
         return Employee::pluck('id')->toArray();
     }
+
+    private function computeAssignmentDeadline(MailItem $mail, ?int $overrideSlaHours = null, ?Carbon $base = null): Carbon
+    {
+        $base = $base ?: now();
+
+        $hours = $overrideSlaHours
+            ?? DocumentTypes::defaultSlaFor($mail->document_type_key)
+            ?? 24;
+
+        return $base->copy()->addHours((int) $hours);
+    }
     
     public function createAssignment(array $data, MailItem $mail): MailAssignment
     {
 
         return DB::transaction(function () use ($data, $mail) {
             
+
+            // Si pas de deadline fourni, on le calcule depuis le type (ou sla_hours du payload)
+            if (empty($data['deadline'])) {
+                $data['deadline'] = $this->computeAssignmentDeadline(
+                    $mail,
+                    $data['sla_hours'] ?? null
+                );
+            }
+
             $assignment = $this->assignment_repository->create($data, $mail);
 
         
@@ -41,6 +65,9 @@ class MailAssignmentService
             }
             if (isset($data['departments']) && !empty($data['departments'])) {
                 $assignment->departments()->attach($data['departments']);
+            }
+            if (isset($data['groups']) && !empty($data['groups'])) {
+                $assignment->groups()->attach($data['groups']);
             }
             //reference_code et/ou mail_date
             if (isset($data['reference_code']) || isset($data['mail_date'])) {
@@ -90,10 +117,21 @@ class MailAssignmentService
             if (!empty($data['departments'])) {
                 $childAssignment->departments()->attach($data['departments']);
             }
-            
+            if (!empty($data['groups'])) {
+                $childAssignment->groups()->attach($data['groups']);
+            }
             // Mettre à jour les statuts
             $parentAssignment->update(['status' => 'assigned']);
             $parentAssignment->mailItem->update(['status' => 'assigned']);
+
+              // calcule deadline si manquant
+            if (empty($childAssignmentData['deadline'])) {
+                $mail = $parentAssignment->mailItem;
+                $childAssignmentData['deadline'] = $this->computeAssignmentDeadline(
+                    $mail,
+                    $data['sla_hours'] ?? null
+                );
+            }
             
             // Charger les relations pour la notification et le log
             $childAssignment->load(['employees', 'departments', 'mailItem', 'parent']);
@@ -117,12 +155,14 @@ class MailAssignmentService
             if (isset($data['departments']) && !empty($data['departments'])) {
                 $assignment->departments()->sync($data['departments']);
             }
-
+            if (isset($data['groups']) && !empty($data['groups'])) {
+                $assignment->groups()->sync($data['groups']);
+            }
             // Log the reassignment action
             $this->logAssignmentUpdate($assignment);
 
             // Envoi de la notification de la reaffectation
-            if ($assignment->wasChanged('employees') || $assignment->wasChanged('departments')) {
+            if ($assignment->wasChanged('employees') || $assignment->wasChanged('departments') || $assignment->wasChanged('groups')) {
                 $this->sendNewAssignmentNotification($assignment);
             }
 
@@ -141,30 +181,48 @@ class MailAssignmentService
 
     private function sendAssignmentNotifications(MailAssignment $assignment): void
     {
-        
+        $uniqueRecipients = $this->collectRecipients($assignment);
+
+        // envoi en file (recommandé). Si tu veux du synchrone, remplace ->queue par ->send
+        foreach ($uniqueRecipients as $employee) {
+            Mail::to($employee->email)->send(new MailAssignedNotification($assignment, $employee));
+        }
+    }
+
+
+    private function collectRecipients(MailAssignment $assignment): Collection
+    {
+        $assignment->loadMissing([
+            'employees',
+            'departments.employees',
+            'departments.responsible',
+            'groups.employees',
+        ]);
+
         $recipients = collect();
 
-        // 1. Ajouter tous les employés directement assignés
+        // 1) Employés assignés directement
         $recipients = $recipients->merge($assignment->employees);
-        
-        // 2. Pour chaque département, trouver la personne à notifier et l'ajouter
-        foreach ($assignment->departments as $department) {
-            $personToNotify = $this->findPersonToNotifyForDepartment($department);
-            if ($personToNotify) {
-                $recipients->push($personToNotify);
-            }
-        }
-        
-        // S'assurer que chaque personne ne reçoit l'email qu'une seule fois, même si elle est
-        //    assignée directement ET responsable d'un département.
-        $uniqueRecipients = $recipients->unique('id');
 
-        // Envoyer les emails
-        foreach ($uniqueRecipients as $employee) {
-            if ($employee && $employee->email) {
-                Mail::to($employee->email)->send(new MailAssignedNotification($assignment, $employee));
+        // 2) Responsables / fallback département
+        foreach ($assignment->departments as $department) {
+            $person = $this->findPersonToNotifyForDepartment($department);
+            if ($person) {
+                $recipients->push($person);
             }
         }
+
+        // 3) Tous les membres des groupes
+        foreach ($assignment->groups as $group) {
+            // S’il y a beaucoup de membres, tu peux chunker côté DB (->with('employees:id,email,...'))
+            $recipients = $recipients->merge($group->employees);
+        }
+
+        // Déduplique par id, filtre sans email
+        return $recipients
+            ->filter(fn ($e) => $e && filled($e->email))
+            ->unique('id')
+            ->values();
     }
 
 
@@ -181,6 +239,11 @@ class MailAssignmentService
         }
     }
 
+    private function findPersonToNotifyForGroup(Group $group)
+    {
+        return $group->employees;
+    }
+
 
     /**
      * Envoie une notification par email à l'employé concerné.
@@ -193,6 +256,9 @@ class MailAssignmentService
         } elseif ($assignment->processing_department_id) {
             $department = $this->findPersonToNotifyForDepartment($assignment->processing_department_id);
             $employeesData = $department;
+        } elseif ($assignment->processing_group_id) {
+            $group = $this->findPersonToNotifyForGroup($assignment->processing_group_id);
+            $employeesData = $group;
         }
 
         foreach ($employeesData as $employee) {
@@ -201,6 +267,8 @@ class MailAssignmentService
             }
         }
     }
+
+
 
     private function cancelDeadlineReminders(MailAssignment $assignment): void
     {
@@ -288,49 +356,84 @@ class MailAssignmentService
         return $assignment;
     }
 
+
+
     private function logAssignmentCreation(MailAssignment $assignment): void
     {
-        $employeesData = $assignment->employees()->get();
-        $departmentData = $assignment->departments()->get();
+        $employees = $assignment->employees()->get()->pluck('first_name', 'last_name')->all();
+        $departments = $assignment->departments()->get()->pluck('name')->all();
+        $groups = $assignment->groups()->get()->pluck('name')->all();
 
-        $assignedTo = $employeesData->isNotEmpty() ? $employeesData->first()->full_name : $departmentData->first()->name;
+        $toStr = collect([
+            count($employees) ? 'Employés: '.implode(', ', $employees) : null,
+            count($departments) ? 'Départements: '.implode(', ', $departments) : null,
+            count($groups) ? 'Groupes: '.implode(', ', $groups) : null,
+        ])->filter()->implode(' | ');
+
         $this->history_log_service->logAction(
             $assignment->mailItem,
             MailActionType::ASSIGNED->value,
             [
-                'assigned_to_id' => $assignment->assigned_to,
-                'instructions' => $assignment->instructions,
+                'assignment_id' => $assignment->id,
+                'instructions'  => $assignment->instructions,
             ],
-            "Courrier affecté à {$assignedTo}."
+            "Courrier affecté. {$toStr}"
         );
     }
 
-    // private function logAssignmentForward(MailAssignment $parentAssignment, MailAssignment $childAssignment): void
-    // {
-    //     $this->history_log_service->logAction(
-    //         $parentAssignment->mailItem,
-    //         MailActionType::FORWARDED->value,
-    //         [
-    //             'parent_assignment_id' => $parentAssignment->id,
-    //             'child_assignment_id' => $childAssignment->id,
-    //         ],
-    //         "Courrier reaffecté"
-    //     );
-    // }
-
     private function logAssignmentUpdate(MailAssignment $assignment): void
     {
-        $employeesData = $assignment->employees()->get();
-        $departmentData = $assignment->departments()->get();
+        $employees = $assignment->employees()->get()->pluck('first_name', 'last_name')->all();
+        $departments = $assignment->departments()->get()->pluck('name')->all();
+        $groups = $assignment->groups()->get()->pluck('name')->all();
 
-        $assignedTo = $employeesData->isNotEmpty() ? $employeesData->first()->full_name : $departmentData->first()->name;
+        $toStr = collect([
+            count($employees) ? 'Employés: '.implode(', ', $employees) : null,
+            count($departments) ? 'Départements: '.implode(', ', $departments) : null,
+            count($groups) ? 'Groupes: '.implode(', ', $groups) : null,
+        ])->filter()->implode(' | ');
+
         $this->history_log_service->logAction(
             $assignment->mailItem,
             MailActionType::REASSIGNED->value,
             ['changes' => $assignment->getChanges()],
-            "L'affectation a été mise à jour. Nouvel agent : {$assignedTo}."
+            "Affectation mise à jour. {$toStr}"
         );
     }
+
+    
+    // private function logAssignmentCreation(MailAssignment $assignment): void
+    // {
+    //     $employeesData = $assignment->employees()->get();
+    //     $departmentData = $assignment->departments()->get();
+    //     $groupData = $assignment->groups()->get();
+
+    //     $assignedTo = $employeesData->isNotEmpty() ? $employeesData->first()->full_name : $departmentData->first()->name;
+    //     $this->history_log_service->logAction(
+    //         $assignment->mailItem,
+    //         MailActionType::ASSIGNED->value,
+    //         [
+    //             'assigned_to_id' => $assignment->assigned_to,
+    //             'instructions' => $assignment->instructions,
+    //         ],
+    //         "Courrier affecté à {$assignedTo}."
+    //     );
+    // }
+
+    // private function logAssignmentUpdate(MailAssignment $assignment): void
+    // {
+    //     $employeesData = $assignment->employees()->get();
+    //     $departmentData = $assignment->departments()->get();
+    //     $groupData = $assignment->groups()->get();
+
+    //     $assignedTo = $employeesData->isNotEmpty() ? $employeesData->first()->full_name : $departmentData->first()->name;
+    //     $this->history_log_service->logAction(
+    //         $assignment->mailItem,
+    //         MailActionType::REASSIGNED->value,
+    //         ['changes' => $assignment->getChanges()],
+    //         "L'affectation a été mise à jour. Nouvel agent : {$assignedTo}."
+    //     );
+    // }
 
     public function reAssignMail(MailItem $mail, MailAssignment $assignment, array $data): MailAssignment
     {

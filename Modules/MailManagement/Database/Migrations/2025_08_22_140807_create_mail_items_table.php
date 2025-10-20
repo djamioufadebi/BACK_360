@@ -37,7 +37,9 @@ return new class extends Migration
             $table->longText('decision')->nullable();
             $table->boolean('is_submitted')->default(false);
             $table->date('submit_date')->nullable();
+
             $table->timestamp('submission_deadline')->nullable();
+            $table->string('document_type_key', 120)->nullable();  
             $table->date('treatment_date')->nullable();
             $table->boolean('is_treated')->default(false);
             $table->unsignedBigInteger('submitted_by')->nullable();

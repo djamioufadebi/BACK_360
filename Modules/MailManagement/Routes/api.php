@@ -3,6 +3,7 @@
 use Illuminate\Support\Facades\Route;
 use Modules\MailManagement\Http\Controllers\ContactController;
 use Modules\MailManagement\Http\Controllers\MailItemController;
+use Modules\MailManagement\Http\Controllers\DocumentTypeController;
 use Modules\MailManagement\Http\Controllers\MailTreatmentController;
 use Modules\MailManagement\Http\Controllers\MailAssignmentController;
 use Modules\MailManagement\Http\Controllers\MailHistoryLogController;
@@ -29,6 +30,8 @@ Route::prefix('v1')->middleware('auth:api')->group(function () {
 
    Route::get('mail-items/assigned-to-me', [MailItemController::class, 'getAssignedToMeMailItems']);
 
+   Route::get('mail/document-types', [DocumentTypeController::class, 'index']);
+   
    // Ressource de base pour les MailItems
    Route::apiResource('mail-items', MailItemController::class);
 

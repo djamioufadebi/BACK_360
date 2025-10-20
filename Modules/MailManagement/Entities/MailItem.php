@@ -11,6 +11,7 @@ use Modules\HRManagement\Entities\Employee;
 use Modules\MailManagement\Entities\Contact;
 use Modules\FileManagement\Entities\Document;
 use Modules\HRManagement\Entities\Department;
+use Modules\MailManagement\Support\DocumentTypes;
 use Modules\MailManagement\Entities\MailTreatment;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Modules\MailManagement\Entities\MailAssignment;
@@ -45,12 +46,16 @@ class MailItem extends Model
         'treatment_date',
         'mail_date',
         'internal_reference',
+        'document_type_key',
+        'treatment_sla_hours',
         'year',
         'decision',
         'number',
         'created_by',
         'updated_by'
     ];
+
+    protected $appends = ['effective_treatment_deadline'];
 
     protected $casts = [
         'date_sent' => 'datetime',
@@ -77,10 +82,21 @@ class MailItem extends Model
         });
     }
 
+    public function getEffectiveTreatmentDeadlineAttribute()
+    {
+        $min = $this->assignments()
+            ->whereNull('deleted_at')
+            ->where('status', '!=', 'completed')
+            ->min('deadline');
+
+        return $min ? \Carbon\Carbon::parse($min) : null;
+    }
+
+
      /**
      * Calcule la date limite de soumission en fonction de la priorité.
      */
-    public function calculateSubmissionDeadline(): ?Carbon
+     public function calculateSubmissionDeadline(): ?Carbon
     {
         switch ($this->priority) {
             case 'urgent':

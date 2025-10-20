@@ -5,6 +5,7 @@ namespace Modules\MailManagement\Http\Requests\MailItem;
 use Illuminate\Validation\Rule;
 use Illuminate\Foundation\Http\FormRequest;
 use Modules\MailManagement\Entities\Contact;
+use Modules\MailManagement\Support\DocumentTypes;
 
 class UpdateMailRequest extends FormRequest
 {
@@ -48,11 +49,12 @@ class UpdateMailRequest extends FormRequest
                 'max:255',
                 Rule::unique('mail_items')->ignore($ignore_id),
             ],
-            'mail_type' => 'required|string',
-            'priority' => 'nullable|string',
-            'confidentiality' => 'nullable|string',
+            'mail_type' => 'required|string|in:outgoing,incoming',
+            'priority' => 'nullable|string|in:normal,urgent,important,very_important,urgent_and_important',
+            'confidentiality' => 'nullable|string|in:official,confidential',
             'sender_id' => 'nullable|exists:contacts,id',
             'recipient_id' => 'nullable|exists:contacts,id',
+            'document_type_key'   => ['nullable', Rule::in(DocumentTypes::keys())],
             'date_sent' => 'nullable',
             'mail_date' => 'nullable',
             'date_received' => 'nullable',
@@ -66,17 +68,20 @@ class UpdateMailRequest extends FormRequest
 
     public function messages(): array
     {
-        return [
+        return [    
             'subject.required' => 'Le Sujet est obligatoire.',
             'reference_code.required' => 'Le Code de Référence est obligatoire.',
             'reference_code.unique' => 'Ce Code de Référence est déjà utilisé.',
             'mail_type.required' => 'Le Type de Courriel est obligatoire.',
+            'mail_type.in' => 'Le Type de Courriel doit être entrant ou sortant.',
             'priority.required' => 'La Priorité est obligatoire.',
             'confidentiality.required' => 'La Confidentialité est obligatoire.',
             'sender_id.required' => 'Le expéditeur est obligatoire.',
             'recipient_id.required' => 'Le destinataire est obligatoire.',
             'date_sent.required' => 'Le Date d\'envoi est obligatoire.',
             'date_received.required' => 'Le Date de réception est obligatoire.',
+            'priority.in' => 'La Priorité doit être normal, urgent, important, très important ou urgent et important.',
+            'confidentiality.in' => 'La Confidentialité doit être officielle ou confidentielle.',
         ];
     }
 }

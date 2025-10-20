@@ -2,8 +2,11 @@
 
 namespace Modules\MailManagement\Http\Requests\MailItem;
 
+use Illuminate\Validation\Rule;
+
 use Illuminate\Foundation\Http\FormRequest;
 use Modules\MailManagement\Entities\Contact;
+use Modules\MailManagement\Support\DocumentTypes;
 
 class StoreMailRequest extends FormRequest
 {
@@ -24,7 +27,6 @@ class StoreMailRequest extends FormRequest
             // Pour le destinataire (recipient)
             $recipientModel = $this->has('recipient_uuid') ? Contact::where('uuid', $this->recipient_uuid)->first() : null;
 
-            
 
             // On fusionne les IDs seulement si les modèles ont été trouvés
             $this->merge([
@@ -41,15 +43,16 @@ class StoreMailRequest extends FormRequest
             'subject' => 'required|string',
             'reference_code' => 'nullable|string|unique:mail_items,reference_code',
             'mail_type' => 'required|string|in:outgoing,incoming',
-            'priority' => 'nullable|string',
-            'confidentiality' => 'nullable|string',
+            'priority' => 'nullable|string|in:normal,urgent,important,very_important,urgent_and_important',
+            'confidentiality' => 'nullable|string|in:official,confidential',
             'sender_id' => 'nullable|exists:contacts,id',
             'recipient_id' => 'nullable|exists:contacts,id',
+             'document_type_key'   => ['nullable', Rule::in(DocumentTypes::keys())],
             'mail_date' => 'nullable',
             'date_sent' => 'nullable',
             'date_received' => 'nullable',
             'content' => 'nullable|string',
-            'attachments' => 'nullable',
+            'attachments' => 'required',
             'attachments.*' => 'nullable|file|mimes:pdf,doc,docx|max:2048',
         ];
     }
@@ -61,8 +64,11 @@ class StoreMailRequest extends FormRequest
             'mail_type.required' => 'Le Type de Courriel est obligatoire.',
             'mail_type.in' => 'Le Type de Courriel doit être entrant ou sortant.',
             'reference_code.unique' => 'Ce Code de Référence est déjà utilisé.',
+            'priority.in' => 'La Priorité doit être normal, urgent, important, très important ou urgent et important.',
+            'confidentiality.in' => 'La Confidentialité doit être officielle ou confidentielle.',
             'sender_id.exists' => 'L\'expéditeur est obligatoire.',
             'recipient_id.exists' => 'Le destinataire est obligatoire.',
+            'attachments.required' => 'Un fichier est obligatoire.',
         ];
     }
 
