@@ -11,6 +11,7 @@ use Modules\HRManagement\Entities\Employee;
 use Modules\MailManagement\Entities\Contact;
 use Modules\FileManagement\Entities\Document;
 use Modules\HRManagement\Entities\Department;
+use Modules\MailManagement\Entities\MailNature;
 use Modules\MailManagement\Support\DocumentTypes;
 use Modules\MailManagement\Entities\MailTreatment;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -46,16 +47,13 @@ class MailItem extends Model
         'treatment_date',
         'mail_date',
         'internal_reference',
-        'document_type_key',
-        'treatment_sla_hours',
+        'mail_nature_id',
         'year',
         'decision',
         'number',
         'created_by',
         'updated_by'
     ];
-
-    protected $appends = ['effective_treatment_deadline'];
 
     protected $casts = [
         'date_sent' => 'datetime',
@@ -71,6 +69,8 @@ class MailItem extends Model
     ];
 
 
+
+
     protected static function boot()
     {
         parent::boot();
@@ -82,15 +82,24 @@ class MailItem extends Model
         });
     }
 
+    protected $appends = ['effective_treatment_deadline'];
+
     public function getEffectiveTreatmentDeadlineAttribute()
     {
         $min = $this->assignments()
-            ->whereNull('deleted_at')
             ->where('status', '!=', 'completed')
             ->min('deadline');
 
-        return $min ? \Carbon\Carbon::parse($min) : null;
+        return $min ? Carbon::parse($min) : null;
     }
+
+
+        public function mailNature()
+    {
+        return $this->belongsTo(MailNature::class, 'mail_nature_id');
+    }
+
+
 
 
      /**

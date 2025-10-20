@@ -5,6 +5,7 @@ namespace Modules\MailManagement\Http\Requests\MailItem;
 use Illuminate\Validation\Rule;
 use Illuminate\Foundation\Http\FormRequest;
 use Modules\MailManagement\Entities\Contact;
+use Modules\MailManagement\Entities\MailNature;
 use Modules\MailManagement\Support\DocumentTypes;
 
 class UpdateMailRequest extends FormRequest
@@ -33,6 +34,19 @@ class UpdateMailRequest extends FormRequest
                 'recipient_id' => $recipientModel ? $recipientModel->id : null,
             ]);
         }
+
+        
+        if ($this->has('mail_nature_uuid') ) {
+            
+
+            // On récupère le modèle
+            $mailNatureModel = MailNature::where('uuid', $this->mail_nature_uuid)->first();
+
+            // On fusionne les IDs seulement si les modèles ont été trouvés
+            $this->merge([
+                'mail_nature_id' => $mailNatureModel ? $mailNatureModel->id : null,
+            ]);
+        }
     
     }
 
@@ -54,7 +68,7 @@ class UpdateMailRequest extends FormRequest
             'confidentiality' => 'nullable|string|in:official,confidential',
             'sender_id' => 'nullable|exists:contacts,id',
             'recipient_id' => 'nullable|exists:contacts,id',
-            'document_type_key'   => ['nullable', Rule::in(DocumentTypes::keys())],
+            'mail_nature_id' => 'nullable|exists:mail_natures,id',
             'date_sent' => 'nullable',
             'mail_date' => 'nullable',
             'date_received' => 'nullable',
@@ -78,6 +92,7 @@ class UpdateMailRequest extends FormRequest
             'confidentiality.required' => 'La Confidentialité est obligatoire.',
             'sender_id.required' => 'Le expéditeur est obligatoire.',
             'recipient_id.required' => 'Le destinataire est obligatoire.',
+            'mail_nature_id.required' => 'La Nature du Courriel est obligatoire.',
             'date_sent.required' => 'Le Date d\'envoi est obligatoire.',
             'date_received.required' => 'Le Date de réception est obligatoire.',
             'priority.in' => 'La Priorité doit être normal, urgent, important, très important ou urgent et important.',

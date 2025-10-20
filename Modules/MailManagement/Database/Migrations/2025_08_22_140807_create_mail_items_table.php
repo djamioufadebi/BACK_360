@@ -23,6 +23,10 @@ return new class extends Migration
             $table->string('priority')->default('low');
             $table->string('confidentiality')->default('official');
             $table->unsignedBigInteger('assigne_to_id')->nullable();
+
+            $table->unsignedBigInteger('mail_nature_id')->nullable();
+            $table->foreign('mail_nature_id')->references('id')->on('mail_natures');
+
             $table->foreign('assigne_to_id')->references('id')->on('employees');
             $table->unsignedBigInteger('sender_id')->nullable();
             $table->foreign('sender_id')->references('id')->on('contacts');
@@ -38,8 +42,7 @@ return new class extends Migration
             $table->boolean('is_submitted')->default(false);
             $table->date('submit_date')->nullable();
 
-            $table->timestamp('submission_deadline')->nullable();
-            $table->string('document_type_key', 120)->nullable();  
+            $table->timestamp('submission_deadline')->nullable(); 
             $table->date('treatment_date')->nullable();
             $table->boolean('is_treated')->default(false);
             $table->unsignedBigInteger('submitted_by')->nullable();

@@ -5,16 +5,17 @@ namespace Modules\MailManagement\Transformers\MailItem;
 use Modules\MailManagement\Enums\MailStatus;
 use Modules\MailManagement\Enums\MailItemType;
 use Illuminate\Http\Resources\Json\JsonResource;
+use Modules\MailManagement\Enums\MailItemPriority;
 use Modules\AccessManagement\Transformers\UserResource;
 use Modules\FileManagement\Transformers\DocumentResource;
+use Modules\MailManagement\Enums\MailItemConfidentiality;
+use Modules\MailManagement\Transformers\MailNatureResource;
 use Modules\MailManagement\Transformers\MailTreatmentResource;
 use Modules\HRManagement\Transformers\Employee\EmployeeResource;
 use Modules\MailManagement\Transformers\Contact\ContactResource;
 use Modules\MailManagement\Transformers\MailAssignment\MailAssignmentResource;
 use Modules\MailManagement\Transformers\MailAttachment\MailAttachmentResource;
 use Modules\MailManagement\Transformers\MailHistoryLog\MailHistoryLogResource;
-use Modules\MailManagement\Enums\MailItemPriority;
-use Modules\MailManagement\Enums\MailItemConfidentiality;
 
 class MailItemResource extends JsonResource
 {
@@ -38,12 +39,10 @@ class MailItemResource extends JsonResource
             'internal_reference' => $this->internal_reference,
             'mail_type' => MailItemType::getLabel($this->mail_type),
             'priority' => $this->priority,
-            'confidentiality' => $this->confidentiality,
             'priority' => MailItemPriority::getLabel($this->priority),
+            'confidentiality' => $this->confidentiality,
             'confidentiality' => MailItemConfidentiality::getLabel($this->confidentiality),
-            'sender_id' => $this->sender_id,
             'sender'  => ContactResource::make($this->whenLoaded('sender')),
-            'recipient_id' => $this->recipient_id,
             'recipient'  => ContactResource::make($this->whenLoaded('recipient')),
             'mail_date' => $this->mail_date,
             'date_sent' => $this->date_sent,
@@ -59,6 +58,7 @@ class MailItemResource extends JsonResource
             'is_submitted' => $this->is_submitted,
             'submission_deadline' => $this->submission_deadline,
             'submit_date' => $this->submit_date,
+            'mail_nature' => $this->whenLoaded('mailNature', fn () => MailNatureResource::make($this->whenLoaded('mailNature'))),
             'submitted_by' => UserResource::make($this->whenLoaded('submittedBy')),
             'attachments' => $this->whenLoaded('attachments', fn () => MailAttachmentResource::collection($this->attachments)),
             'history_logs' => $this->whenLoaded('historyLogs', fn () => MailHistoryLogResource::collection($this->historyLogs)),

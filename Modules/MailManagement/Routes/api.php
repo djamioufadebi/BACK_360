@@ -7,6 +7,7 @@ use Modules\MailManagement\Http\Controllers\DocumentTypeController;
 use Modules\MailManagement\Http\Controllers\MailTreatmentController;
 use Modules\MailManagement\Http\Controllers\MailAssignmentController;
 use Modules\MailManagement\Http\Controllers\MailHistoryLogController;
+use Modules\MailManagement\Http\Controllers\MailNatureController;
 
 /*
 |--------------------------------------------------------------------------
@@ -30,7 +31,7 @@ Route::prefix('v1')->middleware('auth:api')->group(function () {
 
    Route::get('mail-items/assigned-to-me', [MailItemController::class, 'getAssignedToMeMailItems']);
 
-   Route::get('mail/document-types', [DocumentTypeController::class, 'index']);
+   Route::apiResource('mail-natures', MailNatureController::class);
    
    // Ressource de base pour les MailItems
    Route::apiResource('mail-items', MailItemController::class);

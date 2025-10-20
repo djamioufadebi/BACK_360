@@ -6,6 +6,7 @@ use Illuminate\Validation\Rule;
 
 use Illuminate\Foundation\Http\FormRequest;
 use Modules\MailManagement\Entities\Contact;
+use Modules\MailManagement\Entities\MailNature;
 use Modules\MailManagement\Support\DocumentTypes;
 
 class StoreMailRequest extends FormRequest
@@ -27,14 +28,24 @@ class StoreMailRequest extends FormRequest
             // Pour le destinataire (recipient)
             $recipientModel = $this->has('recipient_uuid') ? Contact::where('uuid', $this->recipient_uuid)->first() : null;
 
-
             // On fusionne les IDs seulement si les modèles ont été trouvés
             $this->merge([
                 'sender_id' => $senderModel ? $senderModel->id : null,
-                'recipient_id' => $recipientModel ? $recipientModel->id : null,
-                    
+                'recipient_id' => $recipientModel ? $recipientModel->id : null,  
             ]);
         }
+
+        if ($this->has('mail_nature_uuid') ) {
+            
+            // On récupère le modèle
+            $mailNatureModel = MailNature::where('uuid', $this->mail_nature_uuid)->first();
+
+            // On fusionne les IDs seulement si les modèles ont été trouvés
+            $this->merge([
+                'mail_nature_id' => $mailNatureModel ? $mailNatureModel->id : null,
+            ]);
+        }
+
     }
 
     public function rules(): array
@@ -47,7 +58,7 @@ class StoreMailRequest extends FormRequest
             'confidentiality' => 'nullable|string|in:official,confidential',
             'sender_id' => 'nullable|exists:contacts,id',
             'recipient_id' => 'nullable|exists:contacts,id',
-             'document_type_key'   => ['nullable', Rule::in(DocumentTypes::keys())],
+            'mail_nature_id' => 'required|exists:mail_natures,id',
             'mail_date' => 'nullable',
             'date_sent' => 'nullable',
             'date_received' => 'nullable',
@@ -68,6 +79,7 @@ class StoreMailRequest extends FormRequest
             'confidentiality.in' => 'La Confidentialité doit être officielle ou confidentielle.',
             'sender_id.exists' => 'L\'expéditeur est obligatoire.',
             'recipient_id.exists' => 'Le destinataire est obligatoire.',
+            'mail_nature_id.exists' => 'La Nature du Courriel est obligatoire.',
             'attachments.required' => 'Un fichier est obligatoire.',
         ];
     }

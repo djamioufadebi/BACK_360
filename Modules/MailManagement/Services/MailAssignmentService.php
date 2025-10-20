@@ -31,14 +31,12 @@ class MailAssignmentService
         return Employee::pluck('id')->toArray();
     }
 
-    private function computeAssignmentDeadline(MailItem $mail, ?int $overrideSlaHours = null, ?Carbon $base = null): Carbon
+    private function computeAssignmentDeadlineFromNature(MailItem $mail, ?int $overrideSlaHours = null, ?Carbon $base = null): Carbon
     {
         $base = $base ?: now();
-
         $hours = $overrideSlaHours
-            ?? DocumentTypes::defaultSlaFor($mail->document_type_key)
+            ?? optional($mail->mailNature)->default_sla_hours
             ?? 24;
-
         return $base->copy()->addHours((int) $hours);
     }
     
@@ -50,7 +48,7 @@ class MailAssignmentService
 
             // Si pas de deadline fourni, on le calcule depuis le type (ou sla_hours du payload)
             if (empty($data['deadline'])) {
-                $data['deadline'] = $this->computeAssignmentDeadline(
+                $data['deadline'] = $this->computeAssignmentDeadlineFromNature(
                     $mail,
                     $data['sla_hours'] ?? null
                 );
@@ -127,7 +125,7 @@ class MailAssignmentService
               // calcule deadline si manquant
             if (empty($childAssignmentData['deadline'])) {
                 $mail = $parentAssignment->mailItem;
-                $childAssignmentData['deadline'] = $this->computeAssignmentDeadline(
+                $childAssignmentData['deadline'] = $this->computeAssignmentDeadlineFromNature(
                     $mail,
                     $data['sla_hours'] ?? null
                 );
