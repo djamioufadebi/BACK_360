@@ -68,9 +68,6 @@ class MailItem extends Model
         'treatment_date' => 'datetime',
     ];
 
-
-
-
     protected static function boot()
     {
         parent::boot();

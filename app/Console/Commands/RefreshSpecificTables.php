@@ -2,6 +2,7 @@
 
 namespace App\Console\Commands;
 
+use Exception;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
@@ -10,87 +11,102 @@ use Illuminate\Support\Facades\Artisan;
 
 class RefreshSpecificTables extends Command
 {
-    protected $signature = 'tables:refresh {tables* : Les tables à remigrer}';
-    protected $description = 'Supprime et remigre les tables spécifiées';
-
-    public function handle()
-    {
-        $tables = $this->argument('tables');
-
-        if (empty($tables)) {
-            $this->error('Aucune table spécifiée.');
-            return 1;
-        }
-
-        // Valider que les tables existent
-        $existingTables = Schema::getTableListing();
-        foreach ($tables as $table) {
-            if (!in_array($table, $existingTables)) {
-                $this->error("La table {$table} n'existe pas.");
-                return 1;
-            }
-        }
-
-        try {
-            DB::transaction(function () use ($tables) {
-                // Désactiver les contraintes de clés étrangères
-                DB::statement('SET session_replication_role = replica;');
-
-                // Supprimer les tables
-                foreach ($tables as $table) {
-                    $this->info("Suppression de la table : {$table}");
-                    Schema::dropIfExists($table);
-                }
-
-                // Réactiver les contraintes
-                DB::statement('SET session_replication_role = origin;');
-            });
-
-            // Trouver et exécuter les migrations correspondantes
-            $migrationFiles = $this->getMigrationFiles($tables);
-
-            if (empty($migrationFiles)) {
-                $this->error('Aucune migration trouvée pour les tables spécifiées.');
-                return 1;
-            }
-
-            foreach ($migrationFiles as $migration) {
-                $this->info("Exécution de la migration : {$migration}");
-                Artisan::call('migrate', [
-                    '--path' => "database/migrations/{$migration}",
-                    '--force' => true, // Forcer en production si nécessaire
-                ]);
-            }
-
-            $this->info('Tables remigrées avec succès.');
-            return 0;
-        } catch (\Exception $e) {
-            $this->error('Erreur : ' . $e->getMessage());
-            Log::error('Erreur lors du remigrage des tables : ' . $e->getMessage());
-            return 1;
-        }
-    }
+    /**
+     * The name and signature of the console command.
+     *
+     * @var string
+     */
+    protected $signature = 'tables:refresh 
+                            {tables* : La liste des tables à supprimer et remigrer} 
+                            {--force : Forcer l\'exécution sans demande de confirmation (TRÈS DANGEREUX)}';
 
     /**
-     * Récupère les fichiers de migration correspondant aux tables.
+     * The console command description.
      *
-     * @param array $tables
-     * @return array
+     * @var string
      */
-    protected function getMigrationFiles(array $tables)
-    {
-        $migrations = [];
-        $files = glob(database_path('migrations/*.php'));
+    protected $description = 'Supprime et remigre les tables spécifiées de manière sécurisée';
 
-        foreach ($files as $file) {
-            $filename = basename($file);
-            foreach ($tables as $table) {
-                if (stripos($filename, "create_{$table}_table") !== false) {
-                    $migrations[] = $filename;
-                }
+    /**
+     * Execute the console command.
+     *
+     * @return int
+     */
+    public function handle(): int
+    {
+        $tables = $this->argument('tables');
+        
+        if (empty($tables)) {
+            $this->error('Veuillez spécifier au moins une table à rafraîchir.');
+            return Command::FAILURE;
+        }
+        
+        // ÉTAPE DE SÉCURITÉ : Demander confirmation avant toute action destructive.
+        if (!$this->option('force')) {
+            if ($this->laravel->environment('production')) {
+                $this->error('ATTENTION : VOUS ÊTES EN ENVIRONNEMENT DE PRODUCTION.');
+            }
+            if (!$this->confirm('Êtes-vous sûr de vouloir SUPPRIMER et REMIGRER les tables suivantes : ' . implode(', ', $tables) . ' ? TOUTES LES DONNÉES SERONT PERDUES.')) {
+                $this->info('Opération annulée.');
+                return Command::SUCCESS;
             }
         }
 
-        return $migrations;
+        $driver = DB::connection()->getDriverName();
+        
+        try {
+            // 1. Désactiver les contraintes de clés étrangères
+            $this->info('Désactivation des contraintes de clés étrangères...');
+            switch ($driver) {
+                case 'mysql':
+                    DB::statement('SET FOREIGN_KEY_CHECKS=0;');
+                    break;
+                case 'pgsql':
+                    DB::statement('SET session_replication_role = \'replica\';');
+                    break;
+                case 'sqlite':
+                    DB::statement('PRAGMA foreign_keys = OFF;');
+                    break;
+            }
+
+            // 2. Supprimer les tables
+            foreach ($tables as $table) {
+                if (!Schema::hasTable($table)) {
+                    $this->warn("La table '{$table}' n'existe pas. Elle a été ignorée.");
+                    continue;
+                }
+                $this->info("Suppression de la table : {$table}...");
+                Schema::dropIfExists($table);
+                $this->info("Table '{$table}' supprimée.");
+            }
+
+        } catch (Exception $e) {
+            $this->error('Une erreur est survenue lors de la suppression des tables : ' . $e->getMessage());
+            Log::error('Erreur lors de la suppression des tables : ' . $e->getMessage());
+            // Le bloc finally s'exécutera quand même pour réactiver les contraintes
+            return Command::FAILURE;
+        } finally {
+            // 3. Toujours réactiver les contraintes, même en cas d'erreur
+            switch ($driver) {
+                case 'mysql':
+                    DB::statement('SET FOREIGN_KEY_CHECKS=1;');
+                    break;
+                case 'pgsql':
+                    DB::statement('SET session_replication_role = \'origin\';');
+                    break;
+                case 'sqlite':
+                    DB::statement('PRAGMA foreign_keys = ON;');
+                    break;
+            }
+            $this->info('Contraintes de clés étrangères réactivées.');
+        }
+
+        // 4. Exécuter la commande de migration standard de Laravel
+        $this->info('Lancement des migrations pour recréer les tables...');
+        Artisan::call('migrate', ['--force' => true]);
+        $this->line(Artisan::output());
+
+        $this->info('Tables rafraîchies avec succès.');
+        return Command::SUCCESS;
     }
 }
