@@ -25,6 +25,7 @@ class MailItemRepository implements MailItemInterface
 {
 
     public function __construct(protected DocumentService $document_service) {}
+    
     use DynamicQueryTrait;
 
     public function all(Request $request): AnonymousResourceCollection

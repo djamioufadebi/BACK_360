@@ -317,7 +317,7 @@ class MailItemService
                     'returned_by' => $currentUser->id
                 ]);
             }
-
+            dd($targetUser->target->id);    
             // Créer une nouvelle affectation pour le destinataire du retour
             $newAssignmentData = [
                 'mail_item_id' => $mailItem->id,
@@ -346,53 +346,6 @@ class MailItemService
             return $mailItem->fresh(['document', 'attachments', 'sender', 'recipient', 'historyLogs', 'submittedBy', 'assignments', 'assignments.employees', 'assignments.departments', 'assignments.groups']);
         });
     }
-
-
-
-    // public function returnMailForCorrection(MailItem $mailItem, array $data): MailItem
-    // {
-    //     return DB::transaction(function () use ($mailItem, $data) {
-    //         $decision = isset($data['decision']) ?? null;
-
-    //         // Mettre à jour le courrier
-    //         $mailItem->update([
-    //             'status' => 'returned',
-    //             'decision' => $decision,
-    //             // 'returned_at' => now(),
-    //             // 'returned_by' => auth()->user()->id
-    //         ]);
-
-    //         // Mettre à jour le statut de la dernière affectation active
-    //         //est-ce qu'il faut mettre à jour l'affectation ou créer une nouvelle affectation fille ?
-    //         $activeAssignment = $mailItem->assignments()->where('status', '!=', 'completed')->latest()->first();
-    //         if ($activeAssignment) {
-    //             $activeAssignment->update(['status' => 'returned']);
-    //         }
-
-
-    //         // oui recuperer l'affectation parente
-    //         // $childAssignmentData = [
-    //         //     'mail_id'    => $parentAssignment->mail_id,
-    //         //     'parent_id'       => $parentAssignment->id,
-    //         //     'instructions'    => $data['instructions'] ?? $parentAssignment->instructions,
-    //         //     'deadline'        => $data['deadline'] ?? $parentAssignment->deadline,
-    //         //     'priority'        => $data['priority'] ?? $parentAssignment->priority,
-    //         // ];
-            
-    //         // Logger l'événement dans l'historique
-    //         $this->history_log_service->logAction(
-    //             $mailItem, 
-    //             MailActionType::RETURNED_FOR_CORRECTION->value, 
-    //             ['decision' => $decision,
-    //             "retourné par " . auth()->user()->first_name . " " . auth()->user()->last_name,
-    //             'retourné le ' . now()->format('Y-m-d H:i:s')],
-    //             "Courrier retourné pour correction/validation"
-    //         );
-    
-
-    //         return $mailItem->fresh(['document', 'attachments', 'sender', 'recipient', 'historyLogs', 'submittedBy', 'assignments', 'assignments.employees', 'assignments.departments', 'assignments.groups']);
-    //     });
-    // }
 
 
 }
