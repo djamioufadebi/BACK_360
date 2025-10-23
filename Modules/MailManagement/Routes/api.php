@@ -45,6 +45,8 @@ Route::prefix('v1')->middleware('auth:api')->group(function () {
        // Clôturer définitivement le traitement d'un courrier.
        Route::put('close', [MailItemController::class, 'close']);
 
+       Route::put('return', [MailItemController::class, 'return']);
+
        Route::apiResource('history-logs', MailHistoryLogController::class);
        Route::apiResource('assignments', MailAssignmentController::class);
        Route::apiResource('treatments', MailTreatmentController::class);
@@ -61,7 +63,7 @@ Route::prefix('v1')->middleware('auth:api')->group(function () {
 
        Route::put('validate', [MailTreatmentController::class, 'validateTreatment']);
        // Un supérieur retourne un traitement à l'agent pour correction
-       Route::put('return', [MailTreatmentController::class, 'return']);
+       //Route::put('return', [MailTreatmentController::class, 'return']);
    });
 
 

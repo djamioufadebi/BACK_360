@@ -11,10 +11,13 @@ class ReturnMailRequest extends FormRequest
         return true;
     }
 
+
     public function rules(): array
     {
         return [
             'decision' => 'nullable|string',
+            'return_to_president' => 'nullable|boolean'
+            
         ];
     }
 
@@ -22,6 +25,7 @@ class ReturnMailRequest extends FormRequest
     {
         return [
             'decision.string' => 'Le champ décision doit être une chaîne de caractères.',
+            'return_to_president.boolean' => 'Le champ "return_to_president" doit être un booléen.',
         ];
     }
 }

@@ -15,10 +15,11 @@ use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Modules\MailManagement\Services\MailHistoryLogService;
 use Modules\MailManagement\Emails\MailSubmittedNotification;
 use Modules\MailManagement\Repositories\Eloquent\MailItemRepository;
+use Modules\MailManagement\Repositories\Eloquent\MailAssignmentRepository;
 
 class MailItemService
 {
-    public function __construct(protected MailItemRepository $mail_repository, protected MailHistoryLogService $history_log_service) {}
+    public function __construct(protected MailItemRepository $mail_repository, protected MailHistoryLogService $history_log_service, protected MailAssignmentRepository $mail_assignment_repository) {}
 
     public function getAllMails(Request $request)
     {
@@ -240,37 +241,158 @@ class MailItemService
         return $mail_item;
     }
 
-
-    public function returnMailForCorrection(MailItem $mailItem, array $data): MailItem
+    protected function getPresidentUser(): ?User
     {
+        return User::role('president')->first();
+    }
 
+
+    /**
+     * Retourne un courrier à l'affectateur précédent ou au président.
+     */
+    /**
+     * Retourne un courrier à l'affectateur précédent ou au président.
+     */
+    public function returnMail(MailItem $mailItem, array $data): MailItem
+    {
         return DB::transaction(function () use ($mailItem, $data) {
-            $decision = isset($data['decision']) ?? null;
+            $currentUser = auth()->user();
 
-            // Mettre à jour le courrier
-            $mailItem->update([
-                'status' => 'pending_validation',
-                'decision' => $decision
-            ]); 
+            $currentEmployee = $currentUser->target;
+            $decision = $data['decision'] ?? null;
+            $returnToPresident = $data['return_to_president'] ?? false;
 
-            // Mettre à jour le statut de la dernière affectation active
-            $activeAssignment = $mailItem->assignments()->where('status', '!=', 'completed')->latest()->first();
-            if ($activeAssignment) {
-                $activeAssignment->update(['status' => 'pending_validation']);
+            // 1. Trouver l'affectation active (celle qui a assigné le courrier à l'utilisateur actuel)
+            // On cherche la dernière affectation où l'utilisateur actuel est le destinataire.
+            $lastAssignmentToCurrentUser = $mailItem->assignments()
+                ->where(function ($query) use ($currentEmployee, $currentUser) {
+                    // Condition 1: Affectation directe à l'employé
+                    $query->whereHas('employees', function ($subQuery) use ($currentEmployee) {
+                        $subQuery->where('employees.id', $currentEmployee->id);
+                    });
+
+                    // Condition 2: Affectation à un département où l'utilisateur est le responsable
+                    if ($currentEmployee->department) {
+                        $query->orWhereHas('departments', function ($subQuery) use ($currentEmployee) {
+                            $subQuery->where('departments.id', $currentEmployee->department->id)
+                                     ->where('departments.responsible_id', $currentEmployee->id);
+                        });
+                    }
+
+                    // Condition 3: Affectation à un groupe dont l'utilisateur fait partie
+                    if ($currentEmployee->groups->isNotEmpty()) {
+                        $query->orWhereHas('groups', function ($subQuery) use ($currentEmployee) {
+                            $subQuery->whereIn('groups.id', $currentEmployee->groups->pluck('id'));
+                        });
+                    }
+                })
+                ->latest()
+                ->first();
+
+            $targetUser = null;
+
+            if ($returnToPresident) {
+                $targetUser = $this->getPresidentUser();
+            } else if ($lastAssignmentToCurrentUser && $lastAssignmentToCurrentUser->created_by) {
+                // Retourner à l'affectateur de la dernière affectation
+                $targetUser = $lastAssignmentToCurrentUser->created_by;
+            } else {
+                // retourner au président par défaut.
+                $targetUser = $this->getPresidentUser();
             }
-            
-            // Logger l'événement dans l'historique
+
+            // 2. Mettre à jour le statut du courrier
+            $mailItem->update([
+                'status' => 'returned',
+                // 'returned_at' => now(),
+                // 'returned_by' => $currentUser->id,
+                'decision' => $decision
+            ]);
+
+            // 3. Clôturer l'affectation actuelle si elle existe et créer une nouvelle affectation
+            if ($lastAssignmentToCurrentUser) {
+                $lastAssignmentToCurrentUser->update([
+                    'status' => 'returned',
+                    // 'returned_at' => now(),
+                    // 'returned_by' => $currentUser->id
+                ]);
+            }
+
+            // Créer une nouvelle affectation pour le destinataire du retour
+            $newAssignmentData = [
+                'mail_item_id' => $mailItem->id,
+                //'parent_id'       => $lastAssignmentToCurrentUser->id,
+                'instructions' => "Courrier retourné pour . Raison: " . ($decision ?? "Non spécifié."),
+                'priority' => $mailItem->priority,
+                'status' => 'pending',
+                'employees' => [$targetUser->target->id],
+            ];
+ 
+            $this->mail_assignment_repository->create($newAssignmentData, $mailItem);
+
+            // 4. Logger l'événement dans l'historique
             $this->history_log_service->logAction(
-                $mailItem, 
-                MailActionType::RETURNED_FOR_CORRECTION->value, 
-                ['decision' => $decision],
-                "Courrier retourné pour correction/validation"
+                $mailItem,
+                MailActionType::RETURNED->value,
+                [
+                    'reason' => $decision,
+                    'returned_by' => $currentUser->first_name . " " . $currentUser->last_name,
+                    'returned_to' => $targetUser->first_name . " " . $targetUser->last_name,
+                    'returned_at' => now()->format('Y-m-d H:i:s')
+                ],
+                "Courrier retourné à " . $targetUser->first_name . " " . $targetUser->last_name . "."
             );
-    
 
             return $mailItem->fresh(['document', 'attachments', 'sender', 'recipient', 'historyLogs', 'submittedBy', 'assignments', 'assignments.employees', 'assignments.departments', 'assignments.groups']);
         });
     }
+
+
+
+    // public function returnMailForCorrection(MailItem $mailItem, array $data): MailItem
+    // {
+    //     return DB::transaction(function () use ($mailItem, $data) {
+    //         $decision = isset($data['decision']) ?? null;
+
+    //         // Mettre à jour le courrier
+    //         $mailItem->update([
+    //             'status' => 'returned',
+    //             'decision' => $decision,
+    //             // 'returned_at' => now(),
+    //             // 'returned_by' => auth()->user()->id
+    //         ]);
+
+    //         // Mettre à jour le statut de la dernière affectation active
+    //         //est-ce qu'il faut mettre à jour l'affectation ou créer une nouvelle affectation fille ?
+    //         $activeAssignment = $mailItem->assignments()->where('status', '!=', 'completed')->latest()->first();
+    //         if ($activeAssignment) {
+    //             $activeAssignment->update(['status' => 'returned']);
+    //         }
+
+
+    //         // oui recuperer l'affectation parente
+    //         // $childAssignmentData = [
+    //         //     'mail_id'    => $parentAssignment->mail_id,
+    //         //     'parent_id'       => $parentAssignment->id,
+    //         //     'instructions'    => $data['instructions'] ?? $parentAssignment->instructions,
+    //         //     'deadline'        => $data['deadline'] ?? $parentAssignment->deadline,
+    //         //     'priority'        => $data['priority'] ?? $parentAssignment->priority,
+    //         // ];
+            
+    //         // Logger l'événement dans l'historique
+    //         $this->history_log_service->logAction(
+    //             $mailItem, 
+    //             MailActionType::RETURNED_FOR_CORRECTION->value, 
+    //             ['decision' => $decision,
+    //             "retourné par " . auth()->user()->first_name . " " . auth()->user()->last_name,
+    //             'retourné le ' . now()->format('Y-m-d H:i:s')],
+    //             "Courrier retourné pour correction/validation"
+    //         );
+    
+
+    //         return $mailItem->fresh(['document', 'attachments', 'sender', 'recipient', 'historyLogs', 'submittedBy', 'assignments', 'assignments.employees', 'assignments.departments', 'assignments.groups']);
+    //     });
+    // }
 
 
 }

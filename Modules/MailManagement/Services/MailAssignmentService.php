@@ -268,8 +268,6 @@ class MailAssignmentService
             $employeeDepartment = $this->findPersonToNotifyForDepartment($assignment->processing_department_id);
 
             $employeesData = $employeeDepartment;
-
-            dd($employeesData);
         }
 
         foreach ($employeesData as $employee) {

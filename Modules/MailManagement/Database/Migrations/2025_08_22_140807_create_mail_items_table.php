@@ -47,7 +47,9 @@ return new class extends Migration
             $table->boolean('is_treated')->default(false);
             $table->unsignedBigInteger('submitted_by')->nullable();
             $table->foreign('submitted_by')->references('id')->on('users');
-         
+            $table->unsignedBigInteger('returned_by')->nullable();
+            $table->foreign('returned_by')->references('id')->on('users');
+            $table->date('returned_at')->nullable();
             $table->integer('year')->nullable();
             $table->integer('number')->nullable();
             $table->unsignedBigInteger('created_by')->nullable();

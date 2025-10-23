@@ -13,7 +13,8 @@ enum MailActionType: string
     case CLOSED = 'mail_closed';
     case COMPLETED = 'mail_completed';
     case RETURNED_FOR_CORRECTION = 'mail_returned_for_correction';
-
+    case RETURNED = 'mail_returned';
+    case RETURNED_TO_PRECIDENT = 'mail_returned_to_president';
     case FORWARD_STORED = 'mail_forward_stored';
 
     // Actions liées à l'affectation

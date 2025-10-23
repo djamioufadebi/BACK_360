@@ -45,6 +45,8 @@ class MailItem extends Model
         'status',
         'is_treated',
         'treatment_date',
+        'returned_at',
+        'returned_by',
         'mail_date',
         'internal_reference',
         'mail_nature_id',
@@ -66,6 +68,7 @@ class MailItem extends Model
         'submit_date' => 'datetime',
         'is_treated' => 'boolean',
         'treatment_date' => 'datetime',
+        'returned_at' => 'datetime'
     ];
 
     protected static function boot()
