@@ -2,29 +2,30 @@
 
 namespace Modules\MailManagement\Services;
 
+use Carbon\Carbon;
 use Illuminate\Http\Request;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Mail;
 use Modules\HRManagement\Entities\Group;
 use Modules\HRManagement\Entities\Employee;
-use Illuminate\Support\Collection;
 use Modules\HRManagement\Entities\Department;
 use Modules\MailManagement\Entities\MailItem;
 use Modules\MailManagement\Enums\MailActionType;
+use Modules\MailManagement\Support\DocumentTypes;
 use Modules\MailManagement\Entities\MailAssignment;
 use Illuminate\Http\Exceptions\HttpResponseException;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Modules\MailManagement\Jobs\SendDeadlineReminderJob;
 use Modules\MailManagement\Services\MailHistoryLogService;
 use Modules\MailManagement\Emails\MailAssignedNotification;
+use Modules\HRManagement\Repositories\Eloquent\DepartmentRepository;
 use Modules\MailManagement\Repositories\Eloquent\MailAssignmentRepository;
-use Modules\MailManagement\Support\DocumentTypes;
-use Carbon\Carbon;
 
 class MailAssignmentService
 {
-    public function __construct(protected MailAssignmentRepository $assignment_repository, protected MailHistoryLogService $history_log_service) {}
+    public function __construct(protected MailAssignmentRepository $assignment_repository, protected MailHistoryLogService $history_log_service, protected DepartmentRepository $department_repository) {}
 
     public function getAllEmployeeIds(): array
     {
@@ -61,6 +62,16 @@ class MailAssignmentService
                 $assignment->employees()->attach($data['employees']);
             }
             if (isset($data['departments']) && !empty($data['departments'])) {
+                //verifier si les departements ont des responsables avant de les attacher
+                foreach ($data['departments'] as $department_id) {
+                    $department = $this->department_repository->findById($department_id);
+                    if (!$department->responsible) {
+                        throw new HttpResponseException(response()->json([
+                            'success' => false,
+                            'message' => 'Le département ' . $department->name . ' n\'a pas de responsable',
+                        ], 422));
+                    }
+                }
                 $assignment->departments()->attach($data['departments']);
             }
             if (isset($data['groups']) && !empty($data['groups'])) {
@@ -79,6 +90,7 @@ class MailAssignmentService
 
             // Envoi de la notification de l'affectation
             $this->sendAssignmentNotifications($assignment);
+            Log::info('Assignment notification sent', $assignment->toArray());
 
             // Log the assignment action
             $this->logAssignmentCreation($assignment);
