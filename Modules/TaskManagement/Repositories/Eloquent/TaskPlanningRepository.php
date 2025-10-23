@@ -16,12 +16,13 @@ use Modules\TaskManagement\Repositories\Contracts\TaskPlanningInterface;
 class TaskPlanningRepository implements TaskPlanningInterface
 {
     use DynamicQueryTrait;
+
     public function all(Request $request): AnonymousResourceCollection
     {
-        $user = Auth::user(); 
+        $user = Auth::user();
         $loggedInUserId = $user->id;
 
-        $query = TaskPlanning::query(); 
+        $query = TaskPlanning::query();
 
         // 1- Les responsables (admin, president, interim-president) voient TOUS les plannings
         if ($user->hasRole('admin') || $user->hasRole('president') || $user->hasRole('interim-president')) {
@@ -30,7 +31,7 @@ class TaskPlanningRepository implements TaskPlanningInterface
         }
         // 2- Le responsable d'un département verra tous les plannings de son département
         else if ($user->target->is_responsible) {
-            $departmentId = $user->target->department_id; 
+            $departmentId = $user->target->department_id;
 
             if ($departmentId) {
                 // Le responsable de département voit les plannings de son département
@@ -38,18 +39,18 @@ class TaskPlanningRepository implements TaskPlanningInterface
                 // OU les plannings qui contiennent des tâches qui lui sont assignées
                 $query->where(function ($q) use ($departmentId, $loggedInUserId) {
                     $q->where('department_id', $departmentId)
-                      ->orWhere('created_by', $loggedInUserId)
-                      ->orWhereHas('sections.tasks.assignees', function ($subQuery) use ($loggedInUserId) {
-                          $subQuery->where('user_id', $loggedInUserId);
-                      });
+                        ->orWhere('created_by', $loggedInUserId)
+                        ->orWhereHas('sections.tasks.assignees', function ($subQuery) use ($loggedInUserId) {
+                            $subQuery->where('user_id', $loggedInUserId);
+                        });
                 });
             } else {
                 // Fallback si pas de département : voit les siens ou ceux avec des tâches assignées
                 $query->where(function ($q) use ($loggedInUserId) {
                     $q->where('created_by', $loggedInUserId)
-                      ->orWhereHas('sections.tasks.assignees', function ($subQuery) use ($loggedInUserId) {
-                          $subQuery->where('user_id', $loggedInUserId);
-                      });
+                        ->orWhereHas('sections.tasks.assignees', function ($subQuery) use ($loggedInUserId) {
+                            $subQuery->where('user_id', $loggedInUserId);
+                        });
                 });
             }
         }
@@ -58,40 +59,42 @@ class TaskPlanningRepository implements TaskPlanningInterface
         else {
             $query->where(function ($q) use ($loggedInUserId) {
                 $q->where('created_by', $loggedInUserId)
-                  ->orWhereHas('sections.tasks.assignees', function ($subQuery) use ($loggedInUserId) {
-                      $subQuery->where('user_id', $loggedInUserId);
-                  });
+                    ->orWhereHas('sections.tasks.assignees', function ($subQuery) use ($loggedInUserId) {
+                        $subQuery->where('user_id', $loggedInUserId);
+                    });
             });
         }
 
         // --- PARTIE 2: Chargement et filtrage des sections.tasks (les tâches à l'intérieur des plannings) ---
-        // Cette partie est correcte pour la visibilité des tâches une fois le planning chargé
         $query->with([
             'sections',
             'sections.tasks' => function ($taskQuery) use ($user, $loggedInUserId) {
+                // !!! AJOUT DE LA LOGIQUE DE TRI ICI !!!
+                $taskQuery->orderBy('due_on', 'desc'); // Ou 'due_date' si c'est le nom de votre colonne
+
                 // Les responsables (admin, president, interim-president) voient TOUTES les tâches
                 if ($user->hasRole('admin') || $user->hasRole('president') || $user->hasRole('interim-president')) {
                     // Pas de filtre sur les tâches ici. Elles seront toutes chargées.
                 }
                 // Le responsable d'un département 'is_responsible' du département verra toutes les tâches de son département
                 else if ($user->target->is_responsible) {
-                    $departmentId = $user->target->department_id; 
+                    $departmentId = $user->target->department_id;
 
                     $taskQuery->where(function ($q) use ($departmentId, $loggedInUserId) {
                         // S'assure que la tâche est soit du département du responsable,
                         // soit créée par le responsable lui-même, soit assignée au responsable
                         if ($departmentId) {
                             $q->where('department_id', $departmentId)
-                              ->orWhere('created_by', $loggedInUserId)
-                              ->orWhereHas('assignees', function ($subQuery) use ($loggedInUserId) {
-                                $subQuery->where('user_id', $loggedInUserId);
-                              });
+                                ->orWhere('created_by', $loggedInUserId)
+                                ->orWhereHas('assignees', function ($subQuery) use ($loggedInUserId) {
+                                    $subQuery->where('user_id', $loggedInUserId);
+                                });
                         } else {
                             // Fallback si pas de département pour le responsable (le responsable est créateur ou assigné)
-                            $q->where('created_by', $loggedInUserId) // Correction ici, il faut l'orWhere pour le créateur du responsable
-                              ->orWhereHas('assignees', function ($subQuery) use ($loggedInUserId) {
-                                $subQuery->where('user_id', $loggedInUserId);
-                              });
+                            $q->where('created_by', $loggedInUserId)
+                                ->orWhereHas('assignees', function ($subQuery) use ($loggedInUserId) {
+                                    $subQuery->where('user_id', $loggedInUserId);
+                                });
                         }
                     });
                 }
@@ -99,12 +102,14 @@ class TaskPlanningRepository implements TaskPlanningInterface
                 else {
                     $taskQuery->where(function ($q) use ($loggedInUserId) {
                         $q->where('created_by', $loggedInUserId) // L'utilisateur est le créateur de la tâche
-                          ->orWhereHas('assignees', function ($subQuery) use ($loggedInUserId) {
-                              $subQuery->where('user_id', $loggedInUserId);
-                          });
+                            ->orWhereHas('assignees', function ($subQuery) use ($loggedInUserId) {
+                                $subQuery->where('user_id', $loggedInUserId);
+                            });
                     });
                 }
             },
+            // Le reste des relations pour les tâches doit rester hors de la closure de 'sections.tasks'
+            // pour qu'elles soient appliquées après le filtrage et le tri de 'sections.tasks'
             'sections.tasks.comments',
             'sections.tasks.parent',
             'sections.tasks.assignees',
@@ -141,10 +146,16 @@ class TaskPlanningRepository implements TaskPlanningInterface
             'department', 
             'sections', 
             'sections.tasks', 
+            'sections.tasks' => function ($taskQuery) {
+                $taskQuery->orderBy('due_on', 'desc'); 
+            },
             'sections.tasks.comments', 
             'sections.tasks.parent', 
             'sections.tasks.assignees', 
             'sections.tasks.subtasks', 
+            'sections.tasks.subtasks' => function ($taskQuery) {
+                $taskQuery->orderBy('due_on', 'desc'); 
+            },
             'sections.tasks.blockingTasks', 
             'sections.tasks.blockedTasks', 
             'sections.tasks.comments', 
@@ -164,10 +175,15 @@ class TaskPlanningRepository implements TaskPlanningInterface
             'department', 
             'sections',
             'sections.tasks', 
+            'sections.tasks' => function ($taskQuery) {
+                $taskQuery->orderBy('due_on', 'desc'); 
+            }, 
             'sections.tasks.comments', 
             'sections.tasks.parent', 
-            'sections.tasks.assignees', 
-            'sections.tasks.subtasks', 
+            'sections.tasks.assignees',  
+            'sections.tasks.subtasks' => function ($taskQuery) {
+                $taskQuery->orderBy('due_on', 'desc'); 
+            },
             'sections.tasks.blockingTasks', 
             'sections.tasks.blockedTasks', 
             'sections.tasks.comments', 
@@ -211,4 +227,5 @@ class TaskPlanningRepository implements TaskPlanningInterface
         $planning->delete();
         return true;
     }
+
 }

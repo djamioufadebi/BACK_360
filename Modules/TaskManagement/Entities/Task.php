@@ -22,7 +22,6 @@ class Task extends Model
     use HasFactory, HasUuid, TrackUser;
 
     protected $fillable = [
-        'uuid',
         'created_by',
         'updated_by',
         'parent_id',
@@ -31,6 +30,7 @@ class Task extends Model
         'description',
         'status',
         'due_on',
+        'due_date',
         'is_completed',
         'completed_at',
         'priority',
@@ -41,6 +41,7 @@ class Task extends Model
 
     protected $casts = [
         'due_on' => 'datetime',
+        'due_date' => 'datetime',
         'completed_at' => 'datetime',
         'is_completed' => 'boolean',
         'created_at' => 'datetime',

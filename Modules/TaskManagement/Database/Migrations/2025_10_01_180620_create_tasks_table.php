@@ -21,6 +21,7 @@ return new class extends Migration
             $table->string('name');
             $table->text('description')->nullable();
             $table->date('due_on')->nullable();
+            $table->date('due_date')->nullable();
             $table->unsignedBigInteger('section_id')->nullable();
             $table->foreign('section_id')->references('id')->on('sections');
 
@@ -33,8 +34,8 @@ return new class extends Migration
             $table->integer('order')->default(0);
 
             // --- Prévisions ---
-            $table->timestamp('start_on')->nullable(); // Pour définir une plage de dates
-            $table->decimal('estimated_hours', 8, 2)->nullable(); // Pour le suivi du temps
+            $table->timestamp('start_on')->nullable();
+            $table->decimal('estimated_hours', 8, 2)->nullable();
             $table->timestamps();
 
             $table->foreign('created_by')->references('id')->on('users');
