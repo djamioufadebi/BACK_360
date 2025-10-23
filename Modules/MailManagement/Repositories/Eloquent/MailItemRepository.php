@@ -77,7 +77,8 @@ class MailItemRepository implements MailItemInterface
                 'sender',
                 'recipient',
                 'assignments.employees',
-                'assignments.departments'
+                'assignments.departments',
+                'assignments.groups'
             ])
 
             // La clause principale qui filtre les courriers pertinents
@@ -94,6 +95,13 @@ class MailItemRepository implements MailItemInterface
                                 // b) OU je suis le responsable d'un des départements assignés
                                 ->orWhereHas('departments', function ($departmentQuery) use ($employeeId) {
                                     $departmentQuery->where('responsible_id', $employeeId);
+                                })
+
+                                // c) OU j'appartiens d'un des groupes assignés
+                                ->orWhereHas('groups', function ($groupQuery) use ($employeeId) {
+                                    $groupQuery->whereHas('employees', function ($employeeQuery) use ($employeeId) {
+                                        $employeeQuery->where('employees.id', $employeeId);
+                                    });
                                 });
                         });
                 });
@@ -332,6 +340,12 @@ class MailItemRepository implements MailItemInterface
                             // Condition 3: OU l'utilisateur est responsable d'un département auquel le courrier est assigné
                             ->orWhereHas('assignments.departments', function ($q) use ($employeeId) {
                                 $q->where('responsible_id', $employeeId);
+                            })
+                            // Condition 4: OU l'utilisateur appartient à un groupe auquel le courrier est assigné
+                            ->orWhereHas('assignments.groups', function ($q) use ($employeeId) {
+                                $q->whereHas('employees', function ($employeeQuery) use ($employeeId) {
+                                    $employeeQuery->where('employees.id', $employeeId);
+                                });
                             });
                             // ICI, il n'y a PAS de condition pour voir les courriers assignés à D'AUTRES employés
                             // car la logique est explicitement "si ce n'est pas à lui, on ne compte pas".
@@ -355,10 +369,5 @@ class MailItemRepository implements MailItemInterface
 
         return $stats;
     }
-
-
-
-
-
 
 }

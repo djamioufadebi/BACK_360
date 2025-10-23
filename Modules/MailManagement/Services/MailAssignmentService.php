@@ -57,10 +57,11 @@ class MailAssignmentService
             $assignment = $this->assignment_repository->create($data, $mail);
 
 
-            // 2. Attacher les employés et départements en utilisant les IDs fournis par le FormRequest
+            // 2. Le cas des employés
             if (isset($data['employees']) && !empty($data['employees'])) {
                 $assignment->employees()->attach($data['employees']);
             }
+            //Le cas des départements
             if (isset($data['departments']) && !empty($data['departments'])) {
                 //verifier si les departements ont des responsables avant de les attacher
                 foreach ($data['departments'] as $department_id) {
@@ -74,6 +75,7 @@ class MailAssignmentService
                 }
                 $assignment->departments()->attach($data['departments']);
             }
+            //Le cas des groupes
             if (isset($data['groups']) && !empty($data['groups'])) {
                 $assignment->groups()->attach($data['groups']);
             }
@@ -232,6 +234,7 @@ class MailAssignmentService
 
     private function findPersonToNotifyForDepartment(Department $department)
     {
+
         //  S'il n'y a qu'un seul employé dans le département, on le notifie lui.
         if ($department->employees->count() === 1) {
             return $department->employees->first();
@@ -239,7 +242,7 @@ class MailAssignmentService
 
         // Sinon, on notifie le responsable officiel du département.
         if ($department->responsible) {
-            return $department->responsible->first();
+            return $department->responsible;
         }
     }
 
@@ -257,12 +260,16 @@ class MailAssignmentService
     {
         if ($assignment->employees()->get()->isNotEmpty()) {
             $employeesData = $assignment->employees()->get();
-        } elseif ($assignment->processing_department_id) {
-            $department = $this->findPersonToNotifyForDepartment($assignment->processing_department_id);
-            $employeesData = $department;
         } elseif ($assignment->processing_group_id) {
             $group = $this->findPersonToNotifyForGroup($assignment->processing_group_id);
             $employeesData = $group;
+        }
+        elseif ($assignment->processing_department_id) {
+            $employeeDepartment = $this->findPersonToNotifyForDepartment($assignment->processing_department_id);
+
+            $employeesData = $employeeDepartment;
+
+            dd($employeesData);
         }
 
         foreach ($employeesData as $employee) {

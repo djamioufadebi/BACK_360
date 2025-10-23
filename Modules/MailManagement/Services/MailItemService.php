@@ -14,9 +14,7 @@ use Modules\MailManagement\Enums\MailActionType;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Modules\MailManagement\Services\MailHistoryLogService;
 use Modules\MailManagement\Emails\MailSubmittedNotification;
-use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Modules\MailManagement\Repositories\Eloquent\MailItemRepository;
-use Modules\MailManagement\Repositories\Eloquent\MailAssignmentRepository;
 
 class MailItemService
 {
