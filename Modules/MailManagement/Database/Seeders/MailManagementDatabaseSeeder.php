@@ -4,6 +4,7 @@ namespace Modules\MailManagement\Database\Seeders;
 
 use Illuminate\Database\Seeder;
 use Illuminate\Database\Eloquent\Model;
+use Modules\MailManagement\Database\Seeders\BasketSeederTableSeeder;
 use Modules\MailManagement\Database\Seeders\MailNatureSeederTableSeeder;
 use Modules\MailManagement\Database\Seeders\MailActionsSeederTableSeeder;
 
@@ -21,6 +22,7 @@ class MailManagementDatabaseSeeder extends Seeder
         $this->call([
             MailNatureSeederTableSeeder::class,
             MailActionsSeederTableSeeder::class,
+            BasketSeederTableSeeder::class,
         ]);
     }
 }

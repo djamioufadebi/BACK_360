@@ -20,14 +20,16 @@ class ReturnMailRequest extends FormRequest
     protected function prepareForValidation()
     {
         if ($this->has('employees') && is_array($this->employees)) {
-            $this->merge(['employee_ids' => Employee::whereIn('uuid', $this->employees)->pluck('id')->toArray()]);
-        }
+            $employees = Employee::whereIn('uuid', $this->employees)->pluck('id')->toArray();
+            $this->merge(['employee_ids' => $employees ?? []]);
+        }   
         if ($this->has('departments') && is_array($this->departments)) {
-            
-            $this->merge(['department_ids' => Department::whereIn('uuid', $this->departments)->pluck('id')->toArray()]);
+            $departments = Department::whereIn('uuid', $this->departments)->pluck('id')->toArray();
+            $this->merge(['department_ids' => $departments ?? []]);
         }
         if ($this->has('groups') && is_array($this->groups)) {
-            $this->merge(['group_ids' => Group::whereIn('uuid', $this->groups)->pluck('id')->toArray()]);
+            $groups = Group::whereIn('uuid', $this->groups)->pluck('id')->toArray();
+            $this->merge(['group_ids' => $groups ?? []]);
         }
     }
 
@@ -37,12 +39,32 @@ class ReturnMailRequest extends FormRequest
         return [
             'decision' => 'nullable|string',
             'return_to_president' => 'nullable|boolean',
-            'employee_ids' => 'nullable',
-            'employee_ids.*' => 'exists:employees,id',
-            'department_ids' => 'nullable',
-            'department_ids.*' => 'exists:departments,id',
-            'group_ids' => 'nullable',
-            'group_ids.*' => 'exists:groups,id',
+            
+            'employee_ids' => 'nullable|array', // Maintenant c'est 'employees' (UUIDs)
+            'employee_ids.*' => 'exists:employees,id', // Valider les UUIDs
+            
+            'department_ids' => 'nullable|array', // Maintenant c'est 'departments' (UUIDs)
+            'department_ids.*' => 'exists:departments,id', // Valider les UUIDs
+            
+            'group_ids' => 'nullable|array', // Maintenant c'est 'groups' (UUIDs)
+            'group_ids.*' => 'exists:groups,id', // Valider les UUIDs
+            
+            // Validation personnalisée pour s'assurer qu'une destination est spécifiée
+            // sauf si 'return_to_president' est vrai.
+            // Si return_to_president est faux, au moins un des tableaux (employees, departments, groups)
+            // doit contenir des éléments.
+            'destination_required' => [
+                'sometimes', // Appliquer cette règle uniquement si 'return_to_president' est faux
+                function ($attribute, $value, $fail) {
+                    if (!$this->input('return_to_president') && 
+                        empty($this->input('employees')) && 
+                        empty($this->input('departments')) && 
+                        empty($this->input('groups'))
+                    ) {
+                        $fail('Vous devez spécifier une destination (employé, département, groupe) ou choisir de retourner au président.');
+                    }
+                },
+            ],
         ];
     }
 
