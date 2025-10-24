@@ -41,8 +41,14 @@ class ContactController extends Controller
      * @bodyParam organization string nullable Organisation. Exemple: xAI
      * @bodyParam phone string nullable Numéro de téléphone. Exemple: +123456789
      * @bodyParam email string nullable Adresse email. Exemple: jean.dupont@xai.com
+     * @bodyParam type_client string nullable Type de client. Exemple: client
+     * @bodyParam ifu string nullable IFU. Exemple: 123456789
+     * @bodyParam rccm string nullable RCCM. Exemple: 123456789
+     * @bodyParam social_reason string nullable Raison sociale. Exemple: xAI
      * @bodyParam address string nullable Adresse. Exemple: 123 Rue Exemple
      * @bodyParam city string nullable Ville. Exemple: Paris
+     * @bodyParam phone2 string nullable Numéro de téléphone 2. Exemple: +123456789
+     * @bodyParam phone3 string nullable Numéro de téléphone 3. Exemple: +123456789
      * @bodyParam country string nullable Pays. Exemple: France
      * @bodyParam notes string nullable Notes supplémentaires. Exemple: Contact principal
      * @response 201 { "success": true, "message": "Contact créé avec succès", "data": { "uuid": "550e8400-e29b-41d4-a716-446655440000", "full_name": "Jean Dupont", "type": "employee", "function": "Manager", "organization": "xAI", "phone": "+123456789", "email": "jean.dupont@xai.com", "address": "123 Rue Exemple", "city": "Paris", "country": "France", "notes": "Contact principal" } }
@@ -66,8 +72,14 @@ class ContactController extends Controller
      * @bodyParam organization string nullable Organisation. Exemple: xAI
      * @bodyParam phone string nullable Numéro de téléphone. Exemple: +123456789
      * @bodyParam email string nullable Adresse email. Exemple: jean.dupont@xai.com
+     * @bodyParam type_client string nullable Type de client. Exemple: client
+     * @bodyParam ifu string nullable IFU. Exemple: 123456789
+     * @bodyParam rccm string nullable RCCM. Exemple: 123456789
+     * @bodyParam social_reason string nullable Raison sociale. Exemple: xAI
      * @bodyParam address string nullable Adresse. Exemple: 123 Rue Exemple
      * @bodyParam city string nullable Ville. Exemple: Paris
+     * @bodyParam phone2 string nullable Numéro de téléphone 2. Exemple: +123456789
+     * @bodyParam phone3 string nullable Numéro de téléphone 3. Exemple: +123456789
      * @bodyParam country string nullable Pays. Exemple: France
      * @bodyParam notes string nullable Notes supplémentaires. Exemple: Contact principal
      * @response 200 { "success": true, "message": "Contact mis à jour avec succès", "data": { "uuid": "550e8400-e29b-41d4-a716-446655440000", "full_name": "Jean Dupont", "type": "employee", "function": "Manager", "organization": "xAI", "phone": "+123456789", "email": "jean.dupont@xai.com", "address": "123 Rue Exemple", "city": "Paris", "country": "France", "notes": "Contact principal" } }

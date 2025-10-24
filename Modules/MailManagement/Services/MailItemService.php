@@ -149,7 +149,6 @@ class MailItemService
         return $this->mail_repository->findContactByUuid($uuid);
     }
 
-
     public function submitMail(MailItem $mail_item): MailItem
     {
 
@@ -239,14 +238,120 @@ class MailItemService
         return $mail_item;
     }
 
+    /**
+     * Retourne un courrier à l'affectateur précédent ou au président.
+     */
     protected function getPresidentUser(): ?User
     {
         return User::role('president')->first();
     }
 
-    /**
-     * Retourne un courrier à l'affectateur précédent ou au président.
-     */
+    // public function returnMail(MailItem $mailItem, array $data): MailItem
+    // {
+    //     return DB::transaction(function () use ($mailItem, $data) {
+    //         $currentUser = auth()->user();
+    //         if (!$currentUser || !$currentUser->target) {
+    //             throw new \Exception("Utilisateur ou profil employé non trouvé.", 403);
+    //         }
+    //         $currentEmployee = $currentUser->target;
+            
+    //         $decision = $data['decision'] ?? 'Courrier retourné pour action/correction.';
+
+    //         // 1. Trouver l'affectation active de l'utilisateur actuel pour CE courrier
+    //         $currentAssignment = $mailItem->assignments()
+    //             ->where('status', '!=', 'completed')
+    //             ->where('status', '!=', 'returned') // Ne pas retourner une affectation déjà retournée
+    //             ->where(function ($query) use ($currentEmployee) {
+                    
+    //                 // A : L'utilisateur est directement assigné à cette affectation
+    //                 $query->whereHas('employees', function ($subQuery) use ($currentEmployee) {
+    //                     $subQuery->where('employees.id', $currentEmployee->id);
+    //                 });
+
+    //                 // B : L'utilisateur est le responsable du département assigné
+    //                 if ($currentEmployee->department) {
+    //                     $query->orWhereHas('departments', function ($subQuery) use ($currentEmployee) {
+    //                         $subQuery->where('departments.id', $currentEmployee->department->id)
+    //                                  ->where('departments.responsible_id', $currentEmployee->id);
+    //                     });
+    //                 }
+
+    //                 // C : L'utilisateur est membre d'un groupe assigné
+    //                 if ($currentEmployee->groups->isNotEmpty()) {
+    //                     $query->orWhereHas('groups', function ($subQuery) use ($currentEmployee) {
+    //                         $subQuery->whereIn('groups.id', $currentEmployee->groups->pluck('id'));
+    //                     });
+    //                 }
+    //             })
+    //             ->latest()
+    //             ->first();
+
+    //         // 2. Préparer les données de la NOUVELLE affectation
+    //         $newAssignmentData = [
+    //             'instructions' => $decision,
+    //             'priority' => $mailItem->priority,
+    //             'parent_id' => $currentAssignment->id, // On lie le retour à l'affectation d'origine
+    //             'status' => 'pending', // Nouvelle affectation en attente
+    //             // Les IDs (pas UUIDs) seront utilisés par le createAssignment
+    //             'employees' => [], 
+    //             'departments' => [],
+    //             'groups' => [],
+    //         ];
+
+    //         // 3. Déterminer le(s) destinataire(s) du retour
+    //         switch ($data['return_type']) {
+    //             case 'specific':
+    //                 // Retourner à des entités spécifiques (IDs déjà validés par le FormRequest)
+    //                 $newAssignmentData['employees'] = $data['employee_ids'] ?? [];
+    //                 $newAssignmentData['departments'] = $data['department_ids'] ?? [];
+    //                 $newAssignmentData['groups'] = $data['group_ids'] ?? [];
+    //                 break;
+                
+    //             case 'president':
+    //                 $presidentUser = $this->getPresidentUser();
+    //                 if (!$presidentUser || !$presidentUser->target) throw new \Exception("Rôle 'president' non trouvé ou non lié à un employé.");
+    //                 $newAssignmentData['employees'] = [$presidentUser->target->id];
+    //                 break;
+
+    //             case 'assigner':
+    //             default:
+    //                 // Retourner à l'assignateur parent (le créateur de l'affectation actuelle)
+    //                 $assigner = $currentAssignment->creator;
+    //                 if (!$assigner || !$assigner->target) {
+    //                     $assigner = $this->getPresidentUser(); // Fallback vers le président
+    //                     if (!$assigner || !$assigner->target) throw new \Exception("Assignateur non trouvé et fallback 'president' échoué.");
+    //                 }
+    //                 $newAssignmentData['employees'] = [$assigner->target->id];
+    //                 break;
+    //         }
+
+    //         // 4. Mettre à jour l'affectation actuelle (elle est maintenant "retournée")
+    //         $currentAssignment->update([
+    //             'status' => 'returned',
+    //             'returned_at' => now(), // Assurez-vous d'avoir cette colonne
+    //         ]);
+
+    //         // 5. Mettre à jour le statut du courrier principal
+    //         $mailItem->update([
+    //             'status' => 'in_progress', // Le courrier est de retour "en cours" (ou 'returned')
+    //             'decision' => $decision
+    //         ]);
+
+    //         // 6. Créer la nouvelle affectation de retour
+    //         // On utilise le MailAssignmentService (injecté)
+    //         $this->mail_assignment_repository->create($newAssignmentData, $mailItem);
+
+    //         // 7. Logger l'action de retour
+    //         $this->history_log_service->logAction(
+    //             $mailItem, 
+    //             MailActionType::RETURNED_FOR_CORRECTION->value, 
+    //             ['reason' => $decision],
+    //             "Courrier retourné par " . $currentUser->first_name
+    //         );
+    
+    //         return $mailItem->fresh(['assignments.employees', 'assignments.departments', 'assignments.groups']);
+    //     });
+    // }
     public function returnMail(MailItem $mailItem, array $data): MailItem
     {
         return DB::transaction(function () use ($mailItem, $data) {
