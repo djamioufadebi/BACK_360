@@ -38,12 +38,18 @@ class BasketController extends Controller
      * Créer une bannette
      * @authenticated
      * @bodyParam label string required Nom. Exemple: À traiter
+     * @bodyParam code string nullable Code. Exemple: inbox_to_process
+     * @bodyParam description string nullable Description. Exemple: Bannette pour les courriers à traiter
+     * @bodyParam color string nullable Couleur. Exemple: #FF0000
+     * @bodyParam icon string nullable Icône. Exemple: inbox
      * @bodyParam type string required system|shared|personal. Exemple: system
      * @bodyParam scope string required current|history|both. Exemple: current
      * @bodyParam filter_mode string required json|sql. Exemple: json
      * @bodyParam filter_json object nullable Règles JSON.
      * @bodyParam filter_sql string nullable Sous-requête SQL retournant des mail_ids.
      * @bodyParam options object nullable Options UI.
+     * @bodyParam is_active boolean nullable Actif. Exemple: true
+     * @bodyParam order_index integer nullable Index d'ordre. Exemple: 1
      * @bodyParam visibilities array nullable Partage {type,id,permission}.
      */
     public function store(StoreBasketRequest $request)
@@ -67,6 +73,20 @@ class BasketController extends Controller
      * Mettre à jour une bannette
      * @authenticated
      * @urlParam basket string required UUID.
+     * @bodyParam label string nullable Nom. Exemple: À traiter
+     * @bodyParam code string nullable Code. Exemple: inbox_to_process
+     * @bodyParam description string nullable Description. Exemple: Bannette pour les courriers à traiter
+     * @bodyParam color string nullable Couleur. Exemple: #FF0000
+     * @bodyParam icon string nullable Icône. Exemple: inbox
+     * @bodyParam type string nullable system|shared|personal. Exemple: system
+     * @bodyParam scope string nullable current|history|both. Exemple: current
+     * @bodyParam filter_mode string nullable json|sql. Exemple: json
+     * @bodyParam filter_json object nullable Règles JSON.
+     * @bodyParam filter_sql string nullable Sous-requête SQL retournant des mail_ids.
+     * @bodyParam options object nullable Options UI.
+     * @bodyParam is_active boolean nullable Actif. Exemple: true
+     * @bodyParam order_index integer nullable Index d'ordre. Exemple: 1
+     * @bodyParam visibilities array nullable Partage {type,id,permission}.
      */
     public function update(Basket $basket, UpdateBasketRequest $request)
     {

@@ -20,6 +20,7 @@ return new class extends Migration
             $table->string('code')->nullable()->unique();     // ex: inbox_to_process
             $table->string('label');                           // ex: "À traiter"
             $table->text('description')->nullable();
+            $table->string('color')->nullable();
             $table->string('icon')->nullable();
 
             // system/shared/personal

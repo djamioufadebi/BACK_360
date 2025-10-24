@@ -19,6 +19,7 @@ class Basket extends Model
         'code',
         'label',
         'description',
+        'color',
         'icon',
         'type',
         'owner_id',

@@ -17,6 +17,7 @@ class StoreBasketRequest extends FormRequest
             'code'         => ['nullable','string','max:100','unique:baskets,code'],
             'label'        => ['required','string','max:255'],
             'description'  => ['nullable','string'],
+            'color'        => ['nullable','string','max:100'],
             'icon'         => ['nullable','string','max:100'],
             'type'         => ['required','in:system,shared,personal'],
             'owner_id'     => ['nullable','exists:users,id'],
