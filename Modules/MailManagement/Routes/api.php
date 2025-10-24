@@ -72,6 +72,9 @@ Route::prefix('v1')->middleware('auth:api')->group(function () {
     Route::prefix('baskets/{basket}')->group(function () {
         Route::get('items', [BasketController::class, 'items']);
         Route::post('toggle-favorite', [BasketController::class, 'toggleFavorite']);
+
+        Route::get('counters', [BasketController::class, 'counters']);       // Tous les compteurs visibles
+        Route::get('stats', [BasketController::class, 'count']);    // Compteur d'une bannette
     });
     Route::get('baskets-favorites', [BasketController::class, 'favorites']);
 });
