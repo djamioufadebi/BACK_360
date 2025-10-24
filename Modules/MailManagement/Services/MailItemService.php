@@ -54,7 +54,7 @@ class MailItemService
     public function getById(int $id): ?MailItem
     {
         $mail = $this->mail_repository->findById($id);
-        return $mail->fresh(['attachments', 'sender', 'recipient','historyLogs', 'assignments'  , 'assignments.employees', 'assignments.departments', 'assignments.groups', 'treatments.creator', 'treatments.editor', 'mailNature', 'creator', 'editor']);
+        return $mail->fresh(['attachments', 'sender', 'recipient','historyLogs', 'assignments'  , 'assignments.employees', 'assignments.departments', 'assignments.groups',  'assignments.creator', 'assignments.editor', 'treatments.creator', 'treatments.editor', 'mailNature', 'creator', 'editor']);
     }
 
     public function findEmployeeById(int $id): ?Employee
