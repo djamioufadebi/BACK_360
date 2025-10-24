@@ -37,16 +37,16 @@ class BasketService
         return $this->basketRepository->delete($basket);
     }
 
-    public function getBasketItems(Basket $basket, Request $req)
+    public function getBasketItems(Basket $basket, Request $request)
     {
-        return $this->basketRepository->getItems($basket, $req);
+        return $this->basketRepository->getItems($basket, $request);
     }
     public function toggleFavoriteBasket(Basket $basket): void
     {
         $this->basketRepository->toggleFavorite($basket);
     }
-    public function getFavorites(Request $req)
+    public function getFavorites(Request $request)
     {
-        return $this->basketRepository->favorites($req);
+        return $this->basketRepository->favorites($request);
     }
 }

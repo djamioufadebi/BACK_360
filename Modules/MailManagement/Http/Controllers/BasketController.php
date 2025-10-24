@@ -93,7 +93,7 @@ class BasketController extends Controller
      */
     public function items(Basket $basket, BasketItemsRequest $request)
     {
-        $items = $this->basket_service->getBasketItems($basket, $request->validated());
+        $items = $this->basket_service->getBasketItems($basket, $request);
         return successResponse('Liste des courriers de la bannette', $items);
     }
 
