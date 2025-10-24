@@ -123,7 +123,7 @@ class MailItemRepository implements MailItemInterface
 
     public function findById(int $id): ?MailItem
     {
-        return MailItem::with(['sender', 'recipient', 'attachments', 'assignments', 'historyLogs', 'document', 'assignee'])->find($id);
+        return MailItem::with(['sender', 'recipient', 'attachments', 'assignments', 'historyLogs', 'document', 'assignee', 'creator', 'editor', 'mailNature'])->find($id);
     }
 
     public function findEmployeeById(int $id): ?Employee
@@ -264,7 +264,7 @@ class MailItemRepository implements MailItemInterface
     public function findByUuid(string $uuid): MailItem
     {
 
-        $mailItem = MailItem::with(['attachments', 'historyLogs', 'sender', 'recipient', 'document', 'assignee', 'assignments.employees', 'assignments.departments', 'assignments.groups'])
+        $mailItem = MailItem::with(['attachments', 'historyLogs', 'sender', 'recipient', 'document', 'assignee', 'assignments.employees', 'assignments.departments', 'assignments.groups', 'creator', 'editor', 'mailNature'])
             ->where('uuid', $uuid)->first();
 
         if (!$mailItem) {

@@ -21,6 +21,7 @@ class MailHistoryLog extends Model
         'created_at' => 'datetime',
         'updated_at' => 'datetime',
     ];
+    
 
     public function mail(): BelongsTo
     {

@@ -37,11 +37,9 @@ class MailItemService
         return $presidentAndPresidentInterimIds;
     }
 
-
-
-     /**
+    /**
      * Envoie une notification aux présidents.
-     */
+    */
     public function sendNotification(MailItem $mail_item)
     {
         $usersData = User::whereIn('id', $this->getPresidentAndPresidentInterimIds())->get();
@@ -246,10 +244,6 @@ class MailItemService
         return User::role('president')->first();
     }
 
-
-    /**
-     * Retourne un courrier à l'affectateur précédent ou au président.
-     */
     /**
      * Retourne un courrier à l'affectateur précédent ou au président.
      */
@@ -285,6 +279,7 @@ class MailItemService
                             $subQuery->whereIn('groups.id', $currentEmployee->groups->pluck('id'));
                         });
                     }
+
                 })
                 ->latest()
                 ->first();
@@ -304,8 +299,8 @@ class MailItemService
             // 2. Mettre à jour le statut du courrier
             $mailItem->update([
                 'status' => 'returned',
-                'returned_at' => now(),
-                'returned_by' => $currentUser->id,
+                // 'returned_at' => now(),
+                // 'returned_by' => $currentUser->id,
                 'decision' => $decision
             ]);
 
@@ -313,11 +308,11 @@ class MailItemService
             if ($lastAssignmentToCurrentUser) {
                 $lastAssignmentToCurrentUser->update([
                     'status' => 'returned',
-                    'returned_at' => now(),
-                    'returned_by' => $currentUser->id
+                    // 'returned_at' => now(),
+                    // 'returned_by' => $currentUser->id
                 ]);
             }
-            dd($targetUser->target->id);    
+            //dd($targetUser->target);    
             // Créer une nouvelle affectation pour le destinataire du retour
             $newAssignmentData = [
                 'mail_item_id' => $mailItem->id,
@@ -346,6 +341,5 @@ class MailItemService
             return $mailItem->fresh(['document', 'attachments', 'sender', 'recipient', 'historyLogs', 'submittedBy', 'assignments', 'assignments.employees', 'assignments.departments', 'assignments.groups']);
         });
     }
-
 
 }

@@ -5,6 +5,7 @@ namespace Modules\MailManagement\Database\Seeders;
 use Illuminate\Database\Seeder;
 use Illuminate\Database\Eloquent\Model;
 use Modules\MailManagement\Database\Seeders\MailNatureSeederTableSeeder;
+use Modules\MailManagement\Database\Seeders\MailActionsSeederTableSeeder;
 
 class MailManagementDatabaseSeeder extends Seeder
 {
@@ -18,7 +19,8 @@ class MailManagementDatabaseSeeder extends Seeder
         Model::unguard();
 
         $this->call([
-            MailNatureSeederTableSeeder::class
+            MailNatureSeederTableSeeder::class,
+            MailActionsSeederTableSeeder::class,
         ]);
     }
 }

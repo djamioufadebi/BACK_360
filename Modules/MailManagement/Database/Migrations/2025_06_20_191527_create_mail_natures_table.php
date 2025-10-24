@@ -28,7 +28,6 @@ return new class extends Migration
             $table->foreign('created_by')->references('id')->on('users');
             $table->foreign('updated_by')->references('id')->on('users');
             $table->foreign('parent_id')->references('id')->on('mail_natures')->onDelete('cascade');
-
             $table->timestamps();
         });
     }

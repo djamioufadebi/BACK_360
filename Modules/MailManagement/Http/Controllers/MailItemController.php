@@ -103,7 +103,7 @@ class MailItemController extends Controller
     {
         $mail_item = $this->mail_service->getById($mail_item->id);
         $mail_item->loadMissing('document', 'attachments', 'sender', 'recipient', 'historyLogs', 'submittedBy', 'assignments', 'treatments',
-         'assignments.employees', 'assignments.departments', 'assignments.groups', 'mailNature');
+         'assignments.employees', 'assignments.departments', 'assignments.groups', 'mailNature', 'creator', 'editor');
         return successResponse('Courriel récupéré avec succès', new MailItemResource($mail_item));
     }
 
