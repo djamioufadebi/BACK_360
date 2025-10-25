@@ -135,6 +135,7 @@ class BasketService
             });
     }
 
+
     protected function applyJsonFilterToCurrent($q, array $filterJson, User $user): void
     {
         $rules = Arr::get($filterJson, 'current', []);
@@ -143,11 +144,113 @@ class BasketService
             $field = $r['field'] ?? null;
             $op    = $r['op'] ?? '=';
             $val   = $r['value'] ?? null;
-
             if (!$field) continue;
 
+            if ($field === 'status') {
+                // 1) normaliser en array
+                $vals = is_array($val) ? array_values(array_unique($val)) : [$val];
+
+                // 2) séparer selon les règles
+                $presOnly   = ['submitted'];
+                $needScope  = ['assigned', 'in_progress', 'completed'];
+
+                $canSee     = [];   // statuts visibles sans contrainte d’affectation
+                $scopedVals = [];   // statuts qui exigent l’affectation
+
+                foreach ($vals as $st) {
+                    if ($st === 'indexed') {
+                        // pas de filtre de statut -> on ignore
+                        continue;
+                    }
+                    if (in_array($st, $presOnly, true)) {
+                        if ($user && $user->hasAnyRole(['president', 'interim-president'])) {
+                            $canSee[] = $st;
+                        }
+                    } elseif (in_array($st, $needScope, true)) {
+                        $scopedVals[] = $st;
+                    } else {
+                        $canSee[] = $st;
+                    }
+                }
+
+                if (empty($canSee) && empty($scopedVals)) {
+                    $q->whereRaw('1=0');
+                    continue;
+                }
+
+                $employeeId = optional($user->target)->id;
+                $deptId     = optional(optional($user->target)->department)->id;
+
+                $q->where(function ($w) use ($canSee, $scopedVals, $employeeId, $deptId) {
+                    // (A) statuts libres
+                    if (!empty($canSee)) {
+                        $w->whereIn('mail_items.status', $canSee);
+                    }
+
+                    // (B) statuts qui exigent affectation (directe, resp. département, groupe)
+                    if (!empty($scopedVals)) {
+                        $scoped = function ($sc) use ($scopedVals, $employeeId, $deptId) {
+                            $sc->whereIn('mail_items.status', $scopedVals);
+
+                            if (!$employeeId) {
+                                $sc->whereRaw('1=0');
+                                return;
+                            }
+
+                            // affectation directe
+                            $sc->whereExists(function ($sub) use ($employeeId) {
+                                $sub->from('mail_assignments as ma')
+                                    ->join('assignables as a', 'a.mail_assignment_id', '=', 'ma.id')
+                                    ->whereColumn('ma.mail_id', 'mail_items.id')
+                                    ->where('ma.status', '!=', 'completed')
+                                    ->where('a.assignable_type', 'Modules\\HRManagement\\Entities\\Employee')
+                                    ->where('a.assignable_id', $employeeId);
+                            });
+
+                            // OU responsable du département affecté
+                            if ($deptId) {
+                                $sc->orWhereExists(function ($sub) use ($deptId) {
+                                    $sub->from('mail_assignments as ma')
+                                        ->join('assignables as a', 'a.mail_assignment_id', '=', 'ma.id')
+                                        ->whereColumn('ma.mail_id', 'mail_items.id')
+                                        ->where('ma.status', '!=', 'completed')
+                                        ->where('a.assignable_type', 'Modules\\HRManagement\\Entities\\Department')
+                                        ->whereExists(function ($sub2) use ($deptId) {
+                                            $sub2->from('departments')
+                                                ->whereColumn('departments.id', 'a.assignable_id')
+                                                ->where('departments.responsible_id', $deptId);
+                                        });
+                                });
+                            }
+
+                            // OU membre d’un groupe affecté
+                            $sc->orWhereExists(function ($sub) use ($employeeId) {
+                                $sub->from('mail_assignments as ma')
+                                    ->join('assignables as a', 'a.mail_assignment_id', '=', 'ma.id')
+                                    ->join('group_employee as ge', function ($j) use ($employeeId) {
+                                        // pivot (à adapter si ton pivot s’appelle autrement)
+                                        $j->on('ge.group_id', '=', 'a.assignable_id')
+                                            ->where('ge.employee_id', $employeeId);
+                                    })
+                                    ->whereColumn('ma.mail_id', 'mail_items.id')
+                                    ->where('ma.status', '!=', 'completed')
+                                    ->where('a.assignable_type', 'Modules\\HRManagement\\Entities\\Group');
+                            });
+                        };
+
+                        if (!empty($canSee)) {
+                            $w->orWhere($scoped);
+                        } else {
+                            $w->where($scoped);
+                        }
+                    }
+                });
+
+                continue; // ne pas appliquer un where('status', ...) générique
+            }
+
+            // --- filtres "classiques" ---
             switch ($field) {
-                case 'status':
                 case 'priority':
                 case 'confidentiality':
                     $q->where("mail_items.$field", $op, $val);
@@ -158,7 +261,6 @@ class BasketService
                         $employeeId = optional($user->target)->id;
                         $deptId     = optional(optional($user->target)->department)->id;
 
-                        // Affecté à moi (direct)
                         $q->whereExists(function ($sub) use ($employeeId) {
                             $sub->from('mail_assignments as ma')
                                 ->join('assignables as a', 'a.mail_assignment_id', '=', 'ma.id')
@@ -168,7 +270,6 @@ class BasketService
                                 ->where('a.assignable_id', $employeeId);
                         });
 
-                        // OU responsable du département affecté
                         if ($deptId) {
                             $q->orWhereExists(function ($sub) use ($deptId) {
                                 $sub->from('mail_assignments as ma')
@@ -187,20 +288,16 @@ class BasketService
                     break;
 
                 case 'created_by_me':
-                    if ($val) {
-                        $q->where('mail_items.created_by', $user->id);
-                    }
+                    if ($val) $q->where('mail_items.created_by', $user->id);
                     break;
 
                 case 'date_received_between':
-                    // value = ["2025-01-01","2025-01-31"]
                     if (is_array($val) && count($val) === 2) {
                         $q->whereBetween('mail_items.date_received', [$val[0], $val[1]]);
                     }
                     break;
 
                 default:
-                    // Option: support générique
                     if (Schema::hasColumn('mail_items', $field)) {
                         $q->where("mail_items.$field", $op, $val);
                     }
@@ -209,7 +306,7 @@ class BasketService
         }
     }
 
-    // ----- HISTORY -----
+
 
     protected function countHistory(Basket $basket, User $user, string $filterMode): int
     {
@@ -334,27 +431,27 @@ class BasketService
         $q = Basket::query()
             ->where(function ($q) use ($user) {
                 $q->where('type', 'system')
-                  ->orWhere(function ($q2) use ($user) {
-                      $q2->where('type', 'personal')->where('owner_id', $user->id);
-                  })
-                  ->orWhereExists(function ($sub) use ($user) {
-                      $sub->from('basket_visibilities as v')
-                          ->whereColumn('v.basket_id', 'baskets.id')
-                          ->where(function ($s) use ($user) {
-                              $s->where(function ($s2) use ($user) {
-                                  $s2->where('v.visible_type', 'App\\Models\\User')
-                                     ->where('v.visible_id', $user->id);
-                              })
-                              ->orWhere(function ($s2) use ($user) {
-                                  $deptId = optional(optional($user->target)->department)->id;
-                                  if ($deptId) {
-                                      $s2->where('v.visible_type', 'Modules\\HRManagement\\Entities\\Department')
-                                         ->where('v.visible_id', $deptId);
-                                  }
-                              });
-                              // idem Group/Role si besoin
-                          });
-                  });
+                    ->orWhere(function ($q2) use ($user) {
+                        $q2->where('type', 'personal')->where('owner_id', $user->id);
+                    })
+                    ->orWhereExists(function ($sub) use ($user) {
+                        $sub->from('basket_visibilities as v')
+                            ->whereColumn('v.basket_id', 'baskets.id')
+                            ->where(function ($s) use ($user) {
+                                $s->where(function ($s2) use ($user) {
+                                    $s2->where('v.visible_type', 'App\\Models\\User')
+                                        ->where('v.visible_id', $user->id);
+                                })
+                                    ->orWhere(function ($s2) use ($user) {
+                                        $deptId = optional(optional($user->target)->department)->id;
+                                        if ($deptId) {
+                                            $s2->where('v.visible_type', 'Modules\\HRManagement\\Entities\\Department')
+                                                ->where('v.visible_id', $deptId);
+                                        }
+                                    });
+                                // idem Group/Role si besoin
+                            });
+                    });
             })
             ->orderBy('label');
 
@@ -369,8 +466,6 @@ class BasketService
         return $q->get();
     }
 
-    // ----- CACHE -----
-
     protected function cachedCount(Basket $basket, User $user, \Closure $compute): int
     {
         $key = sprintf('basket_count:%s:%s', $basket->uuid, $user->id);
@@ -379,6 +474,4 @@ class BasketService
             return (int) $compute();
         });
     }
-
-    
 }

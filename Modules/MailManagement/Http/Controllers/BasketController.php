@@ -115,7 +115,8 @@ class BasketController extends Controller
     public function items(Basket $basket, BasketItemsRequest $request)
     {
         $items = $this->basket_service->getBasketItems($basket, $request);
-        return successResponse('Liste des courriers de la bannette', $items);
+        return $items->response();
+        //return successResponse('Liste des courriers de la bannette', $items);
     }
 
     /**

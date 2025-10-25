@@ -24,32 +24,32 @@ class BasketRepository implements BasketRepositoryInterface
         $user = Auth::user();
 
         $q = Basket::query()->where('is_active', true)
-            ->when($request->filled('search'), function($qq) use ($request) {
+            ->when($request->filled('search'), function ($qq) use ($request) {
                 $s = $request->string('search');
-                $qq->where(function($w) use ($s) {
-                    $w->where('label','like',"%$s%")
-                      ->orWhere('code','like',"%$s%");
+                $qq->where(function ($w) use ($s) {
+                    $w->where('label', 'like', "%$s%")
+                        ->orWhere('code', 'like', "%$s%");
                 });
             })
-            ->where(function($q) use ($user) {
-                $q->where('type','system')
-                  ->orWhere(function($q) use ($user) {
-                      $q->where('type','personal')->where('owner_id',$user->id);
-                  })
-                  ->orWhere(function($q) use ($user) {
-                      $q->where('type','shared')
-                        ->whereHas('visibilities', function($v) use ($user) {
-                            $v->where(function($w) use ($user) {
-                                $w->where('visible_type', get_class($user))
-                                  ->where('visible_id', $user->id);
-                                // à étendre pour Department/Group/Role si besoin
-                                $w->orWhere(function($w) use ($user) {
-                                    $w->where('visible_type', 'Modules\\HRManagement\\Entities\\Department')
-                                      ->where('visible_id', $user->department_id);
+            ->where(function ($q) use ($user) {
+                $q->where('type', 'system')
+                    ->orWhere(function ($q) use ($user) {
+                        $q->where('type', 'personal')->where('owner_id', $user->id);
+                    })
+                    ->orWhere(function ($q) use ($user) {
+                        $q->where('type', 'shared')
+                            ->whereHas('visibilities', function ($v) use ($user) {
+                                $v->where(function ($w) use ($user) {
+                                    $w->where('visible_type', get_class($user))
+                                        ->where('visible_id', $user->id);
+                                    // à étendre pour Department/Group/Role si besoin
+                                    $w->orWhere(function ($w) use ($user) {
+                                        $w->where('visible_type', 'Modules\\HRManagement\\Entities\\Department')
+                                            ->where('visible_id', $user->department_id);
+                                    });
                                 });
                             });
-                        });
-                  });
+                    });
             })
             ->orderByRaw('order_index is null, order_index asc')
             ->orderBy('label');
@@ -60,19 +60,19 @@ class BasketRepository implements BasketRepositoryInterface
 
     public function findById(int $id): ?Basket
     {
-        return Basket::with(['owner','visibilities','favorites'])->find($id);
+        return Basket::with(['owner', 'visibilities', 'favorites'])->find($id);
     }
 
     public function findByUuid(string $uuid): Basket
     {
-        $basket = Basket::with(['owner','visibilities','favorites'])->where('uuid', $uuid)->first();
+        $basket = Basket::with(['owner', 'visibilities', 'favorites'])->where('uuid', $uuid)->first();
         if (!$basket) throw new ModelNotFoundException("Bannette non trouvée.");
         return $basket;
     }
 
     public function create(array $data): Basket
     {
-        return DB::transaction(function() use ($data) {
+        return DB::transaction(function () use ($data) {
 
             $basket = Basket::create($data);
 
@@ -86,13 +86,13 @@ class BasketRepository implements BasketRepositoryInterface
                     ]);
                 }
             }
-            return $basket->fresh(['owner','visibilities','favorites']);
+            return $basket->fresh(['owner', 'visibilities', 'favorites']);
         });
     }
 
     public function update(Basket $basket, array $data): Basket
     {
-        return DB::transaction(function() use ($basket, $data) {
+        return DB::transaction(function () use ($basket, $data) {
             $basket->update($data);
 
             if (array_key_exists('visibilities', $data)) {
@@ -105,13 +105,13 @@ class BasketRepository implements BasketRepositoryInterface
                     ]);
                 }
             }
-            return $basket->fresh(['owner','visibilities','favorites']);
+            return $basket->fresh(['owner', 'visibilities', 'favorites']);
         });
     }
 
     public function delete(Basket $basket): bool
     {
-        return DB::transaction(function() use ($basket) {
+        return DB::transaction(function () use ($basket) {
             $basket->visibilities()->delete();
             $basket->favorites()->delete();
             return (bool) $basket->delete();
@@ -121,11 +121,18 @@ class BasketRepository implements BasketRepositoryInterface
     public function getItems(Basket $basket, Request $request): AnonymousResourceCollection
     {
         $qb = $basket->filter_mode === 'sql'
-            ? $this->queryService->runSql($basket)
-            : $this->queryService->buildQuery($basket);
+            ? $this->queryService->runSql($basket)     
+            : $this->queryService->buildQuery($basket); 
 
-        $items = $qb->paginate($request->integer('per_page', 15));
-        return MailItemResource::collection($items);
+        $perPage = $request->integer('per_page', 15);
+        $items   = $qb->paginate($perPage); 
+
+
+        $count   = $items->total();
+
+        return MailItemResource::collection($items)->additional([
+            'count' => $count,      
+        ]);
     }
 
     public function toggleFavorite(Basket $basket): void
@@ -133,19 +140,15 @@ class BasketRepository implements BasketRepositoryInterface
         $userId = Auth::id();
         $existing = BasketFavorite::where('basket_id', $basket->id)->where('user_id', $userId)->first();
         if ($existing) $existing->delete();
-        else BasketFavorite::create(['basket_id'=>$basket->id, 'user_id'=>$userId]);
+        else BasketFavorite::create(['basket_id' => $basket->id, 'user_id' => $userId]);
     }
 
     public function favorites(Request $request): AnonymousResourceCollection
     {
         $userId = Auth::id();
         $baskets = Basket::query()
-            ->whereHas('favorites', fn($q)=>$q->where('user_id',$userId))
+            ->whereHas('favorites', fn($q) => $q->where('user_id', $userId))
             ->orderBy('label')->paginate($request->integer('per_page', 30));
         return BasketResource::collection($baskets);
     }
-
-
-  
-   
 }
