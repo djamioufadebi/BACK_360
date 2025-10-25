@@ -9,5 +9,6 @@
     "ProductManagement": true,
     "ClientManagement": true,
     "ArchivingManagement": true,
-    "TaskManagement": true
+    "TaskManagement": true,
+    "DashboardManagement": true
 }

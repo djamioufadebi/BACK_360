@@ -30,7 +30,7 @@ return new class extends Migration
             $table->unsignedBigInteger('owner_id')->nullable();
             $table->foreign('owner_id')->references('id')->on('users')->nullOnDelete();
 
-            // "current" = mail_items ; "history" = mail_history_logs ; "both" = combine
+            //"current" = mail_items ; "history" = mail_history_logs ; "both" = combine
             $table->enum('scope', ['current','history','both'])->default('current');
 
             // Deux modes possibles : JSON (préféré) ou SQL (cas avancés)

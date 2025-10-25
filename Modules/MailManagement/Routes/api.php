@@ -37,6 +37,9 @@ Route::prefix('v1')->middleware('auth:api')->group(function () {
     // Ressource de base pour les MailItems
     Route::apiResource('mail-items', MailItemController::class);
 
+    
+
+
     // Routes spécifiques pour UN courrier
     Route::prefix('mail-items/{mail_item}')->name('mail-items.')->group(function () {
 
@@ -68,13 +71,25 @@ Route::prefix('v1')->middleware('auth:api')->group(function () {
     });
 
 
-    Route::apiResource('baskets', BasketController::class);
+
     Route::prefix('baskets/{basket}')->group(function () {
+
         Route::get('items', [BasketController::class, 'items']);
         Route::post('toggle-favorite', [BasketController::class, 'toggleFavorite']);
 
-        Route::get('counters', [BasketController::class, 'counters']);       // Tous les compteurs visibles
-        Route::get('stats', [BasketController::class, 'count']);    // Compteur d'une bannette
+        Route::get('counters', [BasketController::class, 'counters']);      
+        Route::get('stats', [BasketController::class, 'count']);
+
+        
+        
+        // // NEW: Répartition par statut POUR 1 bannette
+        // Route::get('status-counts', [BasketController::class, 'statusCounts']);
+
+        // // NEW: Répartition par statut POUR TOUTES les bannettes visibles par l'utilisateur
+        // Route::get('status-counts-all', [BasketController::class, 'statusCountsAll']);  
+
     });
+
+    Route::apiResource('baskets', BasketController::class);
     Route::get('baskets-favorites', [BasketController::class, 'favorites']);
 });

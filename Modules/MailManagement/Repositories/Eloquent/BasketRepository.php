@@ -2,7 +2,6 @@
 
 namespace Modules\MailManagement\Repositories\Eloquent;
 
-use Illuminate\Support\Str;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Auth;
@@ -44,6 +43,10 @@ class BasketRepository implements BasketRepositoryInterface
                                 $w->where('visible_type', get_class($user))
                                   ->where('visible_id', $user->id);
                                 // à étendre pour Department/Group/Role si besoin
+                                $w->orWhere(function($w) use ($user) {
+                                    $w->where('visible_type', 'Modules\\HRManagement\\Entities\\Department')
+                                      ->where('visible_id', $user->department_id);
+                                });
                             });
                         });
                   });

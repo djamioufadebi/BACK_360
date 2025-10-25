@@ -56,7 +56,7 @@ class EmployeeSeedeerTableSeeder extends Seeder
                 'email_verified_at' => Carbon::now(),
             ]);
 
-            $userEmployee->assignRole('human-resource');
+            $userEmployee->assignRole('employee');
        }
 
        $employee2 = Employee::firstOrCreate([
@@ -94,7 +94,45 @@ class EmployeeSeedeerTableSeeder extends Seeder
             'email_verified_at' => Carbon::now(),
         ]);
 
-        $userEmployee2->assignRole('human-resource');
+        $userEmployee2->assignRole('employee');
+       }
+
+       $employee3 = Employee::firstOrCreate([
+           'uuid' => Str::uuid()->toString(),
+           'last_name' => 'Afolabi',
+           'first_name' => 'Official',
+           'email' => 'afolabiofficiel@gmail.com',
+           'phone' => '0655555555',
+           'birthday' => Carbon::now(),
+           'department_id' => 1,
+           'created_by' => 1,
+           'updated_by' => 1,
+           'matricule' => rand(100000, 999999),
+           'cnss_number' => rand(100000, 999999),
+           'ifu' => rand(100000, 999999),
+           'marital_status' => 'Single',
+           'sex' => 'M',
+           'address' => 'Cotonou Bénin',
+           'seniority' => Carbon::now()->format('Y-m-d'),
+           'picture_path' => 'https://via.placeholder.com/150',
+           'nationality' => 'Béninois',
+           'contact_person' => 'Martin ',
+           'active' => true,
+           'system_access' => true,
+       ]);
+
+       if($employee3->system_access){
+            $userEmployee = User::create([
+                'uuid' => Str::uuid()->toString(),
+                'last_name' => $employee3->last_name,
+                'first_name' => $employee3->first_name,
+                'email' => $employee3->email,
+                'password' => Hash::make('F@lb1F@lb1'),
+                'is_true_password' => true,
+                'email_verified_at' => Carbon::now(),
+            ]);
+
+            $userEmployee->assignRole('employee');
        }
 
     }

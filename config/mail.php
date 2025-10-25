@@ -131,4 +131,14 @@ return [
         ],
     ],
 
+    'statuses' => [
+        'indexed',
+        'submitted',
+        'assigned',
+        'in_progress',
+        'pending_validation',
+        'completed',
+        'archived'
+    ],
+
 ];
