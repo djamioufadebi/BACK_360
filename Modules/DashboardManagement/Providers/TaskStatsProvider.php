@@ -3,44 +3,52 @@
 namespace Modules\DashboardManagement\Providers;
 
 use App\Models\User;
-use Modules\DashboardManagement\Repositories\Contracts\DashboardStatsProvider;
+use Modules\TaskManagement\Entities\Task;
+use Modules\DashboardManagement\Repositories\Contracts\DashboardStatsProviderInterface;
 
-class TaskStatsProvider implements DashboardStatsProvider
+class TaskStatsProvider implements DashboardStatsProviderInterface
 {
-    public function getStats(?User $user = null): array
+    public function key(): string
     {
-        if (!$user) {
-            // Si pas d'utilisateur, renvoyer des stats vides ou publiques
-            return [
-                'latest_tasks' => [],
-                'total_tasks' => 0,
-                'completed_tasks' => 0,
-                'pending_tasks' => 0,
-                'overdue_tasks' => 0,
-            ];
-        }
+        return 'tasks';
+    }
 
-        // Récupérer toutes les tâches liées à l'utilisateur
-        // Supposons une relation user->tasks()
-        $userTasks = $user->tasks();
+    public function supports(User $user): bool
+    {
+        return (bool) $user;
+    }
 
-        // Si vous utilisez un champ 'assigned_to_id' sur la table 'tasks'
-        // $userTasks = Task::where('assigned_to_id', $user->id);
+    public function stats(User $user, array $options = []): array
+    {
+        $limit = (int) config('dashboard.latest_limit', 5);
 
-        $totalTasks = $userTasks->count();
-        $completedTasks = (clone $userTasks)->where('status', 'completed')->count();
-        $pendingTasks = (clone $userTasks)->where('status', 'pending')->count();
-        $overdueTasks = (clone $userTasks)->where('status', 'pending')
-            ->where('due_date', '<', now())->count();
+        // Base de visibilité (à adapter à ton modèle) :
+        $base = Task::query()
+            ->where(function ($q) use ($user) {
+                $q->where('created_by', $user->id)
+                  ->orWhereHas('assignees', fn($a) => $a->where('users.id', $user->id));
+            });
 
-        $latestTasks = (clone $userTasks)->latest('created_at')->limit(5)->get(['uuid', 'title', 'status', 'due_date']);
+        $total     = (clone $base)->count();
+        $completed = (clone $base)->where('status', 'completed')->count();
+        $pending   = (clone $base)->whereIn('status', ['todo','in_progress','pending'])->count();
+        $overdue   = (clone $base)->whereIn('status', ['todo','in_progress','pending'])
+                                  ->whereNotNull('due_date')
+                                  ->where('due_date', '<', now())
+                                  ->count();
+
+        $latest = (clone $base)
+            ->select(['uuid','name','status','due_date','created_at'])
+            ->orderByDesc('created_at')
+            ->limit($limit)
+            ->get();
 
         return [
-            'latest_tasks' => $latestTasks->toArray(),
-            'total_tasks' => $totalTasks,
-            'completed_tasks' => $completedTasks,
-            'pending_tasks' => $pendingTasks,
-            'overdue_tasks' => $overdueTasks,
+            'total_tasks'     => $total,
+            'completed_tasks' => $completed,
+            'pending_tasks'   => $pending,
+            'overdue_tasks'   => $overdue,
+            'latest_tasks'    => $latest,
         ];
     }
 }
