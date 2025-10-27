@@ -71,22 +71,10 @@ Route::prefix('v1')->middleware('auth:api')->group(function () {
     });
 
 
-
     Route::prefix('baskets/{basket}')->group(function () {
 
         Route::get('items', [BasketController::class, 'items']);
         Route::post('toggle-favorite', [BasketController::class, 'toggleFavorite']);
-
-        Route::get('counters', [BasketController::class, 'counters']);      
-        Route::get('stats', [BasketController::class, 'count']);
-
-        
-        
-        // // NEW: Répartition par statut POUR 1 bannette
-        // Route::get('status-counts', [BasketController::class, 'statusCounts']);
-
-        // // NEW: Répartition par statut POUR TOUTES les bannettes visibles par l'utilisateur
-        // Route::get('status-counts-all', [BasketController::class, 'statusCountsAll']);  
 
     });
 

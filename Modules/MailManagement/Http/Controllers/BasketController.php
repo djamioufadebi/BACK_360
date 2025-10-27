@@ -141,31 +141,4 @@ class BasketController extends Controller
         return successResponse('Bannettes favorites', BasketResource::collection($baskets));
     }
 
-
-     /**
-     * Compteur d'une bannette
-     * @urlParam basket string required UUID de la bannette.
-     * @response 200 {"success":true,"data":{"uuid":"...","count":12}}
-     */
-    public function count(Basket $basket, Request $request)
-    {
-        $count = $this->basket_service->countForBasket($basket, $request->user());
-        return successResponse('Compteur calculé', [
-            'uuid'  => $basket->uuid,
-            'count' => $count,
-        ]);
-    }
-
-    /**
-     * Compteurs de TOUTES les bannettes visibles par l'utilisateur connecté
-     * @queryParam only_favorites bool nullable Compter uniquement les favoris. Example: true
-     * @response 200 {"success":true,"data":[{"uuid":"...","label":"...","count":7}, ...]}
-     */
-    public function counters(Request $request)
-    {
-        $onlyFav = (bool) $request->boolean('only_favorites', false);
-        $data = $this->basket_service->countersForUser($request->user(), $onlyFav);
-        return successResponse('Compteurs calculés', $data);
-    }
-
 }
