@@ -11,7 +11,7 @@ class AnnounceStatsProvider implements DashboardStatsProviderInterface
 {
     public function key(): string
     {
-        return 'Announces';
+        return 'announces';
     }
 
     public function supports(User $user): bool

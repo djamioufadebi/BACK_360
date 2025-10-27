@@ -31,14 +31,14 @@ class TaskStatsProvider implements DashboardStatsProviderInterface
 
         $total     = (clone $base)->count();
         $completed = (clone $base)->where('status', 'completed')->count();
-        $pending   = (clone $base)->whereIn('status', ['todo','in_progress','pending'])->count();
-        $overdue   = (clone $base)->whereIn('status', ['todo','in_progress','pending'])
+        $pending   = (clone $base)->whereIn('status', ['assigned','in_progress','pending'])->count();
+        $overdue   = (clone $base)->whereIn('status', ['assigned','in_progress','pending'])
                                   ->whereNotNull('due_date')
                                   ->where('due_date', '<', now())
                                   ->count();
 
         $latest = (clone $base)
-            ->select(['uuid','name','status','due_date','created_at'])
+            ->select(['uuid','name','status','due_date','created_at', 'assignees'])
             ->orderByDesc('created_at')
             ->limit($limit)
             ->get();

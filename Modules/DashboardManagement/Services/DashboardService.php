@@ -28,12 +28,12 @@ class DashboardService
     public function getDashboardStats(User $user): array
     {
         $ttl  = (int) config('dashboard.cache_ttl', 60);
-        $key  = 'dash:general:u'.$user->id;
+        $key  = 'dash:general:u'.$user->uuid;
 
         return Cache::remember($key, $ttl, function () use ($user) {
             $data = [
                 'meta' => [
-                    'user_id'      => $user->id,
+                    'user_uuid'      => $user->uuid,
                     'generated_at' => now()->toIso8601String(),
                     'modules'      => [],
                 ],
@@ -55,7 +55,6 @@ class DashboardService
     public function getDashboardStatsTaskManagement(User $user): array
     {
         return $this->runSingle('tasks', $user, [
-            // Valeurs par défaut si provider absent
             'total_tasks' => 0,
             'completed_tasks' => 0,
             'pending_tasks' => 0,
