@@ -38,7 +38,7 @@ class TaskStatsProvider implements DashboardStatsProviderInterface
                                   ->count();
 
         $latest = (clone $base)
-            ->select(['uuid','name','status','due_date','created_at', 'assignees'])
+            ->select(['uuid','name','status','due_date','created_at'])
             ->orderByDesc('created_at')
             ->limit($limit)
             ->get();
