@@ -253,21 +253,69 @@ class StoreEventRequest extends FormRequest
                     $out['dates'][] = ['start_datetime' => $sd, 'end_datetime' => $ed];
                 }
             }
-        } elseif ($option === 'periods') {
-            foreach ($dates as $row) {
-                // Forme imbriquée propre
-                if (isset($row['start']) && isset($row['end'])) {
-                    $sd = $toYmdHis($row['start']['date'] ?? null, $row['start']['start_time'] ?? null);
-                    $ed = $toYmdHis($row['end']['date']   ?? null, $row['end']['end_time']     ?? null);
-                } else {
-                    // Forme aplatie (préfixes explicites)
-                    $sd = $toYmdHis($row['start_date'] ?? null, $row['start_start_time'] ?? ($row['start_time'] ?? null));
-                    $ed = $toYmdHis($row['end_date']   ?? null, $row['end_end_time']   ?? ($row['end_time']   ?? null));
-                }
-                if ($sd && $ed) {
-                    $out['dates'][] = ['start_datetime' => $sd, 'end_datetime' => $ed];
-                }
+        } 
+        // elseif ($option === 'periods') {
+        //     foreach ($dates as $row) {
+        //         // Forme imbriquée propre
+        //         if (isset($row['start']) && isset($row['end'])) {
+        //             $sd = $toYmdHis($row['start']['date'] ?? null, $row['start']['start_time'] ?? null);
+        //             $ed = $toYmdHis($row['end']['date']   ?? null, $row['end']['end_time']     ?? null);
+        //         } else {
+        //             // Forme aplatie (préfixes explicites)
+        //             $sd = $toYmdHis($row['start_date'] ?? null, $row['start_start_time'] ?? ($row['start_time'] ?? null));
+        //             $ed = $toYmdHis($row['end_date']   ?? null, $row['end_end_time']   ?? ($row['end_time']   ?? null));
+        //         }
+        //         if ($sd && $ed) {
+        //             $out['dates'][] = ['start_datetime' => $sd, 'end_datetime' => $ed];
+        //         }
+        //     }
+        // }
+        elseif ($option === 'periods') {
+        foreach ($dates as $row) {
+            // Forme "propre"
+            if (isset($row['start']) && isset($row['end'])) {
+                $sDate  = $row['start']['date'] ?? null;
+                $sStart = $row['start']['start_time'] ?? null;
+                $sEnd   = $row['start']['end_time'] ?? null;
+
+                $eDate  = $row['end']['date'] ?? null;
+                $eStart = $row['end']['start_time'] ?? null;
+                $eEnd   = $row['end']['end_time'] ?? null;
+            } else {
+                // Forme aplatie
+                $sDate  = $row['start_date'] ?? null;
+                $sStart = $row['start_start_time'] ?? ($row['start_time'] ?? null);
+                $sEnd   = $row['start_end_time']   ?? null;
+
+                $eDate  = $row['end_date'] ?? null;
+                $eStart = $row['end_start_time'] ?? null;
+                $eEnd   = $row['end_end_time']   ?? ($row['end_time'] ?? null);
             }
+
+            // Datetimes "globaux" (pour bornes et validations)
+            $sd = $toYmdHis($sDate, $sStart);
+            $ed = $toYmdHis($eDate, $eEnd);
+
+            if ($sd && $ed) {
+                $out['dates'][] = [
+                    // pour bornes/validations
+                    'start_datetime' => $sd,
+                    'end_datetime'   => $ed,
+
+                    // 🔸 on conserve aussi les 2 bords, AU FORMAT QUE TU VEUX
+                    'start_date' => [
+                        'date'            => $sDate,
+                        'start_datetime'  => $sStart, // HH:MM:SS
+                        'end_datetime'    => $sEnd,   // HH:MM:SS
+                    ],
+                    'end_date' => [
+                        'date'            => $eDate,
+                        'start_datetime'  => $eStart, // HH:MM:SS
+                        'end_datetime'    => $eEnd,   // HH:MM:SS
+                    ],
+                ];
+            }
+        }
         }
 
         return count($out['dates']) ? $out : null;

@@ -398,20 +398,47 @@ class EventService
                     'start_datetime'  => $timeStart,          // HH:MM:SS (nom conservé comme tu veux)
                     'end_datetime'    => $timeEnd,            // HH:MM:SS
                 ];
-            } elseif ($option === 'periods') {
-                // 2 dates + heures extrêmes
-                $out['dates'][] = [
-                    'start_date'      => $dateStart,          // YYYY-MM-DD
-                    'end_date'        => $dateEnd,            // YYYY-MM-DD
-                    'start_datetime'  => $timeStart,          // HH:MM:SS
-                    'end_datetime'    => $timeEnd,            // HH:MM:SS
-                ];
-            } else {
-                // Sécurité
-                $out['dates'][] = [
-                    'start_datetime' => $timeStart,
-                    'end_datetime'   => $timeEnd,
-                ];
+            } 
+            
+            if ($option === 'periods') {
+                // On essaie d'abord d'utiliser les objets conservés par la FormRequest (start_date/end_date objets)
+                if (isset($row['start_date']) && is_array($row['start_date']) && isset($row['end_date']) && is_array($row['end_date'])) {
+                    $out['dates'][] = [
+                        'start_date' => [
+                            // 👇 Si tu NE veux PAS renvoyer la clé "date", supprime la ligne suivante
+                            'date'            => $row['start_date']['date'] ?? (isset($sd) ? substr($sd, 0, 10) : null),
+                            'start_datetime'  => trim($row['start_date']['start_datetime'] ?? ''),
+                            'end_datetime'    => trim($row['start_date']['end_datetime']   ?? ''),
+                        ],
+                        'end_date' => [
+                            // 👇 idem, supprime "date" si tu ne la veux pas
+                            'date'            => $row['end_date']['date'] ?? (isset($ed) ? substr($ed, 0, 10) : null),
+                            'start_datetime'  => trim($row['end_date']['start_datetime'] ?? ''),
+                            'end_datetime'    => trim($row['end_date']['end_datetime']   ?? ''),
+                        ],
+                    ];
+                } else {
+                    // Fallback: on n'a que les datetimes globaux -> on reconstruit des blocs minimalistes
+                    // (on perd les heures "internes" si elles n'ont pas été envoyées côté front)
+                    $dateStart = substr($sd, 0, 10);
+                    $dateEnd   = substr($ed, 0, 10);
+                    $timeStart = substr($sd, 11, 8);
+                    $timeEnd   = substr($ed, 11, 8);
+
+                    $out['dates'][] = [
+                        'start_date' => [
+                            // supprime "date" si non souhaité
+                            'date'            => $dateStart,
+                            'start_datetime'  => $timeStart,
+                            'end_datetime'    => $timeStart, // faute d'info, on duplique
+                        ],
+                        'end_date' => [
+                            'date'            => $dateEnd,
+                            'start_datetime'  => $timeEnd,
+                            'end_datetime'    => $timeEnd,
+                        ],
+                    ];
+                }
             }
         }
 
