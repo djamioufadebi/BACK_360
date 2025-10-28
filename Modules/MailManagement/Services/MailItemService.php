@@ -17,6 +17,8 @@ use Modules\MailManagement\Emails\MailSubmittedNotification;
 use Modules\MailManagement\Repositories\Eloquent\MailItemRepository;
 use Modules\MailManagement\Repositories\Eloquent\MailAssignmentRepository;
 
+use function App\Helpers\generate_document_notation;
+
 class MailItemService
 {
     public function __construct(protected MailItemRepository $mail_repository, protected MailHistoryLogService $history_log_service, protected MailAssignmentRepository $mail_assignment_repository) {}
@@ -64,11 +66,13 @@ class MailItemService
 
     public function createMail(array $data): MailItem
     {
-        return DB::transaction(function () use ($data) {
- 
+            $generatedData = generateInternalReference($data['mail_type']);
+        return DB::transaction(function () use ($data, $generatedData) {
+            
             $data['year'] = now()->year;
 
-            $data['internal_reference'] = generateInternalReference($data['mail_type']);
+            $data['internal_reference'] = $generatedData['reference'];
+            $data['number'] = $generatedData['number'];
 
             if (isset($data['sender_uuid']) && !empty($data['sender_uuid'])) {
                 $data['sender_id'] = $this->mail_repository->findContactByUuid($data['sender_uuid'])->id;

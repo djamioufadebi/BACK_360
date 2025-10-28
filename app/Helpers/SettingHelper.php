@@ -9,6 +9,8 @@ use Modules\InvoiceManagement\Entities\CashBox;
 use Illuminate\Contracts\Database\Eloquent\Builder;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 
+use function App\Helpers\generate_document_notation;
+
 // Gération d'une chaine de carctères aléatoire de 10 carctères
 if (! function_exists('generateRandomString')) {
     function generateRandomString()
@@ -86,7 +88,7 @@ if (!function_exists('displayLog')) {
 
 
 if (!function_exists('generateInternalReference')) {
-    function generateInternalReference($mail_type): string
+    function generateInternalReference($mail_type): array
     {
             $full_year = now()->year;
 
@@ -94,15 +96,19 @@ if (!function_exists('generateInternalReference')) {
 
             $next_number = $last_mail ? $last_mail->number + 1 : 1;
 
-            $number_formatted = str_pad($next_number, 3, '0', STR_PAD_LEFT);
-
             if ($mail_type == 'incoming') {
                 $type = "A";
             } else {
                 $type = "D";
             }
 
-        return "INOV{$full_year}{$type}-{$number_formatted}";
+            $number_formatted = generate_document_notation($next_number, $last_mail ? $last_mail->number + 1 : 1);
+
+        return [
+            'number' => $next_number,
+            'reference' => "{$number_formatted}-{$full_year}{$type}-INOV’2B"
+        
+        ];
     }
 }
 
@@ -119,19 +125,3 @@ if (!function_exists('getNextModelIDForCashBox')) {
         });
     }
 }
-
-// if (!function_exists('getNextModelIDForCashBox')) {
-
-//     function getNextModelIDForCashBox($country): int
-//     {
-//         $model_class = CashBox::class;
-
-//         return DB::transaction(function () use ($model_class, $country) {
-//             $max_id = $model_class::query()
-//                 ->where('country', $country)
-//                 ->lockForUpdate()
-//                 ->max('id');
-//             return ($max_id ?? 0) + 1;
-//         });
-//     }
-// }

@@ -3,10 +3,10 @@
 namespace App\Helpers;
 
 
-if (!function_exists('generate_reference_code')) {
+if (!function_exists('generate_document_notation')) {
 
     /**
-     * Génère un code de référence dynamique et cohérent.
+     * Génère un code de notation dynamique et cohérent.
      *
      * La longueur de la numérotation est déterminée par le nombre total
      * de documents déjà existants pour garantir un formatage
@@ -14,11 +14,9 @@ if (!function_exists('generate_reference_code')) {
      *
      * @param int $nextNumber Le numéro du nouveau document à créer (ex: 1, 5, 124).
      * @param int $totalCurrentDocs Le nombre total de documents déjà enregistrés.
-     * @param string|null $prefix Un préfixe optionnel (ex: "COUR-").
-     * @param string|null $suffix Un suffixe optionnel (ex: "-2025").
-     * @return string Le code de référence final (ex: "COUR-005-2025").
+     * @return string Le code de notation final (ex: "A005-2025").
      */
-    function generate_reference_code(int $nextNumber, int $totalCurrentDocs, ?string $prefix = null, ?string $suffix = null): string
+    function generate_document_notation(int $nextNumber, int $totalCurrentDocs): string
     {
         // 1. Déterminer la longueur de la numérotation (padding)
         // en se basant sur le total actuel.
@@ -39,24 +37,44 @@ if (!function_exists('generate_reference_code')) {
         // 2. Formater le nouveau numéro avec des zéros à gauche
         $paddedNumber = str_pad((string)$nextNumber, $paddingLength, '0', STR_PAD_LEFT);
 
-        // 3. Assembler le code de référence final
-        return $prefix . $paddedNumber . $suffix;
+        // 3. Assembler le code de référence final$prefix .. $suffix
+        return  $paddedNumber ;
     }
 }
 
-if (!function_exists('imageToBase64')) {
- 
-    function imageToBase64(string $path): string
-    {
-        $fullPath = public_path($path);
 
-        if (!file_exists($fullPath)) {
-            return ''; 
+if (! function_exists('imageToBase64')) {
+    /**
+     * Convertit une image (chemin relatif depuis /public ou chemin absolu) en data URI base64.
+     * Retourne un pixel transparent si le fichier est introuvable pour éviter de casser le PDF.
+     */
+    function imageToBase64(string $path, ?string $fallback = null): string
+    {
+        $candidates = [];
+
+        // Chemin absolu donné
+        if (str_starts_with($path, DIRECTORY_SEPARATOR) || preg_match('~^[A-Za-z]:\\\\~', $path)) {
+            $candidates[] = $path;
         }
 
-        $type = pathinfo($fullPath, PATHINFO_EXTENSION);
-        $data = file_get_contents($fullPath);
+        // Chemins relatifs
+        $candidates[] = public_path($path);
+        $candidates[] = public_path(trim($path, '/'));
+        $candidates[] = base_path($path);
 
-        return 'data:image/' . $type . ';base64,' . base64_encode($data);
+        if ($fallback) {
+            $candidates[] = public_path($fallback);
+        }
+
+        foreach ($candidates as $full) {
+            if ($full && is_file($full)) {
+                $mime = File::mimeType($full) ?: 'image/png';
+                $data = base64_encode(file_get_contents($full));
+                return "data:{$mime};base64,{$data}";
+            }
+        }
+
+        // Pixel PNG 1x1 transparent (fallback)
+        return 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8Xw8AAqMB3hFZQ8UAAAAASUVORK5CYII=';
     }
 }

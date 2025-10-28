@@ -45,10 +45,11 @@
         },
          "files": [
             "app/Helpers/SettingHelper.php",
+            "app/Helpers/ReferenceHelper.php",
             "app/Helpers/ApiResponseHelper.php",
             "app/Helpers/FileUploaderHelper.php",            
-            "app/Helpers/DataBaseHelper.php",
-            "app/Helpers/ReferenceHelper.php"         
+            "app/Helpers/DataBaseHelper.php"
+                    
         ]
     },
     "scripts": {
