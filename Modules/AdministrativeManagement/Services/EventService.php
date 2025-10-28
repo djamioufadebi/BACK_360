@@ -260,46 +260,62 @@ class EventService
             return [null, null];
         }
 
-        $tz   = $schedule['timezone'] ?? config('app.timezone', 'UTC'); // optionnel
+        $tz   = $schedule['timezone'] ?? config('app.timezone', 'UTC');
         $minS = null; // Carbon|null
         $maxE = null; // Carbon|null
 
         foreach ($schedule['dates'] as $row) {
             [$start, $end] = $this->extractStartEnd($row, $tz, $schedule['schedule_option'] ?? null);
 
-            // Ignore les lignes incomplètes ou incohérentes
-            if (!$start || !$end) {
-                continue;
-            }
-            if ($end->lte($start)) {
-                // si tu préfères lever une exception, fais-le ici
-                continue;
-            }
+            if (!$start || !$end) continue;
+            if ($end->lte($start)) continue;
 
             if (!$minS || $start->lt($minS)) $minS = $start;
             if (!$maxE || $end->gt($maxE))   $maxE = $end;
         }
 
         return [
-            $minS?->copy()->format('H:i:s'),
-            $maxE?->copy()->format('H:i:s'),
+            $minS?->copy()->format('Y-m-d H:i:s'),
+            $maxE?->copy()->format('Y-m-d H:i:s'),
         ];
     }
 
     private function extractStartEnd(array $row, string $tz, ?string $option = null): array
     {
-        // 1) Déjà normalisé
+        // 1) Forme déjà normalisée (Y-m-d H:i:s)
         if (isset($row['start_datetime'], $row['end_datetime'])) {
+            $sd = trim($row['start_datetime']);
+            $ed = trim($row['end_datetime']);
+
+            // Si on ne reçoit que des "HH:MM:SS" (cas stockage), on essaie de recomposer avec la date fournie
+            $isTimeOnly = preg_match('/^\d{2}:\d{2}:\d{2}$/', $sd) && preg_match('/^\d{2}:\d{2}:\d{2}$/', $ed);
+
             try {
-                $s = Carbon::createFromFormat('H:i:s', trim($row['start_datetime']), $tz);
-                $e = Carbon::createFromFormat('H:i:s', trim($row['end_datetime']),   $tz);
+                if ($isTimeOnly) {
+                    // single_dates: on attend 'date'
+                    if (isset($row['date'])) {
+                        $s = Carbon::parse(trim($row['date']) . ' ' . $sd, $tz);
+                        $e = Carbon::parse(trim($row['date']) . ' ' . $ed, $tz);
+                        return [$s, $e];
+                    }
+                    // periods: on attend start_date/end_date
+                    if (isset($row['start_date'], $row['end_date'])) {
+                        $s = Carbon::parse(trim($row['start_date']) . ' ' . $sd, $tz);
+                        $e = Carbon::parse(trim($row['end_date']) . ' ' . $ed, $tz);
+                        return [$s, $e];
+                    }
+                    return [null, null]; // impossible de recomposer sans dates
+                }
+
+                $s = Carbon::createFromFormat('Y-m-d H:i:s', $sd, $tz);
+                $e = Carbon::createFromFormat('Y-m-d H:i:s', $ed, $tz);
                 return [$s, $e];
             } catch (\Throwable $ignored) {
-                return [null, null];
+                // on continue vers les autres formes
             }
         }
 
-        // petit utilitaire local
+        // utilitaire
         $combine = function (?string $date, ?string $time) use ($tz): ?Carbon {
             if (!$date || !$time) return null;
             try {
@@ -309,21 +325,21 @@ class EventService
             }
         };
 
-        // 2) single_dates : une seule date + 2 heures
+        // 2) single_dates { date_of_day, start_time, end_time }
         if ($option === 'single_dates' || isset($row['date_of_day'])) {
             $s = $combine($row['date_of_day'] ?? null, $row['start_time'] ?? null);
             $e = $combine($row['date_of_day'] ?? null, $row['end_time']   ?? null);
             return [$s, $e];
         }
 
-        // 3) periods (forme propre imbriquée)
+        // 3) periods forme propre { start:{date,start_time}, end:{date,end_time} }
         if (isset($row['start']) || isset($row['end'])) {
             $s = $combine($row['start']['date'] ?? null, $row['start']['start_time'] ?? null);
             $e = $combine($row['end']['date']   ?? null, $row['end']['end_time']     ?? null);
             return [$s, $e];
         }
 
-        // 4) periods (forme aplatie - préfixes)
+        // 4) periods forme aplatie { start_date, start_start_time, end_date, end_end_time }
         if (isset($row['start_date']) || isset($row['end_date'])) {
             $s = $combine(
                 $row['start_date'] ?? null,
@@ -353,40 +369,53 @@ class EventService
         }
 
         foreach ($schedule['dates'] as $row) {
-            // On garantit qu'on a bien des datetimes normalisés
-            if (!isset($row['start_datetime'], $row['end_datetime'])) {
-                // fallback: on reconstruit via extractStartEnd()
+            // On part des datetimes normalisés si présents, sinon on reconstruit
+            if (
+                isset($row['start_datetime'], $row['end_datetime']) &&
+                preg_match('/^\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}$/', trim($row['start_datetime'])) &&
+                preg_match('/^\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}$/', trim($row['end_datetime']))
+            ) {
+                $sd = trim($row['start_datetime']); // Y-m-d H:i:s
+                $ed = trim($row['end_datetime']);
+                $dateStart = substr($sd, 0, 10);
+                $dateEnd   = substr($ed, 0, 10);
+                $timeStart = substr($sd, 11, 8);
+                $timeEnd   = substr($ed, 11, 8);
+            } else {
+                // fallback: reconstituer via extractStartEnd()
                 [$s, $e] = $this->extractStartEnd($row, $tz, $option);
                 if (!$s || !$e) continue;
-                $sd = $s->format('H:i:s');
-                $ed = $e->format('H:i:s');
-            } else {
-                $sd = trim($row['start_datetime']);
-                $ed = trim($row['end_datetime']);
+                $dateStart = $s->format('Y-m-d');
+                $dateEnd   = $e->format('Y-m-d');
+                $timeStart = $s->format('H:i:s');
+                $timeEnd   = $e->format('H:i:s');
             }
 
             if ($option === 'single_dates') {
+                // date unique + heures
                 $out['dates'][] = [
-                    'date'            => substr($sd, 0, 10),
-                    'start_datetime'  => $sd,
-                    'end_datetime'    => $ed,
+                    'date'            => $dateStart,          // YYYY-MM-DD
+                    'start_datetime'  => $timeStart,          // HH:MM:SS (nom conservé comme tu veux)
+                    'end_datetime'    => $timeEnd,            // HH:MM:SS
                 ];
             } elseif ($option === 'periods') {
+                // 2 dates + heures extrêmes
                 $out['dates'][] = [
-                    'start_date'      => substr($sd, 0, 10),
-                    'end_date'        => substr($ed, 0, 10),
-                    'start_datetime'  => $sd,
-                    'end_datetime'    => $ed,
+                    'start_date'      => $dateStart,          // YYYY-MM-DD
+                    'end_date'        => $dateEnd,            // YYYY-MM-DD
+                    'start_datetime'  => $timeStart,          // HH:MM:SS
+                    'end_datetime'    => $timeEnd,            // HH:MM:SS
                 ];
             } else {
-                // Sécurité: si l'option est inconnue, on garde le format minimal
+                // Sécurité
                 $out['dates'][] = [
-                    'start_datetime' => $sd,
-                    'end_datetime'   => $ed,
+                    'start_datetime' => $timeStart,
+                    'end_datetime'   => $timeEnd,
                 ];
             }
         }
 
         return $out;
     }
+ 
 }
