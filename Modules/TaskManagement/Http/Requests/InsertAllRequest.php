@@ -15,24 +15,16 @@ class InsertAllRequest extends FormRequest
         return true;
     }
 
-    /**
-     * Prépare les données pour la validation en convertissant les UUID en ID.
-     * Cette méthode s'exécute AVANT que les règles de validation ne soient appliquées.
-     */
     protected function prepareForValidation()
     {
-        // 1. Traitement pour le planning principal (planning)
-        // Les données du planning sont attendues sous la clé 'planning' de la requête.
         $planningData = $this->input('planning', []);
 
-        // Conversion department_uuid en department_id
         if (isset($planningData['department_uuid'])) {
             $department = Department::where('uuid', $planningData['department_uuid'])->first();
             $planningData['department_id'] = $department ? $department->id : null;
-            unset($planningData['department_uuid']); // Supprimer l'UUID pour ne pas le valider plus tard
+            unset($planningData['department_uuid']);
         }
 
-        // Conversion owner_uuid en owner_id (ID de l'employé propriétaire)
         if (isset($planningData['owner_uuid'])) {
             $owner = Employee::where('uuid', $planningData['owner_uuid'])->first();
             $planningData['owner_id'] = $owner ? $owner->id : null;
@@ -55,7 +47,7 @@ class InsertAllRequest extends FormRequest
                     if (isset($taskData['parent_uuid'])) {
                         $parentTask = Task::where('uuid', $taskData['parent_uuid'])->first();
                         $sections[$sectionIndex]['tasks'][$taskIndex]['parent_id'] = $parentTask ? $parentTask->id : null;
-                        unset($sections[$sectionIndex]['tasks'][$taskIndex]['parent_uuid']); 
+                        unset($sections[$sectionIndex]['tasks'][$taskIndex]['parent_uuid']);
                     }
 
                     // 2.2. Conversion assignee_uuids en assignee_ids
@@ -69,7 +61,7 @@ class InsertAllRequest extends FormRequest
                             }
                         }
                         $sections[$sectionIndex]['tasks'][$taskIndex]['assignee_ids'] = $assigneeUserIds;
-                        unset($sections[$sectionIndex]['tasks'][$taskIndex]['assignee_uuids']); 
+                        unset($sections[$sectionIndex]['tasks'][$taskIndex]['assignee_uuids']);
                     }
                 }
             }
@@ -78,28 +70,52 @@ class InsertAllRequest extends FormRequest
         $this->merge(['sections' => $sections]);
     }
 
-    /**
-     * Définit les règles de validation pour la requête.
-     */
+    public function withValidator($validator)
+    {
+        $validator->after(function ($v) {
+            $sections = $this->input('sections', []);
+            $epsilon = 1e-6;
+
+            foreach ($sections as $i => $section) {
+                $tasks = $section['tasks'] ?? [];
+                $sum = 0.0;
+
+                foreach ($tasks as $t) {
+                    $w = $t['weight'] ?? 0;
+                    if (is_string($w)) {
+                        $w = str_replace(['%', ' '], '', $w);
+                        $w = str_replace(',', '.', $w);
+                    }
+                    $sum += is_numeric($w) ? (float)$w : 0.0;
+                }
+
+                if ($sum > 100 + $epsilon) {
+                    $name = $section['name'] ?? ('Section #' . ($i + 1));
+                    $v->errors()->add("sections.$i.tasks", "La somme des poids des tâches du planning « {$name} » ({$sum}%) ne doit pas dépasser 100%.");
+                }
+            }
+        });
+    }
+
     public function rules(): array
     {
         return [
             // Règles pour le TaskPlanning principal
-            'planning.name' => 'required|string|unique:task_plannings,name', 
+            'planning.name' => 'required|string|unique:task_plannings,name',
             'planning.description' => 'nullable|string',
             'planning.start_date' => 'nullable|date',
-            'planning.due_date' => 'nullable|date|after_or_equal:planning.start_date', 
+            'planning.due_date' => 'nullable|date|after_or_equal:planning.start_date',
             'planning.status' => 'nullable|string',
             'planning.color' => 'nullable|string',
             'planning.is_private' => 'nullable|boolean',
             'planning.is_active' => 'nullable|boolean',
             'planning.is_completed' => 'nullable|boolean',
-            'planning.completed_at' => 'nullable|date|after_or_equal:planning.start_date', 
-            'planning.department_id' => 'nullable|exists:departments,id', 
-            'planning.owner_id' => 'nullable|exists:employees,id',       
+            'planning.completed_at' => 'nullable|date|after_or_equal:planning.start_date',
+            'planning.department_id' => 'nullable|exists:departments,id',
+            'planning.owner_id' => 'nullable|exists:employees,id',
 
             // Règles pour les sections (un tableau de sections)
-            'sections' => 'required|array|min:1', 
+            'sections' => 'required|array|min:1',
             'sections.*.name' => 'required|string',
             'sections.*.description' => 'nullable|string',
             'sections.*.order' => 'nullable|integer|min:0',
@@ -108,19 +124,21 @@ class InsertAllRequest extends FormRequest
             'sections.*.is_active' => 'nullable|boolean',
 
             // Règles pour les tâches au sein de chaque section
-            'sections.*.tasks' => 'nullable|array', 
+            'sections.*.tasks' => 'nullable|array',
             'sections.*.tasks.*.name' => 'required|string',
             'sections.*.tasks.*.description' => 'nullable|string',
-            'sections.*.tasks.*.due_on' => 'nullable|date|after_or_equal:today', 
-            'sections.*.tasks.*.parent_id' => 'nullable|exists:tasks,id',       
+            'sections.*.tasks.*.due_on' => 'nullable|date|after_or_equal:today',
+            'sections.*.tasks.*.parent_id' => 'nullable|exists:tasks,id',
             'sections.*.tasks.*.is_completed' => 'nullable|boolean',
             'sections.*.tasks.*.completed_at' => 'nullable|date',
-            'sections.*.tasks.*.priority' => 'nullable|in:low,medium,high,urgent', 
+            'sections.*.tasks.*.priority' => 'nullable|in:low,medium,high,urgent',
             'sections.*.tasks.*.order' => 'nullable|integer',
+            'sections.*.tasks.*.order' => 'nullable|integer',
+            'sections.*.tasks.*.weight' => 'nullable',
 
             // Règles pour les assignés de la tâche
-            'sections.*.tasks.*.assignee_ids' => 'nullable|array', 
-            'sections.*.tasks.*.assignee_ids.*' => 'exists:users,id', 
+            'sections.*.tasks.*.assignee_ids' => 'nullable|array',
+            'sections.*.tasks.*.assignee_ids.*' => 'exists:users,id',
         ];
     }
 
@@ -170,5 +188,4 @@ class InsertAllRequest extends FormRequest
             'sections.*.tasks.*.assignee_ids.*.exists' => 'Un ou plusieurs IDs d\'utilisateur assignés n\'existent pas.',
         ];
     }
-
 }

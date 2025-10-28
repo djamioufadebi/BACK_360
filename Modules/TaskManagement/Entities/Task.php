@@ -27,6 +27,7 @@ class Task extends Model
         'parent_id',
         'section_id',
         'name',
+        'weight',
         'description',
         'status',
         'due_on',
@@ -47,6 +48,7 @@ class Task extends Model
         'created_at' => 'datetime',
         'updated_at' => 'datetime',
         'start_on' => 'datetime',
+        'weight' => 'decimal:8,2',
     ];
 
     public function dependencies()

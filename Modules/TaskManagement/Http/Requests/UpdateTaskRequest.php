@@ -80,6 +80,7 @@ class UpdateTaskRequest extends FormRequest
             'completed_at' => 'nullable',
             'priority' => 'nullable|in:low,medium,high,urgent',
             'order' => 'nullable|integer',
+            'weight' => 'nullable',
         ];
     }
 

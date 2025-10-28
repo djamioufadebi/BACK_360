@@ -20,6 +20,8 @@ return new class extends Migration
             $table->unsignedBigInteger('parent_id')->nullable()->constrained('tasks')->cascadeOnDelete();
             $table->string('name');
             $table->text('description')->nullable();
+            //poid d'une tâche ou pourcentage en %
+            $table->decimal('weight', 8, 2)->default(0);
             $table->date('due_on')->nullable();
             $table->date('due_date')->nullable();
             $table->unsignedBigInteger('section_id')->nullable();

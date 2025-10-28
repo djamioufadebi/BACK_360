@@ -57,6 +57,7 @@ class StoreTaskRequest extends FormRequest
             'description' => 'nullable|string',
             'due_on' => 'nullable',
             'due_date' => 'nullable',
+            'weight' => 'nullable',
             'assignee_id' => 'nullable',
             'assignee_id.*' => 'exists:users,id',
             'parent_id' => 'nullable|exists:tasks,id',
@@ -64,6 +65,7 @@ class StoreTaskRequest extends FormRequest
             'completed_at' => 'nullable',
             'priority' => 'nullable|in:low,medium,high,urgent',
             'order' => 'nullable|integer',
+            'weight' => 'nullable',
         ];
     }
 

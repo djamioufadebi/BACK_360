@@ -79,36 +79,6 @@ class TaskService
         }
     }
 
-    // public function insertAll(array $data)
-    // {
-    //     return DB::transaction(function () use ($data) {
-    //         // 1. Créer le planning
-    //         $planning = $this->taskPlanningService->createPlanning($data['planning']);
-
-    //         // 2. Créer les sections et leurs tâches
-    //         foreach ($data['sections'] as $sectionData) {
-    //             $section = $this->sectionService->createSection($planning, $sectionData);
-
-    //             // Si la section contient des tâches
-    //             if (isset($sectionData['tasks']) && is_array($sectionData['tasks'])) {
-    //                  // Récupérer les IDs des assignés (qui sont des IDs d'utilisateurs ici)
-    //                  $assigneeUserIds = $sectionData['assignee_ids'] ?? [];
-    //                 foreach ($sectionData['tasks'] as $taskData) {
-    //                     $task = $this->createTask($taskData, $section);
-    //                     if (!empty($assigneeUserIds)) {
-    //                         //au lieu de assignee_ids, on met assignee_id pour chaque : le assigneeTask attend de assignee_id dans le repository
-    //                         $this->assigneeTask($task, $assigneeUserIds);
-    //                     }
-    //                 }
-    //             }
-
-    //         }
-
-    //         return $planning->fresh(['sections.tasks.assignees', 'creator', 'editor', 'sections.tasks.assignees.parent', 'sections.tasks.parent', 'sections.tasks.subtasks', 'sections.tasks.blockingTasks', 'sections.tasks.blockedTasks', 'sections.tasks.comments', 'sections.tasks.taskTags']);
-
-    //     });
-    // }
-
     public function insertAll(array $data)
     {
         return DB::transaction(function () use ($data) {
@@ -124,6 +94,13 @@ class TaskService
                     foreach ($sectionData['tasks'] as $taskData) {
  
                         $taskDataForCreation = Arr::except($taskData, ['assignee_ids']);
+
+                        //Verifier si le poid/pourcentage des tâches est inférieur ou égal à 100
+                        $totalWeight = array_sum($sectionData['weight']);
+
+                        if ($totalWeight > 100) {
+                            throw new \Exception('Le poid/pourcentage des tâches doit être inférieur ou égal à 100');
+                        }
 
                         $task = $this->createTask($taskDataForCreation, $section); 
 
