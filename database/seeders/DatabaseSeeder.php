@@ -4,6 +4,10 @@ namespace Database\Seeders;
 
 // use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
+use Modules\HRManagement\Database\Seeders\HRManagementDatabaseSeeder;
+use Modules\MailManagement\Database\Seeders\MailManagementDatabaseSeeder;
+use Modules\TaskManagement\Database\Seeders\TaskManagementDatabaseSeeder;
+use Modules\AccessManagement\Database\Seeders\AccessManagementDatabaseSeeder;
 
 class DatabaseSeeder extends Seeder
 {
@@ -12,11 +16,17 @@ class DatabaseSeeder extends Seeder
      */
     public function run(): void
     {
-        // \App\Models\User::factory(10)->create();
+        $this->call([
+           //modules
+           AccessManagementDatabaseSeeder::class,
+           MailManagementDatabaseSeeder::class,
+           HRManagementDatabaseSeeder::class,
+            //taskManagement
+            TaskManagementDatabaseSeeder::class,
 
-        // \App\Models\User::factory()->create([
-        //     'name' => 'Test User',
-        //     'email' => 'test@example.com',
-        // ]);
+           //core
+           
+           
+        ]);
     }
 }

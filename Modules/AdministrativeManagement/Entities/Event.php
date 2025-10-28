@@ -20,8 +20,10 @@ class Event extends Model
     protected $fillable = [
         'title',
         'description',
+        'subject',
         'type',
         'status',
+        'agenda_items',
         'document_path',
         'location',
         'start_time',
@@ -54,21 +56,40 @@ class Event extends Model
         'theme',
         'catering_provider',
         'custom_fields',
+        'report_writer_id',
+        'moderator_id',
+        'event_periods',
+        'decision_points',
+        'external_moderator',
+        'external_trainer',
+        'external_participant',
+        'event_schedule',
+        'schedule_option',
     ];
 
     protected $casts = [
-        'event_tags' => 'array',
-        'start_time' => 'datetime',
-        'end_time' => 'datetime',
-        'archived_at' => 'datetime',
-        'is_started' => 'boolean',
-        'is_published' => 'boolean',
-        'is_cancelled' => 'boolean',
-        'is_active' => 'boolean',
-        'is_archived' => 'boolean',
-        'published_at' => 'datetime',
-        'created_at' => 'datetime',
-        'updated_at' => 'datetime'
+        'event_tags'          => 'array',
+         'event_schedule' => 'array',
+        'agenda_items'        => 'array',
+        'event_periods'       => 'array',
+        'decision_points'     => 'array',
+        'external_moderator'  => 'array',
+        'external_trainer'    => 'array',
+        'external_participant' => 'array',
+        'course_materials'    => 'array',
+        'speakers'            => 'array',
+        'custom_fields'       => 'array',
+        'is_started'          => 'boolean',
+        'is_published'        => 'boolean',
+        'is_active'           => 'boolean',
+        'is_archived'         => 'boolean',
+        'is_cancelled'        => 'boolean',
+        'start_time'          => 'datetime',
+        'end_time'            => 'datetime',
+        'published_at'        => 'datetime',
+        'archived_at'         => 'datetime',
+        'created_at'          => 'datetime',
+        'updated_at'          => 'datetime',
     ];
 
 
@@ -105,12 +126,17 @@ class Event extends Model
 
     public function moderator()
     {
-        return $this->belongsTo(User::class, 'moderator_id');
+        return $this->belongsTo(Employee::class, 'moderator_id');
     }
 
     public function trainer()
     {
-        return $this->belongsTo(User::class, 'trainer_id');
+        return $this->belongsTo(Employee::class, 'trainer_id');
+    }
+
+    public function reportWriter()
+    {
+        return $this->belongsTo(Employee::class, 'report_writer_id');
     }
 
     public function document(): MorphMany

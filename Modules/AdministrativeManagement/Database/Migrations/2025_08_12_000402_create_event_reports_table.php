@@ -32,6 +32,35 @@ return new class extends Migration
             $table->unsignedBigInteger('validated_by')->nullable();
             $table->foreign('validated_by')->references('id')->on('users');
             $table->string('status')->nullable();
+
+             // Meeting-specific columns
+            $table->text('minutes_details')->nullable();
+            $table->json('action_items_status')->nullable();
+            $table->float('attendance_percentage')->nullable();
+
+            // Training-specific columns
+            $table->text('trainer_feedback')->nullable();
+            $table->json('certification_results')->nullable();
+            $table->json('training_evaluation')->nullable();
+            $table->json('attendance_record')->nullable();
+
+            // Conference-specific columns
+            $table->json('speaker_feedback')->nullable();
+            $table->json('attendance_statistics')->nullable();
+            $table->text('sponsor_feedback')->nullable();
+            //Participant
+            $table->json('participant_feedback')->nullable();
+            $table->json('live_stream_metrics')->nullable();
+
+            // Party-specific columns
+            $table->text('guest_feedback')->nullable();
+            $table->text('catering_review')->nullable();
+            $table->integer('entertainment_rating')->nullable();
+
+            // Others-specific columns
+            $table->json('custom_report_data')->nullable();
+            $table->text('additional_observations')->nullable();
+
             $table->unsignedBigInteger('created_by')->nullable();
             $table->unsignedBigInteger('updated_by')->nullable();
             $table->foreign('event_id')->references('id')->on('events');

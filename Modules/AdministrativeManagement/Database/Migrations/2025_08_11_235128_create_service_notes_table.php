@@ -26,6 +26,8 @@ return new class extends Migration
             $table->timestamp('published_at')->nullable();
             $table->boolean('is_published')->default(false);
             $table->timestamp('expiration_date')->nullable();
+            $table->boolean('is_cancelled')->default(false);
+            $table->text('observation')->nullable();
             $table->unsignedBigInteger('created_by')->nullable();
             $table->unsignedBigInteger('updated_by')->nullable();
             $table->foreign('created_by')->references('id')->on('users');

@@ -32,6 +32,10 @@ return new class extends Migration
             //status
             $table->string('status')->default('draft');
             $table->boolean('is_archived')->default(false);
+
+            $table->boolean('is_cancelled')->default(false);
+            $table->text('observation')->nullable();
+            
             //  les nouvelles colonnes avec valeurs par défaut
             $table->boolean('is_published')->default(false);
             $table->boolean('is_active')->default(false);

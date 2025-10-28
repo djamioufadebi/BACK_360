@@ -30,29 +30,77 @@ class EventService
 
     public function createEvent(array $data): Event
     {
-        $event = $this->event_repository->create($data);
-        if (isset($data['employees']) && !empty($data['employees'])) {
-            $this->addRecipient($event, $data['employees']);
-        }
+        return DB::transaction(function () use ($data) {
+            $schedule = $data['event_schedule'] ?? null;
 
-        return $event->fresh('recipients');
+            if ($schedule && !empty($schedule['dates'])) {
+                [$start, $end] = $this->boundariesFromSchedule($schedule);
+                $data['start_time'] = $start;
+                $data['end_time']   = $end;
+                $data['schedule_option'] = $schedule['schedule_option'] ?? null;
+            } else {
+                $data['start_time'] = null;
+                $data['end_time']   = null;
+            }
+
+            $event = $this->event_repository->create($data);
+            if (isset($data['employees']) && !empty($data['employees'])) {
+                $this->addRecipient($event, $data['employees']);
+            }
+
+            return $event->fresh('recipients');
+        });
+    }
+
+    private function boundariesFromSchedule(array $schedule): array
+    {
+        $currentDate = null;
+        $startTime = null;
+        $endTime = null;
+
+
+        foreach ($schedule['dates'] as $row) {
+            $currentDate = Carbon::createFromFormat('Y-m-d', $row['date']);
+            $s = Carbon::createFromFormat('H:i:s', $row['start_time']);
+            $e = Carbon::createFromFormat('H:i:s', $row['end_time']);
+            $currentDate->setTime($s->hour, $s->minute);
+            if (!$startTime || $s->lt($startTime)) $startTime = $s;
+            if (!$endTime  || $e->gt($endTime))  $endTime  = $e;
+        }
+        return [$startTime?->toDateTimeString(), $endTime?->toDateTimeString()];
     }
 
 
     public function updateEvent(Event $event, array $data)
     {
-        $event->update(array_diff_key($data, ['employees' => '']));
-        if (isset($data['employees']) && !empty($data['employees'])) {
-            $event->recipients()->sync($data['employees']);
-        }
+        return DB::transaction(function () use ($event, $data) {
 
-        $allRecipients = $event->recipients()->pluck('employee_id')->toArray();
+            $schedule = $data['event_schedule'] ?? null;
 
-        if (!empty($allRecipients)) {
-            $this->sendNotification($event, $allRecipients, 'updated');
-        }
-       
-        return $event->fresh('recipients');
+            if ($schedule && !empty($schedule['dates'])) {
+                [$start, $end] = $this->boundariesFromSchedule($schedule);
+                $data['start_time'] = $start;
+                $data['end_time']   = $end;
+                $data['schedule_option'] = $schedule['schedule_option'] ?? null;
+            } else {
+                $data['start_time'] = null;
+                $data['end_time']   = null;
+                $data['schedule_option'] = null;
+            }
+
+            $event->update(array_diff_key($data, ['employees' => '']));
+            if (isset($data['employees']) && !empty($data['employees'])) {
+                $event->recipients()->sync($data['employees']);
+            }
+
+            $allRecipients = $event->recipients()->pluck('employee_id')->toArray();
+
+            if (!empty($allRecipients)) {
+                $this->sendNotification($event, $allRecipients, 'updated');
+            }
+
+            return $event->fresh('recipients');
+        });
     }
 
     public function deleteEvent(Event $event): bool
@@ -64,7 +112,7 @@ class EventService
 
     public function findEmployees(array $employees): Collection
     {
-        $employees =Employee::whereIn('id', $employees)->get();
+        $employees = Employee::whereIn('id', $employees)->get();
         return $employees;
     }
 
@@ -86,7 +134,7 @@ class EventService
                 'published_at' => $action === 'published' && $event->published_at ? $event->published_at->format('d/m/Y H:i') : null,
                 'observation' => $action === 'cancelled' ? $event->observation : null,
             ];
-            if($employee->email) {
+            if ($employee->email) {
                 Mail::to($employee->email)->send(new EventMail($event, $emailData));
             }
         }
@@ -114,22 +162,22 @@ class EventService
 
     public function publishEvent(Event $event, array $data): Event
     {
-            $event->update([
-                'published_by' => auth()->id(),
-                'is_published' => true,
-                'status' => 'published',
-                'published_at' => now()
-            ]);
-           
-            if (isset($data['employees']) && !empty($data['employees'])) {
-                $event->recipients()->sync($data['employees']);
-            }
+        $event->update([
+            'published_by' => auth()->id(),
+            'is_published' => true,
+            'status' => 'published',
+            'published_at' => now()
+        ]);
 
-            $allRecipients = $event->recipients()->pluck('employee_id')->toArray();
+        if (isset($data['employees']) && !empty($data['employees'])) {
+            $event->recipients()->sync($data['employees']);
+        }
 
-            if (!empty($allRecipients)) {
-                $this->sendNotification($event, $allRecipients, 'published');
-            }
+        $allRecipients = $event->recipients()->pluck('employee_id')->toArray();
+
+        if (!empty($allRecipients)) {
+            $this->sendNotification($event, $allRecipients, 'published');
+        }
         return $event->fresh('recipients');
     }
 
@@ -165,7 +213,7 @@ class EventService
             ]);
             return $event->fresh('recipients');
         }
-        
+
         $event->update([
             'is_active' => true,
             'status' => 'active'
@@ -188,8 +236,7 @@ class EventService
                 'start_time' => now(),
                 'status' => 'started'
             ]);
-        }
-        else {
+        } else {
             $event->update([
                 'is_active' => true,
                 'is_started' => false,
