@@ -30,7 +30,6 @@
 
     </style>
 
-    {{-- créer des styles spécifiques pour les pdf pour chaque view à l'aide de @stack('pdf-styles') --}}
     @stack('pdf-styles')
 </head>
 <body>

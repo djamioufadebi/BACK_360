@@ -40,7 +40,12 @@
         <tbody>
             <tr>
                 <td style="width: 65%; padding: 0;">
-                    <img src="{{ imageToBase64('images/innov2b1.png') }}" alt="Logo INOV'2B" style="width: 120px; margin-bottom: 10px;">
+                     @php
+                    $imagePath = public_path('images/innov2b1.png');
+                    $imageData = base64_encode(file_get_contents($imagePath));
+                    $imageSrc = 'data:image/png;base64,' . $imageData;
+                    @endphp
+                    <img src="{{ $imageSrc }}" alt="Logo" style="width:120px;"> <br>
                     <p style="font-size: 11px; font-weight: bold; line-height: 1.4; margin: 0;">
                         Energie électrique, Télécoms<br>
                         Forage et adduction d'eau<br>
@@ -50,10 +55,30 @@
 
                 <td style="width: 35%; text-align: right; padding: 0;">
                     <div style="margin-bottom: 15px;">
-                        <img src="{{ imageToBase64('images/human1.png') }}" alt="Icon" style="height: 24px; margin-left: 8px;">
-                        <img src="{{ imageToBase64('images/interup1.png') }}" alt="Icon" style="height: 24px; margin-left: 8px;">
-                        <img src="{{ imageToBase64('images/grille1.png') }}" alt="Icon" style="height: 24px; margin-left: 8px;">
-                        <img src="{{ imageToBase64('images/wifi1.png') }}" alt="Icon" style="height: 24px; margin-left: 8px;">
+                        @php
+                        $imagePath = public_path('images/human1.png');
+                        $imageData = base64_encode(file_get_contents($imagePath));
+                        $imageSrc = 'data:image/png;base64,' . $imageData;
+                        @endphp
+                        <img src="{{ $imageSrc }}" alt="Icon" style="height: 24px; margin-left: 8px;">
+                        @php
+                        $imagePath = public_path('images/interup1.png');
+                        $imageData = base64_encode(file_get_contents($imagePath));
+                        $imageSrc = 'data:image/png;base64,' . $imageData;
+                        @endphp
+                        <img src="{{ $imageSrc }}" alt="Icon" style="height: 24px; margin-left: 8px;">
+                        @php
+                        $imagePath = public_path('images/grille1.png');
+                        $imageData = base64_encode(file_get_contents($imagePath));
+                        $imageSrc = 'data:image/png;base64,' . $imageData;
+                        @endphp
+                        <img src="{{ $imageSrc }}" alt="Icon" style="height: 24px; margin-left: 8px;">
+                        @php
+                        $imagePath = public_path('images/wifi1.png');
+                        $imageData = base64_encode(file_get_contents($imagePath));
+                        $imageSrc = 'data:image/png;base64,' . $imageData;
+                        @endphp
+                        <img src="{{ $imageSrc }}" alt="Icon" style="height: 24px; margin-left: 8px;">
                     </div>
                     <p style="font-size: 12px; margin: 0;">
 

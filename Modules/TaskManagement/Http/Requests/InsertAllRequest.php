@@ -70,33 +70,6 @@ class InsertAllRequest extends FormRequest
         $this->merge(['sections' => $sections]);
     }
 
-    // public function withValidator($validator)
-    // {
-    //     $validator->after(function ($v) {
-    //         $sections = $this->input('sections', []);
-    //         $epsilon = 1e-6;
-
-    //         foreach ($sections as $i => $section) {
-    //             $tasks = $section['tasks'] ?? [];
-    //             $sum = 0.0;
-
-    //             foreach ($tasks as $t) {
-    //                 $w = $t['weight'] ?? 0;
-    //                 if (is_string($w)) {
-    //                     $w = str_replace(['%', ' '], '', $w);
-    //                     $w = str_replace(',', '.', $w);
-    //                 }
-    //                 $sum += is_numeric($w) ? (float)$w : 0.0;
-    //             }
-
-    //             if ($sum > 100 + $epsilon) {
-    //                 $name = $section['name'] ?? ('Section #' . ($i + 1));
-    //                 $v->errors()->add("sections.$i.tasks", "La somme des poids des tâches du planning « {$name} » ({$sum}%) ne doit pas dépasser 100%.");
-    //             }
-    //         }
-    //     });
-    // }
-
     public function withValidator($validator)
     {
         $validator->after(function ($validator) {
@@ -147,7 +120,6 @@ class InsertAllRequest extends FormRequest
     public function rules(): array
     {
         return [
-            // Règles pour le TaskPlanning principal
             'planning.name' => 'required|string|unique:task_plannings,name',
             'planning.description' => 'nullable|string',
             'planning.start_date' => 'nullable|date',
@@ -161,7 +133,6 @@ class InsertAllRequest extends FormRequest
             'planning.department_id' => 'nullable|exists:departments,id',
             'planning.owner_id' => 'nullable|exists:employees,id',
 
-            // Règles pour les sections (un tableau de sections)
             'sections' => 'required|array|min:1',
             'sections.*.name' => 'required|string',
             'sections.*.description' => 'nullable|string',
@@ -195,7 +166,6 @@ class InsertAllRequest extends FormRequest
     public function messages(): array
     {
         return [
-            // Messages pour le planning
             'planning.name.required' => 'Le nom du planning est obligatoire.',
             'planning.name.unique' => 'Un planning avec ce nom existe déjà.',
             'planning.start_date.date' => 'La date de début du planning doit être une date valide.',
@@ -209,7 +179,6 @@ class InsertAllRequest extends FormRequest
             'planning.is_active.boolean' => 'Le statut actif du planning doit être un booléen.',
             'planning.is_completed.boolean' => 'Le statut terminé du planning doit être un booléen.',
 
-            // Messages pour les sections
             'sections.required' => 'Au moins une section est requise pour le planning.',
             'sections.array' => 'Les sections doivent être fournies sous forme de tableau.',
             'sections.min' => 'Le planning doit contenir au moins :min section(s).',
@@ -219,7 +188,6 @@ class InsertAllRequest extends FormRequest
             'sections.*.is_completion_section.boolean' => 'Le champ "est section de complétion" doit être un booléen.',
             'sections.*.is_active.boolean' => 'Le statut actif de la section doit être un booléen.',
 
-            // Messages pour les tâches
             'sections.*.tasks.array' => 'Les tâches de la section doivent être un tableau.',
             'sections.*.tasks.*.name.required' => 'Le nom de chaque tâche est obligatoire.',
             'sections.*.tasks.*.due_on.date' => 'La date d\'échéance de la tâche doit être une date valide.',
@@ -230,7 +198,6 @@ class InsertAllRequest extends FormRequest
             'sections.*.tasks.*.priority.in' => 'La priorité de la tâche doit être "low", "medium", "high" ou "urgent".',
             'sections.*.tasks.*.order.integer' => 'L\'ordre de la tâche doit être un entier.',
 
-            // Messages pour les assignés de tâche
             'sections.*.tasks.*.assignee_ids.array' => 'Les assignés de la tâche doivent être fournis sous forme de tableau.',
             'sections.*.tasks.*.assignee_ids.*.exists' => 'Un ou plusieurs IDs d\'utilisateur assignés n\'existent pas.',
         ];
