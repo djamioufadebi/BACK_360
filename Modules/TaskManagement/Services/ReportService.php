@@ -2,15 +2,16 @@
 
 namespace Modules\TaskManagement\Services;
 
-use Barryvdh\DomPDF\Facade\Pdf;
 use Carbon\Carbon;
+use Barryvdh\DomPDF\Facade\Pdf;
+use Illuminate\Support\Facades\Schema;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
-use Illuminate\Database\Eloquent\Relations\Relation; // <-- Garder cet import
 use Modules\TaskManagement\Entities\TaskPlanning;
 use Modules\TaskManagement\Repositories\Eloquent\TaskRepository;
 use Modules\AccessManagement\Repositories\Eloquent\UserRepository;
 use Modules\TaskManagement\Repositories\Eloquent\TaskPlanningRepository;
+use Illuminate\Database\Eloquent\Relations\Relation; // <-- Garder cet import
 
 class ReportService
 {
@@ -215,63 +216,47 @@ class ReportService
         }
     }
 
-    // public function planningReport(TaskPlanning $planning)
-    // {
-    //     $appreciation = $this->getAppreciationFromScore((int)($planning->execution_rate ?? 0));
-
-    //     $planning->loadMissing([
-    //         'sections' => function ($sectionQ) {
-    //             $sectionQ->orderBy('position')->orderBy('id')
-    //                 ->with(['tasks' => function ($taskQ) {
-    //                     $taskQ->parents()
-    //                         ->orderBy('position')->orderBy('id')
-    //                         ->with([
-    //                             'subtasks' => function ($subQ) {
-    //                                 $subQ->orderBy('position')->orderBy('id')
-    //                                     ->with([
-    //                                         'assignees.employee',
-    //                                         'taskTags',
-    //                                         'comments.creator',
-    //                                         'blockingTasks',
-    //                                         'blockedTasks',
-    //                                     ]);
-    //                             },
-    //                             'assignees.employee',
-    //                             'taskTags',
-    //                             'comments.creator',
-    //                             'blockingTasks',
-    //                             'blockedTasks',
-    //                         ]);
-    //                 }]);
-    //         },
-    //     ]);
-
-    //     $pdf = Pdf::loadView('taskmanagement::reports.planning_report', compact('planning', 'appreciation'))
-    //         ->setOptions([
-    //             'defaultFont'       => 'sans-serif',
-    //             'isRemoteEnabled'   => true,
-    //             'isHtml5ParserEnabled' => true
-    //         ]);
-
-
-    //     return $pdf;
-    // }
-
     public function planningReport(TaskPlanning $planning)
     {
-        $appreciation = $this->getAppreciationFromScore($planning->execution_rate);
+        $appreciation = $this->getAppreciationFromScore((int)($planning->execution_rate ?? 0));
 
-        $planning->loadMissing(
-            'sections',
-            'sections.tasks',
-            'sections.tasks.assignees',
-            'sections.tasks.comments',
-            'sections.tasks.blockingTasks',
-            'sections.tasks.blockedTasks',
-            'sections.tasks.taskTags',
-        );
-        $pdf = Pdf::loadView('taskmanagement::reports.planning_report', compact('planning', 'appreciation'));
-        $pdf->setOptions(['defaultFont' => 'sans-serif']);
+        $planning->load([
+            'sections' => function ($sectionQ) {
+                // Trier par position si la colonne existe, sinon par id
+                if (Schema::hasColumn('sections', 'position')) {
+                    $sectionQ->orderBy('position');
+                }
+                $sectionQ->orderBy('id')
+                    ->with([
+                        'tasks' => function ($taskQ) {
+                            $taskQ->whereNull('parent_id');
+                            if (Schema::hasColumn('tasks', 'position')) {
+                                $taskQ->orderBy('position');
+                            }
+                            $taskQ->orderBy('id')
+                                ->with([
+                                    'assignees',
+                                    'taskTags',
+                                    'comments.creator',
+                                    'blockingTasks',
+                                    'blockedTasks',
+                                    'creator',
+                                    'subtasks.assignees',
+                                    'subtasks.taskTags',
+                                ]);
+                        },
+                    ]);
+            },
+        ]);
+
+        $pdf = Pdf::loadView('taskmanagement::reports.planning_report', compact('planning', 'appreciation'))
+            ->setOptions([
+                'defaultFont' => 'sans-serif',
+                'isRemoteEnabled' => true,
+                'isHtml5ParserEnabled' => true,
+            ]);
+
         return $pdf;
     }
+    
 }
