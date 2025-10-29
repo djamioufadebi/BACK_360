@@ -68,8 +68,7 @@
 @section('pdf-content')
 
 
-    
-    <h1 style="text-align: center;">Rapport de plannings et tâches
+    <h1 style="text-align: center; padding-top: 30px;">Rapport de plannings et tâches
         @if (isset($filters['start_date']) && isset($filters['end_date']))
             de la période du {{ $filters['start_date'] }} au {{ $filters['end_date'] }}
         @endif
@@ -85,7 +84,7 @@
                 <h3>Section : {{ $section->name }}</h3>
 
                 @if (($filters['report_type'] ?? 'detailed') === 'detailed')
-                    <h4>Tâches de la section {{ $section->name }} :</h4>
+                    <h4>Tâches :</h4>
                     <table>
                         <thead>
                             <tr>
@@ -104,7 +103,7 @@
                                     <td>{{ $task->name }}</td>
                                     <td>{{ $task->weight }} %</td>
                                     <td>{{($task->status=="completed")?'Terminée':'En cours' }}</td>
-                                    <td>{{ $task->due_on?->format('d/m/Y') ?? 'N/A' }}</td>
+                                    <td>{{ $task->due_on?->format('d/m/Y') ?? '-' }}</td>
                                     <td>{{ $task->priority }}</td>
                                     <td>
                                         @forelse ($task->assignees as $assignee)
@@ -123,7 +122,7 @@
                         </tbody>
                     </table>
                 @else 
-                    <h4>Résumé des tâches de la section {{ $section->name }} :</h4>
+                    <h4>Résumé des tâches :</h4>
                     <ul>
                         @foreach ($section->tasks as $task)
                             <li>[{{ $task->status }}] {{ $task->name }} - Échéance: {{ $task->due_on?->format('d/m/Y') ?? 'N/A' }} - Priorité: {{ $task->priority }} - Poids: {{ $task->weight }}%</li>
@@ -141,6 +140,8 @@
     @empty
         <p>Aucun planning trouvé selon les critères spécifiés.</p>
     @endforelse
+
+    <hr style="margin-top: 20px; margin-bottom: 20px; border: 1px solid #dee2e6;">
 
     @php
         $executionScore = $plannings->sum(function($planning) {

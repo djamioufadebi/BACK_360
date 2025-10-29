@@ -54,4 +54,7 @@ Route::prefix('v1')->middleware('auth:api')->group(function () {
 
     Route::get('reports/planning-tasks', [ReportController::class, 'generatePlanningReport']); 
 
+    //rapport ou details d'un planning
+    Route::get('reports/planning-tasks/{planning}', [ReportController::class, 'planningReport']);
+
 });

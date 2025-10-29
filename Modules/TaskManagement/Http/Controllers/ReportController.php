@@ -5,6 +5,7 @@ namespace Modules\TaskManagement\Http\Controllers;
 use Illuminate\Http\Request;
 use Illuminate\Routing\Controller;
 use Illuminate\Contracts\Support\Renderable;
+use Modules\TaskManagement\Entities\TaskPlanning;
 use Modules\TaskManagement\Services\ReportService;
 use Modules\TaskManagement\Http\Requests\GenerateReportRequest;
 
@@ -50,9 +51,19 @@ class ReportController extends Controller
     public function generatePlanningReport(GenerateReportRequest $request)
     {
         
-        $pdf = $this->reportService->generatePlanningReport($request->validated());
+        $pdf = $this->reportService->generatePlanningsReport($request->validated());
 
-        $filename = 'rapport-plannings-' . now()->format('Y-m-d_H-i-s') . '.pdf';
+        $filename = 'plannings-report-' . now()->format('Y-m-d_H-i-s') . '.pdf';
+        
+        return $pdf->download($filename);
+    }
+
+
+    public function planningReport(TaskPlanning $planning)
+    {
+        $pdf = $this->reportService->planningReport($planning);
+
+        $filename = 'planning-report-' . $planning->id . '-' . now()->format('Y-m-d_H-i-s') . '.pdf';
         
         return $pdf->download($filename);
     }

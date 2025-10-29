@@ -20,13 +20,7 @@ class ReportService
         private UserRepository $userRepository
     ) {}
 
-    /**
-     * Génère le rapport PDF des plannings et tâches.
-     *
-     * @param array $filters Les critères de filtrage et d'options de rapport.
-     * @return \Barryvdh\DomPDF\PDF
-     */
-    public function generatePlanningReport(array $filters)
+    public function generatePlanningsReport(array $filters)
     {
         // 1. Récupération des données selon les filtres
         $plannings = $this->getFilteredPlannings($filters);
@@ -52,16 +46,6 @@ class ReportService
         return $pdf;
     }
 
-    /**
-     * Récupère les plannings et leurs relations en appliquant TOUS les filtres au niveau de la DB.
-     *
-     * Cette méthode construit une requête Eloquent complexe pour filtrer les plannings,
-     * leurs sections et les tâches qu'elles contiennent, en utilisant des contraintes
-     * d'Eager Loading (`with` et `whereHas`) pour optimiser les performances.
-     *
-     * @param array $filters Les critères de filtrage.
-     * @return \Illuminate\Database\Eloquent\Collection La collection de TaskPlanning filtrés.
-     */
     private function getFilteredPlannings(array $filters): Collection
     {
         $query = TaskPlanning::query();
@@ -162,47 +146,6 @@ class ReportService
         }
     }
 
-    /**
-     * Calcule le score global d'exécution des tâches sur tous les plannings filtrés.
-     *
-     * C'est ici que vous définirez votre logique de calcul du score.
-     * Par exemple : (tâches complétées / total tâches) * 100
-     * ou une pondération par priorité, respect des délais, etc.
-     *
-     * @param Collection $plannings La collection des TaskPlanning filtrés.
-     * @return int Le score d'exécution en pourcentage (0-100).
-     */
-    // private function calculateOverallExecutionScore(Collection $plannings): int
-    // {
-    //     $totalTasks = 0;
-    //     $completedTasks = 0;
-    //     $delayedTasks = 0; // Si vous voulez pénaliser les tâches en retard
-
-    //     foreach ($plannings as $planning) {
-    //         foreach ($planning->sections as $section) {
-    //             foreach ($section->tasks as $task) {
-    //                 $totalTasks++;
-    //                 if ($task->status === 'completed') {
-    //                     $completedTasks++;
-    //                 }
-    //                 // Vous pouvez ajouter d'autres logiques, par exemple pour les tâches en retard
-    //                 if ($task->status !== 'completed' && $task->due_on && $task->due_on->isPast()) {
-    //                     $delayedTasks++;
-    //                 }
-    //             }
-    //         }
-    //     }
-
-    //     if ($totalTasks === 0) {
-    //         return 100; // Pas de tâches, score parfait
-    //     }
-
-    //     // Exemple de calcul simple : pourcentage de tâches complétées
-    //     // Vous pouvez complexifier cela avec des pénalités pour les retards, la priorité, etc.
-    //     $score = ($completedTasks / $totalTasks) * 100;
-
-    //     return (int) round($score);
-    // }
     private function calculateOverallExecutionScore(Collection $plannings): int
     {
         $hasAnyWeight   = false;
@@ -254,17 +197,9 @@ class ReportService
 
         // Sinon on retombe sur le ratio simple
         $score = ($doneTasks / $totalTasks) * 100;
-
-        dd($score);
         return (int) round($score);
     }
 
-    /**
-     * Détermine l'appréciation textuelle basée sur le score d'exécution.
-     *
-     * @param int $score Le score d'exécution.
-     * @return string L'appréciation correspondante.
-     */
     private function getAppreciationFromScore(int $score): string
     {
         if ($score >= 90) {
@@ -278,5 +213,65 @@ class ReportService
         } else {
             return 'Critique. Une révision urgente est requise.';
         }
+    }
+
+    // public function planningReport(TaskPlanning $planning)
+    // {
+    //     $appreciation = $this->getAppreciationFromScore((int)($planning->execution_rate ?? 0));
+
+    //     $planning->loadMissing([
+    //         'sections' => function ($sectionQ) {
+    //             $sectionQ->orderBy('position')->orderBy('id')
+    //                 ->with(['tasks' => function ($taskQ) {
+    //                     $taskQ->parents()
+    //                         ->orderBy('position')->orderBy('id')
+    //                         ->with([
+    //                             'subtasks' => function ($subQ) {
+    //                                 $subQ->orderBy('position')->orderBy('id')
+    //                                     ->with([
+    //                                         'assignees.employee',
+    //                                         'taskTags',
+    //                                         'comments.creator',
+    //                                         'blockingTasks',
+    //                                         'blockedTasks',
+    //                                     ]);
+    //                             },
+    //                             'assignees.employee',
+    //                             'taskTags',
+    //                             'comments.creator',
+    //                             'blockingTasks',
+    //                             'blockedTasks',
+    //                         ]);
+    //                 }]);
+    //         },
+    //     ]);
+
+    //     $pdf = Pdf::loadView('taskmanagement::reports.planning_report', compact('planning', 'appreciation'))
+    //         ->setOptions([
+    //             'defaultFont'       => 'sans-serif',
+    //             'isRemoteEnabled'   => true,
+    //             'isHtml5ParserEnabled' => true
+    //         ]);
+
+
+    //     return $pdf;
+    // }
+
+    public function planningReport(TaskPlanning $planning)
+    {
+        $appreciation = $this->getAppreciationFromScore($planning->execution_rate);
+
+        $planning->loadMissing(
+            'sections',
+            'sections.tasks',
+            'sections.tasks.assignees',
+            'sections.tasks.comments',
+            'sections.tasks.blockingTasks',
+            'sections.tasks.blockedTasks',
+            'sections.tasks.taskTags',
+        );
+        $pdf = Pdf::loadView('taskmanagement::reports.planning_report', compact('planning', 'appreciation'));
+        $pdf->setOptions(['defaultFont' => 'sans-serif']);
+        return $pdf;
     }
 }
