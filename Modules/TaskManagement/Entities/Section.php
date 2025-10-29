@@ -35,6 +35,7 @@ class Section extends Model
     protected $casts = [
         'is_active' => 'boolean',
         'is_completed' => 'boolean',
+        'completed_at' => 'datetime',
         'created_at' => 'datetime',
         'updated_at' => 'datetime',
     ];
