@@ -8,6 +8,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Mail;
 use Modules\TaskManagement\Entities\Task;
 use Modules\TaskManagement\Entities\Section;
+use Modules\TaskManagement\Entities\TaskPlanning;
 use Modules\TaskManagement\Services\SectionService;
 use Modules\TaskManagement\Services\TaskPlanningService;
 use Modules\TaskManagement\Emails\TaskAssignedNotification;
@@ -131,6 +132,60 @@ class TaskService
             ]);
         });
     }
+
+
+    public function updateAll(array $data, TaskPlanning $planning)
+    {
+        return DB::transaction(function () use ($data, $planning) {
+
+            // ✅ 1. Calcul du poids total de toutes les tâches du planning
+            $totalWeight = 0;
+            foreach ($data['sections'] as $sectionData) {
+                if (isset($sectionData['tasks']) && is_array($sectionData['tasks'])) {
+                    foreach ($sectionData['tasks'] as $taskData) {
+                        // Récupération du poids ou 0 si manquant
+                        $weight = $taskData['weight'] ?? 0;
+                        // Nettoyage (en cas de %, string ou virgule)
+                        $weight = (float) str_replace(['%', ','], ['', '.'], $weight);
+                        $totalWeight += $weight;
+                    }
+                }
+            }
+
+            // ✅ 3. Mise à jour du planning
+            $planning = $this->taskPlanningService->updatePlanning($planning, $data['planning']);
+
+            // ✅ 4. Mise à jour des sections et tâches
+            foreach ($data['sections'] as $sectionData) {
+                $section = $this->sectionService->updateSection($planning, $sectionData['id'], $sectionData);
+
+                if (isset($sectionData['tasks']) && is_array($sectionData['tasks'])) {
+                    foreach ($sectionData['tasks'] as $taskData) {
+                        $taskDataForUpdate = Arr::except($taskData, ['assignee_ids']);
+                        $task = $this->updateTask($sectionData['id'], $taskDataForUpdate, $section);
+
+                        $assigneeUserIds = $taskData['assignee_ids'] ?? [];
+                        if (!empty($assigneeUserIds)) {
+                            $this->assigneeTask($task, ['assignee_id' => $assigneeUserIds]);
+                        }
+                    }
+                }
+            }
+
+            return $planning->fresh([
+                'sections.tasks.assignees',
+                'creator',
+                'editor',
+                'sections.tasks.parent',
+                'sections.tasks.subtasks',
+                'sections.tasks.blockingTasks',
+                'sections.tasks.blockedTasks',
+                'sections.tasks.comments',
+                'sections.tasks.taskTags'
+            ]);
+        });
+    }
+
 
 
 

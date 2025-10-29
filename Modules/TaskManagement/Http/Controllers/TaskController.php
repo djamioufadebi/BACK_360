@@ -7,11 +7,13 @@ use Illuminate\Routing\Controller;
 use Modules\TaskManagement\Entities\Task;
 use Illuminate\Contracts\Support\Renderable;
 use Modules\TaskManagement\Entities\Section;
+use Modules\TaskManagement\Entities\TaskPlanning;
 use Modules\TaskManagement\Services\TaskService;
 use Modules\TaskManagement\Transformers\TaskResource;
 use Modules\TaskManagement\Transformers\TaskListResource;
 use Modules\TaskManagement\Http\Requests\InsertAllRequest;
 use Modules\TaskManagement\Http\Requests\StoreTaskRequest;
+use Modules\TaskManagement\Http\Requests\UpdateAllRequest;
 use Modules\TaskManagement\Http\Requests\UpdateTaskRequest;
 use Modules\TaskManagement\Http\Requests\AssigneeTaskRequest;
 use Modules\TaskManagement\Transformers\TaskPlanningResource;
@@ -250,6 +252,43 @@ class TaskController extends Controller
     {
         $planning = $this->taskService->insertAll($request->validated());
         return createdResponse('Planning, sections et tâches insérés avec succès', new TaskPlanningResource($planning));
+    }
+
+
+    /**
+     * @group Administration - Tâches
+     *
+     * Mettre à jour Plannings, Sections et Tâches avec assignations
+     *
+     * Permet de mettre à jour de manière transactionnelle un planning, ses sections et leurs tâches associées,
+     * y compris les assignations d'utilisateurs. Si une étape échoue, toutes les modifications sont annulées.
+     *
+     * @authenticated
+     * @bodyParam planning object required Les détails du planning.
+     * @bodyParam planning.name string required Le nom du planning.
+     * @bodyParam sections array required Tableau de sections.
+     * @bodyParam sections.*.name string required Le nom de la section.
+     * @bodyParam sections.*.tasks array Tableau de tâches pour la section.
+     * @bodyParam sections.*.tasks.*.name string required Le nom de la tâche.
+     * @bodyParam sections.*.tasks.*.assignee_uuids array Tableau d'UUIDs d'employés assignés.
+     *
+     * @response 201 scenario=success {
+     * "message": "Planning, sections et tâches insérés avec succès"
+     * }
+     * @response 422 scenario="Validation failed" {
+     * "message": "The given data was invalid.",
+     * "errors": {
+     * "planning.name": ["Un planning avec ce nom existe déjà."]
+     * }
+     * }
+     * @response 500 scenario="Internal Server Error" {
+     * "message": "Une erreur est survenue lors de l'insertion."
+     * }
+     */
+    public function updateAll(UpdateAllRequest $request, TaskPlanning $planning)
+    {
+        $planning = $this->taskService->updateAll($request->validated(), $planning);
+        return successResponse('Planning, sections et tâches mis à jour avec succès', new TaskPlanningResource($planning));
     }
 
 

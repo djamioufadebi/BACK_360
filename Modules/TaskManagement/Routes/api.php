@@ -46,6 +46,8 @@ Route::prefix('v1')->middleware('auth:api')->group(function () {
 
     //endpoints pour enregsitrer tous ensemble : plannings, sections, tasks
     Route::post('/task-plannings/insert-all', [TaskController::class, 'insertAll']);
+    //update all
+    Route::post('/task-plannings/{planning}/update-all', [TaskController::class, 'updateAll']);
 
     Route::resource('tasks.comments', TaskCommentController::class)
         ->only(['index', 'store', 'update', 'destroy']);
