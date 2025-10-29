@@ -24,7 +24,6 @@ class StoreEventRequest extends FormRequest
 
     protected function prepareForValidation()
     {
-        // --- 1) Mapping participants/UUIDs -> IDs (indépendant de la normalisation) ---
         $employees = $this->employees;
         if ($this->has('employees') && is_array($this->employees)) {
             $employees = Employee::whereIn('uuid', $this->employees)
@@ -83,80 +82,6 @@ class StoreEventRequest extends FormRequest
             'event_schedule'  => $schedule ?: null,
         ]);
     }
-
-
-    // protected function prepareForValidation()
-    // {
-    //     //employees et/ou host
-    //     if ($this->has('employees') && is_array($this->employees) ) {
-    //         // On récupère les IDs des employés en fonction des UUIDs fournis
-    //         $employees = Employee::whereIn('uuid', $this->employees)
-    //             ->pluck('id')
-    //             ->toArray();
-
-    //         // Ajouter l'ID de l'hôte si un UUID est fourni (optionnel)
-    //         if ($this->has('host_uuid') && isset($this->host_uuid) && !empty($this->host_uuid)) {
-    //             $hostId = User::where('uuid', $this->host_uuid)->pluck('id')->first();
-    //         } else {
-    //             $hostId = null;
-    //         }
-
-    //         //report_writer_id
-    //         if ($this->has('report_writer_uuid') && isset($this->report_writer_uuid) && !empty($this->report_writer_uuid)) {
-    //             $reportWriterId = Employee::where('uuid', $this->report_writer_uuid)->pluck('id')->first();
-    //         } else {
-    //             $reportWriterId = null;
-    //         }
-
-    //         //moderator
-    //         if ($this->has('moderator_uuid') && isset($this->moderator_uuid) && !empty($this->moderator_uuid)) {
-    //             $moderatorId = Employee::where('uuid', $this->moderator_uuid)->pluck('id')->first();
-    //         } else {
-    //             $moderatorId = null;
-    //         }
-
-    //         //trainer
-    //         if ($this->has('trainer_uuid') && isset($this->trainer_uuid) && !empty($this->trainer_uuid)) {
-    //             $trainerId = Employee::where('uuid', $this->trainer_uuid)->pluck('id')->first();
-    //         } else {
-    //             $trainerId = null;
-    //         }
-
-
-    //          // Source possible A: event_schedule + schedule_option
-    //         $schedule = $this->input('event_schedule', []);
-    //         $rootOption = $this->input('schedule_option');
-
-    //         if (!isset($schedule['schedule_option']) && $rootOption) {
-    //             $schedule['schedule_option'] = $rootOption;
-    //         }
-
-    //           // Source possible B: ancien schéma schedule_data (fallback)
-    //         if (!$schedule && $this->has('schedule_data') && $this->has('schedule_option')) {
-    //             $schedule = [
-    //                 'schedule_option' => $this->schedule_option,
-    //                 'dates' => $this->schedule_data,
-    //             ];
-    //         }
-
-    //         // Normaliser -> start_datetime / end_datetime (Y-m-d H:i:s)
-    //         $schedule = $this->normalizeSchedule($schedule);
-
-    //         $this->merge([
-    //             'employees' => $employees,
-    //             'host_id' => $hostId,
-    //             'report_writer_id' => $reportWriterId,
-    //             'moderator_id' => $moderatorId,
-    //             'trainer_id' => $trainerId,
-    //             'is_active' => filter_var($this->is_active, FILTER_VALIDATE_BOOLEAN),
-    //             'is_archived' => filter_var($this->is_archived, FILTER_VALIDATE_BOOLEAN),
-    //             'is_started' => filter_var($this->is_started, FILTER_VALIDATE_BOOLEAN),
-    //             'is_published' => filter_var($this->is_published, FILTER_VALIDATE_BOOLEAN),
-    //             'schedule_option' => $schedule['schedule_option'] ?? null,
-    //             'event_schedule'  => $schedule ?: null,
-    //         ]);
-    //     }
-    // }
 
     /**
      * Get the validation rules that apply to the request.
@@ -320,27 +245,6 @@ class StoreEventRequest extends FormRequest
 
         return count($out['dates']) ? $out : null;
     }
-
-
-    // public function withValidator($validator)
-    // {
-    //     $validator->after(function ($v) {
-    //         $schedule = $this->input('event_schedule');
-    //         if (!$schedule || empty($schedule['dates'])) return;
-
-    //         foreach ($schedule['dates'] as $i => $row) {
-    //             try {
-    //                 $start = Carbon::createFromFormat('Y-m-d', $row['start_datetime']);
-    //                 $end   = Carbon::createFromFormat('Y-m-d', $row['end_datetime']);
-    //                 if ($end->lte($start)) {
-    //                     $v->errors()->add("event_schedule.dates.$i.end_datetime", "L'élément #" . ($i + 1) . " : end_datetime doit être après start_datetime.");
-    //                 }
-    //             } catch (\Throwable $e) {
-    //                 $v->errors()->add("event_schedule.dates.$i", "L'élément #" . ($i + 1) . " a un format invalide (Y-m-d H:i:s).");
-    //             }
-    //         }
-    //     });
-    // }
 
 
     /**

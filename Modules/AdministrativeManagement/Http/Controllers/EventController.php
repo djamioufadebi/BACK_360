@@ -102,54 +102,118 @@ class EventController extends Controller
      *
      * Créer un événement
      *
-     * Crée un nouvel événement avec les données fournies, en validant les entrées via un FormRequest.
-     * L'UUID est généré automatiquement par le modèle.
+     * Crée un événement avec un planning flexible : `single_dates` (même jour) ou `periods` (multi-jours).  
+     * Les UUID (`host_uuid`, `employees`, etc.) sont convertis en `id` avant sauvegarde.
      *
      * @authenticated
-     * @bodyParam title string required Le titre de l'événement. Max 255 caractères. Exemple: Réunion hebdo
-     * @bodyParam description string required La description. Exemple: Point sur les projets
-     * @bodyParam type string required Type d'événement. Valeurs possibles: meeting, training. Exemple: meeting
-     * @bodyParam status string required Statut. Valeurs possibles: draft, published, completed. Exemple: published
-     * @bodyParam location string required Lieu. Exemple: Salle A
-     * @bodyParam start_time timestamp required Date et heure de début. Exemple: 2025-08-12T10:00:00Z
-     * @bodyParam end_time timestamp required Date et heure de fin. Exemple: 2025-08-12T11:00:00Z
-     * @bodyParam duration_minutes int nullable Durée en minutes. Exemple: 60
-     * @bodyParam participants_limit int nullable Limite de participants. Exemple: 10
-     * @bodyParam host_uuid string nullable UUID de l'hôte. Exemple: "550e8400-e29b-41d4-a716-446655440000"
-     * @bodyParam trainer_uuid string nullable UUID du formateur. Exemple: "550e8400-e29b-41d4-a716-446655440000"
-     * @bodyParam event_tags json nullable Tags. Exemple: ["projet", "équipe"]
-     * @bodyParam employees array nullable Liste des UUID des employés à ajouter. Exemple: ["550e8400-e29b-41d4-a716-446655440001", "550e8400-e29b-41d4-a716-446655440002"]
+     *
+     * @bodyParam title string required Titre (max 255). Ex: "Réunion d'équipe"
+     * @bodyParam description string nullable Description. Ex: "Point hebdo"
+     * @bodyParam subject string nullable Sujet. Ex: "Comité Produit"
+     * @bodyParam type string required `meeting`, `training`, `conference`, `party`, `others`. Ex: "meeting"
+     * @bodyParam status string nullable `draft`, `published`, `completed`. Par défaut: `draft`
+     * @bodyParam location string nullable Lieu. Ex: "Salle A"
+     *
+     * @bodyParam host_uuid string nullable UUID de l’hôte (User)
+     * @bodyParam report_writer_uuid string nullable UUID du rédacteur (Employee)
+     * @bodyParam moderator_uuid string nullable UUID du modérateur (Employee)
+     * @bodyParam trainer_uuid string nullable UUID du formateur (Employee)
+     * @bodyParam employees array nullable Liste d’UUID d’employés invités
+     *
+     * @bodyParam schedule_option string nullable `single_dates` ou `periods` (requis si `event_schedule`)
+     * @bodyParam event_schedule object nullable Planning détaillé
+     *
+     * ┌─ single_dates (créneaux dans une même journée)
+     * │   @bodyParam event_schedule.schedule_option string "single_dates"
+     * │   @bodyParam event_schedule.dates array required
+     * │   @bodyParam event_schedule.dates.*.date_of_day string required Y-m-d. Ex: "2025-11-03"
+     * │   @bodyParam event_schedule.dates.*.start_time string required H:i:s. Ex: "09:00:00"
+     * │   @bodyParam event_schedule.dates.*.end_time string required H:i:s. Ex: "18:00:00"
+     *
+     * ┌─ periods (périodes multi-jours, ex: matin + après-midi)
+     * │   @bodyParam event_schedule.schedule_option string "periods"
+     * │   @bodyParam event_schedule.dates array required
+     * │   @bodyParam event_schedule.dates.*.start object required
+     * │     @bodyParam event_schedule.dates.*.start.date string required Y-m-d
+     * │     @bodyParam event_schedule.dates.*.start.start_time string required H:i:s
+     * │     @bodyParam event_schedule.dates.*.start.end_time string nullable H:i:s (pause)
+     * │   @bodyParam event_schedule.dates.*.end object required
+     * │     @bodyParam event_schedule.dates.*.end.date string required Y-m-d
+     * │     @bodyParam event_schedule.dates.*.end.start_time string nullable H:i:s (reprise)
+     * │     @bodyParam event_schedule.dates.*.end.end_time string required H:i:s
+     *
+     * @bodyParam event_tags array nullable Ex: ["roadmap", "2026"]
+     * @bodyParam is_active boolean nullable Par défaut: true
+     * @bodyParam is_archived boolean nullable Par défaut: false
+     * @bodyParam is_started boolean nullable Par défaut: false
+     * @bodyParam is_published boolean nullable Par défaut: false
+     *
+     * @bodyParamExample
+     * {
+     *   "title": "Réunion d'équipe",
+     *   "subject": "Comité Produit",
+     *   "description": "Point hebdo",
+     *   "type": "meeting",
+     *   "status": "draft",
+     *   "location": "Salle A",
+     *   "report_writer_uuid": "caff18fe-2199-4f67-a0f4-c9c3f311d866",
+     *   "moderator_uuid": "caff18fe-2199-4f67-a0f4-c9c3f311d866",
+     *   "employees": ["caff18fe-2199-4f67-a0f4-c9c3f311d866", "8a103515-85dc-4a07-917e-cceb33c22cfc"],
+     *   "schedule_option": "single_dates",
+     *   "event_schedule": {
+     *     "schedule_option": "single_dates",
+     *     "dates": [
+     *       { "date_of_day": "2025-11-03", "start_time": "09:00:00", "end_time": "18:00:00" }
+     *     ]
+     *   }
+     * }
+     *
+     * @bodyParamExample periods
+     * {
+     *   "title": "Roadmap 2026",
+     *   "type": "meeting",
+     *   "status": "draft",
+     *   "location": "Salle Projets",
+     *   "employees": ["caff18fe-2199-4f67-a0f4-c9c3f311d866"],
+     *   "event_tags": ["roadmap", "2026"],
+     *   "schedule_option": "periods",
+     *   "event_schedule": {
+     *     "schedule_option": "periods",
+     *     "dates": [
+     *       {
+     *         "start": { "date": "2025-12-01", "start_time": "09:00:00", "end_time": "12:00:00" },
+     *         "end":   { "date": "2025-12-01", "start_time": "14:00:00", "end_time": "18:00:00" }
+     *       }
+     *     ]
+     *   }
+     * }
      *
      * @response 201 {
      *   "success": true,
      *   "message": "Événement créé avec succès",
      *   "data": {
      *     "uuid": "550e8400-e29b-41d4-a716-446655440000",
-     *     "id": 1,
-     *     "title": "Réunion hebdo",
-     *     "description": "Point sur les projets",
+     *     "title": "Réunion d'équipe",
      *     "type": "meeting",
-     *     "status": "published",
-     *     "location": "Salle A",
-     *     "start_time": "2025-08-12T10:00:00Z",
-     *     "end_time": "2025-08-12T11:00:00Z",
-     *     "duration_minutes": 60,
-     *     "participants_limit": 10,
-     *     "host_id": 1,
-     *     "event_tags": ["projet", "équipe"],
-     *     "created_by": 1,
-     *     "updated_by": 1,
-     *     "created_at": "2025-08-12T09:00:00Z",
-     *     "updated_at": "2025-08-12T09:00:00Z"
+     *     "status": "draft",
+     *     "event_schedule": {
+     *       "schedule_option": "single_dates",
+     *       "dates": [
+     *         { "start_datetime": "2025-11-03 09:00:00", "end_datetime": "2025-11-03 18:00:00" }
+     *       ]
+     *     },
+     *     "created_at": "2025-10-29T14:32:10Z"
      *   }
      * }
+     *
      * @response 422 {
      *   "success": false,
      *   "message": "Les données fournies ne sont pas valides.",
      *   "errors": {
-     *     "title": ["Le champ titre est requis."]
+     *     "event_schedule.dates.0.start.date": ["La date de début est requise."]
      *   }
      * }
+     *
      * @response 500 {
      *   "success": false,
      *   "message": "Une erreur est survenue."
@@ -160,6 +224,7 @@ class EventController extends Controller
         $event = $this->service->createEvent($request->validated());
         return createdResponse('Événement créé avec succès', new EventResource($event));
     }
+
 
     /**
      * @group Administration - Événements
@@ -273,7 +338,7 @@ class EventController extends Controller
      */
     public function show(Event $event)
     {
-        $event->loadMissing(['recipients', 'moderator', 'host', 'trainer', 'reportWriter', 'document' ]);
+        $event->loadMissing(['recipients', 'moderator', 'host', 'trainer', 'reportWriter', 'document']);
         return successResponse('Détails de l\'événement', new EventResource($event));
     }
 
@@ -411,8 +476,8 @@ class EventController extends Controller
      * @authenticated
      * @urlParam event string required L'UUID de l'événement. Exemple: 550e8400-e29b-41d4-a716-446655440000
      * @bodyParam observation string required La raison de l'annulation. Exemple: "Réunion reportée".
-     */ 
-    public function cancel(CancelEventRequest $request,Event $event)
+     */
+    public function cancel(CancelEventRequest $request, Event $event)
     {
         $event = $this->service->cancelEvent($event, $request->validated());
         return successResponse('Événement annulé avec succès', new EventResource($event));
