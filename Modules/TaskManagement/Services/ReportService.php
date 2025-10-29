@@ -17,7 +17,7 @@ class ReportService
     public function __construct(
         private TaskPlanningRepository $taskPlanningRepository,
         private TaskRepository $taskRepository,
-        private UserRepository $userRepository 
+        private UserRepository $userRepository
     ) {}
 
     /**
@@ -46,7 +46,7 @@ class ReportService
         ];
 
         $pdf = Pdf::loadView('taskmanagement::reports.plannings_report', $data);
-        $pdf->setPaper('a4', 'landscape');
+        //$pdf->setPaper('a4', 'landscape');
         $pdf->setOptions(['defaultFont' => 'sans-serif']);
 
         return $pdf;
@@ -80,33 +80,33 @@ class ReportService
 
         // 3. Pré-filtrer les sections et leurs tâches via des contraintes d'Eager Loading
         $query->with(['sections' => function ($sectionQuery) use ($filters) {
-            
+
             $sectionQuery->whereHas('tasks', function (Builder $taskQuery) use ($filters) {
                 $this->applyTaskFilters($taskQuery, $filters);
             });
 
-            $sectionQuery->with(['tasks' => function ($taskQuery) use ($filters) { 
-                $this->applyTaskFilters($taskQuery, $filters); 
+            $sectionQuery->with(['tasks' => function ($taskQuery) use ($filters) {
+                $this->applyTaskFilters($taskQuery, $filters);
 
                 $taskQuery->orderBy($filters['sort_by'] ?? 'created_at', $filters['sort_direction'] ?? 'asc');
 
                 $taskQuery->with([
-                    'assignees', 
+                    'assignees',
                     'creator',
                     'editor',
                     'taskTags',
                 ]);
                 if ($filters['include_comments'] ?? false) {
                     // Charger les commentaires et leur créateur
-                    $taskQuery->with('comments.creator'); 
+                    $taskQuery->with('comments.creator');
                 }
                 if ($filters['include_subtasks'] ?? true) {
                     // Charger les sous-tâches
-                    $taskQuery->with('subtasks'); 
+                    $taskQuery->with('subtasks');
                 }
                 if ($filters['include_blocking_dependencies'] ?? false) {
                     // Charger les dépendances
-                    $taskQuery->with(['blockingTasks', 'blockedTasks']); 
+                    $taskQuery->with(['blockingTasks', 'blockedTasks']);
                 }
             }]);
 
@@ -172,35 +172,90 @@ class ReportService
      * @param Collection $plannings La collection des TaskPlanning filtrés.
      * @return int Le score d'exécution en pourcentage (0-100).
      */
+    // private function calculateOverallExecutionScore(Collection $plannings): int
+    // {
+    //     $totalTasks = 0;
+    //     $completedTasks = 0;
+    //     $delayedTasks = 0; // Si vous voulez pénaliser les tâches en retard
+
+    //     foreach ($plannings as $planning) {
+    //         foreach ($planning->sections as $section) {
+    //             foreach ($section->tasks as $task) {
+    //                 $totalTasks++;
+    //                 if ($task->status === 'completed') {
+    //                     $completedTasks++;
+    //                 }
+    //                 // Vous pouvez ajouter d'autres logiques, par exemple pour les tâches en retard
+    //                 if ($task->status !== 'completed' && $task->due_on && $task->due_on->isPast()) {
+    //                     $delayedTasks++;
+    //                 }
+    //             }
+    //         }
+    //     }
+
+    //     if ($totalTasks === 0) {
+    //         return 100; // Pas de tâches, score parfait
+    //     }
+
+    //     // Exemple de calcul simple : pourcentage de tâches complétées
+    //     // Vous pouvez complexifier cela avec des pénalités pour les retards, la priorité, etc.
+    //     $score = ($completedTasks / $totalTasks) * 100;
+
+    //     return (int) round($score);
+    // }
     private function calculateOverallExecutionScore(Collection $plannings): int
     {
-        $totalTasks = 0;
-        $completedTasks = 0;
-        $delayedTasks = 0; // Si vous voulez pénaliser les tâches en retard
+        $hasAnyWeight   = false;
+
+        $totalWeight    = 0.0; // somme des poids de toutes les tâches (si poids utilisés)
+        $doneWeight     = 0.0; // somme des poids des tâches complétées (si poids utilisés)
+
+        $totalTasks     = 0;   // total des tâches (fallback non pondéré)
+        $doneTasks      = 0;   // nb tâches complétées (fallback non pondéré)
 
         foreach ($plannings as $planning) {
             foreach ($planning->sections as $section) {
                 foreach ($section->tasks as $task) {
                     $totalTasks++;
-                    if ($task->status === 'completed') {
-                        $completedTasks++;
+
+                    // Détection completion (source de vérité = is_completed ; fallback = status === 'completed')
+                    $isCompleted = (bool)($task->is_completed ?? false);
+                    if (!$isCompleted && isset($task->status)) {
+                        $isCompleted = $task->status === 'completed';
                     }
-                    // Vous pouvez ajouter d'autres logiques, par exemple pour les tâches en retard
-                    if ($task->status !== 'completed' && $task->due_on && $task->due_on->isPast()) {
-                        $delayedTasks++;
+                    if ($isCompleted) {
+                        $doneTasks++;
+                    }
+
+                    // Gestion pondération
+                    $w = is_numeric($task->weight) ? (float)$task->weight : 0.0;
+                    if ($w > 0) {
+                        $hasAnyWeight = true;
+                        $totalWeight += $w;
+                        if ($isCompleted) {
+                            $doneWeight += $w;
+                        }
                     }
                 }
             }
         }
 
+        // Aucun planning / aucune tâche
         if ($totalTasks === 0) {
-            return 100; // Pas de tâches, score parfait
+            // Conserve ton choix historique : pas de tâches => 100%
+            return 100;
         }
 
-        // Exemple de calcul simple : pourcentage de tâches complétées
-        // Vous pouvez complexifier cela avec des pénalités pour les retards, la priorité, etc.
-        $score = ($completedTasks / $totalTasks) * 100;
+        // Si au moins un weight > 0 existe quelque part, on utilise la moyenne pondérée
+        if ($hasAnyWeight && $totalWeight > 0.0) {
+            $score = ($doneWeight / $totalWeight) * 100;
+            return (int) round(min(100, $score));
+        }
 
+        // Sinon on retombe sur le ratio simple
+        $score = ($doneTasks / $totalTasks) * 100;
+
+        dd($score);
         return (int) round($score);
     }
 

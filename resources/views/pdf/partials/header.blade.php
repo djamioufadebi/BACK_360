@@ -54,9 +54,9 @@
         </tbody>
     </table>
 
-    <div style="margin-top: 30px;">
+    {{-- <div style="margin-top: 30px;">
         <p style="font-size: 12px; margin: 0;"><strong>N° :</strong> /24/INOV'2B/Pr/AD/SAF/RH-AJ/SA</p>
-    </div>
+    </div> --}}
 </header>
 
 

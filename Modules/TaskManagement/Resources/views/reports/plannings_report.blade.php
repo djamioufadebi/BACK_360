@@ -60,7 +60,7 @@
         margin-top: 5px;
     }
     main .page-break {
-        page-break-after: always; /* Force un saut de page */
+        page-break-after: always; 
     }
 </style>
 @endpush
@@ -68,7 +68,8 @@
 @section('pdf-content')
 
 
-    <h1>Rapport de plannings et tâches
+    
+    <h1 style="text-align: center;">Rapport de plannings et tâches
         @if (isset($filters['start_date']) && isset($filters['end_date']))
             de la période du {{ $filters['start_date'] }} au {{ $filters['end_date'] }}
         @endif
@@ -82,7 +83,6 @@
 
             @forelse ($planning->sections as $section)
                 <h3>Section : {{ $section->name }}</h3>
-                <p class="note">Description : {{ $section->description ?? 'N/A' }}</p>
 
                 @if (($filters['report_type'] ?? 'detailed') === 'detailed')
                     <h4>Tâches de la section {{ $section->name }} :</h4>
@@ -90,30 +90,34 @@
                         <thead>
                             <tr>
                                 <th>Tâches</th>
-                                <th>État</th>
+                                <th>Poids</th>
+                                <th>Statut</th>
                                 <th>Date limite</th>
+                                <th>Priorité</th>
                                 <th>Assignés</th>
                                 <th>Observation</th>
                             </tr>
                         </thead>
                         <tbody>
                             @forelse ($section->tasks as $task)
-                                <tr class="status-{{ str_replace(' ', '_', ucfirst($task->status_label)) }}">
+                                <tr class="status-{{ str_replace(' ', '_', ucfirst($task->status)) }}">
                                     <td>{{ $task->name }}</td>
-                                    <td>{{ ucfirst($task->status_label) }}</td>
+                                    <td>{{ $task->weight }} %</td>
+                                    <td>{{($task->status=="completed")?'Terminée':'En cours' }}</td>
                                     <td>{{ $task->due_on?->format('d/m/Y') ?? 'N/A' }}</td>
+                                    <td>{{ $task->priority }}</td>
                                     <td>
                                         @forelse ($task->assignees as $assignee)
                                             {{ $assignee->employee->first_name ?? $assignee->first_name }} {{ $assignee->employee->last_name ?? $assignee->last_name }}{{ !$loop->last ? ', ' : '' }}
                                         @empty
-                                            N/A
+                                           -
                                         @endforelse
                                     </td>
-                                    <td>{{ $task->observation ?? 'N/A' }}</td>
+                                    <td>{{ $task->observation ?? '-' }}</td>
                                 </tr>
                             @empty
                                 <tr>
-                                    <td colspan="5">Aucune tâche trouvée pour cette section selon les critères.</td>
+                                    <td colspan="7">Aucune tâche trouvée pour cette section selon les critères.</td>
                                 </tr>
                             @endforelse
                         </tbody>
@@ -122,21 +126,18 @@
                     <h4>Résumé des tâches de la section {{ $section->name }} :</h4>
                     <ul>
                         @foreach ($section->tasks as $task)
-                            <li>[{{ ucfirst($task->status_label) }}] {{ $task->name }} - Échéance: {{ $task->due_on?->format('d/m/Y') ?? 'N/A' }}</li>
+                            <li>[{{ $task->status }}] {{ $task->name }} - Échéance: {{ $task->due_on?->format('d/m/Y') ?? 'N/A' }} - Priorité: {{ $task->priority }} - Poids: {{ $task->weight }}%</li>
                         @endforeach
                     </ul>
                 @endif
                 
-                <div class="page-break"></div>
+                {{-- <div class="page-break"></div> --}}
 
             @empty
                 <p class="note">Aucune section trouvée pour ce planning selon les critères.</p>
             @endforelse
         </div>
 
-        {{-- @if (!$loop->last)
-            <div class="page-break"></div>
-        @endif --}}
     @empty
         <p>Aucun planning trouvé selon les critères spécifiés.</p>
     @endforelse
@@ -156,7 +157,9 @@
     @endphp
 
     <div class="score-box">
-        Score d'exécution : {{ round($executionScore, 2) }}% Appréciation : {{ $appreciation }}
+        <strong>Score d'exécution : {{ round($executionScore, 2) }}%</strong>
+        <br>
+        <strong>Appréciation : {{ $appreciation }}</strong>
     </div>
 
     <div class="observation-box">

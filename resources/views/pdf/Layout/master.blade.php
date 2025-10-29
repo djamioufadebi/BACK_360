@@ -17,7 +17,7 @@
             width: 100%;
             max-width: 800px;
             margin: 5px auto;
-            padding: 5px;
+            padding: 0px;
             box-sizing: border-box;
         }
         .header, .footer, .content {
