@@ -115,12 +115,50 @@ class TaskRepository implements TaskRepositoryInterface
                 'completed_at' => now(),
                 'status' => 'completed',
             ]);
+
+            //  Mettre à jour le planning 
+            $planning = $task->section->planning()->first();
+            if ($planning) {
+                $rate = $planning->execution_rate; // déclenche l'accessor
+                if ($rate >= 100) {
+                    $planning->update([
+                        'is_completed' => true,
+                        'completed_at' => now(),
+                    ]);
+                } else {
+                    if ($planning->is_completed) {
+                        $planning->update([
+                            'is_completed' => false,
+                            'completed_at' => null,
+                        ]);
+                    }
+                }
+            }
         } else {
             $task->update([
                 'is_completed' => false,
                 'completed_at' => null,
                 'status' => 'assigned',
             ]);
+
+            //  Mettre à jour le planning 
+            $planning = $task->section->planning()->first();
+            if ($planning) {
+                $rate = $planning->execution_rate; // déclenche l'accessor
+                if ($rate < 100) {
+                    $planning->update([
+                        'is_completed' => false,
+                        'completed_at' => null,
+                    ]);
+                } else {
+                    if ($planning->is_completed) {
+                        $planning->update([
+                            'is_completed' => true,
+                            'completed_at' => now(),
+                        ]);
+                    }
+                }
+            }
         }
         return $task;
     }
@@ -196,15 +234,15 @@ class TaskRepository implements TaskRepositoryInterface
             $baseQuery->where(function ($q) use ($departmentId, $loggedInUserId) {
                 if ($departmentId) {
                     $q->where('department_id', $departmentId)
-                      ->orWhere('created_by', $loggedInUserId)
-                      ->orWhereHas('assignees', function ($subQuery) use ($loggedInUserId) {
-                          $subQuery->where('user_id', $loggedInUserId);
-                      });
+                        ->orWhere('created_by', $loggedInUserId)
+                        ->orWhereHas('assignees', function ($subQuery) use ($loggedInUserId) {
+                            $subQuery->where('user_id', $loggedInUserId);
+                        });
                 } else {
                     $q->where('created_by', $loggedInUserId)
-                      ->orWhereHas('assignees', function ($subQuery) use ($loggedInUserId) {
-                          $subQuery->where('user_id', $loggedInUserId);
-                      });
+                        ->orWhereHas('assignees', function ($subQuery) use ($loggedInUserId) {
+                            $subQuery->where('user_id', $loggedInUserId);
+                        });
                 }
             });
         }
@@ -213,9 +251,9 @@ class TaskRepository implements TaskRepositoryInterface
             // Pour les utilisateurs simples, la baseQuery est limitée à leurs tâches créées ou assignées
             $baseQuery->where(function ($q) use ($loggedInUserId) {
                 $q->where('created_by', $loggedInUserId)
-                  ->orWhereHas('assignees', function ($subQuery) use ($loggedInUserId) {
-                      $subQuery->where('user_id', $loggedInUserId);
-                  });
+                    ->orWhereHas('assignees', function ($subQuery) use ($loggedInUserId) {
+                        $subQuery->where('user_id', $loggedInUserId);
+                    });
             });
         }
 
@@ -237,23 +275,23 @@ class TaskRepository implements TaskRepositoryInterface
             // Pour les responsables, "Mes Tâches" sont celles qui leur sont assignées OU qu'ils ont créées
             $myTasksQuery->where(function ($q) use ($loggedInUserId) {
                 $q->where('created_by', $loggedInUserId)
-                  ->orWhereHas('assignees', function ($subQuery) use ($loggedInUserId) {
-                      $subQuery->where('user_id', $loggedInUserId);
-                  });
+                    ->orWhereHas('assignees', function ($subQuery) use ($loggedInUserId) {
+                        $subQuery->where('user_id', $loggedInUserId);
+                    });
             });
 
             $otherTasksQuery = (clone $baseQuery);
             $otherTasksQuery->where(function ($q) use ($loggedInUserId) {
                 $q->where('created_by', '!=', $loggedInUserId)
-                  ->whereDoesntHave('assignees', function ($subQuery) use ($loggedInUserId) {
-                      $subQuery->where('user_id', $loggedInUserId);
-                  });
+                    ->whereDoesntHave('assignees', function ($subQuery) use ($loggedInUserId) {
+                        $subQuery->where('user_id', $loggedInUserId);
+                    });
             });
 
             // Si le responsable a un department_id, les "autres tâches" doivent aussi être de son département
             if ($user->target && $user->target->is_responsible && $user->target->department_id) {
-                 $departmentId = $user->target->department_id;
-                 $otherTasksQuery->where('department_id', $departmentId);
+                $departmentId = $user->target->department_id;
+                $otherTasksQuery->where('department_id', $departmentId);
             }
             // S'il n'y a pas de department_id mais qu'il est responsable, cela ne devrait pas arriver
             // ou signifierait qu'il voit toutes les "autres" tâches non personnelles (ce qui est le cas pour les admins).
@@ -333,9 +371,4 @@ class TaskRepository implements TaskRepositoryInterface
 
         return $response;
     }
-
-
-
-
-
 }

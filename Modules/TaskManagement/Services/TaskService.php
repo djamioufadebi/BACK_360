@@ -8,16 +8,16 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Mail;
 use Modules\TaskManagement\Entities\Task;
 use Modules\TaskManagement\Entities\Section;
-use Modules\TaskManagement\Services\SectionService; 
+use Modules\TaskManagement\Services\SectionService;
 use Modules\TaskManagement\Services\TaskPlanningService;
 use Modules\TaskManagement\Emails\TaskAssignedNotification;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Modules\TaskManagement\Repositories\Eloquent\TaskRepository;
 
-class TaskService 
+class TaskService
 {
     public function __construct(
-        private TaskRepository $taskRepository, 
+        private TaskRepository $taskRepository,
         private TaskPlanningService $taskPlanningService,
         private SectionService $sectionService,
     ) {}
@@ -41,9 +41,9 @@ class TaskService
         return $this->taskRepository->delete($task, $section);
     }
 
-    public function getTaskById( Section $section, int $id): Task
+    public function getTaskById(Section $section, int $id): Task
     {
-        return $this->taskRepository->findById( $section, $id);
+        return $this->taskRepository->findById($section, $id);
     }
 
     public function getTaskByUuid(string $uuid, Section $section): Task
@@ -79,55 +79,59 @@ class TaskService
         }
     }
 
+
     public function insertAll(array $data)
     {
         return DB::transaction(function () use ($data) {
-            // 1. Créer le planning
+
+            // ✅ 1. Calcul du poids total de toutes les tâches du planning
+            $totalWeight = 0;
+            foreach ($data['sections'] as $sectionData) {
+                if (isset($sectionData['tasks']) && is_array($sectionData['tasks'])) {
+                    foreach ($sectionData['tasks'] as $taskData) {
+                        // Récupération du poids ou 0 si manquant
+                        $weight = $taskData['weight'] ?? 0;
+                        // Nettoyage (en cas de %, string ou virgule)
+                        $weight = (float) str_replace(['%', ','], ['', '.'], $weight);
+                        $totalWeight += $weight;
+                    }
+                }
+            }
+
+            // ✅ 3. Création du planning
             $planning = $this->taskPlanningService->createPlanning($data['planning']);
 
-            // 2. Créer les sections et leurs tâches
+            // ✅ 4. Création des sections et tâches
             foreach ($data['sections'] as $sectionData) {
                 $section = $this->sectionService->createSection($planning, $sectionData);
 
-                // Si la section contient des tâches
                 if (isset($sectionData['tasks']) && is_array($sectionData['tasks'])) {
                     foreach ($sectionData['tasks'] as $taskData) {
- 
                         $taskDataForCreation = Arr::except($taskData, ['assignee_ids']);
-
-                        //Verifier si le poid/pourcentage des tâches est inférieur ou égal à 100
-                        $totalWeight = array_sum($sectionData['weight']);
-
-                        if ($totalWeight > 100) {
-                            throw new \Exception('Le poid/pourcentage des tâches doit être inférieur ou égal à 100');
-                        }
-
-                        $task = $this->createTask($taskDataForCreation, $section); 
+                        $task = $this->createTask($taskDataForCreation, $section);
 
                         $assigneeUserIds = $taskData['assignee_ids'] ?? [];
-                        
                         if (!empty($assigneeUserIds)) {
-                            
-                            $assigneeDataForTask = ['assignee_id' => $assigneeUserIds];
-                            
-                            $this->assigneeTask($task, $assigneeDataForTask);
+                            $this->assigneeTask($task, ['assignee_id' => $assigneeUserIds]);
                         }
                     }
                 }
             }
+
             return $planning->fresh([
-                'sections.tasks.assignees', 
-                'creator', 
-                'editor', 
-                'sections.tasks.parent', 
-                'sections.tasks.subtasks', 
-                'sections.tasks.blockingTasks', 
-                'sections.tasks.blockedTasks', 
-                'sections.tasks.comments', 
+                'sections.tasks.assignees',
+                'creator',
+                'editor',
+                'sections.tasks.parent',
+                'sections.tasks.subtasks',
+                'sections.tasks.blockingTasks',
+                'sections.tasks.blockedTasks',
+                'sections.tasks.comments',
                 'sections.tasks.taskTags'
             ]);
         });
     }
+
 
 
     public function myTasks(Request $request)
@@ -139,5 +143,4 @@ class TaskService
     {
         return $this->taskRepository->getTasksStatisticsAndLatest($filters);
     }
-
 }

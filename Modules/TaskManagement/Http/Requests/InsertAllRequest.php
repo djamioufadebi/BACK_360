@@ -70,29 +70,76 @@ class InsertAllRequest extends FormRequest
         $this->merge(['sections' => $sections]);
     }
 
+    // public function withValidator($validator)
+    // {
+    //     $validator->after(function ($v) {
+    //         $sections = $this->input('sections', []);
+    //         $epsilon = 1e-6;
+
+    //         foreach ($sections as $i => $section) {
+    //             $tasks = $section['tasks'] ?? [];
+    //             $sum = 0.0;
+
+    //             foreach ($tasks as $t) {
+    //                 $w = $t['weight'] ?? 0;
+    //                 if (is_string($w)) {
+    //                     $w = str_replace(['%', ' '], '', $w);
+    //                     $w = str_replace(',', '.', $w);
+    //                 }
+    //                 $sum += is_numeric($w) ? (float)$w : 0.0;
+    //             }
+
+    //             if ($sum > 100 + $epsilon) {
+    //                 $name = $section['name'] ?? ('Section #' . ($i + 1));
+    //                 $v->errors()->add("sections.$i.tasks", "La somme des poids des tâches du planning « {$name} » ({$sum}%) ne doit pas dépasser 100%.");
+    //             }
+    //         }
+    //     });
+    // }
+
     public function withValidator($validator)
     {
-        $validator->after(function ($v) {
+        $validator->after(function ($validator) {
             $sections = $this->input('sections', []);
+            $totalWeight = 0.0;
             $epsilon = 1e-6;
 
-            foreach ($sections as $i => $section) {
+            // Parcourir toutes les tâches de toutes les sections
+            foreach ($sections as $sectionIndex => $section) {
                 $tasks = $section['tasks'] ?? [];
-                $sum = 0.0;
 
-                foreach ($tasks as $t) {
-                    $w = $t['weight'] ?? 0;
-                    if (is_string($w)) {
-                        $w = str_replace(['%', ' '], '', $w);
-                        $w = str_replace(',', '.', $w);
+                foreach ($tasks as $taskIndex => $task) {
+                    $weight = $task['weight'] ?? 0;
+
+                    // Nettoyage robuste des valeurs (ex: " 15,5 % " → 15.5)
+                    if (is_string($weight)) {
+                        $weight = trim($weight);
+                        $weight = str_replace(['%', ' '], '', $weight);
+                        $weight = str_replace(',', '.', $weight);
                     }
-                    $sum += is_numeric($w) ? (float)$w : 0.0;
-                }
 
-                if ($sum > 100 + $epsilon) {
-                    $name = $section['name'] ?? ('Section #' . ($i + 1));
-                    $v->errors()->add("sections.$i.tasks", "La somme des poids des tâches du planning « {$name} » ({$sum}%) ne doit pas dépasser 100%.");
+                    $weightValue = is_numeric($weight) ? (float) $weight : 0.0;
+                    $totalWeight += $weightValue;
+
+                    // Optionnel : valider chaque poids individuel
+                    if ($weightValue < 0) {
+                        $taskName = $task['name'] ?? "Tâche #{$taskIndex}";
+                        $sectionName = $section['name'] ?? "Section #" . ($sectionIndex + 1);
+                        $validator->errors()->add(
+                            "sections.{$sectionIndex}.tasks.{$taskIndex}.weight",
+                            "Le poids de la tâche « {$taskName} » dans « {$sectionName} » ne peut pas être négatif."
+                        );
+                    }
                 }
+            }
+
+            // Validation globale du planning
+            if ($totalWeight > 100 + $epsilon) {
+                $planningName = $this->input('planning.name', 'Planning sans nom');
+                $validator->errors()->add(
+                    'planning.weight_total',
+                    "La somme totale des poids des tâches du planning « {$planningName} » est de {$totalWeight}%. Elle ne doit pas dépasser 100%."
+                );
             }
         });
     }

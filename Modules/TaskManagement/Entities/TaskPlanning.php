@@ -24,6 +24,9 @@ class TaskPlanning extends Model
         'created_by', 'updated_by', 'created_at', 'updated_at'
     ];
 
+    protected $appends = ['execution_rate'];
+
+
     protected $casts = [
         'start_date' => 'datetime',
         'due_date' => 'datetime',
@@ -80,4 +83,40 @@ class TaskPlanning extends Model
     {
         return $this->belongsTo(User::class, 'updated_by');
     }
+
+
+    /**
+     * Taux d'exécution (%) calculé dynamiquement.
+     * - Pondéré par "weight" si au moins une tâche a un poids > 0
+     * - Sinon, fallback au ratio (nb tâches complétées / nb tâches)
+     */
+    public function getExecutionRateAttribute(): float
+    {
+        $tasksQuery = $this->tasks();
+
+        $weightedTotal = (float) $tasksQuery
+            ->whereNotNull('tasks.weight')
+            ->sum('tasks.weight');
+
+        if ($weightedTotal > 0) {
+            $weightedDone = (float) $tasksQuery
+                ->whereNotNull('tasks.weight')
+                ->where('tasks.is_completed', true)
+                ->sum('tasks.weight');
+
+            return round(min(100, ($weightedDone / $weightedTotal) * 100), 2);
+        }
+
+        $totalTasks = (int) $tasksQuery->count();
+        if ($totalTasks === 0) {
+            return 0.0;
+        }
+
+        $doneTasks = (int) $tasksQuery
+            ->where('tasks.is_completed', true)
+            ->count();
+
+        return round(($doneTasks / $totalTasks) * 100, 2);
+    }
+
 }

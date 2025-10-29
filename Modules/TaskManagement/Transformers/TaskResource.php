@@ -28,6 +28,7 @@ class TaskResource extends JsonResource
             'start_on' => $this->start_on?->format('Y-m-d H:i:s'),
             'estimated_hours' => $this->estimated_hours,
             'order' => $this->order,
+            'weight' => $this->weight,
             'assignees' => UserResource::collection($this->whenLoaded('assignees')),
             'parent_id' => $this->parent_id,
             'parent' => $this->whenLoaded('parent'),

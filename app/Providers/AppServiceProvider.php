@@ -3,9 +3,10 @@
 namespace App\Providers;
 
 use Laravel\Passport\Passport;
+use App\Observers\SectionObserver;
 use Illuminate\Support\ServiceProvider;
+use Modules\TaskManagement\Entities\Section;
 use Modules\AccessManagement\Services\FileService;
-
 class AppServiceProvider extends ServiceProvider
 {
     /**
@@ -21,5 +22,8 @@ class AppServiceProvider extends ServiceProvider
     /**
      * Bootstrap any application services.
      */
-    public function boot(): void {}
+    public function boot(): void {
+        Section::observe(SectionObserver::class);
+
+    }
 }

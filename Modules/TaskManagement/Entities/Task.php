@@ -48,7 +48,6 @@ class Task extends Model
         'created_at' => 'datetime',
         'updated_at' => 'datetime',
         'start_on' => 'datetime',
-        'weight' => 'decimal:8,2',
     ];
 
     public function dependencies()

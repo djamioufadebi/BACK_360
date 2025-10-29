@@ -17,6 +17,9 @@ class TaskPlanningResource extends JsonResource
      */
     public function toArray($request)
     {
+        //il est calculé en additionnant les poids de toutes les tâches de toutes sections de tout le planning, dynamiquement
+        //Aide-moi à le calculer
+        $execution_rate = $this->execution_rate;
         return [
             'uuid' => $this->uuid,
             'name' => $this->name,
@@ -27,6 +30,7 @@ class TaskPlanningResource extends JsonResource
             'color' => $this->color,
             'is_private' => $this->is_private,
             'is_active' => $this->is_active,
+            'execution_rate' => $execution_rate,
             'is_completed' => $this->is_completed,
             'completed_at' => $this->completed_at?->format('Y-m-d H:i:s'),
             'owner' => new UserResource($this->whenLoaded('owner')),

@@ -31,14 +31,14 @@ class Section extends Model
     ];
 
 
-    
+
     protected $casts = [
         'is_active' => 'boolean',
         'is_completed' => 'boolean',
         'created_at' => 'datetime',
         'updated_at' => 'datetime',
     ];
-    
+
     protected $dates = [
         'created_at',
         'updated_at',
@@ -73,5 +73,21 @@ class Section extends Model
     {
         return 'uuid';
     }
-    
+
+
+    //verifier si toutes les tâches de cette section sont complétées pour marquer la section comme complétée 
+    public function getIsCompletedAttribute(): bool
+    {
+        if ($this->relationLoaded('tasks')) {
+            // Si les tâches sont déjà chargées → pas de requête
+            $total = $this->tasks->count();
+            $done  = $this->tasks->where('is_completed', true)->count();
+        } else {
+            // Sinon → 1 seule requête optimisée
+            $total = $this->tasks()->count();
+            $done  = $this->tasks()->where('is_completed', true)->count();
+        }
+
+        return $total > 0 && $done === $total;
+    }
 }
