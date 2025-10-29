@@ -98,9 +98,9 @@
                         </thead>
                         <tbody>
                             @forelse ($section->tasks as $task)
-                                <tr class="status-{{ str_replace(' ', '_', ucfirst($task->status)) }}">
+                                <tr class="status-{{ str_replace(' ', '_', ucfirst($task->status_label)) }}">
                                     <td>{{ $task->name }}</td>
-                                    <td>{{ ucfirst($task->status) }}</td>
+                                    <td>{{ ucfirst($task->status_label) }}</td>
                                     <td>{{ $task->due_on?->format('d/m/Y') ?? 'N/A' }}</td>
                                     <td>
                                         @forelse ($task->assignees as $assignee)
@@ -122,7 +122,7 @@
                     <h4>Résumé des tâches de la section {{ $section->name }} :</h4>
                     <ul>
                         @foreach ($section->tasks as $task)
-                            <li>[{{ ucfirst($task->status) }}] {{ $task->name }} - Échéance: {{ $task->due_on?->format('d/m/Y') ?? 'N/A' }}</li>
+                            <li>[{{ ucfirst($task->status_label) }}] {{ $task->name }} - Échéance: {{ $task->due_on?->format('d/m/Y') ?? 'N/A' }}</li>
                         @endforeach
                     </ul>
                 @endif
@@ -134,9 +134,9 @@
             @endforelse
         </div>
 
-        @if (!$loop->last)
+        {{-- @if (!$loop->last)
             <div class="page-break"></div>
-        @endif
+        @endif --}}
     @empty
         <p>Aucun planning trouvé selon les critères spécifiés.</p>
     @endforelse

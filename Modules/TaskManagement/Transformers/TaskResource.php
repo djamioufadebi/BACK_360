@@ -2,6 +2,7 @@
 
 namespace Modules\TaskManagement\Transformers;
 
+use Modules\TaskManagement\Enums\TaskStatus;
 use Modules\TaskManagement\Enums\TaskPriority;
 use Illuminate\Http\Resources\Json\JsonResource;
 use Modules\AccessManagement\Transformers\UserResource;
@@ -29,6 +30,8 @@ class TaskResource extends JsonResource
             'estimated_hours' => $this->estimated_hours,
             'order' => $this->order,
             'weight' => $this->weight,
+            'status' => $this->status,
+            'status_label' => TaskStatus::getLabel($this->status),
             'assignees' => UserResource::collection($this->whenLoaded('assignees')),
             'parent_id' => $this->parent_id,
             'parent' => $this->whenLoaded('parent'),
