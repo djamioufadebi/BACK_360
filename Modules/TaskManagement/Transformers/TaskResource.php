@@ -29,7 +29,7 @@ class TaskResource extends JsonResource
             'start_on' => $this->start_on?->format('Y-m-d H:i:s'),
             'estimated_hours' => $this->estimated_hours,
             'order' => $this->order,
-            'weight' => $this->weight,
+            'weight' => (double)$this->weight,
             'status' => $this->status,
             'status_label' => TaskStatus::getLabel($this->status),
             'assignees' => UserResource::collection($this->whenLoaded('assignees')),
