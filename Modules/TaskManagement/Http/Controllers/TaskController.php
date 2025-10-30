@@ -23,6 +23,34 @@ class TaskController extends Controller
     public function __construct(
         private TaskService $taskService
     ) {}
+
+
+    /**
+     * @group Administration - Tâches
+     *
+     * Obtenir tous les tâches
+     *
+     * Récupère la liste paginée des tâches avec une recherche optionnelle par titre et une personnalisation de la pagination.
+     * L'endpoint prend en compte les paramètres de recherche et de tri définis dans le repository.
+     *
+     * @authenticated
+     * @queryParam parent_uuid le uuid du dossier parent. Example: "550e8400-e29b-41d4-a716-446655440000"
+     * @queryParam department_uuid le uuid du département. Example: "550e8400-e29b-41d4-a716-446655440000"
+     * @response 200 scenario=success {
+     *     "data": [
+     *         {"id": 1, "name": "Dossier test", ...},
+     *         ...
+     *     ]
+     * }
+     */
+    public function getAllTasks(Request $request)
+    {
+        $tasks = $this->taskService->getAllTasksForGeneralPlanning($request);
+        return successResponse('Liste des tâches', TaskResource::collection($tasks));
+    }
+
+
+
     /**
      * @group Administration - Tâches
      *

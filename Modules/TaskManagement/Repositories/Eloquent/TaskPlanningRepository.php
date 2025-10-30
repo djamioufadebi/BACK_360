@@ -11,6 +11,7 @@ use Modules\TaskManagement\Entities\TaskPlanning;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Modules\TaskManagement\Transformers\TaskPlanningResource;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
+use Modules\TaskManagement\Entities\Task;
 use Modules\TaskManagement\Transformers\TaskPlanningListResource;
 use Modules\TaskManagement\Repositories\Contracts\TaskPlanningInterface;
 
@@ -18,39 +19,7 @@ class TaskPlanningRepository implements TaskPlanningInterface
 {
     use DynamicQueryTrait;
 
-    public function getAllPlannings(Request $request): AnonymousResourceCollection
-    {
-        $query = TaskPlanning::with([
-            'owner', 
-            'creator', 
-            'editor', 
-            'department', 
-            'sections', 
-            //uniquement les tâches parentes //parent_id = null
-            'sections.tasks' => function ($query) {
-                $query->whereNull('parent_id');
-            }, 
-            'sections.tasks.comments', 
-            'sections.tasks.parent', 
-            'sections.tasks.assignees', 
-            'sections.tasks.subtasks', 
-            'sections.tasks.blockingTasks', 
-            'sections.tasks.blockedTasks', 
-            'sections.tasks.taskTags'
-        ]);
 
-        $searchableColumns = [
-            'title',
-            'description',
-            'department_id',
-            'owner_id',
-        ];
-
-        $query = $this->applyDynamicSearch($query, $request, $searchableColumns);
-        $query = $this->applyDynamicPagination($query, $request);
-
-        return TaskPlanningResource::collection($query);
-    }
 
     public function all(Request $request): AnonymousResourceCollection
     {

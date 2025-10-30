@@ -22,8 +22,8 @@ use Modules\TaskManagement\Http\Controllers\TaskPlanningController;
 
 Route::prefix('v1')->middleware('auth:api')->group(function () {
 
-    //plannings
-    Route::get('all-plannings', [TaskPlanningController::class, 'getAllPlannings']);
+    //tasks
+    Route::get('all-tasks', [TaskController::class, 'getAllTasks']);
 
     Route::apiResource('plannings', TaskPlanningController::class);
     
@@ -42,6 +42,7 @@ Route::prefix('v1')->middleware('auth:api')->group(function () {
 
     //mes tâches qui me sont assignées
     Route::get('my-tasks', [TaskController::class, 'myTasks']);
+
 
     // Nouvelle route pour les statistiques de tâches
     //GET api/v1/tasks-stats

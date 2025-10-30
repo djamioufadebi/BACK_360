@@ -4,6 +4,7 @@ namespace Modules\TaskManagement\Repositories\Eloquent;
 
 use Carbon\Carbon;
 use Illuminate\Http\Request;
+use App\Traits\DynamicQueryTrait;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Database\Eloquent\Builder;
@@ -17,6 +18,44 @@ use Modules\TaskManagement\Repositories\Contracts\TaskRepositoryInterface;
 
 class TaskRepository implements TaskRepositoryInterface
 {
+
+    use DynamicQueryTrait;
+
+    public function getAllTasksForGeneralPlanning(Request $request): AnonymousResourceCollection
+    {
+
+        $query = Task::query()->whereNull('parent_id')->with([
+            'creator',
+            'section',
+            'assignees',
+            'parent',
+            'subtasks',
+            'blockingTasks',
+            'blockedTasks',
+            'comments',
+            'taskTags',
+            'section.planning',
+
+        ])->orderBy('created_at', 'desc');
+        $searchableColumns = [
+            'description',
+            'name',
+            'weight',
+            'status',
+            'due_on',
+            'due_date',
+            'is_completed',
+            'completed_at',
+            'priority',
+            'order',
+        ];
+
+        $query = $this->applyDynamicSearch($query, $request, $searchableColumns);
+        $query = $this->applyDynamicPagination($query, $request);
+
+        return TaskResource::collection($query);
+    }
+
     public function create(array $data, Section $section): Task
     {
         return DB::transaction(function () use ($data, $section) {

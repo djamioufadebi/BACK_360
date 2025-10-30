@@ -22,9 +22,15 @@ class TaskService
         private TaskPlanningService $taskPlanningService,
         private SectionService $sectionService,
     ) {}
+
     public function getAllTask(Request $request, Section $section): AnonymousResourceCollection
     {
         return $this->taskRepository->getAll($request, $section);
+    }
+
+    public function getAllTasksForGeneralPlanning(Request $request): AnonymousResourceCollection
+    {
+        return $this->taskRepository->getAllTasksForGeneralPlanning($request);
     }
 
     public function createTask(array $data, Section $section): Task
