@@ -20,7 +20,22 @@ class TaskPlanningController extends Controller
 
 
     /**
-     * 
+     * @group Administration - Plannings
+     *
+     * Obtenir toutes les plannings et leurs sections et tâches
+     *
+     * Récupère la liste paginée des plannings avec une recherche optionnelle par titre et une personnalisation de la pagination.
+     * L'endpoint prend en compte les paramètres de recherche et de tri définis dans le repository.
+     *
+     * @authenticated
+     * @queryParam parent_uuid le uuid du dossier parent. Example: "550e8400-e29b-41d4-a716-446655440000"
+     * @queryParam department_uuid le uuid du département. Example: "550e8400-e29b-41d4-a716-446655440000"
+     * @response 200 scenario=success {
+     *     "data": [
+     *         {"id": 1, "name": "Planning test", ...},
+     *         ...
+     *     ]
+     * }
      */
     public function getAllPlannings(Request $request)
     {
