@@ -72,7 +72,7 @@ class TaskRepository implements TaskRepositoryInterface
 
 
             $task->update([
-                'status' => 'assigned',
+                'status' => 'pending',
             ]);
             return $task;
         });
@@ -87,7 +87,7 @@ class TaskRepository implements TaskRepositoryInterface
             $task->assignees()->sync($data['assignee_id']);
         }
         $task->update([
-            'status' => 'assigned',
+            'status' => 'pending',
         ]);
         return $task;
     }
@@ -138,7 +138,7 @@ class TaskRepository implements TaskRepositoryInterface
         }
 
         $task->update([
-            'status' => 'assigned',
+            'status' => 'pending',
         ]);
 
         return $task->load('assignees');
@@ -177,7 +177,7 @@ class TaskRepository implements TaskRepositoryInterface
             $task->update([
                 'is_completed' => false,
                 'completed_at' => null,
-                'status' => 'assigned',
+                'status' => 'pending',
             ]);
 
             //  Mettre à jour le planning 
