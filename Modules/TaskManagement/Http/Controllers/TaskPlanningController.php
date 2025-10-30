@@ -18,6 +18,16 @@ class TaskPlanningController extends Controller
         private TaskPlanningService $task_planning_service
     ) {}
 
+
+    /**
+     * 
+     */
+    public function getAllPlannings(Request $request)
+    {
+        return $this->task_planning_service->getAllPlannings($request);
+    }
+
+
     /**
      * @group Administration - Plannings
      *

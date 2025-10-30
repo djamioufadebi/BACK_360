@@ -250,6 +250,7 @@ class TaskController extends Controller
      */
     public function insertAll(InsertAllRequest $request)
     {
+        dd($request->validated());
         $planning = $this->taskService->insertAll($request->validated());
         return createdResponse('Planning, sections et tâches insérés avec succès', new TaskPlanningResource($planning));
     }

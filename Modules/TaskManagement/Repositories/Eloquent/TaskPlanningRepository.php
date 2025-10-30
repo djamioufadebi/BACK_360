@@ -9,6 +9,7 @@ use Modules\HRManagement\Entities\Employee;
 use Modules\HRManagement\Entities\Department;
 use Modules\TaskManagement\Entities\TaskPlanning;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
+use Modules\TaskManagement\Transformers\TaskPlanningResource;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Modules\TaskManagement\Transformers\TaskPlanningListResource;
 use Modules\TaskManagement\Repositories\Contracts\TaskPlanningInterface;
@@ -17,12 +18,46 @@ class TaskPlanningRepository implements TaskPlanningInterface
 {
     use DynamicQueryTrait;
 
+    public function getAllPlannings(Request $request): AnonymousResourceCollection
+    {
+        $query = TaskPlanning::with([
+            'owner', 
+            'creator', 
+            'editor', 
+            'department', 
+            'sections', 
+            //uniquement les tâches parentes //parent_id = null
+            'sections.tasks' => function ($query) {
+                $query->whereNull('parent_id');
+            }, 
+            'sections.tasks.comments', 
+            'sections.tasks.parent', 
+            'sections.tasks.assignees', 
+            'sections.tasks.subtasks', 
+            'sections.tasks.blockingTasks', 
+            'sections.tasks.blockedTasks', 
+            'sections.tasks.taskTags'
+        ]);
+
+        $searchableColumns = [
+            'title',
+            'description',
+            'department_id',
+            'owner_id',
+        ];
+
+        $query = $this->applyDynamicSearch($query, $request, $searchableColumns);
+        $query = $this->applyDynamicPagination($query, $request);
+
+        return TaskPlanningResource::collection($query);
+    }
+
     public function all(Request $request): AnonymousResourceCollection
     {
         $user = Auth::user();
         $loggedInUserId = $user->id;
-
-        $query = TaskPlanning::query();
+        //uniquement les plannings qui ne sont pas encore terminé // ou execution_rate < 100
+        $query = TaskPlanning::query()->where('is_completed', false);
 
         // 1- Les responsables (admin, president, interim-president) voient TOUS les plannings
         if ($user->hasRole('admin') || $user->hasRole('president') || $user->hasRole('interim-president')) {

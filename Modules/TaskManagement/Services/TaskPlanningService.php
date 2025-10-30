@@ -14,6 +14,12 @@ class TaskPlanningService
 {
     public function __construct(protected TaskPlanningRepository $planning_repository) {}
 
+
+    public function getAllPlannings(Request $request): AnonymousResourceCollection
+    {
+        return $this->planning_repository->getAllPlannings($request);
+    }
+
     public function getAllPanning(Request $request): AnonymousResourceCollection
     {
         return $this->planning_repository->all($request);
