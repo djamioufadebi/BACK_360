@@ -70,25 +70,6 @@ class DiscussionRepository implements DiscussionInterface
         return DiscussionResource::collection($discussions);
     }
 
-    // public function all(Request $request): AnonymousResourceCollection
-    // {
-    //     //afficher les discussions des employés connectés, On renvoie les discussions auxquelles l'employé connecté est participant
-    //     $query = Discussion::with(['employees', 'messages', 'messages.attachments'])
-    //     ->whereHas('employees', function ($query) {
-    //         $query->where('employees.id', auth()->user()->target->id);
-    //     })
-    //     ->orderBy('created_at', 'desc');    
-
-    //     $discussions = customMultipleResearch(
-    //         $query,
-    //         $request->only(['q', 'filter_by_id', 'sort_by', 'sort_order', 'per_page']),
-    //         ['title', 'created_by', 'description', 'status', 'is_active', 'updated_by', 'is_archived', 'archived_at'],
-    //         'id'
-    //     );
-
-    //     return DiscussionResource::collection($discussions);
-    // }
-
     public function create(array $data): Discussion
     {
         return Discussion::create($data);

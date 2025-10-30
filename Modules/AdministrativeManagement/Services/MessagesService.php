@@ -13,15 +13,16 @@ use Modules\HRManagement\Entities\Employee;
 use Illuminate\Database\Eloquent\Collection;
 use Modules\AdministrativeManagement\Entities\Message;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
+use Modules\AdministrativeManagement\Events\MessageSent;
 use Modules\AdministrativeManagement\Entities\Discussion;
 use Modules\AdministrativeManagement\Transformers\Message\MessageResource;
 use Modules\AdministrativeManagement\Repositories\Eloquent\MessagesRepository;
 
 class MessagesService
 {
-    
 
-    public function __construct(protected MessagesRepository $repository, protected DiscussionService $discussionService) { }
+
+    public function __construct(protected MessagesRepository $repository, protected DiscussionService $discussionService) {}
 
 
     /**
@@ -36,7 +37,7 @@ class MessagesService
     {
         $this->discussionService->authorizeDiscussionAccess($discussion);
     }
-    
+
     /**
      * Récupère l'employé lié au créateur de la discussion.
      *
@@ -45,7 +46,7 @@ class MessagesService
     protected function getEmployeeByUser(): ?Employee
     {
         $user = auth()->user();
-        $employee = $user->target; 
+        $employee = $user->target;
 
         if (is_null($employee)) {
             return null;
@@ -73,19 +74,36 @@ class MessagesService
         return $message;
     }
 
-    /**
-     * Envoyer un message
-     */
+
+    // public function sendMessage(Discussion $discussion, array $data): Message
+    // {
+    //     $this->authorizeDiscussionAccess($discussion);
+    //     $data['discussion_id'] = $discussion->id;
+    //     $data['sender_id'] = auth()->id();
+    //     $data['sent_at'] = now();
+
+    //     return DB::transaction(function () use ($data) {
+    //         $message = $this->repository->create($data);
+    //         return $message->load('sender', 'attachments');
+    //     });
+    // }
+
+
     public function sendMessage(Discussion $discussion, array $data): Message
     {
         $this->authorizeDiscussionAccess($discussion);
-        $data['discussion_id'] = $discussion->id;
-        $data['sender_id'] = auth()->id();
-        $data['sent_at'] = now();
 
-        return DB::transaction(function () use ($data) {
-            $message = $this->repository->create($data);
-            return $message->load('sender', 'attachments');
+        $data['discussion_id'] = $discussion->id;
+        $data['sender_id']     = auth()->id();
+        $data['sent_at']       = now();
+
+        return DB::transaction(function () use ($discussion, $data) {
+            $message = $this->repository->create($data)->load('sender', 'attachments');
+
+            // Diffuse à tous les autres membres connectés à la discussion
+            broadcast(new MessageSent($discussion, $message))->toOthers();
+
+            return $message;
         });
     }
 
@@ -118,7 +136,7 @@ class MessagesService
     {
         $this->authorizeDiscussionAccess($message->discussion);
         $message = $this->repository->markAsRead($message);
-    
+
         return $message->load('sender');
     }
 
@@ -145,5 +163,4 @@ class MessagesService
         $message->update(['status' => 'disabled', 'is_active' => false]);
         return $message;
     }
-
 }
