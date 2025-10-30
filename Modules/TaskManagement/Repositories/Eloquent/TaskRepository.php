@@ -36,7 +36,7 @@ class TaskRepository implements TaskRepositoryInterface
             'taskTags',
             'section.planning',
 
-        ])->orderBy('created_at', 'desc');
+        ])->orderBy('due_on', 'desc');
         $searchableColumns = [
             'description',
             'name',
