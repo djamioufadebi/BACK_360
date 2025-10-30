@@ -69,6 +69,9 @@ Route::prefix('v1')->middleware('auth:api')->group(function () {
     // Routes pour les Rapports d'Événements (ressource nestée)
     Route::apiResource('events/{event}/reports', EventReportController::class);
 
+    //generer le pdf de rapport d'evenement
+    Route::get('reports/{report}/pdf', [EventReportController::class, 'generateReportPdf']);
+
     Route::prefix('events/{event}/reports')->group(function () {
         Route::put('{report}/validate', [EventReportController::class, 'validateReport']);
     });

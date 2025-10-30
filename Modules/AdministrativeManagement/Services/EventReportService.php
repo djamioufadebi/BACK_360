@@ -4,7 +4,9 @@ namespace Modules\AdministrativeManagement\Services;
 
 use Exception;
 use Carbon\Carbon;
+
 use Illuminate\Support\Str;
+use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Modules\HRManagement\Entities\Employee;
@@ -161,5 +163,15 @@ class EventReportService
 
 
 
+    public function generateReportPdf(EventReport $report): string
+    {
+        //charger toutes les relations 
+        $report->load('validator', 'creator', 'event', 'event.reportWriter', 'event.moderator', 'event.trainer', 'event.host', 'event.participants', 'event.document');
+
+        $pdf = Pdf::loadView('administrative-management::event_reports.report-pdf', [
+            'report' => $report,
+        ]);
+        return $pdf->output();
+    }
     
 }

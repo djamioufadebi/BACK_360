@@ -315,4 +315,29 @@ class EventReportController extends Controller
         $updatedReport = $this->service->updateReport($event, $report, $request->validated());
         return successResponse('Rapport mis à jour avec succès', new EventReportResource($updatedReport));
     }
+
+
+    /**
+     * @group Administration - Événements
+     * @subgroup Gestion des rapports
+     *
+     * Générer un rapport PDF
+     *
+     * Génère un rapport PDF pour un événement spécifique.
+     *
+     * @authenticated
+     * @urlParam event string required L'UUID de l'événement. Exemple: 550e8400-e29b-41d4-a716-446655440000
+     * @urlParam report int required L'ID du rapport. Exemple: 1
+     *
+     * @response 200
+     * @response 404 { "success": false, "message": "Rapport non trouvé." }
+     */
+    public function generateReportPdf(EventReport $report)
+    {
+        $pdf = $this->service->generateReportPdf($report);
+        return response($pdf, 200)
+            ->header('Content-Type', 'application/pdf')
+            ->header('Content-Disposition', 'inline; filename="rapport.pdf"');
+    }
+
 }
