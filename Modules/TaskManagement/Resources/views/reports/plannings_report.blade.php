@@ -84,7 +84,6 @@
                 <h3>Section : {{ $section->name }}</h3>
 
                 @if (($filters['report_type'] ?? 'detailed') === 'detailed')
-                    <h4>Tâches :</h4>
                     <table>
                         <thead>
                             <tr>
