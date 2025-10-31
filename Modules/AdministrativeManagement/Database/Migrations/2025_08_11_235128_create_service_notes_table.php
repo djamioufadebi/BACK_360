@@ -18,7 +18,7 @@ return new class extends Migration
             $table->id();
             $table->uuid('uuid')->unique();
             $table->string('title', 255);
-            $table->longText('content');
+            $table->longText('content')->nullable();
             $table->text('document_path')->nullable();
             $table->boolean('is_active')->default(true);
             $table->string('status')->nullable();

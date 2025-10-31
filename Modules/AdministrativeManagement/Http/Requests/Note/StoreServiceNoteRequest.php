@@ -42,7 +42,7 @@ class StoreServiceNoteRequest extends FormRequest
     {
         return [
             'title' => ['required', 'string', 'max:255'],
-            'content' => ['required', 'string'],
+            'content' => ['nullable', 'string'],
             'audience_type' => ['nullable', 'string', 'in:public,private'],
             'published_at' => ['nullable'],
             'is_published' => ['nullable', 'boolean'],

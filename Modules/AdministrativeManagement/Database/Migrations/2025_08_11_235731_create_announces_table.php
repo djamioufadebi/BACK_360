@@ -18,7 +18,7 @@ return new class extends Migration
             $table->uuid('uuid')->unique();
             $table->string('title', 255);
             $table->string('slug')->unique();
-            $table->longText('content');
+            $table->longText('content')->nullable();
             $table->string('priority')->default('medium');
             $table->string('category')->nullable();
             //evitons les "enum"

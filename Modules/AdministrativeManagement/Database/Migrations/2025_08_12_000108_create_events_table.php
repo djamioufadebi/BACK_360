@@ -18,7 +18,7 @@ return new class extends Migration
             $table->uuid('uuid')->unique();
             $table->string('title', 255);
             $table->string('subject', 255)->nullable();
-            $table->text('description');
+            $table->text('description')->nullable();
             $table->string('type')->default('meeting');
             $table->string('status')->default('draft');
             $table->string('location')->nullable();
