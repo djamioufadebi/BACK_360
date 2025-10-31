@@ -237,7 +237,7 @@ class TaskRepository implements TaskRepositoryInterface
 
 
     // Définir tous les statuts possibles pour les tâches
-    protected array $allTaskStatuses = ['assigned', 'in_progress', 'completed', 'overdue', 'archived', 'cancelled'];
+    protected array $allTaskStatuses = ['assigned', 'pending', 'in_progress', 'completed', 'overdue', 'archived', 'cancelled'];
 
     /**
      * Récupère des statistiques et la liste des dernières tâches.
@@ -366,8 +366,7 @@ class TaskRepository implements TaskRepositoryInterface
             }
 
             // Calculer les tâches en retard (overdue)
-            // Une tâche est en retard si elle n'est pas complétée/archivée/annulée
-            // et que sa date d'échéance est passée
+            // Une tâche est en retard si elle n'est pas complétée/archivée/annulée et que sa date d'échéance est passée
             $overdueCount = (clone $query)
                 ->whereNotIn('status', ['completed', 'archived', 'cancelled']) // Exclure les statuts terminaux
                 ->whereNotNull('due_on') // Doit avoir une date d'échéance
