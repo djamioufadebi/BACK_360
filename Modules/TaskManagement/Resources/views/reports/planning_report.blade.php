@@ -64,7 +64,7 @@
         Détail du planning : {{ $planning->name ?? '—' }}
     </h1>
     <p class="note" style="text-align:center;">
-        Période : {{ $fmt($planning->start_date) }} au {{ $fmt($planning->end_date) }}
+        Période : {{ $fmt($planning->start_date) }} au {{ $fmt($planning->due_date) }}
         @if(!empty($planning->description))
             <br> Description : {{ $planning->description }}
         @endif

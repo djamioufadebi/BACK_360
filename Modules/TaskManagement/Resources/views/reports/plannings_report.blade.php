@@ -77,7 +77,7 @@
     @forelse ($plannings as $planning)
         <div class="report-section">
             <h2>Planning : {{ $planning->name }}</h2>
-            <p class="note">Période du planning : {{ $planning->start_date?->format('d/m/Y') }} au {{ $planning->end_date?->format('d/m/Y') }}</p>
+            <p class="note">Période du planning : {{ $planning->start_date?->format('d/m/Y') }} au {{ $planning->due_date?->format('d/m/Y') }}</p>
             <p class="note">Description : {{ $planning->description ?? 'N/A' }}</p>
 
             @forelse ($planning->sections as $section)
