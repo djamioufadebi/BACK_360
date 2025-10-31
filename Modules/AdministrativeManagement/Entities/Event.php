@@ -72,7 +72,7 @@ class Event extends Model
         'decision_points'     => 'array',
         'external_moderator'  => 'array',
         'external_trainer'    => 'array',
-        'external_participant' => 'array',
+        'external_participants' => 'array',
         'course_materials'    => 'array',
         'speakers'            => 'array',
         'custom_fields'       => 'array',
