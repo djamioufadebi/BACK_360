@@ -55,10 +55,18 @@ class EventService
                 $this->addRecipient($event, $data['employees']);
             }
 
+            if (isset($data['external_participants']) && !empty($data['external_participants'])) {
+                $this->addExternalRecipient($event, $data['external_participants']);
+            }
+
             return $event->fresh('recipients');
         });
     }
 
+    protected function addExternalRecipient(Event $event, array $external_participants)
+    {
+        $this->sendNotificationForExternalRecipients($event, $external_participants, 'added');
+    }
 
     public function updateEvent(Event $event, array $data)
     {
@@ -71,7 +79,7 @@ class EventService
                 $data['end_time']        = $end;
                 $data['schedule_option'] = $schedule['schedule_option'] ?? null;
 
-                // 🔸 Reformater pour stockage
+                // Reformater pour stockage
                 $data['event_schedule']  = $this->formatScheduleForStorage($schedule);
             } else {
                 $data['start_time'] = null;
@@ -105,6 +113,25 @@ class EventService
     {
         $employees = Employee::whereIn('id', $employees)->get();
         return $employees;
+    }
+
+    private function sendNotificationForExternalRecipients(Event $event, array $external_participants, string $action)
+    {
+        foreach ($external_participants as $participant) {
+            $emailData = [
+                'event' => $event,
+                'action' => $action,
+                'participant_name' => $participant['name'],
+                'event_title' => $event->title,
+                'description' => $event->description,
+                'url' => url('/events/' . $event->uuid),
+                'published_at' => $action === 'published' && $event->published_at ? $event->published_at->format('d/m/Y H:i') : null,
+                'observation' => $action === 'cancelled' ? $event->observation : null,
+            ];
+            if ($participant['email']) {
+                Mail::to($participant['email'])->send(new EventMail($event, $emailData));
+            }
+        }
     }
 
     /**
