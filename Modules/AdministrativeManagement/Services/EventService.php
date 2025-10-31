@@ -121,7 +121,7 @@ class EventService
             $emailData = [
                 'event' => $event,
                 'action' => $action,
-                'participant_name' => $participant['name'],
+                'participant_name' => $participant['nom'],
                 'event_title' => $event->title,
                 'description' => $event->description,
                 'url' => url('/events/' . $event->uuid),
