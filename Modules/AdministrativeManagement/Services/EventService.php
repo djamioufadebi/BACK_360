@@ -39,13 +39,17 @@ class EventService
                 $data['schedule_option'] = $schedule['schedule_option'] ?? null;
 
                 $data['event_schedule'] = $this->formatScheduleForStorage($schedule);
+                Log::info($data['event_schedule']);
+                Log::info("-----------------------");
             } else {
                 $data['start_time'] = null;
                 $data['end_time']   = null;
                 $data['schedule_option'] = null;
             }
 
-
+            Log::info($data);
+            Log::info("-----------------------");
+            
             $event = $this->event_repository->create($data);
             if (isset($data['employees']) && !empty($data['employees'])) {
                 $this->addRecipient($event, $data['employees']);
@@ -398,8 +402,8 @@ class EventService
                     'start_datetime'  => $timeStart,          // HH:MM:SS (nom conservé comme tu veux)
                     'end_datetime'    => $timeEnd,            // HH:MM:SS
                 ];
-            } 
-            
+            }
+
             if ($option === 'periods') {
                 // On essaie d'abord d'utiliser les objets conservés par la FormRequest (start_date/end_date objets)
                 if (isset($row['start_date']) && is_array($row['start_date']) && isset($row['end_date']) && is_array($row['end_date'])) {
@@ -444,5 +448,4 @@ class EventService
 
         return $out;
     }
- 
 }
