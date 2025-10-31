@@ -13,16 +13,18 @@ class EventMail extends Mailable
     
     protected $event;
     protected $data;
+    protected $isExternal;
 
     /**
      * Create a new message instance.
      *
      * @return void
      */
-    public function __construct(Event $event, array $data)
+    public function __construct(Event $event, array $data, bool $isExternal)
     {
         $this->event = $event;
         $this->data = $data;
+        $this->isExternal = $isExternal;
     }
 
     /**
@@ -57,7 +59,8 @@ class EventMail extends Mailable
                     ->view('administrativemanagement::emails.event_notification')
                     ->with([
                         'event' => $this->event,
-                        'data' => $this->data
+                        'data' => $this->data,
+                        'isExternal' => $this->isExternal
                     ]);
     }
 }

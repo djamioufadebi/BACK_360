@@ -97,10 +97,7 @@ class StoreEventRequest extends FormRequest
             'type' => ['required', 'string', 'in:meeting,training,conference,party,others'],
             'status' => ['nullable', 'string'],
             'location' => ['nullable', 'string'],
-            'start_time' => ['nullable'],
-            'end_time' => ['nullable', 'after:start_time'],
-            'duration_minutes' => ['nullable'],
-            'participants_limit' => ['nullable'],
+            'external_participants' => ['nullable'],
             'host_id' => ['nullable', 'exists:users,id'],
             'event_tags' => ['nullable', 'array'],
             'agenda_items' => ['nullable', 'array'],
@@ -227,7 +224,7 @@ class StoreEventRequest extends FormRequest
                     'start_datetime' => $sd,
                     'end_datetime'   => $ed,
 
-                    // 🔸 on conserve aussi les 2 bords, AU FORMAT QUE TU VEUX
+                    // on conserve aussi les 2 bords, AU FORMAT QUE TU VEUX
                     'start_date' => [
                         'date'            => $sDate,
                         'start_datetime'  => $sStart, // HH:MM:SS
@@ -259,11 +256,6 @@ class StoreEventRequest extends FormRequest
             // 'type.in' => 'Le type doit être "meeting", "training", "conference", "party" ou "others".',
             'status.in' => 'Le statut doit être "draft", "published" ou "completed".',
             'location.required' => 'Le champ lieu est requis.',
-            'start_time.required' => 'Le champ date de début est requis.',
-            'end_time.required' => 'Le champ date de fin est requis.',
-            'end_time.after' => 'La date de fin doit être après la date de début.',
-            'duration_minutes.integer' => 'La durée doit être un nombre entier.',
-            'participants_limit.integer' => 'La limite de participants doit être un nombre entier.',
             'host_id.exists' => 'L\'hôte spécifié n\'existe pas.',
             'created_by.exists' => 'L\'utilisateur créateur n\'existe pas.',
             'event_tags.array' => 'Les tags de l\'événement doivent être un tableau.',

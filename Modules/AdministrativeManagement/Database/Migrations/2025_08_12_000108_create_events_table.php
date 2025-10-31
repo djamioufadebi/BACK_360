@@ -22,11 +22,8 @@ return new class extends Migration
             $table->string('type')->default('meeting');
             $table->string('status')->default('draft');
             $table->string('location')->nullable();
-            $table->integer('duration_minutes')->nullable();
-            $table->integer('participants_limit')->nullable();
+            $table->json('external_participants')->nullable();
             $table->boolean('is_started')->default(false);
-            $table->timestamp('start_time')->nullable();
-            $table->timestamp('end_time')->nullable();
             $table->timestamp('published_at')->nullable();
             $table->boolean('is_published')->default(false);
             $table->unsignedBigInteger('published_by')->nullable();

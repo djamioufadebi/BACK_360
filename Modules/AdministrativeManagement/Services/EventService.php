@@ -39,22 +39,34 @@ class EventService
                 $data['schedule_option'] = $schedule['schedule_option'] ?? null;
 
                 $data['event_schedule'] = $this->formatScheduleForStorage($schedule);
+                Log::info($data['event_schedule']);
+                Log::info("-----------------------");
             } else {
                 $data['start_time'] = null;
                 $data['end_time']   = null;
                 $data['schedule_option'] = null;
             }
 
-
+            Log::info($data);
+            Log::info("-----------------------");
+            
             $event = $this->event_repository->create($data);
             if (isset($data['employees']) && !empty($data['employees'])) {
                 $this->addRecipient($event, $data['employees']);
+            }
+
+            if (isset($data['external_participants']) && !empty($data['external_participants'])) {
+                $this->addExternalRecipient($event, $data['external_participants']);
             }
 
             return $event->fresh('recipients');
         });
     }
 
+    protected function addExternalRecipient(Event $event, array $external_participants)
+    {
+        $this->sendNotificationForExternalRecipients($event, $external_participants, 'added', true);
+    }
 
     public function updateEvent(Event $event, array $data)
     {
@@ -67,7 +79,7 @@ class EventService
                 $data['end_time']        = $end;
                 $data['schedule_option'] = $schedule['schedule_option'] ?? null;
 
-                // 🔸 Reformater pour stockage
+                // Reformater pour stockage
                 $data['event_schedule']  = $this->formatScheduleForStorage($schedule);
             } else {
                 $data['start_time'] = null;
@@ -103,6 +115,25 @@ class EventService
         return $employees;
     }
 
+    private function sendNotificationForExternalRecipients(Event $event, array $external_participants, string $action, bool $isExternal = false)
+    {
+        foreach ($external_participants as $participant) {
+            $emailData = [
+                'event' => $event,
+                'action' => $action,
+                'participant_name' => $participant['nom'],
+                'event_title' => $event->title,
+                'description' => $event->description,
+                'url' => url('/events/' . $event->uuid),
+                'published_at' => $action === 'published' && $event->published_at ? $event->published_at->format('d/m/Y H:i') : null,
+                'observation' => $action === 'cancelled' ? $event->observation : null,
+            ];
+            if ($participant['email']) {
+                Mail::to($participant['email'])->send(new EventMail($event, $emailData, $isExternal));
+            }
+        }
+    }
+
     /**
      * Envoi de notification via le service de notification
      */
@@ -122,7 +153,7 @@ class EventService
                 'observation' => $action === 'cancelled' ? $event->observation : null,
             ];
             if ($employee->email) {
-                Mail::to($employee->email)->send(new EventMail($event, $emailData));
+                Mail::to($employee->email)->send(new EventMail($event, $emailData, false));
             }
         }
     }
@@ -398,8 +429,8 @@ class EventService
                     'start_datetime'  => $timeStart,          // HH:MM:SS (nom conservé comme tu veux)
                     'end_datetime'    => $timeEnd,            // HH:MM:SS
                 ];
-            } 
-            
+            }
+
             if ($option === 'periods') {
                 // On essaie d'abord d'utiliser les objets conservés par la FormRequest (start_date/end_date objets)
                 if (isset($row['start_date']) && is_array($row['start_date']) && isset($row['end_date']) && is_array($row['end_date'])) {
@@ -444,5 +475,4 @@ class EventService
 
         return $out;
     }
- 
 }
