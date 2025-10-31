@@ -72,6 +72,7 @@ class UpdateTaskRequest extends FormRequest
             'name' => 'required|string',
             'description' => 'nullable|string',
             'due_on' => 'nullable',
+            'due_date' => 'nullable',
             'assignee_id' => 'nullable',
             'assignee_id.*' => 'exists:users,id',
             'parent_id' => 'nullable|exists:tasks,id',

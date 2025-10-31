@@ -2,7 +2,7 @@
 
 namespace Modules\TaskManagement\Enums;
 
-enum TaskStatus: string
+class TaskStatus
 {
     const ASSIGNED = 'assigned';
     const IN_PROGRESS = 'in_progress';
@@ -10,6 +10,10 @@ enum TaskStatus: string
     const CANCELLED = 'cancelled';
     const PENDING = 'pending';
     const BLOCKED = 'blocked';
+    //en retard
+    const OVERDUE = 'overdue';
+    //en retard terminée
+    const OVERDUE_COMPLETED = 'overdue_completed';
 
     public static function toArray()
     {
@@ -18,8 +22,10 @@ enum TaskStatus: string
             self::IN_PROGRESS    => 'En cours',
             self::COMPLETED    => 'Completé',
             self::CANCELLED => 'Annulé',
-            self::PENDING => 'En attente',
+            self::PENDING => 'En cours',
             self::BLOCKED => 'Bloqué',
+            self::OVERDUE => 'En retard',
+            self::OVERDUE_COMPLETED => 'En retard terminée',
         ];
     }   
 

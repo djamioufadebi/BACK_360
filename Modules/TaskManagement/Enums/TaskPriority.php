@@ -2,73 +2,75 @@
 
 namespace Modules\TaskManagement\Enums;
 
-enum TaskPriority: string
+class TaskPriority
 {
-    case LOW = 'low';
-    case MEDIUM = 'medium';
-    case HIGH = 'high';
-    case URGENT = 'urgent';
+    public const LOW    = 'low';
+    public const MEDIUM = 'medium';
+    public const HIGH   = 'high';
+    public const URGENT = 'urgent';
 
-    public function color(): string
+    /**
+     * Libellés affichés (ex. pour l’UI).
+     */
+    public static function toArray(): array
     {
-        return match ($this) {
-            self::LOW => 'bg-green-500',
+        return [
+            self::LOW    => 'Faible',
+            self::MEDIUM => 'Moyen',
+            self::HIGH   => 'Élevé',
+            self::URGENT => 'Urgent',
+        ];
+    }
+
+    /**
+     * Couleurs Tailwind associées (badge, pill, etc.).
+     */
+    public static function colors(): array
+    {
+        return [
+            self::LOW    => 'bg-green-500',
             self::MEDIUM => 'bg-yellow-500',
-            self::HIGH => 'bg-red-500',
+            self::HIGH   => 'bg-red-500',
             self::URGENT => 'bg-red-800',
-        };
+        ];
     }
 
-    public function label(): string
+    /**
+     * Valeurs numériques (tri, pondération…).
+     */
+    public static function values(): array
     {
-        return match ($this) {
-            self::LOW => 'faible',
-            self::MEDIUM => 'moyen',
-            self::HIGH => 'élevé',
-            self::URGENT => 'urgent',
-        };
-    }
-
-    //attribuer un chiffre a chaque priorite
-    public function value(): int
-    {
-        return match ($this) {
-            self::LOW => 1,
+        return [
+            self::LOW    => 1,
             self::MEDIUM => 2,
-            self::HIGH => 3,
+            self::HIGH   => 3,
             self::URGENT => 4,
-        };
+        ];
     }
 
-    //get color
-    public static function getColor($value)
+    /**
+     * Liste des clés autorisées (utile en validation Rule::in()).
+     */
+    public static function keys(): array
     {
-        if ($value instanceof self) {
-            return $value->color();
-        }
-
-        $enum = self::tryFrom((string) $value);
-        return $enum?->color() ?? (string) $value;
+        return array_keys(self::toArray());
     }
 
-    //get value
-    public static function getValue($value)
+    /**
+     * Raccourcis d’accès sûrs (avec défauts raisonnables).
+     */
+    public static function getLabel(string $value): string
     {
-        if ($value instanceof self) {
-            return $value->value();
-        }
-
-        $enum = self::tryFrom((string) $value);
-        return $enum?->value() ?? (string) $value;
+        return self::toArray()[$value] ?? $value;
     }
 
-    public static function getLabel($value)
+    public static function getColor(string $value): string
     {
-        if ($value instanceof self) {
-            return $value->label();
-        }
+        return self::colors()[$value] ?? 'bg-gray-400';
+    }
 
-        $enum = self::tryFrom((string) $value);
-        return $enum?->label() ?? (string) $value;
+    public static function getValue(string $value): int
+    {
+        return self::values()[$value] ?? 0;
     }
 }

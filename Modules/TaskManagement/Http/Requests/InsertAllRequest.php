@@ -146,7 +146,6 @@ class InsertAllRequest extends FormRequest
             'sections.*.tasks.*.name' => 'required|string',
             'sections.*.tasks.*.description' => 'nullable|string',
             //verifier que la date due est superieur ou egale a la date de debut du planning et inferieur ou egale a la date de fin du planning
-            // 'sections.*.tasks.*.due_on' => 'nullable|date|after_or_equal:planning.start_date|before_or_equal:planning.due_date',
              // Validation personnalisée de la période: message avec le nom de la tâche/section
             'sections.*.tasks.*.due_on' => [
                 'nullable',
@@ -177,9 +176,8 @@ class InsertAllRequest extends FormRequest
             ],
             'sections.*.tasks.*.parent_id' => 'nullable|exists:tasks,id',
             'sections.*.tasks.*.is_completed' => 'nullable|boolean',
-            'sections.*.tasks.*.completed_at' => 'nullable|date',
+            'sections.*.tasks.*.completed_at' => 'nullable',
             'sections.*.tasks.*.priority' => 'nullable|in:low,medium,high,urgent',
-            'sections.*.tasks.*.order' => 'nullable|integer',
             'sections.*.tasks.*.order' => 'nullable|integer',
             'sections.*.tasks.*.weight' => 'nullable',
 
@@ -220,8 +218,6 @@ class InsertAllRequest extends FormRequest
             'sections.*.tasks.array' => 'Les tâches de la section doivent être un tableau.',
             'sections.*.tasks.*.name.required' => 'Le nom de chaque tâche est obligatoire.',
             'sections.*.tasks.*.due_on.date' => 'La date d\'échéance de la tâche doit être une date valide.',
-            'sections.*.tasks.*.due_on.after_or_equal' => 'La date d\'échéance de la tâche ne peut pas être antérieure à la date actuelle.',
-            'sections.*.tasks.*.due_on.before_or_equal' => 'La date d\'échéance de la tâche ne peut pas être postérieure à la date de fin du planning.',
             'sections.*.tasks.*.parent_id.exists' => 'La tâche parente spécifiée n\'existe pas.',
             'sections.*.tasks.*.is_completed.boolean' => 'Le statut de complétion de la tâche doit être un booléen.',
             'sections.*.tasks.*.completed_at.date' => 'La date de complétion de la tâche doit être une date valide.',
@@ -230,9 +226,6 @@ class InsertAllRequest extends FormRequest
 
             'sections.*.tasks.*.assignee_ids.array' => 'Les assignés de la tâche doivent être fournis sous forme de tableau.',
             'sections.*.tasks.*.assignee_ids.*.exists' => 'Un ou plusieurs IDs d\'utilisateur assignés n\'existent pas.',
-
-            'sections.*.tasks.*.due_on.after_or_equal' => 'La date d\'échéance de la tâche ne peut pas être antérieure à la date de début du planning.',
-            'sections.*.tasks.*.due_on.before_or_equal' => 'La date d\'échéance de la tâche ne peut pas être postérieure à la date de fin du planning.',
 
         ];
     }
