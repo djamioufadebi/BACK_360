@@ -11,12 +11,7 @@ use Modules\FileManagement\Transformers\DocumentResource;
 
 class EventResource extends JsonResource
 {
-    /**
-     * Transform the resource into an array.
-     *
-     * @param \Illuminate\Http\Request $request
-     * @return array<string, mixed>
-     */
+
     public function toArray($request)
     {
         return [
@@ -64,4 +59,5 @@ class EventResource extends JsonResource
             'created_by' => new UserResource($this->whenLoaded('creator')),
         ];
     }
+    
 }
