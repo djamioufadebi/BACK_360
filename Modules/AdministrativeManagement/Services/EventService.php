@@ -65,7 +65,7 @@ class EventService
 
     protected function addExternalRecipient(Event $event, array $external_participants)
     {
-        $this->sendNotificationForExternalRecipients($event, $external_participants, 'added');
+        $this->sendNotificationForExternalRecipients($event, $external_participants, 'added', true);
     }
 
     public function updateEvent(Event $event, array $data)
@@ -115,7 +115,7 @@ class EventService
         return $employees;
     }
 
-    private function sendNotificationForExternalRecipients(Event $event, array $external_participants, string $action)
+    private function sendNotificationForExternalRecipients(Event $event, array $external_participants, string $action, bool $isExternal = false)
     {
         foreach ($external_participants as $participant) {
             $emailData = [
@@ -129,7 +129,7 @@ class EventService
                 'observation' => $action === 'cancelled' ? $event->observation : null,
             ];
             if ($participant['email']) {
-                Mail::to($participant['email'])->send(new EventMail($event, $emailData));
+                Mail::to($participant['email'])->send(new EventMail($event, $emailData, $isExternal));
             }
         }
     }
@@ -153,7 +153,7 @@ class EventService
                 'observation' => $action === 'cancelled' ? $event->observation : null,
             ];
             if ($employee->email) {
-                Mail::to($employee->email)->send(new EventMail($event, $emailData));
+                Mail::to($employee->email)->send(new EventMail($event, $emailData, false));
             }
         }
     }

@@ -23,7 +23,12 @@
             <h2>INOV360 - Notification</h2>
         </div>
         <div class="content">
-            <h1>Bonjour {{ $data['employee_name'] }},</h1>
+            @if ($isExternal)
+                <h1>Bonjour {{ $data['participant_name'] }},</h1>
+            @else
+                <h1>Bonjour {{ $data['employee_name'] }},</h1>
+            @endif
+            
             @if ($data['action'] === 'added')
                 <p>Vous avez été ajouté(e) en tant que destinataire de l’événement : <strong>{{ $data['event_title'] }}</strong>.</p>
             @elseif ($data['action'] === 'removed')
