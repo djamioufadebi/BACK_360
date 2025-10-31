@@ -103,7 +103,7 @@
                                 <td>{{ is_numeric($task->weight ?? null) ? ($task->weight + 0) . ' %' : '-' }}</td>
                                 <td>{{ $statusLabel($task->status) }}</td>
                                 <td>{{ $fmt($task->due_on ?? $task->due_date ?? null) }}</td>
-                                <td>{{ ucfirst($task->priority ?? '-') }}</td>
+                                <td>{{ ucfirst($task->priority == 'low' ? 'Faible' : ($task->priority == 'medium' ? 'Moyen' : ($task->priority == 'high' ? 'Élevée' : 'Urgente'))?? '-') }}</td>
                                 <td>
                                     @if(!empty($task->assignees))
                                         @foreach ($task->assignees as $assignee)
@@ -128,7 +128,7 @@
                                 [{{ $statusLabel($task->status) }}]
                                 {{ $task->name ?? '—' }} —
                                 Échéance : {{ $fmt($task->due_on ?? $task->due_date ?? null) }} —
-                                Priorité : {{ ucfirst($task->priority ?? '-') }} —
+                                Priorité : {{ ($task->priority == 'low' ? 'Faible' : ($task->priority == 'medium' ? 'Moyen' : ($task->priority == 'high' ? 'Élevée' : 'Urgente'))?? '-') }} —
                                 Poids : {{ is_numeric($task->weight ?? null) ? ($task->weight + 0) . '%' : '-' }}
                             </li>
                         @endforeach

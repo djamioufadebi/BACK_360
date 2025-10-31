@@ -23,7 +23,7 @@
     }
     main th, main td {
         border: 1px solid #dee2e6;
-        padding: 6px 8px;
+        padding: 3px; 
         text-align: left;
     }
     main th {
@@ -88,13 +88,13 @@
                     <table>
                         <thead>
                             <tr>
-                                <th>Tâches</th>
-                                <th>Poids</th>
-                                <th>Statut</th>
-                                <th>Date limite</th>
-                                <th>Priorité</th>
-                                <th>Assignés</th>
-                                <th>Observation</th>
+                                <th style="width:30%;">Tâches</th>
+                                <th style="width:12%;">Poids</th>
+                                <th style="width:12%;">Statut</th>
+                                <th style="width:12%;">Dt. limite</th>
+                                <th style="width:12%;">Priorité</th>
+                                <th style="width:12%;">Assignés</th>
+                                <th style="width:12%;">Obs.</th>
                             </tr>
                         </thead>
                         <tbody>
@@ -104,7 +104,7 @@
                                     <td>{{ $task->weight }} %</td>
                                     <td>{{($task->status=="completed")?'Terminée':'En cours' }}</td>
                                     <td>{{ $task->due_on?->format('d/m/Y') ?? '-' }}</td>
-                                    <td>{{ $task->priority }}</td>
+                                    <td>{{ $task->priority == 'low' ? 'Faible' : ($task->priority == 'medium' ? 'Moyen' : ($task->priority == 'high' ? 'Élevée' : 'Urgente')) }}</td>
                                     <td>
                                         @forelse ($task->assignees as $assignee)
                                             {{ $assignee->employee->first_name ?? $assignee->first_name }} {{ $assignee->employee->last_name ?? $assignee->last_name }}{{ !$loop->last ? ', ' : '' }}
