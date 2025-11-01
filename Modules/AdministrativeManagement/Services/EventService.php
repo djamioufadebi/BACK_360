@@ -55,9 +55,6 @@ class EventService
                 $this->addRecipient($event, $data['employees']);
             }
 
-            if (isset($data['external_participants']) && !empty($data['external_participants'])) {
-                //$this->addExternalRecipient($event, $data['external_participants']);
-            }
 
             return $event->fresh('recipients');
         });
@@ -69,11 +66,7 @@ class EventService
         $event->recipients()->attach($employees);
         return $event->fresh('recipients');
     }
-    
-    protected function addExternalRecipient(Event $event, array $external_participants)
-    {
-        $this->sendNotificationForExternalRecipients($event, $external_participants, 'added', true);
-    }
+
 
     public function updateEvent(Event $event, array $data)
     {
@@ -122,7 +115,7 @@ class EventService
         return $employees;
     }
 
-    private function sendNotificationForExternalRecipients(Event $event, array $external_participants, string $action, bool $isExternal = false)
+    private function sendNotificationForExternalRecipients(Event $event, array $external_participants, string $action, bool $isExternal = true)
     {
         foreach ($external_participants as $participant) {
             $emailData = [
@@ -144,7 +137,7 @@ class EventService
     /**
      * Envoi de notification via le service de notification
      */
-    public function sendNotification(Event $event, array $employees, string $action)
+    public function sendNotification(Event $event, array $employees, string $action, bool $isExternal = false)
     {
         // Récupération des employés findEmployees
         $employeesData = $this->findEmployees($employees);
@@ -160,7 +153,7 @@ class EventService
                 'observation' => $action === 'cancelled' ? $event->observation : null,
             ];
             if ($employee->email) {
-                Mail::to($employee->email)->send(new EventMail($event, $emailData, false));
+                Mail::to($employee->email)->send(new EventMail($event, $emailData, $isExternal));
             }
         }
     }
@@ -188,15 +181,24 @@ class EventService
             'published_at' => now()
         ]);
 
-        if (isset($data['employees']) && !empty($data['employees'])) {
-            $event->recipients()->sync($data['employees']);
-        }
-
+        // Récupération et notification des participants internes
         $allRecipients = $event->recipients()->pluck('employee_id')->toArray();
 
-        if (!empty($allRecipients)) {
-            $this->sendNotification($event, $allRecipients, 'published');
+         if (!empty($allRecipients)) {
+            $this->sendNotification($event, $allRecipients, 'published', false);
         }
+
+        // Récupération et notification des participants externes
+        $externalRecipients = $event->external_participants;
+        if (!empty($externalRecipients)) {
+            $this->sendNotificationForExternalRecipients($event, $externalRecipients, 'published', true);
+        }
+
+        if (isset($data['employees']) && !empty($data['employees'])) {
+            $event->recipients()->sync($data['employees']);
+        }       
+
+       
         return $event->fresh('recipients');
     }
 
@@ -217,7 +219,7 @@ class EventService
                 ]
             );
             $allRecipients = $event->recipients()->pluck('employee_id')->toArray();
-            $this->sendNotification($event, $allRecipients, 'cancelled');
+            $this->sendNotification($event, $allRecipients, 'cancelled', false);
 
             return $event->fresh('recipients');
         });

@@ -8,6 +8,7 @@ use Modules\HRManagement\Transformers\Employee\EmployeeResource;
 use Modules\AdministrativeManagement\Transformers\EventRecipientResource;
 use Modules\AccessManagement\Transformers\UserResource;
 use Modules\FileManagement\Transformers\DocumentResource;
+use Modules\AdministrativeManagement\Enums\EventType;
 
 class EventResource extends JsonResource
 {
@@ -25,6 +26,7 @@ class EventResource extends JsonResource
             'subject' => $this->subject,
             'description' => $this->description,
             'type' => $this->type,
+            'type_label' => EventType::getLabel($this->type),
             'status' => $this->status,
             'is_started' => $this->is_started,
             'is_published' => $this->is_published,
