@@ -56,13 +56,20 @@ class EventService
             }
 
             if (isset($data['external_participants']) && !empty($data['external_participants'])) {
-                $this->addExternalRecipient($event, $data['external_participants']);
+                //$this->addExternalRecipient($event, $data['external_participants']);
             }
 
             return $event->fresh('recipients');
         });
     }
 
+    public function addRecipient(Event $event, array $employees): Event
+    {
+       // $this->sendNotification($event, $employees, 'added');
+        $event->recipients()->attach($employees);
+        return $event->fresh('recipients');
+    }
+    
     protected function addExternalRecipient(Event $event, array $external_participants)
     {
         $this->sendNotificationForExternalRecipients($event, $external_participants, 'added', true);
@@ -163,12 +170,6 @@ class EventService
         return $this->event_repository->findByUuid($uuid);
     }
 
-    public function addRecipient(Event $event, array $employees): Event
-    {
-        $this->sendNotification($event, $employees, 'added');
-        $event->recipients()->attach($employees);
-        return $event->fresh('recipients');
-    }
 
     public function removeRecipient(Event $event, array $employees): Event
     {
