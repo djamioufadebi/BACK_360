@@ -22,7 +22,7 @@ class EventRepository implements EventInterface
     
     public function all(Request $request): AnonymousResourceCollection
     {
-        $query = Event::with([ 'host', 'reports', 'recipients', 'document'])->orderBy('created_at', 'desc');
+        $query = Event::with([ 'host', 'reports', 'recipients', 'document', 'trainer', 'moderator', 'reportWriter', 'creator'])->orderBy('created_at', 'desc');
 
         // Définir les colonnes recherchables
         $searchableColumns = [

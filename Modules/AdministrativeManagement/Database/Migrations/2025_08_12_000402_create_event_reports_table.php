@@ -17,26 +17,15 @@ return new class extends Migration
             $table->id();
             $table->uuid('uuid')->unique();
             $table->unsignedBigInteger('event_id');
-            $table->longText('summary')->nullable();
-            $table->json('agenda_items')->nullable();
-            $table->json('decisions')->nullable();
-            $table->json('participants_list')->nullable();
-            $table->integer('satisfaction_rating')->nullable();
-            $table->longText('feedback_summary')->nullable();
             $table->json('follow_up_actions')->nullable();
-            $table->json('tags')->nullable();
+            $table->json('attendance_sheet')->nullable();
+            $table->json('discussion_points')->nullable();
             $table->string('document_path')->nullable();
-            $table->string('attendance_sheet')->nullable();
             $table->boolean('validated')->default(false);
             $table->timestamp('validated_at')->nullable();
             $table->unsignedBigInteger('validated_by')->nullable();
             $table->foreign('validated_by')->references('id')->on('users');
             $table->string('status')->nullable();
-
-             // Meeting-specific columns
-            $table->text('minutes_details')->nullable();
-            $table->json('action_items_status')->nullable();
-            $table->float('attendance_percentage')->nullable();
 
             // Training-specific columns
             $table->text('trainer_feedback')->nullable();

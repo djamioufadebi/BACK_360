@@ -32,24 +32,22 @@ class EventService
     {
         return DB::transaction(function () use ($data) {
             $schedule = $data['event_schedule'] ?? null;
+
             if ($schedule && !empty($schedule['dates'])) {
                 [$start, $end] = $this->boundariesFromSchedule($schedule);
                 $data['start_time']      = $start;
                 $data['end_time']        = $end;
                 $data['schedule_option'] = $schedule['schedule_option'] ?? null;
 
-                $data['event_schedule'] = $this->formatScheduleForStorage($schedule);
-                Log::info($data['event_schedule']);
-                Log::info("-----------------------");
+               //$data['event_schedule'] = $this->formatScheduleForStorage($schedule);                
             } else {
                 $data['start_time'] = null;
                 $data['end_time']   = null;
                 $data['schedule_option'] = null;
             }
+           // Log::info($data);
 
-            Log::info($data);
-            Log::info("-----------------------");
-            
+            //throw new Exception("Test exception");
             $event = $this->event_repository->create($data);
             if (isset($data['employees']) && !empty($data['employees'])) {
                 $this->addRecipient($event, $data['employees']);

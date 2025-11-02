@@ -9,6 +9,7 @@ use Illuminate\Foundation\Http\FormRequest;
 use Modules\HRManagement\Entities\Employee;
 use Illuminate\Contracts\Validation\Validator;
 use Illuminate\Http\Exceptions\HttpResponseException;
+use Illuminate\Support\Facades\Log;
 
 class StoreEventRequest extends FormRequest
 {
@@ -47,23 +48,23 @@ class StoreEventRequest extends FormRequest
             : null;
 
         // --- 2) Normalisation de l'horaire -> TOUJOURS exécutée ---
-        $schedule = $this->input('event_schedule', []);
-        $rootOption = $this->input('schedule_option');
+        // $schedule = $this->input('event_schedule', []);
+        // $rootOption = $this->input('schedule_option');
 
-        if (!isset($schedule['schedule_option']) && $rootOption) {
-            $schedule['schedule_option'] = $rootOption;
-        }
+        // if (!isset($schedule['schedule_option']) && $rootOption) {
+        //     $schedule['schedule_option'] = $rootOption;
+        // }
 
         // Fallback éventuel vers schedule_data
-        if (!$schedule && $this->has('schedule_data') && $this->has('schedule_option')) {
-            $schedule = [
-                'schedule_option' => $this->schedule_option,
-                'dates' => $this->schedule_data,
-            ];
-        }
+        // if (!$schedule && $this->has('schedule_data') && $this->has('schedule_option')) {
+        //     $schedule = [
+        //         'schedule_option' => $this->schedule_option,
+        //         'dates' => $this->schedule_data,
+        //     ];
+        // }
 
         // -> Normalise vers start_datetime/end_datetime (Y-m-d H:i:s)
-        $schedule = $this->normalizeSchedule($schedule);
+        //$schedule = $this->normalizeSchedule($schedule);
 
         // --- 3) Fusion finale ---
         $this->merge([
@@ -77,9 +78,6 @@ class StoreEventRequest extends FormRequest
             'is_archived'  => filter_var($this->is_archived, FILTER_VALIDATE_BOOLEAN),
             'is_started'   => filter_var($this->is_started, FILTER_VALIDATE_BOOLEAN),
             'is_published' => filter_var($this->is_published, FILTER_VALIDATE_BOOLEAN),
-
-            'schedule_option' => $schedule['schedule_option'] ?? null,
-            'event_schedule'  => $schedule ?: null,
         ]);
     }
 
@@ -129,9 +127,9 @@ class StoreEventRequest extends FormRequest
             'schedule_option' => ['nullable', Rule::in(['periods', 'single_dates'])],
 
             // Corps JSON unifié
-            'event_schedule'                 => ['nullable', 'array'],
+            'event_schedule'                 => ['nullable'],
             'event_schedule.schedule_option' => ['nullable', Rule::in(['periods', 'single_dates'])],
-            'event_schedule.dates'           => ['nullable', 'array'],
+            'event_schedule.dates'           => ['nullable'],
 
             // Les créneaux
             'event_schedule.dates.*.start_datetime' => ['nullable'],
@@ -141,107 +139,90 @@ class StoreEventRequest extends FormRequest
     }
 
 
-    private function normalizeSchedule(?array $schedule): ?array
-    {
-        if (!$schedule || !isset($schedule['schedule_option']) || !isset($schedule['dates']) || !is_array($schedule['dates'])) {
-            return null;
-        }
+    // private function normalizeSchedule(?array $schedule): ?array
+    // {
+    //     if (!$schedule || !isset($schedule['schedule_option']) || !isset($schedule['dates']) || !is_array($schedule['dates'])) {
+    //         return null;
+    //     }
 
-        $option = $schedule['schedule_option'];
-        $dates  = $schedule['dates'];
-        $out    = ['schedule_option' => $option, 'dates' => []];
+    //     $option = $schedule['schedule_option'];
+    //     $dates  = $schedule['dates'];
+    //     $out    = ['schedule_option' => $option, 'dates' => []];
 
-        // Helper parse
-        $toYmdHis = function (?string $date, ?string $time): ?string {
-            if (!$date || !$time) return null;
-            try {
-                return Carbon::parse(trim($date) . ' ' . trim($time))->format('Y-m-d H:i:s');
-            } catch (\Throwable $e) {
-                return null;
-            }
-        };
+    //     // Helper parse
+    //     $toYmdHis = function (?string $date, ?string $time): ?string {
+    //         if (!$date || !$time) return null;
+    //         try {
+    //             return Carbon::parse(trim($date) . ' ' . trim($time))->format('Y-m-d H:i:s');
+    //         } catch (\Throwable $e) {
+    //             return null;
+    //         }
+    //     };
 
-        if ($option === 'single_dates') {
-            foreach ($dates as $row) {
-                // accepte déjà normalisé
-                if (isset($row['start_datetime'], $row['end_datetime'])) {
-                    $sd = $row['start_datetime'];
-                    $ed = $row['end_datetime'];
-                } else {
-                    $sd = $toYmdHis($row['date_of_day'] ?? null, $row['start_time'] ?? null);
-                    $ed = $toYmdHis($row['date_of_day'] ?? null, $row['end_time']   ?? null);
-                }
-                if ($sd && $ed) {
-                    $out['dates'][] = ['start_datetime' => $sd, 'end_datetime' => $ed];
-                }
-            }
-        } 
-        // elseif ($option === 'periods') {
-        //     foreach ($dates as $row) {
-        //         // Forme imbriquée propre
-        //         if (isset($row['start']) && isset($row['end'])) {
-        //             $sd = $toYmdHis($row['start']['date'] ?? null, $row['start']['start_time'] ?? null);
-        //             $ed = $toYmdHis($row['end']['date']   ?? null, $row['end']['end_time']     ?? null);
-        //         } else {
-        //             // Forme aplatie (préfixes explicites)
-        //             $sd = $toYmdHis($row['start_date'] ?? null, $row['start_start_time'] ?? ($row['start_time'] ?? null));
-        //             $ed = $toYmdHis($row['end_date']   ?? null, $row['end_end_time']   ?? ($row['end_time']   ?? null));
-        //         }
-        //         if ($sd && $ed) {
-        //             $out['dates'][] = ['start_datetime' => $sd, 'end_datetime' => $ed];
-        //         }
-        //     }
-        // }
-        elseif ($option === 'periods') {
-        foreach ($dates as $row) {
-            // Forme "propre"
-            if (isset($row['start']) && isset($row['end'])) {
-                $sDate  = $row['start']['date'] ?? null;
-                $sStart = $row['start']['start_time'] ?? null;
-                $sEnd   = $row['start']['end_time'] ?? null;
+    //     if ($option === 'single_dates') {
+    //         foreach ($dates as $row) {
+    //             // accepte déjà normalisé
+    //             if (isset($row['start_datetime'], $row['end_datetime'])) {
+    //                 $sd = $row['start_datetime'];
+    //                 $ed = $row['end_datetime'];
+    //             } else {
+    //                 $sd = $toYmdHis($row['date_of_day'] ?? null, $row['start_time'] ?? null);
+    //                 $ed = $toYmdHis($row['date_of_day'] ?? null, $row['end_time']   ?? null);
+    //             }
+    //             if ($sd && $ed) {
+    //                 $out['dates'][] = ['start_datetime' => $sd, 'end_datetime' => $ed];
+    //             }
+    //         }
+    //     } elseif ($option === 'periods') {
+    //         foreach ($dates as $row) {
+    //             // Forme "propre"
+    //             if (isset($row['start']) && isset($row['end'])) {
+    //                 $sDate  = $row['start']['date'] ?? null;
+    //                 $sStart = $row['start']['start_time'] ?? null;
+    //                 $sEnd   = $row['start']['end_time'] ?? null;
 
-                $eDate  = $row['end']['date'] ?? null;
-                $eStart = $row['end']['start_time'] ?? null;
-                $eEnd   = $row['end']['end_time'] ?? null;
-            } else {
-                // Forme aplatie
-                $sDate  = $row['start_date'] ?? null;
-                $sStart = $row['start_start_time'] ?? ($row['start_time'] ?? null);
-                $sEnd   = $row['start_end_time']   ?? null;
+    //                 $eDate  = $row['end']['date'] ?? null;
+    //                 $eStart = $row['end']['start_time'] ?? null;
+    //                 $eEnd   = $row['end']['end_time'] ?? null;
+    //             } else {
+    //                 // Forme aplatie
+    //                 $sDate  = $row['start_date'] ?? null;
+    //                 $sStart = $row['start_start_time'] ?? ($row['start_time'] ?? null);
+    //                 $sEnd   = $row['start_end_time']   ?? null;
 
-                $eDate  = $row['end_date'] ?? null;
-                $eStart = $row['end_start_time'] ?? null;
-                $eEnd   = $row['end_end_time']   ?? ($row['end_time'] ?? null);
-            }
+    //                 $eDate  = $row['end_date'] ?? null;
+    //                 $eStart = $row['end_start_time'] ?? null;
+    //                 $eEnd   = $row['end_end_time']   ?? ($row['end_time'] ?? null);
+    //             }
 
-            // Datetimes "globaux" (pour bornes et validations)
-            $sd = $toYmdHis($sDate, $sStart);
-            $ed = $toYmdHis($eDate, $eEnd);
+    //             // Datetimes "globaux" (pour bornes et validations)
+    //             $sd = $toYmdHis($sDate, $sStart);
+    //             $ed = $toYmdHis($eDate, $eEnd);
 
-            if ($sd && $ed) {
-                $out['dates'][] = [
-                    // pour bornes/validations
-                    'start_datetime' => $sd,
-                    'end_datetime'   => $ed,
+    //             if ($sd && $ed) {
+    //                 $out['dates'][] = [
+    //                     // pour bornes/validations
+    //                     'start_datetime' => $sd,
+    //                     'end_datetime'   => $ed,
 
-                    // on conserve aussi les 2 bords, AU FORMAT QUE TU VEUX
-                    'start_date' => [
-                        'date'            => $sDate,
-                        'start_datetime'  => $sStart, // HH:MM:SS
-                        'end_datetime'    => $sEnd,   // HH:MM:SS
-                    ],
-                    'end_date' => [
-                        'date'            => $eDate,
-                        'start_datetime'  => $eStart, // HH:MM:SS
-                        'end_datetime'    => $eEnd,   // HH:MM:SS
-                    ],
-                ];
-            }
-        }
-        }
+    //                     // on conserve aussi les 2 bords, AU FORMAT QUE TU VEUX
+    //                     'start_date' => [
+    //                         'date'            => $sDate,
+    //                         'start_datetime'  => $sStart, // HH:MM:SS
+    //                         'end_datetime'    => $sEnd,   // HH:MM:SS
+    //                     ],
+    //                     'end_date' => [
+    //                         'date'            => $eDate,
+    //                         'start_datetime'  => $eStart, // HH:MM:SS
+    //                         'end_datetime'    => $eEnd,   // HH:MM:SS
+    //                     ],
+    //                 ];
+    //             }
+    //         }
+    //     }
 
-        return count($out['dates']) ? $out : null;
-    }
+    //     return count($out['dates']) ? $out : null;
+    // }
 
 
     /**
