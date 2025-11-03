@@ -26,7 +26,7 @@ Route::prefix('v1')->middleware('auth:api')->group(function () {
     // Routes pour les Notes de Service
     Route::apiResource('service-notes', ServiceNoteController::class);
 
-    
+
 
     Route::prefix('service-notes')->group(function () {
         Route::put('{service_note}/add-recipients', [ServiceNoteController::class, 'addRecipients']);
@@ -57,7 +57,7 @@ Route::prefix('v1')->middleware('auth:api')->group(function () {
     Route::apiResource('events', EventController::class);
 
     Route::prefix('events')->group(function () {
-       
+
         Route::put('{event}/publish', [EventController::class, 'publish']);
         Route::put('{event}/cancel', [EventController::class, 'cancel']);
         Route::put('{event}/disable', [EventController::class, 'disable']);
@@ -78,7 +78,7 @@ Route::prefix('v1')->middleware('auth:api')->group(function () {
 
     // Routes pour les Discussions
     Route::apiResource('discussions', DiscussionController::class);
-    
+
     Route::prefix('discussions')->group(function () {
         Route::put('{discussion}/disable', [DiscussionController::class, 'disable']);
         Route::put('{discussion}/archive', [DiscussionController::class, 'archive']);
@@ -94,9 +94,10 @@ Route::prefix('v1')->middleware('auth:api')->group(function () {
         // Recherche de messages
         Route::get('{discussion}/search', [DiscussionController::class, 'searchMessages']);
         Route::get('{discussion}/unread-messages', [MessageController::class, 'getUnreadMessages']);
-
-        
     });
 
     Route::get('/dashboard/statistics', [DashboardStatController::class, 'dashboardStatistics']);
 });
+
+Route::get('v1/events/{eventUuid}/reports/{reportUuid}/pdf', [EventReportController::class, 'downloadReportPdf'])
+    ->name('events.reports.pdf');

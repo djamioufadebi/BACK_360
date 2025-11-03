@@ -20,14 +20,14 @@ class AccessManagementDatabaseSeeder extends Seeder
     {
         Model::unguard();
 
-         $this->call([
+        $this->call([
             RolesAndPermissionsSeeder::class,
             AdminSeeder::class,
             DepartmentSeedeerTableSeeder::class,
-            //EmployeeSeedeerTableSeeder::class,
+            EmployeeSeedeerTableSeeder::class,
             GroupSeedeerTableSeeder::class,
-           // PresidentSeederTableSeeder::class,
-            PresidentSeederTableSeeder2::class,
+            PresidentSeederTableSeeder::class,
+            // PresidentSeederTableSeeder2::class,
         ]);
 
         Model::reguard();

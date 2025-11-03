@@ -29,7 +29,13 @@ class StoreEventReportRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'summary' => 'required|string|max:500',
+            'follow_up_actions' => 'nullable',
+            'attendance_sheet' => 'nullable',
+            'discussion_points' => 'nullable',
+            'actual_schedule' => 'nullable',
+
+
+            'summary' => 'nullable|string|max:500',
             'agenda_items' => 'nullable|array',
             'agenda_items.*' => 'string',
             'decisions' => 'nullable|array',
@@ -38,12 +44,9 @@ class StoreEventReportRequest extends FormRequest
             'participants_list.*' => 'nullable|exists:employees,id',
             'satisfaction_rating' => 'nullable',
             'feedback_summary' => 'nullable|string|max:1000',
-            'follow_up_actions' => 'nullable|array',
-            'follow_up_actions.*' => 'string',
             'tags' => 'nullable|array',
             'tags.*' => 'string',
             'document_path' => 'nullable|file|mimes:pdf,doc,docx|max:10240',
-            'attendance_sheet' => 'nullable|file|mimes:pdf,doc,docx|max:10240',
             'participant_feedback' => 'nullable|array',
             'participant_feedback.*' => 'string',
             'minutes_details' => 'nullable|string',
@@ -76,13 +79,9 @@ class StoreEventReportRequest extends FormRequest
     public function messages(): array
     {
         return [
-            'summary.required' => 'Le résumé est requis.',
-            'agenda_items.required' => 'Les points de l\'ordre du jour sont requis.',
-            'decisions.required' => 'Les décisions sont requises.',
             'participants_list.array' => 'La liste des participants doit être un tableau.',
             'satisfaction_rating.between' => 'La note de satisfaction doit être entre 1 et 5.',
             'feedback_summary.max' => 'Le résumé de feedback ne doit pas dépasser 1000 caractères.',
-            'follow_up_actions.array' => 'Les actions à suivre doivent être un tableau.',
             'tags.array' => 'Les tags doivent être un tableau.',
             'document_path.file' => 'Le document doit être un fichier valide.',
             'document_path.mimes' => 'Le document doit être un fichier PDF.',

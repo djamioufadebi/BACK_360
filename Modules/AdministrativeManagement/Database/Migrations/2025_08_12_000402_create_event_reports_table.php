@@ -17,9 +17,12 @@ return new class extends Migration
             $table->id();
             $table->uuid('uuid')->unique();
             $table->unsignedBigInteger('event_id');
+
             $table->json('follow_up_actions')->nullable();
             $table->json('attendance_sheet')->nullable();
             $table->json('discussion_points')->nullable();
+            $table->json('actual_schedule')->nullable();
+
             $table->string('document_path')->nullable();
             $table->boolean('validated')->default(false);
             $table->timestamp('validated_at')->nullable();

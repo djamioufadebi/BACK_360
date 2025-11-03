@@ -18,16 +18,20 @@ class EventReport extends Model
 
     protected $fillable = [
         'event_id',
+        'follow_up_actions',
+        'attendance_sheet',
+        'discussion_points',
+        'actual_schedule',
+
+
         'summary',
         'agenda_items',
         'decisions',
         'participants_list',
         'satisfaction_rating',
         'feedback_summary',
-        'follow_up_actions',
         'tags',
         'document_path',
-        'attendance_sheet',
         'validated',
         'validated_at',
         'validated_by',
@@ -59,6 +63,9 @@ class EventReport extends Model
         'participants_list' => 'array',
         'validated_at' => 'datetime',
         'follow_up_actions' => 'array',
+        'attendance_sheet' => 'array',
+        'discussion_points' => 'array',
+        'actual_schedule' => 'array',
         'feedback_summary' => 'string',
         'tags' => 'array',
         'validated' => 'boolean',

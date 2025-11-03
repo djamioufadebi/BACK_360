@@ -69,9 +69,9 @@ class EventReportRepository implements EventReportInterface
             if (isset($data['document_path']) && $data['document_path']) {
                $this->document_service->createDocument($report, $data['document_path'], 'event_reports_attachments');
             }
-            if (isset($data['attendance_sheet']) && $data['attendance_sheet']) {
-               $this->document_service->createDocument($report, $data['attendance_sheet'], 'event_reports_attachments');
-            }
+            // if (isset($data['attendance_sheet']) && $data['attendance_sheet']) {
+            //    $this->document_service->createDocument($report, $data['attendance_sheet'], 'event_reports_attachments');
+            // }
             return $report->fresh(['document']);
         });
     }

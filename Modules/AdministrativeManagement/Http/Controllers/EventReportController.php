@@ -12,6 +12,11 @@ use Modules\AdministrativeManagement\Services\EventReportService;
 use Modules\AdministrativeManagement\Transformers\EventReport\EventReportResource;
 use Modules\AdministrativeManagement\Http\Requests\EventReport\StoreEventReportRequest;
 use Modules\AdministrativeManagement\Http\Requests\EventReport\UpdateEventReportRequest;
+use Barryvdh\DomPDF\Facade\Pdf;
+use Illuminate\Support\Facades\Log;
+use Modules\AdministrativeManagement\Enums\EventType;
+use Modules\HRManagement\Entities\Employee;
+use Modules\MailManagement\Entities\Contact;
 
 class EventReportController extends Controller
 {
@@ -340,4 +345,119 @@ class EventReportController extends Controller
             ->header('Content-Disposition', 'inline; filename="rapport.pdf"');
     }
 
+
+
+    public function downloadReportPdf(Request $request, string $eventUuid, string $reportUuid)
+    {
+        // Récupère l’événement et le rapport
+        $event = Event::with([])->where('uuid', $eventUuid)->firstOrFail();
+        $report = EventReport::where('uuid', $reportUuid)->firstOrFail();
+
+        // Données utiles (prends ce qui existe dans ta structure)
+        $general = [
+            'title'        => $event->title,
+            'subject'      => $event->subject,
+            'type'         => EventType::getLabel($event->type),
+            'location'     => $event->location,
+            'description'  => $event->description, // tu as dit vouloir la description de l’évènement
+            'is_published' => (bool)($event->is_published ?? false),
+        ];
+
+        // Horaire effectif : on privilégie le schedule réel du rapport, sinon schedule de l’évènement
+        $actualSchedule = $report->actual_schedule ?: $event->event_schedule;
+
+        // Points discutés (titre + notes HTML)
+        $discussionPoints = is_array($report->discussion_points)
+            ? $report->discussion_points
+            : json_decode($report->discussion_points ?? '[]', true);
+
+        // Actions de suivi
+        $actions = is_array($report->follow_up_actions)
+            ? $report->follow_up_actions
+            : json_decode($report->follow_up_actions ?? '[]', true);
+
+        if (!empty($actions)) {
+            foreach ($actions as &$action) {
+                $assigneeUuid = $action['assignee_uuid'] ?? null;
+
+                if ($assigneeUuid) {
+                    $person = Employee::where('uuid', $assigneeUuid)->first()
+                        ?? Contact::where('uuid', $assigneeUuid)->first();
+
+                    if ($person) {
+                        $action['action'] = $action['action'] ?? '—';
+                        $action['assignee_name'] = $person->full_name ?? ($person->first_name . ' ' . $person->last_name ?? '—');
+                        $action['assignee_email'] = $person->email ?? '—';
+                        $action['due_date'] = $action['due_date'] ?? '—';
+                    } else {
+                        $action['action'] = '—';
+                        $action['assignee_name'] = '—';
+                        $action['assignee_email'] = '—';
+                        $action['due_date'] = '—';
+                    }
+                }
+            }
+            unset($action);
+        }
+
+        // Présence prévue/constatée
+        $attendance = is_array($report->attendance_sheet)
+            ? $report->attendance_sheet
+            : json_decode($report->attendance_sheet ?? '[]', true);
+
+        if (!empty($attendance)) {
+            $formattedAttendance = [];
+
+            foreach ($attendance as $participant) {
+                $uuid = $participant['uuid'] ?? null;
+                $status = $participant['status'] ?? null;
+
+                if (!$uuid) {
+                    continue;
+                }
+
+                $p = Employee::where('uuid', $uuid)->first()
+                    ?? Contact::where('uuid', $uuid)->first();
+
+                if ($p) {
+                    $formattedAttendance[] = [
+                        'name'    => $p->full_name
+                            ?? trim(($p->first_name ?? '') . ' ' . ($p->last_name ?? ''))
+                            ?: '—',
+                        'email'   => $p->email ?? '—',
+                        'company' => $p->company->name
+                            ?? ($p->company_name ?? '—'),
+                        'type'    => $p instanceof \Modules\HRManagement\Entities\Employee
+                            ? 'Interne'
+                            : 'Externe',
+                        'status'  => ucfirst($status ?? '—'),
+                    ];
+                }
+            }
+
+            $attendance = $formattedAttendance;
+        }
+
+
+        // Nouveaux participants le jour J
+        $extraParticipants = is_array($report->extra_participants)
+            ? $report->extra_participants
+            : json_decode($report->extra_participants ?? '[]', true);
+
+        // Charger la vue
+        $pdf = Pdf::loadView('administrativemanagement::event_reports.event_report', [
+            'general'           => $general,
+            'event'             => $event,
+            'report'            => $report,
+            'actualSchedule'    => $actualSchedule,
+            'discussionPoints'  => $discussionPoints,
+            'actions'           => $actions,
+            'attendance'        => $attendance,
+            'extraParticipants' => $extraParticipants,
+        ])->setPaper('a4');
+
+        $filename = 'Rapport-' . str($event->title)->slug() . '-' . ($report->code ?? $report->uuid) . '.pdf';
+
+        return $pdf->download($filename);
+    }
 }
