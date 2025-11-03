@@ -179,11 +179,8 @@ class RolesAndPermissionsSeeder extends Seeder
             ['name' => 'direction-assistant', 'label' => 'direction-assistant'],
             ['name' => 'interim-president', 'label' => 'interim-president'],
             ['name' => 'president', 'label' => 'president'],
-
-
             
         ];
-
 
 
         try {
@@ -191,7 +188,6 @@ class RolesAndPermissionsSeeder extends Seeder
             foreach ($permissions as $permission) {
                 Permission::firstOrCreate(['name' => $permission['name'], 'label' => $permission['label'], 'guard_name' => 'api']);
             }
-
 
             $roleAdmin = Role::firstOrCreate(['name' => 'admin', 'guard_name' => 'api'], ['label' => 'Administrateur']);
 
