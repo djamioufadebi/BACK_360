@@ -65,7 +65,7 @@ class UserRepository implements UserRepositoryInterface
     public function getAuthenticatedUser(): ?User
     {
         $user = Auth::guard('api')->user();
-        $user->loadMissing('roles');
+        $user->loadMissing('roles', 'roles.permissions');
         return $user;
     }
 

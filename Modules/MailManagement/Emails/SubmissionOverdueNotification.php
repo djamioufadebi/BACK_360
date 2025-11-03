@@ -35,10 +35,8 @@ class SubmissionOverdueNotification extends Mailable
         ->view('mailmanagement::emails.submission_overdue')
         ->subject('Rappel : Délai de soumission de courrier')
         ->with([
-
             'mail_item' => $this->mail_item,
             'user' => $this->user
-            
         ]);
     }
 }

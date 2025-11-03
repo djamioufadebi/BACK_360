@@ -2,6 +2,7 @@
 
 use Modules\DashboardManagement\Providers\TaskStatsProvider;
 use Modules\DashboardManagement\Providers\AnnounceStatsProvider;
+use Modules\DashboardManagement\Providers\MailStatsProvider;
 
 return [
     'cache_ttl' => 60,
@@ -11,5 +12,6 @@ return [
     'providers' => [
         AnnounceStatsProvider::class,
         TaskStatsProvider::class,
+        MailStatsProvider::class,
     ],
 ];
