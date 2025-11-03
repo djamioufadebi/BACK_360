@@ -18,7 +18,7 @@ class TaskManagementDatabaseSeeder extends Seeder
         Model::unguard();
 
          $this->call([
-            SectionSeederTableSeeder::class,
+           // SectionSeederTableSeeder::class,
         ]);
     }
 }

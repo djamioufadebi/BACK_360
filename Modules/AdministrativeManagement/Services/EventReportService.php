@@ -15,6 +15,7 @@ use Modules\AdministrativeManagement\Entities\Event;
 use Symfony\Component\HttpFoundation\File\UploadedFile;
 use Modules\AdministrativeManagement\Entities\EventReport;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
+use Illuminate\Support\Facades\Log;
 use Modules\AdministrativeManagement\Repositories\Eloquent\EventReportRepository;
 use Modules\MailManagement\Entities\Contact;
 
@@ -72,16 +73,31 @@ class EventReportService
             $data['event_type'] = $event->type;
             $attendance = [];
 
-            if (!empty($data['attendance_sheet'])) {
+            if (isset($data['attendance_sheet']) && !empty($data['attendance_sheet'])) {
                 foreach ($data['attendance_sheet'] as $particip) {
-                    if (!empty($particip['uuid'])) {
+                    if (isset($particip['uuid']) && $particip['uuid'] !== "" && !str_starts_with($particip['uuid'], 'ext-')) {
                         $attendance[] = [
                             'uuid'   => $particip['uuid'],
+                            'status' => $particip['status'] ?? '-',
+                        ];
+                    } else {
+                        $contact = Contact::create([
+                            'full_name'   => $particip['name'] ?? '—',
+                            'type'        => "partner",
+                            'organization' => $particip['entreprise'] ?? null,
+                            'phone'       => $particip['phone'] ?? null,
+                            'email'       => $particip['email'] ?? null,
+                            'type_client' => "partner",
+                            'created_by'  => auth()->id(),
+                        ]);
+                        $attendance[] = [
+                            'uuid'   => $contact->uuid,
                             'status' => $particip['status'] ?? '-',
                         ];
                     }
                 }
             }
+
 
             if (isset($data['extra_participants']) && !empty($data['extra_participants'])) {
                 foreach ($data['extra_participants'] as $participant) {
