@@ -31,7 +31,7 @@ class SubmissionOverdueNotification extends Mailable
      */
     public function build()
     {
-        return $this->from('bp@coopdicpa.com', 'INOV\'360')
+        return $this->from('not-reply@inov2b.com', 'INOV\'360')
         ->view('mailmanagement::emails.submission_overdue')
         ->subject('Rappel : Délai de soumission de courrier')
         ->with([

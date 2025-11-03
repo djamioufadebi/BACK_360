@@ -34,7 +34,7 @@ class MailSubmittedNotification extends Mailable
      */
     public function build()
     {
-        return $this->from('bp@coopdicpa.com', 'INOV\'360')
+        return $this->from('not-reply@inov2b.com', 'INOV\'360')
         ->view('mailmanagement::emails.mail_submitted')
         ->subject('Nouvelle Soumission de courrier')
         ->with([

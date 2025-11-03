@@ -201,7 +201,7 @@ class EventReportService
     public function generateReportPdf(EventReport $report): string
     {
         //charger toutes les relations 
-        $report->load('validator', 'creator', 'event', 'event.reportWriter', 'event.moderator', 'event.trainer', 'event.host', 'event.participants', 'event.document');
+        $report->load('validator', 'creator', 'event', 'event.reporter', 'event.moderator', 'event.trainer', 'event.host', 'event.participants', 'event.document');
 
         $pdf = Pdf::loadView('administrative-management::event_reports.report-pdf', [
             'report' => $report,

@@ -33,7 +33,7 @@ class TaskAssignedNotification extends Mailable
      */
     public function build()
     {
-        return $this->from('bp@coopdicpa.com')
+        return $this->from('not-reply@inov2b.com')
                     ->view('taskmanagement::emails.task_assigned_notification')
                     ->subject('Nouvelle affectation de tâche')
                     ->with([

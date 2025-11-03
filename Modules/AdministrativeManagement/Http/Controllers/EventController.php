@@ -338,7 +338,7 @@ class EventController extends Controller
      */
     public function show(Event $event)
     {
-        $event->loadMissing(['recipients', 'moderator', 'host', 'trainer', 'reportWriter', 'document']);
+        $event->loadMissing(['recipients', 'moderator', 'host', 'trainer', 'reporter', 'document']);
         return successResponse('Détails de l\'événement', new EventResource($event));
     }
 
