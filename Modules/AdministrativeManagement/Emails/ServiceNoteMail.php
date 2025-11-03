@@ -56,7 +56,7 @@ class ServiceNoteMail extends Mailable
         }
 
         return $this->subject($subject)
-                    ->from('bp@coopdicpa.com', 'INOV\'360')
+                    ->from(config("bp.mail_from_address"), config("bp.mail_from_name"))
                     ->view('administrativemanagement::emails.service_note_notification')
                     ->with([
                         'data' => $this->data,

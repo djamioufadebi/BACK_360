@@ -55,7 +55,7 @@ class EventMail extends Mailable
 
         
         return $this->subject($subject)
-                    ->from('bp@coopdicpa.com', 'INOV\'360')
+                    ->from(config("bp.mail_from_address"), config("bp.mail_from_name"))
                     ->view('administrativemanagement::emails.event_notification')
                     ->with([
                         'event' => $this->event,
