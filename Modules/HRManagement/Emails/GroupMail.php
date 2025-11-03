@@ -45,7 +45,7 @@ class GroupMail extends Mailable
         }
 
         return $this->subject($subject)
-        ->from('bp@coopdicpa.com')
+        ->from('not-reply@inov2b.com')
         ->view('hrmanagement::emails.group_notification')
         ->with(['data' => $this->data, 'group' => $this->group]);
     }

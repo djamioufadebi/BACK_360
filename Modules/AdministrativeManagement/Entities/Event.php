@@ -66,7 +66,7 @@ class Event extends Model
 
     protected $casts = [
         'event_tags'          => 'array',
-         'event_schedule' => 'array',
+        'event_schedule' => 'array',
         'agenda_items'        => 'array',
         'event_periods'       => 'array',
         'decision_points'     => 'array',
@@ -131,7 +131,7 @@ class Event extends Model
         return $this->belongsTo(Employee::class, 'trainer_id');
     }
 
-    public function reportWriter()
+    public function reporter()
     {
         return $this->belongsTo(Employee::class, 'report_writer_id');
     }

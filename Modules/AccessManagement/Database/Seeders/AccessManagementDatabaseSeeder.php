@@ -7,7 +7,7 @@ use Illuminate\Database\Eloquent\Model;
 use Modules\AccessManagement\Database\Seeders\DepartmentSeedeerTableSeeder;
 use Modules\AccessManagement\Database\Seeders\EmployeeSeedeerTableSeeder;
 use Modules\AccessManagement\Database\Seeders\GroupSeedeerTableSeeder;
-use Modules\AccessManagement\Database\Seeders\PresidentSeederTableSeeder;
+//use Modules\AccessManagement\Database\Seeders\PresidentSeederTableSeeder;
 
 class AccessManagementDatabaseSeeder extends Seeder
 {
@@ -20,13 +20,14 @@ class AccessManagementDatabaseSeeder extends Seeder
     {
         Model::unguard();
 
-         $this->call([
+        $this->call([
             RolesAndPermissionsSeeder::class,
             AdminSeeder::class,
             DepartmentSeedeerTableSeeder::class,
-            EmployeeSeedeerTableSeeder::class,
+            // EmployeeSeedeerTableSeeder::class,
             GroupSeedeerTableSeeder::class,
-            PresidentSeederTableSeeder::class,
+            // PresidentSeederTableSeeder::class,
+            // PresidentSeederTableSeeder2::class,
         ]);
 
         Model::reguard();

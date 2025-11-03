@@ -21,14 +21,17 @@ class EventReportResource extends JsonResource
         return [
             'uuid' => $this->uuid,
             'event_id' => $this->event_id,
-            'event' => new EventResource($this->whenLoaded('event')),
-            'summary' => $this->summary ?? null,
-            'agenda_items' => $this->agenda_items ?? [],
-            'decisions' => $this->decisions ?? [],
+            'event' => new EventResource($this->whenLoaded('event')),            
+            'follow_up_actions' => $this->follow_up_actions ?? [],
+            'attendance_sheet' => $this->attendance_sheet ?? [],
+            'discussion_points' => $this->discussion_points ?? [],
+            'actual_schedule' => $this->actual_schedule ?? [],
+
+            'decisions' => $this->decisions ?? [],           
+
             'participants_list' => $this->participants_list ?? [],
             'satisfaction_rating' => $this->satisfaction_rating ?? null,
             'feedback_summary' => $this->feedback_summary ?? null,
-            'follow_up_actions' => $this->follow_up_actions ?? [],
             'tags' => $this->tags ?? [],
             'status' => $this->status ?? null,
             'is_archived' => $this->is_archived,

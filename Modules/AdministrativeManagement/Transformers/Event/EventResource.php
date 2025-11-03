@@ -8,6 +8,7 @@ use Modules\HRManagement\Transformers\Employee\EmployeeResource;
 use Modules\AdministrativeManagement\Transformers\EventRecipientResource;
 use Modules\AccessManagement\Transformers\UserResource;
 use Modules\FileManagement\Transformers\DocumentResource;
+use Modules\AdministrativeManagement\Enums\EventType;
 
 class EventResource extends JsonResource
 {
@@ -20,6 +21,7 @@ class EventResource extends JsonResource
             'subject' => $this->subject,
             'description' => $this->description,
             'type' => $this->type,
+            'type_label' => EventType::getLabel($this->type),
             'status' => $this->status,
             'is_started' => $this->is_started,
             'is_published' => $this->is_published,
@@ -38,10 +40,11 @@ class EventResource extends JsonResource
             'external_participants' => $this->external_participants,
             'schedule_option' => $this->schedule_option,
             'event_schedule' => $this->event_schedule,
+            'agenda_items' => $this->agenda_items,
             'decision_points' => $this->decision_points,
             'trainer' => new EmployeeResource($this->whenLoaded('trainer')),
             'moderator' => new EmployeeResource($this->whenLoaded('moderator')),
-            'report_writer' => new EmployeeResource($this->whenLoaded('reportWriter')),
+            'report_writer' => new EmployeeResource($this->whenLoaded('reporter')),
             'course_materials' => $this->course_materials,
             'duration_hours' => $this->duration_hours,
             'speakers' => $this->speakers,

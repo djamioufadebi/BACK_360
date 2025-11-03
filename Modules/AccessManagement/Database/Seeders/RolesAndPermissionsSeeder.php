@@ -50,18 +50,13 @@ class RolesAndPermissionsSeeder extends Seeder
             ['name' => 'view clients'],
             ['name' => 'send notification clients'],
 
-            // Paiement
-            ['name' => 'pay'],
-
-            // Customisation et personnalisation
-            ['name' => 'customize'],
-            ['name' => 'previsualize'],
 
             // Génération des diverses sortes de documents
             ['name' => 'generate proforma'],
             ['name' => 'generate bl'],
             ['name' => 'generate invoice'],
             ['name' => 'normalize invoice'],
+            ['name' => 'generate invoice credit note'],
 
             // Gestion des catégories
             ['name' => 'create categories'],
@@ -110,17 +105,23 @@ class RolesAndPermissionsSeeder extends Seeder
             // Evaluation des employés
             ['name' => 'evaluate employees'],
 
-            // Gestion des promotisons
-            ['name' => 'create promotions'],
-            ['name' => 'edit promotions'],
-            ['name' => 'delete promotions'],
-            ['name' => 'view promotions'],
+            // Gestion des courriers
+            ['name' => 'create mailitems'],
+            ['name' => 'edit mailitems'],
+            ['name' => 'delete mailitems'],
+            ['name' => 'view mailitems'],
+            ['name' => 'submit mailitems'],
+            ['name' => 'sign mailitems'],
+            ['name' => 'assign mailitems'],
+            ['name' => 'archive mailitems'],
 
-            // Gestion des prospections
-            ['name' => 'create appointments'],
-            ['name' => 'edit appointments'],
-            ['name' => 'delete appointments'],
-            ['name' => 'view appointments'],
+            // Gestion des tâches
+            ['name' => 'create tasks'],
+            ['name' => 'edit tasks'],
+            ['name' => 'delete tasks'],
+            ['name' => 'view tasks'],
+            ['name' => 'assign tasks'],
+            ['name' => 'archive tasks'],
 
             // Gestion des appro
             ['name' => 'create supplies'],
@@ -176,31 +177,31 @@ class RolesAndPermissionsSeeder extends Seeder
             }
 
             // Client
-            $roleClient = Role::firstOrCreate(['label' => 'Client', 'name' => 'client', 'guard_name' => 'api']);
-            $roleClient->givePermissionTo([
-                'view categories',
-                'view products',
-                'view orders',
-                'generate proforma',
-                'customize',
-                'previsualize',
-                'pay',
-                'save orders',
-            ]);
+            // $roleClient = Role::firstOrCreate(['label' => 'Client', 'name' => 'client', 'guard_name' => 'api']);
+            // $roleClient->givePermissionTo([
+            //     'view categories',
+            //     'view products',
+            //     'view orders',
+            //     'generate proforma',
+            //     'customize',
+            //     'previsualize',
+            //     'pay',
+            //     'save orders',
+            // ]);
 
             // Commercial
-            $roleMarketing = Role::firstOrCreate(['label' => 'Commercial', 'name' => 'seller', 'guard_name' => 'api']);
-            $roleMarketing->givePermissionTo([
-                'view orders',
-                'create tickets',
-                'edit tickets',
-                'delete tickets',
-                'view tickets',
-                'create appointments',
-                'edit appointments',
-                'delete appointments',
-                'view appointments',
-            ]);
+            // $roleMarketing = Role::firstOrCreate(['label' => 'Commercial', 'name' => 'seller', 'guard_name' => 'api']);
+            // $roleMarketing->givePermissionTo([
+            //     'view orders',
+            //     'create tickets',
+            //     'edit tickets',
+            //     'delete tickets',
+            //     'view tickets',
+            //     'create appointments',
+            //     'edit appointments',
+            //     'delete appointments',
+            //     'view appointments',
+            // ]);
 
             // RH
             $roleHR = Role::firstOrCreate(['label' => 'Ressources Humaines', 'name' => 'human-resource', 'guard_name' => 'api']);

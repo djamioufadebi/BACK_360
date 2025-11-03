@@ -32,41 +32,39 @@ class EventService
     {
         return DB::transaction(function () use ($data) {
             $schedule = $data['event_schedule'] ?? null;
+
             if ($schedule && !empty($schedule['dates'])) {
                 [$start, $end] = $this->boundariesFromSchedule($schedule);
                 $data['start_time']      = $start;
                 $data['end_time']        = $end;
                 $data['schedule_option'] = $schedule['schedule_option'] ?? null;
 
-                $data['event_schedule'] = $this->formatScheduleForStorage($schedule);
-                Log::info($data['event_schedule']);
-                Log::info("-----------------------");
+               //$data['event_schedule'] = $this->formatScheduleForStorage($schedule);                
             } else {
                 $data['start_time'] = null;
                 $data['end_time']   = null;
                 $data['schedule_option'] = null;
             }
+           // Log::info($data);
 
-            Log::info($data);
-            Log::info("-----------------------");
-            
+            //throw new Exception("Test exception");
             $event = $this->event_repository->create($data);
             if (isset($data['employees']) && !empty($data['employees'])) {
                 $this->addRecipient($event, $data['employees']);
             }
 
-            if (isset($data['external_participants']) && !empty($data['external_participants'])) {
-                $this->addExternalRecipient($event, $data['external_participants']);
-            }
 
             return $event->fresh('recipients');
         });
     }
 
-    protected function addExternalRecipient(Event $event, array $external_participants)
+    public function addRecipient(Event $event, array $employees): Event
     {
-        $this->sendNotificationForExternalRecipients($event, $external_participants, 'added', true);
+       // $this->sendNotification($event, $employees, 'added');
+        $event->recipients()->attach($employees);
+        return $event->fresh('recipients');
     }
+
 
     public function updateEvent(Event $event, array $data)
     {
@@ -115,7 +113,7 @@ class EventService
         return $employees;
     }
 
-    private function sendNotificationForExternalRecipients(Event $event, array $external_participants, string $action, bool $isExternal = false)
+    private function sendNotificationForExternalRecipients(Event $event, array $external_participants, string $action, bool $isExternal = true)
     {
         foreach ($external_participants as $participant) {
             $emailData = [
@@ -137,7 +135,7 @@ class EventService
     /**
      * Envoi de notification via le service de notification
      */
-    public function sendNotification(Event $event, array $employees, string $action)
+    public function sendNotification(Event $event, array $employees, string $action, bool $isExternal = false)
     {
         // Récupération des employés findEmployees
         $employeesData = $this->findEmployees($employees);
@@ -153,7 +151,7 @@ class EventService
                 'observation' => $action === 'cancelled' ? $event->observation : null,
             ];
             if ($employee->email) {
-                Mail::to($employee->email)->send(new EventMail($event, $emailData, false));
+                Mail::to($employee->email)->send(new EventMail($event, $emailData, $isExternal));
             }
         }
     }
@@ -163,12 +161,6 @@ class EventService
         return $this->event_repository->findByUuid($uuid);
     }
 
-    public function addRecipient(Event $event, array $employees): Event
-    {
-        $this->sendNotification($event, $employees, 'added');
-        $event->recipients()->attach($employees);
-        return $event->fresh('recipients');
-    }
 
     public function removeRecipient(Event $event, array $employees): Event
     {
@@ -187,15 +179,24 @@ class EventService
             'published_at' => now()
         ]);
 
-        if (isset($data['employees']) && !empty($data['employees'])) {
-            $event->recipients()->sync($data['employees']);
-        }
-
+        // Récupération et notification des participants internes
         $allRecipients = $event->recipients()->pluck('employee_id')->toArray();
 
-        if (!empty($allRecipients)) {
-            $this->sendNotification($event, $allRecipients, 'published');
+         if (!empty($allRecipients)) {
+            $this->sendNotification($event, $allRecipients, 'published', false);
         }
+
+        // Récupération et notification des participants externes
+        $externalRecipients = $event->external_participants;
+        if (!empty($externalRecipients)) {
+            $this->sendNotificationForExternalRecipients($event, $externalRecipients, 'published', true);
+        }
+
+        if (isset($data['employees']) && !empty($data['employees'])) {
+            $event->recipients()->sync($data['employees']);
+        }       
+
+       
         return $event->fresh('recipients');
     }
 
@@ -216,7 +217,7 @@ class EventService
                 ]
             );
             $allRecipients = $event->recipients()->pluck('employee_id')->toArray();
-            $this->sendNotification($event, $allRecipients, 'cancelled');
+            $this->sendNotification($event, $allRecipients, 'cancelled', false);
 
             return $event->fresh('recipients');
         });

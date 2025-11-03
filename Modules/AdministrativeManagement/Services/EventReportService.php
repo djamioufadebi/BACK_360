@@ -16,6 +16,7 @@ use Symfony\Component\HttpFoundation\File\UploadedFile;
 use Modules\AdministrativeManagement\Entities\EventReport;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Modules\AdministrativeManagement\Repositories\Eloquent\EventReportRepository;
+use Modules\MailManagement\Entities\Contact;
 
 class EventReportService
 {
@@ -69,15 +70,49 @@ class EventReportService
         return DB::transaction(function () use ($event, $data) {
             $data['event_id'] = $event->id;
             $data['event_type'] = $event->type;
+            $attendance = [];
 
-            if (isset($data['participants_list']) && !empty($data['participants_list'])) {
-                $employees = $this->findEmployeesByIds($data['participants_list']);
-                $data['participants_list'] = $employees->pluck('id')->toArray();
+            if (!empty($data['attendance_sheet'])) {
+                foreach ($data['attendance_sheet'] as $particip) {
+                    if (!empty($particip['uuid'])) {
+                        $attendance[] = [
+                            'uuid'   => $particip['uuid'],
+                            'status' => $particip['status'] ?? '-',
+                        ];
+                    }
+                }
             }
-            if (isset($data['tags']) && !empty($data['tags'])) {
-                $data['tags'] = array_map('strtolower', $data['tags']);
+
+            if (isset($data['extra_participants']) && !empty($data['extra_participants'])) {
+                foreach ($data['extra_participants'] as $participant) {
+                    if (!isset($participant['uuid'])) {
+                        // Créer le participant dans contact
+                        $contact = Contact::create([
+                            'full_name' => $participant['nom'],
+                            'type' => "partner",
+                            'function' => $participant['fonction'],
+                            'organization' => $participant['entreprise'],
+                            'phone' => $participant['phone'],
+                            'email' => $participant['email'],
+                            'type_client' => "partner",
+                            'created_by' => auth()->id(),
+                        ]);
+                        $attendance[] = $contact->uuid;
+                    }
+                }
             }
+
+            $data['attendance_sheet'] = $attendance;
             return $this->repository->create($data);
+
+            // if (isset($data['participants_list']) && !empty($data['participants_list'])) {
+            //     $employees = $this->findEmployeesByIds($data['participants_list']);
+            //     $data['participants_list'] = $employees->pluck('id')->toArray();
+            // }
+            // if (isset($data['tags']) && !empty($data['tags'])) {
+            //     $data['tags'] = array_map('strtolower', $data['tags']);
+            // }
+
         });
     }
 
@@ -99,12 +134,12 @@ class EventReportService
     public function validateReport(Event $event, EventReport $report): EventReport
     {
         return DB::transaction(function () use ($event, $report) {
-                if ($report->event_id !== $event->id) {
-                    throw new Exception('Le rapport ne correspond pas à l\'événement spécifié.');
-                }
-                $report->update([
-                    'validated' => true,
-                    'validated_at' => now(),
+            if ($report->event_id !== $event->id) {
+                throw new Exception('Le rapport ne correspond pas à l\'événement spécifié.');
+            }
+            $report->update([
+                'validated' => true,
+                'validated_at' => now(),
                 'validated_by' => auth()->id(),
                 'status' => 'validated',
             ]);
@@ -166,12 +201,11 @@ class EventReportService
     public function generateReportPdf(EventReport $report): string
     {
         //charger toutes les relations 
-        $report->load('validator', 'creator', 'event', 'event.reportWriter', 'event.moderator', 'event.trainer', 'event.host', 'event.participants', 'event.document');
+        $report->load('validator', 'creator', 'event', 'event.reporter', 'event.moderator', 'event.trainer', 'event.host', 'event.participants', 'event.document');
 
         $pdf = Pdf::loadView('administrative-management::event_reports.report-pdf', [
             'report' => $report,
         ]);
         return $pdf->output();
     }
-    
 }
