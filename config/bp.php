@@ -15,4 +15,8 @@ return [
     'entreprise_ifu' => env('ENTERPRISE_IFU'),
 
     'emcef_invoice_api_url' => env('EMCEF_INVOICE_API_URL'),
+
+    'mail_from_address' => env('MAIL_FROM_ADDRESS', 'not-reply@inov2b.com'),
+    'mail_from_name' => env('MAIL_FROM_NAME', 'INOV\'360'),
+
 ];

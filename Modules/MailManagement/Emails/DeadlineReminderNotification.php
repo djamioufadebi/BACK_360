@@ -30,7 +30,7 @@ class DeadlineReminderNotification extends Mailable
      */
     public function build()
     {
-        return $this->from('not-reply@inov2b.com', 'INOV\'360')
+        return $this->from(config("bp.mail_from_address"), config("bp.mail_from_name"))
                     ->view('mailmanagement::emails.deadline_reminder_notification')
                     ->subject('Rappel de délai : ' . $this->assignment->mailItem->subject);
     }

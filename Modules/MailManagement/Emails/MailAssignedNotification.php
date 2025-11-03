@@ -33,7 +33,7 @@ class MailAssignedNotification extends Mailable
      */
     public function build()
     {
-        return $this->from('not-reply@inov2b.com', 'INOV\'360')
+        return $this->from(config("bp.mail_from_address"), config("bp.mail_from_name"))
                     ->view('mailmanagement::emails.mail_assigned_notification')
                     ->subject('Nouvelle affectation de courrier')
                     ->with([

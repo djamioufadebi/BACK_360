@@ -54,7 +54,7 @@ class AnnounceMail extends Mailable
 
         
         return $this->subject($subject)
-                    ->from('not-reply@inov2b.com', 'INOV\'360')
+                    ->from(config("bp.mail_from_address"), config("bp.mail_from_name"))
                     ->view('administrativemanagement::emails.announce_notification')
                     ->with([
                         'announce' => $this->announce,

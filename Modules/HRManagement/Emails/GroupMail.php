@@ -45,8 +45,8 @@ class GroupMail extends Mailable
         }
 
         return $this->subject($subject)
-        ->from('not-reply@inov2b.com')
-        ->view('hrmanagement::emails.group_notification')
-        ->with(['data' => $this->data, 'group' => $this->group]);
+                    ->from(config("bp.mail_from_address"), config("bp.mail_from_name"))
+                    ->view('hrmanagement::emails.group_notification')
+                    ->with(['data' => $this->data, 'group' => $this->group]);
     }
 }
