@@ -48,7 +48,7 @@ class EventResource extends JsonResource
             'decision_points' => $this->decision_points,
             'trainer' => new EmployeeResource($this->whenLoaded('trainer')),
             'moderator' => new EmployeeResource($this->whenLoaded('moderator')),
-            'report_writer' => new EmployeeResource($this->whenLoaded('reportWriter')),
+            'report_writer' => new EmployeeResource($this->whenLoaded('reporter')),
             'course_materials' => $this->course_materials,
             'duration_hours' => $this->duration_hours,
             'speakers' => $this->speakers,

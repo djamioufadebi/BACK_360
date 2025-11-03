@@ -393,6 +393,26 @@
             </tbody>
         </table>
     </div>
+
+    <!-- Signatures -->
+    <div class="section" style="margin-top: 70px;">
+        <p style="text-align: center;">Ont signé,</p>
+        <table style="width: 100%; border-collapse: collapse; text-align: center;">
+            <tr>
+                <td style="width: 50%; vertical-align: top;">
+                    <p><strong>Rapporteur</strong></p>
+                    <div style="height: 60px; border-bottom: 1px solid #000; margin: 20px 40px;"></div>
+                    <p>{{ $general['reporter'] ?? '—' }}</p>
+                </td>
+                <td style="width: 50%; vertical-align: top;">
+                    <p><strong>Animateur/Président</strong></p>
+                    <div style="height: 60px; border-bottom: 1px solid #000; margin: 20px 40px;"></div>
+                    <p>{{ $general['moderator'] ?? '—' }}</p>
+                </td>
+            </tr>
+        </table>
+    </div>
+
     <footer style="position: fixed; bottom: 0; left: 0; width: 100%; color: white; padding: 15px 0px; font-size: 10px; box-sizing: border-box;">
         <table style="width: 100%; border-collapse: collapse;">
             <tr>

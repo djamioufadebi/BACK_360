@@ -131,7 +131,7 @@ class Event extends Model
         return $this->belongsTo(Employee::class, 'trainer_id');
     }
 
-    public function reportWriter()
+    public function reporter()
     {
         return $this->belongsTo(Employee::class, 'report_writer_id');
     }

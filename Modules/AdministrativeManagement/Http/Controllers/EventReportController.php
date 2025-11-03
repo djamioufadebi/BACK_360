@@ -350,8 +350,10 @@ class EventReportController extends Controller
     public function downloadReportPdf(Request $request, string $eventUuid, string $reportUuid)
     {
         // Récupère l’événement et le rapport
-        $event = Event::with([])->where('uuid', $eventUuid)->firstOrFail();
+        $event = Event::with(['reporter', 'moderator'])->where('uuid', $eventUuid)->firstOrFail();
         $report = EventReport::where('uuid', $reportUuid)->firstOrFail();
+
+        Log::info($event);
 
         // Données utiles (prends ce qui existe dans ta structure)
         $general = [
@@ -361,6 +363,8 @@ class EventReportController extends Controller
             'location'     => $event->location,
             'description'  => $event->description, // tu as dit vouloir la description de l’évènement
             'is_published' => (bool)($event->is_published ?? false),
+            'reporter'     => $event->reporter?->last_name . ' ' . $event->reporter?->first_name,
+            'moderator'    => $event->moderator?->last_name . ' ' . $event->moderator?->first_name,
         ];
 
         // Horaire effectif : on privilégie le schedule réel du rapport, sinon schedule de l’évènement
