@@ -24,8 +24,21 @@ class UserResource extends JsonResource
             'profile' => $this->target ? $this->target : null,
             // Pour les rôles : on vérifie si la relation 'roles' a été chargée
             'roles' => $this->whenLoaded('roles', function () {
-                return $this->roles->pluck('name');
+                return $this->roles->map(function ($role) {
+                    return [
+                        'name' => $role->name,
+                        'label' => $role->label,
+                    ];
+                });
             }),
+            'permissions' => $this->when($this->relationLoaded('roles'), function () {
+                return $this->getAllPermissions()->map(function ($permission) {
+                    return [
+                        'name' => $permission->name,
+                        'label' => $permission->label,
+                    ];
+                });
+            })
         ];
     }
 }
