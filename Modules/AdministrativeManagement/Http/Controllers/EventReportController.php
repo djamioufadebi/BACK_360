@@ -444,9 +444,9 @@ class EventReportController extends Controller
 
 
         // Nouveaux participants le jour J
-        $extraParticipants = is_array($report->extra_participants)
-            ? $report->extra_participants
-            : json_decode($report->extra_participants ?? '[]', true);
+        $extraParticipants = is_array($report->external_participants)
+            ? $report->external_participants
+            : json_decode($report->external_participants ?? '[]', true);
 
         // Charger la vue
         $pdf = Pdf::loadView('administrativemanagement::event_reports.event_report', [
