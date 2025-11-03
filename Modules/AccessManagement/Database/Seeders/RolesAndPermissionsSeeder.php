@@ -172,6 +172,16 @@ class RolesAndPermissionsSeeder extends Seeder
 
             // Paramétrage
             ['name' => 'setting', 'label' => 'Accéder au paramétrage'],
+
+            ['name' => 'admin', 'label' => 'admin'],
+            ['name' => 'manager', 'label' => 'manager'],
+            ['name' => 'employee', 'label' => 'employee'],
+            ['name' => 'direction-assistant', 'label' => 'direction-assistant'],
+            ['name' => 'interim-president', 'label' => 'interim-president'],
+            ['name' => 'president', 'label' => 'president'],
+
+
+            
         ];
 
 
