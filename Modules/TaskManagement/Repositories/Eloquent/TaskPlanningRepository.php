@@ -4,14 +4,15 @@ namespace Modules\TaskManagement\Repositories\Eloquent;
 
 use Illuminate\Http\Request;
 use App\Traits\DynamicQueryTrait;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Auth;
+use Modules\TaskManagement\Entities\Task;
 use Modules\HRManagement\Entities\Employee;
 use Modules\HRManagement\Entities\Department;
 use Modules\TaskManagement\Entities\TaskPlanning;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Modules\TaskManagement\Transformers\TaskPlanningResource;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
-use Modules\TaskManagement\Entities\Task;
 use Modules\TaskManagement\Transformers\TaskPlanningListResource;
 use Modules\TaskManagement\Repositories\Contracts\TaskPlanningInterface;
 
@@ -140,29 +141,29 @@ class TaskPlanningRepository implements TaskPlanningInterface
     public function findByUuid(string $uuid): ?TaskPlanning
     {
         $planning = TaskPlanning::where('uuid', $uuid)->first();
-        if(!$planning){
+        if (!$planning) {
             throw new ModelNotFoundException('Planning non trouvé');
         }
         return $planning->fresh([
-            'owner', 
-            'creator', 
-            'editor', 
-            'department', 
-            'sections', 
-            'sections.tasks', 
+            'owner',
+            'creator',
+            'editor',
+            'department',
+            'sections',
+            'sections.tasks',
             'sections.tasks' => function ($taskQuery) {
-                $taskQuery->orderBy('due_on', 'desc'); 
+                $taskQuery->orderBy('due_on', 'desc');
             },
-            'sections.tasks.comments', 
-            'sections.tasks.parent', 
-            'sections.tasks.assignees', 
-            'sections.tasks.subtasks', 
+            'sections.tasks.comments',
+            'sections.tasks.parent',
+            'sections.tasks.assignees',
+            'sections.tasks.subtasks',
             'sections.tasks.subtasks' => function ($taskQuery) {
-                $taskQuery->orderBy('due_on', 'desc'); 
+                $taskQuery->orderBy('due_on', 'desc');
             },
-            'sections.tasks.blockingTasks', 
-            'sections.tasks.blockedTasks', 
-            'sections.tasks.comments', 
+            'sections.tasks.blockingTasks',
+            'sections.tasks.blockedTasks',
+            'sections.tasks.comments',
             'sections.tasks.taskTags'
         ]);
     }
@@ -170,27 +171,28 @@ class TaskPlanningRepository implements TaskPlanningInterface
     public function findById(int $id): ?TaskPlanning
     {
         $planning = TaskPlanning::where('id', $id)->first();
-        if(!$planning){
+        if (!$planning) {
             throw new ModelNotFoundException('Planning non trouvé');
         }
-        return $planning->fresh(['owner', 
-            'creator', 
-            'editor', 
-            'department', 
+        return $planning->fresh([
+            'owner',
+            'creator',
+            'editor',
+            'department',
             'sections',
-            'sections.tasks', 
+            'sections.tasks',
             'sections.tasks' => function ($taskQuery) {
-                $taskQuery->orderBy('due_on', 'desc'); 
-            }, 
-            'sections.tasks.comments', 
-            'sections.tasks.parent', 
-            'sections.tasks.assignees',  
-            'sections.tasks.subtasks' => function ($taskQuery) {
-                $taskQuery->orderBy('due_on', 'desc'); 
+                $taskQuery->orderBy('due_on', 'desc');
             },
-            'sections.tasks.blockingTasks', 
-            'sections.tasks.blockedTasks', 
-            'sections.tasks.comments', 
+            'sections.tasks.comments',
+            'sections.tasks.parent',
+            'sections.tasks.assignees',
+            'sections.tasks.subtasks' => function ($taskQuery) {
+                $taskQuery->orderBy('due_on', 'desc');
+            },
+            'sections.tasks.blockingTasks',
+            'sections.tasks.blockedTasks',
+            'sections.tasks.comments',
             'sections.tasks.taskTags'
         ]);
     }
@@ -198,7 +200,7 @@ class TaskPlanningRepository implements TaskPlanningInterface
     public function getDepartmentById(int $id): ?Department
     {
         $department = Department::where('id', $id)->first();
-        if(!$department){
+        if (!$department) {
             throw new ModelNotFoundException('Departement non trouvé');
         }
         return $department;
@@ -207,7 +209,7 @@ class TaskPlanningRepository implements TaskPlanningInterface
     public function getEmployeeById(int $id): ?Employee
     {
         $employee = Employee::where('id', $id)->first();
-        if(!$employee){
+        if (!$employee) {
             throw new ModelNotFoundException('Employé non trouvé');
         }
         return $employee;
@@ -228,8 +230,46 @@ class TaskPlanningRepository implements TaskPlanningInterface
 
     public function delete(TaskPlanning $planning): bool
     {
-        $planning->delete();
-        return true;
+        return DB::transaction(function () use ($planning) {
+
+            $planning->load([
+                'sections.tasks' => function ($q) {
+                    $q->with(['subtasks', 'comments', 'assignees', 'blockingTasks', 'blockedTasks', 'taskTags']);
+                },
+            ]);
+
+            foreach ($planning->sections as $section) {
+                foreach ($section->tasks as $task) {
+                    $this->deleteTaskRecursively($task);
+                }
+            }
+
+            $planning->sections()->delete();
+
+
+            $planning->delete();
+
+            return true;
+        });
+    }
+
+    /**
+     * Supprime une tâche et tout son sous-arbre, en nettoyant pivots et enfants d'abord.
+     */
+    private function deleteTaskRecursively(Task $task): void
+    {
+        $task->loadMissing(['subtasks', 'comments', 'assignees', 'blockingTasks', 'blockedTasks', 'taskTags']);
+
+        foreach ($task->subtasks as $child) {
+            $this->deleteTaskRecursively($child);
+        }
+        $task->assignees()->detach();       
+        $task->blockingTasks()->detach();   
+        $task->blockedTasks()->detach();    
+        $task->taskTags()->detach();        
+
+        $task->comments()->delete();        
+        $task->delete();
     }
 
 }
