@@ -12,12 +12,7 @@ use Modules\AdministrativeManagement\Enums\EventType;
 
 class EventResource extends JsonResource
 {
-    /**
-     * Transform the resource into an array.
-     *
-     * @param \Illuminate\Http\Request $request
-     * @return array<string, mixed>
-     */
+
     public function toArray($request)
     {
         return [
@@ -41,6 +36,7 @@ class EventResource extends JsonResource
             'location' => $this->location,
             'start_time' => $this->start_time?->format('Y-m-d H:i:s'),
             'end_time' => $this->end_time?->format('Y-m-d H:i:s'),
+            'agenda_items' => $this->agenda_items,
             'external_participants' => $this->external_participants,
             'schedule_option' => $this->schedule_option,
             'event_schedule' => $this->event_schedule,
@@ -66,4 +62,5 @@ class EventResource extends JsonResource
             'created_by' => new UserResource($this->whenLoaded('creator')),
         ];
     }
+    
 }

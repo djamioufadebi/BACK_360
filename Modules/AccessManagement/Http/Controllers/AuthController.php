@@ -74,7 +74,8 @@ class AuthController extends Controller
             $this->auth_service->ensureEmailIsVerified();
             $token = $this->auth_service->generateAccessToken($request);
 
-            $user = $this->user_repository->getUserByUuid($authenticatedUser->uuid);
+            $user = $this->user_repository->getUserByUuid($authenticatedUser->uuid)->loadMissing('roles', 'permissions');
+            Log::info($user);
             Log::info('Connexion réussie pour ' . $request->email);
 
             $data = [
