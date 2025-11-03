@@ -20,7 +20,7 @@ class HRManagementDatabaseSeeder extends Seeder
 
         $this->call([
             DepartmentsSeederTableSeeder::class,
-            EmployeeSeederTableSeeder::class,
+           // EmployeeSeederTableSeeder::class,
         ]);
     }
 }
