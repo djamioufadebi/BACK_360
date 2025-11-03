@@ -39,7 +39,7 @@ class AnnounceStatsProvider implements DashboardStatsProviderInterface
 
         if ($withItems) {
             $items = Announce::query()
-                ->select(['id', 'title', 'slug', 'publish_at'])
+                ->select(['uuid', 'title', 'slug', 'publish_at'])
                 ->where('visibility_scope', 'public')
                 ->whereNotNull('publish_at')
                 ->where('publish_at', '<=', $now)
