@@ -47,7 +47,6 @@ class StoreTaskRequest extends FormRequest
             ]);
             
         }   
-
     }
 
     public function rules(): array
@@ -81,4 +80,5 @@ class StoreTaskRequest extends FormRequest
             'order.integer' => 'L\'ordre doit être un entier.',
         ];
     }
+
 }
