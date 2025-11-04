@@ -149,7 +149,7 @@ class RolesAndPermissionsSeeder extends Seeder
             ['name' => 'publish_events', 'label' => 'Publier événements'],
             ['name' => 'cancel_events', 'label' => 'Annuler événements'],
 
-            // Tableaux de bord
+            // Tableaux de bord général
             ['name' => 'view_module_mailitems', 'label' => 'Voir module courriers'],
             ['name' => 'view_module_administrative', 'label' => 'Voir module administratif'],
             ['name' => 'view_module_tasks', 'label' => 'Voir module tâches'],
@@ -170,6 +170,7 @@ class RolesAndPermissionsSeeder extends Seeder
             ['name' => 'view_module_studies', 'label' => 'Voir module études'],
             ['name' => 'view_module_dao', 'label' => 'Voir module DAO'],
 
+
             // Paramétrage
             ['name' => 'setting', 'label' => 'Accéder au paramétrage'],
 
@@ -183,8 +184,23 @@ class RolesAndPermissionsSeeder extends Seeder
             }
 
             $roleAdmin = Role::firstOrCreate(['name' => 'admin', 'guard_name' => 'api'], ['label' => 'Administrateur']);
+            $roleAssistant = Role::firstOrCreate(['name' => 'assistant', 'guard_name' => 'api'], ['label' => 'Assistant']);
 
             $roleAdmin->givePermissionTo(Permission::pluck('name')->all());
+            $roleAssistant->givePermissionTo([
+                'view_module_mailitems',
+                'view_module_administrative',
+                'view_module_tasks',
+                'view_module_stocks',
+                'view_module_parc',
+                'view_module_invoice',
+                'create_mailitems',
+                'edit_mailitems',
+                'delete_mailitems',
+                'view_mailitems',
+                'create_tasks',
+                'setting',
+            ]);
 
             Log::info('Rôles et permissions chargés avec succès');
             DB::commit();
