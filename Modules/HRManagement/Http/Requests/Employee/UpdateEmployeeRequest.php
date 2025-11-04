@@ -52,6 +52,10 @@ class UpdateEmployeeRequest extends FormRequest
             'contact_person' => 'nullable|string|max:100',
             'active' => 'nullable|boolean',
             'system_access' => 'nullable|boolean',
+            'roles' => 'nullable|array',
+            'roles.*' => 'exists:roles,name',
+            'birthday' => 'nullable|before:today|after:1900-01-01',
+            'is_responsible' => 'nullable|boolean',
         ];
     }
 

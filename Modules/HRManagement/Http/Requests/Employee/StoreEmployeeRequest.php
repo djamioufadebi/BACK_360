@@ -35,13 +35,13 @@ class StoreEmployeeRequest extends FormRequest
     {
         return [
             'department_id' => 'required|exists:departments,id',
-            'matricule' => 'required|string|max:100|unique:employees,matricule',
-            'cnss_number' => 'required|string|max:100|unique:employees,cnss_number',
+            'matricule' => 'nullable|string|max:100|unique:employees,matricule',
+            'cnss_number' => 'nullable|string|max:100|unique:employees,cnss_number',
             'last_name' => 'required|string|max:30',
             'first_name' => 'required|string|max:50',
             'email' => 'required|email|max:100|unique:employees,email',
-            'phone' => 'required|string|max:30',
-            'ifu' => 'required|string|max:50|unique:employees,ifu',
+            'phone' => 'nullable|string|max:30',
+            'ifu' => 'nullable|string|max:50|unique:employees,ifu',
             'marital_status' => 'nullable',
             'sex' => 'nullable|in:M,F',
             'address' => 'nullable|string',
