@@ -40,52 +40,52 @@ Route::prefix('v1/admin')->middleware('auth:api')->group(function () {
     Route::get('/users/me', [UserController::class, 'me']);
 
     // Récupération du détail d'un utilisateur
-    Route::get('users/{user}', [UserController::class, 'show'])->middleware(['permission:view users']);
+    Route::get('users/{user}', [UserController::class, 'show'])->middleware(['permission:view_users']);
 
     // Mise à jour d'un utilisateur
-    Route::put('users/{user}', [UserController::class, 'update'])->middleware(['permission:edit users']);
+    Route::put('users/{user}', [UserController::class, 'update'])->middleware(['permission:edit_users']);
 
     // Suppresion d'un utilisateur
-    Route::delete('users/{user}', [UserController::class, 'destroy'])->middleware(['permission:delete users']);
+    Route::delete('users/{user}', [UserController::class, 'destroy'])->middleware(['permission:delete_users']);
 
     // Récupération du détail d'un rôle
-    Route::get('roles/{id}', [RoleController::class, 'show'])->middleware(['permission:view roles']);
+    Route::get('roles/{id}', [RoleController::class, 'show'])->middleware(['permission:view_roles']);
 
     //Mise à jour d'un rôle
-    Route::put('roles/{id}', [RoleController::class, 'update'])->middleware(['permission:edit roles']);
+    Route::put('roles/{id}', [RoleController::class, 'update'])->middleware(['permission:edit_roles']);
 
     // Suppresion d'un rôle
-    Route::delete('roles/{id}', [RoleController::class, 'destroy'])->middleware(['permission:delete roles']);
+    Route::delete('roles/{id}', [RoleController::class, 'destroy'])->middleware(['permission:delete_roles']);
 
     // Récupération du détail d'une permissions
-    Route::get('permissions/{id}', [PermissionController::class, 'show'])->middleware(['permission:view permissions']);
+    Route::get('permissions/{id}', [PermissionController::class, 'show'])->middleware(['permission:view_permissions']);
 
     //Mise à jour d'une permission
-    Route::put('permissions/{id}', [PermissionController::class, 'update'])->middleware(['permission:edit permissions']);
+    Route::put('permissions/{id}', [PermissionController::class, 'update'])->middleware(['permission:edit_permissions']);
 
-    // // Suppresion d'une permission
-    Route::delete('permissions/{id}', [PermissionController::class, 'destroy'])->middleware(['permission:delete permissions']);
+    // Suppresion d'une permission
+    Route::delete('permissions/{id}', [PermissionController::class, 'destroy'])->middleware(['permission:delete_permissions']);
 
     // Récupération de la liste des utilisateurs
-    Route::get('users', [UserController::class, 'index'])->middleware(['permission:view users']);
+    Route::get('users', [UserController::class, 'index'])->middleware(['permission:view_users']);
 
     // Création d'un utilisateur
-    Route::post('users', [UserController::class, 'store'])->middleware(['permission:create users']);
+    Route::post('users', [UserController::class, 'store'])->middleware(['permission:create_users']);
 
     //Réinitialisation d'un mot de passe
     Route::post('reset-password', [UserController::class, 'resetUserPassword']);
 
     // Récupération du liste des rôle
-    Route::get('roles', [RoleController::class, 'index'])->middleware(['permission:view roles']);
+    Route::get('roles', [RoleController::class, 'index'])->middleware(['permission:view_roles']);
 
     // Création d'un rôle
-    Route::post('roles', [RoleController::class, 'store'])->middleware(['permission:create roles']);
+    Route::post('roles', [RoleController::class, 'store'])->middleware(['permission:create_roles']);
 
     // Récupération du liste des permissions
-    Route::get('permissions', [PermissionController::class, 'index'])->middleware(['permission:view permissions']);
+    Route::get('permissions', [PermissionController::class, 'index'])->middleware(['permission:view_permissions']);
 
     // Création d'une permission
-    Route::post('permissions', [PermissionController::class, 'store'])->middleware(['permission:create permissions']);
+    Route::post('permissions', [PermissionController::class, 'store'])->middleware(['permission:create_permissions']);
 });
 
 
