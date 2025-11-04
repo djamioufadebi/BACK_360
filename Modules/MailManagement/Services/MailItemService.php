@@ -16,6 +16,7 @@ use Modules\MailManagement\Services\MailHistoryLogService;
 use Modules\MailManagement\Emails\MailSubmittedNotification;
 use Modules\MailManagement\Repositories\Eloquent\MailItemRepository;
 use Modules\MailManagement\Repositories\Eloquent\MailAssignmentRepository;
+use Spatie\Permission\Contracts\Permission;
 
 use function App\Helpers\generate_document_notation;
 
@@ -41,13 +42,16 @@ class MailItemService
 
     /**
      * Envoie une notification aux présidents.
-    */
+     */
     public function sendNotification(MailItem $mail_item)
     {
-        $usersData = User::whereIn('id', $this->getPresidentAndPresidentInterimIds())->get();
+        $perm = Permission::findByName('assign_mailitems', 'web');
+        $ids = User::permission($perm)->pluck('id')->toArray();
+
+        $usersData = User::whereIn('id', $ids)->get();
 
         foreach ($usersData as $user) {
-            if($user->email) {
+            if ($user->email) {
                 Mail::to($user->email)->send(new MailSubmittedNotification($mail_item, $user));
             }
         }
@@ -56,7 +60,7 @@ class MailItemService
     public function getById(int $id): ?MailItem
     {
         $mail = $this->mail_repository->findById($id);
-        return $mail->fresh(['attachments', 'sender', 'recipient','historyLogs', 'assignments'  , 'assignments.employees', 'assignments.departments', 'assignments.groups',  'assignments.creator', 'assignments.editor', 'treatments.creator', 'treatments.editor', 'mailNature', 'creator', 'editor']);
+        return $mail->fresh(['attachments', 'sender', 'recipient', 'historyLogs', 'assignments', 'assignments.employees', 'assignments.departments', 'assignments.groups',  'assignments.creator', 'assignments.editor', 'treatments.creator', 'treatments.editor', 'mailNature', 'creator', 'editor']);
     }
 
     public function findEmployeeById(int $id): ?Employee
@@ -66,9 +70,9 @@ class MailItemService
 
     public function createMail(array $data): MailItem
     {
-            $generatedData = generateInternalReference($data['mail_type']);
+        $generatedData = generateInternalReference($data['mail_type']);
         return DB::transaction(function () use ($data, $generatedData) {
-            
+
             $data['year'] = now()->year;
 
             $data['internal_reference'] = $generatedData['reference'];
@@ -81,7 +85,7 @@ class MailItemService
             if (isset($data['recipient_uuid']) && !empty($data['recipient_uuid'])) {
                 $data['recipient_id'] = $this->mail_repository->findContactByUuid($data['recipient_uuid'])->id;
             }
-            
+
             if (isset($data['assigne_to_id']) && !empty($data['assigne_to_id'])) {
                 $data['assigne_to_id'] = $this->mail_repository->findEmployeeById($data['assigne_to_id'])->id;
             }
@@ -113,7 +117,7 @@ class MailItemService
             if (isset($data['assigne_to_uuid']) && !empty($data['assigne_to_uuid'])) {
                 $data['assigne_to_id'] = $this->mail_repository->findEmployeeById($data['assigne_to_uuid'])->id;
             }
-            
+
             $mail->update($data);
 
             // Log de la mise à jour du mail
@@ -145,7 +149,7 @@ class MailItemService
     public function findByUuid(string $uuid): MailItem
     {
         $mail = $this->mail_repository->findByUuid($uuid);
-        return $mail->fresh(['document', 'attachments', 'sender', 'recipient', 'historyLogs', 'submittedBy', 'assignments', 'treatments.creator', 'treatments.editor', 'mailNature', 'creator', 'editor', 'assignments.employees', 'assignments.departments', 'assignments.groups' ]);
+        return $mail->fresh(['document', 'attachments', 'sender', 'recipient', 'historyLogs', 'submittedBy', 'assignments', 'treatments.creator', 'treatments.editor', 'mailNature', 'creator', 'editor', 'assignments.employees', 'assignments.departments', 'assignments.groups']);
     }
 
     public function findContactByUuid(string $uuid): Contact
@@ -157,40 +161,38 @@ class MailItemService
     {
 
         return DB::transaction(function () use ($mail_item) {
-        
-           if(!$mail_item->is_submitted) {
+
+            if (!$mail_item->is_submitted) {
                 $mail_item->update(
                     [
-                    'is_submitted' => true,
-                    'submit_date' => now(),
-                    'submitted_by' => auth()->user()->id,
-                    'status' => 'submitted'
+                        'is_submitted' => true,
+                        'submit_date' => now(),
+                        'submitted_by' => auth()->user()->id,
+                        'status' => 'submitted'
                     ]
                 );
                 $this->sendNotification($mail_item);
-            }
-            else {
+            } else {
                 $mail_item->update(
                     [
-                    'is_submitted' => false,
-                    'submit_date' => null,
-                    'submitted_by' => null,
-                    'status' => 'indexed'
+                        'is_submitted' => false,
+                        'submit_date' => null,
+                        'submitted_by' => null,
+                        'status' => 'indexed'
                     ]
                 );
             }
             return $mail_item->fresh(['document', 'attachments', 'sender', 'recipient', 'historyLogs', 'submittedBy']);
         });
     }
-    
+
     public function disableMail(MailItem $mail): MailItem
     {
-        if($mail->is_active) {
+        if ($mail->is_active) {
             $mail->update(
                 ['is_active' => false]
             );
-        }
-        else {
+        } else {
             $mail->update(
                 ['is_active' => true]
             );
@@ -200,15 +202,14 @@ class MailItemService
 
     public function markAsRead(MailItem $mail): MailItem
     {
-        if(!$mail->is_read) {
+        if (!$mail->is_read) {
             $mail->update(['is_read' => true]);
-        }
-        else {
+        } else {
             $mail->update(['is_read' => false]);
         }
 
-         // Log de la modification du statut de lecture
-         $this->history_log_service->logAction(
+        // Log de la modification du statut de lecture
+        $this->history_log_service->logAction(
             $mail,
             MailActionType::READ_STATUS_CHANGED->value,
             ['from' => $mail->is_read ? 'unread' : 'read', 'to' => $mail->is_read ? 'read' : 'unread'],
@@ -223,7 +224,7 @@ class MailItemService
     public function closeMail(MailItem $mail_item, array $data): MailItem
     {
 
-        $decision = isset($data['decision']) ?? null ;
+        $decision = isset($data['decision']) ?? null;
 
         $mail_item->update([
             'status' => 'completed',
@@ -231,14 +232,16 @@ class MailItemService
         ]);
 
         $this->history_log_service->logAction(
-            $mail_item, 
-            MailActionType::CLOSED->value, 
-            ['reason' => $decision,
-            "clôturé par " . auth()->user()->first_name . " " . auth()->user()->last_name,
-            'clôturé le ' . now()->format('Y-m-d H:i:s')],
+            $mail_item,
+            MailActionType::CLOSED->value,
+            [
+                'reason' => $decision,
+                "clôturé par " . auth()->user()->first_name . " " . auth()->user()->last_name,
+                'clôturé le ' . now()->format('Y-m-d H:i:s')
+            ],
             "Le courrier a été clôturé."
         );
-        
+
         return $mail_item;
     }
 
@@ -258,7 +261,7 @@ class MailItemService
     //             throw new \Exception("Utilisateur ou profil employé non trouvé.", 403);
     //         }
     //         $currentEmployee = $currentUser->target;
-            
+
     //         $decision = $data['decision'] ?? 'Courrier retourné pour action/correction.';
 
     //         // 1. Trouver l'affectation active de l'utilisateur actuel pour CE courrier
@@ -266,7 +269,7 @@ class MailItemService
     //             ->where('status', '!=', 'completed')
     //             ->where('status', '!=', 'returned') // Ne pas retourner une affectation déjà retournée
     //             ->where(function ($query) use ($currentEmployee) {
-                    
+
     //                 // A : L'utilisateur est directement assigné à cette affectation
     //                 $query->whereHas('employees', function ($subQuery) use ($currentEmployee) {
     //                     $subQuery->where('employees.id', $currentEmployee->id);
@@ -310,7 +313,7 @@ class MailItemService
     //                 $newAssignmentData['departments'] = $data['department_ids'] ?? [];
     //                 $newAssignmentData['groups'] = $data['group_ids'] ?? [];
     //                 break;
-                
+
     //             case 'president':
     //                 $presidentUser = $this->getPresidentUser();
     //                 if (!$presidentUser || !$presidentUser->target) throw new \Exception("Rôle 'president' non trouvé ou non lié à un employé.");
@@ -352,7 +355,7 @@ class MailItemService
     //             ['reason' => $decision],
     //             "Courrier retourné par " . $currentUser->first_name
     //         );
-    
+
     //         return $mailItem->fresh(['assignments.employees', 'assignments.departments', 'assignments.groups']);
     //     });
     // }
@@ -378,7 +381,7 @@ class MailItemService
                     if ($currentEmployee->department) {
                         $query->orWhereHas('departments', function ($subQuery) use ($currentEmployee) {
                             $subQuery->where('departments.id', $currentEmployee->department->id)
-                                     ->where('departments.responsible_id', $currentEmployee->id);
+                                ->where('departments.responsible_id', $currentEmployee->id);
                         });
                     }
 
@@ -388,7 +391,6 @@ class MailItemService
                             $subQuery->whereIn('groups.id', $currentEmployee->groups->pluck('id'));
                         });
                     }
-
                 })
                 ->latest()
                 ->first();
@@ -431,7 +433,7 @@ class MailItemService
                 'status' => 'pending',
                 'employees' => [$targetUser->target->id],
             ];
- 
+
             $this->mail_assignment_repository->create($newAssignmentData, $mailItem);
 
             // 4. Logger l'événement dans l'historique
@@ -450,5 +452,4 @@ class MailItemService
             return $mailItem->fresh(['document', 'attachments', 'sender', 'recipient', 'historyLogs', 'submittedBy', 'assignments', 'assignments.employees', 'assignments.departments', 'assignments.groups']);
         });
     }
-
 }
