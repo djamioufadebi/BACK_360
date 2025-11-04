@@ -248,7 +248,7 @@ class MailItemService
      */
     protected function getPresidentUser(): ?User
     {
-        return User::role('president')->first();
+        return User::permission('assign_mailitems')->first();
     }
 
     // public function returnMail(MailItem $mailItem, array $data): MailItem

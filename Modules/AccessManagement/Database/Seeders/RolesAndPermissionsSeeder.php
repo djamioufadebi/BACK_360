@@ -82,23 +82,23 @@ class RolesAndPermissionsSeeder extends Seeder
             ['name' => 'view_stores', 'label' => 'Voir magasins'],
 
             // Gestion des commandes
-            ['name' => 'create_orders', 'label' => 'Créer commandes'],
-            ['name' => 'edit_orders', 'label' => 'Modifier commandes'],
-            ['name' => 'view_orders', 'label' => 'Voir commandes'],
-            ['name' => 'delete_orders', 'label' => 'Supprimer commandes'],
-            ['name' => 'save_orders', 'label' => 'Sauvegarder commandes'],
-            ['name' => 'close_orders', 'label' => 'Clôturer commandes'],
-            ['name' => 'caracteristic_orders', 'label' => 'Définir caractéristiques commandes'],
+            // ['name' => 'create_orders', 'label' => 'Créer commandes'],
+            // ['name' => 'edit_orders', 'label' => 'Modifier commandes'],
+            // ['name' => 'view_orders', 'label' => 'Voir commandes'],
+            // ['name' => 'delete_orders', 'label' => 'Supprimer commandes'],
+            // ['name' => 'save_orders', 'label' => 'Sauvegarder commandes'],
+            // ['name' => 'close_orders', 'label' => 'Clôturer commandes'],
+            // ['name' => 'caracteristic_orders', 'label' => 'Définir caractéristiques commandes'],
 
             // Gestion des tickets
-            ['name' => 'create_tickets', 'label' => 'Créer tickets'],
-            ['name' => 'edit_tickets', 'label' => 'Modifier tickets'],
-            ['name' => 'delete_tickets', 'label' => 'Supprimer tickets'],
-            ['name' => 'treat_tickets', 'label' => 'Traiter tickets'],
-            ['name' => 'view_tickets', 'label' => 'Voir tickets'],
+            // ['name' => 'create_tickets', 'label' => 'Créer tickets'],
+            // ['name' => 'edit_tickets', 'label' => 'Modifier tickets'],
+            // ['name' => 'delete_tickets', 'label' => 'Supprimer tickets'],
+            // ['name' => 'treat_tickets', 'label' => 'Traiter tickets'],
+            // ['name' => 'view_tickets', 'label' => 'Voir tickets'],
 
             // Évaluation des employés
-            ['name' => 'evaluate_employees', 'label' => 'Évaluer employés'],
+            // ['name' => 'evaluate_employees', 'label' => 'Évaluer employés'],
 
             // Gestion des courriers
             ['name' => 'create_mailitems', 'label' => 'Créer courriers'],
@@ -109,6 +109,7 @@ class RolesAndPermissionsSeeder extends Seeder
             ['name' => 'sign_mailitems', 'label' => 'Signer courriers'],
             ['name' => 'assign_mailitems', 'label' => 'Assigner courriers'],
             ['name' => 'archive_mailitems', 'label' => 'Archiver courriers'],
+            ['name' => 'finish_mailitems_treatment', 'label' => 'Terminer traitement courriers'],
 
             // Gestion des tâches
             ['name' => 'create_tasks', 'label' => 'Créer tâches'],
