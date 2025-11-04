@@ -39,25 +39,25 @@ class AdminSeeder extends Seeder
         }
 
         // Créer un utilisateur
-        $userEmail = 'user@inov360.com';
-        if (!User::where('email', $userEmail)->exists()) {
-            $user = User::create([
-                'uuid' => Str::uuid()->toString(),
-                'last_name' => 'User',
-                'first_name' => 'System',
-                'email' => $userEmail,
-                'password' => Hash::make('User@2025'),
-                'is_true_password' => true,
-                'email_verified_at' => Carbon::now(),
-            ]);
+        // $userEmail = 'user@inov360.com';
+        // if (!User::where('email', $userEmail)->exists()) {
+        //     $user = User::create([
+        //         'uuid' => Str::uuid()->toString(),
+        //         'last_name' => 'User',
+        //         'first_name' => 'System',
+        //         'email' => $userEmail,
+        //         'password' => Hash::make('User@2025'),
+        //         'is_true_password' => true,
+        //         'email_verified_at' => Carbon::now(),
+        //     ]);
 
-            $roleUser = Role::firstOrCreate(['name' => 'assistant', 'guard_name' => 'api'], ['label' => 'Assistant']);
-            $user->assignRole($roleUser);
+        //     $roleUser = Role::firstOrCreate(['name' => 'assistant', 'guard_name' => 'api'], ['label' => 'Assistant']);
+        //     $user->assignRole($roleUser);
 
-            Log::info('Assistant créé avec succès : ' . $userEmail);
-        } else {
-            Log::info('Assistant déjà existant : ' . $userEmail);
-        }
+        //     Log::info('Assistant créé avec succès : ' . $userEmail);
+        // } else {
+        //     Log::info('Assistant déjà existant : ' . $userEmail);
+        // }
 
         
     }
