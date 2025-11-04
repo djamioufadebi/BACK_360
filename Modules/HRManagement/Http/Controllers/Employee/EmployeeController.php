@@ -149,7 +149,7 @@ class EmployeeController extends Controller
      */
     public function show(Employee $employee)
     {
-        $employee->loadMissing(['user.roles']);
+        $employee->loadMissing(['user.roles', 'department', 'department.parent', 'department.responsible']);
         return successResponse('Employé trouvé.', new EmployeeResource($employee));
     }
 
