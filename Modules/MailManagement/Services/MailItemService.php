@@ -43,7 +43,7 @@ class MailItemService
      */
     public function sendNotification(MailItem $mail_item)
     {
-        $perm = Permission::findByName('assign_mailitems', 'web');
+        $perm = Permission::findByName('assign_mailitems', 'api');
         $ids = User::permission($perm)->pluck('id')->toArray();
 
         $usersData = User::whereIn('id', $ids)->get();
