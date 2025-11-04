@@ -49,4 +49,11 @@ return [
         'webhook_secret' => env('FEDAPAY_WEBHOOK_SECRET'),
     ],
 
+    'recaptcha' => [
+        'enabled' => env('RECAPTCHA_ENABLED', false),
+        'sitekey' => env('NOCAPTCHA_SITEKEY'),
+        'secret'  => env('NOCAPTCHA_SECRET'),
+    ],
+
+
 ];
