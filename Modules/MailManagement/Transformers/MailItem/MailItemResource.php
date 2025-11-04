@@ -60,6 +60,8 @@ class MailItemResource extends JsonResource
             'submit_date' => $this->submit_date,
             'mail_nature' => $this->whenLoaded('mailNature', fn () => MailNatureResource::make($this->whenLoaded('mailNature'))),
             'submitted_by' => UserResource::make($this->whenLoaded('submittedBy')),
+            'returned_at' => $this->returned_at,
+            'returned_by' => UserResource::make($this->whenLoaded('returnedBy')),
             'attachments' => $this->whenLoaded('attachments', fn () => MailAttachmentResource::collection($this->attachments)),
             'history_logs' => $this->whenLoaded('historyLogs', fn () => MailHistoryLogResource::collection($this->historyLogs)),
             'assignments' => $this->whenLoaded('assignments', fn () => MailAssignmentResource::collection($this->assignments)),

@@ -193,7 +193,7 @@ class MailItemController extends Controller
     {
         $validatedData = $request->validated();
         $mail_item = $this->mail_service->returnMail($mail_item, $validatedData);
-        return successResponse('Le courrier a été retourné pour validation.', new MailItemResource($mail_item));
+        return successResponse('Le courrier a été retourné.', new MailItemResource($mail_item));
     }
 
     /**

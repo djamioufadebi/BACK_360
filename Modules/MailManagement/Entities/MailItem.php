@@ -94,18 +94,12 @@ class MailItem extends Model
     }
 
 
-        public function mailNature()
+    public function mailNature()
     {
         return $this->belongsTo(MailNature::class, 'mail_nature_id');
     }
 
-
-
-
-     /**
-     * Calcule la date limite de soumission en fonction de la priorité.
-     */
-     public function calculateSubmissionDeadline(): ?Carbon
+    public function calculateSubmissionDeadline(): ?Carbon
     {
         switch ($this->priority) {
             case 'urgent':
@@ -118,7 +112,6 @@ class MailItem extends Model
                 return now()->addHours(24);
         }
     }
-
 
     public function isAssignedTo(?User $user): bool
     {
@@ -271,6 +264,12 @@ class MailItem extends Model
         return $this->belongsTo(User::class, 'updated_by');
     }
 
+
+    public function returnedBy(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'returned_by');
+    }
+
     public function submittedBy(): BelongsTo
     {
         return $this->belongsTo(User::class, 'submitted_by');
@@ -287,12 +286,6 @@ class MailItem extends Model
         return $this->morphMany(Document::class, 'target');
     }
 
-    /**
-     * Obtenir le nom de la colonne pour la résolution implicite du modèle de route.
-     * C'est la méthode clé pour le Route Model Binding par UUID.
-     *
-     * @return string
-     */
     public function getRouteKeyName(): string
     {
         return 'uuid';

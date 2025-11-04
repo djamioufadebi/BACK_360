@@ -92,7 +92,6 @@ class MailAssignmentService
 
             // Envoi de la notification de l'affectation
             $this->sendAssignmentNotifications($assignment);
-            Log::info('Assignment notification sent', $assignment->toArray());
 
             // Log the assignment action
             $this->logAssignmentCreation($assignment);
