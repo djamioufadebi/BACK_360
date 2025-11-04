@@ -39,7 +39,7 @@ class UpdateEmployeeRequest extends FormRequest
             'phone' => 'nullable|string|max:20',
             'birthday' => 'nullable',
             'email' => 'nullable|email|unique:employees,email,' . $employee_id . '|unique:users,email,' . ($this->employee->user?->id ?? ''),
-            'department_uuid' => 'required|exists:departments,uuid',
+            'department_id' => 'required|exists:departments,id',
             'matricule' => 'nullable|string|max:20|unique:employees,matricule,' . $employee_id,
             'cnss_number' => 'nullable|string|max:20|unique:employees,cnss_number,' . $employee_id,
             'ifu' => 'nullable|string|max:20|unique:employees,ifu,' . $employee_id,
