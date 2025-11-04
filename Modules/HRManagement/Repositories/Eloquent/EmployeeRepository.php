@@ -84,36 +84,51 @@ class EmployeeRepository implements EmployeeRepositoryInterface
     public function update(Employee $employee, $data): Employee
     {
         return DB::transaction(function () use ($employee, $data) {
-        $employee->update($data);
+            $employee->update($data);
 
-        // Gestion du document
-        $existingDocument = $employee->document()->first();
-            
-        if (isset($data['document_path']) && $data['document_path']) {
-            $this->document_service->updateDocument(
-                $existingDocument,  
-                $employee,      
-                $data['document_path'],  
-                'employees_pictures'  
-            );
-        } elseif ($existingDocument) {
-            // Suppression du document si aucun fichier n'est spécifié
-            $this->document_service->deleteDocument($existingDocument, 'employees_pictures');
-        }
-        return $employee->fresh(['document']);
+            // Gestion du document
+            $existingDocument = $employee->document()->first();
+
+            if (isset($data['document_path']) && $data['document_path']) {
+                $this->document_service->updateDocument(
+                    $existingDocument,
+                    $employee,
+                    $data['document_path'],
+                    'employees_pictures'
+                );
+            } elseif ($existingDocument) {
+                // Suppression du document si aucun fichier n'est spécifié
+                $this->document_service->deleteDocument($existingDocument, 'employees_pictures');
+            }
+            return $employee->fresh(['document']);
         });
     }
 
     public function delete(Employee $employee): bool
     {
         return DB::transaction(function () use ($employee) {
-            $employee->delete();
-            $employee->document()->detach();
-            if ($employee->document()->first()) {
-                $this->document_service->deleteDocument($employee->document()->first(), 'employees_pictures');
+
+            // Documents (MorphMany)
+            $documents = $employee->document()->get();
+            foreach ($documents as $doc) {
+                $this->document_service->deleteDocument($doc, 'employees_pictures');
             }
+            // $employee->document()->delete(); // si nécessaire (voir remarque ci-dessus)
+
+            // Pivots
+            $employee->groups()->detach();
+            $employee->events()->detach();
+            $employee->discussions()->detach();
+            $employee->mailAssignments()->detach();
+
+            // User (MorphOne)
+            if ($employee->user) {
+                $employee->user->delete();
+            }
+            $employee->delete();
+
             return true;
         });
     }
-    
+
 }

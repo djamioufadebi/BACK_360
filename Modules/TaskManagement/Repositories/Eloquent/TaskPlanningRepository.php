@@ -19,8 +19,25 @@ use Modules\TaskManagement\Repositories\Contracts\TaskPlanningInterface;
 class TaskPlanningRepository implements TaskPlanningInterface
 {
     use DynamicQueryTrait;
+    
+    public function getAllPlannings(Request $request): AnonymousResourceCollection
+    {
+        $user = Auth::user();
+        $loggedInUserId = $user->id;
 
+        //tous les plannings et leurs sections et leurs tâches
+        $query = TaskPlanning::with([
+            'sections', 
+            //uniquement les tâches assignées au user connecté et uniquement les taches parentes parent_id = null
+            'sections.tasks' => function ($query) use ($user) {
+                $query->whereNull('parent_id');
+            },
+            'sections.tasks.assignees', 
+            'sections.tasks.comments'
+        ]);
 
+        return TaskPlanningResource::collection($query->get());
+    }
 
     public function all(Request $request): AnonymousResourceCollection
     {

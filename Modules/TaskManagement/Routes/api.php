@@ -22,8 +22,11 @@ use Modules\TaskManagement\Http\Controllers\TaskPlanningController;
 
 Route::prefix('v1')->middleware('auth:api')->group(function () {
 
-    //tasks
+    //all tasks
     Route::get('all-tasks', [TaskController::class, 'getAllTasks']);
+
+    //all plannings
+    Route::get('all-plannings', [TaskPlanningController::class, 'getAllPlannings']);
 
     Route::apiResource('plannings', TaskPlanningController::class);
     

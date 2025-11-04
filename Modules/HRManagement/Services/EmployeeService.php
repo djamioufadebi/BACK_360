@@ -26,7 +26,7 @@ class EmployeeService
 
             // Si system_access est true, créer un utilisateur associé
             if ($data['system_access']) {
-                    $temp_pwd = Str::random(8); 
+                $temp_pwd = Str::random(8);
                 $user = User::create([
                     'last_name' => $data['last_name'],
                     'first_name' => $data['first_name'],
@@ -39,7 +39,6 @@ class EmployeeService
                 ]);
                 // Synchroniser les rôles si nécessaire
                 $user->syncRoles($data['roles']);
-                
             }
 
             return [
@@ -81,9 +80,7 @@ class EmployeeService
                     ]);
 
                     // Synchroniser les rôles
-                    $user->syncRoles($data['roles']); 
-
-                  
+                    $user->syncRoles($data['roles']);
                 }
             } elseif (!$newSystemAccess && $currentSystemAccess) {
                 // Passer de 1 à 0 : supprimer ou désactiver l'utilisateur
@@ -108,13 +105,28 @@ class EmployeeService
     public function deleteEmployee(Employee $employee)
     {
         return DB::transaction(function () use ($employee) {
+
+            // 1) Documents (MorphMany) : PAS detach() -> supprimer proprement
+            $documents = $employee->document()->get();
+            foreach ($documents as $doc) {
+                // Si ton service supprime le fichier + la ligne en base :
+                $this->document_service->deleteDocument($doc, 'employees_pictures');
+            }
+            // Si deleteDocument ne supprime QUE le fichier, décommente la ligne suivante :
+            // $employee->document()->delete();
+
+            // 2) Relations pivot : detach()
+            $employee->groups()->detach();
+            $employee->events()->detach();
+            $employee->discussions()->detach();
+            $employee->mailAssignments()->detach();
+
+            // 3) User associé (MorphOne)
             if ($employee->user) {
-                $employee->document()->detach();
-                if ($employee->document()->first()) {
-                    $this->document_service->deleteDocument($employee->document()->first(), 'employees_pictures');
-                }
                 $employee->user->delete();
             }
+
+            // 4) Enfin, supprimer l'employé
             return $employee->delete();
         });
     }
@@ -123,7 +135,7 @@ class EmployeeService
     public function markAsResponsible(Employee $employee)
     {
         return DB::transaction(function () use ($employee) {
-           
+
             $status = !$employee->is_responsible;
             //mettre à jour le département
             $employee->department->update([
@@ -138,5 +150,4 @@ class EmployeeService
             return $employee;
         });
     }
-
 }
