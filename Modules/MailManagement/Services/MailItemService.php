@@ -5,18 +5,16 @@ namespace Modules\MailManagement\Services;
 use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
-use App\Helpers\ReferenceCodeHelper;
 use Illuminate\Support\Facades\Mail;
 use Modules\HRManagement\Entities\Employee;
 use Modules\MailManagement\Entities\Contact;
 use Modules\MailManagement\Entities\MailItem;
 use Modules\MailManagement\Enums\MailActionType;
-use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Modules\MailManagement\Services\MailHistoryLogService;
 use Modules\MailManagement\Emails\MailSubmittedNotification;
 use Modules\MailManagement\Repositories\Eloquent\MailItemRepository;
 use Modules\MailManagement\Repositories\Eloquent\MailAssignmentRepository;
-use Spatie\Permission\Contracts\Permission;
+use Spatie\Permission\Models\Permission;
 
 use function App\Helpers\generate_document_notation;
 
