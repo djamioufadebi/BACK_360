@@ -32,55 +32,6 @@ class MailTreatmentService
         return $this->mail_treatment_repository->all($request, $mail_item);
     }
 
-    // public function storeTreatment(MailItem $mail_item, array $data)
-    // {
-    //     return DB::transaction(function () use ($mail_item, $data) {
-
-    //         $data['mail_item_id'] = $mail_item->id;
-    //         $treatment = $this->mail_treatment_repository->create($data);
-
-    //         // Gérer les pièces jointes si elles existent
-    //         $attachmentCount = 0;
-    //         if (isset($data['attachments']) && !empty($data['attachments'])) {
-    //             Log::info("Tu es ici");
-    //             foreach ($data['attachments'] as $file) {
-    //                 Log::info('Tu es ici aussi' . $file);
-    //                 $document = $this->document_service->createDocument($treatment, $file, 'mail_treatment_attachments');
-    //                 if ($document) {
-    //                     MailTreatmentAttachment::create([
-    //                         'mail_treatment_id' => $treatment->id,
-    //                         'file_path' => $document->document_path,
-    //                         'file_name' => $document->document_title,
-    //                         'file_size' => $document->document_size,
-    //                         'file_type' => $document->document_type,
-    //                     ]);
-    //                 }
-    //                 $attachmentCount++;
-    //             }
-    //         }
-
-    //         // Mettre à jour le statut du courrier en cours de traitement dès que le premier traitement est ajouté
-    //         $mail_item->update([
-    //             'status' => 'in_progress',
-    //         ]);
-
-
-    //         // Logger cette action dans l'historique global du courrier
-    //         $this->history_log_service->logAction(
-    //             $mail_item,
-    //             MailActionType::TREATMENT_STORED->value,
-    //             [
-    //                 'treatment_id' => $treatment->id,
-    //                 'mail_item_id' => $mail_item->id,
-    //                 'attachments_added' => $attachmentCount,
-    //             ],
-    //             "Nouveau traitement ajouté par " . auth()->user()->first_name . " avec {$attachmentCount} pièce(s) jointe(s)."
-    //         );
-
-    //         return $treatment->load('assignment', 'attachments', 'creator');
-    //     });
-    // }
-
     public function storeTreatment(MailItem $mail_item, array $data)
     {
         return DB::transaction(function () use ($mail_item, $data) {
