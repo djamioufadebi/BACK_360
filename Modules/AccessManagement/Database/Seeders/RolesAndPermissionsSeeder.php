@@ -185,23 +185,23 @@ class RolesAndPermissionsSeeder extends Seeder
             }
 
             $roleAdmin = Role::firstOrCreate(['name' => 'admin', 'guard_name' => 'api'], ['label' => 'Administrateur']);
-            $roleAssistant = Role::firstOrCreate(['name' => 'assistant', 'guard_name' => 'api'], ['label' => 'Assistant']);
+           // $roleAssistant = Role::firstOrCreate(['name' => 'assistant', 'guard_name' => 'api'], ['label' => 'Assistant']);
 
             $roleAdmin->givePermissionTo(Permission::pluck('name')->all());
-            $roleAssistant->givePermissionTo([
-                'view_module_mailitems',
-                'view_module_administrative',
-                'view_module_tasks',
-                'view_module_stocks',
-                'view_module_parc',
-                'view_module_invoice',
-                'create_mailitems',
-                'edit_mailitems',
-                'delete_mailitems',
-                'view_mailitems',
-                'create_tasks',
-                'setting',
-            ]);
+            // $roleAssistant->givePermissionTo([
+            //     'view_module_mailitems',
+            //     'view_module_administrative',
+            //     'view_module_tasks',
+            //     'view_module_stocks',
+            //     'view_module_parc',
+            //     'view_module_invoice',
+            //     'create_mailitems',
+            //     'edit_mailitems',
+            //     'delete_mailitems',
+            //     'view_mailitems',
+            //     'create_tasks',
+            //     'setting',
+            // ]);
 
             Log::info('Rôles et permissions chargés avec succès');
             DB::commit();
