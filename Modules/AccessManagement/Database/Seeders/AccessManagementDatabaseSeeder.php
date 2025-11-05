@@ -27,8 +27,8 @@ class AccessManagementDatabaseSeeder extends Seeder
             AdminSeeder::class,
             DepartmentSeedeerTableSeeder::class,
             // EmployeeSeedeerTableSeeder::class,
-           // GroupSeedeerTableSeeder::class,
-             //PresidentSeederTableSeeder::class,
+            // GroupSeedeerTableSeeder::class,
+            //PresidentSeederTableSeeder::class,
             // PresidentSeederTableSeeder2::class,
         ]);
 
