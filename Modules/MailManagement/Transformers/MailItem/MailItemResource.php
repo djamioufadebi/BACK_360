@@ -13,6 +13,7 @@ use Modules\MailManagement\Transformers\MailNatureResource;
 use Modules\MailManagement\Transformers\MailTreatmentResource;
 use Modules\HRManagement\Transformers\Employee\EmployeeResource;
 use Modules\MailManagement\Transformers\Contact\ContactResource;
+use Modules\MailManagement\Services\MailProcessingMetricsService;
 use Modules\MailManagement\Transformers\MailAssignment\MailAssignmentResource;
 use Modules\MailManagement\Transformers\MailAttachment\MailAttachmentResource;
 use Modules\MailManagement\Transformers\MailHistoryLog\MailHistoryLogResource;
@@ -32,6 +33,9 @@ class MailItemResource extends JsonResource
         $can_treat = $this->canBeTreatedBy($user);
         $can_return = $this->canReturnForCorrection($user);
         $can_close = $this->canBeClosedBy($user);
+
+        $metricsSrv = app(MailProcessingMetricsService::class);
+        $metrics = $metricsSrv->compute($this->resource, $this->whenLoaded('historyLogs') ? $this->historyLogs : null);
         return [
             'uuid' => $this->uuid,
             'subject' => $this->subject,
@@ -66,6 +70,13 @@ class MailItemResource extends JsonResource
             'history_logs' => $this->whenLoaded('historyLogs', fn () => MailHistoryLogResource::collection($this->historyLogs)),
             'assignments' => $this->whenLoaded('assignments', fn () => MailAssignmentResource::collection($this->assignments)),
             'treatments' => $this->whenLoaded('treatments', fn () => MailTreatmentResource::collection($this->treatments)),
+
+            // --- NEW: fenêtre & durée de traitement calculées depuis l’historique
+            'processing_started_at'       => $metrics['processing_started_at'],
+            'processing_completed_at'     => $metrics['processing_completed_at'],
+            'processing_duration_seconds' => $metrics['processing_duration_seconds'],
+            'processing_duration_human'   => $metrics['processing_duration_human'],
+
             'created_by' => new UserResource($this->whenLoaded('creator')),
             'updated_by' => new UserResource($this->whenLoaded('editor')),
             'created_at' => $this->created_at?->format('Y-m-d H:i:s'),
