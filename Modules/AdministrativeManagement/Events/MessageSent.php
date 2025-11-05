@@ -15,11 +15,12 @@ class MessageSent implements ShouldBroadcastNow
     public function __construct(
         public Discussion $discussion,
         public Message $message
-    ) {}
+    ) {
+        $this->message->loadMissing('sender');
+    }
 
     public function broadcastOn(): array
     {
-        // Canal présence basé sur l’UUID de la discussion
         return [new PresenceChannel('discussions.'.$this->discussion->uuid)];
     }
 
@@ -30,21 +31,20 @@ class MessageSent implements ShouldBroadcastNow
 
     public function broadcastWith(): array
     {
-        // Payload minimal; adapte si tu veux l’employee, pièces jointes, etc.
         return [
             'message' => [
-                'uuid'       => $this->message->uuid,
-                'content'    => $this->message->content,
-                'sender' => [
+                'uuid'    => $this->message->uuid,
+                'content' => $this->message->content,
+                'sender'  => [
+                    'id'         => $this->message->sender->id,
                     'first_name' => $this->message->sender->first_name,
-                    'last_name' => $this->message->sender->last_name,
-                    'email' => $this->message->sender->email,
-             ],
-                'sent_at'    => optional($this->message->sent_at)?->toISOString(),
+                    'last_name'  => $this->message->sender->last_name,
+                ],
+                'sent_at' => optional($this->message->sent_at)?->toISOString(),
             ],
             'discussion' => [
-                'uuid' => $this->discussion->uuid,
-                'title'=> $this->discussion->title,
+                'uuid'  => $this->discussion->uuid,
+                'title' => $this->discussion->title,
             ],
         ];
     }
