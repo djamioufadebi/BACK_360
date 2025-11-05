@@ -11,6 +11,7 @@ use Modules\AccessManagement\Services\AuthService;
 use Modules\AccessManagement\Transformers\UserResource;
 use Modules\AccessManagement\Http\Requests\Auth\LoginRequest;
 use Modules\AccessManagement\Repositories\Eloquent\UserRepository;
+use Modules\AccessManagement\Services\AuthActivityLogger;
 
 /**
  * @group Authentification
@@ -26,9 +27,13 @@ class AuthController extends Controller
      * @param  mixed $auth_service
      * @return void
      */
-    public function __construct(private AuthService $auth_service, protected UserRepository $user_repository) {}
+    public function __construct(
+        private AuthService $auth_service,
+        protected UserRepository $user_repository,
+        protected AuthActivityLogger $auth_activity_logger
+    ) {}
 
-     /**
+    /**
      * Authentifier un utilisateur
      *
      * Authentifie un utilisateur et retourne un token d'accès JWT.
@@ -75,7 +80,10 @@ class AuthController extends Controller
             $token = $this->auth_service->generateAccessToken($request);
 
             $user = $this->user_repository->getUserByUuid($authenticatedUser->uuid)->loadMissing('roles', 'permissions');
-            Log::info($user);
+            $this->auth_activity_logger->loginSuccess($user, $request, [
+                'token_type' => $token['token_type'] ?? null,
+                'expires_in' => $token['expires_in'] ?? null,
+            ]);
             Log::info('Connexion réussie pour ' . $request->email);
 
             $data = [
@@ -156,27 +164,29 @@ class AuthController extends Controller
         displayLog('info', 'Tentative de déconnexion pour ' . $request->email);
 
         try {
-
-            // Vérifie si un utilisateur est authentifié
             if (Auth::guard('api')->check()) {
-                // Récupère l'utilisateur authentifié via Passport
                 $user = $request->user();
-                // Révoque le token d'accès actuel
-                $user->currentAccessToken()->delete();
-                successResponse('Déconnexion réussie pour ' . $request->email);
+
+                // Récupère le token AVANT suppression
+                $token = $user->currentAccessToken();
+
+                if ($token) {
+                    $token->delete();
+                }
+
+                Log::info('Token d\'accès révoqué pour ' . $user->email);
+
+                $this->auth_activity_logger->logout($user, $request);
+
+                Log::info('Déconnexion réussie pour ' . $request->email);
+                return successResponse('Déconnexion réussie');
             } else {
-                unauthorizedResponse('Cet utilisateur ' . $request->email . 'n\'est pas authentifié.');
+                return unauthorizedResponse('Cet utilisateur ' . $request->email . ' n\'est pas authentifié.');
             }
-
-            displayLog('info', 'Déconnexion réussie pour ' . $request->email);
-
-            return response()->json(['message' => 'Déconnexion réussie.'])->withoutCookie('access_token');
         } catch (\Throwable $e) {
-            displayLog('error', 'Erreur de déconnexion ' . $request->email, $e->getMessage());
+            Log::error('Erreur de déconnexion ' . $request->email . ': ' . $e->getMessage());
 
-            serverErrorResponse(config('constants.general_error_message'));
+            return serverErrorResponse(config('constants.general_error_message'));
         }
-
     }
-
 }

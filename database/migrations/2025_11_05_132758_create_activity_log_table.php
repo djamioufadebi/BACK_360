@@ -22,11 +22,11 @@ class CreateActivityLogTable extends Migration
             $table->text('description');
 
             // Morphs (PostgreSQL accepte bigint + text)
-            $table->unsignedBigInteger('subject_id')->nullable();
+            $table->string('subject_id')->nullable();
             $table->string('subject_type')->nullable();
             $table->index(['subject_id', 'subject_type']);
 
-            $table->unsignedBigInteger('causer_id')->nullable();
+            $table->string('causer_id')->nullable();
             $table->string('causer_type')->nullable();
 
             // JSONB pour PostgreSQL
