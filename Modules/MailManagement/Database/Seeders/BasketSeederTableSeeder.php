@@ -20,7 +20,7 @@ class BasketSeederTableSeeder extends Seeder
         Model::unguard();
         $system = [
             [
-                'code'=>'all_indexed',
+                'code'=>'indexed',
                 'label'=>'Tous les courriers',
                 'scope'=>'both',
                 'filter_json'=>[

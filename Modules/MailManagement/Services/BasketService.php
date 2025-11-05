@@ -426,11 +426,7 @@ class BasketService
             ->pluck('id')
             ->all();
     }
-
-    /**
-     * Remplace les paramètres nommés par des ? et fournit les bindings sécurisés.
-     * Paramètres supportés: :current_user_id, :current_employee_id, :current_department_id
-     */
+    
     protected function prepareSqlWithBindings(string $sql, User $user): array
     {
         $map = [
@@ -450,8 +446,6 @@ class BasketService
         }
         return [$prepared, $bindings];
     }
-
-    // ----- VISIBILITY -----
 
     protected function queryVisibleBaskets(User $user, bool $onlyFavorites = false)
     {
