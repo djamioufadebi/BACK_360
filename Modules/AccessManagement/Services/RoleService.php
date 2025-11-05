@@ -53,9 +53,7 @@ class RoleService
     {
         $name = Str::slug($role['label']);
         if (Role::where('name', $name)->exists()) {
-            throw ValidationException::withMessages([
-                'name' => ['Un rôle avec existe déjà avec ce nom.'],
-            ]);
+            throw new ValidationException('Un rôle avec ce nom existe déjà.');
         }
         $role['name'] = $name;
         $role = $this->role_repository->createRole($role);
@@ -70,61 +68,45 @@ class RoleService
     /**
      * updateRole
      *
-     * @param  mixed $role_id
-     * @param  mixed $new_data
-     * @param  mixed $permissions
+     * @param  int $role_id
+     * @param  array $new_data
+     * @param  array $permissions
      * @return Role
      */
     public function updateRole($role_id, $new_data, $permissions = []): Role
     {
-        DB::beginTransaction();
-
-        try {
-            // Récupérer le rôle existant
+        return DB::transaction(function () use ($role_id, $new_data, $permissions) {
             $role = $this->findRoleById($role_id);
-            Log::info('Rôle trouvé pour mise à jour: ' . $role->id);
-
-            // Gérer le label et le name de manière conditionnelle
             $updateData = [];
-            if (isset($new_data['label']) && !empty($new_data['label'])) {
+            if (!empty($new_data['label'])) {
                 $newLabel = $new_data['label'];
                 $newName = Str::slug($newLabel);
-                // Vérifier l'existence d'un autre rôle avec le même name, sauf le rôle actuel
-                if ($newName !== $role->name && Role::where('name', $newName)->where('id', '!=', $role->id)->exists()) {
-                    throw ValidationException::withMessages([
-                        'name' => ['Un rôle avec ce nom existe déjà.'],
-                    ]);
+
+                if (
+                    $newName !== $role->name &&
+                    Role::where('name', $newName)
+                    ->where('id', '!=', $role->id)
+                    ->exists()
+                ) {
+                    throw new ValidationException('Un rôle avec ce nom existe déjà.');    
                 }
+
+                $updateData['label'] = $newLabel;
                 $updateData['name'] = $newName;
-            } else {
-                $updateData['name'] = $role->name; // Conserver le name existant
             }
 
-            // Ajouter guard_name si fourni
             if (isset($new_data['guard_name'])) {
                 $updateData['guard_name'] = $new_data['guard_name'];
             }
 
-            // Mettre à jour le rôle
             $updatedRole = $this->role_repository->updateRole($role->id, $updateData);
 
-            // Ajouter les nouvelles permissions sans remplacer les existantes
-            if (!empty($permissions)) {
-                $existingPermissions = $role->permissions->pluck('name')->toArray();
-                $newPermissions = array_diff($permissions, $existingPermissions);
-                if (!empty($newPermissions)) {
-                    $updatedRole->givePermissionTo($newPermissions);
-                }
-            }
+            $updatedRole->syncPermissions($permissions ?? []);
 
-            DB::commit();
             return $updatedRole->load('permissions');
-        } catch (\Exception $e) {
-            DB::rollBack();
-            Log::error('Erreur lors de la mise à jour du rôle: ' . $e->getMessage());
-            throw $e;
-        }
+        });
     }
+
 
 
     /**
