@@ -23,6 +23,7 @@ class AccessManagementDatabaseSeeder extends Seeder
 
         $this->call([
             RolesAndPermissionsSeeder::class,
+            AuditPermissionTableSeeder::class,
             AdminSeeder::class,
             DepartmentSeedeerTableSeeder::class,
             // EmployeeSeedeerTableSeeder::class,

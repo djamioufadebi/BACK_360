@@ -10,5 +10,6 @@
     "ClientManagement": true,
     "ArchivingManagement": true,
     "TaskManagement": true,
-    "DashboardManagement": true
+    "DashboardManagement": true,
+    "Audit": true
 }
