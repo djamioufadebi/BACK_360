@@ -2,96 +2,127 @@
 
 namespace Modules\DashboardManagement\Providers;
 
-use App\Models\User;
 use Carbon\Carbon;
+use App\Models\User;
 use Modules\MailManagement\Entities\MailItem;
 use Modules\DashboardManagement\Repositories\Contracts\DashboardStatsProviderInterface;
+use Modules\MailManagement\Enums\MailStatus;
+use Modules\MailManagement\Enums\MailItemType;
 
 class MailStatsProvider implements DashboardStatsProviderInterface
 {
-    public function key(): string
-    {
-        return 'mails';
-    }
-
-    public function supports(User $user): bool
-    {
-        return (bool) $user;
-    }
+    public function key(): string { return 'mails'; }
+    public function supports(User $user): bool { return (bool) $user; }
 
     public function stats(User $user, array $options = []): array
     {
-        $limit = (int) config('dashboard.latest_limit', 5);
-        $now   = Carbon::now();
-
-        // l'employé rattaché à l'utilisateur (peut être null)
+        $now        = Carbon::now();
         $employeeId = optional($user->target)->id;
 
-        // Visibilité : créés par l'utilisateur OU assignés à l'employé OU
-        // départements dont l'employé est responsable (via assignments)
         $base = MailItem::query()->where(function ($q) use ($user, $employeeId) {
             $q->where('created_by', $user->id);
 
             if ($employeeId) {
-                $q->orWhereHas('assignments.employees', function ($a) use ($employeeId) {
-                    $a->where('employees.id', $employeeId);
-                })
-                ->orWhereHas('assignments.departments', function ($d) use ($employeeId) {
-                    $d->where('departments.responsible_id', $employeeId);
-                });
+                $q->orWhereHas('assignments.employees', fn($a) => $a->whereKey($employeeId))
+                  ->orWhereHas('assignments.departments', fn($d) => $d->where('departments.responsible_id', $employeeId))
+                  ->orWhereHas('assignments.groups', function ($g) use ($employeeId) {
+                      $g->whereHas('employees', fn($e) => $e->whereKey($employeeId));
+                  });
             }
         });
 
-        $total      = (clone $base)->count();
-        $completed  = (clone $base)->where('status', 'completed')->count();
-        $inProgress = (clone $base)->where('status', 'in_progress')->count();
+        $overdueScope = function ($qa) use ($now) {
+            $qa->where('status', '!=', 'completed')
+               ->whereNotNull('deadline')
+               ->where('deadline', '<', $now);
+        };
 
-        // "A traiter" = états d’attente / file d’entrée (ajuste si besoin)
-        $toProcess  = (clone $base)->whereIn('status', [
-            'indexed','submitted','pending_validation','assigned'
-        ])->count();
+        $total = (clone $base)->count();
 
-        // "En retard" = au moins UNE assignment non terminée dont la deadline est passée
-        $overdue = (clone $base)
-            ->where('status', '!=', 'completed')
-            ->whereHas('assignments', function ($qa) use ($now) {
-                $qa->where('status', '!=', 'completed')
-                   ->whereNotNull('deadline')
-                   ->where('deadline', '<', $now);
-            })
+        $byStatus = (clone $base)
+            ->selectRaw('status, COUNT(*) as c')
+            ->groupBy('status')
+            ->pluck('c', 'status');
+
+        $indexe   = $total;
+        $soumis   = (int) ($byStatus['submitted'] ?? 0);
+        $assigne  = (int) ($byStatus['assigned']  ?? 0);
+        $termines = (int) ($byStatus['completed'] ?? 0);
+
+        // Catégories dérivées
+        $entryStatuses = ['indexed', 'submitted', 'pending_validation', 'assigned'];
+
+        $aTraiter = (clone $base)
+            ->whereIn('status', $entryStatuses)
+            ->whereDoesntHave('assignments', $overdueScope)
             ->count();
 
-        $latest = (clone $base)
-            ->select(['uuid','subject','status','date_received','created_at'])
-            ->orderByDesc('created_at')
-            ->limit($limit)
-            ->get()
-            ->map(fn ($m) => [
+        $enCours = (clone $base)
+            ->where('status', 'in_progress')
+            ->whereDoesntHave('assignments', $overdueScope)
+            ->count();
+
+        $enRetard = (clone $base)
+            ->where('status', '!=', 'completed')
+            ->whereHas('assignments', $overdueScope)
+            ->count();
+
+        // Items (liste ou pagination)
+        $selectCols = ['uuid','subject','status','mail_type','mail_date','date_received','created_at'];
+        $paginate   = (bool)($options['paginate'] ?? false);
+
+        if ($paginate) {
+            $perPage   = (int)($options['per_page'] ?? 25);
+            $page      = (int)($options['page'] ?? 1);
+            $paginator = (clone $base)->select($selectCols)->orderByDesc('created_at')
+                ->paginate($perPage, ['*'], 'page', $page);
+
+            $items = collect($paginator->items())->map(fn($m) => [
                 'uuid'          => $m->uuid,
                 'subject'       => $m->subject,
-                'status'        => $m->status,
+                'status'        => method_exists(MailStatus::class, 'getLabel') ? MailStatus::getLabel($m->status) : $m->status,
+                'mail_type'     => method_exists(MailItemType::class, 'getLabel') ? MailItemType::getLabel($m->mail_type) : $m->mail_type,
+                'mail_date'     => optional($m->mail_date)->toDateTimeString(),
                 'date_received' => optional($m->date_received)->toDateTimeString(),
                 'created_at'    => optional($m->created_at)->toDateTimeString(),
-            ])
-            ->all();
+            ])->all();
 
-        // Ordre demandé par le front (camembert "Courriers")
-        $chartLabels = ['Terminés','En cours','En retard','A traiter'];
-        $chartSeries = [$completed, $inProgress, $overdue, $toProcess];
+            $meta = [
+                'pagination' => [
+                    'total'        => $paginator->total(),
+                    'per_page'     => $paginator->perPage(),
+                    'current_page' => $paginator->currentPage(),
+                    'last_page'    => $paginator->lastPage(),
+                ],
+            ];
+        } else {
+            $items = (clone $base)->select($selectCols)->orderByDesc('created_at')->get()
+                ->map(fn($m) => [
+                    'uuid'          => $m->uuid,
+                    'subject'       => $m->subject,
+                    'status'        => method_exists(MailStatus::class, 'getLabel') ? MailStatus::getLabel($m->status) : $m->status,
+                    'mail_type'     => method_exists(MailItemType::class, 'getLabel') ? MailItemType::getLabel($m->mail_type) : $m->mail_type,
+                    'mail_date'     => optional($m->mail_date)->toDateTimeString(),
+                    'date_received' => optional($m->date_received)->toDateTimeString(),
+                    'created_at'    => optional($m->created_at)->toDateTimeString(),
+                ])->all();
+
+            $meta = [];
+        }
 
         return [
             'counts' => [
-                'total'       => $total,
-                'completed'   => $completed,
-                'in_progress' => $inProgress,
-                'overdue'     => $overdue,
-                'to_process'  => $toProcess,
+                'indexe'                 => $indexe,  
+                'soumis'                 => $soumis,
+                'assigne'                => $assigne,
+                'a_traiter'              => $aTraiter,
+                'en_cours_de_traitement' => $enCours,
+                'en_retard'              => $enRetard,
+                'termines'               => $termines,
+                'total'                  => $total,  
             ],
-            'chart' => [
-                'labels' => $chartLabels,
-                'series' => $chartSeries,
-            ],
-            'latest' => $latest,
+            'items' => $items,
+            'meta'  => $meta,
         ];
     }
 }

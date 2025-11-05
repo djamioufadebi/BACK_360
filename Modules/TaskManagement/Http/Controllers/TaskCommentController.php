@@ -36,10 +36,10 @@ class TaskCommentController extends Controller
      *     ]
      * }
      */
-    public function index()
+    public function index(Task $task, Request $request)
     {
-        $comments = $this->commentService->getAllComments(request());
-        return successResponse('Liste des commentaires', CommentListResource::collection($comments));
+        $commentsResource = $this->commentService->getAllComments($task, $request);
+        return successResponse('Liste des commentaires', $commentsResource);
     }
 
     /**
@@ -59,34 +59,12 @@ class TaskCommentController extends Controller
      *     }
      * }
      */
-    public function store(StoreCommentRequest $request, Task $task)
+    public function store(Task $task, StoreCommentRequest $request)
     {
         $comment = $this->commentService->createComment($task, $request->validated());
         return createdResponse('Commentaire créé avec succès', new CommentResource($comment));
     }
 
-    // /**
-    //  * @group Administration - Commentaires
-    //  *
-    //  * Obtenir un commentaire
-    //  *
-    //  * Récupère un commentaire par son uuid.
-    //  *
-    //  * @authenticated
-    //  * @queryParam uuid le uuid du commentaire. Example: "550e8400-e29b-41d4-a716-446655440000"
-    //  * @response 200 scenario=success {
-    //  *     "data": {
-    //  *         "id": 1,
-    //  *         "content": "Contenu du commentaire",
-    //  *         ...
-    //  *     }
-    //  * }
-    //  */
-    // public function show(Comment $comment)
-    // {
-    //     $comment = $this->commentService->getCommentById($comment->id);
-    //     return successResponse('Commentaire récupéré avec succès', new CommentResource($comment));
-    // }
 
     /**
      * @group Administration - Commentaires
@@ -105,7 +83,7 @@ class TaskCommentController extends Controller
      *     }
      * }
      */
-    public function update(UpdateCommentRequest $request, Task $task, Comment $comment)
+    public function update(Task $task, UpdateCommentRequest $request, Comment $comment)
     {
         $comment = $this->commentService->updateComment($task, $comment, $request->validated());
         return successResponse('Commentaire mis à jour avec succès', new CommentResource($comment));

@@ -29,7 +29,7 @@ class TaskCommentService
         if ($comment->commentable_id !== $task->id) {
             throw new BusinessRuleException('Ce commentaire n\'appartient pas à la tâche spécifiée.');
        }
-        $comment = $this->commentRepository->update($comment, $data);
+        $comment = $this->commentRepository->update($task, $comment, $data);
         return $comment;
     }
 
@@ -38,7 +38,7 @@ class TaskCommentService
         if ($comment->commentable_id !== $task->id) {
             throw new BusinessRuleException('Ce commentaire n\'appartient pas à la tâche spécifiée.');
         }
-        return $this->commentRepository->delete($comment);
+        return $this->commentRepository->delete($task, $comment);
     }
 
     public function getCommentByUuid(string $uuid): Comment
@@ -51,8 +51,8 @@ class TaskCommentService
         return $this->commentRepository->findById($id);
     }
 
-    public function getAllComments(Request $request): AnonymousResourceCollection
+    public function getAllComments(Task $task, Request $request): AnonymousResourceCollection
     {
-        return $this->commentRepository->getAll($request);
+        return $this->commentRepository->getAll($task, $request);
     }
 }

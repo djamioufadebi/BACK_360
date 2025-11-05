@@ -21,7 +21,7 @@ class StoreCommentRequest extends FormRequest
     public function messages(): array
     {
         return [
-            'body.required' => 'Le champ body est obligatoire.',
+            'body.required' => 'Le commentaire est obligatoire.',
         ];
     }
 }
