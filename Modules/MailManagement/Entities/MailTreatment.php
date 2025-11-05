@@ -79,5 +79,7 @@ class MailTreatment extends Model
     {
         return 'uuid';
     }
+
+    
     
 }

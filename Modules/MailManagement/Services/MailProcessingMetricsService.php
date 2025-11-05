@@ -35,6 +35,7 @@ class MailProcessingMetricsService
 
         $durationSeconds = ($start && $end) ? $start->diffInSeconds($end) : null;
 
+        //return metrics
         return [
             'processing_started_at'        => $start?->toDateTimeString(),
             'processing_completed_at'      => $end?->toDateTimeString(),
