@@ -235,17 +235,10 @@ class TaskRepository implements TaskRepositoryInterface
         return TaskListResource::collection($tasks);
     }
 
-
     // Définir tous les statuts possibles pour les tâches
     protected array $allTaskStatuses = ['assigned', 'pending', 'in_progress', 'completed', 'overdue', 'archived', 'cancelled'];
 
-    /**
-     * Récupère des statistiques et la liste des dernières tâches.
-     * Les statistiques et tâches sont filtrées en fonction des permissions de l'utilisateur connecté.
-     *
-     * @param array $filters Filtres optionnels (e.g., department_id, planning_id)
-     * @return array
-     */
+    
     public function getTasksStatisticsAndLatest(array $filters = []): array
     {
         $user = Auth::user();
@@ -409,4 +402,5 @@ class TaskRepository implements TaskRepositoryInterface
 
         return $response;
     }
+
 }
