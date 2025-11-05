@@ -51,6 +51,7 @@ class ActivityResource extends JsonResource
         $map = [
             'Product' => 'Produit',
             'MailItem' => 'Courrier',
+            'Basket' => 'Bannette',
             'Task' => 'Tâche',
             'ServiceNote' => 'Note de service',
             'Event' => 'Événement',
