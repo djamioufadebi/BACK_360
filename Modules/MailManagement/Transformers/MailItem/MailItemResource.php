@@ -42,6 +42,7 @@ class MailItemResource extends JsonResource
             'reference_code' => $this->reference_code,
             'internal_reference' => $this->internal_reference,  
             'mail_type' => MailItemType::getLabel($this->mail_type),
+            'in_response_to_mail_id' => $this->in_response_to_mail_id,
             'in_response_to' => $this->whenLoaded('inResponseTo', function () {
                 return [
                     'uuid'      => $this->inResponseTo?->uuid,

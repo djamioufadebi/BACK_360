@@ -53,6 +53,7 @@ class MailItem extends Model
         'year',
         'decision',
         'number',
+        'send_at',
         'created_by',
         'updated_by',
         'in_response_to_mail_id'
@@ -62,6 +63,7 @@ class MailItem extends Model
         'date_sent' => 'datetime',
         'date_received' => 'datetime',
         'mail_date' => 'datetime',
+        'send_at' => 'datetime',
         'created_at' => 'datetime',
         'updated_at' => 'datetime',
         'submission_deadline' => 'datetime',
@@ -79,6 +81,10 @@ class MailItem extends Model
         // On écoute l'événement 'creating'
         static::creating(function ($mailItem) {
             // Avant de sauvegarder, on calcule et on assigne la deadline de soumission.
+            $mailItem->submission_deadline = $mailItem->calculateSubmissionDeadline();
+        });
+
+        static::updating(function ($mailItem) {
             $mailItem->submission_deadline = $mailItem->calculateSubmissionDeadline();
         });
     }

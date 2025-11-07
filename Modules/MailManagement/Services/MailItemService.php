@@ -303,6 +303,7 @@ class MailItemService
                 'reference_code' => $reference_code,
                 'status' => 'sent',
                 'date_sent' => now(),
+                'send_at' => now(),
             ]);
 
             $this->history_log_service->logAction(
@@ -316,7 +317,8 @@ class MailItemService
             $mail_item->update([
                 'reference_code' => $reference_code,
                 'date_sent' => null,
-                'status' => 'draft',
+                'send_at' => null,
+                'status' => 'completed',
             ]);
             $this->history_log_service->logAction(
                 $mail_item,
