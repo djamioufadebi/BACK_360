@@ -5,6 +5,7 @@ namespace Modules\MailManagement\Http\Requests\MailItem;
 use Illuminate\Validation\Rule;
 use Illuminate\Foundation\Http\FormRequest;
 use Modules\MailManagement\Entities\Contact;
+use Modules\MailManagement\Entities\MailItem;
 use Modules\MailManagement\Entities\MailNature;
 use Modules\MailManagement\Support\DocumentTypes;
 
@@ -47,6 +48,13 @@ class UpdateMailRequest extends FormRequest
                 'mail_nature_id' => $mailNatureModel ? $mailNatureModel->id : null,
             ]);
         }
+
+        if ($this->has('in_response_to_uuid')) {
+            $inResponseToModel = MailItem::where('uuid', $this->in_response_to_uuid)->first();
+            $this->merge([
+                'in_response_to_mail_id' => $inResponseToModel ? $inResponseToModel->id : null,
+            ]);
+        }
     
     }
 
@@ -69,6 +77,7 @@ class UpdateMailRequest extends FormRequest
             'sender_id' => 'nullable|exists:contacts,id',
             'recipient_id' => 'nullable|exists:contacts,id',
             'mail_nature_id' => 'nullable|exists:mail_natures,id',
+            'in_response_to_mail_id' => 'nullable|exists:mail_items,id',
             'date_sent' => 'nullable',
             'mail_date' => 'nullable',
             'date_received' => 'nullable',
@@ -97,6 +106,7 @@ class UpdateMailRequest extends FormRequest
             'date_received.required' => 'Le Date de réception est obligatoire.',
             'priority.in' => 'La Priorité doit être normal, urgent, important, très important ou urgent et important.',
             'confidentiality.in' => 'La Confidentialité doit être officielle ou confidentielle.',
+            'in_response_to_mail_id.exists' => 'Le Courriel auquel on répond est obligatoire.',
         ];
     }
 }

@@ -141,6 +141,19 @@ class MailItemService
                 $data['assigne_to_id'] = $this->mail_repository->findEmployeeById($data['assigne_to_uuid'])->id;
             }
 
+            // Résoudre l’entrant auquel on répond (si présent)
+            if (!empty($data['in_response_to_uuid'])) {
+                $parent = $this->mail_repository->findByUuid($data['in_response_to_uuid']); 
+                $data['in_response_to_mail_id'] = $parent->id;
+
+                // mail sortant => expéditeur = destinataire de l’entrant (souvent l’organisation),
+                // destinataire = expéditeur de l’entrant (l’interlocuteur externe).
+                if (($data['mail_type'] ?? null) === 'outgoing') {
+                    $data['sender_id']    = $data['sender_id']    ?? $parent->recipient_id;
+                    $data['recipient_id'] = $data['recipient_id'] ?? $parent->sender_id;
+                }
+            }
+
             $mail->update($data);
 
             // Log de la mise à jour du mail
@@ -150,6 +163,18 @@ class MailItemService
                 [],
                 'Courrier mis à jour.'
             );
+
+            // Traçabilité de la réponse (si applicable)
+            if (!empty($data['in_response_to_mail_id'])) {
+                if (defined(MailActionType::class.'::REPLY_LINKED')) {
+                    $this->history_log_service->logAction(
+                        $mail,
+                        MailActionType::UPDATED_REPLY_LINKED->value,
+                        ['in_response_to_mail_id' => $data['in_response_to_mail_id']],
+                        'Mise à jour en réponse à un courrier entrant.'
+                    );
+                }
+            }
 
             return $mail->fresh(['attachments', 'sender', 'recipient', 'historyLogs', 'assignee', 'submittedBy']);
         });
