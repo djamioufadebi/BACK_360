@@ -83,10 +83,6 @@ class MailItem extends Model
             // Avant de sauvegarder, on calcule et on assigne la deadline de soumission.
             $mailItem->submission_deadline = $mailItem->calculateSubmissionDeadline();
         });
-
-        static::updating(function ($mailItem) {
-            $mailItem->submission_deadline = $mailItem->calculateSubmissionDeadline();
-        });
     }
 
     protected $appends = ['effective_treatment_deadline'];
