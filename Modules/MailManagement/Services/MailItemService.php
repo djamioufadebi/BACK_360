@@ -457,18 +457,25 @@ class MailItemService
         // Suggestions par défaut : destinataire = expéditeur de l’entrant ; expéditeur = destinataire de l’entrant
         $suggestedSubject = filled($mail_item->subject) ? 'Re: ' . $mail_item->subject : null;
 
-        $prefill = [
-            'mail_type'                  => 'outgoing',
+        $mail_item_data = [
             'subject'                    => $suggestedSubject,
             'content'                    => null,
             'in_response_to_uuid'        => $mail_item->uuid,
-            'suggested_sender_contact'   => $mail_item->recipient ? [
+            'sender_contact'   => $mail_item->recipient ? [
                 'uuid' => $mail_item->recipient->uuid,
-                'name' => $mail_item->recipient->name ?? null,
+                'type' => $mail_item->recipient->type,
+                'full_name' => $mail_item->recipient->full_name,
+                'first_name' => $mail_item->recipient->first_name,
+                'last_name' => $mail_item->recipient->last_name,
+                'email' => $mail_item->recipient->email ?? null,
             ] : null,
-            'suggested_recipient_contact' => $mail_item->sender ? [
+            'recipient_contact' => $mail_item->sender ? [
                 'uuid' => $mail_item->sender->uuid,
-                'name' => $mail_item->sender->name ?? null,
+                'type' => $mail_item->sender->type,
+                'full_name' => $mail_item->sender->full_name,
+                'first_name' => $mail_item->sender->first_name,
+                'last_name' => $mail_item->sender->last_name,
+                'email' => $mail_item->sender->email ?? null,
             ] : null,
             'suggested_dates'            => [
                 'mail_date' => now()->toDateString(),
@@ -481,13 +488,13 @@ class MailItemService
             'uuid'         => $mail_item->uuid,
             'subject'      => $mail_item->subject,
             'reference'    => $mail_item->internal_reference ?? $mail_item->reference_code,
-            'sender_name'  => optional($mail_item->sender)->name,
-            'recipient_name' => optional($mail_item->recipient)->name,
+            'sender'       => $mail_item->sender,
+            'recipient'    => $mail_item->recipient,
             'mail_date'    => optional($mail_item->mail_date)?->toDateString(),
         ];
 
         return [
-            'prefill'          => $prefill,
+            'mail_item_data' => $mail_item_data,
             'original_summary' => $original,
         ];
     }
