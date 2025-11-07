@@ -41,7 +41,8 @@ class MailItemResource extends JsonResource
             'subject' => $this->subject,
             'reference_code' => $this->reference_code,
             'internal_reference' => $this->internal_reference,  
-            'mail_type' => MailItemType::getLabel($this->mail_type),
+            'mail_type' => $this->mail_type,  
+            'mail_type_label' => MailItemType::getLabel($this->mail_type),
             'in_response_to_mail_id' => $this->in_response_to_mail_id,
             'in_response_to' => $this->whenLoaded('inResponseTo', function () {
                 return [
@@ -68,10 +69,10 @@ class MailItemResource extends JsonResource
             'content' => $this->content,
             'decision' => $this->decision,
             'status' => $this->status,
+            'status_label' => MailStatus::getLabel($this->status),
             'can_treat' => $can_treat,
             'can_return' => $can_return,
             'can_close' => $can_close,
-            'status_label' => MailStatus::getLabel($this->status),
             'is_archived' => $this->is_archived,
             'is_submitted' => $this->is_submitted,
             'submission_deadline' => $this->submission_deadline,
