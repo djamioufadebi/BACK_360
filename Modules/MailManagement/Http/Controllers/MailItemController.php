@@ -13,6 +13,7 @@ use Modules\MailManagement\Transformers\MailItem\MailItemResource;
 use Modules\MailManagement\Transformers\MailItem\MailListResource;
 use Modules\MailManagement\Http\Requests\MailItem\StoreMailRequest;
 use Modules\MailManagement\Http\Requests\MailItem\UpdateMailRequest;
+use Modules\MailManagement\Http\Requests\SendMailRequest;
 use Modules\MailManagement\Repositories\Eloquent\MailItemRepository;
 
 /**
@@ -192,11 +193,13 @@ class MailItemController extends Controller
      * @authenticated
      * @urlParam uuid string required L'UUID du courriel. Exemple: 550e8400-e29b-41d4-a716-446655440000
      * @response 200 { "success": true, "message": "Courriel marqué comme envoyé avec succès" }
+     * @bodyParam reference_code string nullable Code de référence du courriel sortant avant l'envoi. Exemple: "REF-2025-0001"
      * @response 404 { "success": false, "message": "Courriel non trouvé." }
      */
-    public function send(MailItem $mail_item)
+    public function send(SendMailRequest $request, MailItem $mail_item)
     {
-        $mail_item = $this->mail_service->sendMail($mail_item);
+        $validatedData = $request->validated();
+        $mail_item = $this->mail_service->sendMail($mail_item, $validatedData);
         $customMessage = $mail_item->is_sent ? 'Le courriel a été marqué comme envoyé avec succès.' : 'Le courriel a été marqué comme non envoyé avec succès.';
         return successResponse($customMessage, new MailItemResource($mail_item));
     }

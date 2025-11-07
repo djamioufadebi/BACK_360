@@ -295,19 +295,38 @@ class MailItemService
         return $mail_item;
     }
 
-    public function sendMail(MailItem $mail_item): MailItem
+    public function sendMail(MailItem $mail_item, array $data): MailItem
     {
-        $mail_item->update([
-            'status' => 'sent',
-            'date_sent' => now(),
-        ]);
+        $reference_code = $data['reference_code'] ?? null;
+        if ($mail_item->status !== 'sent') {
+            $mail_item->update([
+                'reference_code' => $reference_code,
+                'status' => 'sent',
+                'date_sent' => now(),
+            ]);
 
-        $this->history_log_service->logAction(
-            $mail_item,
-            MailActionType::SENT->value,
-            [],
-            'Le courriel a été envoyé.'
-        );
+            $this->history_log_service->logAction(
+                $mail_item,
+                MailActionType::SENT->value,
+                [],
+                'Le courriel a été envoyé.'
+            );
+        }
+        else {
+            $mail_item->update([
+                'reference_code' => $reference_code,
+                'date_sent' => null,
+                'status' => 'draft',
+            ]);
+            $this->history_log_service->logAction(
+                $mail_item,
+                MailActionType::CANCELED_SENT->value,
+                [],
+                'L\'envoi du courriel a été annulé.'
+            );
+        }
+        
+        
 
         return $mail_item;
     }

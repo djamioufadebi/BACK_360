@@ -14,7 +14,7 @@ class SendMailRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'reference_code' => 'required|string',
+            'reference_code' => 'nullable|string',
         ];
     }
 

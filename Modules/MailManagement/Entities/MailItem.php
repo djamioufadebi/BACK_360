@@ -28,7 +28,7 @@ class MailItem extends Model
     use HasFactory, HasUuid, TrackUser;
 
     protected $fillable = [
-         'subject',
+        'subject',
         'reference_code',
         'mail_type',
         'priority',
