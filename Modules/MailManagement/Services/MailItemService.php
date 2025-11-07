@@ -58,7 +58,7 @@ class MailItemService
     public function getById(int $id): ?MailItem
     {
         $mail = $this->mail_repository->findById($id);
-        return $mail->fresh(['attachments', 'sender', 'recipient', 'historyLogs', 'assignments', 'assignments.employees', 'assignments.departments', 'assignments.groups',  'assignments.creator', 'assignments.editor', 'treatments.creator', 'treatments.editor', 'mailNature', 'creator', 'editor', 'returnedBy']);
+        return $mail->fresh(['attachments', 'sender', 'recipient', 'historyLogs', 'assignments', 'assignments.employees', 'assignments.departments', 'assignments.groups',  'assignments.creator', 'assignments.editor', 'treatments.creator', 'treatments.editor', 'mailNature', 'creator', 'editor', 'returnedBy', 'inResponseTo', 'inResponseTo.sender', 'inResponseTo.recipient']);
     }
 
     public function findEmployeeById(int $id): ?Employee
@@ -88,6 +88,19 @@ class MailItemService
                 $data['assigne_to_id'] = $this->mail_repository->findEmployeeById($data['assigne_to_id'])->id;
             }
 
+            // Résoudre l’entrant auquel on répond (si présent)
+            if (!empty($data['in_response_to_uuid'])) {
+                $parent = $this->mail_repository->findByUuid($data['in_response_to_uuid']); 
+                $data['in_response_to_mail_id'] = $parent->id;
+
+                // mail sortant => expéditeur = destinataire de l’entrant (souvent l’organisation),
+                // destinataire = expéditeur de l’entrant (l’interlocuteur externe).
+                if (($data['mail_type'] ?? null) === 'outgoing') {
+                    $data['sender_id']    = $data['sender_id']    ?? $parent->recipient_id;
+                    $data['recipient_id'] = $data['recipient_id'] ?? $parent->sender_id;
+                }
+            }
+
             $mail = $this->mail_repository->create($data);
 
             // Log de la creation du mail
@@ -97,6 +110,18 @@ class MailItemService
                 [],
                 'Courrier créé initialement.'
             );
+
+            // Traçabilité de la réponse (si applicable)
+            if (!empty($data['in_response_to_mail_id'])) {
+                if (defined(MailActionType::class.'::REPLY_LINKED')) {
+                    $this->history_log_service->logAction(
+                        $mail,
+                        MailActionType::REPLY_LINKED->value,
+                        ['in_response_to_mail_id' => $data['in_response_to_mail_id']],
+                        'Créé en réponse à un courrier entrant.'
+                    );
+                }
+            }
 
             return $mail->fresh(['attachments', 'sender', 'recipient', 'historyLogs']);
         });
@@ -147,7 +172,9 @@ class MailItemService
     public function findByUuid(string $uuid): MailItem
     {
         $mail = $this->mail_repository->findByUuid($uuid);
-        return $mail->fresh(['document', 'attachments', 'sender', 'recipient', 'historyLogs', 'submittedBy', 'assignments', 'treatments.creator', 'treatments.editor', 'mailNature', 'creator', 'editor', 'returnedBy', 'assignments.employees', 'assignments.departments', 'assignments.groups']);
+        return $mail->fresh(['document', 'attachments', 'sender', 'recipient', 'historyLogs', 'submittedBy', 'assignments', 
+        'treatments.creator', 'treatments.editor', 'mailNature', 'creator', 'editor', 'returnedBy', 'assignments.employees',
+         'assignments.departments', 'assignments.groups', 'inResponseTo', 'inResponseTo.sender', 'inResponseTo.recipient']);
     }
 
     public function findContactByUuid(string $uuid): Contact
@@ -238,6 +265,23 @@ class MailItemService
                 'clôturé le ' . now()->format('Y-m-d H:i:s')
             ],
             "Le courrier a été clôturé."
+        );
+
+        return $mail_item;
+    }
+
+    public function sendMail(MailItem $mail_item): MailItem
+    {
+        $mail_item->update([
+            'status' => 'sent',
+            'date_sent' => now(),
+        ]);
+
+        $this->history_log_service->logAction(
+            $mail_item,
+            MailActionType::SENT->value,
+            [],
+            'Le courriel a été envoyé.'
         );
 
         return $mail_item;
@@ -378,6 +422,49 @@ class MailItemService
             ->map(fn($u) => $u->target->id)
             ->values()
             ->all();
+    }
+
+    public function replyContext(MailItem $mail_item): array
+    {
+         // Charger les infos nécessaires
+        $mail_item->loadMissing(['sender', 'recipient']);
+
+        // Suggestions par défaut : destinataire = expéditeur de l’entrant ; expéditeur = destinataire de l’entrant
+        $suggestedSubject = filled($mail_item->subject) ? 'Re: ' . $mail_item->subject : null;
+
+        $prefill = [
+            'mail_type'                  => 'outgoing',
+            'subject'                    => $suggestedSubject,
+            'content'                    => null,
+            'in_response_to_uuid'        => $mail_item->uuid,
+            'suggested_sender_contact'   => $mail_item->recipient ? [
+                'uuid' => $mail_item->recipient->uuid,
+                'name' => $mail_item->recipient->name ?? null,
+            ] : null,
+            'suggested_recipient_contact' => $mail_item->sender ? [
+                'uuid' => $mail_item->sender->uuid,
+                'name' => $mail_item->sender->name ?? null,
+            ] : null,
+            'suggested_dates'            => [
+                'mail_date' => now()->toDateString(),
+                'date_sent' => now()->toDateString(),
+            ],
+        ];
+
+        // Tu peux aussi renvoyer un “résumé” de l’entrant pour l’UI
+        $original = [
+            'uuid'         => $mail_item->uuid,
+            'subject'      => $mail_item->subject,
+            'reference'    => $mail_item->internal_reference ?? $mail_item->reference_code,
+            'sender_name'  => optional($mail_item->sender)->name,
+            'recipient_name' => optional($mail_item->recipient)->name,
+            'mail_date'    => optional($mail_item->mail_date)?->toDateString(),
+        ];
+
+        return [
+            'prefill'          => $prefill,
+            'original_summary' => $original,
+        ];
     }
 
 }

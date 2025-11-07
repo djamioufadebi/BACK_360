@@ -40,8 +40,21 @@ class MailItemResource extends JsonResource
             'uuid' => $this->uuid,
             'subject' => $this->subject,
             'reference_code' => $this->reference_code,
-            'internal_reference' => $this->internal_reference,
+            'internal_reference' => $this->internal_reference,  
             'mail_type' => MailItemType::getLabel($this->mail_type),
+            'in_response_to' => $this->whenLoaded('inResponseTo', function () {
+                return [
+                    'uuid'      => $this->inResponseTo?->uuid,
+                    'subject'   => $this->inResponseTo?->subject,
+                    'mail_type' => MailItemType::getLabel($this->inResponseTo?->mail_type),
+                    'reference_code' => $this->inResponseTo?->reference_code,
+                    'internal_reference' => $this->inResponseTo?->internal_reference,
+                    'priority' => $this->inResponseTo?->priority,
+                    'priority' => MailItemPriority::getLabel($this->inResponseTo?->priority),
+                    'confidentiality' => $this->inResponseTo?->confidentiality,
+                    'confidentiality' => MailItemConfidentiality::getLabel($this->inResponseTo?->confidentiality),
+                ];
+            }),
             'priority' => $this->priority,
             'priority' => MailItemPriority::getLabel($this->priority),
             'confidentiality' => $this->confidentiality,

@@ -6,6 +6,7 @@ use Illuminate\Validation\Rule;
 
 use Illuminate\Foundation\Http\FormRequest;
 use Modules\MailManagement\Entities\Contact;
+use Modules\MailManagement\Entities\MailItem;
 use Modules\MailManagement\Entities\MailNature;
 use Modules\MailManagement\Support\DocumentTypes;
 
@@ -46,6 +47,18 @@ class StoreMailRequest extends FormRequest
             ]);
         }
 
+        //in_response_to_uuid
+        if ($this->has('in_response_to_uuid')) {
+            
+            // On récupère le modèle
+            $inResponseToModel = MailItem::where('uuid', $this->in_response_to_uuid)->first();
+
+            // On fusionne les IDs seulement si les modèles ont été trouvés
+            $this->merge([
+                'in_response_to_mail_id' => $inResponseToModel ? $inResponseToModel->id : null,
+            ]);
+        }
+
     }
 
     public function rules(): array
@@ -59,6 +72,7 @@ class StoreMailRequest extends FormRequest
             'sender_id' => 'nullable|exists:contacts,id',
             'recipient_id' => 'nullable|exists:contacts,id',
             'mail_nature_id' => 'required|exists:mail_natures,id',
+            'in_response_to_mail_id' => 'nullable|exists:mail_items,id',
             'mail_date' => 'nullable',
             'date_sent' => 'nullable',
             'date_received' => 'nullable',
@@ -80,6 +94,7 @@ class StoreMailRequest extends FormRequest
             'sender_id.exists' => 'L\'expéditeur est obligatoire.',
             'recipient_id.exists' => 'Le destinataire est obligatoire.',
             'mail_nature_id.exists' => 'La Nature du Courriel est obligatoire.',
+            'in_response_to_mail_id.exists' => 'Le Courriel auquel on répond est obligatoire.',
             'attachments.required' => 'Un fichier est obligatoire.',
         ];
     }

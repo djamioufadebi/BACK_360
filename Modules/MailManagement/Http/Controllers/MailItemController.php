@@ -50,6 +50,7 @@ class MailItemController extends Controller
      * @bodyParam confidentiality string required Confidentialité. Valeurs possibles: official, confidential. Exemple: confidential
      * @bodyParam assigne_to_uuid string nullable UUID de l'employé assigné, requis si le courrier est confidantiel. Exemple: "550e8400-e29b-41d4-a716-446655440002"
      * @bodyParam sender_uuid string nullable UUID du contact expéditeur. Exemple: "550e8400-e29b-41d4-a716-446655440000"
+     * @bodyParam in_response_to_uuid string nullable UUID du courrier auquel on répond (si le courrier est une réponse). Exemple: "550e8400-e29b-41d4-a716-446655440001"
      * @bodyParam recipient_uuid string nullable UUID du contact destinataire. Exemple: "550e8400-e29b-41d4-a716-446655440001"
      * @bodyParam mail_date date nullable Date du courrier. Exemple: 2025-08-22
      * @bodyParam date_sent date nullable Date d'envoi. Exemple: 2025-08-22
@@ -76,6 +77,7 @@ class MailItemController extends Controller
      * @bodyParam confidentiality string nullable Confidentialité. Valeurs possibles: official, confidential. Exemple: confidential
      * @bodyParam assigne_to_uuid string nullable UUID de l'employé assigné, requis si le courrier est confidantiel. Exemple: "550e8400-e29b-41d4-a716-446655440002"
      * @bodyParam sender_uuid string nullable UUID du contact expéditeur. Exemple: "550e8400-e29b-41d4-a716-446655440000"
+     * @bodyParam in_response_to_uuid string nullable UUID du courrier auquel on répond (si le courrier est une réponse). Exemple: "550e8400-e29b-41d4-a716-446655440001"
      * @bodyParam recipient_uuid string nullable UUID du contact destinataire. Exemple: "550e8400-e29b-41d4-a716-446655440001"
      * @bodyParam mail_date date nullable Date du courrier. Exemple: 2025-08-22
      * @bodyParam date_sent date nullable Date d'envoi. Exemple: 2025-08-22
@@ -102,8 +104,28 @@ class MailItemController extends Controller
     public function show(MailItem $mail_item)
     {
         $mail_item = $this->mail_service->getById($mail_item->id);
-        $mail_item->loadMissing('document', 'attachments', 'sender', 'recipient', 'historyLogs', 'submittedBy', 'assignments', 'assignments.creator', 'assignments.editor', 'treatments.creator', 'treatments.editor',
-         'assignments.employees', 'assignments.departments', 'assignments.groups', 'mailNature', 'creator', 'editor');
+        $mail_item->loadMissing(
+            'document',
+            'attachments',
+            'sender',
+            'recipient',
+            'historyLogs',
+            'submittedBy',
+            'assignments',
+            'assignments.creator',
+            'assignments.editor',
+            'treatments.creator',
+            'treatments.editor',
+            'assignments.employees',
+            'assignments.departments',
+            'assignments.groups',
+            'mailNature',
+            'creator',
+            'editor',
+            'inResponseTo',
+            'inResponseTo.sender',
+            'inResponseTo.recipient'
+        );
         return successResponse('Courriel récupéré avec succès', new MailItemResource($mail_item));
     }
 
@@ -166,6 +188,21 @@ class MailItemController extends Controller
 
 
     /**
+     * Marquer un courrier comme envoyé.
+     * @authenticated
+     * @urlParam uuid string required L'UUID du courriel. Exemple: 550e8400-e29b-41d4-a716-446655440000
+     * @response 200 { "success": true, "message": "Courriel marqué comme envoyé avec succès" }
+     * @response 404 { "success": false, "message": "Courriel non trouvé." }
+     */
+    public function send(MailItem $mail_item)
+    {
+        $mail_item = $this->mail_service->sendMail($mail_item);
+        $customMessage = $mail_item->is_sent ? 'Le courriel a été marqué comme envoyé avec succès.' : 'Le courriel a été marqué comme non envoyé avec succès.';
+        return successResponse($customMessage, new MailItemResource($mail_item));
+    }
+
+
+    /**
      * @group Administrative Management - Traitement des Courriers
      * @subgroup Mail Management
      * Retourner un courrier pour correction
@@ -206,5 +243,18 @@ class MailItemController extends Controller
         $stats = $this->mailItemRepository->getUserMailStats();
 
         return successResponse('Statistiques des courriels', $stats);
+    }
+
+
+    /**
+     * @authenticated
+     * @urlParam uuid string required L'UUID du courriel. Exemple: 550e8400-e29b-41d4-a716-446655440000
+     * @response 200 { "success": true, "message": "Contexte de réponse récupéré avec succès", "data": {...} }
+     * @response 404 { "success": false, "message": "Courriel non trouvé." }
+     */
+    public function replyContext(MailItem $mail_item)
+    {
+        $mail = $this->mail_service->replyContext($mail_item);
+        return successResponse('Contexte de réponse récupéré avec succès', $mail);
     }
 }

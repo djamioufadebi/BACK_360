@@ -145,6 +145,20 @@ class BasketSeederTableSeeder extends Seeder
                     ]
                 ],
             ],
+            [
+                'code'=>'sent',
+                'label'=>'Envoyés',
+                'status'=>'sent',
+                'scope'=>'current',
+                'filter_json'=>[
+                    'current'=>[
+                        [
+                            'field'=>'status',
+                            'op'=>'=','value'=>'sent'
+                        ]
+                    ]
+                ],
+            ],
         ];
 
         foreach ($system as $i => $row) {

@@ -39,11 +39,17 @@ Route::prefix('v1')->middleware('auth:api')->group(function () {
         // Clôturer définitivement le traitement d'un courrier.
         Route::put('close', [MailItemController::class, 'close']);
 
+        //marquer comme envoyé
+        Route::put('send', [MailItemController::class, 'send']);
+
         Route::put('return', [MailItemController::class, 'return']);
 
         Route::apiResource('history-logs', MailHistoryLogController::class);
         Route::apiResource('assignments', MailAssignmentController::class);
         Route::apiResource('treatments', MailTreatmentController::class);
+
+        // Contexte de réponse
+        Route::get('reply-context', [MailItemController::class, 'replyContext']);
     });
 
     Route::prefix('mail-assignments/{assignment}')->group(function () {

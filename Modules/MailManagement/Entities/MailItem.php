@@ -54,7 +54,8 @@ class MailItem extends Model
         'decision',
         'number',
         'created_by',
-        'updated_by'
+        'updated_by',
+        'in_response_to_mail_id'
     ];
 
     protected $casts = [
@@ -290,4 +291,15 @@ class MailItem extends Model
     {
         return 'uuid';
     }
+
+    public function inResponseTo() 
+    {
+        return $this->belongsTo(self::class, 'in_response_to_mail_id');
+    }
+
+    public function responses() 
+    {
+        return $this->hasMany(self::class, 'in_response_to_mail_id');
+    }
+
 }

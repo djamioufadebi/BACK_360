@@ -17,7 +17,6 @@ enum MailActionType: string
     case RETURNED_TO_PRECIDENT = 'mail_returned_to_president';
     case FORWARD_STORED = 'mail_forward_stored';
 
-    // Actions liées à l'affectation
     case ASSIGNED = 'mail_assigned';
     case REASSIGNED = 'mail_reassigned';
     case UNASSIGNED = 'mail_unassigned';
@@ -27,7 +26,6 @@ enum MailActionType: string
     case TREATMENT_RETURNED = 'mail_treatment_returned';
     case TREATMENT_VALIDATED = 'mail_treatment_validated';
 
-    // Actions de traitement par l'utilisateur affecté
     case PROCESSING_STARTED = 'mail_processing_started';
     case PROCESSED = 'mail_processed';
     case COMMENT_ADDED = 'mail_comment_added';
@@ -39,5 +37,7 @@ enum MailActionType: string
     case PROCESSING_COMPLETED = 'mail_processing_completed';
     case PROCESSING_CANCELLED = 'mail_processing_cancelled';
     case VALIDATED = 'mail_validated';
+    case SENT = 'mail_sent';
+    case REPLY_LINKED = 'mail_reply_linked';
 
 }

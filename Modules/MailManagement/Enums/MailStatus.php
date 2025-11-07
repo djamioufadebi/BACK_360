@@ -11,6 +11,7 @@ class MailStatus
     const pending_validation = 'pending_validation';
     const completed = 'completed';
     const returned = 'returned';
+    const sent = 'sent';
 
     public static function toArray()
     {
@@ -22,6 +23,7 @@ class MailStatus
             self::pending_validation => 'En attente de validation',
             self::completed => 'Completé',
             self::returned => 'Retourné',
+            self::sent => 'Envoyé',
         ];
     }   
 
