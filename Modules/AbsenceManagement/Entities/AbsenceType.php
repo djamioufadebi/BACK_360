@@ -2,9 +2,11 @@
 
 namespace Modules\AbsenceManagement\Entities;
 
+use App\Models\User;
 use App\Traits\HasUuid;
 use App\Traits\TrackUser;
 use Illuminate\Database\Eloquent\Model;
+use Modules\AbsenceManagement\Entities\Absence;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 
 class AbsenceType extends Model
@@ -27,7 +29,11 @@ class AbsenceType extends Model
         'max_days_per_year',
         'default_duration_days',
         'is_active',
-        'metadata'
+        'metadata',
+        'created_at',
+        'updated_at',
+        'created_by',
+        'updated_by'
     ];
 
     protected $casts = [
@@ -41,9 +47,30 @@ class AbsenceType extends Model
         'metadata'=>'array',
         'created_at'=>'datetime',
         'updated_at'=>'datetime',
+
     ];
 
-    public function getRouteKeyName(): string { return 'uuid'; }
+    public function absences()
+    {
+        return $this->hasMany(Absence::class);
+    }
+
+    //creator
+    public function creator()
+    {
+        return $this->belongsTo(User::class, 'created_by');
+    }
+
+    //updater
+    public function editor()
+    {
+        return $this->belongsTo(User::class, 'updated_by');
+    }
+
+    public function getRouteKeyName(): string 
+    { 
+        return 'uuid'; 
+    }
     
 
 }

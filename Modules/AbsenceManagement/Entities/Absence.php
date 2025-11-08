@@ -9,6 +9,7 @@ use Illuminate\Database\Eloquent\Model;
 use Modules\HRManagement\Entities\Employee;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Modules\AbsenceManagement\Entities\AbsenceType;
+use Modules\FileManagement\Services\DocumentService;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Modules\AbsenceManagement\Entities\AbsenceAttachment;
@@ -69,10 +70,22 @@ class Absence extends Model
         return $this->belongsTo(User::class,'hr_id'); 
     }
 
-    // Helper pour enregistrer un fichier via DocumentService (à adapter à ton service)
+    //creator
+    public function creator()
+    {
+        return $this->belongsTo(User::class, 'created_by');
+    }
+
+    //updater
+    public function editor()
+    {
+        return $this->belongsTo(User::class, 'updated_by');
+    }
+
+    // Helper pour enregistrer un fichier via DocumentService
     public function addAttachment($uploadedFile)
     {
-        $doc = app(\Modules\FileManagement\Services\DocumentService::class)
+        $doc = app(DocumentService::class)
                 ->createDocument($this, $uploadedFile, 'absence_attachments');
 
         return AbsenceAttachment::create([

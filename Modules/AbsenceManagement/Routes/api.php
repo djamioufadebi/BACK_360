@@ -16,7 +16,7 @@ use Modules\AbsenceManagement\Http\Controllers\AbsenceTypeController;
 |
 */
 
-Route::middleware('auth:api')->group(function () {
+Route::prefix('v1')->middleware('auth:api')->group(function () {
      // Types
     Route::apiResource('types', AbsenceTypeController::class);
 

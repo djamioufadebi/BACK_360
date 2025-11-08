@@ -3,6 +3,7 @@
 namespace Modules\AbsenceManagement\Repositories\Eloquent;
 
 use Illuminate\Http\Request;
+use App\Traits\DynamicQueryTrait;
 use Modules\AbsenceManagement\Entities\AbsenceType;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
@@ -11,14 +12,16 @@ use Modules\AbsenceManagement\Repositories\Contracts\AbsenceTypeInterface;
 
 class AbsenceTypeRepository implements AbsenceTypeInterface
 {
+    use DynamicQueryTrait;
+    
     public function all(Request $request): AnonymousResourceCollection
     {
-        $rows = AbsenceType::query()
+        $absenceTypes = AbsenceType::query()
             ->when($request->filled('active'), fn($q)=>$q->where('is_active', (bool)$request->boolean('active')))
             ->orderBy('name')
             ->paginate($request->integer('per_page',50));
 
-        return AbsenceTypeResource::collection($rows);
+        return AbsenceTypeResource::collection($absenceTypes);
     }
 
     public function findByUuid(string $uuid): AbsenceType
