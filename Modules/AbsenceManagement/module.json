@@ -1,0 +1,11 @@
+{
+    "name": "AbsenceManagement",
+    "alias": "absencemanagement",
+    "description": "",
+    "keywords": [],
+    "priority": 0,
+    "providers": [
+        "Modules\\AbsenceManagement\\Providers\\AbsenceManagementServiceProvider"
+    ],
+    "files": []
+}
