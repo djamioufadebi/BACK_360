@@ -66,6 +66,7 @@ class MailItemResource extends JsonResource
             'mail_date' => $this->mail_date,
             'date_sent' => $this->date_sent,
             'date_received' => $this->date_received,
+            'recipient_uuid' => $this->recipient_uuid,
             'content' => $this->content,
             'decision' => $this->decision,
             'status' => $this->status,

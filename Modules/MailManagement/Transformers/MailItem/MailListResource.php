@@ -41,6 +41,7 @@ class MailListResource extends JsonResource
             'sender_id' => $this->sender_id,
             'sender'  => ContactResource::make($this->whenLoaded('sender')),
             'recipient_id' => $this->recipient_id,
+            'recipient_uuid' => $this->recipient_uuid,
             'recipient'  => ContactResource::make($this->whenLoaded('recipient')),
             'created_at' => $this->created_at?->format('Y-m-d H:i:s'),
             'updated_at' => $this->updated_at?->format('Y-m-d H:i:s')
