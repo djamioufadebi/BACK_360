@@ -34,7 +34,7 @@ class AbsenceTypeController extends Controller
     public function index(Request $request)
     {
         $rows = $this->absence_type_service->getAll($request);
-        return successResponse('Types', AbsenceTypeResource::collection($rows));
+        return successResponse('Types des absences récupérés', AbsenceTypeResource::collection($rows));
     }
 
     /**
@@ -61,7 +61,7 @@ class AbsenceTypeController extends Controller
     public function store(StoreAbsenceTypeRequest $request)
     {
         $type = $this->absence_type_service->createType($request->validated());
-        return createdResponse('Type créé', new AbsenceTypeResource($type));
+        return createdResponse('Type d\'absence créé avec succès', new AbsenceTypeResource($type));
     }
 
     /**
@@ -74,7 +74,7 @@ class AbsenceTypeController extends Controller
     public function show(AbsenceType $type)
     {
         $type = $this->absence_type_service->findById($type->id);
-        return successResponse('Type', new AbsenceTypeResource($type));
+        return successResponse('Type récupéré', new AbsenceTypeResource($type));
     }
 
     /**
@@ -102,7 +102,7 @@ class AbsenceTypeController extends Controller
     public function update(AbsenceType $type, UpdateAbsenceTypeRequest $request)
     {
         $type = $this->absence_type_service->updateType($type, $request->validated());
-        return successResponse('Type mis à jour', new AbsenceTypeResource($type));
+        return successResponse('Type d\'absence mis à jour', new AbsenceTypeResource($type));
     }
 
     /**
@@ -115,6 +115,6 @@ class AbsenceTypeController extends Controller
     public function destroy(AbsenceType $type)
     {
         $this->absence_type_service->deleteType($type);
-        return successResponse('Type supprimé');
+        return successResponse('Type d\'absence supprimé');
     }
 }
