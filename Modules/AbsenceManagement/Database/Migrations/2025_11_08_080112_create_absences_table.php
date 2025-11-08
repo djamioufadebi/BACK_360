@@ -33,8 +33,7 @@ return new class extends Migration
             $table->string('contact_phone',30)->nullable();
             $table->string('destination',255)->nullable();           
             $table->string('address_during_absence',255)->nullable();
-
-            $table->enum('status',['draft','pending','approved_manager','approved_hr','rejected','canceled'])->default('pending');
+            $table->string('status')->default('pending');
             $table->timestamp('requested_at')->nullable();
 
             $table->unsignedBigInteger('manager_id')->nullable();

@@ -8,12 +8,12 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Auth;
 use Modules\AbsenceManagement\Entities\Absence;
 use Modules\AbsenceManagement\Entities\AbsenceType;
-use Modules\AbsenceManagement\Repositories\Contracts\AbsenceInterface;
+use Modules\AbsenceManagement\Repositories\Eloquent\AbsenceRepository;
 use Modules\AbsenceManagement\Repositories\Contracts\AbsenceTypeInterface;
 
 class AbsenceService 
 {
-    public function __construct(protected AbsenceInterface $absence_repository, protected AbsenceTypeInterface $type_repository) {}
+    public function __construct(protected AbsenceRepository $absence_repository, protected AbsenceTypeInterface $type_repository) {}
 
     public function getAll($request)      
     { 
@@ -36,7 +36,7 @@ class AbsenceService
         return $this->absence_repository->findByUuid($uuid); 
     }
 
-    public function create(array $payload): Absence
+    public function createAbsence(array $payload): Absence
     {
         return DB::transaction(function() use ($payload) {
             $payload['employee_id'] = $payload['employee_id'] ?? Auth::user()?->target?->id;
@@ -67,7 +67,7 @@ class AbsenceService
         });
     }
 
-    public function update(Absence $absence, array $payload): Absence
+    public function updateAbsence(Absence $absence, array $payload): Absence
     {
         // editable seulement avant validation
         if (!in_array($absence->status, ['pending','draft'])) {
@@ -94,7 +94,12 @@ class AbsenceService
         return $this->absence_repository->update($absence, $payload);
     }
 
-    public function cancel(Absence $absence): Absence
+    public function deleteAbsence(Absence $absence): bool
+    {
+        return $this->absence_repository->delete($absence);
+    }
+
+    public function cancelAbsence(Absence $absence): Absence
     {
         if (!in_array($absence->status, ['pending','approved_manager'])) {
             abort(422, "Cette absence ne peut plus être annulée.");
@@ -127,7 +132,7 @@ class AbsenceService
         ]);
     }
 
-    public function reject(Absence $absence, string $reason): Absence
+    public function rejectAbsence(Absence $absence, string $reason): Absence
     {
         if (!in_array($absence->status, ['pending','approved_manager'])) abort(422, "Statut invalide.");
         return $this->absence_repository->update($absence, [
