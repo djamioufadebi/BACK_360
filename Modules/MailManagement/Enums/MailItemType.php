@@ -10,8 +10,8 @@ class MailItemType
     public static function toArray()
     {
         return [
-            self::incoming    => 'Entrant',
-            self::outgoing => 'Sortant',
+            self::incoming    => 'Arrivé',
+            self::outgoing => 'Départ',
         ];
     }   
 
