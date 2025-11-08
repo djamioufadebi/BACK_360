@@ -1,6 +1,9 @@
 <?php
 
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Route;
+use Modules\AbsenceManagement\Http\Controllers\AbsenceController;
+use Modules\AbsenceManagement\Http\Controllers\AbsenceTypeController;
 
 /*
 |--------------------------------------------------------------------------
@@ -13,6 +16,19 @@ use Illuminate\Http\Request;
 |
 */
 
-Route::middleware('auth:api')->get('/absencemanagement', function (Request $request) {
-    return $request->user();
+Route::middleware('auth:api')->group(function () {
+     // Types
+    Route::apiResource('types', AbsenceTypeController::class);
+
+    // Demandes
+    Route::get('requests/my',   [AbsenceController::class,'my']);
+    Route::get('requests/team', [AbsenceController::class,'team']);
+
+    Route::apiResource('requests', AbsenceController::class);
+
+    // Actions
+    Route::post('requests/{absence}/cancel',         [AbsenceController::class,'cancel']);
+    Route::post('requests/{absence}/approve-manager',[AbsenceController::class,'approveManager']);
+    Route::post('requests/{absence}/approve-hr',     [AbsenceController::class,'approveHr']);
+    Route::post('requests/{absence}/reject',         [AbsenceController::class,'reject']);
 });

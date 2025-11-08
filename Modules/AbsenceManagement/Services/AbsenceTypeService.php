@@ -20,6 +20,11 @@ class AbsenceTypeService
         return $this->absence_type_repository->findById($id); 
     }
 
+    public function findByUuid(string $uuid): AbsenceType
+    { 
+        return $this->absence_type_repository->findByUuid($uuid); 
+    }
+
     public function createType(array $data): AbsenceType
     { 
         return $this->absence_type_repository->create($data); 
@@ -34,4 +39,5 @@ class AbsenceTypeService
     { 
         return $this->absence_type_repository->delete($type); 
     }
+
 }
