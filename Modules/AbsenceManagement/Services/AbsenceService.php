@@ -48,7 +48,7 @@ class AbsenceService
                 $payload['end_date']   = $payload['end_date']   ?? $payload['periods'][count($payload['periods'])-1]['end'];
             }
 
-            // calcul jours ouvrés (weekends / jours fériés exclus si type le demande)
+            // calcul jours ouvrés (weekends / jours fériés exclus si type demande)
             $type = $this->type_repository->findById($payload['absence_type_id']);
             $payload['business_days'] = $this->businessDaysFor($payload, $type);
 

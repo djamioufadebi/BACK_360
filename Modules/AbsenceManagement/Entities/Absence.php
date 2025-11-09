@@ -7,10 +7,12 @@ use App\Traits\HasUuid;
 use App\Traits\TrackUser;
 use Illuminate\Database\Eloquent\Model;
 use Modules\HRManagement\Entities\Employee;
+use Modules\FileManagement\Entities\Document;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Modules\AbsenceManagement\Entities\AbsenceType;
 use Modules\FileManagement\Services\DocumentService;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\MorphMany;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Modules\AbsenceManagement\Entities\AbsenceAttachment;
 
@@ -43,7 +45,6 @@ class Absence extends Model
         'justification_received_at'=>'datetime',
     ];
 
-    public function getRouteKeyName(): string { return 'uuid'; }
 
     public function employee(): BelongsTo 
     { 
@@ -82,18 +83,10 @@ class Absence extends Model
         return $this->belongsTo(User::class, 'updated_by');
     }
 
-    // Helper pour enregistrer un fichier via DocumentService
-    public function addAttachment($uploadedFile)
+    public function document(): MorphMany
     {
-        $doc = app(DocumentService::class)
-                ->createDocument($this, $uploadedFile, 'absence_attachments');
-
-        return AbsenceAttachment::create([
-            'absence_id' => $this->id,
-            'file_path'  => $doc->document_path,
-            'file_name'  => $doc->document_title,
-            'file_type'  => $doc->document_type,
-            'file_size'  => $doc->document_size,
-        ]);
+        return $this->morphMany(Document::class, 'target');
     }
+
+    public function getRouteKeyName(): string { return 'uuid'; }
 }

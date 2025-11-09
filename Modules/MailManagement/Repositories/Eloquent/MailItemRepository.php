@@ -2,6 +2,7 @@
 
 namespace Modules\MailManagement\Repositories\Eloquent;
 
+use Carbon\Carbon;
 use Illuminate\Http\Request;
 use App\Traits\DynamicQueryTrait;
 use Illuminate\Support\Facades\DB;
@@ -9,6 +10,7 @@ use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Auth;
 use Modules\HRManagement\Entities\Employee;
 use Modules\MailManagement\Entities\Contact;
+use Modules\MailManagement\Enums\MailStatus;
 use Modules\MailManagement\Entities\MailItem;
 use Modules\MailManagement\Entities\Assignable;
 use Modules\MailManagement\Entities\MailAssignment;
@@ -369,6 +371,32 @@ class MailItemRepository implements MailItemInterface
         }
 
         return $stats;
+    }
+
+    //finaliseOutgoing
+    public function finaliseOutgoing(MailItem $mail_item, array $data): MailItem
+    {
+        $mail_item->update([
+                'treatment_date' => !empty($data['ack_date']) ? $data['ack_date'] : now(),
+                'status'         => MailStatus::finalised,
+                'decision'       => $this->buildFinaliseDecisionMessage($data),
+            ]);
+        return $mail_item->fresh(['attachments', 'sender', 'recipient', 'historyLogs', 'document', 'assignee']);
+    }
+
+    protected function buildFinaliseDecisionMessage(array $data): string
+    {
+        $parts = [];
+        if (!empty($data['ack_ref'])) {
+            $parts[] = "Décharge #".$data['ack_ref'];
+        }
+        if (!empty($data['ack_date'])) {
+            $parts[] = "du ". Carbon::parse($data['ack_date'])->format('d/m/Y');
+        }
+        if (!empty($data['note'])) {
+            $parts[] = "Note: ".$data['note'];
+        }
+        return trim(implode(' ', $parts)) ?: 'Finalisé avec décharge.';
     }
 
 }

@@ -75,20 +75,6 @@ class MessagesService
     }
 
 
-    // public function sendMessage(Discussion $discussion, array $data): Message
-    // {
-    //     $this->authorizeDiscussionAccess($discussion);
-    //     $data['discussion_id'] = $discussion->id;
-    //     $data['sender_id'] = auth()->id();
-    //     $data['sent_at'] = now();
-
-    //     return DB::transaction(function () use ($data) {
-    //         $message = $this->repository->create($data);
-    //         return $message->load('sender', 'attachments');
-    //     });
-    // }
-
-
     public function sendMessage(Discussion $discussion, array $data): Message
     {
         $this->authorizeDiscussionAccess($discussion);

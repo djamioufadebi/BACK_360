@@ -44,6 +44,12 @@ Route::prefix('v1')->middleware('auth:api')->group(function () {
 
         Route::put('return', [MailItemController::class, 'return']);
 
+        //endpoint pour finaliser le courrier sortant et ajouter la décharge après l'envoi au destinataire
+        Route::put('finalise', [MailItemController::class, 'finalise']);
+
+        // Transmettre un courrier sortant à l’assistant(e) de direction
+        Route::post('transmit-to-assistant', [MailItemController::class, 'transmitToAssistant']);
+
         Route::apiResource('history-logs', MailHistoryLogController::class);
         Route::apiResource('assignments', MailAssignmentController::class);
         Route::apiResource('treatments', MailTreatmentController::class);

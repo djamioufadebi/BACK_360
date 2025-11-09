@@ -7,13 +7,15 @@ use Illuminate\Routing\Controller;
 use Modules\MailManagement\Entities\MailItem;
 use Symfony\Component\HttpFoundation\Response;
 use Modules\MailManagement\Services\MailItemService;
+use Modules\MailManagement\Http\Requests\SendMailRequest;
 use Modules\MailManagement\Http\Requests\CloseMailRequest;
 use Modules\MailManagement\Http\Requests\ReturnMailRequest;
+use Modules\MailManagement\Http\Requests\FinaliseMailRequest;
 use Modules\MailManagement\Transformers\MailItem\MailItemResource;
 use Modules\MailManagement\Transformers\MailItem\MailListResource;
 use Modules\MailManagement\Http\Requests\MailItem\StoreMailRequest;
 use Modules\MailManagement\Http\Requests\MailItem\UpdateMailRequest;
-use Modules\MailManagement\Http\Requests\SendMailRequest;
+use Modules\MailManagement\Http\Requests\TransmitToAssistantRequest;
 use Modules\MailManagement\Repositories\Eloquent\MailItemRepository;
 
 /**
@@ -260,4 +262,48 @@ class MailItemController extends Controller
         $mail = $this->mail_service->replyContext($mail_item);
         return successResponse('Contexte de réponse récupéré avec succès', $mail);
     }
+
+        /**
+     * Transmettre un courrier sortant à l’assistant(e) de direction
+     *
+     * Crée automatiquement une affectation adressée à tous les utilisateurs qui
+     * possèdent la permission "create_mailitems" (garde 'api'), c’est-à-dire l’assistant(e) de direction.
+     * Le courrier doit être de type "outgoing".
+     *
+     * @authenticated
+     * @urlParam mail_item string required UUID du courrier. Exemple: 550e8400-e29b-41d4-a716-446655440000
+     * @bodyParam instructions string nullable Consignes pour l’assistant(e). Exemple: "Soumettre au Président pour signature."
+     * @bodyParam priority string nullable Priorité d’affectation. Exemple: "high"
+     * @response 200 {"success":true,"message":"Transmis à l’assistant(e) de direction","data":{...}}
+     * @response 409 {"success":false,"message":"Le courrier doit être de type 'outgoing' et ne pas être complété."}
+     * @response 422 {"success":false,"message":"Aucun utilisateur avec la permission create_mailitems."}
+     */
+    public function transmitToAssistant(TransmitToAssistantRequest $request, MailItem $mail_item)
+    {
+        $row = $this->mail_service->transmitToAssistant($mail_item, $request->validated());
+        return successResponse("Transmis à l’assistant(e) de direction", new MailItemResource($row));
+    }
+
+
+    /**
+     * Finaliser un courrier sortant (ajoute la décharge et clôture)
+     *
+     * Ajoute la preuve de remise (décharge) en pièce jointe, marque le courrier comme
+     * traité et termine le cycle (status = completed).
+     *
+     * @authenticated
+     * @urlParam mail_item string required UUID du courrier. Exemple: 550e8400-e29b-41d4-a716-446655440000
+     * @bodyParam document file required Décharge (pdf/jpg/png, max 10 Mo).
+     * @bodyParam ack_ref string nullable Référence de la décharge. Exemple: "ACK-2025-0042"
+     * @bodyParam ack_date date nullable Date de la décharge. Exemple: 2025-11-09
+     * @bodyParam note string nullable Commentaire. Exemple: "Remise effectuée au secrétariat."
+     * @response 200 {"success":true,"message":"Courrier finalisé","data":{...}}
+     * @response 409 {"success":false,"message":"Le courrier doit être au statut 'sent' pour être finalisé."}
+     */
+    public function finalise(FinaliseMailRequest $request, MailItem $mail_item)
+    {
+        $row = $this->mail_service->finaliseOutgoing($mail_item, $request->validated());
+        return successResponse('Courrier finalisé', new MailItemResource($row));
+    }
+
 }

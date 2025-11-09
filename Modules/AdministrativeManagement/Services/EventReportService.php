@@ -121,14 +121,6 @@ class EventReportService
             $data['attendance_sheet'] = $attendance;
             return $this->repository->create($data);
 
-            // if (isset($data['participants_list']) && !empty($data['participants_list'])) {
-            //     $employees = $this->findEmployeesByIds($data['participants_list']);
-            //     $data['participants_list'] = $employees->pluck('id')->toArray();
-            // }
-            // if (isset($data['tags']) && !empty($data['tags'])) {
-            //     $data['tags'] = array_map('strtolower', $data['tags']);
-            // }
-
         });
     }
 
