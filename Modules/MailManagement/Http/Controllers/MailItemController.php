@@ -127,7 +127,8 @@ class MailItemController extends Controller
             'editor',
             'inResponseTo',
             'inResponseTo.sender',
-            'inResponseTo.recipient'
+            'inResponseTo.recipient',
+            'deliveryAckAttachment'
         );
         return successResponse('Courriel récupéré avec succès', new MailItemResource($mail_item));
     }
@@ -263,7 +264,7 @@ class MailItemController extends Controller
         return successResponse('Contexte de réponse récupéré avec succès', $mail);
     }
 
-        /**
+    /**
      * Transmettre un courrier sortant à l’assistant(e) de direction
      *
      * Crée automatiquement une affectation adressée à tous les utilisateurs qui
@@ -278,14 +279,14 @@ class MailItemController extends Controller
      * @response 409 {"success":false,"message":"Le courrier doit être de type 'outgoing' et ne pas être complété."}
      * @response 422 {"success":false,"message":"Aucun utilisateur avec la permission create_mailitems."}
      */
-    public function transmitToAssistant(TransmitToAssistantRequest $request, MailItem $mail_item)
+    public function transmitToAssistant(MailItem $mail_item)
     {
-        $row = $this->mail_service->transmitToAssistant($mail_item, $request->validated());
+        $row = $this->mail_service->transmitToAssistant($mail_item);
         return successResponse("Transmis à l’assistant(e) de direction", new MailItemResource($row));
     }
 
 
-   /**
+    /**
      * Finaliser un courrier sortant (ajout de la décharge)
      * @authenticated
      * @urlParam mail_item string required UUID du courrier. Exemple: 550e8400-e29b-41d4-a716-446655440000
@@ -297,11 +298,16 @@ class MailItemController extends Controller
      * @response 200 {"success":true,"message":"Courrier finalisé","data":{...}}
      * @response 409 {"success":false,"message":"Conflit de statut (voir règles)."}
      */
-    public function finalise(MailItem $mail_item, FinaliseMailRequest $request)
+    public function finalise(FinaliseMailRequest $request, MailItem $mail_item)
     {
-        $validatedData = $request->validated();
-        $row = $this->mail_service->finaliseOutgoing($mail_item, $validatedData);
-        return successResponse('Courrier finalisé', new MailItemResource($row));
-    }
+        $data = $request->validated();
 
+        // S’assure que le fichier est bien présent dans $data
+        if ($request->hasFile('delivery_document')) {
+            $data['delivery_document'] = $request->file('delivery_document');
+        }
+
+        $updated = $this->mail_service->finaliseOutgoing($mail_item, $data);
+        return response()->json(new MailItemResource($updated));
+    }
 }

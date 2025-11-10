@@ -13,10 +13,12 @@ class MailStatus
     const returned = 'returned';
     const sent = 'sent';
     const finalised = 'finalised';
+    const draft = 'draft';
 
     public static function toArray()
     {
         return [
+            self::draft    => 'Brouillon',
             self::indexed    => 'Indexé',
             self::submitted    => 'Soumis',
             self::assigned => 'Affecté',

@@ -20,6 +20,7 @@ use Modules\FileManagement\Services\DocumentService;
 use Modules\MailManagement\Services\MailHistoryLogService;
 use Modules\MailManagement\Emails\MailSubmittedNotification;
 use Modules\MailManagement\Repositories\Eloquent\MailItemRepository;
+use Modules\MailManagement\Emails\MailTransmittedToAssistantNotification;
 use Modules\MailManagement\Repositories\Eloquent\MailAssignmentRepository;
 
 class MailItemService
@@ -62,12 +63,46 @@ class MailItemService
     public function getById(int $id): ?MailItem
     {
         $mail = $this->mail_repository->findById($id);
-        return $mail->fresh(['attachments', 'sender', 'recipient', 'historyLogs', 'assignments', 'assignments.employees', 'assignments.departments', 'assignments.groups',  'assignments.creator', 'assignments.editor', 'treatments.creator', 'treatments.editor', 'mailNature', 'creator', 'editor', 'returnedBy', 'inResponseTo', 'inResponseTo.sender', 'inResponseTo.recipient']);
+        return $mail->fresh([
+            'attachments',
+            'sender',
+            'recipient',
+            'historyLogs',
+            'assignments',
+            'assignments.employees',
+            'assignments.departments',
+            'assignments.groups',
+            'assignments.creator',
+            'assignments.editor',
+            'treatments.creator',
+            'treatments.editor',
+            'mailNature',
+            'creator',
+            'editor',
+            'returnedBy',
+            'inResponseTo',
+            'inResponseTo.sender',
+            'inResponseTo.recipient',
+            'deliveryDocumentAttachment'
+        ]);
     }
 
     public function findEmployeeById(int $id): ?Employee
     {
         return $this->mail_repository->findEmployeeById($id);
+    }
+
+    protected function defaultStatusForCreate(?string $mailType): string
+    {
+        $user = auth()->user();
+
+        if ($mailType === 'outgoing') {
+            // Important: préciser le guard
+            $has = $user?->hasPermissionTo('create_mailitems', 'api') ?? false;
+            return $has ? 'indexed' : 'draft';
+        }
+
+        return 'indexed';
     }
 
     public function createMail(array $data): MailItem
@@ -92,9 +127,12 @@ class MailItemService
                 $data['assigne_to_id'] = $this->mail_repository->findEmployeeById($data['assigne_to_id'])->id;
             }
 
+            // Déterminer le statut par défaut si non fourni : mettre le status en draft, si l'utilisateur n'a pas la permission "create_mailitems"
+            $data['status'] = $data['status'] ?? $this->defaultStatusForCreate($data['mail_type'] ?? null);
+
             // Résoudre l’entrant auquel on répond (si présent)
             if (!empty($data['in_response_to_uuid'])) {
-                $parent = $this->mail_repository->findByUuid($data['in_response_to_uuid']); 
+                $parent = $this->mail_repository->findByUuid($data['in_response_to_uuid']);
                 $data['in_response_to_mail_id'] = $parent->id;
 
                 // mail sortant => expéditeur = destinataire de l’entrant (souvent l’organisation),
@@ -107,17 +145,16 @@ class MailItemService
 
             $mail = $this->mail_repository->create($data);
 
-            // Log de la creation du mail
+            // Log création + statut initial
             $this->history_log_service->logAction(
                 $mail,
                 MailActionType::CREATED->value,
-                [],
-                'Courrier créé initialement.'
+                ['initial_status' => $data['status']],
+                'Courrier créé avec le statut initial: ' . $data['status'] . '.'
             );
-
             // Traçabilité de la réponse (si applicable)
             if (!empty($data['in_response_to_mail_id'])) {
-                if (defined(MailActionType::class.'::REPLY_LINKED')) {
+                if (defined(MailActionType::class . '::REPLY_LINKED')) {
                     $this->history_log_service->logAction(
                         $mail,
                         MailActionType::REPLY_LINKED->value,
@@ -147,7 +184,7 @@ class MailItemService
 
             // Résoudre l’entrant auquel on répond (si présent)
             if (!empty($data['in_response_to_uuid'])) {
-                $parent = $this->mail_repository->findByUuid($data['in_response_to_uuid']); 
+                $parent = $this->mail_repository->findByUuid($data['in_response_to_uuid']);
                 $data['in_response_to_mail_id'] = $parent->id;
 
                 // mail sortant => expéditeur = destinataire de l’entrant (souvent l’organisation),
@@ -170,7 +207,7 @@ class MailItemService
 
             // Traçabilité de la réponse (si applicable)
             if (!empty($data['in_response_to_mail_id'])) {
-                if (defined(MailActionType::class.'::REPLY_LINKED')) {
+                if (defined(MailActionType::class . '::REPLY_LINKED')) {
                     $this->history_log_service->logAction(
                         $mail,
                         MailActionType::UPDATED_REPLY_LINKED->value,
@@ -201,9 +238,27 @@ class MailItemService
     public function findByUuid(string $uuid): MailItem
     {
         $mail = $this->mail_repository->findByUuid($uuid);
-        return $mail->fresh(['document', 'attachments', 'sender', 'recipient', 'historyLogs', 'submittedBy', 'assignments', 
-        'treatments.creator', 'treatments.editor', 'mailNature', 'creator', 'editor', 'returnedBy', 'assignments.employees',
-         'assignments.departments', 'assignments.groups', 'inResponseTo', 'inResponseTo.sender', 'inResponseTo.recipient']);
+        return $mail->fresh([
+            'document',
+            'attachments',
+            'sender',
+            'recipient',
+            'historyLogs',
+            'submittedBy',
+            'assignments',
+            'treatments.creator',
+            'treatments.editor',
+            'mailNature',
+            'creator',
+            'editor',
+            'returnedBy',
+            'assignments.employees',
+            'assignments.departments',
+            'assignments.groups',
+            'inResponseTo',
+            'inResponseTo.sender',
+            'inResponseTo.recipient'
+        ]);
     }
 
     public function findContactByUuid(string $uuid): Contact
@@ -316,8 +371,7 @@ class MailItemService
                 [],
                 'Le courriel a été envoyé.'
             );
-        }
-        else {
+        } else {
             $mail_item->update([
                 'reference_code' => $reference_code,
                 'date_sent' => null,
@@ -331,8 +385,8 @@ class MailItemService
                 'L\'envoi du courriel a été annulé.'
             );
         }
-        
-        
+
+
 
         return $mail_item;
     }
@@ -420,10 +474,10 @@ class MailItemService
 
             // 5) Créer la nouvelle affectation (avec pivots via repo)
             $newAssignmentData = [
-                'parent_id'    => $lastAssignmentToMe?->id, 
+                'parent_id'    => $lastAssignmentToMe?->id,
                 'instructions' => "Courrier retourné pour correction. Raison : " . ($decision ?? "Non spécifiée."),
                 'priority'     => $mailItem->priority,
-                'status'       => 'assigned', 
+                'status'       => 'assigned',
                 'employees' => $employeeIds,
                 'departments' => $departmentIds,
                 'groups'    => $groupIds,
@@ -466,7 +520,7 @@ class MailItemService
 
     protected function getPresidentEmployeesIds(): array
     {
-        return User::role(['president','interim-president'])
+        return User::role(['president', 'interim-president'])
             ->get()
             ->filter(fn($u) => $u->target instanceof Employee)
             ->map(fn($u) => $u->target->id)
@@ -476,7 +530,7 @@ class MailItemService
 
     public function replyContext(MailItem $mail_item): array
     {
-         // Charger les infos nécessaires
+        // Charger les infos nécessaires
         $mail_item->loadMissing(['sender', 'recipient']);
 
         // Suggestions par défaut : destinataire = expéditeur de l’entrant ; expéditeur = destinataire de l’entrant
@@ -532,73 +586,96 @@ class MailItemService
 
             $deliveryDocumentAttachment = null;
             if (isset($data['delivery_document']) && $data['delivery_document']) {
-               $deliveryDocumentAttachment = $this->mail_repository->storeAttachmentFor($mail_item, $data['delivery_document']);
-               // Persist the link to the delivery document on the mail item
-               $mail_item->update([
-                   'delivery_document_attachment_id' => $deliveryDocumentAttachment->id,
-               ]);
+                $deliveryDocumentAttachment = $this->mail_repository->storeAttachmentFor($mail_item, $data['delivery_document']);
+                // Persist the link to the delivery document on the mail item
+                $mail_item->update([
+                    'delivery_document_attachment_id' => $deliveryDocumentAttachment->id,
+                ]);
             }
 
             $this->history_log_service->logAction(
-            $mail_item,
-            MailActionType::FINALIZED->value,
-            [
-                'delivery_document_attachment_id' => $deliveryDocumentAttachment?->id,
-                'delivery_document_ref'           => $mail_item->delivery_document_ref,
-                'delivery_document_date'          => optional($mail_item->delivery_document_date)->toDateTimeString(),
-            ],
-            $mail_item->delivery_document_note ?? 'Courrier finalisé avec décharge.'
-        );
+                $mail_item,
+                MailActionType::FINALIZED->value,
+                [
+                    'delivery_document_attachment_id' => $deliveryDocumentAttachment?->id,
+                    'delivery_document_ref'           => $mail_item->delivery_document_ref,
+                    'delivery_document_date'          => optional($mail_item->delivery_document_date)->toDateTimeString(),
+                ],
+                $mail_item->delivery_document_note ?? 'Courrier finalisé avec décharge.'
+            );
             return $mail_item->fresh([
-                'document','attachments','sender','recipient','historyLogs','submittedBy','assignments'
+                'document',
+                'attachments',
+                'sender',
+                'recipient',
+                'historyLogs',
+                'submittedBy',
+                'assignments'
             ]);
         });
     }
 
-    //Recupérer l'assistant de direction : qui a la permission "create_mailitems"
-    public function getDirectionAssistant() : array
+    public function getDirectionAssistant(): array
     {
-         // Récupérer les users ayant la permission create_mailitems (garde 'api')
+        // Permission côté guard "api" (adapte si besoin)
         $perm = Permission::findByName('create_mailitems', 'api');
-        $assistantUsers = User::permission($perm)->get();
 
-        $employeeIds = $assistantUsers
+        // On récupère les Users qui ont cette permission
+        $assistantUsers = User::permission($perm)
+            ->with('target')
+            ->get();
+
+        // On extrait les IDs employés rattachés à ces users
+        return $assistantUsers
             ->filter(fn($u) => $u->target instanceof Employee)
             ->map(fn($u) => $u->target->id)
+            ->unique()
             ->values()
             ->all();
-
-            return $employeeIds;
     }
 
-    public function transmitToAssistant(MailItem $mail_item, array $data): MailItem
+    public function transmitToAssistant(MailItem $mail_item): MailItem
     {
-        
-        $employeeIds = $this->getDirectionAssistant();
 
-        $payload = [
-            'employees'    => $employeeIds,
-            'instructions' => $data['instructions'] ?? 'Soumettre au Président pour signature.',
-            'priority'     => $data['priority'] ?? ($mail_item->priority ?? 'medium'),
-            'status'       => 'assigned',
-        ];
-        $this->mail_assignment_repository->create($payload, $mail_item);
+        $mail_item->update(['status' => 'indexed']);
 
         $this->history_log_service->logAction(
             $mail_item,
             'transmitted_to_assistant',
             [
-                'employees'    => $employeeIds,
-                'instructions' => $payload['instructions'],
-                'priority'     => $payload['priority'],
+                'status' => 'indexed',
             ],
-            "Transmis à l’assistant(e) de direction pour soumission."
+            "Courrier transmis à l’assistant(e) de direction pour soumission."
         );
 
+        $this->sendNotificationToDirectionAssistant($mail_item);
+
         return $mail_item->fresh([
-            'document','attachments','sender','recipient','historyLogs','assignments',
+            'document',
+            'attachments',
+            'sender',
+            'recipient',
+            'historyLogs',
+            'assignments',
             'assignments.employees'
         ]);
     }
 
+
+    /**
+     * Envoie une notification aux présidents.
+     */
+    public function sendNotificationToDirectionAssistant(MailItem $mail_item)
+    {
+        $perm = Permission::findByName('create_mailitems', 'api');
+        $ids = User::permission($perm)->pluck('id')->toArray();
+
+        $usersData = User::whereIn('id', $ids)->get();
+
+        foreach ($usersData as $user) {
+            if ($user->email) {
+                Mail::to($user->email)->send(new MailTransmittedToAssistantNotification($mail_item, $user));
+            }
+        }
+    }
 }

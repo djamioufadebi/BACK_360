@@ -27,11 +27,13 @@ Route::prefix('v1')->middleware('auth:api')->group(function () {
     // Ressource de base pour les MailItems
     Route::apiResource('mail-items', MailItemController::class);
 
-    
-
 
     // Routes spécifiques pour UN courrier
     Route::prefix('mail-items/{mail_item}')->name('mail-items.')->group(function () {
+
+
+        //endpoint pour finaliser le courrier sortant et ajouter la décharge après l'envoi au destinataire
+        Route::match(['POST', 'PUT'], 'finalise', [MailItemController::class, 'finalise']);
 
         // Soumettre un courrier
         Route::put('submit', [MailItemController::class, 'submit'])->name('submit');
@@ -39,8 +41,6 @@ Route::prefix('v1')->middleware('auth:api')->group(function () {
         // Clôturer définitivement le traitement d'un courrier.
         Route::put('close', [MailItemController::class, 'close']);
 
-        //endpoint pour finaliser le courrier sortant et ajouter la décharge après l'envoi au destinataire
-        Route::put('finalise', [MailItemController::class, 'finalise']);
 
         //marquer comme envoyé
         Route::put('send', [MailItemController::class, 'send']);
