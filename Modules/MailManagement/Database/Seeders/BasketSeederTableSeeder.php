@@ -9,12 +9,6 @@ use Modules\MailManagement\Entities\Basket;
 
 class BasketSeederTableSeeder extends Seeder
 {
-    /**
-     * Run the database seeds.
-     *
-     * @return void
-     */
-
     public function run(): void
     {
         Model::unguard();
@@ -193,4 +187,5 @@ class BasketSeederTableSeeder extends Seeder
             );
         }
     }
+    
 }
