@@ -41,5 +41,6 @@ enum MailActionType: string
     case REPLY_LINKED = 'mail_reply_linked';
     case UPDATED_REPLY_LINKED = 'mail_updated_reply_linked';
     case CANCELED_SENT = 'mail_canceled_sent';
+    case FINALIZED = 'mail_finalized';
 
 }

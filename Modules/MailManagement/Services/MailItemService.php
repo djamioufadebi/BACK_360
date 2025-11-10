@@ -16,6 +16,7 @@ use Modules\MailManagement\Entities\MailItem;
 use Modules\MailManagement\Enums\MailActionType;
 use function App\Helpers\generate_document_notation;
 
+use Modules\FileManagement\Services\DocumentService;
 use Modules\MailManagement\Services\MailHistoryLogService;
 use Modules\MailManagement\Emails\MailSubmittedNotification;
 use Modules\MailManagement\Repositories\Eloquent\MailItemRepository;
@@ -23,7 +24,7 @@ use Modules\MailManagement\Repositories\Eloquent\MailAssignmentRepository;
 
 class MailItemService
 {
-    public function __construct(protected MailItemRepository $mail_repository, protected MailHistoryLogService $history_log_service, protected MailAssignmentRepository $mail_assignment_repository) {}
+    public function __construct(protected MailItemRepository $mail_repository, protected DocumentService $document_service, protected MailHistoryLogService $history_log_service, protected MailAssignmentRepository $mail_assignment_repository) {}
 
     public function getAllMails(Request $request)
     {
@@ -523,69 +524,66 @@ class MailItemService
         ];
     }
 
-
     public function finaliseOutgoing(MailItem $mail_item, array $data): MailItem
     {
         return DB::transaction(function () use ($mail_item, $data) {
 
-            // 2) Marquer comme traité et complété
+            $mail_item = $this->mail_repository->finaliseOutgoing($mail_item, $data);
 
-            $mail = $this->mail_repository->finaliseOutgoing($mail_item, $data);
-            
+            $deliveryDocumentAttachment = null;
+            if (isset($data['delivery_document']) && $data['delivery_document']) {
+               $deliveryDocumentAttachment = $this->mail_repository->storeAttachmentFor($mail_item, $data['delivery_document']);
+               // Persist the link to the delivery document on the mail item
+               $mail_item->update([
+                   'delivery_document_attachment_id' => $deliveryDocumentAttachment->id,
+               ]);
+            }
 
-            // 3) Historique
             $this->history_log_service->logAction(
-                $mail_item,
-                'finalized', // éviter l’erreur d’ENUM absent
-                [
-                    'ack_ref'  => $data['ack_ref'] ?? null,
-                    'ack_date' => $data['ack_date'] ?? now()->toDateString(),
-                    'by'       => (Auth::user()->first_name ?? '').' '.(Auth::user()->last_name ?? ''),
-                ],
-                $data['note'] ?? 'Courrier finalisé avec décharge.'
-            );
-
+            $mail_item,
+            MailActionType::FINALIZED->value,
+            [
+                'delivery_document_attachment_id' => $deliveryDocumentAttachment?->id,
+                'delivery_document_ref'           => $mail_item->delivery_document_ref,
+                'delivery_document_date'          => optional($mail_item->delivery_document_date)->toDateTimeString(),
+            ],
+            $mail_item->delivery_document_note ?? 'Courrier finalisé avec décharge.'
+        );
             return $mail_item->fresh([
                 'document','attachments','sender','recipient','historyLogs','submittedBy','assignments'
             ]);
         });
     }
 
-
-        public function transmitToAssistant(MailItem $mail_item, array $data): MailItem
+    //Recupérer l'assistant de direction : qui a la permission "create_mailitems"
+    public function getDirectionAssistant() : array
     {
-        if ($mail_item->mail_type !== 'outgoing' || in_array($mail_item->status, ['completed','archived'])) {
-            abort(409, "Le courrier doit être de type 'outgoing' et non terminé.");
-        }
-
-        // Récupérer les users ayant la permission create_mailitems (garde 'api')
+         // Récupérer les users ayant la permission create_mailitems (garde 'api')
         $perm = Permission::findByName('create_mailitems', 'api');
-        $assistantUsers = \App\Models\User::permission($perm)->get();
+        $assistantUsers = User::permission($perm)->get();
 
-        // Mapper vers leurs cibles employé
         $employeeIds = $assistantUsers
             ->filter(fn($u) => $u->target instanceof Employee)
             ->map(fn($u) => $u->target->id)
             ->values()
             ->all();
 
-        // Créer l’affectation à l’assistant(e)
+            return $employeeIds;
+    }
+
+    public function transmitToAssistant(MailItem $mail_item, array $data): MailItem
+    {
+        
+        $employeeIds = $this->getDirectionAssistant();
+
         $payload = [
             'employees'    => $employeeIds,
-            'departments'  => [],
-            'groups'       => [],
             'instructions' => $data['instructions'] ?? 'Soumettre au Président pour signature.',
             'priority'     => $data['priority'] ?? ($mail_item->priority ?? 'medium'),
-            'status'       => MailStatus::indexed,
+            'status'       => 'assigned',
         ];
         $this->mail_assignment_repository->create($payload, $mail_item);
 
-        // Mettre le courrier au statut 'assigned' s’il ne l’est pas déjà
-        if ($mail_item->status !== 'assigned') {
-            $mail_item->update(['status' => 'assigned']);
-        }
-
-        // Historique
         $this->history_log_service->logAction(
             $mail_item,
             'transmitted_to_assistant',
@@ -599,11 +597,8 @@ class MailItemService
 
         return $mail_item->fresh([
             'document','attachments','sender','recipient','historyLogs','assignments',
-            'assignments.employees','assignments.departments','assignments.groups'
+            'assignments.employees'
         ]);
     }
-
-
-
 
 }

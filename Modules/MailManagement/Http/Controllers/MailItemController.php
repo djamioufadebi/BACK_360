@@ -285,24 +285,22 @@ class MailItemController extends Controller
     }
 
 
-    /**
-     * Finaliser un courrier sortant (ajoute la décharge et clôture)
-     *
-     * Ajoute la preuve de remise (décharge) en pièce jointe, marque le courrier comme
-     * traité et termine le cycle (status = completed).
-     *
+   /**
+     * Finaliser un courrier sortant (ajout de la décharge)
      * @authenticated
      * @urlParam mail_item string required UUID du courrier. Exemple: 550e8400-e29b-41d4-a716-446655440000
-     * @bodyParam document file required Décharge (pdf/jpg/png, max 10 Mo).
-     * @bodyParam ack_ref string nullable Référence de la décharge. Exemple: "ACK-2025-0042"
-     * @bodyParam ack_date date nullable Date de la décharge. Exemple: 2025-11-09
-     * @bodyParam note string nullable Commentaire. Exemple: "Remise effectuée au secrétariat."
+     * @bodyParam delivery_document file required Scan/photo de la décharge (pdf/jpg/jpeg/png, max 10 Mo)
+     * @bodyParam delivery_document_ref string nullable Référence de la décharge. Exemple: DCH-2025-0042
+     * @bodyParam delivery_document_date date nullable Date de la décharge (défaut: maintenant). Exemple: 2025-11-09
+     * @bodyParam delivery_document_note string nullable Commentaire. Exemple: Reçu par Mme X
+     * @bodyParam override_existing boolean nullable Remplacer une finalisation existante (défaut: false)
      * @response 200 {"success":true,"message":"Courrier finalisé","data":{...}}
-     * @response 409 {"success":false,"message":"Le courrier doit être au statut 'sent' pour être finalisé."}
+     * @response 409 {"success":false,"message":"Conflit de statut (voir règles)."}
      */
-    public function finalise(FinaliseMailRequest $request, MailItem $mail_item)
+    public function finalise(MailItem $mail_item, FinaliseMailRequest $request)
     {
-        $row = $this->mail_service->finaliseOutgoing($mail_item, $request->validated());
+        $validatedData = $request->validated();
+        $row = $this->mail_service->finaliseOutgoing($mail_item, $validatedData);
         return successResponse('Courrier finalisé', new MailItemResource($row));
     }
 

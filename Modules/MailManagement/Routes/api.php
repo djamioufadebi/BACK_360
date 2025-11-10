@@ -39,13 +39,14 @@ Route::prefix('v1')->middleware('auth:api')->group(function () {
         // Clôturer définitivement le traitement d'un courrier.
         Route::put('close', [MailItemController::class, 'close']);
 
+        //endpoint pour finaliser le courrier sortant et ajouter la décharge après l'envoi au destinataire
+        Route::put('finalise', [MailItemController::class, 'finalise']);
+
         //marquer comme envoyé
         Route::put('send', [MailItemController::class, 'send']);
 
         Route::put('return', [MailItemController::class, 'return']);
 
-        //endpoint pour finaliser le courrier sortant et ajouter la décharge après l'envoi au destinataire
-        Route::put('finalise', [MailItemController::class, 'finalise']);
 
         // Transmettre un courrier sortant à l’assistant(e) de direction
         Route::post('transmit-to-assistant', [MailItemController::class, 'transmitToAssistant']);
