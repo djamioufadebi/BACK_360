@@ -7,13 +7,15 @@ use Illuminate\Routing\Controller;
 use Modules\MailManagement\Entities\MailItem;
 use Symfony\Component\HttpFoundation\Response;
 use Modules\MailManagement\Services\MailItemService;
+use Modules\MailManagement\Http\Requests\SendMailRequest;
 use Modules\MailManagement\Http\Requests\CloseMailRequest;
 use Modules\MailManagement\Http\Requests\ReturnMailRequest;
+use Modules\MailManagement\Http\Requests\FinaliseMailRequest;
 use Modules\MailManagement\Transformers\MailItem\MailItemResource;
 use Modules\MailManagement\Transformers\MailItem\MailListResource;
 use Modules\MailManagement\Http\Requests\MailItem\StoreMailRequest;
 use Modules\MailManagement\Http\Requests\MailItem\UpdateMailRequest;
-use Modules\MailManagement\Http\Requests\SendMailRequest;
+use Modules\MailManagement\Http\Requests\TransmitToAssistantRequest;
 use Modules\MailManagement\Repositories\Eloquent\MailItemRepository;
 
 /**
@@ -125,7 +127,8 @@ class MailItemController extends Controller
             'editor',
             'inResponseTo',
             'inResponseTo.sender',
-            'inResponseTo.recipient'
+            'inResponseTo.recipient',
+            'deliveryAckAttachment'
         );
         return successResponse('Courriel récupéré avec succès', new MailItemResource($mail_item));
     }
@@ -259,5 +262,52 @@ class MailItemController extends Controller
     {
         $mail = $this->mail_service->replyContext($mail_item);
         return successResponse('Contexte de réponse récupéré avec succès', $mail);
+    }
+
+    /**
+     * Transmettre un courrier sortant à l’assistant(e) de direction
+     *
+     * Crée automatiquement une affectation adressée à tous les utilisateurs qui
+     * possèdent la permission "create_mailitems" (garde 'api'), c’est-à-dire l’assistant(e) de direction.
+     * Le courrier doit être de type "outgoing".
+     *
+     * @authenticated
+     * @urlParam mail_item string required UUID du courrier. Exemple: 550e8400-e29b-41d4-a716-446655440000
+     * @bodyParam instructions string nullable Consignes pour l’assistant(e). Exemple: "Soumettre au Président pour signature."
+     * @bodyParam priority string nullable Priorité d’affectation. Exemple: "high"
+     * @response 200 {"success":true,"message":"Transmis à l’assistant(e) de direction","data":{...}}
+     * @response 409 {"success":false,"message":"Le courrier doit être de type 'outgoing' et ne pas être complété."}
+     * @response 422 {"success":false,"message":"Aucun utilisateur avec la permission create_mailitems."}
+     */
+    public function transmitToAssistant(MailItem $mail_item)
+    {
+        $row = $this->mail_service->transmitToAssistant($mail_item);
+        return successResponse("Transmis à l’assistant(e) de direction", new MailItemResource($row));
+    }
+
+
+    /**
+     * Finaliser un courrier sortant (ajout de la décharge)
+     * @authenticated
+     * @urlParam mail_item string required UUID du courrier. Exemple: 550e8400-e29b-41d4-a716-446655440000
+     * @bodyParam delivery_document file required Scan/photo de la décharge (pdf/jpg/jpeg/png, max 10 Mo)
+     * @bodyParam delivery_document_ref string nullable Référence de la décharge. Exemple: DCH-2025-0042
+     * @bodyParam delivery_document_date date nullable Date de la décharge (défaut: maintenant). Exemple: 2025-11-09
+     * @bodyParam delivery_document_note string nullable Commentaire. Exemple: Reçu par Mme X
+     * @bodyParam override_existing boolean nullable Remplacer une finalisation existante (défaut: false)
+     * @response 200 {"success":true,"message":"Courrier finalisé","data":{...}}
+     * @response 409 {"success":false,"message":"Conflit de statut (voir règles)."}
+     */
+    public function finalise(FinaliseMailRequest $request, MailItem $mail_item)
+    {
+        $data = $request->validated();
+
+        // S’assure que le fichier est bien présent dans $data
+        if ($request->hasFile('delivery_document')) {
+            $data['delivery_document'] = $request->file('delivery_document');
+        }
+
+        $updated = $this->mail_service->finaliseOutgoing($mail_item, $data);
+        return response()->json(new MailItemResource($updated));
     }
 }

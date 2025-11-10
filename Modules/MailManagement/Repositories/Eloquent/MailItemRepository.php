@@ -2,13 +2,16 @@
 
 namespace Modules\MailManagement\Repositories\Eloquent;
 
+use Carbon\Carbon;
 use Illuminate\Http\Request;
 use App\Traits\DynamicQueryTrait;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Auth;
 use Modules\HRManagement\Entities\Employee;
 use Modules\MailManagement\Entities\Contact;
+use Modules\MailManagement\Enums\MailStatus;
 use Modules\MailManagement\Entities\MailItem;
 use Modules\MailManagement\Entities\Assignable;
 use Modules\MailManagement\Entities\MailAssignment;
@@ -25,7 +28,7 @@ class MailItemRepository implements MailItemInterface
 {
 
     public function __construct(protected DocumentService $document_service) {}
-    
+
     use DynamicQueryTrait;
 
     public function all(Request $request): AnonymousResourceCollection
@@ -117,7 +120,7 @@ class MailItemRepository implements MailItemInterface
             ->latest() // Raccourci pour orderBy('created_at', 'desc')
             ->paginate($request->input('per_page', 15));
 
-            
+
         return MailListResource::collection($mails);
     }
 
@@ -191,7 +194,7 @@ class MailItemRepository implements MailItemInterface
     public function delete(MailItem $mailItem): bool
     {
         return DB::transaction(function () use ($mailItem) {
-            
+
             // 1. Charger en avance les relations qui ont des dépendances physiques (fichiers)
             $mailItem->load('attachments', 'document', 'assignments.treatments.attachments.documents');
 
@@ -199,27 +202,27 @@ class MailItemRepository implements MailItemInterface
             // 2a. Documents des pièces jointes
             if ($mailItem->attachments) {
                 foreach ($mailItem->attachments as $attachment) {
-                    if($attachment->documents) {
+                    if ($attachment->documents) {
                         foreach ($attachment->documents as $document) {
                             $this->document_service->deleteDocument($document);
                         }
                     }
                 }
             }
-            
+
             // 2b. Document(s) principal(aux) du courrier
-            if ($mailItem->document) { 
-                 foreach ($mailItem->document as $doc) {
+            if ($mailItem->document) {
+                foreach ($mailItem->document as $doc) {
                     $this->document_service->deleteDocument($doc);
-                 }
+                }
             }
 
             // 2c. Documents des traitements (en passant par les affectations)
             if ($mailItem->assignments) {
                 foreach ($mailItem->assignments as $assignment) {
-                    if($assignment->treatments){
+                    if ($assignment->treatments) {
                         foreach ($assignment->treatments as $treatment) {
-                            if($treatment->documents){
+                            if ($treatment->documents) {
                                 foreach ($treatment->documents as $document) {
                                     $this->document_service->deleteDocument($document);
                                 }
@@ -239,16 +242,16 @@ class MailItemRepository implements MailItemInterface
             foreach ($mailItem->assignments as $assignment) {
                 foreach ($assignment->treatments as $treatment) {
                     // On supprime les pièces jointes du traitement
-                    $treatment->attachments()->delete(); 
+                    $treatment->attachments()->delete();
                 }
                 // Puis les traitements eux-mêmes
                 $assignment->treatments()->delete();
             }
-            
+
             $mailItem->attachments()->delete();
             $mailItem->assignments()->delete();
             $mailItem->historyLogs()->delete();
-            
+
             return $mailItem->delete();
         });
     }
@@ -318,7 +321,6 @@ class MailItemRepository implements MailItemInterface
             $stats['pending_validation'] = $allMailCounts->get('pending_validation', 0);
             $stats['completed'] = $allMailCounts->get('completed', 0);
             $stats['archived'] = $allMailCounts->get('archived', 0);
-
         }
         // ===================================================================
         // Logique pour les Employés (non-présidents) : Vue restreinte par affectation.
@@ -348,8 +350,8 @@ class MailItemRepository implements MailItemInterface
                                     $employeeQuery->where('employees.id', $employeeId);
                                 });
                             });
-                            // ICI, il n'y a PAS de condition pour voir les courriers assignés à D'AUTRES employés
-                            // car la logique est explicitement "si ce n'est pas à lui, on ne compte pas".
+                        // ICI, il n'y a PAS de condition pour voir les courriers assignés à D'AUTRES employés
+                        // car la logique est explicitement "si ce n'est pas à lui, on ne compte pas".
                     });
 
                 // Compter les courriers liés pour chaque statut pour l'employé
@@ -371,4 +373,54 @@ class MailItemRepository implements MailItemInterface
         return $stats;
     }
 
+    //finaliseOutgoing
+    public function finaliseOutgoing(MailItem $mail_item, array $data): MailItem
+    {
+        $mail_item->update([
+            'is_finalised'   => true,
+            'treatment_date' => !empty($data['delivery_document_date']) ? $data['delivery_document_date'] : now(),
+            'status'         => MailStatus::finalised,
+            'decision'       => $this->buildFinaliseDecisionMessage($data),
+            'finalised_by'   => Auth::user()->id,
+            'finalised_at'   => now(),
+        ]);
+
+        return $mail_item->fresh(['attachments', 'sender', 'recipient', 'historyLogs', 'document', 'assignee']);
+    }
+
+    protected function buildFinaliseDecisionMessage(array $data): string
+    {
+        $parts = [];
+        if (!empty($data['delivery_document_ref'])) {
+            $parts[] = "Décharge #" . $data['delivery_document_ref'];
+        }
+        if (!empty($data['delivery_document_date'])) {
+            $parts[] = "du " . Carbon::parse($data['delivery_document_date'])->format('d/m/Y');
+        }
+        if (!empty($data['delivery_document_note'])) {
+            $parts[] = "Note: " . $data['delivery_document_note'];
+        }
+        return trim(implode(' ', $parts)) ?: 'Finalisé avec décharge.';
+    }
+
+    // use Illuminate\Http\UploadedFile; (tu l’as déjà importé en haut)
+
+    public function storeAttachmentFor(MailItem $mailItem, UploadedFile $file): MailAttachment
+    {
+        return DB::transaction(function () use ($mailItem, $file) {
+            $doc = $this->document_service->createDocument(
+                $mailItem,
+                $file,
+                'mail_items_delivery_documents'
+            );
+
+            return MailAttachment::create([
+                'mail_id'   => $mailItem->id,
+                'file_path' => $doc->document_path,
+                'file_name' => $doc->document_title,
+                'file_type' => $doc->document_type,
+                'file_size' => $doc->document_size,
+            ]);
+        });
+    }
 }

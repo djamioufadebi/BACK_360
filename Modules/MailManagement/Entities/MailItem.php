@@ -56,7 +56,14 @@ class MailItem extends Model
         'send_at',
         'created_by',
         'updated_by',
-        'in_response_to_mail_id'
+        'in_response_to_mail_id',
+        'delivery_document_attachment_id',
+        'delivery_document_ref',
+        'delivery_document_date',
+        'delivery_document_note',
+        'finalized_by',
+        'is_finalized',
+        'finalized_at'
     ];
 
     protected $casts = [
@@ -71,7 +78,9 @@ class MailItem extends Model
         'submit_date' => 'datetime',
         'is_treated' => 'boolean',
         'treatment_date' => 'datetime',
-        'returned_at' => 'datetime'
+        'returned_at' => 'datetime',
+        'delivery_document_date' => 'datetime',
+        'finalized_at' => 'datetime'
     ];
 
     protected static function boot()
@@ -287,6 +296,11 @@ class MailItem extends Model
     public function document(): MorphMany
     {
         return $this->morphMany(Document::class, 'target');
+    }
+
+    public function deliveryAckAttachment()
+    {
+        return $this->belongsTo(MailAttachment::class, 'delivery_ack_attachment_id');
     }
 
     public function getRouteKeyName(): string

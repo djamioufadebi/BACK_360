@@ -78,7 +78,7 @@ class StoreMailRequest extends FormRequest
             'date_received' => 'nullable',
             'content' => 'nullable|string',
             'attachments' => 'required',
-            'attachments.*' => 'nullable|file|mimes:pdf,doc,docx|max:2048',
+            'attachments.*' => 'nullable|file|mimes:pdf,doc,docx|max:50240',
         ];
     }
 

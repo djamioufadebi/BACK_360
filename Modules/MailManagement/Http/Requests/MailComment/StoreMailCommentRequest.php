@@ -13,7 +13,12 @@ class StoreMailCommentRequest extends FormRequest
 
     public function prepareForValidation()
     {
-
+        if ($this->has('parent_uuid')) {
+            $parentModel = MailComment::where('uuid', $this->parent_uuid)->first();
+            $this->merge([
+                'parent_id' => $parentModel ? $parentModel->id : null,
+            ]);
+        }
     }
 
     public function rules(): array
@@ -21,7 +26,7 @@ class StoreMailCommentRequest extends FormRequest
         return [
             'comment' => 'required|string|min:2',
             // Permet de répondre à un autre commentaire
-            'parent_uuid' => 'nullable|uuid|exists:mail_comments,uuid',
+            'parent_id' => 'nullable|exists:mail_comments,id',
         ];
     }
 

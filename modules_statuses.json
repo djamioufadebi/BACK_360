@@ -11,5 +11,6 @@
     "ArchivingManagement": true,
     "TaskManagement": true,
     "DashboardManagement": true,
-    "Audit": true
+    "Audit": true,
+    "AbsenceManagement": true
 }

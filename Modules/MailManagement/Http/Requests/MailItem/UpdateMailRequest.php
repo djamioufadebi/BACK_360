@@ -83,7 +83,7 @@ class UpdateMailRequest extends FormRequest
             'date_received' => 'nullable',
             'content' => 'nullable|string',
             'attachments' => 'nullable',
-            'attachments.*' => 'nullable|file|mimes:pdf,doc,docx|max:2048',
+            'attachments.*' => 'nullable|file|mimes:pdf,doc,docx|max:50240',
             'status' => 'nullable|string',
             'deadline' => 'nullable',
         ];

@@ -1,0 +1,204 @@
+<?php
+
+namespace Modules\AbsenceManagement\Http\Controllers;
+
+use Illuminate\Http\Request;
+use Illuminate\Routing\Controller;
+use Modules\AbsenceManagement\Entities\Absence;
+use Modules\AbsenceManagement\Services\AbsenceService;
+use Modules\AbsenceManagement\Transformers\AbsenceResource;
+use Modules\AbsenceManagement\Transformers\AbsenceListResource;
+use Modules\AbsenceManagement\Http\Requests\StoreAbsenceRequest;
+use Modules\AbsenceManagement\Http\Requests\RejectAbsenceRequest;
+use Modules\AbsenceManagement\Http\Requests\UpdateAbsenceRequest;
+
+/**
+ * @group HR Management - Absences
+ * @subgroup Absence Requests
+ * Gestion des demandes d'absence.
+ *
+ * Toutes les routes utilisent le binding par UUID :
+ * - Paramètre {absence} = Absence::where('uuid', $uuid)
+ */
+class AbsenceController extends Controller
+{
+    public function __construct(protected AbsenceService $absence_service) {}
+
+    /**
+     * Liste globale (RH)
+     * @authenticated
+     * @queryParam search string Recherche multi-champs. Exemple: congé
+     * @queryParam per_page int Nombre par page (défaut: 15). Exemple: 20
+     * @queryParam sort_by string Champ de tri (ex: start_date, created_at). Exemple: start_date
+     * @queryParam sort_order string Ordre (asc|desc, défaut: desc). Exemple: asc
+     * @queryParam status string Filtre par statut (draft|pending|approved_manager|approved_hr|rejected|canceled). Exemple: pending
+     * @queryParam employee_uuid string Filtre par employé (UUID). Exemple: 7a5c1b1e-1f25-4d2a-9c76-1b2c3d4e5f6a
+     * @queryParam type_uuid string Filtre par type (UUID). Exemple: 0bba78f7-d0e9-4616-bceb-e073f78d2ab7
+     * @response 200 {"success":true,"message":"Absences","data":[{...}]}
+     */
+    public function index(Request $request)
+    {
+        $rows = $this->absence_service->getAll($request);
+        return successResponse('Absences', AbsenceListResource::collection($rows));
+    }
+
+    /**
+     * Mes demandes d’absence
+     * @authenticated
+     * @queryParam search string Recherche multi-champs. Exemple: congé
+     * @queryParam per_page int Nombre par page (défaut: 15). Exemple: 20
+     * @queryParam sort_by string Champ de tri (ex: start_date, created_at). Exemple: created_at
+     * @queryParam sort_order string Ordre (asc|desc, défaut: desc). Exemple: desc
+     * @response 200 {"success":true,"message":"Mes absences","data":[{...}]}
+     */
+    public function my(Request $request)
+    {
+        $rows = $this->absence_service->getMy($request);
+        return successResponse('Mes absences', AbsenceListResource::collection($rows));
+    }
+
+    /**
+     * Absences de mon équipe (Manager)
+     * @authenticated
+     * @queryParam search string Recherche multi-champs. Exemple: congé
+     * @queryParam per_page int Nombre par page (défaut: 15). Exemple: 20
+     * @queryParam sort_by string Champ de tri (ex: start_date, created_at). Exemple: created_at
+     * @queryParam sort_order string Ordre (asc|desc, défaut: desc). Exemple: desc
+     * @response 200 {"success":true,"message":"Équipe","data":[{...}]}
+     */
+    public function team(Request $request)
+    {
+        $rows = $this->absence_service->getTeam($request);
+        return successResponse('Équipe', AbsenceListResource::collection($rows));
+    }
+
+    /**
+     * Créer une demande d’absence
+     * @authenticated
+     * @bodyParam absence_type_uuid string required UUID du type d’absence. Exemple: 329ae684-5e58-4913-bbff-d2bfc30b37ba
+     * @bodyParam employee_uuid string nullable UUID de l’employé (si admin/RH crée pour un autre). Exemple: 7a5c1b1e-1f25-4d2a-9c76-1b2c3d4e5f6a
+     * @bodyParam start_date date required_without:periods Date début (YYYY-MM-DD). Exemple: 2025-11-10
+     * @bodyParam end_date date required_without:periods Date fin (>= start_date). Exemple: 2025-11-15
+     * @bodyParam periods array nullable Fractionnement (si autorisé). Exemple: [{"start":"2025-11-10","end":"2025-11-11"},{"start":"2025-11-14","end":"2025-11-15"}]
+     * @bodyParam reason string nullable Motif. Exemple: Déplacement familial
+     * @bodyParam comment string nullable Commentaire interne. Exemple: Remplaçant prévu
+     * @bodyParam contact_phone string nullable Téléphone pendant l’absence. Exemple: +22960000000
+     * @bodyParam destination string nullable Ville/pays pendant l’absence. Exemple: Parakou
+     * @bodyParam address_during_absence string nullable Adresse pendant l’absence. Exemple: Quartier X, Rue Y
+     * @bodyParam attachments file[] nullable Pièces jointes (pdf,jpg,jpeg,png,doc,docx ; max 10MB chacune)
+     * @response 201 {"success":true,"message":"Demande créée","data":{...}}
+     * @response 422 {"success":false,"message":"Erreur de validation","errorsList":{...}}
+     */
+    public function store(StoreAbsenceRequest $request)
+    {
+        $row = $this->absence_service->createAbsence($request->validated());
+        return createdResponse('Demande créée', new AbsenceResource($row->loadMissing(['employee','type','attachments','manager','hr'])));
+    }
+
+    /**
+     * Détail d’une demande
+     * @authenticated
+     * @urlParam absence string required UUID de la demande. Exemple: f5363d0a-f9e6-4a8d-acc5-f87dc1b4f101
+     * @response 200 {"success":true,"message":"Absence","data":{...}}
+     * @response 404 {"success":false,"message":"Demande non trouvée."}
+     */
+    public function show(Absence $absence)
+    {
+        return successResponse(
+            'Absence',
+            new AbsenceResource($absence->loadMissing(['employee','type','attachments','manager','hr']))
+        );
+    }
+
+    /**
+     * Mettre à jour une demande (avant approbation)
+     * @authenticated
+     * @urlParam absence string required UUID de la demande. Exemple: f5363d0a-f9e6-4a8d-acc5-f87dc1b4f101
+     * @bodyParam absence_type_uuid string nullable UUID type d’absence. Exemple: 329ae684-5e58-4913-bbff-d2bfc30b37ba
+     * @bodyParam start_date date nullable Date début (YYYY-MM-DD). Exemple: 2025-11-12
+     * @bodyParam end_date date nullable Date fin (>= start_date). Exemple: 2025-11-16
+     * @bodyParam periods array nullable Fractionnement. Exemple: [{"start":"2025-11-12","end":"2025-11-13"}]
+     * @bodyParam reason string nullable Motif. Exemple: Ajustement
+     * @bodyParam comment string nullable Commentaire interne. Exemple: Décalage planning
+     * @bodyParam contact_phone string nullable Téléphone. Exemple: +22961111111
+     * @bodyParam destination string nullable Lieu. Exemple: Abomey-Calavi
+     * @bodyParam address_during_absence string nullable Adresse. Exemple: Zogbo
+     * @bodyParam attachments file[] nullable PJ (pdf/jpg/png/doc/docx ; 10MB)
+     * @response 200 {"success":true,"message":"Demande mise à jour","data":{...}}
+     * @response 409 {"success":false,"message":"Statut non modifiable."}
+     */
+    public function update(Absence $absence, UpdateAbsenceRequest $request)
+    {
+        $row = $this->absence_service->updateAbsence($absence, $request->validated());
+        return successResponse('Demande mise à jour', new AbsenceResource($row));
+    }
+
+    /**
+     * Annuler une demande (demandeur)
+     * @authenticated
+     * @urlParam absence string required UUID de la demande. Exemple: f5363d0a-f9e6-4a8d-acc5-f87dc1b4f101
+     * @response 200 {"success":true,"message":"Demande annulée","data":{...}}
+     * @response 409 {"success":false,"message":"Impossible d’annuler ce statut."}
+     */
+    public function cancel(Absence $absence)
+    {
+        $row = $this->absence_service->cancelAbsence($absence);
+        return successResponse('Demande annulée', new AbsenceResource($row));
+    }
+
+    /**
+     * Approbation Manager
+     * @authenticated
+     * @urlParam absence string required UUID de la demande. Exemple: f5363d0a-f9e6-4a8d-acc5-f87dc1b4f101
+     * @response 200 {"success":true,"message":"Approuvée par manager","data":{...}}
+     * @response 403 {"success":false,"message":"Action non autorisée."}
+     * @response 409 {"success":false,"message":"Transition de statut invalide."}
+     */
+    public function approveManager(Absence $absence)
+    {
+        $row = $this->absence_service->approveByManager($absence);
+        return successResponse('Approuvée par manager', new AbsenceResource($row));
+    }
+
+    /**
+     * Approbation RH (finale)
+     * @authenticated
+     * @urlParam absence string required UUID de la demande. Exemple: f5363d0a-f9e6-4a8d-acc5-f87dc1b4f101
+     * @response 200 {"success":true,"message":"Approuvée par RH","data":{...}}
+     * @response 403 {"success":false,"message":"Action non autorisée."}
+     * @response 409 {"success":false,"message":"Transition de statut invalide."}
+     */
+    public function approveHr(Absence $absence)
+    {
+        $row = $this->absence_service->approveByHr($absence);
+        return successResponse('Approuvée par RH', new AbsenceResource($row));
+    }
+
+    /**
+     * Rejeter une demande
+     * @authenticated
+     * @urlParam absence string required UUID de la demande. Exemple: f5363d0a-f9e6-4a8d-acc5-f87dc1b4f101
+     * @bodyParam reason string required Raison du rejet. Exemple: Solde insuffisant
+     * @response 200 {"success":true,"message":"Rejetée","data":{...}}
+     * @response 422 {"success":false,"message":"Erreur de validation"}
+     * @response 409 {"success":false,"message":"Transition de statut invalide."}
+     */
+    public function reject(RejectAbsenceRequest $request, Absence $absence)
+    {
+        $row = $this->absence_service->rejectAbsence($absence, $request->validated()['reason']);
+        return successResponse('Rejetée', new AbsenceResource($row));
+    }
+
+    /**
+     * Supprimer une demande d’absence
+     * @authenticated
+     * @urlParam absence string required UUID de la demande. Exemple: f5363d0a-f9e6-4a8d-acc5-f87dc1b4f101
+     * @response 200 {"success":true,"message":"Demande supprimée"}
+     * @response 404 {"success":false,"message":"Demande non trouvée."}
+     */
+    public function destroy(Absence $absence)
+    {
+        $this->absence_service->deleteAbsence($absence);
+        return successResponse('Demande supprimée');
+    }
+}

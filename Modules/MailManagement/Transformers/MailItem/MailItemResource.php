@@ -40,8 +40,8 @@ class MailItemResource extends JsonResource
             'uuid' => $this->uuid,
             'subject' => $this->subject,
             'reference_code' => $this->reference_code,
-            'internal_reference' => $this->internal_reference,  
-            'mail_type' => $this->mail_type,  
+            'internal_reference' => $this->internal_reference,
+            'mail_type' => $this->mail_type,
             'mail_type_label' => MailItemType::getLabel($this->mail_type),
             'in_response_to_mail_id' => $this->in_response_to_mail_id,
             'in_response_to' => $this->whenLoaded('inResponseTo', function () {
@@ -83,20 +83,37 @@ class MailItemResource extends JsonResource
             'is_submitted' => $this->is_submitted,
             'submission_deadline' => $this->submission_deadline,
             'submit_date' => $this->submit_date,
-            'mail_nature' => $this->whenLoaded('mailNature', fn () => MailNatureResource::make($this->whenLoaded('mailNature'))),
+            'mail_nature' => $this->whenLoaded('mailNature', fn() => MailNatureResource::make($this->whenLoaded('mailNature'))),
             'submitted_by' => UserResource::make($this->whenLoaded('submittedBy')),
             'returned_at' => $this->returned_at,
             'returned_by' => UserResource::make($this->whenLoaded('returnedBy')),
-            'attachments' => $this->whenLoaded('attachments', fn () => MailAttachmentResource::collection($this->attachments)),
-            'history_logs' => $this->whenLoaded('historyLogs', fn () => MailHistoryLogResource::collection($this->historyLogs)),
-            'assignments' => $this->whenLoaded('assignments', fn () => MailAssignmentResource::collection($this->assignments)),
-            'treatments' => $this->whenLoaded('treatments', fn () => MailTreatmentResource::collection($this->treatments)),
+            'attachments' => $this->whenLoaded('attachments', fn() => MailAttachmentResource::collection($this->attachments)),
+            'history_logs' => $this->whenLoaded('historyLogs', fn() => MailHistoryLogResource::collection($this->historyLogs)),
+            'assignments' => $this->whenLoaded('assignments', fn() => MailAssignmentResource::collection($this->assignments)),
+            'treatments' => $this->whenLoaded('treatments', fn() => MailTreatmentResource::collection($this->treatments)),
 
             // --- NEW: fenêtre & durée de traitement calculées depuis l’historique
             'processing_started_at'       => $metrics['processing_started_at'],
             'processing_completed_at'     => $metrics['processing_completed_at'],
             'processing_duration_seconds' => $metrics['processing_duration_seconds'],
             'processing_duration_human'   => $metrics['processing_duration_human'],
+
+            'is_finalized'  => (bool) $this->is_finalized,
+            'finalized_by'  => $this->finalized_by,
+            'finalized_at'  => optional($this->finalized_at)?->format('Y-m-d H:i:s'),
+
+            'delivery_document_ref'  => $this->delivery_document_ref,
+            'delivery_document_date' => optional($this->delivery_document_date)?->format('Y-m-d H:i:s'),
+            'delivery_document_note' => $this->delivery_document_note,
+
+            'delivery_document_attachment' => $this->whenLoaded('deliveryDocumentAttachment', function () {
+                return [
+                    'file_name' => $this->deliveryDocumentAttachment?->file_name,
+                    'file_type' => $this->deliveryDocumentAttachment?->file_type,
+                    'file_size' => $this->deliveryDocumentAttachment?->file_size,
+                    'file_path' => $this->deliveryDocumentAttachment?->file_path,
+                ];
+            }),
 
             'created_by' => new UserResource($this->whenLoaded('creator')),
             'updated_by' => new UserResource($this->whenLoaded('editor')),
