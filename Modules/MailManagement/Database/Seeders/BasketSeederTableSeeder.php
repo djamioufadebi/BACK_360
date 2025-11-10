@@ -34,6 +34,20 @@ class BasketSeederTableSeeder extends Seeder
                 'status'=>'indexed'
             ],
             [
+                'code'=>'draft',
+                'label'=>'Brouillon',
+                'status'=>'draft',
+                'scope'=>'both',
+                'filter_json'=>[
+                    'current'=>[
+                        [
+                            'field'=>'status',
+                            'op'=>'=','value'=>'draft'
+                        ]
+                    ]
+                ],
+            ],
+            [
                 'code'=>'submitted',
                 'label'=>'Soumis',
                 'status'=>'submitted',
