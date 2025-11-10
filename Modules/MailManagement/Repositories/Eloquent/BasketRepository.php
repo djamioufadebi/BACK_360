@@ -92,9 +92,7 @@ class BasketRepository implements BasketRepositoryInterface
                             });
                         });
                   });
-            })
-            ->orderByRaw('order_index is null, order_index asc')
-            ->orderBy('label');
+            })->orderBy('order_index');
 
         $baskets = $q->paginate($request->integer('per_page', 20));
 
