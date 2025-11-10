@@ -308,6 +308,8 @@ class MailItemController extends Controller
         }
 
         $updated = $this->mail_service->finaliseOutgoing($mail_item, $data);
-        return response()->json(new MailItemResource($updated));
+        $updated->loadMissing('document', 'attachments', 'sender', 'recipient', 'historyLogs', 'submittedBy', 'assignments', 
+        'assignments.employees', 'assignments.departments', 'assignments.treatments', 'deliveryDocumentAttachment');
+        return successResponse("Courrier finalisé avec succès", new MailItemResource($updated));
     }
 }

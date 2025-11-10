@@ -22,7 +22,7 @@
     <div class="container">
     <h2>Bonjour {{ $user->first_name . ' ' . $user->last_name }},</h2>
     <p>
-       Un courrier vous a été transmis pour traitement.
+       Un courrier vous a été transmis pour soumission.
     </p>
     
     <ul>

@@ -373,19 +373,21 @@ class MailItemRepository implements MailItemInterface
         return $stats;
     }
 
-    //finaliseOutgoing
     public function finaliseOutgoing(MailItem $mail_item, array $data): MailItem
     {
-        $mail_item->update([
-            'is_finalised'   => true,
-            'treatment_date' => !empty($data['delivery_document_date']) ? $data['delivery_document_date'] : now(),
-            'status'         => MailStatus::finalised,
-            'decision'       => $this->buildFinaliseDecisionMessage($data),
-            'finalised_by'   => Auth::user()->id,
-            'finalised_at'   => now(),
-        ]);
+        $data['decision'] = $this->buildFinaliseDecisionMessage($data);
 
-        return $mail_item->fresh(['attachments', 'sender', 'recipient', 'historyLogs', 'document', 'assignee']);
+        $mail_item->update($data);
+
+        return $mail_item->fresh([
+            'attachments',
+            'sender',
+            'recipient',
+            'historyLogs',
+            'document',
+            'assignee',
+            'deliveryDocumentAttachment',
+        ]);
     }
 
     protected function buildFinaliseDecisionMessage(array $data): string
@@ -395,7 +397,11 @@ class MailItemRepository implements MailItemInterface
             $parts[] = "Décharge #" . $data['delivery_document_ref'];
         }
         if (!empty($data['delivery_document_date'])) {
-            $parts[] = "du " . Carbon::parse($data['delivery_document_date'])->format('d/m/Y');
+            try {
+                $parts[] = "du " . \Carbon\Carbon::parse($data['delivery_document_date'])->format('d/m/Y');
+            } catch (\Throwable $e) {
+                // on ignore si non parsable
+            }
         }
         if (!empty($data['delivery_document_note'])) {
             $parts[] = "Note: " . $data['delivery_document_note'];
@@ -403,7 +409,6 @@ class MailItemRepository implements MailItemInterface
         return trim(implode(' ', $parts)) ?: 'Finalisé avec décharge.';
     }
 
-    // use Illuminate\Http\UploadedFile; (tu l’as déjà importé en haut)
 
     public function storeAttachmentFor(MailItem $mailItem, UploadedFile $file): MailAttachment
     {

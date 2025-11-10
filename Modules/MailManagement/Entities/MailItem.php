@@ -298,9 +298,9 @@ class MailItem extends Model
         return $this->morphMany(Document::class, 'target');
     }
 
-    public function deliveryAckAttachment()
+    public function deliveryDocumentAttachment()
     {
-        return $this->belongsTo(MailAttachment::class, 'delivery_ack_attachment_id');
+        return $this->belongsTo(MailAttachment::class, 'delivery_document_attachment_id');
     }
 
     public function getRouteKeyName(): string

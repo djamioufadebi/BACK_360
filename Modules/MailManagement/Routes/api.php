@@ -49,7 +49,7 @@ Route::prefix('v1')->middleware('auth:api')->group(function () {
 
 
         // Transmettre un courrier sortant à l’assistant(e) de direction
-        Route::post('transmit-to-assistant', [MailItemController::class, 'transmitToAssistant']);
+        Route::put('transmit-to-assistant', [MailItemController::class, 'transmitToAssistant']);
 
         Route::apiResource('history-logs', MailHistoryLogController::class);
         Route::apiResource('assignments', MailAssignmentController::class);
