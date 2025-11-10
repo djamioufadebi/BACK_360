@@ -22,6 +22,7 @@ use Modules\AbsenceManagement\Http\Requests\UpdateAbsenceRequest;
  */
 class AbsenceController extends Controller
 {
+    
     public function __construct(protected AbsenceService $absence_service) {}
 
     /**

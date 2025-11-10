@@ -23,8 +23,9 @@ return new class extends Migration
             $table->unsignedBigInteger('file_size')->nullable();
             $table->unsignedBigInteger('created_by')->nullable();
             $table->unsignedBigInteger('updated_by')->nullable();
-            $table->foreign('updated_by')->references('id')->on('users');
-            $table->foreign('created_by')->references('id')->on('users');
+            $table->foreign('absence_id')->references('id')->on('absences')->onDelete('cascade');
+            $table->foreign('updated_by')->references('id')->on('users')->nullOnDelete();
+            $table->foreign('created_by')->references('id')->on('users')->nullOnDelete();
             $table->timestamps();
         });
     }

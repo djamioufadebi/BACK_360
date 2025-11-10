@@ -37,20 +37,20 @@ return new class extends Migration
             $table->timestamp('requested_at')->nullable();
 
             $table->unsignedBigInteger('manager_id')->nullable();
-            $table->foreign('manager_id')->references('id')->on('users');
+            $table->foreign('manager_id')->references('id')->on('users')->nullOnDelete();
             $table->timestamp('manager_approved_at')->nullable();
 
             $table->unsignedBigInteger('hr_id')->nullable();
-            $table->foreign('hr_id')->references('id')->on('users');
+            $table->foreign('hr_id')->references('id')->on('users')->nullOnDelete();
             $table->timestamp('hr_approved_at')->nullable();
 
             $table->unsignedBigInteger('rejected_by')->nullable();
-            $table->foreign('rejected_by')->references('id')->on('users');
+            $table->foreign('rejected_by')->references('id')->on('users')->nullOnDelete();
             $table->timestamp('rejected_at')->nullable();
             $table->text('rejected_reason')->nullable();
 
             $table->unsignedBigInteger('canceled_by')->nullable();
-            $table->foreign('canceled_by')->references('id')->on('users');
+            $table->foreign('canceled_by')->references('id')->on('users')->nullOnDelete();
             $table->timestamp('canceled_at')->nullable();
 
             $table->boolean('justification_required')->default(false);

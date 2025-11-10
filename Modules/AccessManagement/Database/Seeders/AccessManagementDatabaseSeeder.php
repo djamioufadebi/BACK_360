@@ -26,10 +26,10 @@ class AccessManagementDatabaseSeeder extends Seeder
             AuditPermissionTableSeeder::class,
             AdminSeeder::class,
             DepartmentSeedeerTableSeeder::class,
-            // EmployeeSeedeerTableSeeder::class,
-            // GroupSeedeerTableSeeder::class,
             //PresidentSeederTableSeeder::class,
-            // PresidentSeederTableSeeder2::class,
+            //EmployeeSeedeerTableSeeder::class,
+            //GroupSeedeerTableSeeder::class,
+            //PresidentSeederTableSeeder2::class,
         ]);
 
         Model::reguard();

@@ -23,6 +23,7 @@ class MailStatus
             self::submitted    => 'Soumis',
             self::assigned => 'Affecté',
             self::in_progress => 'En cours',
+            self::sent => 'Envoyé',
             self::pending_validation => 'En attente de validation',
             self::completed => 'Completé',
             self::returned => 'Retourné',
