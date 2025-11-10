@@ -28,15 +28,15 @@ class BasketSeederTableSeeder extends Seeder
                 'status'=>'indexed'
             ],
             [
-                'code'=>'draft',
-                'label'=>'Brouillon',
-                'status'=>'draft',
-                'scope'=>'both',
+                'code'=>'assigned',
+                'label'=>'À traiter ',
+                'status'=>'assigned',
+                'scope'=>'current',
                 'filter_json'=>[
                     'current'=>[
                         [
                             'field'=>'status',
-                            'op'=>'=','value'=>'draft'
+                            'op'=>'=','value'=>'assigned'
                         ]
                     ]
                 ],
@@ -68,21 +68,7 @@ class BasketSeederTableSeeder extends Seeder
                         ]
                     ]
                 ],
-            ],
-             [
-                'code'=>'assigned',
-                'label'=>'À traiter ',
-                'status'=>'assigned',
-                'scope'=>'current',
-                'filter_json'=>[
-                    'current'=>[
-                        [
-                            'field'=>'status',
-                            'op'=>'=','value'=>'assigned'
-                        ]
-                    ]
-                ],
-            ],
+            ],             
             [
                 'code'=>'in_progress',
                 'label'=>'En cours de traitement',
@@ -93,6 +79,20 @@ class BasketSeederTableSeeder extends Seeder
                         [
                             'field'=>'status',
                             'op'=>'=','value'=>'in_progress'
+                        ]
+                    ]
+                ],
+            ],
+            [
+                'code'=>'draft',
+                'label'=>'Brouillon',
+                'status'=>'draft',
+                'scope'=>'both',
+                'filter_json'=>[
+                    'current'=>[
+                        [
+                            'field'=>'status',
+                            'op'=>'=','value'=>'draft'
                         ]
                     ]
                 ],
@@ -167,6 +167,7 @@ class BasketSeederTableSeeder extends Seeder
                     ]
                 ],
             ],
+            
         ];
 
         foreach ($system as $i => $row) {
