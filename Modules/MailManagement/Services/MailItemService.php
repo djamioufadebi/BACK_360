@@ -582,12 +582,35 @@ class MailItemService
     {
         return DB::transaction(function () use ($mail_item, $data) {
 
-            $mail_item = $this->mail_repository->finaliseOutgoing($mail_item, $data);
+            $file = $data['delivery_document'] ?? null;
+
+            $ref  = isset($data['delivery_document_ref']) ? trim((string) $data['delivery_document_ref']) : null;
+            $note = isset($data['delivery_document_note']) ? trim((string) $data['delivery_document_note']) : null;
+
+            $date = null;
+            if (!empty($data['delivery_document_date'])) {
+                $date = $this->parseFinaliseDateOrNull($data['delivery_document_date']);
+            }
+
+            if ($mail_item->is_finalised) {
+                throw new \DomainException("Ce courrier est déjà finalisé.");
+            }
+
+            $payload = [
+                'delivery_document_ref'  => $ref,
+                'delivery_document_date' => $date,
+                'delivery_document_note' => $note,
+                'is_finalised'           => true,
+                'status'                 => MailStatus::finalised,
+                'finalised_by'           => Auth::id(),
+                'finalised_at'           => now(),
+            ];
+
+            $mail_item = $this->mail_repository->finaliseOutgoing($mail_item, $payload);
 
             $deliveryDocumentAttachment = null;
-            if (isset($data['delivery_document']) && $data['delivery_document']) {
-                $deliveryDocumentAttachment = $this->mail_repository->storeAttachmentFor($mail_item, $data['delivery_document']);
-                // Persist the link to the delivery document on the mail item
+            if ($file) {
+                $deliveryDocumentAttachment = $this->mail_repository->storeAttachmentFor($mail_item, $file);
                 $mail_item->update([
                     'delivery_document_attachment_id' => $deliveryDocumentAttachment->id,
                 ]);
@@ -603,6 +626,7 @@ class MailItemService
                 ],
                 $mail_item->delivery_document_note ?? 'Courrier finalisé avec décharge.'
             );
+
             return $mail_item->fresh([
                 'document',
                 'attachments',
@@ -610,10 +634,31 @@ class MailItemService
                 'recipient',
                 'historyLogs',
                 'submittedBy',
-                'assignments'
+                'assignments',
+                'deliveryDocumentAttachment',
             ]);
         });
     }
+
+    protected function parseFinaliseDateOrNull($value): ?Carbon
+    {
+        try {
+            if ($value instanceof \DateTimeInterface) {
+                return Carbon::instance($value);
+            }
+            foreach (['Y-m-d H:i:s', 'Y-m-d', 'd/m/Y H:i', 'd/m/Y'] as $fmt) {
+                try {
+                    return Carbon::createFromFormat($fmt, (string) $value);
+                } catch (\Throwable $e) {
+                    // on tente le format suivant
+                }
+            }
+            return Carbon::parse((string) $value);
+        } catch (\Throwable $e) {
+            return null;
+        }
+    }
+
 
     public function getDirectionAssistant(): array
     {
@@ -661,10 +706,6 @@ class MailItemService
         ]);
     }
 
-
-    /**
-     * Envoie une notification aux présidents.
-     */
     public function sendNotificationToDirectionAssistant(MailItem $mail_item)
     {
         $perm = Permission::findByName('create_mailitems', 'api');

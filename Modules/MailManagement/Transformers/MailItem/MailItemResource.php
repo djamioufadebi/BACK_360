@@ -109,8 +109,6 @@ class MailItemResource extends JsonResource
             'delivery_document_attachment' => $this->whenLoaded('deliveryDocumentAttachment', function () {
                 return [
                     'file_name' => $this->deliveryDocumentAttachment?->file_name,
-                    'file_type' => $this->deliveryDocumentAttachment?->file_type,
-                    'file_size' => $this->deliveryDocumentAttachment?->file_size,
                     'file_path' => $this->deliveryDocumentAttachment?->file_path,
                 ];
             }),
