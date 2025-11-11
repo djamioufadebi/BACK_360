@@ -81,22 +81,6 @@ class RolesAndPermissionsSeeder extends Seeder
             ['name' => 'delete_stores', 'label' => 'Supprimer magasins'],
             ['name' => 'view_stores', 'label' => 'Voir magasins'],
 
-            // Gestion des commandes
-            // ['name' => 'create_orders', 'label' => 'Créer commandes'],
-            // ['name' => 'edit_orders', 'label' => 'Modifier commandes'],
-            // ['name' => 'view_orders', 'label' => 'Voir commandes'],
-            // ['name' => 'delete_orders', 'label' => 'Supprimer commandes'],
-            // ['name' => 'save_orders', 'label' => 'Sauvegarder commandes'],
-            // ['name' => 'close_orders', 'label' => 'Clôturer commandes'],
-            // ['name' => 'caracteristic_orders', 'label' => 'Définir caractéristiques commandes'],
-
-            // Gestion des tickets
-            // ['name' => 'create_tickets', 'label' => 'Créer tickets'],
-            // ['name' => 'edit_tickets', 'label' => 'Modifier tickets'],
-            // ['name' => 'delete_tickets', 'label' => 'Supprimer tickets'],
-            // ['name' => 'treat_tickets', 'label' => 'Traiter tickets'],
-            // ['name' => 'view_tickets', 'label' => 'Voir tickets'],
-
             // Évaluation des employés
             // ['name' => 'evaluate_employees', 'label' => 'Évaluer employés'],
 
@@ -150,6 +134,35 @@ class RolesAndPermissionsSeeder extends Seeder
             ['name' => 'publish_events', 'label' => 'Publier événements'],
             ['name' => 'cancel_events', 'label' => 'Annuler événements'],
 
+
+            //gestion des bannettes
+            ['name' => 'create_basket', 'label' => 'Créer bannettes'],
+            ['name' => 'edit_basket', 'label' => 'Modifier bannettes'],
+            ['name' => 'delete_basket', 'label' => 'Supprimer bannettes'],
+            ['name' => 'view_basket', 'label' => 'Voir bannettes'],
+            //voir bannettes courriers indexé
+            ['name' => 'view_indexed_basket', 'label' => 'Voir bannettes indexées'],
+            //voir bannette "courriers soumis"
+            ['name' => 'view_submitted_basket', 'label' => 'Voir bannettes soumises'],
+            //voir bannettes courrier affecter/en attente de traitement
+            ['name' => 'view_assigned_basket', 'label' => 'Voir bannettes affectées'],
+            //voir bannettes en cours de traitement
+            ['name' => 'view_in_progress_basket', 'label' => 'Voir bannettes en cours de traitement'],
+            //voir bannettes courriers envoyés
+            ['name' => 'view_sent_basket', 'label' => 'Voir bannettes envoyées'],
+            //voir bannettes courriers reçus
+            ['name' => 'view_received_basket', 'label' => 'Voir bannettes reçues'],
+            //voir bannettes courriers archivés
+            ['name' => 'view_archived_basket', 'label' => 'Voir bannettes archivées'],
+            //voir bannettes courriers traités
+            ['name' => 'view_treated_basket', 'label' => 'Voir bannettes traitées'],
+            //voir bannettes courriers brouillon
+            ['name' => 'view_draft_basket', 'label' => 'Voir bannettes brouillon'],
+            //voir bannettes courriers finaliser
+            ['name' => 'view_finalized_basket', 'label' => 'Voir bannettes finalisées'],
+            //voir bannettes courriers complété
+            ['name' => 'view_completed_basket', 'label' => 'Voir bannettes complétées'],
+
             // Tableaux de bord général
             ['name' => 'view_module_mailitems', 'label' => 'Voir module courriers'],
             ['name' => 'view_module_administrative', 'label' => 'Voir module administratif'],
@@ -188,20 +201,146 @@ class RolesAndPermissionsSeeder extends Seeder
            // $roleAssistant = Role::firstOrCreate(['name' => 'assistant', 'guard_name' => 'api'], ['label' => 'Assistant']);
 
             $roleAdmin->givePermissionTo(Permission::pluck('name')->all());
-            // $roleAssistant->givePermissionTo([
-            //     'view_module_mailitems',
-            //     'view_module_administrative',
-            //     'view_module_tasks',
-            //     'view_module_stocks',
-            //     'view_module_parc',
-            //     'view_module_invoice',
-            //     'create_mailitems',
-            //     'edit_mailitems',
-            //     'delete_mailitems',
-            //     'view_mailitems',
-            //     'create_tasks',
-            //     'setting',
-            // ]);
+
+
+            $rolePresident = Role::firstOrCreate(['name' => 'president', 'guard_name' => 'api'], ['label' => 'Président']);
+            $rolePresident->givePermissionTo([
+                'create_employees',
+                'edit_employees',
+                'delete_employees',
+                'view_employees',
+                'create_mailitems',
+                'edit_mailitems',
+                'delete_mailitems',
+                'view_mailitems',
+                'create_tasks',
+                'edit_tasks',
+                'delete_tasks',
+                'view_tasks',
+                'create_stocks',
+                'edit_stocks',
+                'delete_stocks',
+
+                'create_products',
+                'edit_products',
+                'delete_products',
+                'view_products',
+
+                'create_tags',
+                'edit_tags',
+                'delete_tags',
+                'view_tags',
+
+                'create_stores',
+                'edit_stores',
+                'delete_stores',
+                'view_stores',
+
+                'view_submitted_basket',
+                'view_sent_basket',
+                'view_received_basket',
+                'view_archived_basket',
+                'view_treated_basket',
+                'view_in_progress_basket',
+                'view_draft_basket',
+                'view_finalized_basket',
+                'view_completed_basket',
+
+                'setting',
+            ]);
+
+            $rolePresidentInterim = Role::firstOrCreate(['name' => 'interim-president', 'guard_name' => 'api'], ['label' => 'Président Intérimaire']);
+
+            $rolePresidentInterim->givePermissionTo([
+                'create_employees',
+                'edit_employees',
+                'delete_employees',
+                'view_employees',
+                'create_mailitems',
+                'edit_mailitems',
+                'delete_mailitems',
+                'view_mailitems',
+                'create_tasks',
+                'edit_tasks',
+                'delete_tasks',
+                'view_tasks',
+                'create_stocks',
+                'edit_stocks',
+                'delete_stocks',
+
+                'create_products',
+                'edit_products',
+                'delete_products',
+                'view_products',
+
+                'create_tags',
+                'edit_tags',
+                'delete_tags',
+                'view_tags',
+
+                'create_stores',
+                'edit_stores',
+                'delete_stores',
+                'view_stores',
+                
+                'view_sent_basket',
+                'view_received_basket',
+                'view_archived_basket',
+                'view_treated_basket',
+                'view_in_progress_basket',
+                'view_draft_basket',
+                'view_finalized_basket',
+                'view_completed_basket',
+
+                'setting',
+            ]);
+
+
+            $roleEmployee = Role::firstOrCreate(['name' => 'employee', 'guard_name' => 'api'], ['label' => 'Employé']);
+
+            $roleEmployeeDirectionAssistant = Role::firstOrCreate(['name' => 'direction-assistant', 'guard_name' => 'api'], ['label' => 'Direction Assistant']);
+
+            $roleEmployeeDirectionAssistant->givePermissionTo([
+                'create_employees',
+                'edit_employees',
+                'delete_employees',
+                'view_employees',
+                'create_mailitems',
+                'edit_mailitems',
+                'delete_mailitems',
+                'view_mailitems',
+                'create_tasks',
+                'edit_tasks',
+                'delete_tasks',
+                'view_tasks',
+                'create_stocks',
+                'edit_stocks',
+                'delete_stocks',
+
+                'create_products',
+                'edit_products',
+                'delete_products',
+                'view_products',
+
+                'create_tags',
+                'edit_tags',
+                'delete_tags',
+                'view_tags',
+
+                'create_stores',
+                'edit_stores',
+                'delete_stores',
+                'view_stores',
+
+                'view_sent_basket',
+                'view_received_basket',
+                'view_archived_basket',
+                'view_treated_basket',
+                'view_in_progress_basket',
+                'view_draft_basket',
+                'view_finalized_basket',
+                'view_completed_basket',
+            ]);
 
             Log::info('Rôles et permissions chargés avec succès');
             DB::commit();
