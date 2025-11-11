@@ -291,7 +291,6 @@ class RolesAndPermissionsSeeder extends Seeder
                 'view_draft_basket',
                 'view_finalized_basket',
                 'view_completed_basket',
-
                 'setting',
             ]);
 
@@ -335,6 +334,48 @@ class RolesAndPermissionsSeeder extends Seeder
                 'view_sent_basket',
                 'view_received_basket',
                 'view_archived_basket',
+                'view_treated_basket',
+                'view_in_progress_basket',
+                'view_draft_basket',
+                'view_finalized_basket',
+                'view_completed_basket',
+            ]);
+
+             $roleEmployee = Role::firstOrCreate(['name' => 'employee', 'guard_name' => 'api'], ['label' => 'Employé']);
+             $roleEmployee->givePermissionTo([
+                'create_employees',
+                'edit_employees',
+                'delete_employees',
+                'view_employees',
+                'create_mailitems',
+                'edit_mailitems',
+                'delete_mailitems',
+                'view_mailitems',
+                'create_tasks',
+                'edit_tasks',
+                'delete_tasks',
+                'view_tasks',
+                'create_stocks',
+                'edit_stocks',
+                'delete_stocks',
+
+                'create_products',
+                'edit_products',
+                'delete_products',
+                'view_products',
+
+                'create_tags',
+                'edit_tags',
+                'delete_tags',
+                'view_tags',
+
+                'create_stores',
+                'edit_stores',
+                'delete_stores',
+                'view_stores',
+
+                'view_sent_basket',
+                'view_received_basket',
                 'view_treated_basket',
                 'view_in_progress_basket',
                 'view_draft_basket',
