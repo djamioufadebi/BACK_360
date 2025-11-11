@@ -14,11 +14,11 @@ class AbsenceStatus
     {
         return [
             self::DRAFT    => 'Brouillon',
-            self::PENDING    => 'Soumis',
-            self::APPROVED_MANAGER => 'Approuvé (manager)',
-            self::APPROVED_HR => 'Approuvé (RH)',
-            self::REJECTED => 'Rejeté',
-            self::CANCELED => 'Annulé',
+            self::PENDING    => 'Soumise',
+            self::APPROVED_MANAGER => 'Approuvée par le manager',
+            self::APPROVED_HR => 'Approuvée par le RH',
+            self::REJECTED => 'Rejetée',
+            self::CANCELED => 'Annulée',
         ];
     }   
 

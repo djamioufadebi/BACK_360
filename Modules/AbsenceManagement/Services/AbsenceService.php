@@ -9,6 +9,7 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Validation\ValidationException;
 use Modules\AbsenceManagement\Entities\Absence;
 use Modules\AbsenceManagement\Entities\AbsenceType;
+use Modules\AbsenceManagement\Enums\AbsenceStatus;
 use Modules\AbsenceManagement\Services\HolidayService;
 use Modules\AbsenceManagement\Repositories\Eloquent\AbsenceRepository;
 use Modules\AbsenceManagement\Repositories\Contracts\AbsenceTypeInterface;
@@ -54,12 +55,24 @@ class AbsenceService
             }
 
             // calcul jours ouvrés (weekends / jours fériés exclus si type demande)
-            $type = $this->type_repository->findById($payload['absence_type_id']);
-            $payload['business_days'] = $this->businessDaysFor($payload, $type);
 
-            $this->assertNoOverlap($payload['employee_id'], $payload['periods'] ?? [[
-                'start'=>$payload['start_date'], 'end'=>$payload['end_date']
-            ]]);
+                $type = $this->type_repository->findById($payload['absence_type_id']);
+                $payload['business_days'] = $this->businessDaysFor($payload, $type);
+
+                //si employee_id est différent de null
+                if ($payload['employee_id'] !== null) {
+                $this->assertNoOverlap($payload['employee_id'], $payload['periods'] ?? [[
+                    'start'=>$payload['start_date'], 'end'=>$payload['end_date']
+                ]]);
+                }
+                else {
+                    throw ValidationException::withMessages([
+                        "employee_id" => [
+                            "veuillez selectionner un employé.",
+                        ],
+                    ]);
+                }
+            
 
             // statut initial (pending)
             $payload['status'] = 'pending';
@@ -98,8 +111,6 @@ class AbsenceService
             $payload['business_days'] = $this->businessDaysFor($payload, $type);
         }
 
-
-
         return $this->absence_repository->update($absence, $payload);
     }
 
@@ -110,10 +121,12 @@ class AbsenceService
 
     public function cancelAbsence(Absence $absence): Absence
     {
-        dd($absence->status);
+
         if (!in_array($absence->status, ['pending','approved_manager'])) {
             throw ValidationException::withMessages([
-                "Cette absence ne peut plus être annulée.",
+                'status' => [
+                    "Cette absence ne peut plus être annulée. La demande est déjà : " . AbsenceStatus::getLabel($absence->status),
+                ],
             ]);
         }
         return $this->absence_repository->update($absence, ['status'=>'canceled','canceled_at'=>now(),'canceled_by'=>Auth::id()]);
@@ -121,7 +134,12 @@ class AbsenceService
 
     public function approveByManager(Absence $absence): Absence
     {
-        if ($absence->status !== 'pending') abort(422, "Statut invalide.");
+        //donne un message d'erreur si le statut n'est pas pending
+        if ($absence->status !== 'pending') {
+            throw ValidationException::withMessages([
+                "La demande est déjà traitée. Elle est actuellement : " . AbsenceStatus::getLabel($absence->status),
+            ]);
+        }
         $needsHr = (bool)$absence->type->requires_hr_approval;
         $next    = $needsHr ? 'approved_manager' : 'approved_hr';
 
@@ -136,7 +154,11 @@ class AbsenceService
 
     public function approveByHr(Absence $absence): Absence
     {
-        if (!in_array($absence->status, ['pending','approved_manager'])) abort(422, "Statut invalide.");
+        //donne un message d'erreur si le statut n'est pas pending ou approved_manager
+        if (!in_array($absence->status, ['pending','approved_manager'])) 
+            throw ValidationException::withMessages([
+                "La demande est déjà traitée. Elle est actuellement : " . AbsenceStatus::getLabel($absence->status),
+            ]);
         return $this->absence_repository->update($absence, [
             'status'         => 'approved_hr',
             'hr_id'          => Auth::id(),
@@ -146,10 +168,11 @@ class AbsenceService
 
     public function rejectAbsence(Absence $absence, $data): Absence
     {
+        //donne un message d'erreur si le statut n'est pas pending ou approved_manager
         if (!in_array($absence->status, ['pending','approved_manager'])) 
         {
             throw ValidationException::withMessages([
-                "Statut invalide.",
+                "La demande est déjà traitée. Elle est actuellement : " . AbsenceStatus::getLabel($absence->status),
             ]);
         }
         return $this->absence_repository->update($absence, [
@@ -160,7 +183,6 @@ class AbsenceService
         ]);
     }
 
-    // ---------- helpers règles ----------
     protected function normalizePeriods(array $periods): array
     {
         return collect($periods)->map(function($p){
@@ -220,8 +242,6 @@ class AbsenceService
 
     protected function isJustificationRequired(array $payload, AbsenceType $type): bool
     {
-        // Exemples alignés au doc : maladie requiert justificatif (souvent <48h),
-        // missions/formation exigent ordre/convocation, congé annuel non. :contentReference[oaicite:1]{index=1}
         return match($type->justification_policy){
             'none'               => false,
             'optional'           => false,
