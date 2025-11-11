@@ -46,14 +46,14 @@ class AbsenceRepository implements AbsenceInterface
 
     public function team(Request $request): AnonymousResourceCollection
     {
-        // Hypothèse : manager voit les absences de son équipe (à adapter à ta logique d’équipe)
+
         $empId = Auth::user()?->target?->id;
-        $rows = Absence::with(['employee', 'type'])
+        $absences = Absence::with(['employee', 'type'])
             ->whereHas('employee.department', fn($q) => $q->where('responsible_id', $empId))
             ->orderByDesc('start_date')
             ->paginate($request->integer('per_page', 15));
 
-        return AbsenceListResource::collection($rows);
+        return AbsenceListResource::collection($absences);
     }
 
     public function findByUuid(string $uuid): Absence

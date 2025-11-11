@@ -125,12 +125,12 @@ class PresidentSeederTableSeeder extends Seeder
 
         //employee technology employee //adechinaganiero1@gmail.com //afolabitechnology1@gmail.com
 
-            $employeeEmail = 'adechinaganiero1@gmail.com';
+            $employee4Email = 'adechinaganiero1@gmail.com';
             $employee4 = Employee::firstOrCreate([
                 'uuid' => Str::uuid()->toString(),
                 'last_name' => 'Ganiero',
                 'first_name' => 'Adechini',
-                'email' => $employeeEmail,
+                'email' => $employee4Email,
                 'phone' => '0655555555',
                 'birthday' => Carbon::now(),
                 'department_id' => 2,
@@ -150,24 +150,25 @@ class PresidentSeederTableSeeder extends Seeder
                 'system_access' => true,
             ]);
 
-            if (!User::where('email', $employeeEmail)->exists()) {
-                $userEmployee = User::create([
+            if (!User::where('email', $employee4Email)->exists()) {
+                $userEmployee4 = User::create([
                     'uuid' => Str::uuid()->toString(),
                     'last_name' => 'Ganiero',
                     'first_name' => 'Adechinan',
-                    'email' => $employeeEmail,
+                    'email' => $employee4Email,
                     'password' => Hash::make('F@lb1F@lb1'),
                     'is_true_password' => true,
                     'email_verified_at' => Carbon::now(),
                     'target_id' => $employee4->id,
                     'target_type' => get_class($employee4),
                 ]);
+                $roleEmployee = Role::firstOrCreate(['name' => 'employee', 'guard_name' => 'api'], ['label' => 'Employé']);
+                $userEmployee4->assignRole($roleEmployee);
+
+            Log::info('Employé créé avec succès : ' . $employee4Email);
             }
 
-            $roleEmployee = Role::firstOrCreate(['name' => 'employee', 'guard_name' => 'api'], ['label' => 'Employé']);
-            $userEmployee->assignRole($roleEmployee);
-
-            Log::info('Employé créé avec succès : ' . $employeeEmail);
+           
 
 
         //saliou aboudou direction assistant
@@ -244,7 +245,7 @@ class PresidentSeederTableSeeder extends Seeder
             ]);
 
             if (!User::where('email', $employee6Email)->exists()) {
-                $userEmployee = User::create([
+                $UserEmployee6 = User::create([
                     'uuid' => Str::uuid()->toString(),
                     'last_name' => 'ebusiness',
                     'first_name' => 'Afolabi employee',
@@ -257,7 +258,7 @@ class PresidentSeederTableSeeder extends Seeder
                 ]);
 
                 $roleEmployee = Role::firstOrCreate(['name' => 'employee', 'guard_name' => 'api'], ['label' => 'Employé']);
-                $userEmployee->assignRole($roleEmployee);
+                $UserEmployee6->assignRole($roleEmployee);
 
                 Log::info('Employé créé avec succès : ' . $employee6Email);
 

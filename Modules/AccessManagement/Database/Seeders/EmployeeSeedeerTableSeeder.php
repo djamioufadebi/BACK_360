@@ -46,7 +46,7 @@ class EmployeeSeedeerTableSeeder extends Seeder
        ]);
 
        if($employee1->system_access){
-            $userEmployee = User::create([
+            $userEmployee = User::updateOrCreate([
                 'uuid' => Str::uuid()->toString(),
                 'last_name' => $employee1->last_name,
                 'first_name' => $employee1->first_name,
@@ -84,7 +84,7 @@ class EmployeeSeedeerTableSeeder extends Seeder
        ]);
 
        if($employee2->system_access){
-           $userEmployee2 = User::create([
+           $userEmployee2 = User::updateOrCreate([
             'uuid' => Str::uuid()->toString(),
             'last_name' => $employee2->last_name,
             'first_name' => $employee2->first_name,
@@ -122,7 +122,7 @@ class EmployeeSeedeerTableSeeder extends Seeder
        ]);
 
        if($employee3->system_access){
-            $userEmployee = User::create([
+            $userEmployee = User::updateOrCreate([
                 'uuid' => Str::uuid()->toString(),
                 'last_name' => $employee3->last_name,
                 'first_name' => $employee3->first_name,

@@ -12,11 +12,7 @@ use Modules\AccessManagement\Database\Seeders\DepartmentSeedeerTableSeeder;
 
 class AccessManagementDatabaseSeeder extends Seeder
 {
-    /**
-     * Run the database seeds.
-     *
-     * @return void
-     */
+    
     public function run()
     {
         Model::unguard();
@@ -26,7 +22,7 @@ class AccessManagementDatabaseSeeder extends Seeder
             AuditPermissionTableSeeder::class,
             AdminSeeder::class,
             DepartmentSeedeerTableSeeder::class,
-            //PresidentSeederTableSeeder::class,
+            PresidentSeederTableSeeder::class,
             //EmployeeSeedeerTableSeeder::class,
             //GroupSeedeerTableSeeder::class,
             //PresidentSeederTableSeeder2::class,

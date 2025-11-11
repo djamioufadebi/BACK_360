@@ -6,6 +6,7 @@ use Carbon\Carbon;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Validation\ValidationException;
 use Modules\AbsenceManagement\Entities\Absence;
 use Modules\AbsenceManagement\Entities\AbsenceType;
 use Modules\AbsenceManagement\Services\HolidayService;
@@ -56,7 +57,6 @@ class AbsenceService
             $type = $this->type_repository->findById($payload['absence_type_id']);
             $payload['business_days'] = $this->businessDaysFor($payload, $type);
 
-            // règle : pas de chevauchement
             $this->assertNoOverlap($payload['employee_id'], $payload['periods'] ?? [[
                 'start'=>$payload['start_date'], 'end'=>$payload['end_date']
             ]]);
@@ -197,7 +197,11 @@ class AbsenceService
                       });
                 })->exists();
 
-            if ($exists) abort(422,"Chevauchement détecté avec une autre absence.");
+            if ($exists) {
+                throw ValidationException::withMessages([
+                    'periods' => ['Chevauchement détecté avec une autre absence.'],
+                ]);
+            }
         }
     }
 

@@ -35,12 +35,12 @@ class AbsenceController extends Controller
      * @queryParam status string Filtre par statut (draft|pending|approved_manager|approved_hr|rejected|canceled). Exemple: pending
      * @queryParam employee_uuid string Filtre par employé (UUID). Exemple: 7a5c1b1e-1f25-4d2a-9c76-1b2c3d4e5f6a
      * @queryParam type_uuid string Filtre par type (UUID). Exemple: 0bba78f7-d0e9-4616-bceb-e073f78d2ab7
-     * @response 200 {"success":true,"message":"Absences","data":[{...}]}
+     * @response 200 {"success":true,"message":"Liste des absences","data":[{...}]}
      */
     public function index(Request $request)
     {
         $rows = $this->absence_service->getAll($request);
-        return successResponse('Absences', AbsenceListResource::collection($rows));
+        return successResponse('Liste des absences', AbsenceListResource::collection($rows));
     }
 
     /**
@@ -50,12 +50,12 @@ class AbsenceController extends Controller
      * @queryParam per_page int Nombre par page (défaut: 15). Exemple: 20
      * @queryParam sort_by string Champ de tri (ex: start_date, created_at). Exemple: created_at
      * @queryParam sort_order string Ordre (asc|desc, défaut: desc). Exemple: desc
-     * @response 200 {"success":true,"message":"Mes absences","data":[{...}]}
+     * @response 200 {"success":true,"message":"Liste des mes absences","data":[{...}]}
      */
     public function my(Request $request)
     {
         $rows = $this->absence_service->getMy($request);
-        return successResponse('Mes absences', AbsenceListResource::collection($rows));
+        return successResponse('Liste des mes absences', AbsenceListResource::collection($rows));
     }
 
     /**
@@ -65,12 +65,12 @@ class AbsenceController extends Controller
      * @queryParam per_page int Nombre par page (défaut: 15). Exemple: 20
      * @queryParam sort_by string Champ de tri (ex: start_date, created_at). Exemple: created_at
      * @queryParam sort_order string Ordre (asc|desc, défaut: desc). Exemple: desc
-     * @response 200 {"success":true,"message":"Équipe","data":[{...}]}
+     * @response 200 {"success":true,"message":"Liste des absences de mon équipe","data":[{...}]}
      */
     public function team(Request $request)
     {
         $rows = $this->absence_service->getTeam($request);
-        return successResponse('Équipe', AbsenceListResource::collection($rows));
+        return successResponse('Liste des absences de mon équipe', AbsenceListResource::collection($rows));
     }
 
     /**
@@ -93,20 +93,20 @@ class AbsenceController extends Controller
     public function store(StoreAbsenceRequest $request)
     {
         $row = $this->absence_service->createAbsence($request->validated());
-        return createdResponse('Demande créée', new AbsenceResource($row->loadMissing(['employee','type','attachments','manager','hr'])));
+        return createdResponse('Demande d\'absence créée', new AbsenceResource($row->loadMissing(['employee','type','attachments','manager','hr'])));
     }
 
     /**
      * Détail d’une demande
      * @authenticated
      * @urlParam absence string required UUID de la demande. Exemple: f5363d0a-f9e6-4a8d-acc5-f87dc1b4f101
-     * @response 200 {"success":true,"message":"Absence","data":{...}}
+     * @response 200 {"success":true,"message":"Détail de l'absence","data":{...}}
      * @response 404 {"success":false,"message":"Demande non trouvée."}
      */
     public function show(Absence $absence)
     {
         return successResponse(
-            'Absence',
+            'Détail de l\'absence',
             new AbsenceResource($absence->loadMissing(['employee','type','attachments','manager','hr']))
         );
     }
@@ -125,13 +125,13 @@ class AbsenceController extends Controller
      * @bodyParam destination string nullable Lieu. Exemple: Abomey-Calavi
      * @bodyParam address_during_absence string nullable Adresse. Exemple: Zogbo
      * @bodyParam attachments file[] nullable PJ (pdf/jpg/png/doc/docx ; 10MB)
-     * @response 200 {"success":true,"message":"Demande mise à jour","data":{...}}
+     * @response 200 {"success":true,"message":"Demande d'absence mise à jour","data":{...}}
      * @response 409 {"success":false,"message":"Statut non modifiable."}
      */
     public function update(Absence $absence, UpdateAbsenceRequest $request)
     {
         $row = $this->absence_service->updateAbsence($absence, $request->validated());
-        return successResponse('Demande mise à jour', new AbsenceResource($row));
+        return successResponse('Demande d\'absence mise à jour', new AbsenceResource($row));
     }
 
     /**
@@ -144,7 +144,7 @@ class AbsenceController extends Controller
     public function cancel(Absence $absence)
     {
         $row = $this->absence_service->cancelAbsence($absence);
-        return successResponse('Demande annulée', new AbsenceResource($row));
+        return successResponse('Demande d\'absence annulée', new AbsenceResource($row));
     }
 
     /**
@@ -158,7 +158,7 @@ class AbsenceController extends Controller
     public function approveManager(Absence $absence)
     {
         $row = $this->absence_service->approveByManager($absence);
-        return successResponse('Approuvée par manager', new AbsenceResource($row));
+        return successResponse('Demande d\'absence approuvée par manager', new AbsenceResource($row));
     }
 
     /**
@@ -172,7 +172,7 @@ class AbsenceController extends Controller
     public function approveHr(Absence $absence)
     {
         $row = $this->absence_service->approveByHr($absence);
-        return successResponse('Approuvée par RH', new AbsenceResource($row));
+        return successResponse('Demande d\'absence approuvée par RH', new AbsenceResource($row));
     }
 
     /**
@@ -187,7 +187,7 @@ class AbsenceController extends Controller
     public function reject(RejectAbsenceRequest $request, Absence $absence)
     {
         $row = $this->absence_service->rejectAbsence($absence, $request->validated()['reason']);
-        return successResponse('Rejetée', new AbsenceResource($row));
+        return successResponse('Demande d\'absence rejetée', new AbsenceResource($row));
     }
 
     /**

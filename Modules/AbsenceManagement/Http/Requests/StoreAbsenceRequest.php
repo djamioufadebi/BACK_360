@@ -2,12 +2,13 @@
 
 namespace Modules\AbsenceManagement\Http\Requests;
 
-use Illuminate\Foundation\Http\FormRequest;
+use Carbon\Carbon;
 use Illuminate\Support\Arr;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Validator;
+use Illuminate\Foundation\Http\FormRequest;
 use Modules\HRManagement\Entities\Employee;
 use Modules\AbsenceManagement\Entities\AbsenceType;
-use Carbon\Carbon;
 
 class StoreAbsenceRequest extends FormRequest
 {
@@ -26,6 +27,11 @@ class StoreAbsenceRequest extends FormRequest
         if ($this->filled('employee_uuid')) {
             $emp = Employee::where('uuid', $this->input('employee_uuid'))->first();
             $this->merge(['employee_id' => $emp?->id]);
+        }
+        //prendre l'employé connecté
+        if ( !$this->filled('employee_uuid') && !$this->filled('employee_id')) {
+            $emp = Auth::user()->target_id ?? null;
+            $this->merge(['employee_id' => $emp]);    
         }
 
         // Normalisation douce : strings vides -> null
