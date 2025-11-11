@@ -21,14 +21,14 @@ Route::prefix('v1')->middleware('auth:api')->group(function () {
     Route::apiResource('types', AbsenceTypeController::class);
 
     // Demandes
-    Route::get('requests/my',   [AbsenceController::class,'my']);
-    Route::get('requests/team', [AbsenceController::class,'team']);
+    Route::get('absences/my',   [AbsenceController::class,'my']);
+    Route::get('absences/team', [AbsenceController::class,'team']);
 
-    Route::apiResource('requests', AbsenceController::class);
+    Route::apiResource('absences', AbsenceController::class);
 
     // Actions
-    Route::post('requests/{absence}/cancel',         [AbsenceController::class,'cancel']);
-    Route::post('requests/{absence}/approve-manager',[AbsenceController::class,'approveManager']);
-    Route::post('requests/{absence}/approve-hr',     [AbsenceController::class,'approveHr']);
-    Route::post('requests/{absence}/reject',         [AbsenceController::class,'reject']);
+    Route::post('absences/{absence}/cancel',         [AbsenceController::class,'cancel']);
+    Route::post('absences/{absence}/approve-manager',[AbsenceController::class,'approveManager']);
+    Route::post('absences/{absence}/approve-hr',     [AbsenceController::class,'approveHr']);
+    Route::post('absences/{absence}/reject',         [AbsenceController::class,'reject']);
 });

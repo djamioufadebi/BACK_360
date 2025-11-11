@@ -73,10 +73,13 @@ class AbsenceService
 
     public function updateAbsence(Absence $absence, array $payload): Absence
     {
-        // editable seulement avant validation
+
         if (!in_array($absence->status, ['pending','draft'])) {
-            abort(422, "Impossible de modifier une absence déjà traitée.");
+            throw ValidationException::withMessages([
+                "Impossible de modifier une absence déjà traitée.",
+            ]);
         }
+      
         // revalidation des collisions et recalcul si dates changent
         if (Arr::hasAny($payload,['start_date','end_date','periods'])) {
             $periods = $payload['periods'] ?? [[
@@ -95,6 +98,8 @@ class AbsenceService
             $payload['business_days'] = $this->businessDaysFor($payload, $type);
         }
 
+
+
         return $this->absence_repository->update($absence, $payload);
     }
 
@@ -105,8 +110,11 @@ class AbsenceService
 
     public function cancelAbsence(Absence $absence): Absence
     {
+        dd($absence->status);
         if (!in_array($absence->status, ['pending','approved_manager'])) {
-            abort(422, "Cette absence ne peut plus être annulée.");
+            throw ValidationException::withMessages([
+                "Cette absence ne peut plus être annulée.",
+            ]);
         }
         return $this->absence_repository->update($absence, ['status'=>'canceled','canceled_at'=>now(),'canceled_by'=>Auth::id()]);
     }
@@ -136,14 +144,19 @@ class AbsenceService
         ]);
     }
 
-    public function rejectAbsence(Absence $absence, string $reason): Absence
+    public function rejectAbsence(Absence $absence, $data): Absence
     {
-        if (!in_array($absence->status, ['pending','approved_manager'])) abort(422, "Statut invalide.");
+        if (!in_array($absence->status, ['pending','approved_manager'])) 
+        {
+            throw ValidationException::withMessages([
+                "Statut invalide.",
+            ]);
+        }
         return $this->absence_repository->update($absence, [
             'status'          => 'rejected',
             'rejected_by'     => Auth::id(),
             'rejected_at'     => now(),
-            'rejected_reason' => $reason,
+            'rejected_reason' => $data['reason'],
         ]);
     }
 

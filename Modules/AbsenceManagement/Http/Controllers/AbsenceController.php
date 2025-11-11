@@ -186,8 +186,8 @@ class AbsenceController extends Controller
      */
     public function reject(RejectAbsenceRequest $request, Absence $absence)
     {
-        $row = $this->absence_service->rejectAbsence($absence, $request->validated()['reason']);
-        return successResponse('Demande d\'absence rejetée', new AbsenceResource($row));
+        $absence = $this->absence_service->rejectAbsence($absence, $request->validated());
+        return successResponse('Demande d\'absence rejetée', new AbsenceResource($absence));
     }
 
     /**
