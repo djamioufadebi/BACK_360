@@ -3,6 +3,7 @@
 namespace Modules\AbsenceManagement\Transformers;
 
 use Illuminate\Http\Resources\Json\JsonResource;
+use Modules\AbsenceManagement\Enums\AbsenceStatus;
 use Modules\AccessManagement\Transformers\UserResource;
 
 class AbsenceResource extends JsonResource
@@ -50,7 +51,7 @@ class AbsenceResource extends JsonResource
 
             // Statut & jalons
             'status'        => $this->status,
-            'status_label'  => $this->statusLabel(),
+            'status_label'  => AbsenceStatus::getLabel($this->status),
             'requested_at'  => $this->whenNotNull($this->requested_at?->toISOString()),
 
             // Approvals

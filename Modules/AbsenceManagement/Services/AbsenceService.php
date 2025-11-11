@@ -8,12 +8,16 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Auth;
 use Modules\AbsenceManagement\Entities\Absence;
 use Modules\AbsenceManagement\Entities\AbsenceType;
+use Modules\AbsenceManagement\Services\HolidayService;
 use Modules\AbsenceManagement\Repositories\Eloquent\AbsenceRepository;
 use Modules\AbsenceManagement\Repositories\Contracts\AbsenceTypeInterface;
+use Modules\AbsenceManagement\Repositories\Eloquent\AbsenceTypeRepository;
 
 class AbsenceService 
 {
-    public function __construct(protected AbsenceRepository $absence_repository, protected AbsenceTypeInterface $type_repository) {}
+    public function __construct(protected AbsenceRepository $absence_repository, 
+    protected AbsenceTypeRepository $type_repository,
+    protected HolidayService $holiday_service) {}
 
     public function getAll($request)      
     { 
@@ -169,7 +173,7 @@ class AbsenceService
             $end    = Carbon::parse($p['end']);
             while ($cursor->lte($end)) {
                 $isWeekend  = in_array($cursor->dayOfWeekIso,[6,7]);
-                $isHoliday  = $excludeHd && app(HolidayService::class)->isHoliday($cursor); // implémente plus tard
+                $isHoliday  = $excludeHd && app(HolidayService::class)->isHoliday($cursor); 
                 if ((!$excludeWk || !$isWeekend) && (!$isHoliday)) $days++;
                 $cursor->addDay();
             }

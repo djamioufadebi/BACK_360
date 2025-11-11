@@ -20,45 +20,6 @@ class BasketRepository implements BasketRepositoryInterface
 
     public function __construct(protected BasketQueryService $queryService) {}
 
-    // public function all(Request $request): AnonymousResourceCollection
-    // {
-    //     $user = Auth::user();
-
-    //     $q = Basket::query()->where('is_active', true)
-    //         ->when($request->filled('search'), function ($qq) use ($request) {
-    //             $s = $request->string('search');
-    //             $qq->where(function ($w) use ($s) {
-    //                 $w->where('label', 'like', "%$s%")
-    //                     ->orWhere('code', 'like', "%$s%");
-    //             });
-    //         })
-    //         ->where(function ($q) use ($user) {
-    //             $q->where('type', 'system')
-    //                 ->orWhere(function ($q) use ($user) {
-    //                     $q->where('type', 'personal')->where('owner_id', $user->id);
-    //                 })
-    //                 ->orWhere(function ($q) use ($user) {
-    //                     $q->where('type', 'shared')
-    //                         ->whereHas('visibilities', function ($v) use ($user) {
-    //                             $v->where(function ($w) use ($user) {
-    //                                 $w->where('visible_type', get_class($user))
-    //                                     ->where('visible_id', $user->id);
-    //                                 // à étendre pour Department/Group/Role si besoin
-    //                                 $w->orWhere(function ($w) use ($user) {
-    //                                     $w->where('visible_type', 'Modules\\HRManagement\\Entities\\Department')
-    //                                         ->where('visible_id', $user->department_id);
-    //                                 });
-    //                             });
-    //                         });
-    //                 });
-    //         })
-    //         ->orderByRaw('order_index is null, order_index asc')
-    //         ->orderBy('label');
-
-    //     $baskets = $q->paginate($request->integer('per_page', 20));
-    //     return BasketResource::collection($baskets);
-    // }
-
     public function all(Request $request): AnonymousResourceCollection
     {
         $user        = Auth::user();
@@ -112,7 +73,6 @@ class BasketRepository implements BasketRepositoryInterface
                                 ? $this->queryService->runSql($b)
                                 : $this->queryService->buildQuery($b);
 
-                            // whereHas(...) produit des sous-requêtes => pas de doublons
                             return (int) (clone $qb)->count('id');
                         }
                     );
