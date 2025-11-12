@@ -8,6 +8,7 @@ use Modules\AccessManagement\Database\Seeders\GroupSeedeerTableSeeder;
 use Modules\AccessManagement\Database\Seeders\EmployeeSeedeerTableSeeder;
 use Modules\AccessManagement\Database\Seeders\PresidentSeederTableSeeder;
 use Modules\AccessManagement\Database\Seeders\DepartmentSeedeerTableSeeder;
+use Modules\AccessManagement\Database\Seeders\BasketSeederTableSeederTableSeeder;
 //use Modules\AccessManagement\Database\Seeders\PresidentSeederTableSeeder;
 
 class AccessManagementDatabaseSeeder extends Seeder
@@ -23,11 +24,11 @@ class AccessManagementDatabaseSeeder extends Seeder
             AdminSeeder::class,
             DepartmentSeedeerTableSeeder::class,
             PresidentSeederTableSeeder::class,
+            BasketSeederTableSeederTableSeeder::class,
             //EmployeeSeedeerTableSeeder::class,
             //GroupSeedeerTableSeeder::class,
             //PresidentSeederTableSeeder2::class,
         ]);
 
-        Model::reguard();
     }
 }

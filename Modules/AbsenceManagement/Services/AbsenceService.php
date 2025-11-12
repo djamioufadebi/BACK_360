@@ -47,6 +47,11 @@ class AbsenceService
         return DB::transaction(function() use ($payload) {
             $payload['employee_id'] = $payload['employee_id'] ?? Auth::user()?->target?->id;
 
+            //remplacement
+            if (isset($payload['replacement_id'])) {
+                $payload['replacement_id'] = $payload['replacement_id'];
+            }
+
             // normaliser périodes
             if (!empty($payload['periods'])) {
                 $payload['periods'] = $this->normalizePeriods($payload['periods']);

@@ -44,6 +44,9 @@ return new class extends Migration
             $table->foreign('hr_id')->references('id')->on('users')->nullOnDelete();
             $table->timestamp('hr_approved_at')->nullable();
 
+            $table->unsignedBigInteger('replacement_id')->nullable();
+            $table->foreign('replacement_id')->references('id')->on('employees')->nullOnDelete();
+
             $table->unsignedBigInteger('rejected_by')->nullable();
             $table->foreign('rejected_by')->references('id')->on('users')->nullOnDelete();
             $table->timestamp('rejected_at')->nullable();

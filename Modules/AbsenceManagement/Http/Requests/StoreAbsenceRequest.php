@@ -24,6 +24,11 @@ class StoreAbsenceRequest extends FormRequest
             $this->merge(['absence_type_id' => $type?->id]);
         }
 
+        if ($this->filled('replacement_uuid')) {
+            $type = Employee::where('uuid', $this->input('replacement_uuid'))->first();
+            $this->merge(['replacement_id' => $type?->id]);
+        }
+
         if ($this->filled('employee_uuid')) {
             $emp = Employee::where('uuid', $this->input('employee_uuid'))->first();
             $this->merge(['employee_id' => $emp?->id]);
@@ -48,7 +53,7 @@ class StoreAbsenceRequest extends FormRequest
             // Identifiants
             'employee_id'      => ['nullable', 'exists:employees,id'],
             'absence_type_id'  => ['required', 'exists:absence_types,id'],
-
+            'replacement_id'   => ['nullable', 'exists:employees,id'],
             // Deux modes exclusifs : dates simples OU periods
             'start_date'       => ['required_without:periods', 'date'],
             'end_date'         => ['required_without:periods', 'date', 'after_or_equal:start_date'],
@@ -63,6 +68,35 @@ class StoreAbsenceRequest extends FormRequest
             // Pièces jointes
             'attachments'      => ['nullable', 'array'],
             'attachments.*'    => ['file', 'mimes:pdf,jpg,jpeg,png,doc,docx', 'max:10240'],
+        ];
+    }
+
+
+
+    public function messages(): array
+    {
+        return [
+            'employee_id.exists'             => 'L’employé spécifié n’existe pas.',
+            'absence_type_id.required'       => 'Le type d’absence est obligatoire.',
+            'absence_type_id.exists'         => 'Le type d’absence spécifié n’existe pas.',
+
+            'start_date.required_without'    => 'La date de début est obligatoire si aucun fractionnement n’est utilisé.',
+            'start_date.date'                => 'La date de début doit être une date valide.',
+            'start_date.date_format'         => 'La date de début doit être au format YYYY-MM-DD.',
+            'end_date.required_without'      => 'La date de fin est obligatoire si aucun fractionnement n’est utilisé.',
+            'end_date.date'                  => 'La date de fin doit être une date valide.',
+            'end_date.date_format'           => 'La date de fin doit être au format YYYY-MM-DD.',
+            'end_date.after_or_equal'        => 'La date de fin doit être après ou égale à la date de début.',
+
+            'reason.max'                     => 'Le motif doit contenir au maximum 255 caractères.',
+            'comment.max'                    => 'Le commentaire doit contenir au maximum 255 caractères.',
+            'contact_phone.max'              => 'Le numéro de téléphone doit contenir au maximum 30 caractères.',
+            'destination.max'                => 'Le lieu doit contenir au maximum 255 caractères.',
+            'address_during_absence.max'     => 'L’adresse doit contenir au maximum 255 caractères.',
+
+            'attachments.*.file'             => 'Chaque pièce jointe doit être un fichier valide.',
+            'attachments.*.mimes'            => 'Formats autorisés : pdf, jpg, jpeg, png, doc, docx.',
+            'attachments.*.max'              => 'Chaque fichier doit peser au maximum 10 Mo.',
         ];
     }
 
@@ -120,10 +154,14 @@ class StoreAbsenceRequest extends FormRequest
                 $v->errors()->add('periods', 'Ce type ne permet pas le fractionnement.');
             }
 
+            //si le type a besoin de remplacement
+            if ($type->requires_replacement && !$this->input('replacement_id')) {
+                $v->errors()->add('replacement_id', 'Le remplacement est obligatoire.');
+            }
+
             // 3) (Optionnel) Durcir la politique de justificatif
-            //    Ta logique de service marque déjà justification_required en fonction des règles.
-            //    Si tu veux BLOQUER la création quand un justificatif est requis, décommente :
-            /*
+            // BLOQUER la création quand un justificatif est requis
+            
             $needsAttachments = false;
             if ($type->justification_policy === 'required') {
                 $needsAttachments = true;
@@ -139,37 +177,9 @@ class StoreAbsenceRequest extends FormRequest
             if ($needsAttachments && empty($this->file('attachments'))) {
                 $v->errors()->add('attachments', 'Un justificatif est obligatoire pour ce type d’absence.');
             }
-            */
+            
         });
     }
-
-    public function messages(): array
-    {
-        return [
-            'employee_id.exists'             => 'L’employé spécifié n’existe pas.',
-            'absence_type_id.required'       => 'Le type d’absence est obligatoire.',
-            'absence_type_id.exists'         => 'Le type d’absence spécifié n’existe pas.',
-
-            'start_date.required_without'    => 'La date de début est obligatoire si aucun fractionnement n’est utilisé.',
-            'start_date.date'                => 'La date de début doit être une date valide.',
-            'start_date.date_format'         => 'La date de début doit être au format YYYY-MM-DD.',
-            'end_date.required_without'      => 'La date de fin est obligatoire si aucun fractionnement n’est utilisé.',
-            'end_date.date'                  => 'La date de fin doit être une date valide.',
-            'end_date.date_format'           => 'La date de fin doit être au format YYYY-MM-DD.',
-            'end_date.after_or_equal'        => 'La date de fin doit être après ou égale à la date de début.',
-
-            'reason.max'                     => 'Le motif doit contenir au maximum 255 caractères.',
-            'comment.max'                    => 'Le commentaire doit contenir au maximum 255 caractères.',
-            'contact_phone.max'              => 'Le numéro de téléphone doit contenir au maximum 30 caractères.',
-            'destination.max'                => 'Le lieu doit contenir au maximum 255 caractères.',
-            'address_during_absence.max'     => 'L’adresse doit contenir au maximum 255 caractères.',
-
-            'attachments.*.file'             => 'Chaque pièce jointe doit être un fichier valide.',
-            'attachments.*.mimes'            => 'Formats autorisés : pdf, jpg, jpeg, png, doc, docx.',
-            'attachments.*.max'              => 'Chaque fichier doit peser au maximum 10 Mo.',
-        ];
-    }
-
 
     private function isYmdDate(?string $value): bool
     {

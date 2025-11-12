@@ -26,17 +26,22 @@ class UpdateAbsenceRequest extends FormRequest
             ]);
         }
 
+        if ($this->has('replacement_uuid')) {
+            $type = Employee::where('uuid', $this->replacement_uuid)->first();
+            $this->merge(['replacement_id' => $type?->id]);
+        }
+
         if ($this->has('employee_uuid')) {
             $employeeModel = Employee::where('uuid', $this->employee_uuid)->first();
             $this->merge([
                 'employee_id' => $employeeModel ? $employeeModel->id : null,
             ]);
         }
-    
+
         //prendre l'employé connecté
-        if ( !$this->filled('employee_uuid') && !$this->filled('employee_id')) {
+        if (!$this->filled('employee_uuid') && !$this->filled('employee_id')) {
             $emp = Auth::user()->target_id ?? null;
-            $this->merge(['employee_id' => $emp]);    
+            $this->merge(['employee_id' => $emp]);
         }
     }
 
@@ -44,6 +49,7 @@ class UpdateAbsenceRequest extends FormRequest
     {
         return [
             'absence_type_id'  => ['sometimes', 'exists:absence_types,id'],
+            'replacement_id'   => ['nullable', 'exists:employees,id'],
             'start_date'       => ['sometimes', 'date'],
             'end_date'         => ['sometimes', 'date', 'after_or_equal:start_date'],
             'periods'          => ['nullable', 'array'],
@@ -56,6 +62,29 @@ class UpdateAbsenceRequest extends FormRequest
             'address_during_absence' => ['nullable'],
             'attachments'      => ['nullable', 'array'],
             'attachments.*'    => ['file', 'mimes:pdf,jpg,jpeg,png,doc,docx', 'max:30240'],
+        ];
+    }
+
+
+
+    public function messages(): array
+    {
+        return [
+            'absence_type_id.exists' => 'Le type d\'absence spécifié n\'existe pas.',
+            'start_date.date'        => 'La date de début doit être une date valide.',
+            'end_date.date'          => 'La date de fin doit être une date valide.',
+            'end_date.after_or_equal' => 'La date de fin doit être après ou égale à la date de début.',
+            'periods.*.start'    => 'La date de début de la période doit être une date valide.',
+            'periods.*.end'      => 'La date de fin de la période doit être une date valide.',
+            'periods.*.end.after_or_equal' => 'La date de fin de la période doit être après ou égale à la date de début de la période.',
+            'reason.max'             => 'Le motif doit contenir au maximum 255 caractères.',
+            'comment.max'            => 'Le commentaire doit contenir au maximum 255 caractères.',
+            'contact_phone.max'      => 'Le numéro de téléphone doit contenir au maximum 30 caractères.',
+            'destination.max'        => 'Le lieu doit contenir au maximum 255 caractères.',
+            'address_during_absence.max' => 'L\'adresse doit contenir au maximum 255 caractères.',
+            'attachments.*.file'      => 'Le fichier doit être un fichier valide.',
+            'attachments.*.mimes'     => 'Le fichier doit être un fichier PDF, JPG, JPEG, PNG, DOC ou DOCX.',
+            'attachments.*.max'       => 'Le fichier doit peser au maximum 10 Mo.',
         ];
     }
 
@@ -113,10 +142,14 @@ class UpdateAbsenceRequest extends FormRequest
                 $v->errors()->add('periods', 'Ce type ne permet pas le fractionnement.');
             }
 
+            //si le type a besoin de remplacement
+            if ($type->requires_replacement && !$this->input('replacement_id')) {
+                $v->errors()->add('replacement_id', 'Le remplacement est obligatoire.');
+            }
+
             // 3) (Optionnel) Durcir la politique de justificatif
-            //    Ta logique de service marque déjà justification_required en fonction des règles.
-            //    Si tu veux BLOQUER la création quand un justificatif est requis, décommente :
-            /*
+            // BLOQUER la création quand un justificatif est requis
+
             $needsAttachments = false;
             if ($type->justification_policy === 'required') {
                 $needsAttachments = true;
@@ -132,28 +165,31 @@ class UpdateAbsenceRequest extends FormRequest
             if ($needsAttachments && empty($this->file('attachments'))) {
                 $v->errors()->add('attachments', 'Un justificatif est obligatoire pour ce type d’absence.');
             }
-            */
         });
     }
 
-    public function messages(): array
+    private function isYmdDate(?string $value): bool
     {
-        return [
-            'absence_type_id.exists' => 'Le type d\'absence spécifié n\'existe pas.',
-            'start_date.date'        => 'La date de début doit être une date valide.',
-            'end_date.date'          => 'La date de fin doit être une date valide.',
-            'end_date.after_or_equal' => 'La date de fin doit être après ou égale à la date de début.',
-            'periods.*.start'    => 'La date de début de la période doit être une date valide.',
-            'periods.*.end'      => 'La date de fin de la période doit être une date valide.',
-            'periods.*.end.after_or_equal' => 'La date de fin de la période doit être après ou égale à la date de début de la période.',
-            'reason.max'             => 'Le motif doit contenir au maximum 255 caractères.',
-            'comment.max'            => 'Le commentaire doit contenir au maximum 255 caractères.',
-            'contact_phone.max'      => 'Le numéro de téléphone doit contenir au maximum 30 caractères.',
-            'destination.max'        => 'Le lieu doit contenir au maximum 255 caractères.',
-            'address_during_absence.max' => 'L\'adresse doit contenir au maximum 255 caractères.',
-            'attachments.*.file'      => 'Le fichier doit être un fichier valide.',
-            'attachments.*.mimes'     => 'Le fichier doit être un fichier PDF, JPG, JPEG, PNG, DOC ou DOCX.',
-            'attachments.*.max'       => 'Le fichier doit peser au maximum 10 Mo.',
-        ];
+        if (!$value) return false;
+        try {
+            return Carbon::hasFormat($value, 'Y-m-d');
+        } catch (\Throwable $e) {
+            return false;
+        }
+    }
+
+
+    private function resolveStartEndFromPayload(): array
+    {
+        $s = $this->input('start_date');
+        $e = $this->input('end_date');
+
+        $periods = $this->input('periods', []);
+        if ((!$s || !$e) && is_array($periods) && count($periods) > 0) {
+            $s = $s ?: Arr::get($periods, '0.start');
+            $e = $e ?: Arr::get($periods, (count($periods) - 1) . '.end');
+        }
+
+        return [$s, $e];
     }
 }

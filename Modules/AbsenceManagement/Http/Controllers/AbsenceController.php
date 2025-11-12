@@ -105,9 +105,10 @@ class AbsenceController extends Controller
      */
     public function show(Absence $absence)
     {
+        $absence->loadMissing(['employee','type','attachments','manager','hr','replacement']);
         return successResponse(
             'Détail de l\'absence',
-            new AbsenceResource($absence->loadMissing(['employee','type','attachments','manager','hr']))
+            new AbsenceResource($absence)
         );
     }
 

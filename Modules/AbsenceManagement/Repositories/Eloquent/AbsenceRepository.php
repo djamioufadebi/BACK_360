@@ -24,7 +24,21 @@ class AbsenceRepository implements AbsenceInterface
         $query = Absence::with(['employee', 'type', 'attachments', 'manager', 'hr'])
             ->orderByDesc('created_at');
 
-        $searchable = ['status', 'start_date', 'end_date', 'reason', 'destination'];
+        $searchable = ['status', 'start_date',
+         'end_date', 'reason',
+          'destination',
+          'employee_id',
+          'type_id',
+          'periods','business_days',
+          'comment','contact_phone','address_during_absence',
+          'metadata',
+          'replacement_id',
+          'requires_replacement','requested_at',
+          'manager_id','manager_approved_at',
+          'hr_id','hr_approved_at',
+          'rejected_by','rejected_at','rejected_reason',
+          'canceled_by','canceled_at',
+        ];
         $query = $this->applyDynamicSearch($query, $request, $searchable);
         $rows  = $this->applyDynamicPagination($query, $request, $searchable);
 
@@ -35,7 +49,7 @@ class AbsenceRepository implements AbsenceInterface
     public function my(Request $request): AnonymousResourceCollection
     {
         $empId = Auth::user()?->target?->id;
-        $rows = Absence::with(['type', 'attachments'])
+        $rows = Absence::with(['type', 'attachments','replacement', 'manager', 'hr'])
             ->where('employee_id', $empId)
             ->orderByDesc('start_date')
             ->paginate($request->integer('per_page', 15));

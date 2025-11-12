@@ -31,6 +31,7 @@ return new class extends Migration
             $table->boolean('allow_fraction')->default(false);
             $table->boolean('exclude_weekends')->default(true);
             $table->boolean('exclude_holidays')->default(true);
+            $table->boolean('requires_replacement')->default(false);
 
             $table->unsignedInteger('default_duration_days')->nullable();
             $table->unsignedInteger('max_days_per_request')->nullable();

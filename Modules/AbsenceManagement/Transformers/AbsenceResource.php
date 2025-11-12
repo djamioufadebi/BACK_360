@@ -71,6 +71,13 @@ class AbsenceResource extends JsonResource
             ]),
             'hr_approved_at' => $this->hr_approved_at?->format('Y-m-d H:i:s'),
 
+            'replacement' => $this->when($this->replacement, [
+                'id'         => $this->replacement?->id,
+                'first_name' => $this->replacement?->first_name,
+                'last_name'  => $this->replacement?->last_name,
+                'email'      => $this->replacement?->email,
+            ]),
+
             // Rejet / Annulation
             'rejected_by'     => $this->rejected_by,
             'rejected_at'     => $this->rejected_at?->format('Y-m-d H:i:s'),
