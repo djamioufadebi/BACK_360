@@ -140,28 +140,6 @@ class RolesAndPermissionsSeeder extends Seeder
             ['name' => 'edit_basket', 'label' => 'Modifier bannettes'],
             ['name' => 'delete_basket', 'label' => 'Supprimer bannettes'],
             ['name' => 'view_basket', 'label' => 'Voir bannettes'],
-            //voir bannettes courriers indexé
-            ['name' => 'view_indexed_basket', 'label' => 'Voir bannettes indexées'],
-            //voir bannette "courriers soumis"
-            ['name' => 'view_submitted_basket', 'label' => 'Voir bannettes soumises'],
-            //voir bannettes courrier affecter/en attente de traitement
-            ['name' => 'view_assigned_basket', 'label' => 'Voir bannettes affectées'],
-            //voir bannettes en cours de traitement
-            ['name' => 'view_in_progress_basket', 'label' => 'Voir bannettes en cours de traitement'],
-            //voir bannettes courriers envoyés
-            ['name' => 'view_sent_basket', 'label' => 'Voir bannettes envoyées'],
-            //voir bannettes courriers reçus
-            ['name' => 'view_received_basket', 'label' => 'Voir bannettes reçues'],
-            //voir bannettes courriers archivés
-            ['name' => 'view_archived_basket', 'label' => 'Voir bannettes archivées'],
-            //voir bannettes courriers traités
-            ['name' => 'view_treated_basket', 'label' => 'Voir bannettes traitées'],
-            //voir bannettes courriers brouillon
-            ['name' => 'view_draft_basket', 'label' => 'Voir bannettes brouillon'],
-            //voir bannettes courriers finaliser
-            ['name' => 'view_finalized_basket', 'label' => 'Voir bannettes finalisées'],
-            //voir bannettes courriers complété
-            ['name' => 'view_completed_basket', 'label' => 'Voir bannettes complétées'],
 
             // Tableaux de bord général
             ['name' => 'view_module_mailitems', 'label' => 'Voir module courriers'],
@@ -187,6 +165,29 @@ class RolesAndPermissionsSeeder extends Seeder
 
             // Paramétrage
             ['name' => 'setting', 'label' => 'Accéder au paramétrage'],
+
+             //voir bannettes courriers indexé
+            ['name' => 'view_indexed_basket', 'label' => 'Voir bannettes indexées'],
+            //voir bannette "courriers soumis"
+            ['name' => 'view_submitted_basket', 'label' => 'Voir bannettes soumises'],
+            //voir bannettes courrier affecter/en attente de traitement
+            ['name' => 'view_assigned_basket', 'label' => 'Voir bannettes affectées'],
+            //voir bannettes en cours de traitement
+            ['name' => 'view_in_progress_basket', 'label' => 'Voir bannettes en cours de traitement'],
+            //voir bannettes courriers envoyés
+            ['name' => 'view_sent_basket', 'label' => 'Voir bannettes envoyées'],
+            //voir bannettes courriers reçus
+            ['name' => 'view_received_basket', 'label' => 'Voir bannettes reçues'],
+            //voir bannettes courriers archivés
+            ['name' => 'view_archived_basket', 'label' => 'Voir bannettes archivées'],
+            //voir bannettes courriers traités
+            ['name' => 'view_treated_basket', 'label' => 'Voir bannettes traitées'],
+            //voir bannettes courriers brouillon
+            ['name' => 'view_draft_basket', 'label' => 'Voir bannettes brouillon'],
+            //voir bannettes courriers finaliser
+            ['name' => 'view_finalized_basket', 'label' => 'Voir bannettes finalisées'],
+            //voir bannettes courriers complété
+            ['name' => 'view_completed_basket', 'label' => 'Voir bannettes complétées'],
 
         ];
 
