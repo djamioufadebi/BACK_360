@@ -8,6 +8,7 @@ use Illuminate\Http\Resources\Json\JsonResource;
 use Modules\MailManagement\Enums\MailItemPriority;
 use Modules\MailManagement\Enums\MailItemConfidentiality;
 use Modules\MailManagement\Transformers\Contact\ContactResource;
+use Modules\MailManagement\Transformers\MailNatureResource;
 
 class MailListResource extends JsonResource
 {
@@ -33,6 +34,8 @@ class MailListResource extends JsonResource
             'date_sent' => $this->date_sent,
             'date_received' => $this->date_received,
             'status' => $this->status,
+            'mail_date' => $this->mail_date,
+            'mail_nature' => $this->whenLoaded('mailNature', fn() => MailNatureResource::make($this->whenLoaded('mailNature'))),
             'status_label' => MailStatus::getLabel($this->status),
             'is_archived' => $this->is_archived,
             'is_submitted' => $this->is_submitted,
