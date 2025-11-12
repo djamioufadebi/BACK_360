@@ -41,9 +41,9 @@ class AdminSeeder extends Seeder
             $userAdmin->assignRole($roleAdmin);
         }
 
-        // 4Synchroniser toutes les permissions existantes avec le rôle admin
-        $allPermissions = Permission::pluck('name')->toArray();
+        $allPermissions = Permission::where('guard_name', 'api')->pluck('name')->toArray();
         $roleAdmin->syncPermissions($allPermissions);
+
 
         Log::info('Administrateur et rôle admin synchronisés avec toutes les permissions.');
     }
