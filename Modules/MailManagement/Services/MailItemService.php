@@ -385,9 +385,6 @@ class MailItemService
                 'L\'envoi du courriel a été annulé.'
             );
         }
-
-
-
         return $mail_item;
     }
 

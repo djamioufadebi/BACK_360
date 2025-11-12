@@ -111,48 +111,35 @@ class BasketSeederTableSeeder extends Seeder
                     ]
                 ],
             ],
-            [
-                'code'=>'reassigned',
-                'label'=>'Reaffectés',
-                'status'=>'reassigned',
-                'scope'=>'current',
-                'filter_json'=>[
-                    'current'=>[
-                        [
-                            'field'=>'status',
-                            'op'=>'=','value'=>'reassigned'
-                        ]
-                    ]
-                ],
-            ],
-            [
-                'code'=>'returned',
-                'label'=>'Retournés',
-                'status'=>'returned',
-                'scope'=>'current',
-                'filter_json'=>[
-                    'current'=>[
-                        [
-                            'field'=>'status',
-                            'op'=>'=','value'=>'returned'
-                        ]
-                    ]
-                ],
-            ],
-            [
-                'code'=>'archived',
-                'label'=>'Archivés',
-                'status'=>'archived',
-                'scope'=>'current',
-                'filter_json'=>[
-                    'current'=>[
-                        [
-                            'field'=>'status',
-                            'op'=>'=','value'=>'archived'
-                        ]
-                    ]
-                ],
-            ],
+
+            // [
+            //     'code'=>'returned',
+            //     'label'=>'Retournés',
+            //     'status'=>'returned',
+            //     'scope'=>'current',
+            //     'filter_json'=>[
+            //         'current'=>[
+            //             [
+            //                 'field'=>'status',
+            //                 'op'=>'=','value'=>'returned'
+            //             ]
+            //         ]
+            //     ],
+            // ],
+            // [
+            //     'code'=>'archived',
+            //     'label'=>'Archivés',
+            //     'status'=>'archived',
+            //     'scope'=>'current',
+            //     'filter_json'=>[
+            //         'current'=>[
+            //             [
+            //                 'field'=>'status',
+            //                 'op'=>'=','value'=>'archived'
+            //             ]
+            //         ]
+            //     ],
+            // ],
             [
                 'code'=>'sent',
                 'label'=>'Envoyés',
@@ -187,6 +174,7 @@ class BasketSeederTableSeeder extends Seeder
                 ]
             );
         }
+
     }
     
 }

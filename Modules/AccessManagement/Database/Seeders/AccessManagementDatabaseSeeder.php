@@ -16,7 +16,7 @@ class AccessManagementDatabaseSeeder extends Seeder
     
     public function run()
     {
-        Model::unguard();
+         Model::unguard();
 
         $this->call([
             RolesAndPermissionsSeeder::class,
