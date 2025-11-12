@@ -12,7 +12,8 @@ class ContactRepository implements ContactInterface
 {
     public function all(Request $request): AnonymousResourceCollection
     {
-        $contacts = Contact::all();
+        //orderBy desc
+        $contacts = Contact::orderBy('created_at', 'desc')->get();
         return ContactResource::collection($contacts);
     }
 
