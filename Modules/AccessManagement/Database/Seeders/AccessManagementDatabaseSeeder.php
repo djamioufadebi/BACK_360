@@ -27,7 +27,5 @@ class AccessManagementDatabaseSeeder extends Seeder
             //GroupSeedeerTableSeeder::class,
             //PresidentSeederTableSeeder2::class,
         ]);
-
-        Model::reguard();
     }
 }
