@@ -34,6 +34,7 @@ class UpdateAbsenceTypeRequest extends FormRequest
             'max_days_per_year'     => ['nullable','integer','min:1'],
             'is_active'             => ['sometimes','boolean'],
             'metadata'              => ['nullable','array'],
+            'attachments_natures'   => ['nullable','array'],
         ];
     }
 
@@ -61,6 +62,7 @@ class UpdateAbsenceTypeRequest extends FormRequest
             'max_days_per_year.min' => 'Le nombre maximum de jours par année doit être supérieur ou égal à 1.',
             'is_active.boolean' => 'L\'activité doit être un booléen.',
             'metadata.array' => 'Les métadonnées doivent être un tableau.',
+
         ];
     }
 

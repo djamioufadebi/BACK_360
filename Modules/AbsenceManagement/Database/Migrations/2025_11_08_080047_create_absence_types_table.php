@@ -38,6 +38,8 @@ return new class extends Migration
             $table->unsignedInteger('max_days_per_year')->nullable();
 
             $table->boolean('is_active')->default(true);
+            // natures des pièces jointes
+            $table->json('attachments_natures')->nullable();
             $table->json('metadata')->nullable();
 
             $table->unsignedBigInteger('created_by')->nullable();

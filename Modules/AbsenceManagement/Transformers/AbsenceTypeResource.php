@@ -35,6 +35,7 @@ class AbsenceTypeResource extends JsonResource
 
             'is_active' => (bool) $this->is_active,
             'metadata'  => $this->when($this->metadata, $this->metadata),
+            'attachments_natures'   => $this->when($this->attachments_natures, $this->attachments_natures),
 
             'created_at' => $this->created_at->format('Y-m-d H:i:s'),
             'updated_at' => $this->updated_at->format('Y-m-d H:i:s'),

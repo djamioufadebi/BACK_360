@@ -31,6 +31,7 @@ class StoreAbsenceTypeRequest extends FormRequest
             'max_days_per_year'     => ['nullable','min:1'],
             'is_active'             => ['boolean'],
             'metadata'              => ['nullable','array'],
+            'attachments_natures'   => ['nullable','array'],
         ];
     }
 

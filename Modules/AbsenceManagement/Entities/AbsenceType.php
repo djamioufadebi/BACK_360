@@ -31,6 +31,7 @@ class AbsenceType extends Model
         'requires_replacement',
         'is_active',
         'metadata',
+        'attachments_natures',
         'created_at',
         'updated_at',
         'created_by',
@@ -47,6 +48,7 @@ class AbsenceType extends Model
         'requires_replacement'=>'boolean',
         'is_active'=>'boolean',
         'metadata'=>'array',
+        'attachments_natures'=>'array',
         'created_at'=>'datetime',
         'updated_at'=>'datetime',
 
