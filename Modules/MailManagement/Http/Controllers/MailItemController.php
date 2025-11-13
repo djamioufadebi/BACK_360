@@ -331,6 +331,8 @@ class MailItemController extends Controller
      * @authenticated
      * @urlParam mail_item string required UUID du courrier. Exemple: 550e8400-e29b-41d4-a716-446655440000
      * @bodyParam attachments array required Liste des pièces jointes (fichiers). Exemple: [{"file": "file.pdf"}, {"file": "file2.jpg"}]
+     * @bodyParam attachment_type string nullable Type de pièce jointe. Exemple: "project"
+     * @bodyParam attachment_type_name string nullable Nom du type de pièce jointe. Exemple: "Projet"
      * @response 200 {"success":true,"message":"Pièces jointes ajoutées avec succès","data":{...}}
      * @response 404 {"success":false,"message":"Courriel non trouvé."}
      */
