@@ -113,6 +113,12 @@ class MailItemResource extends JsonResource
                 ];
             }),
 
+
+            'response_files' => MailAttachmentResource::collection(
+                $this->whenLoaded('attachments')
+                    ->where('attachment_type_name', '!=', null)
+            ),
+
             'created_by' => new UserResource($this->whenLoaded('creator')),
             'updated_by' => new UserResource($this->whenLoaded('editor')),
             'created_at' => $this->created_at?->format('Y-m-d H:i:s'),

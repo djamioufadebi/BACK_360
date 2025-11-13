@@ -716,4 +716,49 @@ class MailItemService
             }
         }
     }
+
+    public function addAttachments(MailItem $mail_item, array $data): MailItem
+    {
+        return DB::transaction(function () use ($mail_item, $data) {
+
+            $type = $data['attachment_type'] ?? null;
+            $type_name = $data['attachment_type_name'] ?? null;
+
+            //construire le data
+            $data = [
+                'attachments' => $data['attachments'],
+                'attachment_type' => $type,
+                'attachment_type_name' => $type_name,
+            ];
+
+ 
+
+            $this->mail_repository->addResponseAttachments(
+                $mail_item,
+                $data
+            );
+
+            $this->history_log_service->logAction(
+                $mail_item,
+                MailActionType::ATTACHMENTS_ADDED->value,
+                [
+                    'count' => count($data['attachments']),
+                    'type'  => $type,
+                    'type_name' => $type_name,
+                ],
+                "Pièces jointes « {$type_name} » ajoutées au courrier."
+            );
+
+            return $mail_item->fresh([
+                'attachments',
+                'sender',
+                'recipient',
+                'historyLogs',
+                'submittedBy',
+                'assignments',
+                'assignments.employees',
+            ]);
+        });
+    }
+
 }

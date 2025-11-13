@@ -11,6 +11,7 @@ use Modules\MailManagement\Http\Requests\SendMailRequest;
 use Modules\MailManagement\Http\Requests\CloseMailRequest;
 use Modules\MailManagement\Http\Requests\ReturnMailRequest;
 use Modules\MailManagement\Http\Requests\FinaliseMailRequest;
+use Modules\MailManagement\Http\Requests\AddAttachmentsRequest;
 use Modules\MailManagement\Transformers\MailItem\MailItemResource;
 use Modules\MailManagement\Transformers\MailItem\MailListResource;
 use Modules\MailManagement\Http\Requests\MailItem\StoreMailRequest;
@@ -308,8 +309,43 @@ class MailItemController extends Controller
         }
 
         $updated = $this->mail_service->finaliseOutgoing($mail_item, $data);
-        $updated->loadMissing('document', 'attachments', 'sender', 'recipient', 'historyLogs', 'submittedBy', 'assignments', 
-        'assignments.employees', 'assignments.departments', 'assignments.treatments', 'deliveryDocumentAttachment');
+        $updated->loadMissing(
+            'document',
+            'attachments',
+            'sender',
+            'recipient',
+            'historyLogs',
+            'submittedBy',
+            'assignments',
+            'assignments.employees',
+            'assignments.departments',
+            'assignments.treatments',
+            'deliveryDocumentAttachment'
+        );
         return successResponse("Courrier finalisé avec succès", new MailItemResource($updated));
+    }
+
+
+    /**
+     * Ajouter des pièces jointes au courrier comme projet de réponse
+     * @authenticated
+     * @urlParam mail_item string required UUID du courrier. Exemple: 550e8400-e29b-41d4-a716-446655440000
+     * @bodyParam attachments array required Liste des pièces jointes (fichiers). Exemple: [{"file": "file.pdf"}, {"file": "file2.jpg"}]
+     * @response 200 {"success":true,"message":"Pièces jointes ajoutées avec succès","data":{...}}
+     * @response 404 {"success":false,"message":"Courriel non trouvé."}
+     */
+    // Modules/MailManagement/Http/Controllers/MailItemController.php
+    public function addAttachments(AddAttachmentsRequest $request, MailItem $mail_item)
+    {
+        $validated = $request->validated();
+
+        $validated['attachments'] = $request->file('attachments');
+
+        $updated = $this->mail_service->addAttachments($mail_item, $validated);
+
+        return successResponse(
+            'Pièces jointes ajoutées avec succès',
+            new MailItemResource($updated)
+        );
     }
 }

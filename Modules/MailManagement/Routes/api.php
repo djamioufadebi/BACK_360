@@ -55,6 +55,10 @@ Route::prefix('v1')->middleware('auth:api')->group(function () {
         Route::apiResource('assignments', MailAssignmentController::class);
         Route::apiResource('treatments', MailTreatmentController::class);
 
+
+        //ajouter pièces jointes au courrier comme projet de réponse
+        Route::post('add-attachments', [MailItemController::class, 'addAttachments']);
+
         // Contexte de réponse
         Route::get('reply-context', [MailItemController::class, 'replyContext']);
     });

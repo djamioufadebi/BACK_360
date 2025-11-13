@@ -428,4 +428,27 @@ class MailItemRepository implements MailItemInterface
             ]);
         });
     }
+
+    public function addResponseAttachments(MailItem $mailItem, array $data): void
+    {
+        DB::transaction(function () use ($mailItem, $data) {
+            foreach ($data['attachments'] as $file) {
+                $doc = $this->document_service->createDocument(
+                    $mailItem,
+                    $file,
+                    'mail_items_attachments'
+                );
+
+                MailAttachment::create([
+                    'mail_id'        => $mailItem->id,
+                    'file_path'      => $doc->document_path,
+                    'file_name'      => $doc->document_title,
+                    'file_type'      => $doc->document_type,
+                    'file_size'      => $doc->document_size,
+                    'attachment_type' => $data['attachment_type'],
+                    'attachment_type_name' => $data['attachment_type_name'],
+                ]);
+            }
+        });
+    }
 }
