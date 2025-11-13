@@ -721,44 +721,32 @@ class MailItemService
     {
         return DB::transaction(function () use ($mail_item, $data) {
 
-            $type = $data['attachment_type'] ?? null;
-            $type_name = $data['attachment_type_name'] ?? null;
+            foreach ($data['groups'] as $group) {
+                $type = $group['attachment_type'];
+                $typeName = $group['attachment_type_name'];
+                $file = $group['attachment'];
 
-            //construire le data
-            $data = [
-                'attachments' => $data['attachments'],
-                'attachment_type' => $type,
-                'attachment_type_name' => $type_name,
-            ];
+                $attachmentData = [
+                    'attachments' => [$file],
+                    'attachment_type' => $type,
+                    'attachment_type_name' => $typeName,
+                ];
 
- 
+                $this->mail_repository->addResponseAttachments($mail_item, $attachmentData);
 
-            $this->mail_repository->addResponseAttachments(
-                $mail_item,
-                $data
-            );
+                $this->history_log_service->logAction(
+                    $mail_item,
+                    MailActionType::ATTACHMENTS_ADDED->value,
+                    [
+                        'type' => $type,
+                        'name' => $typeName,
+                        'file' => $file->getClientOriginalName(),
+                    ],
+                    "Ajout de la pièce « {$typeName} »"
+                );
+            }
 
-            $this->history_log_service->logAction(
-                $mail_item,
-                MailActionType::ATTACHMENTS_ADDED->value,
-                [
-                    'count' => count($data['attachments']),
-                    'type'  => $type,
-                    'type_name' => $type_name,
-                ],
-                "Pièces jointes « {$type_name} » ajoutées au courrier."
-            );
-
-            return $mail_item->fresh([
-                'attachments',
-                'sender',
-                'recipient',
-                'historyLogs',
-                'submittedBy',
-                'assignments',
-                'assignments.employees',
-            ]);
+            return $mail_item->fresh(['attachments', 'historyLogs']);
         });
     }
-
 }

@@ -433,6 +433,7 @@ class MailItemRepository implements MailItemInterface
     {
         DB::transaction(function () use ($mailItem, $data) {
             foreach ($data['attachments'] as $file) {
+
                 $doc = $this->document_service->createDocument(
                     $mailItem,
                     $file,

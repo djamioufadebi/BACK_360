@@ -8,30 +8,28 @@ class AddAttachmentsRequest extends FormRequest
 {
     public function authorize(): bool
     {
-        return true;
+        return auth()->check();
     }
 
     public function rules(): array
     {
         return [
-            'attachment_type_name' => 'nullable|string',
-            'attachment_type' => 'nullable|string',
-            'attachments' => 'required|array',
-            'attachments.*' => 'required|file|mimes:pdf,jpg,jpeg,png|max:50240',
+            'groups' => 'required|array|min:1',
+            'groups.*.attachment_type'       => 'nullable|string|max:50',
+            'groups.*.attachment_type_name'  => 'nullable|string|max:100',
+            'groups.*.attachment'            => 'required|file|mimes:pdf,jpg,jpeg,png,doc,docx|max:51200',
         ];
     }
 
     public function messages(): array
     {
         return [
-            'attachment_type_name.required' => 'Le nom du type de pièce jointe est obligatoire.',
-            'attachment_type_uuid.required' => 'Le UUID du type de pièce jointe est obligatoire.',
-            'attachments.required' => 'Au moins une pièce jointe est requise.',
-            'attachments.*.required' => 'Une pièce jointe est requise.',
-            'attachments.*.file' => 'Le fichier doit être un fichier.',
-            'attachments.*.mimes' => 'Le fichier doit être un PDF, JPG, JPEG ou PNG.',
-            'attachments.*.max' => 'Le fichier ne peut pas excéder 50 Mo.',
+            'groups.required' => 'Au moins un groupe de pièces jointes est requis.',
+            'groups.*.attachment_type.required' => 'Le type technique est obligatoire.',
+            'groups.*.attachment_type_name.required' => 'Le nom de la pièce est obligatoire.',
+            'groups.*.attachment.required' => 'Au moins un fichier est requis.',
+            'groups.*.attachment.mimes' => 'Format accepté : PDF, JPG, PNG, DOC, DOCX.',
+            'groups.*.attachment.max' => 'Fichier trop volumineux (max 50 Mo).',
         ];
     }
-
 }
