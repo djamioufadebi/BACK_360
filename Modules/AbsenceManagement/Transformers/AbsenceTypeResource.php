@@ -28,7 +28,8 @@ class AbsenceTypeResource extends JsonResource
             'allow_fraction'        => (bool) $this->allow_fraction,
             'exclude_weekends'      => (bool) $this->exclude_weekends,
             'exclude_holidays'      => (bool) $this->exclude_holidays,
-
+            'requires_replacement'  => (bool) $this->requires_replacement,
+            
             'default_duration_days' => $this->default_duration_days,
             'max_days_per_request'  => $this->max_days_per_request,
             'max_days_per_year'     => $this->max_days_per_year,

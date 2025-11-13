@@ -13,20 +13,20 @@ class BasketSeederTableSeeder extends Seeder
     {
         Model::unguard();
         $system = [
-            [
-                'code'=>'indexed',
-                'label'=>'Tous les courriers',
-                'scope'=>'both',
-                'filter_json'=>[
-                    'current'=>[
-                        [
-                            'field'=>'status',
-                            'op'=>'=','value'=>'indexed'
-                        ]
-                    ]
-                ],
-                'status'=>'indexed'
-            ],
+            // [
+            //     'code'=>'indexed',
+            //     'label'=>'Tous les courriers',
+            //     'scope'=>'both',
+            //     'filter_json'=>[
+            //         'current'=>[
+            //             [
+            //                 'field'=>'status',
+            //                 'op'=>'=','value'=>'indexed'
+            //             ]
+            //         ]
+            //     ],
+            //     'status'=>'indexed'
+            // ],
             [
                 'code'=>'assigned',
                 'label'=>'À traiter ',
