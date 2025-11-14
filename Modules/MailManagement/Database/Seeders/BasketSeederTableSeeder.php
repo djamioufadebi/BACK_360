@@ -158,7 +158,7 @@ class BasketSeederTableSeeder extends Seeder
         ];
 
         foreach ($system as $i => $row) {
-            Basket::updateOrCreate(
+            Basket::firstOrCreate(
                 ['code' => $row['code']],
                 [
                     'uuid'        => (string) Str::uuid(),
