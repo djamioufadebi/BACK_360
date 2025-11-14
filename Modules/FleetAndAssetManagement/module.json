@@ -1,0 +1,11 @@
+{
+    "name": "FleetAndAssetManagement",
+    "alias": "fleetandassetmanagement",
+    "description": "",
+    "keywords": [],
+    "priority": 0,
+    "providers": [
+        "Modules\\FleetAndAssetManagement\\Providers\\FleetAndAssetManagementServiceProvider"
+    ],
+    "files": []
+}

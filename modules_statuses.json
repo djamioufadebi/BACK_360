@@ -12,5 +12,6 @@
     "TaskManagement": true,
     "DashboardManagement": true,
     "Audit": true,
-    "AbsenceManagement": true
+    "AbsenceManagement": true,
+    "FleetAndAssetManagement": true
 }

@@ -85,7 +85,7 @@ class BasketSeederTableSeeder extends Seeder
             ],
             [
                 'code'=>'draft',
-                'label'=>'Brouillon',
+                'label'=>'Départ en attente',
                 'status'=>'draft',
                 'scope'=>'both',
                 'filter_json'=>[
