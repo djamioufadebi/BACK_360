@@ -30,85 +30,91 @@ class BasketSeederTableSeeder extends Seeder
             //     'status'=>'indexed'
             // ],
             [
-                'code'=>'assigned',
-                'label'=>'À traiter ',
-                'status'=>'assigned',
-                'scope'=>'current',
-                'filter_json'=>[
-                    'current'=>[
+                'code' => 'assigned',
+                'label' => 'À traiter ',
+                'status' => 'assigned',
+                'scope' => 'current',
+                'filter_json' => [
+                    'current' => [
                         [
-                            'field'=>'status',
-                            'op'=>'=','value'=>'assigned'
+                            'field' => 'status',
+                            'op' => '=',
+                            'value' => 'assigned'
                         ]
                     ]
                 ],
             ],
             [
-                'code'=>'submitted',
-                'label'=>'Soumis',
-                'status'=>'submitted',
-                'scope'=>'both',
-                'filter_json'=>[
-                    'current'=>[
+                'code' => 'submitted',
+                'label' => 'Soumis',
+                'status' => 'submitted',
+                'scope' => 'both',
+                'filter_json' => [
+                    'current' => [
                         [
-                            'field'=>'status',
-                            'op'=>'=','value'=>'submitted'
+                            'field' => 'status',
+                            'op' => '=',
+                            'value' => 'submitted'
                         ]
                     ]
                 ],
             ],
             [
-                'code'=>'submitted',
-                'label'=>'Soumis en attente',
-                'status'=>'submitted',
-                'scope'=>'current',
-                'filter_json'=>[
-                    'current'=>[
+                'code' => 'submitted',
+                'label' => 'Soumis en attente',
+                'status' => 'submitted',
+                'scope' => 'current',
+                'filter_json' => [
+                    'current' => [
                         [
-                            'field'=>'status',
-                            'op'=>'=','value'=>'submitted'
-                        ]
-                    ]
-                ],
-            ],             
-            [
-                'code'=>'in_progress',
-                'label'=>'En cours de traitement',
-                'status'=>'in_progress',
-                'scope'=>'current',
-                'filter_json'=>[
-                    'current'=>[
-                        [
-                            'field'=>'status',
-                            'op'=>'=','value'=>'in_progress'
+                            'field' => 'status',
+                            'op' => '=',
+                            'value' => 'submitted'
                         ]
                     ]
                 ],
             ],
             [
-                'code'=>'draft',
-                'label'=>'Départ en attente',
-                'status'=>'draft',
-                'scope'=>'both',
-                'filter_json'=>[
-                    'current'=>[
+                'code' => 'in_progress',
+                'label' => 'En cours de traitement',
+                'status' => 'in_progress',
+                'scope' => 'current',
+                'filter_json' => [
+                    'current' => [
                         [
-                            'field'=>'status',
-                            'op'=>'=','value'=>'draft'
+                            'field' => 'status',
+                            'op' => '=',
+                            'value' => 'in_progress'
                         ]
                     ]
                 ],
             ],
             [
-                'code'=>'completed',
-                'label'=>'Terminés',
-                'status'=>'completed',
-                'scope'=>'both',
-                'filter_json'=>[
-                    'current'=>[
+                'code' => 'draft',
+                'label' => 'Départ en attente',
+                'status' => 'draft',
+                'scope' => 'both',
+                'filter_json' => [
+                    'current' => [
                         [
-                            'field'=>'status',
-                            'op'=>'=','value'=>'completed'
+                            'field' => 'status',
+                            'op' => '=',
+                            'value' => 'draft'
+                        ]
+                    ]
+                ],
+            ],
+            [
+                'code' => 'completed',
+                'label' => 'Terminés',
+                'status' => 'completed',
+                'scope' => 'both',
+                'filter_json' => [
+                    'current' => [
+                        [
+                            'field' => 'status',
+                            'op' => '=',
+                            'value' => 'completed'
                         ]
                     ]
                 ],
@@ -143,40 +149,38 @@ class BasketSeederTableSeeder extends Seeder
             //     ],
             // ],
             [
-                'code'=>'sent',
-                'label'=>'Envoyés',
-                'status'=>'sent',
-                'scope'=>'current',
-                'filter_json'=>[
-                    'current'=>[
+                'code' => 'sent',
+                'label' => 'Envoyés',
+                'status' => 'sent',
+                'scope' => 'current',
+                'filter_json' => [
+                    'current' => [
                         [
-                            'field'=>'status',
-                            'op'=>'=','value'=>'sent'
+                            'field' => 'status',
+                            'op' => '=',
+                            'value' => 'sent'
                         ]
                     ]
                 ],
             ],
-            
+
         ];
 
         foreach ($system as $i => $row) {
-            Basket::create(
-                ['code' => $row['code']],
-                [
-                    'uuid'        => (string) Str::uuid(),
-                    'label'       => $row['label'],
-                    'type'        => 'system',
-                    'filter_mode' => 'json',
-                    'filter_json' => $row['filter_json'],
-                    'scope'       => $row['scope'],
-                    'options'     => ['sort'=>[['field'=>'id','dir'=>'desc']]],
-                    'is_active'   => true,
-                    'order_index' => $i+1,
-                    'created_by'  => 1,
-                ]
-            );
+            Basket::create([
+                'uuid'        => (string) Str::uuid(),
+                'code'        => $row['code'],
+                'label'       => $row['label'],
+                'status'      => $row['status'],
+                'type'        => 'system',
+                'scope'       => $row['scope'],
+                'filter_mode' => 'json',
+                'filter_json' => $row['filter_json'],
+                'options'     => ['sort' => [['field' => 'id', 'dir' => 'desc']]],
+                'is_active'   => true,
+                'order_index' => $i + 1,
+                'created_by'  => 1,
+            ]);
         }
-
     }
-    
 }
