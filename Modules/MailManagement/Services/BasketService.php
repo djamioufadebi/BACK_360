@@ -33,10 +33,12 @@ class BasketService
     {
         return $this->basketRepository->create($data);
     }
+    
     public function updateBasket(Basket $basket, array $data): Basket
     {
         return $this->basketRepository->update($basket, $data);
     }
+
     public function deleteBasket(Basket $basket): bool
     {
         return $this->basketRepository->delete($basket);
@@ -46,6 +48,7 @@ class BasketService
     {
         return $this->basketRepository->getItems($basket, $request);
     }
+
     public function toggleFavoriteBasket(Basket $basket): void
     {
         $this->basketRepository->toggleFavorite($basket);
