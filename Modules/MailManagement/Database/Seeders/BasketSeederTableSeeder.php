@@ -171,7 +171,6 @@ class BasketSeederTableSeeder extends Seeder
                 'uuid'        => (string) Str::uuid(),
                 'code'        => $row['code'],
                 'label'       => $row['label'],
-                'status'      => $row['status'],
                 'type'        => 'system',
                 'scope'       => $row['scope'],
                 'filter_mode' => 'json',
