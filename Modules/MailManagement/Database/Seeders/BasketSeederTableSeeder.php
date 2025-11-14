@@ -60,21 +60,6 @@ class BasketSeederTableSeeder extends Seeder
                 ],
             ],
             [
-                'code' => 'submitted',
-                'label' => 'Soumis en attente',
-                'status' => 'submitted',
-                'scope' => 'current',
-                'filter_json' => [
-                    'current' => [
-                        [
-                            'field' => 'status',
-                            'op' => '=',
-                            'value' => 'submitted'
-                        ]
-                    ]
-                ],
-            ],
-            [
                 'code' => 'in_progress',
                 'label' => 'En cours de traitement',
                 'status' => 'in_progress',
