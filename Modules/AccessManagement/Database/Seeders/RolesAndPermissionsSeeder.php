@@ -184,7 +184,7 @@ class RolesAndPermissionsSeeder extends Seeder
 
             // 1) Créer / mettre à jour les permissions
             foreach ($permissions as $permission) {
-                Permission::updateOrCreate(
+                Permission::firstOrCreate(
                     ['name' => $permission['name']],
                     ['label' => $permission['label'], 'guard_name' => 'api']
                 );
@@ -216,7 +216,7 @@ class RolesAndPermissionsSeeder extends Seeder
                 'create_stores','edit_stores','delete_stores','view_stores',
                 'view_submitted_basket','view_sent_basket','view_received_basket','view_archived_basket',
                 'view_treated_basket','view_in_progress_basket','view_draft_basket','view_finalized_basket',
-                'view_completed_basket','setting',
+                'view_completed_basket','setting'
             ]);
 
             // PRESIDENT INTERIM
