@@ -5,6 +5,7 @@ namespace Modules\MailManagement\Database\Seeders;
 use Illuminate\Support\Str;
 use Illuminate\Database\Seeder;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Facades\DB;
 use Modules\MailManagement\Entities\Basket;
 
 class BasketSeederTableSeeder extends Seeder
@@ -12,6 +13,7 @@ class BasketSeederTableSeeder extends Seeder
     public function run(): void
     {
         Model::unguard();
+        DB::statement('TRUNCATE TABLE baskets RESTART IDENTITY CASCADE');
         $system = [
             // [
             //     'code'=>'indexed',
@@ -158,7 +160,7 @@ class BasketSeederTableSeeder extends Seeder
         ];
 
         foreach ($system as $i => $row) {
-            Basket::firstOrCreate(
+            Basket::create(
                 ['code' => $row['code']],
                 [
                     'uuid'        => (string) Str::uuid(),
