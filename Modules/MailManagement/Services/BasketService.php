@@ -106,6 +106,7 @@ class BasketService
 
     protected function countCurrent(Basket $basket, User $user, string $filterMode): int
     {
+        
         if ($filterMode === 'sql' && $basket->filter_sql) {
             return $this->countFromSql($basket->filter_sql, $user);
         }

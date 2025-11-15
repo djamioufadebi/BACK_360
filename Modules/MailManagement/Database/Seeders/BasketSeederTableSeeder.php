@@ -33,6 +33,7 @@ class BasketSeederTableSeeder extends Seeder
                 'code' => 'assigned',
                 'label' => 'À traiter ',
                 'status' => 'assigned',
+                //'scope' => 'both',
                 'scope' => 'current',
                 'filter_json' => [
                     'current' => [
@@ -64,6 +65,7 @@ class BasketSeederTableSeeder extends Seeder
                 'label' => 'En cours de traitement',
                 'status' => 'in_progress',
                 'scope' => 'current',
+                //'scope' => 'both',
                 'filter_json' => [
                     'current' => [
                         [
@@ -104,35 +106,6 @@ class BasketSeederTableSeeder extends Seeder
                     ]
                 ],
             ],
-
-            // [
-            //     'code'=>'returned',
-            //     'label'=>'Retournés',
-            //     'status'=>'returned',
-            //     'scope'=>'current',
-            //     'filter_json'=>[
-            //         'current'=>[
-            //             [
-            //                 'field'=>'status',
-            //                 'op'=>'=','value'=>'returned'
-            //             ]
-            //         ]
-            //     ],
-            // ],
-            // [
-            //     'code'=>'archived',
-            //     'label'=>'Archivés',
-            //     'status'=>'archived',
-            //     'scope'=>'current',
-            //     'filter_json'=>[
-            //         'current'=>[
-            //             [
-            //                 'field'=>'status',
-            //                 'op'=>'=','value'=>'archived'
-            //             ]
-            //         ]
-            //     ],
-            // ],
             [
                 'code' => 'sent',
                 'label' => 'Envoyés',

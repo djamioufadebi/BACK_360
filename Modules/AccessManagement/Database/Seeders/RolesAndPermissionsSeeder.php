@@ -216,7 +216,17 @@ class RolesAndPermissionsSeeder extends Seeder
                 'create_stores','edit_stores','delete_stores','view_stores',
                 'view_submitted_basket','view_sent_basket','view_received_basket','view_archived_basket',
                 'view_treated_basket','view_in_progress_basket','view_draft_basket','view_finalized_basket',
-                'view_completed_basket','setting'
+                'view_completed_basket','setting', 'assign_mailitems',
+                'view_module_mailitems', 'view_module_administrative', 'view_module_tasks', 
+                'view_module_stocks', 'view_module_parc', 
+                'view_module_archive', 'view_module_invoice', 
+                'view_module_clients', 'view_module_contracts', 
+                'view_module_purchases', 'view_module_organigram', 
+                'view_module_employees', 'view_module_careers', 
+                'view_module_absences', 'view_module_payrolls', 
+                'view_module_visitors', 'view_module_projects', 
+                'view_module_studies', 
+                'view_module_dao',
             ]);
 
             // PRESIDENT INTERIM
@@ -233,7 +243,17 @@ class RolesAndPermissionsSeeder extends Seeder
                 'create_stores','edit_stores','delete_stores','view_stores',
                 'view_sent_basket','view_received_basket','view_archived_basket','view_treated_basket',
                 'view_in_progress_basket','view_draft_basket','view_finalized_basket','view_completed_basket',
-                'setting',
+                'setting', 'assign_mailitems',
+                'view_module_mailitems', 'view_module_administrative', 'view_module_tasks', 
+                'view_module_stocks', 'view_module_parc', 
+                'view_module_archive', 'view_module_invoice', 
+                'view_module_clients', 'view_module_contracts',
+                'view_module_employees', 'view_module_careers', 
+                'view_module_absences', 'view_module_payrolls', 
+                'view_module_visitors', 'view_module_projects', 
+                'view_module_studies', 
+                'view_module_dao',
+
             ]);
 
             // DIRECTION ASSISTANT

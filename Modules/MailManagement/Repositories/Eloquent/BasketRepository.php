@@ -72,7 +72,6 @@ class BasketRepository implements BasketRepositoryInterface
                             $qb = $b->filter_mode === 'sql'
                                 ? $this->queryService->runSql($b)
                                 : $this->queryService->buildQuery($b);
-
                             return (int) (clone $qb)->count('id');
                         }
                     );

@@ -246,8 +246,8 @@ class PresidentSeederTableSeeder extends Seeder
             if (!User::where('email', $employee6Email)->exists()) {
                 $UserEmployee6 = User::create([
                     'uuid' => Str::uuid()->toString(),
-                    'last_name' => 'ebusiness',
-                    'first_name' => 'Afolabi employee',
+                    'last_name' => 'Afolabi',
+                    'first_name' => 'ebusiness (Employé)',
                     'email' => $employee6Email,
                     'password' => Hash::make('F@lb1F@lb1'),
                     'is_true_password' => true,

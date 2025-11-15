@@ -60,8 +60,10 @@ class BasketQueryService
                 }
 
                 // --- Cas statuts spécifiques ---
-                $presOnly   = ['submitted']; // visibles seulement par président
-                $needScope  = ['assigned', 'in_progress', 'returned', 'completed']; // portée restreinte (affectations)
+                // visibles seulement par président
+                $presOnly   = ['submitted']; 
+                // portée restreinte (affectations)
+                $needScope  = ['assigned', 'in_progress', 'returned', 'completed']; 
 
                 $canSee     = []; // visibles sans contrainte d’affectation
                 $scopedVals = []; // exigent affectation
@@ -72,7 +74,8 @@ class BasketQueryService
                     } elseif (in_array($st, $needScope, true)) {
                         $scopedVals[] = $st;
                     } else {
-                        $canSee[] = $st; // autres (ex: archived, etc.)
+                        // autres (ex: archived, etc.)
+                        $canSee[] = $st; 
                     }
                 }
 
