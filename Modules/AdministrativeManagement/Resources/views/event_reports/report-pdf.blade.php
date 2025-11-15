@@ -5,7 +5,9 @@
 
 @section('pdf-content')
 
- 
+    <div>
+        
+    </div>
 
 @endsection
 

@@ -29,6 +29,7 @@ class UpdateAbsenceTypeRequest extends FormRequest
             'allow_fraction'        => ['sometimes','boolean'],
             'exclude_weekends'      => ['sometimes','boolean'],
             'exclude_holidays'      => ['sometimes','boolean'],
+            'is_justify'            => ['sometimes','boolean'],
             'default_duration_days' => ['nullable','integer','min:1'],
             'max_days_per_request'  => ['nullable','integer','min:1'],
             'max_days_per_year'     => ['nullable','integer','min:1'],

@@ -26,6 +26,7 @@ class StoreAbsenceTypeRequest extends FormRequest
             'allow_fraction'        => ['boolean'],
             'exclude_weekends'      => ['boolean'],
             'exclude_holidays'      => ['boolean'],
+            'is_justify'            => ['boolean'],
             'default_duration_days' => ['nullable','min:1'],
             'max_days_per_request'  => ['nullable','min:1'],
             'max_days_per_year'     => ['nullable','min:1'],
