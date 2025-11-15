@@ -14,7 +14,8 @@ return new class extends Migration
     public function up()
     {
         Schema::table('absence_types', function (Blueprint $table) {
-            $table->boolean('is_justify')->default(false);
+            //la colonne "doit être justifier"
+            $table->boolean('justify_required')->default(false);
         });
     }
 
@@ -26,7 +27,7 @@ return new class extends Migration
     public function down()
     {
         Schema::table('absence_types', function (Blueprint $table) {
-            $table->dropColumn('is_justify');
+            $table->dropColumn('justify_required');
         });
     }
 };
