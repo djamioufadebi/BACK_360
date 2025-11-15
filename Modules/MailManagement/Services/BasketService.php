@@ -8,6 +8,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Schema;
+use Modules\HRManagement\Entities\Employee;
 use Modules\MailManagement\Entities\Basket;
 use Modules\MailManagement\Repositories\Eloquent\BasketRepository;
 
@@ -106,7 +107,7 @@ class BasketService
 
     protected function countCurrent(Basket $basket, User $user, string $filterMode): int
     {
-        
+
         if ($filterMode === 'sql' && $basket->filter_sql) {
             return $this->countFromSql($basket->filter_sql, $user);
         }
@@ -292,7 +293,7 @@ class BasketService
                             ->join('assignables as a', 'a.mail_assignment_id', '=', 'ma.id')
                             ->whereColumn('ma.mail_id', 'mail_items.id')
                             ->where('ma.status', '!=', 'completed')
-                            ->where('a.assignable_type', 'Modules\\HRManagement\\Entities\\Employee')
+                            ->where('a.assignable_type', Employee::class)
                             ->where('a.assignable_id', $employeeId);
                     });
 
@@ -407,8 +408,6 @@ class BasketService
             }
         }
     }
-
-    // ----- SQL MODE -----
 
     protected function countFromSql(string $sql, User $user): int
     {
