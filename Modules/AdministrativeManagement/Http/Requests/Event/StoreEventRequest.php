@@ -234,6 +234,8 @@ class StoreEventRequest extends FormRequest
     {
         return [
             'title.required' => 'Le champ titre est requis.',
+            'type.required' => 'Le champ type est requis.',
+
             // 'type.in' => 'Le type doit être "meeting", "training", "conference", "party" ou "others".',
             'status.in' => 'Le statut doit être "draft", "published" ou "completed".',
             'location.required' => 'Le champ lieu est requis.',

@@ -67,7 +67,7 @@ class StoreAbsenceRequest extends FormRequest
             'address_during_absence' => ['nullable'],
             // Pièces jointes
             'attachments'      => ['nullable', 'array'],
-            'attachments.*'    => ['file', 'mimes:pdf,jpg,jpeg,png,doc,docx', 'max:10240'],
+            'attachments.*'    => ['file', 'mimes:pdf,doc,docx,jpg,jpeg,png', 'max:50240'],
         ];
     }
 
@@ -96,7 +96,7 @@ class StoreAbsenceRequest extends FormRequest
 
             'attachments.*.file'             => 'Chaque pièce jointe doit être un fichier valide.',
             'attachments.*.mimes'            => 'Formats autorisés : pdf, jpg, jpeg, png, doc, docx.',
-            'attachments.*.max'              => 'Chaque fichier doit peser au maximum 10 Mo.',
+            'attachments.*.max'              => 'Chaque fichier doit peser au maximum 50 Mo.',
         ];
     }
 
@@ -156,27 +156,32 @@ class StoreAbsenceRequest extends FormRequest
 
             //si le type a besoin de remplacement
             if ($type->requires_replacement && !$this->input('replacement_id')) {
-                $v->errors()->add('replacement_id', 'Le remplacement est obligatoire.');
+                $v->errors()->add('replacement_id', 'Le remplacement est obligatoire pour ce type d’absence.');
+            }
+
+            //justify_required
+            if ($type->justify_required && (!$this->input('attachments') || count($this->input('attachments')) === 0)) {
+                $v->errors()->add('attachments', 'Le justificatif est obligatoire pour ce type d’absence.');
             }
 
             // 3) (Optionnel) Durcir la politique de justificatif
             // BLOQUER la création quand un justificatif est requis
             
-            $needsAttachments = false;
-            if ($type->justification_policy === 'required') {
-                $needsAttachments = true;
-            } elseif ($type->justification_policy === 'required_after_h') {
-                [$s, $e] = $this->resolveStartEndFromPayload();
-                if ($s && $e) {
-                    $hours = Carbon::parse($s)->diffInHours(Carbon::parse($e));
-                    $threshold = (int)($type->justification_threshold_hours ?? 0);
-                    $needsAttachments = $hours >= $threshold;
-                }
-            }
+            // $needsAttachments = false;
+            // if ($type->justification_policy === 'required') {
+            //     $needsAttachments = true;
+            // } elseif ($type->justification_policy === 'required_after_h') {
+            //     [$s, $e] = $this->resolveStartEndFromPayload();
+            //     if ($s && $e) {
+            //         $hours = Carbon::parse($s)->diffInHours(Carbon::parse($e));
+            //         $threshold = (int)($type->justification_threshold_hours ?? 0);
+            //         $needsAttachments = $hours >= $threshold;
+            //     }
+            // }
 
-            if ($needsAttachments && empty($this->file('attachments'))) {
-                $v->errors()->add('attachments', 'Un justificatif est obligatoire pour ce type d’absence.');
-            }
+            // if ($needsAttachments && empty($this->file('attachments'))) {
+            //     $v->errors()->add('attachments', 'Un justificatif est obligatoire pour ce type d’absence.');
+            // }
             
         });
     }
