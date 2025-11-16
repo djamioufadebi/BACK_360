@@ -73,6 +73,10 @@ class StoreEventReportRequest extends FormRequest
             'custom_report_data.*' => 'string',
             'additional_observations' => 'nullable|array',
             'additional_observations.*' => 'string',
+
+            'objective' => ['nullable'],
+            'results' => ['nullable'],
+            'recommandations' => ['nullable'],
         ];
     }
 
@@ -108,5 +112,4 @@ class StoreEventReportRequest extends FormRequest
 
         ];
     }
-
 }

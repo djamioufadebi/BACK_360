@@ -15,9 +15,7 @@ return new class extends Migration
     {
         Schema::table('events', function (Blueprint $table) {
             $table->string('organization')->nullable()->after('external_participant');
-            $table->string('conference_objective')->nullable()->after('organization');
-            $table->string('conference_results')->nullable()->after('conference_objective');
-            $table->string('conference_recommandation')->nullable()->after('conference_results');
+            
         });
     }
 
@@ -30,9 +28,7 @@ return new class extends Migration
     {
         Schema::table('events', function (Blueprint $table) {
             $table->dropColumn('organization');
-            $table->dropColumn('conference_objective');
-            $table->dropColumn('conference_results');
-            $table->dropColumn('conference_recommandation');
+        
         });
     }
 };

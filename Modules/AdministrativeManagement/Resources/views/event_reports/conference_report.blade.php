@@ -1,0 +1,510 @@
+<!DOCTYPE html>
+<html lang="fr">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Rapport de Conférence</title>
+    <style>
+        /* ==== Boîte de page (Dompdf) ==== */
+        /* Ajuste ICI la hauteur réservée à l'en-tête et au pied de page */
+        /* Exemple : 120px haut, 90px bas */
+        @page {
+            margin: 120px 18mm 90px 18mm;
+            /* top right bottom left */
+        }
+
+        /* ==== En-tête & Pied de page fixes ==== */
+        header {
+            position: fixed;
+            top: -120px;
+            /* = - marge haute @page */
+            left: 0;
+            right: 0;
+            height: 120px;
+            /* = marge haute @page */
+            padding: 0;
+        }
+
+        footer {
+            position: fixed;
+            bottom: -90px;
+            /* = - marge basse @page */
+            left: 0;
+            right: 0;
+            height: 90px;
+            /* = marge basse @page */
+            padding: 0;
+        }
+
+        /* ==== Corps ==== */
+        body {
+            font-family: Arial, Helvetica, sans-serif;
+            font-size: 12px;
+            color: #000;
+            margin: 0;
+            /* ne pas ajouter de marge body (c'est @page qui gère) */
+        }
+
+        .container {
+            width: 100%;
+            max-width: 800px;
+            margin: 0 auto;
+            /* déjà géré par @page, on ne rajoute pas de padding vertical */
+            box-sizing: border-box;
+        }
+
+        h1,
+        h2,
+        h3 {
+            margin: 0 0 6px;
+        }
+
+        p {
+            margin: 0 0 1em;
+            line-height: 1.6;
+        }
+
+        .muted {
+            color: #777;
+        }
+
+        .mb-1 {
+            margin-bottom: 4px;
+        }
+
+        .mb-2 {
+            margin-bottom: 8px;
+        }
+
+        .mb-3 {
+            margin-bottom: 12px;
+        }
+
+        .mb-4 {
+            margin-bottom: 16px;
+        }
+
+        /* Évite les coupures moches dans les sections importantes */
+        .section {
+            page-break-inside: avoid;
+            margin-bottom: 16px;
+        }
+
+        .box {
+            border: 1px solid #e5e7eb;
+            border-radius: 6px;
+            padding: 10px;
+        }
+
+        /* ==== Tableaux de contenu ==== */
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th,
+        td {
+            border: 1px solid #ddd;
+            padding: 6px;
+            vertical-align: top;
+        }
+
+        th {
+            background: #f7f9fc;
+            text-align: left;
+        }
+
+        .no-border td,
+        .no-border th {
+            border: none;
+        }
+
+        /* Empêche les ruptures de lignes au milieu d’une ligne/thead */
+        table {
+            page-break-inside: auto;
+        }
+
+        tr {
+            page-break-inside: avoid;
+            page-break-after: auto;
+        }
+
+        thead {
+            display: table-header-group;
+        }
+
+        /* Refaire le thead à chaque page */
+        tfoot {
+            display: table-row-group;
+        }
+
+        /* ==== Badges / chips ==== */
+        .badge {
+            display: inline-block;
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-size: 10px;
+        }
+
+        .badge-success {
+            background: #d4edda;
+            color: #1f6b3b;
+        }
+
+        .badge-secondary {
+            background: #e9ecef;
+            color: #495057;
+        }
+
+        .small {
+            font-size: 11px;
+        }
+
+        .chip {
+            display: inline-block;
+            border: 1px solid #ddd;
+            border-radius: 12px;
+            padding: 2px 8px;
+            margin: 2px 4px 0 0;
+        }
+
+        /* ==== EN-TÊTE (sans traits) ==== */
+        .header-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .header-table td {
+            border: none;
+            vertical-align: middle;
+        }
+
+        .brand-col {
+            width: 60%;
+        }
+
+        .icons-col {
+            width: 40%;
+            text-align: right;
+        }
+
+        .logo-cell {
+            width: 130px;
+            white-space: nowrap;
+        }
+
+        .logo {
+            width: 120px;
+        }
+
+        .tagline {
+            font-size: 11px;
+            font-weight: bold;
+            line-height: 1.4;
+            margin: 0;
+            padding-left: 30px;
+            padding-right: 30px;
+        }
+
+        .icons img {
+            height: 24px;
+            margin-left: 8px;
+        }
+
+        /* ==== PIED DE PAGE (ne couvre plus le contenu) ==== */
+        .footer-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .footer-table td {
+            border: none;
+            vertical-align: middle;
+            line-height: 1.4;
+            padding: 8px 0;
+        }
+
+        .footer-left {
+            width: 50%;
+            text-align: left;
+            background-color: #0056b3;
+            color: #fff;
+            padding: 8px 10px;
+        }
+
+        .footer-right {
+            width: 50%;
+            text-align: right;
+            color: #000;
+            padding: 8px 0 8px 10px;
+        }
+    </style>
+</head>
+
+<body>
+
+    <header>
+        @php
+        // Encodage Base64 d'une image du dossier public
+        $b64 = function (string $relPath): string {
+        $path = public_path($relPath);
+        if (!is_file($path)) return '';
+        $mime = function_exists('mime_content_type') ? mime_content_type($path) : 'image/png';
+        return 'data:' . $mime . ';base64,' . base64_encode(file_get_contents($path));
+        };
+
+        $logoSrc = $b64('images/innov2b1.png');
+        $icons = ['images/human1.png','images/interup1.png','images/grille1.png','images/wifi1.png'];
+        @endphp
+
+        <table class="header-table">
+            <tr>
+                <td class="brand-col">
+                    <table class="header-table">
+                        <tr>
+                            <td class="logo-cell">
+                                @if($logoSrc !== '')
+                                <img class="logo" src="{{ $logoSrc }}" alt="Logo">
+                                @endif
+                            </td>
+                            <td>
+                                <p class="tagline">
+                                    Energie électrique, Télécoms<br>
+                                    Forage et adduction d'eau<br>
+                                    BTP et Formation
+                                </p>
+                            </td>
+                        </tr>
+                    </table>
+                </td>
+                <td class="icons-col">
+                    <div class="icons">
+                        @foreach ($icons as $icon)
+                        @php $src = $b64($icon); @endphp
+                        @if($src !== '')
+                        <img src="{{ $src }}" alt="Icon">
+                        @endif
+                        @endforeach
+                    </div>
+                </td>
+            </tr>
+        </table>
+    </header>
+
+    <footer>
+        <table class="footer-table">
+            <tr>
+                <td class="footer-left">
+                    +229 97 00 00 93 / 69 66 54 78 / 21 60 38 80<br>
+                    contact@inov2b.com
+                </td>
+                <td class="footer-right">
+                    RCCM RB/ABC/1BB/2319 &nbsp; • &nbsp; IFU 3201810370598<br>
+                    Abomey-Calavi qtier Arconville, Parcelle 416A lot 22 Maison ALEMOU
+                </td>
+            </tr>
+        </table>
+    </footer>
+
+    <main class="container">
+        <!-- TITRE -->
+        <div class="section">
+            <h1 style="text-align: center;">Rapport de Conférence/Communication</h1>
+        </div>
+
+        <!-- Informations générales -->
+        <div class="section">
+            <h2>Informations générales</h2>
+            <table class="">
+                <tr>
+                    <td colspan="2"><strong>Titre :</strong> {{ $general['title'] ?? '-' }}</td>
+                </tr>
+                <tr>
+                    <td><strong>Objet :</strong> {{ $general['subject'] ?? '-' }}</td>
+                    <td><strong>Lieu :</strong> {{ $general['location'] ?? '-' }}</td>
+                </tr>
+
+                <tr>
+                    <td><strong>Type :</strong> {{ $general['type'] ?? '-' }}</td>
+                    <td>
+                        <strong>Statut :</strong>
+                        @if(!empty($general['is_published']))
+                        <span class="badge badge-success">Publié</span>
+                        @else
+                        <span class="badge badge-secondary">Non publié</span>
+                        @endif
+                    </td>
+                </tr>
+            </table>
+        </div>
+
+        <!-- Description de l’évènement -->
+        @if(!empty($general['description']))
+        <div class="section">
+            <h2>Description de l’évènement</h2>
+            <div class="box">{!! $general['description'] !!}</div>
+        </div>
+        @endif
+
+        <!-- Horaire effectif -->
+        @if(!empty($actualSchedule))
+        <div class="section">
+            <h2>Date & heure de la séance</h2>
+            @php
+            $mode = $actualSchedule['schedule_option'] ?? 'single_dates';
+            $dates = $actualSchedule['dates'] ?? [];
+            @endphp
+
+            <table>
+                <thead>
+                    <tr>
+                        <th>#</th>
+                        <th>Date début</th>
+                        <th>Heure début</th>
+                        <th>Heure fin (début)</th>
+                        <th>Date fin</th>
+                        <th>Heure début (fin)</th>
+                        <th>Heure fin</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @forelse($dates as $i => $slot)
+                    @php
+                    $s = $slot['start'] ?? [];
+                    $e = $slot['end'] ?? [];
+                    @endphp
+                    <tr>
+                        <td>{{ $i+1 }}</td>
+                        <td>{{ $s['date'] ?? '-' }}</td>
+                        <td>{{ $s['start_time'] ?? '-' }}</td>
+                        <td>{{ $s['end_time'] ?? '-' }}</td>
+                        <td>{{ $e['date'] ?? '-' }}</td>
+                        <td>{{ $e['start_time'] ?? '-' }}</td>
+                        <td>{{ $e['end_time'] ?? '-' }}</td>
+                    </tr>
+                    @empty
+                    <tr>
+                        <td colspan="7" class="muted">Aucun horaire renseigné.</td>
+                    </tr>
+                    @endforelse
+                </tbody>
+            </table>
+            <!-- <div class="small muted">Mode : {{ $mode === 'periods' ? 'Périodes' : 'Date & Heure' }}</div> -->
+        </div>
+        @endif
+
+        <!-- Liste de présence -->
+        <div class="section">
+            <h2>Liste de présence</h2>
+            <table>
+                <thead>
+                    <tr>
+                        <th>#</th>
+                        <th>Nom & Prénom</th>
+                        <th>Email</th>
+                        <th>Entreprise</th>
+                        <th>Type</th>
+                        <th>Statut</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @forelse($attendance as $idx => $p)
+                    <tr>
+                        <td>{{ $idx + 1 }}</td>
+                        <td>{{ $p['name'] ?? '—' }}</td>
+                        <td>{{ $p['email'] ?? '—' }}</td>
+                        <td>{{ $p['company'] ?? '—' }}</td>
+                        <td>
+                            @if(($p['type'] ?? '') === 'Interne') Interne
+                            @elseif(($p['type'] ?? '') === 'Externe') Externe
+                            @else — @endif
+                        </td>
+                        <td>{{ ucfirst($p['status'] ?? '—') }}</td>
+                    </tr>
+                    @empty
+                    <tr>
+                        <td colspan="6" class="muted">Aucun participant prévu.</td>
+                    </tr>
+                    @endforelse
+                </tbody>
+            </table>
+
+            @if(!empty($extraParticipants))
+            <h3 style="margin-top: 20px;">Nouveaux participants</h3>
+            <table>
+                <thead>
+                    <tr>
+                        <th>#</th>
+                        <th>Nom complet</th>
+                        <th>Téléphone</th>
+                        <th>Email</th>
+                        <th>Fonction</th>
+                        <th>Entreprise</th>
+                        <th>Statut</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach($extraParticipants as $i => $ep)
+                    <tr>
+                        <td>{{ $i + 1 }}</td>
+                        <td>{{ $ep['nom'] ?? '—' }}</td>
+                        <td>{{ $ep['phone'] ?? '—' }}</td>
+                        <td>{{ $ep['email'] ?? '—' }}</td>
+                        <td>{{ $ep['fonction'] ?? '—' }}</td>
+                        <td>{{ $ep['enterprise'] ?? '—' }}</td>
+                        <td>{{ ucfirst($ep['status'] ?? '—') }}</td>
+                    </tr>
+                    @endforeach
+                </tbody>
+            </table>
+            @endif
+        </div>
+
+        <!-- Objectif de la communication -->
+        <div class="section">
+            <h2>Objectif de la communication</h2>
+            <div class="box">
+                {!! $conference['objective'] ?? '<span class="muted">Non renseigné.</span>' !!}
+            </div>
+        </div>
+
+        <!-- Résultats majeurs -->
+        <div class="section">
+            <h2>Résultats majeurs</h2>
+            <div class="box">
+                {!! $conference['results'] ?? '<span class="muted">Non renseigné.</span>' !!}
+            </div>
+        </div>
+
+        <!-- Principales recommandations -->
+        <div class="section">
+            <h2>Principales recommandations</h2>
+            <div class="box">
+                {!! $conference['recommandations'] ?? '<span class="muted">Non renseigné.</span>' !!}
+            </div>
+        </div>
+
+        <!-- Signatures -->
+        <div class="section" style="margin-top: 70px;">
+            <div style="text-align: right;">Abomey-Calavi, le {{ now()->format('d/m/Y H:i') }}</div>
+            <p style="text-align: center;">Ont signé,</p>
+            <table style="width: 100%; border-collapse: collapse; text-align: center;">
+                <tr>
+                    <td style="width: 50%; vertical-align: top;">
+                        <p><strong>Rapporteur</strong></p>
+                        <div style="height: 60px; border-bottom: 1px solid #000; margin: 20px 40px;"></div>
+                        <p>{{ $general['reporter'] ?? '—' }}</p>
+                    </td>
+                    <td style="width: 50%; vertical-align: top;">
+                        <p><strong>Animateur/Président</strong></p>
+                        <div style="height: 60px; border-bottom: 1px solid #000; margin: 20px 40px;"></div>
+                        <p>{{ $general['moderator'] ?? '—' }}</p>
+                    </td>
+                </tr>
+            </table>
+        </div>
+
+    </main>
+</body>
+
+</html>

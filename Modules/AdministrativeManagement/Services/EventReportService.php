@@ -16,6 +16,7 @@ use Symfony\Component\HttpFoundation\File\UploadedFile;
 use Modules\AdministrativeManagement\Entities\EventReport;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Illuminate\Support\Facades\Log;
+use Modules\AdministrativeManagement\Enums\EventType;
 use Modules\AdministrativeManagement\Repositories\Eloquent\EventReportRepository;
 use Modules\MailManagement\Entities\Contact;
 
@@ -120,7 +121,6 @@ class EventReportService
 
             $data['attendance_sheet'] = $attendance;
             return $this->repository->create($data);
-
         });
     }
 
@@ -215,5 +215,134 @@ class EventReportService
             'report' => $report,
         ]);
         return $pdf->output();
+    }
+
+    public function generateDynamicReport(Event $event, EventReport $report): array
+    {
+        $general = [
+            'title'        => $event->title,
+            'subject'      => $event->subject,
+            'type'         => EventType::getLabel($event->type),
+            'location'     => $event->location,
+            'description'  => $event->description,
+            'is_published' => (bool)($event->is_published ?? false),
+            'reporter'     => $event->reporter?->last_name . ' ' . $event->reporter?->first_name,
+            'moderator'    => $event->moderator?->last_name . ' ' . $event->moderator?->first_name,
+        ];
+
+        // Horaire effectif (commun)
+        $actualSchedule = $report->actual_schedule ?: $event->event_schedule;
+
+        // Présence (commun)
+        $attendance = is_array($report->attendance_sheet)
+            ? $report->attendance_sheet
+            : json_decode($report->attendance_sheet ?? '[]', true);
+
+        $formattedAttendance = [];
+        if (!empty($attendance)) {
+            foreach ($attendance as $participant) {
+                $uuid = $participant['uuid'] ?? null;
+                $status = $participant['status'] ?? null;
+
+                if (!$uuid) {
+                    continue; // Skip si pas d'UUID
+                }
+
+                // Trouver la personne (Employé ou Contact)
+                $p = Employee::where('uuid', $uuid)->first()
+                    ?? Contact::with('company')->where('uuid', $uuid)->first();
+
+                if ($p) {
+                    $companyName = '—';
+                    if ($p instanceof Employee) {
+                        // Pour un employé, vous pouvez mettre 'Interne' ou le nom de votre entreprise
+                        $companyName = 'Interne';
+                    } elseif ($p instanceof Contact) {
+                        // Pour un contact, on cherche sa compagnie ou organisation
+                        $companyName = $p->company?->name ?? ($p->organization ?? '—');
+                    }
+
+                    $formattedAttendance[] = [
+                        'name'    => $p->full_name
+                            ?? trim(($p->first_name ?? '') . ' ' . ($p->last_name ?? ''))
+                            ?: '—',
+                        'email'   => $p->email ?? '—',
+                        'company' => $companyName,
+                        'type'    => $p instanceof Employee
+                            ? 'Interne'
+                            : 'Externe',
+                        'status'  => ucfirst($status ?? '—'),
+                    ];
+                }
+            }
+        }
+        // On remplace le tableau brut par le tableau formaté
+        $attendance = $formattedAttendance;
+
+        // Nouveaux participants (commun)
+        $extraParticipants = is_array($report->external_participants)
+            ? $report->external_participants
+            : json_decode($report->external_participants ?? '[]', true);
+
+
+        $viewName = 'administrativemanagement::event_reports.event_report';
+        $viewData = [];
+
+        if ($event->type === EventType::conference_communication) {
+            $viewName = 'administrativemanagement::event_reports.conference_report';
+
+            $viewData['conference'] = [
+                'objective'       => $report->objective,
+                'results'         => $report->results,
+                'recommandations' => $report->recommandations,
+            ];
+        } else {
+
+            // Points discutés
+            $viewData['discussionPoints'] = is_array($report->discussion_points)
+                ? $report->discussion_points
+                : json_decode($report->discussion_points ?? '[]', true);
+
+            // Actions de suivi
+            $actions = is_array($report->follow_up_actions)
+                ? $report->follow_up_actions
+                : json_decode($report->follow_up_actions ?? '[]', true);
+
+            if (!empty($actions)) {
+                foreach ($actions as &$action) {
+                    $assigneeUuid = $action['assignee_uuid'] ?? null;
+                    if ($assigneeUuid) {
+                        $person = Employee::where('uuid', $assigneeUuid)->first()
+                            ?? Contact::where('uuid', $assigneeUuid)->first();
+
+                        if ($person) {
+                            $action['action'] = $action['action'] ?? '—';
+                            $action['assignee_name'] = $person->full_name ?? ($person->first_name . ' ' . $person->last_name ?? '—');
+                            $action['assignee_email'] = $person->email ?? '—';
+                            $action['due_date'] = $action['due_date'] ?? '—';
+                        }
+                    }
+                }
+                unset($action);
+            }
+            $viewData['actions'] = $actions;
+        }
+
+        $allData = array_merge($viewData, [
+            'general'           => $general,
+            'event'             => $event,
+            'report'            => $report,
+            'actualSchedule'    => $actualSchedule,
+            'attendance'        => $attendance,
+            'extraParticipants' => $extraParticipants,
+        ]);
+
+        $pdf = Pdf::loadView($viewName, $allData)->setPaper('a4'); // <-- $viewName est dynamique
+        $filename = 'Rapport-' . Str::slug($event->title) . '-' . ($report->code ?? $report->uuid) . '.pdf';
+
+        return [
+            'pdf'      => $pdf,
+            'filename' => $filename,
+        ];
     }
 }
