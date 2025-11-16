@@ -71,6 +71,10 @@ class UpdateEventReportRequest extends FormRequest
             'custom_report_data.*' => 'string',
             'additional_observations' => 'sometimes|nullable|array',
             'additional_observations.*' => 'string',
+
+            'objective' => ['nullable'],
+            'results' => ['nullable'],
+            'recommandations' => ['nullable'],
         ];
     }
 
@@ -118,5 +122,4 @@ class UpdateEventReportRequest extends FormRequest
             'additional_observations.*.string' => 'Les observations supplémentaires doivent être une chaîne de caractères.',
         ];
     }
-
 }

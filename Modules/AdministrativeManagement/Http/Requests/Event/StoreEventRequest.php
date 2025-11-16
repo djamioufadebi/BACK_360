@@ -92,7 +92,7 @@ class StoreEventRequest extends FormRequest
             'title' => ['required', 'string', 'max:255'],
             'description' => ['nullable', 'string'],
             'subject' => ['nullable', 'string'],
-            'type' => ['required', 'string', 'in:meeting,training,conference,party,others'],
+            'type' => ['required', 'string', 'in:meeting,training,conference_communication,party,others'],
             'status' => ['nullable', 'string'],
             'location' => ['nullable', 'string'],
             'external_participants' => ['nullable'],
@@ -134,6 +134,8 @@ class StoreEventRequest extends FormRequest
             // Les créneaux
             'event_schedule.dates.*.start_datetime' => ['nullable'],
             'event_schedule.dates.*.end_datetime'   => ['nullable'],
+
+            'organization' => ['nullable', 'string', 'RequiredIf:type,conference_communication'],
 
         ];
     }
@@ -246,6 +248,7 @@ class StoreEventRequest extends FormRequest
             'employees.exists' => 'Un ou plusieurs employés n\'existent pas.',
             'moderator_id.exists' => 'L\'animateur spécifié n\'existe pas.',
             'report_writer_id.exists' => 'Le redacteur du rapport spécifié n\'existe pas.',
+            'organization.required_if' => 'Le champ organisation est requis si le type est Communication.',
         ];
     }
 }

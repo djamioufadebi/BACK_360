@@ -23,7 +23,6 @@ class EventReport extends Model
         'discussion_points',
         'actual_schedule',
 
-
         'summary',
         'agenda_items',
         'decisions',
@@ -55,6 +54,10 @@ class EventReport extends Model
         'entertainment_rating',
         'custom_report_data',
         'additional_observations',
+
+        'objective',
+        'results',
+        'recommandations',
     ];
 
     protected $casts = [
@@ -80,8 +83,7 @@ class EventReport extends Model
         'sponsor_feedback' => 'array',
         'live_stream_metrics' => 'array',
         'custom_report_data' => 'array',
-        'additional_observations' => 'array',
-        
+        'additional_observations' => 'array'
     ];
 
     public function event(): BelongsTo
