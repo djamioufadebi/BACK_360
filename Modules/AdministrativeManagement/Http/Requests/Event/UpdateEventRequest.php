@@ -89,6 +89,7 @@ class UpdateEventRequest extends FormRequest
             'theme' => ['nullable', 'string'],
             'catering_provider' => ['nullable', 'string'],
             'custom_fields' => ['nullable', 'array'],
+            'organization' => ['nullable', 'string', 'RequiredIf:type,conference_communication'],
 
 
         ];
@@ -109,6 +110,7 @@ class UpdateEventRequest extends FormRequest
             'host_id.exists' => 'L\'hôte spécifié n\'existe pas.',
             'employees.exists' => 'Un ou plusieurs employé(s) n\'existent pas.',
             'trainer_id.exists' => 'Le formateur spécifié n\'existe pas.',
+            'organization.required_if' => 'Le champ organisation est requis si le type est Communication.',
         ];
     }
 }
