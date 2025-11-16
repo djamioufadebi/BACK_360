@@ -295,6 +295,7 @@ class EventReportService
                 'objective'       => $report->objective,
                 'results'         => $report->results,
                 'recommandations' => $report->recommandations,
+                'proceedings'     => $report->proceedings,
             ];
         } else {
 

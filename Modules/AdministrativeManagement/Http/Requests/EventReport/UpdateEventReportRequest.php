@@ -75,6 +75,7 @@ class UpdateEventReportRequest extends FormRequest
             'objective' => ['nullable'],
             'results' => ['nullable'],
             'recommandations' => ['nullable'],
+            'proceedings' => ['nullable'],
         ];
     }
 

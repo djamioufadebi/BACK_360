@@ -58,6 +58,7 @@ class EventReport extends Model
         'objective',
         'results',
         'recommandations',
+        'proceedings',
     ];
 
     protected $casts = [

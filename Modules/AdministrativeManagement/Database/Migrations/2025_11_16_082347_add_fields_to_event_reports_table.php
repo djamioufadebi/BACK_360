@@ -17,6 +17,7 @@ return new class extends Migration
             $table->longText('objective')->nullable()->after('organization');
             $table->longText('results')->nullable()->after('objective');
             $table->longText('recommandations')->nullable()->after('results');
+            $table->longText('proceedings')->nullable()->after('recommandations');
         });
     }
 
@@ -31,6 +32,7 @@ return new class extends Migration
             $table->dropColumn('objective');
             $table->dropColumn('results');
             $table->dropColumn('recommandations');
+            $table->dropColumn('proceedings');
         });
     }
 };
