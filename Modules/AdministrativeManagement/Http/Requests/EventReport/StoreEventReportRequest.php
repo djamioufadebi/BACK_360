@@ -33,8 +33,6 @@ class StoreEventReportRequest extends FormRequest
             'attendance_sheet' => 'nullable',
             'discussion_points' => 'nullable',
             'actual_schedule' => 'nullable',
-
-
             'summary' => 'nullable|string|max:500',
             'agenda_items' => 'nullable|array',
             'agenda_items.*' => 'string',

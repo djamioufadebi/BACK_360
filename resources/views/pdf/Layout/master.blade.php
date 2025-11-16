@@ -34,19 +34,19 @@
 </head>
 <body>
 
-<div class="container">
+    <div class="container">
 
 
-    @include('pdf.partials.header')
+        @include('pdf.partials.header')
 
 
-    <main>
-        @yield('pdf-content')
-    </main>
+        <main>
+            @yield('pdf-content')
+        </main>
 
-</div>
+    </div>
 
-@include('pdf.partials.footer')
+    @include('pdf.partials.footer')
 
 </body>
 </html>
