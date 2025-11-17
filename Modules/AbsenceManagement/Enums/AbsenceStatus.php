@@ -6,6 +6,7 @@ class AbsenceStatus
 {
     const DRAFT = 'draft';
     const PENDING = 'pending';
+    const SUBMITTED = 'submitted';
     const APPROVED_MANAGER = 'approved_manager';
     const APPROVED_HR = 'approved_hr';
     const REJECTED = 'rejected';
@@ -15,7 +16,8 @@ class AbsenceStatus
     {
         return [
             self::DRAFT    => 'Brouillon',
-            self::PENDING    => 'Soumis',
+            self::PENDING    => 'En attente',
+            self::SUBMITTED    => 'Soumis',
             self::APPROVED_MANAGER => 'Approuvé par le manager',
             self::APPROVED_HR => 'Approuvé par le RH',
             self::REJECTED => 'Rejeté',

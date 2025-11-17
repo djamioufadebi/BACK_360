@@ -3,7 +3,6 @@
 namespace Modules\AbsenceManagement\Http\Requests;
 
 use Carbon\Carbon;
-use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Foundation\Http\FormRequest;
 use Modules\HRManagement\Entities\Employee;
@@ -46,26 +45,32 @@ class StoreAbsenceRequest extends FormRequest
             }
         }
 
-        // === AJUSTEMENT INTELLIGENT DES DATES (1 jour calendaire = 1 jour ouvré) ===
-        $this->adjustEndDateToMatchCalendarDaysAsBusinessDays();
+        // === CALCUL AUTOMATIQUE DE end_date ET return_date ===
+        $this->calculateEndDateAndReturnDate();
     }
 
     public function rules(): array
     {
         return [
-            'employee_id'      => ['nullable', 'exists:employees,id'],
-            'absence_type_id'  => ['required', 'exists:absence_types,id'],
-            'replacement_id'   => ['nullable', 'exists:employees,id'],
-            'start_date'       => ['required_without:periods', 'date'],
-            'end_date'         => ['required_without:periods', 'date', 'after_or_equal:start_date'],
-            'periods'          => ['nullable', 'array'],
-            'reason'           => ['nullable', 'string'],
-            'comment'          => ['nullable', 'string'],
-            'contact_phone'    => ['nullable', 'string'],
-            'destination'      => ['nullable', 'string'],
-            'address_during_absence' => ['nullable', 'string'],
-            'attachments'      => ['nullable', 'array'],
-            'attachments.*'    => ['file', 'mimes:pdf,doc,docx,jpg,jpeg,png', 'max:50240'],
+            'employee_id'           => ['nullable', 'exists:employees,id'],
+            'absence_type_id'       => ['required', 'exists:absence_types,id'],
+            'replacement_id'        => ['nullable', 'exists:employees,id'],
+
+            'start_date'            => ['required', 'date'],
+            'requested_days'        => ['required', 'integer', 'min:1', 'max:365'],
+
+            // Ces champs seront calculés automatiquement
+            'end_date'              => ['nullable', 'date', 'after_or_equal:start_date'],
+            'return_date'           => ['nullable', 'date', 'after_or_equal:end_date'],
+
+            'periods'               => ['nullable', 'array'],
+            'reason'                => ['nullable', 'string'],
+            'comment'               => ['nullable', 'string'],
+            'contact_phone'         => ['nullable', 'string'],
+            'destination'           => ['nullable', 'string'],
+            'address_during_absence'=> ['nullable', 'string'],
+            'attachments'           => ['nullable', 'array'],
+            'attachments.*'         => ['file', 'mimes:pdf,doc,docx,jpg,jpeg,png', 'max:50240'],
         ];
     }
 
@@ -73,11 +78,12 @@ class StoreAbsenceRequest extends FormRequest
     {
         return [
             'absence_type_id.required' => 'Le type d’absence est obligatoire.',
-            'absence_type_id.exists'   => 'Le type d’absence spécifié n’existe pas.',
-            'start_date.required_without' => 'La date de début est obligatoire si aucun fractionnement n’est utilisé.',
-            'end_date.after_or_equal' => 'La date de fin doit être postérieure ou égale à la date de début.',
-            'attachments.*.mimes' => 'Formats autorisés : pdf, jpg, jpeg, png, doc, docx.',
-            'attachments.*.max'   => 'Chaque fichier doit peser au maximum 50 Mo.',
+            'start_date.required'      => 'La date de début est obligatoire.',
+            'requested_days.required'  => 'Le nombre de jours souhaités est obligatoire.',
+            'requested_days.integer'   => 'Le nombre de jours doit être un nombre entier.',
+            'requested_days.min'       => 'Vous devez demander au moins 1 jour.',
+            'end_date.after_or_equal'  => 'La date de fin doit être postérieure ou égale à la date de début.',
+            'return_date.after_or_equal' => 'La date de retour doit être postérieure ou égale à la date de fin.',
         ];
     }
 
@@ -90,130 +96,86 @@ class StoreAbsenceRequest extends FormRequest
             $type = AbsenceType::find($typeId);
             if (!$type) return;
 
+            $excludeWeekends = (bool) $type->exclude_weekends;
+            $excludeHolidays = (bool) $type->exclude_holidays;
+
+            // === Validation : start_date doit être un jour ouvré ===
+            $startDate = Carbon::parse($this->input('start_date'));
+            $holidayService = app(HolidayService::class);
+
+            if ($excludeWeekends && in_array($startDate->dayOfWeekIso, [6, 7])) {
+                $validator->errors()->add('start_date', 'La date de début ne peut pas tomber un week-end.');
+            }
+
+            if ($excludeHolidays && $holidayService->isHoliday($startDate)) {
+                $validator->errors()->add('start_date', 'La date de début ne peut pas être un jour férié.');
+            }
+
+            // === Validations métier classiques ===
             $periods = $this->input('periods', []);
             $hasPeriods = is_array($periods) && count($periods) > 0;
 
-            // 1. Fractionnement interdit
             if ($hasPeriods && !$type->allow_fraction) {
                 $validator->errors()->add('periods', 'Ce type d’absence ne permet pas le fractionnement.');
             }
 
-            // 2. Remplaçant obligatoire
             if ($type->requires_replacement && !$this->input('replacement_id')) {
                 $validator->errors()->add('replacement_id', 'Un remplaçant est obligatoire pour ce type d’absence.');
             }
 
-            // 3. Justificatif obligatoire
             if ($type->justify_required && empty($this->file('attachments'))) {
                 $validator->errors()->add('attachments', 'Un justificatif est obligatoire pour ce type d’absence.');
-            }
-
-            // 4. Validation des periods (format, cohérence)
-            if ($hasPeriods) {
-                foreach ($periods as $idx => $p) {
-                    $start = Arr::get($p, 'start');
-                    $end   = Arr::get($p, 'end');
-
-                    if (!$start || !$end) {
-                        $validator->errors()->add("periods.$idx.start", 'Les dates de début et fin sont obligatoires.');
-                        continue;
-                    }
-
-                    if (!$this->isValidDate($start) || !$this->isValidDate($end)) {
-                        $validator->errors()->add("periods.$idx.start", 'Format de date invalide (YYYY-MM-DD requis).');
-                        continue;
-                    }
-
-                    if (Carbon::parse($end)->lt(Carbon::parse($start))) {
-                        $validator->errors()->add("periods.$idx.end", 'La date de fin doit être ≥ à la date de début.');
-                    }
-                }
             }
         });
     }
 
 
-    private function adjustEndDateToMatchCalendarDaysAsBusinessDays(): void
+    private function calculateEndDateAndReturnDate(): void
     {
+        if (!$this->filled('start_date') || !$this->filled('requested_days')) {
+            return;
+        }
+
         $typeId = $this->input('absence_type_id');
         if (!$typeId) return;
 
         $type = AbsenceType::find($typeId);
         if (!$type) return;
 
+        $startDate = Carbon::parse($this->input('start_date'));
+        $requestedDays = (int) $this->input('requested_days');
+
         $excludeWeekends = (bool) $type->exclude_weekends;
         $excludeHolidays = (bool) $type->exclude_holidays;
-
-        if (!$excludeWeekends && !$excludeHolidays) return;
-
-        if (!$this->has('start_date') || !$this->has('end_date')) return;
-
-        $originalStart = Carbon::parse($this->input('start_date'));
-        $originalEnd   = Carbon::parse($this->input('end_date'));
-
-        $calendarDays = $originalStart->diffInDays($originalEnd) + 1;
-        if ($calendarDays <= 0) return;
-
         $holidayService = app(HolidayService::class);
 
-        $adjustedStart = $this->moveToNextBusinessDayIfInvalid($originalStart, $excludeWeekends, $excludeHolidays, $holidayService);
-        $newEnd = $this->findEndDateWithExactBusinessDaysCount($adjustedStart, $calendarDays, $excludeWeekends, $excludeHolidays, $holidayService);
+        // Commencer à compter à partir du jour de début (s'il est ouvré)
+        $current = $startDate->copy();
+        $counted = 0;
 
-        $corrected = false;
-
-        if (!$adjustedStart->eq($originalStart)) {
-            $this->merge(['start_date' => $adjustedStart->toDateString()]);
-            $corrected = true;
+        // Si le jour de début est exclu → on avance au prochain jour ouvré
+        if (!$this->isBusinessDay($current, $excludeWeekends, $excludeHolidays, $holidayService)) {
+            $current = $this->nextBusinessDay($current, $excludeWeekends, $excludeHolidays, $holidayService);
+        } else {
+            $counted = 1; // Le jour de début compte
         }
 
-        if (!$newEnd->eq($originalEnd)) {
-            $this->merge(['end_date' => $newEnd->toDateString()]);
-            $corrected = true;
-        }
-
-        if ($corrected) {
-            $this->merge([
-                '_date_adjusted' => true,
-                '_adjustment_message' => "Votre période a été étendue automatiquement pour vous donner $calendarDays jour" . ($calendarDays > 1 ? 's' : '') . " ouvré" . ($calendarDays > 1 ? 's' : '') . ".",
-                '_original_period' => $originalStart->format('d/m/Y') . ' → ' . $originalEnd->format('d/m/Y'),
-                '_adjusted_period' => $adjustedStart->format('d/m/Y') . ' → ' . $newEnd->format('d/m/Y'),
-            ]);
-        }
-    }
-
-    // === Méthodes utilitaires (inchangées) ===
-    private function moveToNextBusinessDayIfInvalid(Carbon $date, bool $ew, bool $eh, HolidayService $hs): Carbon
-    {
-        $current = $date->copy();
-        $attempts = 0;
-        while ($attempts < 30) {
-            $isWeekend = in_array($current->dayOfWeekIso, [6, 7]);
-            $isHoliday = $eh && $hs->isHoliday($current);
-            if ((!$ew || !$isWeekend) && !$isHoliday) return $current;
-            $current->addDay();
-            $attempts++;
-        }
-        return $current;
-    }
-
-    private function findEndDateWithExactBusinessDaysCount(
-        Carbon $start,
-        int $desiredCount,
-        bool $excludeWeekends,
-        bool $excludeHolidays,
-        HolidayService $holidayService
-    ): Carbon {
-        $current = $start->copy();
-        $counted = $this->isBusinessDay($current, $excludeWeekends, $excludeHolidays, $holidayService) ? 1 : 0;
-
-        while ($counted < $desiredCount) {
+        // Avancer jusqu'à avoir le nombre de jours demandés
+        while ($counted < $requestedDays) {
             $current->addDay();
             if ($this->isBusinessDay($current, $excludeWeekends, $excludeHolidays, $holidayService)) {
                 $counted++;
             }
         }
 
-        return $current;
+        $endDate = $current->copy();
+        $returnDate = $this->nextBusinessDay($endDate, $excludeWeekends, $excludeHolidays, $holidayService);
+
+        // Merge des dates calculées
+        $this->merge([
+            'end_date'     => $endDate->toDateString(),
+            'return_date'  => $returnDate->toDateString(),
+        ]);
     }
 
     private function isBusinessDay(Carbon $date, bool $ew, bool $eh, HolidayService $hs): bool
@@ -223,8 +185,17 @@ class StoreAbsenceRequest extends FormRequest
         return (!$ew || !$isWeekend) && !$isHoliday;
     }
 
-    private function isValidDate(?string $value): bool
+    private function nextBusinessDay(Carbon $date, bool $ew, bool $eh, HolidayService $hs): Carbon
     {
-        return $value && Carbon::hasFormat($value, 'Y-m-d');
+        $next = $date->copy()->addDay();
+        $attempts = 0;
+        while ($attempts < 30) {
+            if ($this->isBusinessDay($next, $ew, $eh, $hs)) {
+                return $next;
+            }
+            $next->addDay();
+            $attempts++;
+        }
+        return $next;
     }
 }

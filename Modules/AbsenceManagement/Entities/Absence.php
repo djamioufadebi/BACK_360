@@ -25,7 +25,7 @@ class Absence extends Model
         'start_date','end_date','periods','business_days',
         'reason','comment','contact_phone','destination','address_during_absence',
         'metadata',
-        'replacement_id',
+        'replacement_id',   
         'requires_replacement','status','requested_at',
         'manager_id','manager_approved_at',
         'hr_id','hr_approved_at',
@@ -33,6 +33,7 @@ class Absence extends Model
         'canceled_by','canceled_at',
         'justification_required','justification_received_at',
         'allow_fraction','exclude_weekends','exclude_holidays','is_active',
+        'requested_days','return_date',
         'created_by','updated_by','created_at','updated_at'
     ];
 
@@ -49,6 +50,7 @@ class Absence extends Model
         'justification_required'=>'boolean',
         'justification_received_at'=>'datetime',
         'is_active'=>'boolean',
+        'return_date'=>'datetime',
         'created_at'=>'datetime',
         'updated_at'=>'datetime'    
     ];
