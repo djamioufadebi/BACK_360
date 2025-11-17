@@ -333,9 +333,9 @@
                     <td>
                         <strong>Statut :</strong>
                         @if(!empty($general['is_published']))
-                        <span class="badge badge-success">Publié</span>
+                        Publié
                         @else
-                        <span class="badge badge-secondary">Non publié</span>
+                        Non publié
                         @endif
                     </td>
                 </tr>
@@ -525,7 +525,7 @@
                 </thead>
                 <tbody>
                     @forelse($attendance as $p)
-                    {{-- CORRECTION 3 : Exclure les absents de la liste de signature --}}
+                    
                     @if(isset($p['status']))
                     <tr class="signature-row">
                         <td>{{ $p['name'] ?? '—' }}</td>
@@ -537,7 +537,7 @@
                             @if(isset($p['status']) && $p['status'] === 'procuration')
                             <span class="muted"><i>(Procuration)</i></span>
                             @else
-                            {{-- Laisse un espace vide pour la signature manuelle --}}
+                            
                             @endif
                         </td>
                     </tr>
@@ -557,7 +557,7 @@
                             <span class="muted small">(Externe)</span>
                         </td>
                         <td>
-                            {{-- Laisse un espace vide pour la signature manuelle --}}
+                            
                         </td>
                     </tr>
                     @endif
@@ -567,7 +567,18 @@
         </div>
 
         <div class="section" style="margin-top: 70px;">
-            <div style="text-align: right;">Abomey-Calavi, le {{ now()->format('d/m/Y H:i') }}</div>
+            <div style="text-align: right;">
+                @php
+                $date = now();
+                $mois = [
+                1 => 'janvier', 2 => 'février', 3 => 'mars', 4 => 'avril',
+                5 => 'mai', 6 => 'juin', 7 => 'juillet', 8 => 'août',
+                9 => 'septembre', 10 => 'octobre', 11 => 'novembre', 12 => 'décembre'
+                ];
+                @endphp
+
+                Abomey-Calavi, le {{ $date->format('d') }} {{ $mois[$date->month] }} {{ $date->format('Y') }}
+            </div>
             <p style="text-align: center;">Pour le Procès Verbal,</p>
             <table style="width: 100%; border-collapse: collapse; text-align: center;">
                 <tr>
@@ -583,7 +594,18 @@
         @else
 
         <div class="section" style="margin-top: 70px;">
-            <div style="text-align: right;">Abomey-Calavi, le {{ now()->format('d/m/Y H:i') }}</div>
+            <div style="text-align: right;">
+                @php
+                $date = now();
+                $mois = [
+                1 => 'janvier', 2 => 'février', 3 => 'mars', 4 => 'avril',
+                5 => 'mai', 6 => 'juin', 7 => 'juillet', 8 => 'août',
+                9 => 'septembre', 10 => 'octobre', 11 => 'novembre', 12 => 'décembre'
+                ];
+                @endphp
+
+                Abomey-Calavi, le {{ $date->format('d') }} {{ $mois[$date->month] }} {{ $date->format('Y') }}
+            </div>
             <p style="text-align: center;">Ont signé,</p>
             <table style="width: 100%; border-collapse: collapse; text-align: center;">
                 <tr>
