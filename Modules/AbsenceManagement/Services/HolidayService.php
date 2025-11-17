@@ -23,7 +23,6 @@ class HolidayService
         $movable = $this->movableHolidays($y);
 
         // Surcharges par année (pour tout ce qui n’est pas calculable,
-        // ex: fêtes mobiles non chrétiennes, décisions gouvernementales, etc.)
         $perYear = config("absence.holidays.years.$y", []);
 
         $all = array_unique(array_merge($fixed, $movable, $perYear));

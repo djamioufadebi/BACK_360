@@ -37,10 +37,12 @@ class AbsenceResource extends JsonResource
             'type' => $this->when($type, new AbsenceTypeResource($this->type)),
 
             // Fenêtre + fractionnement
-            'start_date'    => $this->start_date?->toDateString(),
-            'end_date'      => $this->end_date?->toDateString(),
+            'start_date'    => $this->start_date?->format('Y-m-d H:i:s'),
             'periods'       => $this->when($this->periods, $this->periods),
             'business_days' => $this->whenNotNull($this->business_days),
+            'requested_days' => $this->whenNotNull($this->requested_days),
+            'end_date'      => $this->end_date?->format('Y-m-d H:i:s'),
+            'return_date'   => $this->return_date?->format('Y-m-d'),
 
             // Métadonnées de contenu
             'reason'                 => $this->when($this->reason, $this->reason),
@@ -52,7 +54,7 @@ class AbsenceResource extends JsonResource
             // Statut & jalons
             'status'        => $this->status,
             'status_label'  => AbsenceStatus::getLabel($this->status),
-            'requested_at'  => $this->whenNotNull($this->requested_at?->toISOString()),
+            'requested_at'  => $this->requested_at?->format('Y-m-d H:i:s'),
 
             // Approvals
             'manager' => $this->when($this->manager, [

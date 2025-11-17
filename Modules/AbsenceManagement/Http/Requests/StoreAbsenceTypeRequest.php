@@ -20,15 +20,18 @@ class StoreAbsenceTypeRequest extends FormRequest
             'requires_manager_approval' => ['boolean'],
             'requires_replacement' => ['boolean'],
             'requires_hr_approval'      => ['boolean'],
-            'justification_policy'      => ['required','in:none,optional,required,required_after_h'],
+            'justification_policy'      => ['nullable','in:none,optional,required,required_after_h'],
             'justification_threshold_hours' => ['nullable','min:0'],
             'affects_leave_balance' => ['boolean'],
             'allow_fraction'        => ['boolean'],
             'exclude_weekends'      => ['boolean'],
             'exclude_holidays'      => ['boolean'],
             'justify_required'            => ['boolean'],
+            //minimum 1 day
             'default_duration_days' => ['nullable','min:1'],
-            'max_days_per_request'  => ['nullable','min:1'],
+            //minimum 1 day
+            'max_days_per_request'  => ['nullable','min:1' ],
+            //minimum 1 day
             'max_days_per_year'     => ['nullable','min:1'],
             'is_active'             => ['boolean'],
             'metadata'              => ['nullable','array'],
