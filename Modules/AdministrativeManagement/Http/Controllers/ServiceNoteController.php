@@ -2,12 +2,14 @@
 
 namespace Modules\AdministrativeManagement\Http\Controllers;
 
+
 use Illuminate\Http\Request;
 use Illuminate\Routing\Controller;
 use Illuminate\Support\Facades\Log;
 use Symfony\Component\HttpFoundation\Response;
 use Modules\AdministrativeManagement\Entities\ServiceNote;
 use Modules\AdministrativeManagement\Services\ServiceNoteService;
+use Modules\AdministrativeManagement\Http\Requests\UpdateNoteRequest;
 use Modules\AdministrativeManagement\Http\Requests\AddRecipientRequest;
 use Modules\AdministrativeManagement\Http\Requests\RemoveRecipientRequest;
 use Modules\AdministrativeManagement\Http\Requests\Note\PublishNoteRequest;
@@ -196,12 +198,10 @@ class ServiceNoteController extends Controller
      *   "message": "Une erreur est survenue."
      * }
      */
-    public function update(Request $request, ServiceNote $service_note)
+    public function update(UpdateServiceNoteRequest $request, ServiceNote $service_note)
     {
-        Log::info($request->all());
-        Log::info($service_note);
-        $service_note = $this->service_note_service->updateNote($service_note, $request->all());
-        //$service_note = $this->service_note_service->updateNote($service_note, $request->validated());
+        $validated = $request->validated();
+        $service_note = $this->service_note_service->updateNote($service_note, $validated);
         $service_note->loadMissing('recipients');
         return successResponse('Note mise à jour avec succès', new ServiceNoteResource($service_note));
     }
