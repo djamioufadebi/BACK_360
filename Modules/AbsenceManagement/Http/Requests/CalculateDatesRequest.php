@@ -14,12 +14,10 @@ class CalculateDatesRequest extends FormRequest
 
     public function prepareForValidation(): void
     {
-        // === Résolution des UUID en ID ===
         if ($this->filled('absence_type_uuid')) {
             $type = AbsenceType::where('uuid', $this->input('absence_type_uuid'))->first();
             $this->merge(['absence_type_id' => $type?->id]);
         }
-
     }
 
     public function rules(): array
