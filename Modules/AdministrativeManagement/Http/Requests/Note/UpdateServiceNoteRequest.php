@@ -43,8 +43,9 @@ class UpdateServiceNoteRequest extends FormRequest
         return [
             'title' => ['required', 'string', 'max:255'],
             'content' => ['nullable', 'string'],
-            'audience_type' => ['nullable', 'string', 'in:public,private'],
+            'audience_type' => ['nullable', 'string'],
             'published_at' => ['nullable'],
+            'is_published' => ['nullable', 'boolean'],
             'expiration_date' => ['nullable', 'after_or_equal:published_at'],
             'employees' => ['nullable', 'array', 'exists:employees,id'],
             'employees.*' => ['exists:employees,id'],
@@ -61,17 +62,14 @@ class UpdateServiceNoteRequest extends FormRequest
     {
         return [
             'title.max' => 'Le titre ne doit pas dépasser 255 caractères.',
-
+            'title.required' => 'Le titre est requis.',
+            'content.max' => 'Le contenu ne doit pas dépasser 255 caractères.',
+            'content.required' => 'Le contenu est requis.',
             'audience_type.in' => 'Le type d\'audience doit être "public", "private".',
-
             'expiration_date.after_or_equal' => 'La date d\'expiration doit être postérieure ou égale à la date de publication.',
-
             'published_at.required_if' => 'La date de publication est requise pour un audience_type "private".',
-
             'created_by.exists' => 'L\'utilisateur spécifié n\'existe pas.',
-
-            'employees.*.exists' => 'L\'employé spécifié n\'existe pas.',
-
+            'employees.*.exists' => 'L\'employé spécifié n\'existe pas.',   
             'employees_to_remove.*.exists' => 'L\'employé à retirer n\'existe pas.',
         ];
     }
