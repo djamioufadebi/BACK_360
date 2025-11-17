@@ -44,11 +44,15 @@ class AbsenceTypeRepository implements AbsenceTypeInterface
 
     public function create(array $data): AbsenceType
     {
+        $data['exclude_weekends'] = true;
+        $data['exclude_holidays'] = true;
         return AbsenceType::create($data)->refresh();
     }
 
     public function update(AbsenceType $type, array $data): AbsenceType
     {
+        $data['exclude_weekends'] = true;
+        $data['exclude_holidays'] = true;
         $type->update($data);
         return $type->refresh();
     }
