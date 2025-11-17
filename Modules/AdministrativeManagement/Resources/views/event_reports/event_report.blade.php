@@ -309,7 +309,11 @@
     <main class="container">
         <!-- TITRE -->
         <div class="section">
+            @if($event->type === 'general_assembly')
+            <h1 style="text-align: center;">Procès Verbal</h1>
+            @else
             <h1 style="text-align: center;">Compte Rendu de réunion</h1>
+            @endif
         </div>
 
         <!-- Informations générales -->
@@ -329,9 +333,9 @@
                     <td>
                         <strong>Statut :</strong>
                         @if(!empty($general['is_published']))
-                        <span class="badge badge-success">Publié</span>
+                        Publié
                         @else
-                        <span class="badge badge-secondary">Non publié</span>
+                        Non publié
                         @endif
                     </td>
                 </tr>
@@ -504,27 +508,124 @@
             </table>
         </div>
 
-        <!-- Signatures -->
+
+        @if($event->type === 'general_assembly')
+
+        <div class="section" style="margin-top: 30px; page-break-inside: auto;">
+            <h2>Signatures des participants</h2>
+            <p>Les participants présents ou représentés attestent de la validité des délibérations.</p>
+
+            <table style="width: 100%; border-collapse: collapse; margin-top: 15px;">
+                <thead>
+                    <tr>
+                        <th style="width: 35%;">Nom & Prénom</th>
+                        <th style="width: 30%;">Structure / Type</th>
+                        <th style="width: 35%;">Signature</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @forelse($attendance as $p)
+                    
+                    @if(isset($p['status']))
+                    <tr class="signature-row">
+                        <td>{{ $p['name'] ?? '—' }}</td>
+                        <td>
+                            {{ $p['company'] ?? '—' }}
+                            <span class="muted small">({{ $p['type'] ?? '—' }})</span>
+                        </td>
+                        <td>
+                            @if(isset($p['status']) && $p['status'] === 'procuration')
+                            <span class="muted"><i>(Procuration)</i></span>
+                            @else
+                            
+                            @endif
+                        </td>
+                    </tr>
+                    @endif
+                    @empty
+                    <tr>
+                        <td colspan="3" class="muted">Aucun participant prévu.</td>
+                    </tr>
+                    @endforelse
+
+                    @foreach($extraParticipants as $ep)
+                    @if(isset($ep['status']) && $ep['status'] === 'present')
+                    <tr class="signature-row">
+                        <td>{{ $ep['nom'] ?? '—' }}</td>
+                        <td>
+                            {{ $ep['enterprise'] ?? '—' }}
+                            <span class="muted small">(Externe)</span>
+                        </td>
+                        <td>
+                            
+                        </td>
+                    </tr>
+                    @endif
+                    @endforeach
+                </tbody>
+            </table>
+        </div>
+
         <div class="section" style="margin-top: 70px;">
-            <div style="text-align: right;">Abomey-Calavi, le {{ now()->format('d/m/Y H:i') }}</div>
-            <p style="text-align: center;">Ont signé,</p>
+            <div style="text-align: right;">
+                @php
+                $date = now();
+                $mois = [
+                1 => 'janvier', 2 => 'février', 3 => 'mars', 4 => 'avril',
+                5 => 'mai', 6 => 'juin', 7 => 'juillet', 8 => 'août',
+                9 => 'septembre', 10 => 'octobre', 11 => 'novembre', 12 => 'décembre'
+                ];
+                @endphp
+
+                Abomey-Calavi, le {{ $date->format('d') }} {{ $mois[$date->month] }} {{ $date->format('Y') }}
+            </div>
+            <p style="text-align: center;">Pour le Procès Verbal,</p>
             <table style="width: 100%; border-collapse: collapse; text-align: center;">
                 <tr>
-                    <td style="width: 50%; vertical-align: top;">
+                    <td style="width: 100%; vertical-align: top;">
                         <p><strong>Rapporteur</strong></p>
                         <div style="height: 60px; border-bottom: 1px solid #000; margin: 20px 40px;"></div>
                         <p>{{ $general['reporter'] ?? '—' }}</p>
                     </td>
-                    <td style="width: 50%; vertical-align: top;">
+                </tr>
+            </table>
+        </div>
+
+        @else
+
+        <div class="section" style="margin-top: 70px;">
+            <div style="text-align: right;">
+                @php
+                $date = now();
+                $mois = [
+                1 => 'janvier', 2 => 'février', 3 => 'mars', 4 => 'avril',
+                5 => 'mai', 6 => 'juin', 7 => 'juillet', 8 => 'août',
+                9 => 'septembre', 10 => 'octobre', 11 => 'novembre', 12 => 'décembre'
+                ];
+                @endphp
+
+                Abomey-Calavi, le {{ $date->format('d') }} {{ $mois[$date->month] }} {{ $date->format('Y') }}
+            </div>
+            <p style="text-align: center;">Ont signé,</p>
+            <table style="width: 100%; border-collapse: collapse; text-align: center;">
+                <tr>
+                    <td style="width: 30%; vertical-align: top;">
+                        <p><strong>Rapporteur</strong></p>
+                        <div style="height: 50px; border-bottom: 1px solid #000; margin: 20px 40px;"></div>
+                        <p>{{ $general['reporter'] ?? '—' }}</p>
+                    </td>
+                    <td style="width: 30%; vertical-align: top;">
                         <p><strong>Animateur/Président</strong></p>
-                        <div style="height: 60px; border-bottom: 1px solid #000; margin: 20px 40px;"></div>
+                        <div style="height: 50px; border-bottom: 1px solid #000; margin: 20px 40px;"></div>
                         <p>{{ $general['moderator'] ?? '—' }}</p>
                     </td>
                 </tr>
             </table>
         </div>
 
-    </main>
+        @endif
+
+
 </body>
 
 </html>
