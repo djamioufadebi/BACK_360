@@ -73,51 +73,50 @@ class AbsenceRepository implements AbsenceInterface
 
     // public function team(Request $request): AnonymousResourceCollection
     // {
-    //     $managerId = Auth::user()?->target?->id;
+    //     $currentUserId = Auth::id();
+    //     $managerId     = Auth::user()?->target?->id;
 
-    //     if (!$managerId) {
+    //     //s'il n'est pas reponsable il n'a pas accès à la liste des absences de l'équipe
+    //     if (!$managerId || !$currentUserId) {
     //         return AbsenceListResource::collection(collect());
     //     }
 
     //     $absences = Absence::query()
     //         ->with([
-    //             'employee' => fn($q) => $q->select('id', 'uuid', 'firstname', 'lastname', 'matricule', 'photo'),
-    //             'type'     => fn($q) => $q->select('id', 'uuid', 'name', 'color'),
+    //             'employee', 
+    //             'type',
     //             'attachments',
+    //             'manager',
+    //             'hr',
     //         ])
-    //         ->where(function ($query) use ($managerId) {
-    //             // 1. Absences soumises de l'équipe (tous sauf draft)
-    //             $query->whereHas('employee.department', function ($q) use ($managerId) {
-    //                 $q->where('responsible_id', $managerId);
+    //         ->where(function ($query) use ($managerId, $currentUserId) {
+    //             $query->where(function ($q) use ($managerId) {
+    //                 $q->whereHas('employee.department', fn($d) => $d->where('responsible_id', $managerId))
+    //                     ->where('status', '!=', 'draft');
     //             })
-    //                 ->where('status', '!=', 'draft')
-
-    //                 // 2. OU : Ses propres brouillons (même s'il est manager)
-    //                 ->orWhere(function ($q) use ($managerId) {
-    //                     $q->where('employee_id', $managerId)
+    //                 ->orWhere(function ($q) use ($currentUserId) {
+    //                     $q->where('created_by', $currentUserId)
     //                         ->where('status', 'draft');
     //                 });
     //         })
-    //         ->when($request->filled('status'), function ($query) use ($request) {
-    //             $query->where('status', $request->status);
-    //         })
-    //         ->when($request->filled('search'), function ($query) use ($request) {
+    //         ->when($request->filled('status'), fn($q) => $q->where('status', $request->status))
+    //         ->when($request->filled('search'), function ($q) use ($request) {
     //             $search = '%' . $request->search . '%';
-    //             $query->whereHas(
+    //             $q->whereHas(
     //                 'employee',
-    //                 fn($q) =>
-    //                 $q->whereRaw("CONCAT(firstname, ' ', lastname) LIKE ?", [$search])
+    //                 fn($e) =>
+    //                 $e->whereRaw("CONCAT(firstname, ' ', lastname) LIKE ?", [$search])
     //                     ->orWhere('matricule', 'like', $search)
     //             )
-    //                 ->orWhereHas('type', fn($q) => $q->where('name', 'like', $search));
+    //                 ->orWhereHas('type', fn($t) => $t->where('name', 'like', $search));
     //         })
     //         ->orderByRaw("
     //         CASE 
-    //             WHEN employee_id = ? AND status = 'draft' THEN 0  -- Ses drafts en premier
+    //             WHEN created_by = ? AND status = 'draft' THEN 0
     //             WHEN status = 'pending' THEN 1
     //             ELSE 2 
     //         END
-    //     ", [$managerId])
+    //     ", [$currentUserId])
     //         ->orderBy('start_date', 'desc')
     //         ->orderBy('created_at', 'desc')
     //         ->paginate($request->integer('per_page', 15));
