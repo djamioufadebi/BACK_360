@@ -26,6 +26,9 @@ Route::prefix('v1')->middleware('auth:api')->group(function () {
 
     Route::post('absences/calculate-dates', [AbsenceController::class, 'calculateDates']);
 
+    //endpoints pour recupérer les absences des employés pour le calendrier
+    Route::get('absences/calendar', [AbsenceController::class, 'calendar']);
+
     Route::apiResource('absences', AbsenceController::class);
 
     // Actions

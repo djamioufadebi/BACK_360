@@ -6,10 +6,11 @@ use Carbon\Carbon;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Collection;
 use Illuminate\Validation\ValidationException;
 use Modules\AbsenceManagement\Entities\Absence;
-use Modules\AbsenceManagement\Entities\AbsenceType;
 use Modules\AbsenceManagement\Enums\AbsenceStatus;
+use Modules\AbsenceManagement\Entities\AbsenceType;
 use Modules\AbsenceManagement\Services\HolidayService;
 use Modules\AbsenceManagement\Repositories\Eloquent\AbsenceRepository;
 use Modules\AbsenceManagement\Repositories\Contracts\AbsenceTypeInterface;
@@ -174,12 +175,6 @@ class AbsenceService
 
     public function approveByHr(Absence $absence): Absence
     {
-        //donne un message d'erreur si le statut n'est pas submit ou approved_manager
-        // if (!in_array($absence->status, ['pending', 'approved_manager'])) {
-        //     throw ValidationException::withMessages([
-        //         "La demande est déjà traitée. Elle est actuellement : " . AbsenceStatus::getLabel($absence->status),
-        //     ]);
-        // }
         return $this->absence_repository->update($absence, [
             'status'         => 'approved_hr',
             'hr_id'          => Auth::id(),
@@ -271,4 +266,60 @@ class AbsenceService
 
         return $this->businessDayCalculator->countBusinessDays($start, $end, $type);
     }
+
+    public function getCalendarEventsForCompany(array $data): Collection
+    {
+
+        $start_date = Carbon::parse($data['start_date'])->startOfDay();
+        $end_date   = Carbon::parse($data['end_date'])->endOfDay();
+        $departmentId = $data['department_id'] ?? null;
+        $typeId = $data['type_id'] ?? null;
+        return Absence::query()
+            ->with([
+                'employee' => fn($q) => $q->select('id', 'first_name', 'last_name', 'matricule'),
+                'type'     => fn($q) => $q->select('id', 'name', 'code', 'metadata')
+            ])
+            ->whereIn('status', ['approved_manager', 'approved_hr'])
+            ->where(function ($query) use ($start_date, $end_date, $departmentId, $typeId) {
+                $query->whereBetween('start_date', [$start_date, $end_date])
+                    ->orWhereBetween('end_date', [$start_date, $end_date])
+                    ->orWhere(function ($q) use ($start_date, $end_date) {
+                        $q->where('start_date', '<=', $end_date)
+                            ->where('end_date', '>=', $start_date);
+                    });
+            })
+            ->when($departmentId, fn($q) => $q->whereHas('employee.department', fn($d) => $d->where('id', $departmentId)))
+            ->when($typeId, fn($q) => $q->where('absence_type_id', $typeId))
+            ->select(['id', 'uuid', 'employee_id', 'absence_type_id', 'start_date', 'end_date', 'reason', 'status'])
+            ->get()
+            ->map(function ($absence) {
+                $type     = $absence->type;
+                $employee = $absence->employee;
+                $color    = data_get($type->metadata, 'color', '#6b7280');
+                $icon     = data_get($type->metadata, 'icon', 'calendar-days');
+
+                return [
+                    'uuid'              => $absence->uuid,
+                    'title'           => "{$type->name} - {$employee->first_name} {$employee->last_name}",
+                    'start'           => $absence->start_date->toDateString(),
+                    'end'             => $absence->end_date->addDay()->toDateString(), // FullCalendar : end exclusif
+                    'allDay'          => true,
+                    'backgroundColor' => $color,
+                    'borderColor'     => $color,
+                    'textColor'       => '#ffffff',
+                    'extendedProps'   => [
+                        'employee'   => $employee->first_name . ' ' . $employee->last_name,
+                        'matricule'  => $employee->matricule,
+                        'type'       => $type->name,
+                        'type_code'  => $type->code,
+                        'reason'     => $absence->reason,
+                        'icon'       => $icon,
+                        'status'     => $absence->status,
+                        'uuid'       => $absence->uuid,
+                    ],
+                    'url' => route('absences.show', $absence->uuid),
+                ];
+            });
+    }
+
 }

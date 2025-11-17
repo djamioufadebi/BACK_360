@@ -15,6 +15,7 @@ use Modules\AbsenceManagement\Http\Requests\StoreAbsenceRequest;
 use Modules\AbsenceManagement\Http\Requests\RejectAbsenceRequest;
 use Modules\AbsenceManagement\Http\Requests\UpdateAbsenceRequest;
 use Modules\AbsenceManagement\Http\Requests\CalculateDatesRequest;
+use Modules\AbsenceManagement\Http\Requests\AbsenceCalendarRequest;
 use Modules\AbsenceManagement\Services\BusinessDayCalculatorService;
 use Modules\AbsenceManagement\Repositories\Eloquent\AbsenceTypeRepository;
 
@@ -242,4 +243,19 @@ class AbsenceController extends Controller
         return successResponse('Dates calculées', $result);
     }
 
+
+    /**
+     * Absences pour le calendrier partagé de l'entreprise
+     * @authenticated
+     * @queryParam start date required Date de début de la vue (format YYYY-MM-DD)
+     * @queryParam end date required Date de fin de la vue (format YYYY-MM-DD)
+     * @queryParam department_uuid string optional Filtrer par département
+     * @queryParam absence_type_uuid string optional Filtrer par type d'absence
+     * @response 200 [{ "id": "abs-123", "title": "Congé annuel - Jean Dupont", "start": "2025-11-20", "end": "2025-12-05", "color": "#3b82f6", "extendedProps": { ... } }]
+     */
+    public function calendar(AbsenceCalendarRequest $request)
+    {
+        $events = $this->absence_service->getCalendarEventsForCompany($request->validated());
+        return successResponse('Absences pour le calendrier partagé de l\'entreprise', $events);
+    }
 }
