@@ -159,12 +159,7 @@ class AbsenceService
 
     public function approveByManager(Absence $absence): Absence
     {
-        //donne un message d'erreur si le statut n'est pas submit
-        if ($absence->status !== 'submit') {
-            throw ValidationException::withMessages([
-                "La demande est déjà traitée. Elle est actuellement : " . AbsenceStatus::getLabel($absence->status),
-            ]);
-        }
+
         $needsHr = (bool)$absence->type->requires_hr_approval;
         $next    = $needsHr ? 'approved_manager' : 'approved_hr';
 
@@ -180,11 +175,11 @@ class AbsenceService
     public function approveByHr(Absence $absence): Absence
     {
         //donne un message d'erreur si le statut n'est pas submit ou approved_manager
-        if (!in_array($absence->status, ['submit', 'approved_manager'])) {
-            throw ValidationException::withMessages([
-                "La demande est déjà traitée. Elle est actuellement : " . AbsenceStatus::getLabel($absence->status),
-            ]);
-        }
+        // if (!in_array($absence->status, ['pending', 'approved_manager'])) {
+        //     throw ValidationException::withMessages([
+        //         "La demande est déjà traitée. Elle est actuellement : " . AbsenceStatus::getLabel($absence->status),
+        //     ]);
+        // }
         return $this->absence_repository->update($absence, [
             'status'         => 'approved_hr',
             'hr_id'          => Auth::id(),
@@ -195,11 +190,11 @@ class AbsenceService
     public function rejectAbsence(Absence $absence, $data): Absence
     {
         //donne un message d'erreur si le statut n'est pas submit ou approved_manager
-        if (!in_array($absence->status, ['submit', 'approved_manager'])) {
-            throw ValidationException::withMessages([
-                "La demande est déjà traitée. Elle est actuellement : " . AbsenceStatus::getLabel($absence->status),
-            ]);
-        }
+        // if (!in_array($absence->status, ['pending', 'approved_manager'])) {
+        //     throw ValidationException::withMessages([
+        //         "La demande est déjà traitée. Elle est actuellement : " . AbsenceStatus::getLabel($absence->status),
+        //     ]);
+        // }
         return $this->absence_repository->update($absence, [
             'status'          => 'rejected',
             'rejected_by'     => Auth::id(),
