@@ -309,7 +309,7 @@
     <main class="container">
         <!-- TITRE -->
         <div class="section">
-            <h1 style="text-align: center;">Rapport de Conférence/Communication</h1>
+            <h1 style="text-align: center;">Rapport de {{ $general['type'] ?? 'Rapport' }}</h1>
         </div>
 
         <!-- Informations générales -->

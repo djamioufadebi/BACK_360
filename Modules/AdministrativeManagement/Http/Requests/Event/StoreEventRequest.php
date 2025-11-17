@@ -92,7 +92,7 @@ class StoreEventRequest extends FormRequest
             'title' => ['required', 'string', 'max:255'],
             'description' => ['nullable', 'string'],
             'subject' => ['nullable', 'string'],
-            'type' => ['required', 'string', 'in:meeting,training,conference_communication,party,others'],
+            'type' => ['required', 'string', 'in:meeting,training,conference_communication,sensibilisation,party,others'],
             'status' => ['nullable', 'string'],
             'location' => ['nullable', 'string'],
             'external_participants' => ['nullable'],
@@ -135,7 +135,9 @@ class StoreEventRequest extends FormRequest
             'event_schedule.dates.*.start_datetime' => ['nullable'],
             'event_schedule.dates.*.end_datetime'   => ['nullable'],
 
-            'organization' => ['nullable', 'string', 'RequiredIf:type,conference_communication'],
+            'organization' => ['nullable', 'string', 'RequiredIf:type,conference_communication,sensibilisation'],
+
+            'feedback_link' => ['nullable', 'string'],
 
         ];
     }

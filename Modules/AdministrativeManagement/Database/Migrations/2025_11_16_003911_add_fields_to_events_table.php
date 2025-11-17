@@ -15,6 +15,7 @@ return new class extends Migration
     {
         Schema::table('events', function (Blueprint $table) {
             $table->string('organization')->nullable()->after('external_participant');
+            $table->string('feedback_link')->nullable()->after('organization');
             
         });
     }
@@ -28,6 +29,7 @@ return new class extends Migration
     {
         Schema::table('events', function (Blueprint $table) {
             $table->dropColumn('organization');
+            $table->dropColumn('feedback_link');
         
         });
     }

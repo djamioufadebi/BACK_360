@@ -288,7 +288,7 @@ class EventReportService
         $viewName = 'administrativemanagement::event_reports.event_report';
         $viewData = [];
 
-        if ($event->type === EventType::conference_communication) {
+        if ($event->type === 'conference_communication' || $event->type === 'sensibilisation') {
             $viewName = 'administrativemanagement::event_reports.conference_report';
 
             $viewData['conference'] = [
@@ -296,6 +296,17 @@ class EventReportService
                 'results'         => $report->results,
                 'recommandations' => $report->recommandations,
                 'proceedings'     => $report->proceedings,
+            ];
+        } elseif ($event->type === EventType::training) {
+            $viewName = 'administrativemanagement::event_reports.training_report'; // Nouveau template
+
+            $viewData['training'] = [
+                'objective'     => $report->objective,
+                'proceedings'   => $report->proceedings,
+                'evaluation'    => $report->evaluation,
+                'results'       => $report->results,
+                'difficulties'  => $report->difficulties,
+                'recommandations' => $report->recommandations,
             ];
         } else {
 

@@ -62,6 +62,7 @@ class Event extends Model
         'external_participant',
         'event_schedule',
         'schedule_option',
+        'feedback_link'
     ];
 
     protected $casts = [
