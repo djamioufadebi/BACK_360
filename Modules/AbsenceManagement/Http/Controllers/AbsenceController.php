@@ -253,9 +253,9 @@ class AbsenceController extends Controller
      * @queryParam absence_type_uuid string optional Filtrer par type d'absence
      * @response 200 [{ "id": "abs-123", "title": "Congé annuel - Jean Dupont", "start": "2025-11-20", "end": "2025-12-05", "color": "#3b82f6", "extendedProps": { ... } }]
      */
-    public function calendar(AbsenceCalendarRequest $request)
+    public function calendar()
     {
-        $events = $this->absence_service->getCalendarEventsForCompany($request->validated());
+        $events = $this->absence_service->getCalendarEventsForCompany();
         return successResponse('Absences pour le calendrier partagé de l\'entreprise', $events);
     }
 }
