@@ -41,7 +41,7 @@ class UpdateServiceNoteRequest extends FormRequest
     public function rules()
     {
         return [
-            'title' => ['required', 'string', 'max:255'],
+            'title' => ['nullable', 'string', 'max:255'],
             'content' => ['nullable', 'string'],
             'audience_type' => ['nullable', 'string'],
             'published_at' => ['nullable'],
