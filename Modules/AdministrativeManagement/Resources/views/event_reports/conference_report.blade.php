@@ -468,6 +468,14 @@
             </div>
         </div>
 
+        <!-- Déroulement de l'activité -->
+        <div class="section">
+            <h2>Déroulement de l'activité</h2>
+            <div class="box">
+                {!! $conference['proceedings'] ?? '<span class="muted">Non renseigné.</span>' !!}
+            </div>
+        </div>
+
         <!-- Résultats majeurs -->
         <div class="section">
             <h2>Résultats majeurs</h2>
