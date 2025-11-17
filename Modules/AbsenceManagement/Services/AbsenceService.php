@@ -261,30 +261,6 @@ class AbsenceService
         return $s->diffInHours($e);
     }
 
-
-    // protected function businessDaysFor(array $payload, AbsenceType $type): int
-    // {
-    //     $excludeWk = $type->exclude_weekends;
-    //     $excludeHd = $type->exclude_holidays;
-
-    //     $periods = $payload['periods'] ?? [[
-    //         'start'=>$payload['start_date'], 'end'=>$payload['end_date']
-    //     ]];
-
-    //     $days = 0;
-    //     foreach ($this->normalizePeriods($periods) as $p) {
-    //         $cursor = Carbon::parse($p['start']);
-    //         $end    = Carbon::parse($p['end']);
-    //         while ($cursor->lte($end)) {
-    //             $isWeekend  = in_array($cursor->dayOfWeekIso,[6,7]);
-    //             $isHoliday  = $excludeHd && app(HolidayService::class)->isHoliday($cursor); 
-    //             if ((!$excludeWk || !$isWeekend) && (!$isHoliday)) $days++;
-    //             $cursor->addDay();
-    //         }
-    //     }
-    //     return $days;
-    // }
-
     protected function businessDaysFor(array $payload, AbsenceType $type): int
     {
         $periods = $payload['periods'] ?? null;
