@@ -172,6 +172,19 @@ class RolesAndPermissionsSeeder extends Seeder
             ['name' => 'view_module_studies', 'label' => 'Voir module études'],
             ['name' => 'view_module_dao', 'label' => 'Voir module DAO'],
 
+            //absences
+            ['name' => 'create_absences', 'label' => 'Créer absences'],
+            ['name' => 'edit_absences', 'label' => 'Modifier absences'],
+            ['name' => 'delete_absences', 'label' => 'Supprimer absences'],
+            ['name' => 'view_absences', 'label' => 'Voir absences'],
+            ['name' => 'approve_absences', 'label' => 'Approuver absences'],
+            ['name' => 'reject_absences', 'label' => 'Refuser absences'],
+            ['name' => 'cancel_absences', 'label' => 'Annuler absences'],
+            //valider hr
+            ['name' => 'approve_hr_absences', 'label' => 'Approuver absences HR'],
+            //valider manager
+            ['name' => 'approve_manager_absences', 'label' => 'Approuver absences manager'],
+
             //permissions test
             ['name' => 'permission_test', 'label' => 'Permission test'],
 
@@ -225,8 +238,9 @@ class RolesAndPermissionsSeeder extends Seeder
                 'view_module_employees', 'view_module_careers', 
                 'view_module_absences', 'view_module_payrolls', 
                 'view_module_visitors', 'view_module_projects', 
-                'view_module_studies', 
-                'view_module_dao',
+                'view_module_studies', 'view_module_dao',
+                'create_absences','edit_absences','delete_absences','view_absences',
+                'approve_hr_absences','approve_manager_absences','reject_absences','cancel_absences',
             ]);
 
             // PRESIDENT INTERIM
@@ -251,9 +265,9 @@ class RolesAndPermissionsSeeder extends Seeder
                 'view_module_employees', 'view_module_careers', 
                 'view_module_absences', 'view_module_payrolls', 
                 'view_module_visitors', 'view_module_projects', 
-                'view_module_studies', 
-                'view_module_dao',
-
+                'view_module_studies', 'view_module_dao',
+                'create_absences','edit_absences','delete_absences','view_absences',
+                'approve_hr_absences','approve_manager_absences','reject_absences','cancel_absences',
             ]);
 
             // DIRECTION ASSISTANT

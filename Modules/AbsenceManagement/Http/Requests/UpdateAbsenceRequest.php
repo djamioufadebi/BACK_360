@@ -125,6 +125,11 @@ class UpdateAbsenceRequest extends FormRequest
                 $validator->errors()->add('replacement_id', 'Un remplaçant est obligatoire pour ce type d’absence.');
             }
 
+            //si le type d'absence a un max_days_per_request et que le nombre de jours est supérieur, on ajoute une erreur
+            if ($type && $type->max_days_per_request && $this->requested_days > $type->max_days_per_request) {
+                $validator->errors()->add('requested_days', 'Le nombre de jours dépasse le maximum autorisé.');
+            }
+
             if ($type->justify_required && empty($this->file('attachment')) && empty($this->route('absence')?->attachments)) {
                 $validator->errors()->add('attachment', 'Un justificatif est obligatoire pour ce type d’absence.');
             }

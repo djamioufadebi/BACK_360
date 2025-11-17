@@ -29,6 +29,7 @@ Route::prefix('v1')->middleware('auth:api')->group(function () {
     Route::apiResource('absences', AbsenceController::class);
 
     // Actions
+    Route::put('absences/{absence}/submit',         [AbsenceController::class,'submit']);
     Route::post('absences/{absence}/cancel',         [AbsenceController::class,'cancel']);
     Route::post('absences/{absence}/approve-manager',[AbsenceController::class,'approveManager']);
     Route::post('absences/{absence}/approve-hr',     [AbsenceController::class,'approveHr']);

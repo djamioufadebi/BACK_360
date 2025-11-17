@@ -82,8 +82,8 @@ class AbsenceService
             }
 
 
-            // statut initial (pending)
-            $payload['status'] = 'pending';
+            // statut initial (draft)
+            $payload['status'] = 'draft';
 
             // justificatif requis selon type
             $payload['justification_required'] = $this->isJustificationRequired($payload, $type);
@@ -127,6 +127,23 @@ class AbsenceService
         return $this->absence_repository->delete($absence);
     }
 
+    public function submitAbsence(Absence $absence): Absence
+    {
+        if ($absence->status !== 'draft') {
+            throw ValidationException::withMessages([
+                'status' => [
+                    "Cette absence ne peut plus être soumise. La demande est déjà : " . AbsenceStatus::getLabel($absence->status),
+                ],
+            ]);
+        }
+        return $this->absence_repository->update(
+            $absence,
+            [
+                'status' => 'pending',
+            ]
+        );
+    }
+
     public function cancelAbsence(Absence $absence): Absence
     {
 
@@ -142,12 +159,7 @@ class AbsenceService
 
     public function approveByManager(Absence $absence): Absence
     {
-        //donne un message d'erreur si le statut n'est pas pending
-        if ($absence->status !== 'pending') {
-            throw ValidationException::withMessages([
-                "La demande est déjà traitée. Elle est actuellement : " . AbsenceStatus::getLabel($absence->status),
-            ]);
-        }
+
         $needsHr = (bool)$absence->type->requires_hr_approval;
         $next    = $needsHr ? 'approved_manager' : 'approved_hr';
 
@@ -162,11 +174,12 @@ class AbsenceService
 
     public function approveByHr(Absence $absence): Absence
     {
-        //donne un message d'erreur si le statut n'est pas pending ou approved_manager
-        if (!in_array($absence->status, ['pending', 'approved_manager']))
-            throw ValidationException::withMessages([
-                "La demande est déjà traitée. Elle est actuellement : " . AbsenceStatus::getLabel($absence->status),
-            ]);
+        //donne un message d'erreur si le statut n'est pas submit ou approved_manager
+        // if (!in_array($absence->status, ['pending', 'approved_manager'])) {
+        //     throw ValidationException::withMessages([
+        //         "La demande est déjà traitée. Elle est actuellement : " . AbsenceStatus::getLabel($absence->status),
+        //     ]);
+        // }
         return $this->absence_repository->update($absence, [
             'status'         => 'approved_hr',
             'hr_id'          => Auth::id(),
@@ -176,12 +189,12 @@ class AbsenceService
 
     public function rejectAbsence(Absence $absence, $data): Absence
     {
-        //donne un message d'erreur si le statut n'est pas pending ou approved_manager
-        if (!in_array($absence->status, ['pending', 'approved_manager'])) {
-            throw ValidationException::withMessages([
-                "La demande est déjà traitée. Elle est actuellement : " . AbsenceStatus::getLabel($absence->status),
-            ]);
-        }
+        //donne un message d'erreur si le statut n'est pas submit ou approved_manager
+        // if (!in_array($absence->status, ['pending', 'approved_manager'])) {
+        //     throw ValidationException::withMessages([
+        //         "La demande est déjà traitée. Elle est actuellement : " . AbsenceStatus::getLabel($absence->status),
+        //     ]);
+        // }
         return $this->absence_repository->update($absence, [
             'status'          => 'rejected',
             'rejected_by'     => Auth::id(),
@@ -242,30 +255,6 @@ class AbsenceService
         $e = Carbon::parse($payload['end_date']);
         return $s->diffInHours($e);
     }
-
-
-    // protected function businessDaysFor(array $payload, AbsenceType $type): int
-    // {
-    //     $excludeWk = $type->exclude_weekends;
-    //     $excludeHd = $type->exclude_holidays;
-
-    //     $periods = $payload['periods'] ?? [[
-    //         'start'=>$payload['start_date'], 'end'=>$payload['end_date']
-    //     ]];
-
-    //     $days = 0;
-    //     foreach ($this->normalizePeriods($periods) as $p) {
-    //         $cursor = Carbon::parse($p['start']);
-    //         $end    = Carbon::parse($p['end']);
-    //         while ($cursor->lte($end)) {
-    //             $isWeekend  = in_array($cursor->dayOfWeekIso,[6,7]);
-    //             $isHoliday  = $excludeHd && app(HolidayService::class)->isHoliday($cursor); 
-    //             if ((!$excludeWk || !$isWeekend) && (!$isHoliday)) $days++;
-    //             $cursor->addDay();
-    //         }
-    //     }
-    //     return $days;
-    // }
 
     protected function businessDaysFor(array $payload, AbsenceType $type): int
     {
