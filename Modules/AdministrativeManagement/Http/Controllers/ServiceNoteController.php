@@ -198,7 +198,7 @@ class ServiceNoteController extends Controller
      */
     public function update(UpdateServiceNoteRequest $request, ServiceNote $service_note)
     {
-        Log::info("request data for update note", $request->validated());
+        Log::info("request data for update note", $request);
         $service_note = $this->service_note_service->updateNote($service_note, $request->validated());
         $service_note->loadMissing('recipients');
         return successResponse('Note mise à jour avec succès', new ServiceNoteResource($service_note));
