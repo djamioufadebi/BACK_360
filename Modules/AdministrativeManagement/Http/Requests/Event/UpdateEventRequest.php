@@ -61,7 +61,7 @@ class UpdateEventRequest extends FormRequest
         return [
             'title' => ['nullable', 'string', 'max:255'],
             'description' => ['nullable', 'string'],
-            'type' => ['required', 'string', 'in:meeting,training,conference,party,others'],
+            'type' => ['required', 'string', 'in:meeting,training,conference_communication,sensibilisation,party,others'],
             'status' => ['nullable', 'string'],
             'location' => ['nullable', 'string'],
             'start_time' => ['nullable'],
@@ -90,6 +90,8 @@ class UpdateEventRequest extends FormRequest
             'catering_provider' => ['nullable', 'string'],
             'custom_fields' => ['nullable', 'array'],
             'organization' => ['nullable', 'string', 'RequiredIf:type,conference_communication'],
+
+            'feedback_link' => ['nullable', 'string'],
 
 
         ];

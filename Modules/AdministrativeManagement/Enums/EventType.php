@@ -11,6 +11,7 @@ class EventType
     const party = 'party';
     const sensibilisation = 'sensibilisation';
     const others = 'others';
+    const general_assembly = 'general_assembly';
 
     public static function toArray()
     {
@@ -22,6 +23,7 @@ class EventType
             self::party => 'Fête',
             self::sensibilisation => 'Sensibilisation',
             self::others => 'Autres',
+            self::general_assembly => 'Assemblée Générale',
         ];
     }   
 

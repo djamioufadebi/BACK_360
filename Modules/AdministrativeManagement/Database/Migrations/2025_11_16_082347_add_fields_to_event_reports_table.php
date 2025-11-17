@@ -18,6 +18,8 @@ return new class extends Migration
             $table->longText('results')->nullable()->after('objective');
             $table->longText('recommandations')->nullable()->after('results');
             $table->longText('proceedings')->nullable()->after('recommandations');
+            $table->text('evaluation')->nullable()->after('proceedings');
+            $table->text('difficulties')->nullable()->after('evaluation');
         });
     }
 
@@ -33,6 +35,8 @@ return new class extends Migration
             $table->dropColumn('results');
             $table->dropColumn('recommandations');
             $table->dropColumn('proceedings');
+            $table->dropColumn('evaluation');
+            $table->dropColumn('difficulties');
         });
     }
 };

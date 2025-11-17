@@ -76,6 +76,8 @@ class StoreEventReportRequest extends FormRequest
             'results' => ['nullable'],
             'recommandations' => ['nullable'],
             'proceedings' => ['nullable'],
+            'difficulties' => ['nullable'],
+            'evaluation' => ['nullable'],
         ];
     }
 
