@@ -31,12 +31,30 @@ return new class extends Migration
     public function down()
     {
         Schema::table('event_reports', function (Blueprint $table) {
-            $table->dropColumn('objective');
-            $table->dropColumn('results');
-            $table->dropColumn('recommandations');
-            $table->dropColumn('proceedings');
-            $table->dropColumn('evaluation');
-            $table->dropColumn('difficulties');
+            
+            if (Schema::hasColumn('event_reports', 'objective')) {
+                $table->dropColumn('objective');
+            }
+
+            if (Schema::hasColumn('event_reports', 'results')) {
+                $table->dropColumn('results');
+            }
+
+            if (Schema::hasColumn('event_reports', 'recommandations')) {
+                $table->dropColumn('recommandations');
+            }
+
+            if (Schema::hasColumn('event_reports', 'proceedings')) {
+                $table->dropColumn('proceedings');
+            }
+
+            if (Schema::hasColumn('event_reports', 'evaluation')) {
+                $table->dropColumn('evaluation');
+            }
+
+            if (Schema::hasColumn('event_reports', 'difficulties')) {
+                $table->dropColumn('difficulties');
+            }
         });
     }
 };

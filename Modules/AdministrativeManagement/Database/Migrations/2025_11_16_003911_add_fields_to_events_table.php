@@ -16,7 +16,6 @@ return new class extends Migration
         Schema::table('events', function (Blueprint $table) {
             $table->string('organization')->nullable()->after('external_participant');
             $table->string('feedback_link')->nullable()->after('organization');
-            
         });
     }
 
@@ -27,10 +26,15 @@ return new class extends Migration
      */
     public function down()
     {
+        // Vérifier les colonnes avant de tenter de les supprimer
         Schema::table('events', function (Blueprint $table) {
-            $table->dropColumn('organization');
-            $table->dropColumn('feedback_link');
-        
+            if (Schema::hasColumn('events', 'organization')) {
+                $table->dropColumn('organization');
+            }
+
+            if (Schema::hasColumn('events', 'feedback_link')) {
+                $table->dropColumn('feedback_link');
+            }
         });
     }
 };
