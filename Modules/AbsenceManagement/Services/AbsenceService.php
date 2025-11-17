@@ -15,36 +15,39 @@ use Modules\AbsenceManagement\Repositories\Eloquent\AbsenceRepository;
 use Modules\AbsenceManagement\Repositories\Contracts\AbsenceTypeInterface;
 use Modules\AbsenceManagement\Repositories\Eloquent\AbsenceTypeRepository;
 
-class AbsenceService 
+class AbsenceService
 {
-    public function __construct(protected AbsenceRepository $absence_repository, 
-    protected AbsenceTypeRepository $type_repository,
-    protected HolidayService $holiday_service) {}
+    public function __construct(
+        protected AbsenceRepository $absence_repository,
+        protected AbsenceTypeRepository $type_repository,
+        protected HolidayService $holiday_service,
+        protected BusinessDayCalculatorService $businessDayCalculator
+    ) {}
 
-    public function getAll($request)      
-    { 
-        return $this->absence_repository->all($request); 
+    public function getAll($request)
+    {
+        return $this->absence_repository->all($request);
     }
-    
-    public function getMy($request)        
-    { 
-        return $this->absence_repository->my($request); 
+
+    public function getMy($request)
+    {
+        return $this->absence_repository->my($request);
     }
-    
-    public function getTeam($request)      
-    { 
-        return $this->absence_repository->team($request); 
+
+    public function getTeam($request)
+    {
+        return $this->absence_repository->team($request);
     }
-    
-    
-    public function show(string $uuid)  
-    { 
-        return $this->absence_repository->findByUuid($uuid); 
+
+
+    public function show(string $uuid)
+    {
+        return $this->absence_repository->findByUuid($uuid);
     }
 
     public function createAbsence(array $payload): Absence
     {
-        return DB::transaction(function() use ($payload) {
+        return DB::transaction(function () use ($payload) {
             $payload['employee_id'] = $payload['employee_id'] ?? Auth::user()?->target?->id;
 
             //remplacement
@@ -56,28 +59,28 @@ class AbsenceService
             if (!empty($payload['periods'])) {
                 $payload['periods'] = $this->normalizePeriods($payload['periods']);
                 $payload['start_date'] = $payload['start_date'] ?? $payload['periods'][0]['start'];
-                $payload['end_date']   = $payload['end_date']   ?? $payload['periods'][count($payload['periods'])-1]['end'];
+                $payload['end_date']   = $payload['end_date']   ?? $payload['periods'][count($payload['periods']) - 1]['end'];
             }
 
             // calcul jours ouvrés (weekends / jours fériés exclus si type demande)
 
-                $type = $this->type_repository->findById($payload['absence_type_id']);
-                $payload['business_days'] = $this->businessDaysFor($payload, $type);
+            $type = $this->type_repository->findById($payload['absence_type_id']);
+            $payload['business_days'] = $this->businessDaysFor($payload, $type);
 
-                //si employee_id est différent de null
-                if ($payload['employee_id'] !== null) {
+            //si employee_id est différent de null
+            if ($payload['employee_id'] !== null) {
                 $this->assertNoOverlap($payload['employee_id'], $payload['periods'] ?? [[
-                    'start'=>$payload['start_date'], 'end'=>$payload['end_date']
+                    'start' => $payload['start_date'],
+                    'end' => $payload['end_date']
                 ]]);
-                }
-                else {
-                    throw ValidationException::withMessages([
-                        "employee_id" => [
-                            "veuillez selectionner un employé.",
-                        ],
-                    ]);
-                }
-            
+            } else {
+                throw ValidationException::withMessages([
+                    "employee_id" => [
+                        "veuillez selectionner un employé.",
+                    ],
+                ]);
+            }
+
 
             // statut initial (pending)
             $payload['status'] = 'pending';
@@ -92,27 +95,27 @@ class AbsenceService
     public function updateAbsence(Absence $absence, array $payload): Absence
     {
 
-        if (!in_array($absence->status, ['pending','draft'])) {
+        if (!in_array($absence->status, ['pending', 'draft'])) {
             throw ValidationException::withMessages([
                 "Impossible de modifier une absence déjà traitée.",
             ]);
         }
-      
+
         // revalidation des collisions et recalcul si dates changent
-        if (Arr::hasAny($payload,['start_date','end_date','periods'])) {
+        if (Arr::hasAny($payload, ['start_date', 'end_date', 'periods'])) {
             $periods = $payload['periods'] ?? [[
-                'start'=>$payload['start_date'] ?? $absence->start_date->toDateString(),
-                'end'  =>$payload['end_date']   ?? $absence->end_date->toDateString(),
+                'start' => $payload['start_date'] ?? $absence->start_date->toDateString(),
+                'end'  => $payload['end_date']   ?? $absence->end_date->toDateString(),
             ]];
             $this->assertNoOverlap($absence->employee_id, $this->normalizePeriods($periods), $absence->id);
 
             $type = $payload['absence_type_id'] ? AbsenceType::findOrFail($payload['absence_type_id']) : $absence->type;
             $base = [
-                'start_date'=>$periods[0]['start'],
-                'end_date'  =>$periods[count($periods)-1]['end'],
-                'periods'   =>$this->normalizePeriods($periods),
+                'start_date' => $periods[0]['start'],
+                'end_date'  => $periods[count($periods) - 1]['end'],
+                'periods'   => $this->normalizePeriods($periods),
             ];
-            $payload = array_merge($payload,$base);
+            $payload = array_merge($payload, $base);
             $payload['business_days'] = $this->businessDaysFor($payload, $type);
         }
 
@@ -127,14 +130,14 @@ class AbsenceService
     public function cancelAbsence(Absence $absence): Absence
     {
 
-        if (!in_array($absence->status, ['pending','approved_manager'])) {
+        if (!in_array($absence->status, ['pending', 'approved_manager'])) {
             throw ValidationException::withMessages([
                 'status' => [
                     "Cette absence ne peut plus être annulée. La demande est déjà : " . AbsenceStatus::getLabel($absence->status),
                 ],
             ]);
         }
-        return $this->absence_repository->update($absence, ['status'=>'canceled','canceled_at'=>now(),'canceled_by'=>Auth::id()]);
+        return $this->absence_repository->update($absence, ['status' => 'canceled', 'canceled_at' => now(), 'canceled_by' => Auth::id()]);
     }
 
     public function approveByManager(Absence $absence): Absence
@@ -160,7 +163,7 @@ class AbsenceService
     public function approveByHr(Absence $absence): Absence
     {
         //donne un message d'erreur si le statut n'est pas pending ou approved_manager
-        if (!in_array($absence->status, ['pending','approved_manager'])) 
+        if (!in_array($absence->status, ['pending', 'approved_manager']))
             throw ValidationException::withMessages([
                 "La demande est déjà traitée. Elle est actuellement : " . AbsenceStatus::getLabel($absence->status),
             ]);
@@ -174,8 +177,7 @@ class AbsenceService
     public function rejectAbsence(Absence $absence, $data): Absence
     {
         //donne un message d'erreur si le statut n'est pas pending ou approved_manager
-        if (!in_array($absence->status, ['pending','approved_manager'])) 
-        {
+        if (!in_array($absence->status, ['pending', 'approved_manager'])) {
             throw ValidationException::withMessages([
                 "La demande est déjà traitée. Elle est actuellement : " . AbsenceStatus::getLabel($absence->status),
             ]);
@@ -190,7 +192,7 @@ class AbsenceService
 
     protected function normalizePeriods(array $periods): array
     {
-        return collect($periods)->map(function($p){
+        return collect($periods)->map(function ($p) {
             return [
                 'start' => Carbon::parse($p['start'])->toDateString(),
                 'end'   => Carbon::parse($p['end'])->toDateString(),
@@ -198,43 +200,21 @@ class AbsenceService
         })->values()->all();
     }
 
-    protected function businessDaysFor(array $payload, AbsenceType $type): int
-    {
-        $excludeWk = $type->exclude_weekends;
-        $excludeHd = $type->exclude_holidays;
 
-        $periods = $payload['periods'] ?? [[
-            'start'=>$payload['start_date'], 'end'=>$payload['end_date']
-        ]];
-
-        $days = 0;
-        foreach ($this->normalizePeriods($periods) as $p) {
-            $cursor = Carbon::parse($p['start']);
-            $end    = Carbon::parse($p['end']);
-            while ($cursor->lte($end)) {
-                $isWeekend  = in_array($cursor->dayOfWeekIso,[6,7]);
-                $isHoliday  = $excludeHd && app(HolidayService::class)->isHoliday($cursor); 
-                if ((!$excludeWk || !$isWeekend) && (!$isHoliday)) $days++;
-                $cursor->addDay();
-            }
-        }
-        return $days;
-    }
-
-    protected function assertNoOverlap(int $employeeId, array $periods, ?int $ignoreId=null): void
+    protected function assertNoOverlap(int $employeeId, array $periods, ?int $ignoreId = null): void
     {
         foreach ($periods as $p) {
             $exists = Absence::query()
-                ->where('employee_id',$employeeId)
-                ->when($ignoreId, fn($q)=>$q->where('id','!=',$ignoreId))
-                ->whereIn('status',['pending','approved_manager','approved_hr'])
-                ->where(function($q) use ($p){
-                    $q->whereBetween('start_date', [$p['start'],$p['end']])
-                      ->orWhereBetween('end_date',   [$p['start'],$p['end']])
-                      ->orWhere(function($x) use ($p){
-                          $x->where('start_date','<=',$p['start'])
-                            ->where('end_date','>=',$p['end']);
-                      });
+                ->where('employee_id', $employeeId)
+                ->when($ignoreId, fn($q) => $q->where('id', '!=', $ignoreId))
+                ->whereIn('status', ['pending', 'approved_manager', 'approved_hr'])
+                ->where(function ($q) use ($p) {
+                    $q->whereBetween('start_date', [$p['start'], $p['end']])
+                        ->orWhereBetween('end_date',   [$p['start'], $p['end']])
+                        ->orWhere(function ($x) use ($p) {
+                            $x->where('start_date', '<=', $p['start'])
+                                ->where('end_date', '>=', $p['end']);
+                        });
                 })->exists();
 
             if ($exists) {
@@ -247,7 +227,7 @@ class AbsenceService
 
     protected function isJustificationRequired(array $payload, AbsenceType $type): bool
     {
-        return match($type->justification_policy){
+        return match ($type->justification_policy) {
             'none'               => false,
             'optional'           => false,
             'required'           => true,
@@ -261,5 +241,45 @@ class AbsenceService
         $s = Carbon::parse($payload['start_date']);
         $e = Carbon::parse($payload['end_date']);
         return $s->diffInHours($e);
+    }
+
+
+    // protected function businessDaysFor(array $payload, AbsenceType $type): int
+    // {
+    //     $excludeWk = $type->exclude_weekends;
+    //     $excludeHd = $type->exclude_holidays;
+
+    //     $periods = $payload['periods'] ?? [[
+    //         'start'=>$payload['start_date'], 'end'=>$payload['end_date']
+    //     ]];
+
+    //     $days = 0;
+    //     foreach ($this->normalizePeriods($periods) as $p) {
+    //         $cursor = Carbon::parse($p['start']);
+    //         $end    = Carbon::parse($p['end']);
+    //         while ($cursor->lte($end)) {
+    //             $isWeekend  = in_array($cursor->dayOfWeekIso,[6,7]);
+    //             $isHoliday  = $excludeHd && app(HolidayService::class)->isHoliday($cursor); 
+    //             if ((!$excludeWk || !$isWeekend) && (!$isHoliday)) $days++;
+    //             $cursor->addDay();
+    //         }
+    //     }
+    //     return $days;
+    // }
+
+    protected function businessDaysFor(array $payload, AbsenceType $type): int
+    {
+        $periods = $payload['periods'] ?? null;
+
+        if ($periods && is_array($periods) && count($periods) > 0) {
+            $normalized = $this->normalizePeriods($periods);
+            $start = Carbon::parse($normalized[0]['start']);
+            $end   = Carbon::parse($normalized[count($normalized) - 1]['end']);
+        } else {
+            $start = Carbon::parse($payload['start_date']);
+            $end   = Carbon::parse($payload['end_date']);
+        }
+
+        return $this->businessDayCalculator->countBusinessDays($start, $end, $type);
     }
 }

@@ -2,15 +2,21 @@
 
 namespace Modules\AbsenceManagement\Http\Controllers;
 
+use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Routing\Controller;
 use Modules\AbsenceManagement\Entities\Absence;
+use Modules\AbsenceManagement\Entities\AbsenceType;
 use Modules\AbsenceManagement\Services\AbsenceService;
+use Modules\AbsenceManagement\Services\HolidayService;
 use Modules\AbsenceManagement\Transformers\AbsenceResource;
 use Modules\AbsenceManagement\Transformers\AbsenceListResource;
 use Modules\AbsenceManagement\Http\Requests\StoreAbsenceRequest;
 use Modules\AbsenceManagement\Http\Requests\RejectAbsenceRequest;
 use Modules\AbsenceManagement\Http\Requests\UpdateAbsenceRequest;
+use Modules\AbsenceManagement\Http\Requests\CalculateDatesRequest;
+use Modules\AbsenceManagement\Services\BusinessDayCalculatorService;
+use Modules\AbsenceManagement\Repositories\Eloquent\AbsenceTypeRepository;
 
 /**
  * @group HR Management - Absences
@@ -22,8 +28,8 @@ use Modules\AbsenceManagement\Http\Requests\UpdateAbsenceRequest;
  */
 class AbsenceController extends Controller
 {
-    
-    public function __construct(protected AbsenceService $absence_service) {}
+
+    public function __construct(protected AbsenceService $absence_service, protected AbsenceTypeRepository $type_repository) {}
 
     /**
      * Liste globale (RH)
@@ -93,7 +99,7 @@ class AbsenceController extends Controller
     public function store(StoreAbsenceRequest $request)
     {
         $row = $this->absence_service->createAbsence($request->validated());
-        return createdResponse('Demande d\'absence créée', new AbsenceResource($row->loadMissing(['employee','type','attachments','manager','hr'])));
+        return createdResponse('Demande d\'absence créée', new AbsenceResource($row->loadMissing(['employee', 'type', 'attachments', 'manager', 'hr'])));
     }
 
     /**
@@ -105,7 +111,7 @@ class AbsenceController extends Controller
      */
     public function show(Absence $absence)
     {
-        $absence->loadMissing(['employee','type','attachments','manager','hr','replacement']);
+        $absence->loadMissing(['employee', 'type', 'attachments', 'manager', 'hr', 'replacement']);
         return successResponse(
             'Détail de l\'absence',
             new AbsenceResource($absence)
@@ -203,4 +209,24 @@ class AbsenceController extends Controller
         $this->absence_service->deleteAbsence($absence);
         return successResponse('Demande supprimée');
     }
+
+
+    /**
+     * Calculer les dates fin et retour
+     * @authenticated
+     * @bodyParam start_date date required Date début (YYYY-MM-DD). Exemple: 2025-11-10
+     * @bodyParam requested_days integer required Nombre de jours souhaités. Exemple: 5
+     * @bodyParam absence_type_uuid string required UUID du type d’absence. Exemple: 329ae684-5e58-4913-bbff-d2bfc30b37ba
+     * @response 200 {"success":true,"message":"Dates calculées","data":{"end_date":"2025-11-15","return_date":"2025-11-20"}}
+     * @response 422 {"success":false,"message":"Erreur de validation"}
+     */
+    public function calculateDates(CalculateDatesRequest $request, BusinessDayCalculatorService $calculator)
+    {
+        $type = $this->type_repository->findByid($request->absence_type_id);
+        $startDate = Carbon::parse($request->start_date);
+        $requestedDays = (int) $request->requested_days;
+        $result = $calculator->calculateDates($startDate, $requestedDays, $type);
+        return successResponse('Dates calculées', $result);
+    }
+
 }

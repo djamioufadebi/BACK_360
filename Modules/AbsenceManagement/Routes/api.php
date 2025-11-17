@@ -24,6 +24,8 @@ Route::prefix('v1')->middleware('auth:api')->group(function () {
     Route::get('absences/my',   [AbsenceController::class,'my']);
     Route::get('absences/team', [AbsenceController::class,'team']);
 
+    Route::post('absences/calculate-dates', [AbsenceController::class, 'calculateDates']);
+
     Route::apiResource('absences', AbsenceController::class);
 
     // Actions
