@@ -61,7 +61,7 @@ class UpdateEventRequest extends FormRequest
         return [
             'title' => ['nullable', 'string', 'max:255'],
             'description' => ['nullable', 'string'],
-            'type' => ['required', 'string', 'in:meeting,training,conference_communication,sensibilisation,party,others'],
+            'type' => ['required', 'string', 'in:meeting,training,conference_communication,sensibilisation,general_assembly,party,others'],
             'status' => ['nullable', 'string'],
             'location' => ['nullable', 'string'],
             'start_time' => ['nullable'],

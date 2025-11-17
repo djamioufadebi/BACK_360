@@ -92,7 +92,7 @@ class StoreEventRequest extends FormRequest
             'title' => ['required', 'string', 'max:255'],
             'description' => ['nullable', 'string'],
             'subject' => ['nullable', 'string'],
-            'type' => ['required', 'string', 'in:meeting,training,conference_communication,sensibilisation,party,others'],
+            'type' => ['required', 'string', 'in:meeting,training,conference_communication,sensibilisation,general_assembly,party,others'],
             'status' => ['nullable', 'string'],
             'location' => ['nullable', 'string'],
             'external_participants' => ['nullable'],

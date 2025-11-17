@@ -339,7 +339,7 @@ class EventReportService
             }
             $viewData['actions'] = $actions;
         }
-
+        Log::info($general);
         $allData = array_merge($viewData, [
             'general'           => $general,
             'event'             => $event,
