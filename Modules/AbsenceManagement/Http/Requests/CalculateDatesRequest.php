@@ -3,6 +3,7 @@
 namespace Modules\AbsenceManagement\Http\Requests;
 
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Contracts\Validation\Validator;
 use Modules\AbsenceManagement\Entities\AbsenceType;
 
 class CalculateDatesRequest extends FormRequest
@@ -22,7 +23,7 @@ class CalculateDatesRequest extends FormRequest
 
     public function rules(): array
     {
-        return [    
+        return [
             'start_date'      => ['required', 'date'],
             'requested_days'  => ['required', 'integer', 'min:1', 'max:365'],
             'absence_type_id' => ['required', 'exists:absence_types,id'],
@@ -41,5 +42,16 @@ class CalculateDatesRequest extends FormRequest
             'absence_type_id.required' => 'Le type d\'absence est obligatoire.',
             'absence_type_id.exists'   => 'Le type d\'absence n\'existe pas.',
         ];
+    }
+
+    public function withValidator(Validator $validator)
+    {
+        $validator->after(function ($validator) {
+            $type = AbsenceType::find($this->absence_type_id);
+            //si le type d'absence a un max_days_per_request et que le nombre de jours est supérieur, on ajoute une erreur
+            if ($type && $type->max_days_per_request && $this->requested_days > $type->max_days_per_request) {
+                $validator->errors()->add('requested_days', 'Le nombre de jours dépasse le maximum autorisé.');
+            }
+        });
     }
 }
