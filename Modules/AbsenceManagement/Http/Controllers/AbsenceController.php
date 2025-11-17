@@ -210,6 +210,19 @@ class AbsenceController extends Controller
         return successResponse('Demande supprimée');
     }
 
+    /**
+     *Soumettre une demande d’absence
+     * @authenticated
+     * @urlParam absence string required UUID de la demande. Exemple: f5363d0a-f9e6-4a8d-acc5-f87dc1b4f101
+     * @response 200 {"success":true,"message":"Demande soumise","data":{"..."}}
+     * @response 409 {"success":false,"message":"Transition de statut invalide."}
+     */
+    public function submit(Absence $absence)
+    {
+        $row = $this->absence_service->submitAbsence($absence);
+        return successResponse('Demande d\'absence soumise', new AbsenceResource($row));
+    }
+
 
     /**
      * Calculer les dates fin et retour

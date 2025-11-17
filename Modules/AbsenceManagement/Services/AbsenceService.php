@@ -82,8 +82,8 @@ class AbsenceService
             }
 
 
-            // statut initial (pending)
-            $payload['status'] = 'pending';
+            // statut initial (draft)
+            $payload['status'] = 'draft';
 
             // justificatif requis selon type
             $payload['justification_required'] = $this->isJustificationRequired($payload, $type);
@@ -125,6 +125,23 @@ class AbsenceService
     public function deleteAbsence(Absence $absence): bool
     {
         return $this->absence_repository->delete($absence);
+    }
+
+    public function submitAbsence(Absence $absence): Absence
+    {
+        if ($absence->status !== 'draft') {
+            throw ValidationException::withMessages([
+                'status' => [
+                    "Cette absence ne peut plus être soumise. La demande est déjà : " . AbsenceStatus::getLabel($absence->status),
+                ],
+            ]);
+        }
+        return $this->absence_repository->update(
+            $absence,
+            [
+                'status' => 'pending',
+            ]
+        );
     }
 
     public function cancelAbsence(Absence $absence): Absence
