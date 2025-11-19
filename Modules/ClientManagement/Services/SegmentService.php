@@ -41,10 +41,17 @@ class SegmentService
         return $this->segment_repository->delete($segment);
     }
 
-    public function changeStatus(Segment $segment, bool $status): Segment
+    public function changeStatus(Segment $segment): Segment
     {
-        $segment->status = $status;
-        $segment->save();
-        return $segment;
+        if ($segment->status === false) {
+            $segment->update([
+                'status' => true
+            ]);
+        } else {
+            $segment->update([
+                'status' => false
+            ]);
+        }
+        return $segment->refresh();
     }
 }

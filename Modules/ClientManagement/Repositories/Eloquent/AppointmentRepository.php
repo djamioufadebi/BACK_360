@@ -2,7 +2,7 @@
 
 namespace Modules\ClientManagement\Repositories\Eloquent;
 
-use App\Traits\DynamicFilterable;
+use App\Traits\DynamicQueryTrait;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
@@ -15,7 +15,7 @@ use Modules\HRManagement\Entities\Employee;
 
 class AppointmentRepository implements AppointmentRepoInterface
 {
-    use DynamicFilterable;
+    use DynamicQueryTrait;
 
     public function getAll(Request $request)
     {
@@ -38,25 +38,10 @@ class AppointmentRepository implements AppointmentRepoInterface
 
         $query = $employee->appointments()->getQuery();
 
-        $filter_config = [
-            'filter_text' => [
-                // champs textuels recherchables
-                'champs' => ['place', 'subject'],
-            ],
-            'filter_equals' => [
-                'champs' => ['status'],
-            ],
-            'filter_date_interval' => [
-                [
-                    'champ' => 'appointment_date',
-                    'start' => 'start_date',
-                    'end'   => 'end_date',
-                ],
-            ],
-        ];
+        $searchable = ['place', 'subject', 'status', 'appointment_date'];
 
-        $appointments = $this->applyFiltersAndPaginate($request, $query, $filter_config);
-
+        $appointments = $this->applyDynamicSearch($query, $request, $searchable);
+        $appointments = $this->applyDynamicPagination($appointments, $request, $searchable);
 
         return AppointmentResource::collection($appointments);
     }
@@ -64,7 +49,8 @@ class AppointmentRepository implements AppointmentRepoInterface
 
     public function create($data): Appointment
     {
-        return Appointment::create($data);
+         $appointment = Appointment::create($data);
+         return $appointment;
     }
 
     public function findById($id): Appointment
@@ -73,7 +59,7 @@ class AppointmentRepository implements AppointmentRepoInterface
         if (!$appointment) {
             throw new ModelNotFoundException('Rendez-vous non trouvé');
         }
-        return $appointment;
+        return $appointment->fresh('prospecting,creator,editor');
     }
 
     public function findByUuid($uuid): Appointment

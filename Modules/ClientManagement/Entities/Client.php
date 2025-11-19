@@ -7,10 +7,12 @@ use App\Traits\HasUuid;
 use App\Traits\TrackUser;
 use Illuminate\Database\Eloquent\Model;
 use Modules\OrderManagement\Entities\Order;
+use Modules\ClientManagement\Entities\Ticket;
 use Modules\FileManagement\Entities\Document;
 use Modules\InvoiceManagement\Entities\Proforma;
 use Illuminate\Database\Eloquent\Relations\MorphOne;
 use Modules\InvoiceManagement\Entities\DeliveryNote;
+use Illuminate\Database\Eloquent\Relations\MorphMany;
 use Modules\OrderManagement\Entities\TemporaryCustom;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 
@@ -86,10 +88,10 @@ class Client extends Model
         return $this->hasMany(DeliveryNote::class, 'client_id');
     }
 
-    public function temporary_customs()
-    {
-        return $this->hasMany(TemporaryCustom::class);
-    }
+    // public function temporary_customs()
+    // {
+    //     return $this->hasMany(TemporaryCustom::class);
+    // }
 
     public function wallet()
     {
@@ -99,6 +101,11 @@ class Client extends Model
     public function documents()
     {
         return $this->morphMany(Document::class, 'target');
+    }
+
+    public function document(): MorphMany
+    {
+        return $this->documents();
     }
 
     public function testimonials()

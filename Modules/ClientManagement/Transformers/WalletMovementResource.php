@@ -3,8 +3,9 @@
 namespace Modules\ClientManagement\Transformers;
 
 use Illuminate\Http\Resources\Json\JsonResource;
-use Modules\AccessManagement\Transformers\UserResource;
 use Modules\InvoiceManagement\Enums\PaymentMethods;
+use Modules\AccessManagement\Transformers\UserResource;
+use Modules\ClientManagement\Transformers\WalletResource;
 
 class WalletMovementResource extends JsonResource
 {

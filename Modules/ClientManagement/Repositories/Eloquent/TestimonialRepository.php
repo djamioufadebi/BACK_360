@@ -2,7 +2,7 @@
 
 namespace Modules\ClientManagement\Repositories\Eloquent;
 
-use App\Traits\DynamicFilterable;
+use App\Traits\DynamicQueryTrait;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
@@ -15,7 +15,7 @@ use Modules\ClientManagement\Transformers\TestimonialResource;
 
 class TestimonialRepository implements TestimonialRepoInterface
 {
-    use DynamicFilterable;
+    use DynamicQueryTrait;
 
     public function getAll(Request $request)
     {
@@ -35,16 +35,19 @@ class TestimonialRepository implements TestimonialRepoInterface
         }
 
         $client = $target;
-
-        $query = Testimonial::query();
-        $query = $client->testimonials();
+        
+        $relation = $client->testimonials();
+        $query = $relation->getQuery();
         $query->orderBy('created_at', 'desc');
-        $testimonials = customMultipleResearch(
-            $query,
-            $request->all(),
-            [],
-            ''
-        );
+        
+        $searchable = [
+            'content',
+            'rating',
+            'created_at'
+        ];
+        
+        $query = $this->applyDynamicSearch($query, $request, $searchable);
+        $testimonials = $this->applyDynamicPagination($query, $request, $searchable);
 
         return TestimonialResource::collection($testimonials);
     }

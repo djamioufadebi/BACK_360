@@ -2,24 +2,25 @@
 
 namespace Modules\ClientManagement\Repositories\Eloquent;
 
-use App\Traits\DynamicFilterable;
-use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Http\Request;
-use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
+use App\Traits\DynamicFilterable;
+use App\Traits\DynamicQueryTrait;
 use Illuminate\Support\Facades\Auth;
-use Illuminate\Validation\UnauthorizedException;
-use Modules\ClientManagement\Entities\Client;
 use Modules\ClientManagement\Entities\Ticket;
-use Modules\ClientManagement\Repositories\Contracts\TicketRepoInterface;
+use Illuminate\Validation\UnauthorizedException;
+    use Modules\ClientManagement\Entities\Client;
+use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Modules\ClientManagement\Transformers\TicketResource;
+use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
+use Modules\ClientManagement\Repositories\Contracts\TicketRepoInterface;
 
 class TicketRepository implements TicketRepoInterface
 {
-    use DynamicFilterable;
+    use DynamicQueryTrait;
 
     public function getAll(Request $request)
     {
-        return Ticket::with(['client', 'department','executor', 'creator', 'editor'])->latest()->get();
+        return Ticket::with(['client', 'department', 'executor', 'creator', 'editor'])->latest()->get();
     }
 
     public function getClientTickets(Request $request): AnonymousResourceCollection
@@ -29,22 +30,30 @@ class TicketRepository implements TicketRepoInterface
             throw new UnauthorizedException('Merci de vous authentifier');
         }
 
+        dd($user);
+
         $target = $user->target;
         if (!$target || !$target instanceof Client) {
             throw new ModelNotFoundException('Aucune information trouvée');
         }
 
+
         $client = $target;
 
-        $query = Ticket::query();
-        $query = $client->tickets();
+        $relation = $client->tickets();
+        $query = $relation->getQuery();
         $query->orderBy('created_at', 'desc');
-        $tickets = customMultipleResearch(
-            $query,
-            $request->all(),
-            [],
-            ''
-        );
+
+        $searchable = [
+            'title',
+            'description',
+            'status',
+            'priority',
+            'created_at'
+        ];
+
+        $query = $this->applyDynamicSearch($query, $request, $searchable);
+        $tickets = $this->applyDynamicPagination($query, $request, $searchable);
 
         return TicketResource::collection($tickets);
     }

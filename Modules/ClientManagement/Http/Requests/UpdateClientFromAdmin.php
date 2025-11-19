@@ -69,7 +69,8 @@ class UpdateClientFromAdmin extends FormRequest
             'email.email' => 'L\'adresse mail doit être valide.',
             'email.unique' => 'L\'adresse mail est déjà utilisée.',
             'type_client.required' => 'Le type de client obligatoire.',
-            'category.required' => 'Précisez si le client est une personne physique ou une personne morale'
+            'type_client.in' => 'Le type de client doit être soit STANDARD, soit PARTNER.',
+            'category.required' => 'Précisez si le client est une personne physique ou une personne morale.',
         ];
     }
 }

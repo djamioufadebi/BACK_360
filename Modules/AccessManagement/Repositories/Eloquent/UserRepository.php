@@ -9,6 +9,7 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Database\Eloquent\Collection;
 use Modules\AccessManagement\Transformers\UserResource;
+use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Modules\AccessManagement\Repositories\Contracts\UserRepositoryInterface;
 
@@ -54,12 +55,26 @@ class UserRepository implements UserRepositoryInterface
 
     public function getUserByUuid($uuid): User
     {
-        return User::with('target')->where('uuid', $uuid)->firstOrFail();
+        $user = User::with('target')->where('uuid', $uuid)->first();
+        if (!$user) {
+            throw new ModelNotFoundException("User not found with uuid: {$uuid}");
+        }
+        return $user;
+    }
+
+    public function findByEmail(string $email): ?User
+    {
+        return User::with('target')->where('email', $email)->first();
     }
 
     public function getUserByEmail($email): User
     {
-        return User::with('target')->where('email', $email)->firstOrFail();
+        
+        $user = $this->findByEmail($email);
+        if (!$user) {
+            throw new ModelNotFoundException("User not found with email: {$email}");
+        }
+        return $user;
     }
 
     public function getAuthenticatedUser(): ?User

@@ -72,7 +72,7 @@ class ClientManagementController extends Controller
      */
     public function show(Client $client)
     {
-        $client->loadMissing('wallet.configs', 'orders', 'proformas', 'delivery_notes', 'documents');
+        $client->loadMissing('wallet.configs', 'proformas', 'delivery_notes', 'documents');
         return successResponse('Détail client', new ClientResource($client));
     }
 

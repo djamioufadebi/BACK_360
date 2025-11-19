@@ -2,24 +2,27 @@
 
 namespace Modules\ClientManagement\Repositories\Eloquent;
 
-use App\Traits\DynamicFilterable;
-use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Http\Request;
-use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
+use App\Traits\DynamicFilterable;
+use App\Traits\DynamicQueryTrait;
 use Illuminate\Support\Facades\Auth;
-use Illuminate\Validation\UnauthorizedException;
-use Modules\ClientManagement\Entities\Message;
-use Modules\ClientManagement\Repositories\Contracts\MessageRepoInterface;
-use Modules\ClientManagement\Transformers\MessageResource;
 use Modules\HRManagement\Entities\Employee;
+use Modules\ClientManagement\Entities\Client;
+use Modules\ClientManagement\Entities\Message;
+use Illuminate\Validation\UnauthorizedException;
+use Modules\ClientManagement\Entities\ClientMessage;
+use Illuminate\Database\Eloquent\ModelNotFoundException;
+use Modules\ClientManagement\Transformers\MessageResource;
+use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
+use Modules\ClientManagement\Repositories\Contracts\MessageRepoInterface;
 
 class MessageRepository implements MessageRepoInterface
 {
-    use DynamicFilterable;
+    use DynamicQueryTrait;
 
     public function getAll(Request $request)
     {
-        return Message::with(['segment', 'documents', 'creator', 'editor'])->latest()->get();
+        return ClientMessage::with(['segment', 'documents', 'creator', 'editor'])->latest()->get();
     }
 
     public function getEmployeeMessagesSended(Request $request): AnonymousResourceCollection
@@ -38,58 +41,54 @@ class MessageRepository implements MessageRepoInterface
 
         $query = $employee->messages()->getQuery();
 
-        $filter_config = [
-            'filter_text' => [
-                // champs textuels recherchables
-                'champs' => ['subject', 'content'],
-            ],
-            
-            'filter_date_interval' => [
-                [
-                    'champ' => 'message_date',
-                    'start' => 'start_date',
-                    'end'   => 'end_date',
-                ],
-            ],
-        ];
 
-        $messages = $this->applyFiltersAndPaginate($request, $query, $filter_config);
+        $searchable = [
+            'subject',
+            'content',
+            'status',
+            'message_date',
+            'start_date'
+        ];
+        
+        $querySearch = $this->applyDynamicSearch($query, $request, $searchable);
+        $messages = $this->applyDynamicPagination($querySearch, $request, $searchable);
+
 
 
         return MessageResource::collection($messages);
     }
 
 
-    public function create($data): Message
+    public function create($data): ClientMessage
     {
-        return Message::create($data);
+        return ClientMessage::create($data);
     }
 
-    public function findById($id): Message
+    public function findById($id): ClientMessage
     {
-        $message = Message::with(['segment', 'documents', 'creator', 'editor'])->find($id);
+        $message = ClientMessage::with(['segment', 'documents', 'creator', 'editor'])->find($id);
         if (!$message) {
             throw new ModelNotFoundException('Mail non trouvé');
         }
         return $message;
     }
 
-    public function findByUuid($uuid): Message
+    public function findByUuid($uuid): ClientMessage
     {
-        $message = Message::with(['segment', 'documents', 'creator', 'editor'])->where('uuid', $uuid)->first();
+        $message = ClientMessage::with(['segment', 'documents', 'creator', 'editor'])->where('uuid', $uuid)->first();
         if (!$message) {
             throw new ModelNotFoundException('Mail non trouvé');
         }
         return $message;
     }
 
-    public function update(Message $message, $data): Message
+    public function update(ClientMessage $message, $data): ClientMessage
     {
         $message->update($data);
         return $message;
     }
 
-    public function delete(Message $message): bool
+    public function delete(ClientMessage $message): bool
     {
         return $message->delete();
     }

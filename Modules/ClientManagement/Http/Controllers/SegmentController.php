@@ -90,23 +90,14 @@ class SegmentController extends Controller
     /**
      * Changet le statut d'un segment
      *
-     * Ce point de terminaison permet de changer le statut d'un segment.
+     * Ce point de terminaison permet de changer le statut d'un segment. Utilisez true pour activer, false pour désactiver.
      *
      * @authenticated
+     * 
      */
-    public function changeStatus(Request $request, Segment $segment)
+    public function changeStatus(Segment $segment)
     {
-        $validator = Validator::make($request->all(), [
-            'status' => ['required', 'boolean'],
-        ], [
-            'status.required' => 'Le statut est obligatoire.'
-        ]);
-
-        $validator->validate();
-
-        $status = $request->status;
-        $segment = $this->segment_service->changeStatus($segment, $status);
-
+        $segment = $this->segment_service->changeStatus($segment);
         return successResponse('Statut du segment mis à jour avec succès', new SegmentResource($segment));
     }
 }

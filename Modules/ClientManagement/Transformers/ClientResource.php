@@ -37,8 +37,8 @@ class ClientResource extends JsonResource
             //     return $this->wallet->configs;
             // })),
             'proformas' => ProformaResource::collection($this->whenLoaded('proformas')),
-            'orders' => OrderResource::collection($this->whenLoaded('orders')),
-            'delivery_notes' => OrderResource::collection($this->whenLoaded('delivery_notes')),
+            //'orders' => OrderResource::collection($this->whenLoaded('orders')),
+            //'delivery_notes' => OrderResource::collection($this->whenLoaded('delivery_notes')),
             'documents' => DocumentResource::collection($this->whenLoaded('documents')),
             'created_at' => $this->created_at?->format('Y-m-d H:i:s'),
         ];

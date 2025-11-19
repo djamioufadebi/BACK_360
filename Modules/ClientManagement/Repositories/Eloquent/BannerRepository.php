@@ -3,6 +3,7 @@
 namespace Modules\ClientManagement\Repositories\Eloquent;
 
 use App\Traits\DynamicFilterable;
+use App\Traits\DynamicQueryTrait;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
@@ -15,7 +16,7 @@ use Modules\HRManagement\Entities\Employee;
 
 class BannerRepository implements BannerRepoInterface
 {
-    use DynamicFilterable;
+    use DynamicQueryTrait;
 
     public function getAll(Request $request)
     {
@@ -38,18 +39,14 @@ class BannerRepository implements BannerRepoInterface
 
         $query = $employee->appointments()->getQuery();
 
-        $filter_config = [
-            'filter_text' => [
-                // champs textuels recherchables
-                'champs' => ['title'],
-            ],
-            'filter_equals' => [
-                'champs' => ['status'],
-            ],
-            
+        $searchable = [
+            'title',
+            'content',
+            'status'
         ];
-
-        $appointments = $this->applyFiltersAndPaginate($request, $query, $filter_config);
+        
+        $querySearch = $this->applyDynamicSearch($query, $request, $searchable);
+        $appointments = $this->applyDynamicPagination($querySearch, $request, $searchable);
 
 
         return BannerResource::collection($appointments);

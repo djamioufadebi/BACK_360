@@ -3,6 +3,8 @@
 namespace Modules\ClientManagement\Transformers;
 
 use Illuminate\Http\Resources\Json\JsonResource;
+use Modules\ClientManagement\Transformers\ProspectingResource;
+use Modules\HRManagement\Transformers\Employee\EmployeeResource;
 
 class AppointmentResource extends JsonResource
 {
@@ -24,6 +26,9 @@ class AppointmentResource extends JsonResource
             'prospecting' => new ProspectingResource($this->whenLoaded('prospecting')),
             'created_at' => $this->created_at?->format('Y-m-d H:i:s'),
             'updated_at' => $this->updated_at?->format('Y-m-d H:i:s'),
+             'created_by' => new EmployeeResource($this->whenLoaded('creator')),
+            'updated_by' => new EmployeeResource($this->whenLoaded('editor')),
+
         ];
     }
 }

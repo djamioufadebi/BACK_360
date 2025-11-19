@@ -2,8 +2,8 @@
 
 namespace Modules\ClientManagement\Transformers;
 
-use Modules\HRManagement\Transformers\EmployeeResource;
 use Illuminate\Http\Resources\Json\JsonResource;
+use Modules\HRManagement\Transformers\Employee\EmployeeResource;
 
 class ContentResource extends JsonResource
 {

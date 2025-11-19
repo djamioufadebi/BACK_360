@@ -2,10 +2,10 @@
 
 namespace Modules\ClientManagement\Transformers;
 
+use Modules\ClientManagement\Entities\Client;
 use Illuminate\Http\Resources\Json\JsonResource;
 use Modules\AccessManagement\Transformers\UserResource;
-use Modules\ClientManagement\Entities\Client;
-use Modules\ProductManagement\Transformers\DocumentResource;
+use Modules\FileManagement\Transformers\DocumentResource;
 
 class MessageResource extends JsonResource
 {

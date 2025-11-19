@@ -3,6 +3,7 @@
 namespace Modules\ClientManagement\Repositories\Eloquent;
 
 use App\Traits\DynamicFilterable;
+use App\Traits\DynamicQueryTrait;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
@@ -15,7 +16,7 @@ use Modules\HRManagement\Entities\Employee;
 
 class ProspectingRepository implements ProspectingRepoInterface
 {
-    use DynamicFilterable;
+    use DynamicQueryTrait;
 
     public function getAll(Request $request)
     {
@@ -38,25 +39,30 @@ class ProspectingRepository implements ProspectingRepoInterface
 
         $query = $employee->prospectings()->getQuery();
 
-        $filterConfig = [
-            'filter_text' => [
-                // champs textuels recherchables
-                'champs' => ['company_name', 'company_ifu', 'activity_sector'],
-            ],
-            'filter_equals' => [
-                'champs' => ['client_type'],
-            ],
-            'filter_date_interval' => [
-                [
-                    'champ' => 'prospect_date',
-                    'start' => 'start_date',
-                    'end'   => 'end_date',
-                ],
-            ],
+        $searchable = [
+           'prospect_date',
+            'client_type',
+            'company_name',
+            'company_ifu',
+            'company_phone',
+            'company_email',
+            'company_address',
+            'activity_sector',
+            'representative_last_name',
+            'representative_first_name',
+            'representative_phone',
+            'discussed_topics',
+            'conclusion',
+            'follow_up',
+            'follow_up_date',
+            'start_date',
+            'end_date',
+            'created_by',
+            'updated_by',
+            'num_account'
         ];
-
-        $prospecting = $this->applyFiltersAndPaginate($request, $query, $filterConfig, 30);
-
+        $query = $this->applyDynamicSearch($query, $request, $searchable);
+        $prospecting  = $this->applyDynamicPagination($query, $request, $searchable);
 
         return ProspectingResource::collection($prospecting);
     }

@@ -4,6 +4,9 @@ namespace Modules\ClientManagement\Entities;
 
 use App\Traits\HasUuid;
 use Illuminate\Database\Eloquent\Model;
+use Modules\ClientManagement\Entities\Client;
+use Modules\ClientManagement\Entities\Config;
+use Modules\ClientManagement\Entities\WalletMovement;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 
 class Wallet extends Model

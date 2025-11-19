@@ -2,15 +2,15 @@
 
 namespace Modules\ClientManagement\Services;
 
-use App\Exceptions\BusinessRuleException;
-use App\Helpers\FileUploaderHelper;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\DB;
-use Modules\ClientManagement\Entities\Banner;
-use Modules\ClientManagement\Repositories\Eloquent\BannerRepository;
-use Modules\ProductManagement\Services\DocumentService;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\DB;
+use App\Helpers\FileUploaderHelper;
 use Illuminate\Support\Facades\Log;
+use App\Exceptions\BusinessRuleException;
+use Modules\ClientManagement\Entities\Banner;
+use Modules\FileManagement\Services\DocumentService;
+use Modules\ClientManagement\Repositories\Eloquent\BannerRepository;
 
 class BannerService
 {

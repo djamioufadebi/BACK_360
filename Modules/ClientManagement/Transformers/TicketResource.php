@@ -3,11 +3,11 @@
 namespace Modules\ClientManagement\Transformers;
 
 use Illuminate\Http\Resources\Json\JsonResource;
-use Modules\AccessManagement\Transformers\UserResource;
-use Modules\ClientManagement\Enums\TicketPriorities;
 use Modules\ClientManagement\Enums\TicketStatuses;
-use Modules\HRManagement\Transformers\DepartmentResource;
-use Modules\HRManagement\Transformers\EmployeeResource;
+use Modules\ClientManagement\Enums\TicketPriorities;
+use Modules\AccessManagement\Transformers\UserResource;
+use Modules\HRManagement\Transformers\Employee\EmployeeResource;
+use Modules\HRManagement\Transformers\Department\DepartmentResource;
 
 class TicketResource extends JsonResource
 {

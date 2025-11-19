@@ -4,7 +4,7 @@ namespace Modules\ClientManagement\Repositories\Contracts;
 
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
-use Modules\ClientManagement\Entities\Message;
+use Modules\ClientManagement\Entities\ClientMessage;
 
 interface MessageRepoInterface
 {
@@ -12,14 +12,14 @@ interface MessageRepoInterface
 
     public function getEmployeeMessagesSended(Request $request): AnonymousResourceCollection;
 
-    public function create($data): Message;
+    public function create($data): ClientMessage;
 
-    public function findByUUid($uuid): Message;
+    public function findByUUid($uuid): ClientMessage;
 
-    public function findById($id): Message;
+    public function findById($id): ClientMessage;
 
-    public function update(Message $message, $data): Message;
+    public function update(ClientMessage $message, $data): ClientMessage;
 
-    public function delete(Message $message): bool;
+    public function delete(ClientMessage $message): bool;
 
 }

@@ -2,36 +2,34 @@
 
 namespace Modules\ClientManagement\Repositories\Eloquent;
 
-use App\Traits\DynamicFilterable;
-use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Http\Request;
+use App\Traits\DynamicQueryTrait;
 use Modules\ClientManagement\Entities\Segment;
+use Illuminate\Database\Eloquent\ModelNotFoundException;
+use Modules\ClientManagement\Transformers\SegmentResource;
 
 class SegmentRepository
 {
-    use DynamicFilterable;
+    use DynamicQueryTrait;
 
     public function all(Request $request)
     {
         $query = Segment::with(['creator', 'editor'])->orderBy('created_at', 'desc');
+        
 
-        $filter_config = [
-            'filter_text' => [
-                'champs' => ['title', 'description'],
-            ],
-            'filter_equals' => [
-                'champs' => ['status'],
-            ],
-            'filter_date_interval' => [
-                ['champ' => 'created_at', 'start' => 'start_date', 'end' => 'end_date'],
-            ],
+        $searchable = [
+            'title',
+            'description',
+            'status',
+            'created_at',
+            'start_date',
+            'end_date'
         ];
 
-        return $this->applyFiltersAndPaginate(
-            $request,
-            $query,
-            $filter_config
-        );
+        $query = $this->applyDynamicSearch($query, $request, $searchable);
+        $segments  = $this->applyDynamicPagination($query, $request, $searchable);
+
+        return SegmentResource::collection($segments);
     }
 
     public function findByUuid($uuid): Segment

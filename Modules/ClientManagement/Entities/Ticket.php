@@ -6,9 +6,10 @@ use App\Models\User;
 use App\Traits\HasUuid;
 use App\Traits\TrackUser;
 use Illuminate\Database\Eloquent\Model;
-use Illuminate\Database\Eloquent\Factories\HasFactory;
-use Modules\HRManagement\Entities\Department;
 use Modules\HRManagement\Entities\Employee;
+use Modules\ClientManagement\Entities\Client;
+use Modules\HRManagement\Entities\Department;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
 
 class Ticket extends Model
 {

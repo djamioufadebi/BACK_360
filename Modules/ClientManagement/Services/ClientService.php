@@ -13,6 +13,7 @@ use Modules\FileManagement\Services\DocumentService;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Modules\AccessManagement\Repositories\Eloquent\UserRepository;
 use Modules\ClientManagement\Repositories\Eloquent\ClientRepository;
+use Modules\HRManagement\Entities\Employee;
 
 /**
  * ClientService
@@ -70,12 +71,12 @@ class ClientService
 
     private function checkUserExistenceAndType($email, $is_register = false): ?User
     {
-        $existing_user = $this->user_repository->getUserByEmail($email);
+        $existing_user = $this->user_repository->findByEmail($email);
 
         if ($existing_user) {
 
             // L'utilisateur existe déjà et est un employé
-            if ($existing_user->target_type === 'Modules\HRManagement\Entities\Employee') {
+            if ($existing_user->target_type === Employee::class) {
 
                 throw new BusinessRuleException(
                     'Cette adresse mail est déjà utilisée. Veuillez utiliser une autre adresse mail valide.'
@@ -212,11 +213,11 @@ class ClientService
 
     public function deleteClient(Client $client): bool
     {
-        if ($client->orders()->exists()) {
-            throw new BusinessRuleException(
-                'Impossible de supprimer ce client car il a déjà passé au moins une commande.'
-            );
-        }
+        // if ($client->orders()->exists()) {
+        //     throw new BusinessRuleException(
+        //         'Impossible de supprimer ce client car il a déjà passé au moins une commande.'
+        //     );
+        // }
 
         if ($client->wallet) {
             if ($client->wallet->wallet_movements()->exists()) {

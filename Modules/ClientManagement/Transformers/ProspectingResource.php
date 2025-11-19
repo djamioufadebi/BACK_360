@@ -4,7 +4,7 @@ namespace Modules\ClientManagement\Transformers;
 
 use Illuminate\Http\Resources\Json\JsonResource;
 use Modules\ClientManagement\Enums\ProspectingClientTypes;
-use Modules\HRManagement\Transformers\EmployeeResource;
+use Modules\HRManagement\Transformers\Employee\EmployeeResource;
 
 class ProspectingResource extends JsonResource
 {

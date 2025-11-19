@@ -51,8 +51,8 @@ Route::prefix('v1/admin')
         Route::put('appointments/{appointment}/state', [AppointmentController::class, 'setState'])->name('appointment.state');
         Route::apiResource('appointments', AppointmentController::class);
 
-        Route::put('messages/{message}/publish', [MessageController::class, 'publish'])->name('message.publish');
-        Route::apiResource('messages', MessageController::class);
+        Route::put('client_messages/{message}/publish', [MessageController::class, 'publish'])->name('message.publish');
+        Route::apiResource('client_messages', MessageController::class);
 
         Route::get('banners/types', [BannerController::class, 'bannerTypes'])->name('banner.types');
         Route::get('banners/locations', [BannerController::class, 'bannerLocations'])->name('banner.locations');
