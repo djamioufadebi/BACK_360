@@ -64,9 +64,9 @@ class TestimonialRequest extends FormRequest
             'status.required' => 'Le statut de publication est obligatoire.',
             'status.boolean' => 'Le statut doit être une valeur booléenne (vrai ou faux).',
 
-            'picture.image' => 'Le fichier doit être une image.',
-            'picture.mimes' => 'Le format de l\'image doit être JPG, PNG, GIF, ou WebP.',
-            'picture.max' => 'La taille de l\'image ne doit pas dépasser :max kilo-octets.',
+            'image.image' => 'Le fichier doit être une image.',
+            'image.mimes' => 'Le format de l\'image doit être JPG, PNG, GIF, ou WebP.',
+            'image.max' => 'La taille de l\'image ne doit pas dépasser :max kilo-octets.',
         ];
     }
 }
