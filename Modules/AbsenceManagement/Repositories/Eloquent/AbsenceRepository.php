@@ -58,29 +58,131 @@ class AbsenceRepository implements AbsenceInterface
     }
 
 
-    public function my(Request $request): AnonymousResourceCollection
+    public function myAbsence(Request $request): AnonymousResourceCollection
     {
         $empId = Auth::user()?->target?->id;
         $rows = Absence::with(['type', 'attachments', 'replacement', 'manager', 'hr'])
             ->whereIn('status', ['approved_manager', 'approved_hr'])
             ->where('employee_id', $empId)
-            ->orderByDesc('start_date')
-            ->paginate($request->integer('per_page', 15));
+                ->orderByDesc('start_date');
+
+        $searchable = [
+            'status',
+            'start_date',
+            'end_date',
+            'reason',
+            'destination',
+            'employee_id',
+            'type_id',
+            'periods',
+            'business_days',
+            'comment',
+            'contact_phone',
+            'address_during_absence',
+            'metadata',
+            'replacement_id',
+            'requires_replacement',
+            'requested_at',
+            'manager_id',
+            'manager_approved_at',
+            'hr_id',
+            'hr_approved_at',
+            'rejected_by',
+            'rejected_at',
+            'rejected_reason',
+            'canceled_by',
+            'canceled_at',
+        ];
+
+        $query = $this->applyDynamicSearch($rows, $request, $searchable);
+        $rows  = $this->applyDynamicPagination($query, $request, $searchable);
 
         return AbsenceListResource::collection($rows);
     }
 
-    public function team(Request $request): AnonymousResourceCollection
+
+    public function myRequest(Request $request): AnonymousResourceCollection
+    {
+        $empId = Auth::user()?->target?->id;
+        $rows = Absence::with(['type', 'attachments', 'replacement', 'manager', 'hr'])
+            ->where('employee_id', $empId)
+                ->orderByDesc('start_date');
+
+        $searchable = [
+            'status',
+            'start_date',
+            'end_date',
+            'reason',
+            'destination',
+            'employee_id',
+            'type_id',
+            'periods',
+            'business_days',
+            'comment',
+            'contact_phone',
+            'address_during_absence',
+            'metadata',
+            'replacement_id',
+            'requires_replacement',
+            'requested_at',
+            'manager_id',
+            'manager_approved_at',
+            'hr_id',
+            'hr_approved_at',
+            'rejected_by',
+            'rejected_at',
+            'rejected_reason',
+            'canceled_by',
+            'canceled_at',
+        ];
+
+        $query = $this->applyDynamicSearch($rows, $request, $searchable);
+        $rows  = $this->applyDynamicPagination($query, $request, $searchable);
+
+        return AbsenceListResource::collection($rows);
+    }
+
+    public function teamAbsences(Request $request): AnonymousResourceCollection
     {
         $empId = Auth::user()?->target?->id;
         //si la demande est soumise déjà si c'est pas lui qui l'a créé
         $absences = Absence::with(['employee', 'type'])
-             ->whereIn('status', ['approved_manager', 'approved_hr'])
+            ->whereIn('status', ['approved_manager', 'approved_hr'])
             ->whereHas('employee.department', fn($q) => $q->where('responsible_id', $empId))
-            ->orderByDesc('start_date')
-            ->paginate($request->integer('per_page', 15));
+            ->orderByDesc('start_date');
 
-        return AbsenceListResource::collection($absences);
+        $searchable = [
+            'status',
+            'start_date',
+            'end_date',
+            'reason',
+            'destination',
+            'employee_id',
+            'type_id',
+            'periods',
+            'business_days',
+            'comment',
+            'contact_phone',
+            'address_during_absence',
+            'metadata',
+            'replacement_id',
+            'requires_replacement',
+            'requested_at',
+            'manager_id',
+            'manager_approved_at',
+            'hr_id',
+            'hr_approved_at',
+            'rejected_by',
+            'rejected_at',
+            'rejected_reason',
+            'canceled_by',
+            'canceled_at',
+        ];
+
+        $query = $this->applyDynamicSearch($absences, $request, $searchable);
+        $rows  = $this->applyDynamicPagination($query, $request, $searchable);
+
+        return AbsenceListResource::collection($rows);
     }
 
     public function findByUuid(string $uuid): Absence

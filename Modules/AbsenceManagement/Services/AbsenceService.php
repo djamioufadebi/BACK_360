@@ -31,14 +31,19 @@ class AbsenceService
         return $this->absence_repository->all($request);
     }
 
-    public function getMy($request)
+    public function getMyAbsences($request)
     {
-        return $this->absence_repository->my($request);
+        return $this->absence_repository->myAbsence($request);
     }
 
-    public function getTeam($request)
+    public function getMyRequests($request)
     {
-        return $this->absence_repository->team($request);
+        return $this->absence_repository->myRequest($request);
+    }
+
+    public function getTeamAbsences($request)
+    {
+        return $this->absence_repository->teamAbsences($request);
     }
 
 

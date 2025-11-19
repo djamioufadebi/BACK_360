@@ -57,12 +57,28 @@ class AbsenceController extends Controller
      * @queryParam per_page int Nombre par page (défaut: 15). Exemple: 20
      * @queryParam sort_by string Champ de tri (ex: start_date, created_at). Exemple: created_at
      * @queryParam sort_order string Ordre (asc|desc, défaut: desc). Exemple: desc
-     * @response 200 {"success":true,"message":"Liste des mes absences","data":[{...}]}
+     * @response 200 {"success":true,"message":"Liste de mes demandes d'absence","data":[{...}]}
+     */
+    public function myRequests(Request $request)
+    {
+        $rows = $this->absence_service->getMyRequests($request);
+        return successResponse('Liste de mes demandes d\'absence', AbsenceListResource::collection($rows));
+    }
+
+
+    /**
+     * Mes absences (validées et en cours)
+     * @authenticated
+     * @queryParam search string Recherche multi-champs. Exemple: congé
+     * @queryParam per_page int Nombre par page (défaut: 15). Exemple: 20
+     * @queryParam sort_by string Champ de tri (ex: start_date, created_at). Exemple: created_at
+     * @queryParam sort_order string Ordre (asc|desc, défaut: desc). Exemple: desc
+     * @response 200 {"success":true,"message":"Liste de mes absences","data":[{...}]}
      */
     public function myAbsences(Request $request)
     {
-        $rows = $this->absence_service->getMy($request);
-        return successResponse('Liste des mes absences', AbsenceListResource::collection($rows));
+        $rows = $this->absence_service->getMyAbsences($request);
+        return successResponse('Liste de mes absences', AbsenceListResource::collection($rows));
     }
 
     /**
@@ -76,7 +92,7 @@ class AbsenceController extends Controller
      */
     public function teamAbsences(Request $request)
     {
-        $rows = $this->absence_service->getTeam($request);
+        $rows = $this->absence_service->getTeamAbsences($request);
         return successResponse('Liste des absences de mon équipe', AbsenceListResource::collection($rows));
     }
 

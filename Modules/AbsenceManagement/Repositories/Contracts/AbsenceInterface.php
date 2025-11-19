@@ -10,8 +10,8 @@ use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 interface AbsenceInterface
 {
     public function all(Request $request): AnonymousResourceCollection;
-    public function my(Request $request): AnonymousResourceCollection;
-    public function team(Request $request): AnonymousResourceCollection;
+    public function myAbsence(Request $request): AnonymousResourceCollection;
+    public function teamAbsences(Request $request): AnonymousResourceCollection;
 
     public function findByUuid(string $uuid): Absence;
     public function findById(int $id): ?Absence;

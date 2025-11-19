@@ -20,7 +20,9 @@ Route::prefix('v1')->middleware('auth:api')->group(function () {
      // Types
     Route::apiResource('types', AbsenceTypeController::class);
 
-    // Demandes
+    // Mes demandes d’absence
+    Route::get('absences/my-requests',   [AbsenceController::class,'myRequests']);
+    // Mes absences (validées et en cours)
     Route::get('absences/my-absences',   [AbsenceController::class,'myAbsences']);
     Route::get('absences/team-absences', [AbsenceController::class,'teamAbsences']);
 
