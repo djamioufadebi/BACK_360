@@ -38,5 +38,7 @@ Route::prefix('v1')->middleware('auth:api')->group(function () {
     Route::post('absences/{absence}/cancel',        [AbsenceController::class,'cancel']);
     Route::post('absences/{absence}/approve-manager',[AbsenceController::class,'approveManager']);
     Route::post('absences/{absence}/approve-hr',    [AbsenceController::class,'approveHr']);
-    Route::post('absences/{absence}/reject',         [AbsenceController::class,'reject']);
+    Route::post('absences/{absence}/reject',        [AbsenceController::class,'reject']);
+
+    
 });
