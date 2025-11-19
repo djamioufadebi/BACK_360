@@ -3,9 +3,9 @@
 namespace Modules\ClientManagement\Transformers;
 
 use Illuminate\Http\Resources\Json\JsonResource;
-use Modules\InvoiceManagement\Transformers\ProformaResource;
 use Modules\OrderManagement\Transformers\OrderResource;
-use Modules\ProductManagement\Transformers\DocumentResource;
+use Modules\FileManagement\Transformers\DocumentResource;
+use Modules\InvoiceManagement\Transformers\ProformaResource;
 
 class ClientResource extends JsonResource
 {

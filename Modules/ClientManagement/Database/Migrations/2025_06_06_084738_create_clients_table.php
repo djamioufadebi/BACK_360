@@ -39,7 +39,7 @@ return new class extends Migration
         });
 
         // Définir la valeur d'auto-incrémentation à 2
-        DB::statement('ALTER TABLE clients AUTO_INCREMENT = 2');
+        //DB::statement('ALTER TABLE clients AUTO_INCREMENT = 2');
     }
 
     /**

@@ -5,14 +5,14 @@ namespace Modules\ClientManagement\Entities;
 use App\Models\User;
 use App\Traits\HasUuid;
 use App\Traits\TrackUser;
-use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Modules\OrderManagement\Entities\Order;
+use Modules\FileManagement\Entities\Document;
+use Modules\InvoiceManagement\Entities\Proforma;
 use Illuminate\Database\Eloquent\Relations\MorphOne;
 use Modules\InvoiceManagement\Entities\DeliveryNote;
-use Modules\InvoiceManagement\Entities\Proforma;
-use Modules\OrderManagement\Entities\Order;
 use Modules\OrderManagement\Entities\TemporaryCustom;
-use Modules\ProductManagement\Entities\Document;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
 
 /**
  * class Client
@@ -61,7 +61,7 @@ class Client extends Model
         return 'uuid';
     }
 
-    /**
+    /**s
      * Obtenir l'utilisateur associé au client
      *
      * @return MorphOne
@@ -76,10 +76,10 @@ class Client extends Model
         return $this->hasMany(Proforma::class, 'client_id');
     }
 
-    public function orders()
-    {
-        return $this->hasMany(Order::class);
-    }
+    // public function orders()
+    // {
+    //     return $this->hasMany(Order::class);
+    // }
 
     public function delivery_notes()
     {

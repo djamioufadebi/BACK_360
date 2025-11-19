@@ -13,7 +13,7 @@ return new class extends Migration
      */
     public function up()
     {
-        Schema::create('messages', function (Blueprint $table) {
+        Schema::create('client_messages', function (Blueprint $table) {
             $table->id();
             $table->uuid('uuid')->unique();
             $table->timestamp('sent_at')->nullable();
@@ -24,11 +24,11 @@ return new class extends Migration
             $table->unsignedBigInteger('segment_id')->nullable();
             $table->unsignedBigInteger('created_by')->nullable();
             $table->unsignedBigInteger('updated_by')->nullable();
-            $table->timestamps();
 
             $table->foreign('segment_id')->references('id')->on('segments');
             $table->foreign('created_by')->references('id')->on('users');
             $table->foreign('updated_by')->references('id')->on('users');
+            $table->timestamps();
         });
     }
 
@@ -39,6 +39,6 @@ return new class extends Migration
      */
     public function down()
     {
-        Schema::dropIfExists('messages');
+        Schema::dropIfExists('client_messages');
     }
 };

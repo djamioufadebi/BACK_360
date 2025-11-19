@@ -6,13 +6,14 @@ use App\Models\User;
 use App\Traits\HasUuid;
 use App\Traits\TrackUser;
 use Illuminate\Database\Eloquent\Model;
-use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Modules\FileManagement\Entities\Document;
+use Modules\ClientManagement\Entities\Segment;
 use Illuminate\Database\Eloquent\Relations\MorphMany;
-use Modules\ProductManagement\Entities\Document;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
 
-class Message extends Model
+class ClientMessage extends Model
 {
-    use HasFactory, HasUuid, TrackUser;
+     use HasFactory, HasUuid, TrackUser;
 
     protected $fillable = [
         'sent_at',

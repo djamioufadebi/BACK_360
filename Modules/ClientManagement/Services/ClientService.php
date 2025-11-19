@@ -2,17 +2,17 @@
 
 namespace Modules\ClientManagement\Services;
 
-use App\Exceptions\BusinessRuleException;
 use App\Models\User;
-use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Log;
-use Modules\AccessManagement\Repositories\Eloquent\UserRepository;
+use Illuminate\Support\Facades\Hash;
+use App\Exceptions\BusinessRuleException;
 use Modules\ClientManagement\Entities\Client;
+use Modules\FileManagement\Services\DocumentService;
+use Illuminate\Database\Eloquent\ModelNotFoundException;
+use Modules\AccessManagement\Repositories\Eloquent\UserRepository;
 use Modules\ClientManagement\Repositories\Eloquent\ClientRepository;
-use Modules\ProductManagement\Services\DocumentService;
 
 /**
  * ClientService
@@ -242,7 +242,7 @@ class ClientService
         });
     }
 
-    
+
     public function storeClientFromAdminPanel($data): Client
     {
         // On effectue la vérification 

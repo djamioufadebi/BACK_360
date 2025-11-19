@@ -4,6 +4,7 @@ namespace Modules\ClientManagement\Repositories\Eloquent;
 
 use App\Exceptions\BusinessRuleException;
 use App\Traits\DynamicFilterable;
+use App\Traits\DynamicQueryTrait;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Http\Request;
@@ -15,50 +16,66 @@ use Modules\ClientManagement\Transformers\ClientListResource;
 
 class ClientRepository implements ClientRepositoryInterface
 {
-    use DynamicFilterable;
+    use DynamicQueryTrait;
 
     public function getAllClients(Request $request): AnonymousResourceCollection
     {
         $query = Client::query();
 
         // Définir la configuration des filtres
-        $filter_config = [
-            'filter_text' => [
-                'champs' => [
-                    'last_name',
-                    'first_name',
-                    'email',
-                    'phone1',
-                    'phone2',
-                    'address',
-                    'ifu',
-                    'rccm',
-                    'social_reason'
-                ]
-            ],
-            'filter_equals' => [
-                'champs' => [
-                    'country',
-                    'category',
-                    'status',
-                    'type_client'
-                ]
-            ],
-            'filter_relation' => [
-                'wallet' => [
-                    'balance',
-                    'num_account'
-                ],
-            ]
-        ];
+        // $filter_config = [
+        //     'filter_text' => [
+        //         'champs' => [
+        //             'last_name',
+        //             'first_name',
+        //             'email',
+        //             'phone1',
+        //             'phone2',
+        //             'address',
+        //             'ifu',
+        //             'rccm',
+        //             'social_reason'
+        //         ]
+        //     ],
+        //     'filter_equals' => [
+        //         'champs' => [
+        //             'country',
+        //             'category',
+        //             'status',
+        //             'type_client'
+        //         ]
+        //     ],
+        //     'filter_relation' => [
+        //         'wallet' => [
+        //             'balance',
+        //             'num_account'
+        //         ],
+        //     ]
+        // ];
 
         $query->with(['wallet.configs'])->orderBy('created_at', 'desc');
 
-        $clients = $this->applyFiltersAndPaginate(
-            request: $request,
-            query: $query,
-            filterConfig: $filter_config
-        );
+        $searchable = [
+            'status',
+            'last_name',
+            'first_name',
+            'email',
+            'phone1',
+            'phone2',
+            'address',
+            'ifu',
+            'rccm',
+            'social_reason',
+            'country',
+            'category',
+            'status',
+            'type_client',
+            'balance',
+            'num_account'
+        ];
+        $query = $this->applyDynamicSearch($query, $request, $searchable);
+        $clients  = $this->applyDynamicPagination($query, $request, $searchable);
+
 
         return ClientListResource::collection($clients);
     }

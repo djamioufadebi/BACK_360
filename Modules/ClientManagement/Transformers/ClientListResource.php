@@ -3,6 +3,7 @@
 namespace Modules\ClientManagement\Transformers;
 
 use Illuminate\Http\Resources\Json\JsonResource;
+use Modules\ClientManagement\Transformers\WalletResource;
 
 class ClientListResource extends JsonResource
 {

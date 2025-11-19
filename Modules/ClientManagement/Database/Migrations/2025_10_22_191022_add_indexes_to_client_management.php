@@ -21,7 +21,7 @@ return new class extends Migration
         ],
         'segments' => ['uuid','title','status','created_by','created_at'],
         'appointments' => ['uuid','prospecting_id','subject','status','created_by','created_at'],
-        'messages' => ['uuid','object','is_published','segment_id','created_by','created_at'],
+        'client_messages' => ['uuid','object','is_published','segment_id','created_by','created_at'],
         'banners' => ['uuid','title','type','location','status','created_by','created_at'],
         'testimonials' => ['uuid','title','last_name','first_name','enterprise','created_by','created_at'],
         'tickets' => ['uuid','reference','priority','department_id','object','created_by','created_at'],
