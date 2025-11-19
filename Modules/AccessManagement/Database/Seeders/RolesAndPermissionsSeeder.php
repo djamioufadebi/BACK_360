@@ -190,6 +190,67 @@ class RolesAndPermissionsSeeder extends Seeder
 
             // Paramétrage
             ['name' => 'setting', 'label' => 'Accéder au paramétrage'],
+
+            // Gestion du portefeuille client
+            // ['name' => 'view wallets', 'label' => 'Voir les portefeuilles'],
+            // ['name' => 'edit wallets', 'label' => 'Modifier les portefeuilles'],
+
+            // Gestion des tickets
+            ['name' => 'create_tickets', 'label' => 'Créer des tickets'],
+            ['name' => 'edit_tickets', 'label' => 'Modifier des tickets'],
+            ['name' => 'delete_tickets', 'label' => 'Supprimer des tickets'],
+            ['name' => 'treat_tickets', 'label' => 'Traiter les tickets'],
+            ['name' => 'view_tickets', 'label' => 'Voir les tickets'],
+
+            // Gestion des promotions
+            ['name' => 'create_promotions', 'label' => 'Créer des promotions'],
+            ['name' => 'edit_promotions', 'label' => 'Modifier des promotions'],
+            ['name' => 'delete_promotions', 'label' => 'Supprimer des promotions'],
+            ['name' => 'view_promotions', 'label' => 'Voir promotions'],
+
+            // Gestion des rendez-vous
+            ['name' => 'create_appointments', 'label' => 'Créer rendez-vous'],
+            ['name' => 'edit_appointments', 'label' => 'Modifier rendez-vous'],
+            ['name' => 'delete_appointments', 'label' => 'Supprimer rendez-vous'],
+            ['name' => 'view_appointments', 'label' => 'Voir rendez-vous'],
+
+            // Gestion des prospections
+            ['name' => 'edit_prospections', 'label' => 'Editer fiche de prospection'],
+            ['name' => 'view_prospections', 'label' => 'Voir fiche de prospection'],
+            ['name' => 'update_prospections', 'label' => 'Mettre à jour fiche de prospection'],
+            ['name' => 'publish_prospections', 'label' => 'Publier fiche de prospection'],
+            ['name' => 'delete_prospections', 'label' => 'Supprimer fiche de prospection'],
+
+            // Gestion des bannières
+            ['name' => 'edit_banners', 'label' => 'Editer bannière'],
+            ['name' => 'view_banners', 'label' => 'Voir bannière'],
+            ['name' => 'update_banners', 'label' => 'Mettre à jour bannière'],
+            ['name' => 'delete_banners', 'label' => 'Supprimer bannière'],
+
+            // Gestion des témoignages
+            ['name' => 'edit_testimonials', 'label' => 'Editer témoignage'],
+            ['name' => 'view_testimonials', 'label' => 'Voir témoignage'],
+            ['name' => 'update_testimonials', 'label' => 'Mettre à jour témoignage'],
+            ['name' => 'delete_testimonials', 'label' => 'Supprimer témoignage'],
+
+            // Gestion des contenus
+            ['name' => 'edit_contents', 'label' => 'Editer contenu'],
+            ['name' => 'view_contents', 'label' => 'Voir contenu'],
+            ['name' => 'update_contents', 'label' => 'Mettre à jour contenu'],
+            ['name' => 'delete_contents', 'label' => 'Supprimer contenu'],
+
+            // crud segments clients
+            ['name' => 'create_segments_client', 'label' => 'Créer segment client'],
+            ['name' => 'edit_segments_client', 'label' => 'Modifier segment client'],
+            ['name' => 'delete_segments_client', 'label' => 'Supprimer segment client'],
+            ['name' => 'view_segments_client', 'label' => 'Voir segment client'],
+
+            // crud message
+            ['name' => 'create_messages', 'label' => 'Créer message'],
+            ['name' => 'edit_messages', 'label' => 'Modifier message'],
+            ['name' => 'delete_messages', 'label' => 'Supprimer message'],
+            ['name' => 'view_messages', 'label' => 'Voir message'],
+            ['name' => 'publish_messages', 'label' => 'Publier message'],
         ];
 
         try {
