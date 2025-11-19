@@ -30,7 +30,7 @@ class TestimonialRequest extends FormRequest
             'first_name' => 'required|string|min:2|max:40',
             'enterprise' => 'nullable|string|min:2|max:80',
             'status' => 'required|boolean',
-            'image' => 'nullable|mimes:jpeg,png,jpg,gif,webp|max:2048', 
+            'image' => 'nullable|max:2048', 
         ];
 
     }
@@ -64,8 +64,6 @@ class TestimonialRequest extends FormRequest
             'status.required' => 'Le statut de publication est obligatoire.',
             'status.boolean' => 'Le statut doit être une valeur booléenne (vrai ou faux).',
 
-            'image.image' => 'Le fichier doit être une image.',
-            'image.mimes' => 'Le format de l\'image doit être JPG, PNG, GIF, ou WebP.',
             'image.max' => 'La taille de l\'image ne doit pas dépasser :max kilo-octets.',
         ];
     }
