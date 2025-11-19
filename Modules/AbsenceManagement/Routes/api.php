@@ -21,8 +21,8 @@ Route::prefix('v1')->middleware('auth:api')->group(function () {
     Route::apiResource('types', AbsenceTypeController::class);
 
     // Demandes
-    Route::get('absences/my',   [AbsenceController::class,'my']);
-    Route::get('absences/team', [AbsenceController::class,'team']);
+    Route::get('absences/my-absences',   [AbsenceController::class,'myAbsences']);
+    Route::get('absences/team-absences', [AbsenceController::class,'teamAbsences']);
 
     Route::post('absences/calculate-dates', [AbsenceController::class, 'calculateDates']);
 
@@ -32,9 +32,11 @@ Route::prefix('v1')->middleware('auth:api')->group(function () {
     Route::apiResource('absences', AbsenceController::class);
 
     // Actions
+    //rendre actif / inactif une absence
+    Route::put('absences/{absence}/activate',       [AbsenceController::class,'activate']);
     Route::put('absences/{absence}/submit',         [AbsenceController::class,'submit']);
-    Route::post('absences/{absence}/cancel',         [AbsenceController::class,'cancel']);
+    Route::post('absences/{absence}/cancel',        [AbsenceController::class,'cancel']);
     Route::post('absences/{absence}/approve-manager',[AbsenceController::class,'approveManager']);
-    Route::post('absences/{absence}/approve-hr',     [AbsenceController::class,'approveHr']);
+    Route::post('absences/{absence}/approve-hr',    [AbsenceController::class,'approveHr']);
     Route::post('absences/{absence}/reject',         [AbsenceController::class,'reject']);
 });

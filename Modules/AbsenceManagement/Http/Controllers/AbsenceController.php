@@ -59,7 +59,7 @@ class AbsenceController extends Controller
      * @queryParam sort_order string Ordre (asc|desc, défaut: desc). Exemple: desc
      * @response 200 {"success":true,"message":"Liste des mes absences","data":[{...}]}
      */
-    public function my(Request $request)
+    public function myAbsences(Request $request)
     {
         $rows = $this->absence_service->getMy($request);
         return successResponse('Liste des mes absences', AbsenceListResource::collection($rows));
@@ -74,7 +74,7 @@ class AbsenceController extends Controller
      * @queryParam sort_order string Ordre (asc|desc, défaut: desc). Exemple: desc
      * @response 200 {"success":true,"message":"Liste des absences de mon équipe","data":[{...}]}
      */
-    public function team(Request $request)
+    public function teamAbsences(Request $request)
     {
         $rows = $this->absence_service->getTeam($request);
         return successResponse('Liste des absences de mon équipe', AbsenceListResource::collection($rows));
@@ -258,4 +258,23 @@ class AbsenceController extends Controller
         $events = $this->absence_service->getCalendarEventsForCompany();
         return successResponse('Absences pour le calendrier partagé de l\'entreprise', $events);
     }
+
+
+    
+
+
+    /**
+     * Activer une absence (rendre actif)
+     * @authenticated
+     * @urlParam absence string required UUID de la demande. Exemple: f5363d0a-f9e6-4a8d-acc5-f87dc1b4f101
+     * @response 200 {"success":true,"message":"Absence activée","data":{"..."}}
+     * @response 409 {"success":false,"message":"Transition de statut invalide."}
+     */
+    public function activate(Absence $absence)
+    {
+        $row = $this->absence_service->activateAbsence($absence);
+        return successResponse('Absence activée', new AbsenceResource($row));
+    }
+
+
 }

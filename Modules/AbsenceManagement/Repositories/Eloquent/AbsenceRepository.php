@@ -62,6 +62,7 @@ class AbsenceRepository implements AbsenceInterface
     {
         $empId = Auth::user()?->target?->id;
         $rows = Absence::with(['type', 'attachments', 'replacement', 'manager', 'hr'])
+            ->whereIn('status', ['approved_manager', 'approved_hr'])
             ->where('employee_id', $empId)
             ->orderByDesc('start_date')
             ->paginate($request->integer('per_page', 15));
@@ -69,70 +70,12 @@ class AbsenceRepository implements AbsenceInterface
         return AbsenceListResource::collection($rows);
     }
 
-
-
-    // public function team(Request $request): AnonymousResourceCollection
-    // {
-    //     $currentUserId = Auth::id();
-    //     $managerId     = Auth::user()?->target?->id;
-
-    //     //s'il n'est pas reponsable il n'a pas accès à la liste des absences de l'équipe
-    //     if (!$managerId || !$currentUserId) {
-    //         return AbsenceListResource::collection(collect());
-    //     }
-
-    //     $absences = Absence::query()
-    //         ->with([
-    //             'employee', 
-    //             'type',
-    //             'attachments',
-    //             'manager',
-    //             'hr',
-    //         ])
-    //         ->where(function ($query) use ($managerId, $currentUserId) {
-    //             $query->where(function ($q) use ($managerId) {
-    //                 $q->whereHas('employee.department', fn($d) => $d->where('responsible_id', $managerId))
-    //                     ->where('status', '!=', 'draft');
-    //             })
-    //                 ->orWhere(function ($q) use ($currentUserId) {
-    //                     $q->where('created_by', $currentUserId)
-    //                         ->where('status', 'draft');
-    //                 });
-    //         })
-    //         ->when($request->filled('status'), fn($q) => $q->where('status', $request->status))
-    //         ->when($request->filled('search'), function ($q) use ($request) {
-    //             $search = '%' . $request->search . '%';
-    //             $q->whereHas(
-    //                 'employee',
-    //                 fn($e) =>
-    //                 $e->whereRaw("CONCAT(firstname, ' ', lastname) LIKE ?", [$search])
-    //                     ->orWhere('matricule', 'like', $search)
-    //             )
-    //                 ->orWhereHas('type', fn($t) => $t->where('name', 'like', $search));
-    //         })
-    //         ->orderByRaw("
-    //         CASE 
-    //             WHEN created_by = ? AND status = 'draft' THEN 0
-    //             WHEN status = 'pending' THEN 1
-    //             ELSE 2 
-    //         END
-    //     ", [$currentUserId])
-    //         ->orderBy('start_date', 'desc')
-    //         ->orderBy('created_at', 'desc')
-    //         ->paginate($request->integer('per_page', 15));
-
-    //     $absences->appends($request->query());
-
-    //     return AbsenceListResource::collection($absences);
-    // }
-
-
     public function team(Request $request): AnonymousResourceCollection
     {
         $empId = Auth::user()?->target?->id;
         //si la demande est soumise déjà si c'est pas lui qui l'a créé
         $absences = Absence::with(['employee', 'type'])
-            // ->where('status', '!=', 'draft')
+             ->whereIn('status', ['approved_manager', 'approved_hr'])
             ->whereHas('employee.department', fn($q) => $q->where('responsible_id', $empId))
             ->orderByDesc('start_date')
             ->paginate($request->integer('per_page', 15));

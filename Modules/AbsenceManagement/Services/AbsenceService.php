@@ -313,4 +313,22 @@ class AbsenceService
             ->values();
     }
 
+    
+
+    /**
+     * Activer/désactiver une absence
+     * @param Absence $absence
+     * @return Absence
+     */
+    public function activateAbsence(Absence $absence): Absence
+    {
+        if($absence->status === 'active') {
+            $newStatus = 'inactive';
+        } else {
+            $newStatus = 'active';
+        }
+        $absence->update(['status' => $newStatus]);
+        return $absence;
+    }
+
 }
