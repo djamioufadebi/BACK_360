@@ -117,4 +117,18 @@ class AbsenceTypeController extends Controller
         $this->absence_type_service->deleteType($type);
         return successResponse('Type d\'absence supprimé');
     }
+
+    
+    /**
+     * Activer/désactiver un type d'absence
+     * @authenticated
+     * @urlParam type string required UUID du type. Exemple: 550e8400-e29b-41d4-a716-446655440000
+     * @response 200 {"success":true,"message":"Type mis à jour","data":{...}}
+     */
+    public function activate(AbsenceType $type)
+    {
+        $type = $this->absence_type_service->toggleTypeActive($type);
+        return successResponse('Type d\'absence mis à jour', new AbsenceTypeResource($type));
+    }
+    
 }

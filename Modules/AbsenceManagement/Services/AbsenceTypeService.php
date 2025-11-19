@@ -40,4 +40,15 @@ class AbsenceTypeService
         return $this->absence_type_repository->delete($type); 
     }
 
+    public function toggleTypeActive(AbsenceType $type): AbsenceType
+    {
+       if($type->is_active) {
+            $newIsActive = false;
+        } else {
+            $newIsActive = true;
+        }
+        $type->update(['is_active' => $newIsActive]);
+        return $type;
+    }
+
 }

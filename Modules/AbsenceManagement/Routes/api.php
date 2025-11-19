@@ -20,6 +20,8 @@ Route::prefix('v1')->middleware('auth:api')->group(function () {
      // Types
     Route::apiResource('types', AbsenceTypeController::class);
 
+        Route::put('types/{type}/activate',       [AbsenceTypeController::class,'activate']);
+
     // Mes demandes d’absence
     Route::get('absences/my-requests',   [AbsenceController::class,'myRequests']);
     // Mes absences (validées et en cours)
@@ -35,12 +37,13 @@ Route::prefix('v1')->middleware('auth:api')->group(function () {
 
     // Actions
     //rendre actif / inactif une absence
-    Route::put('absences/{absence}/activate',       [AbsenceController::class,'activate']);
+    Route::put('absences/{absence}/activate',             [AbsenceController::class,'activate']);
     Route::put('absences/{absence}/submit',         [AbsenceController::class,'submit']);
     Route::post('absences/{absence}/cancel',        [AbsenceController::class,'cancel']);
     Route::post('absences/{absence}/approve-manager',[AbsenceController::class,'approveManager']);
     Route::post('absences/{absence}/approve-hr',    [AbsenceController::class,'approveHr']);
     Route::post('absences/{absence}/reject',        [AbsenceController::class,'reject']);
+    Route::put('types/{type}/activate',             [AbsenceTypeController::class,'activate']);
 
     
 });
