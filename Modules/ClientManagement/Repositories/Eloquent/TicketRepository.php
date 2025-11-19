@@ -30,8 +30,6 @@ class TicketRepository implements TicketRepoInterface
             throw new UnauthorizedException('Merci de vous authentifier');
         }
 
-        dd($user);
-
         $target = $user->target;
         if (!$target || !$target instanceof Client) {
             throw new ModelNotFoundException('Aucune information trouvée');
