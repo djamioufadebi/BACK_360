@@ -30,7 +30,7 @@ class TestimonialRequest extends FormRequest
             'first_name' => 'required|string|min:2|max:40',
             'enterprise' => 'nullable|string|min:2|max:80',
             'status' => 'required|boolean',
-            'image' => 'nullable|image|mimes:jpeg,png,jpg,gif,webp|max:2048', 
+            'image' => 'nullable|mimes:jpeg,png,jpg,gif,webp|max:2048', 
         ];
 
     }
