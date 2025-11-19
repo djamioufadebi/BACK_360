@@ -2,23 +2,65 @@
 
 namespace Modules\ClientManagement\Repositories\Eloquent;
 
-use Illuminate\Http\Request;
+use App\Exceptions\BusinessRuleException;
+use App\Traits\DynamicFilterable;
 use Illuminate\Database\Eloquent\Collection;
-use Modules\ClientManagement\Entities\Client;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
-use Modules\ClientManagement\Transformers\ClientResource;
-use Modules\ClientManagement\Transformers\ClientListResource;
+use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
+use Illuminate\Support\Facades\Log;
+use Modules\ClientManagement\Entities\Client;
 use Modules\ClientManagement\Repositories\Contracts\ClientRepositoryInterface;
+use Modules\ClientManagement\Transformers\ClientListResource;
 
 class ClientRepository implements ClientRepositoryInterface
 {
+    use DynamicFilterable;
 
     public function getAllClients(Request $request): AnonymousResourceCollection
     {
-        $clients = Client::all();
+        $query = Client::query();
 
-        return ClientResource::collection($clients);
+        // Définir la configuration des filtres
+        $filter_config = [
+            'filter_text' => [
+                'champs' => [
+                    'last_name',
+                    'first_name',
+                    'email',
+                    'phone1',
+                    'phone2',
+                    'address',
+                    'ifu',
+                    'rccm',
+                    'social_reason'
+                ]
+            ],
+            'filter_equals' => [
+                'champs' => [
+                    'country',
+                    'category',
+                    'status',
+                    'type_client'
+                ]
+            ],
+            'filter_relation' => [
+                'wallet' => [
+                    'balance',
+                    'num_account'
+                ],
+            ]
+        ];
+
+        $query->with(['wallet.configs'])->orderBy('created_at', 'desc');
+
+        $clients = $this->applyFiltersAndPaginate(
+            request: $request,
+            query: $query,
+            filterConfig: $filter_config
+        );
+
+        return ClientListResource::collection($clients);
     }
 
 
@@ -87,5 +129,15 @@ class ClientRepository implements ClientRepositoryInterface
         return $client->save();
     }
 
-   
+    public function getClientsBySegment($segment): Collection
+    {
+        if (!isset($segment->clients_concerned) || empty($segment->clients_concerned)) {
+            throw new BusinessRuleException('Le segment doit contenir au moins un client');
+        }
+
+        $client_ids = $segment->clients_concerned;
+
+        // Retourne une collection d'objets Client
+        return Client::whereIn('id', $client_ids)->get();
+    }
 }

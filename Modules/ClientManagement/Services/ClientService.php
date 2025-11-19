@@ -2,23 +2,28 @@
 
 namespace Modules\ClientManagement\Services;
 
+use App\Exceptions\BusinessRuleException;
 use App\Models\User;
+use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
-use App\Exceptions\BusinessRuleException;
-use Modules\ClientManagement\Entities\Client;
-use Modules\FileManagement\Services\DocumentService;
-use Illuminate\Database\Eloquent\ModelNotFoundException;
+use Illuminate\Support\Facades\Log;
 use Modules\AccessManagement\Repositories\Eloquent\UserRepository;
+use Modules\ClientManagement\Entities\Client;
 use Modules\ClientManagement\Repositories\Eloquent\ClientRepository;
+use Modules\ProductManagement\Services\DocumentService;
 
+/**
+ * ClientService
+ */
 class ClientService
 {
     public function __construct(
         protected ClientRepository $client_repository,
         protected UserRepository $user_repository,
-        protected DocumentService $document_service
+        protected DocumentService $document_service,
+        protected WalletService $wallet_service
     ) {}
 
 
@@ -26,6 +31,7 @@ class ClientService
     {
         return $this->client_repository->getAllClients($request);
     }
+
 
     /**
      * Création de client
@@ -35,14 +41,32 @@ class ClientService
      */
     public function storeClient($data): Client
     {
+        // On effectue la vérification 
+        $existing_user = $this->checkUserExistenceAndType($data['email'], true);
 
-        return DB::transaction(function () use ($data) { 
+        return DB::transaction(function () use ($data, $existing_user) {
+            if (!$existing_user) {
+                $client = $this->client_repository->findByEmail($data['email']);
+                if ($client) {
+                    // Cas 5 : Un client existe sans utilisateur associé. On crée le user et on l'attache.
+                    $this->createUserForClient($client, $data);
+                    return $client;
+                }
+            }
 
             $client = $this->client_repository->createClient($data);
- 
+            $this->createUserForClient($client, $data);
+
+            $this->wallet_service->createWallet([
+                'client_id' => $client->id,
+                'balance' => 0,
+                'status' => true,
+            ]);
+
             return $client;
         });
     }
+
 
     private function checkUserExistenceAndType($email, $is_register = false): ?User
     {
@@ -66,6 +90,7 @@ class ClientService
 
         return $existing_user;
     }
+
 
     public function findOrCreateClientForOperations($data): Client
     {
@@ -96,9 +121,32 @@ class ClientService
         return DB::transaction(function () use ($data) {
             // Cas 4 : Le client et l'utilisateur n'existent pas. On crée le client
             $new_client = $this->client_repository->createClient($data);
-      
+            $this->wallet_service->createWallet([
+                'client_id' => $new_client->id,
+                'balance' => 0,
+                'status' => true,
+            ]);
             return $new_client;
         });
+    }
+
+
+    private function createUserForClient(Client $client, array $data): User
+    {
+        $user = $this->user_repository->createUser([
+            'last_name' => $data['last_name'] ?? null,
+            'first_name' => $data['first_name'] ?? null,
+            'email' => $data['email'],
+            'password' => Hash::make($data['password']),
+            'target_id' => $client->id,
+            'target_type' => get_class($client),
+        ]);
+        $user->assignRole('client');
+
+        // Envoi du mail de vérification
+        $user->sendEmailVerificationNotification();
+
+        return $user;
     }
 
     public function setClientType(Client $client, $data)
@@ -194,18 +242,22 @@ class ClientService
         });
     }
 
+    
     public function storeClientFromAdminPanel($data): Client
     {
         // On effectue la vérification 
-        //$this->checkUserExistenceAndType($data['email'], true);
+        $this->checkUserExistenceAndType($data['email'], true);
 
         return DB::transaction(function () use ($data) {
             $client = $this->client_repository->createClient($data);
+
+            $this->wallet_service->createWallet([
+                'client_id' => $client->id,
+                'balance' => 0,
+                'status' => true,
+            ]);
+
             return $client;
         });
-
-        
     }
-
 }
-

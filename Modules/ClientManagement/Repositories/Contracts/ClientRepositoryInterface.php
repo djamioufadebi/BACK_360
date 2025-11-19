@@ -2,10 +2,10 @@
 
 namespace Modules\ClientManagement\Repositories\Contracts;
 
-use Illuminate\Http\Request;
 use Illuminate\Database\Eloquent\Collection;
-use Modules\ClientManagement\Entities\Client;
+use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
+use Modules\ClientManagement\Entities\Client;
 
 interface ClientRepositoryInterface
 {
@@ -26,5 +26,7 @@ interface ClientRepositoryInterface
     public function deleteClient(Client $client): bool;
 
     public function updateType(Client $client, $type): bool;
+
+    public function getClientsBySegment($segment): Collection;
 
 }

@@ -2,8 +2,8 @@
 
 namespace Modules\ClientManagement\Http\Requests;
 
-use Illuminate\Validation\Rule;
 use Illuminate\Foundation\Http\FormRequest;
+
 
 class UpdateClientRequest extends FormRequest
 {
@@ -12,41 +12,24 @@ class UpdateClientRequest extends FormRequest
         return true;
     }
 
-    protected function prepareForValidation()
-    {
-        $this->merge([
-            'status' => filter_var($this->status, FILTER_VALIDATE_BOOLEAN),
-        ]);
-    }
-
     public function rules(): array
     {
-        $client = $this->route('client');
-        return [
-            'last_name' => 'required|string|max:30',
-            'first_name' => 'required|string|max:50',
-            'email' => [
-                'sometimes',
-                'required',
-                'string',
-                'email',
-                'max:100',
-                Rule::unique('clients', 'email')->ignore($client->id),
-            ],
-            'phone1' => 'required|string|max:20',
-            'phone2' => 'nullable|string|max:20',
-            'address' => 'nullable|string|max:255',
-            'type_client' => ['required', Rule::in(['STANDARD', 'PARTNER'])],
-            'ifu' => 'nullable|string|max:20',
-            'rccm' => 'nullable|string|max:25',
-            'country' => 'nullable|string|max:5',
-            'social_reason' => 'nullable|string|max:50',
-            'logo' => 'nullable|image|mimes:jpeg,png,jpg,gif,svg|max:2048',
-            'category' => 'required|string',
-            'status' => 'nullable|boolean'
+        $rules = [
+            'last_name' => 'required|string|min:3|max:50',
+            'first_name' => 'required|string|min:3|max:50',
+            'phone1' => 'required|min:10|max:20',
+            'phone2' => 'nullable|min:10|max:20',
+            'address' => 'string|max:255',
+            'ifu' => 'nullable|string|min:13|max:20',
+            'rccm' => 'nullable|string|min:13|max:25',
+            'country' => 'nullable|string|min:2|max:5',
+            'social_reason' => 'nullable|string',
         ];
+
+        return $rules;
     }
 
+  
     public function messages(): array
     {
         return [
@@ -67,7 +50,9 @@ class UpdateClientRequest extends FormRequest
             'email.email' => 'L\'adresse mail doit être valide.',
             'email.unique' => 'L\'adresse mail est déjà utilisée.',
             'type_client.required' => 'Le type de client obligatoire.',
-            'category.required' => 'Précisez si le client est une personne physique ou une personne morale'
+            'password.required' => 'Le mot de passe est obligatoire.',
+            'password.regex' => 'Veuillez utiliser un mot de passe fort (8 Caractères au moins, Chiffres, Majuscules, Minuscules, Caractères spéciaux comme @-!-#).',
+
         ];
     }
 }

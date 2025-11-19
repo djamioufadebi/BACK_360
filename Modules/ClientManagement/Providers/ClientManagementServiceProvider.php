@@ -3,17 +3,36 @@
 namespace Modules\ClientManagement\Providers;
 
 use Illuminate\Support\ServiceProvider;
-use Illuminate\Database\Eloquent\Factory;
+use Modules\ClientManagement\Repositories\Contracts\AppointmentRepoInterface;
+use Modules\ClientManagement\Repositories\Contracts\BannerRepoInterface;
+use Modules\ClientManagement\Repositories\Contracts\ClientRepositoryInterface;
+use Modules\ClientManagement\Repositories\Contracts\ConfigRepoInterface;
+use Modules\ClientManagement\Repositories\Contracts\MessageRepoInterface;
+use Modules\ClientManagement\Repositories\Contracts\ProspectingRepoInterface;
+use Modules\ClientManagement\Repositories\Contracts\TestimonialRepoInterface;
+use Modules\ClientManagement\Repositories\Contracts\TicketRepoInterface;
+use Modules\ClientManagement\Repositories\Contracts\WalletMovementRepoInterface;
+use Modules\ClientManagement\Repositories\Contracts\WalletRepositoryInterface;
+use Modules\ClientManagement\Repositories\Eloquent\AppointmentRepository;
+use Modules\ClientManagement\Repositories\Eloquent\BannerRepository;
+use Modules\ClientManagement\Repositories\Eloquent\ClientRepository;
+use Modules\ClientManagement\Repositories\Eloquent\ConfigRepository;
+use Modules\ClientManagement\Repositories\Eloquent\MessageRepository;
+use Modules\ClientManagement\Repositories\Eloquent\ProspectingRepository;
+use Modules\ClientManagement\Repositories\Eloquent\TestimonialRepository;
+use Modules\ClientManagement\Repositories\Eloquent\TicketRepository;
+use Modules\ClientManagement\Repositories\Eloquent\WalletMovementRepository;
+use Modules\ClientManagement\Repositories\Eloquent\WalletRepository;
 
 class ClientManagementServiceProvider extends ServiceProvider
 {
     /**
-     * @var string $moduleName
+     * @var string
      */
     protected $moduleName = 'ClientManagement';
 
     /**
-     * @var string $moduleNameLower
+     * @var string
      */
     protected $moduleNameLower = 'clientmanagement';
 
@@ -38,6 +57,17 @@ class ClientManagementServiceProvider extends ServiceProvider
     public function register()
     {
         $this->app->register(RouteServiceProvider::class);
+        $this->app->bind(ClientRepositoryInterface::class, ClientRepository::class);
+        $this->app->bind(ProspectingRepoInterface::class, ProspectingRepository::class);
+        $this->app->bind(WalletRepositoryInterface::class, WalletRepository::class);
+        $this->app->bind(ConfigRepoInterface::class, ConfigRepository::class);
+        $this->app->bind(WalletMovementRepoInterface::class, WalletMovementRepository::class);
+        $this->app->bind(AppointmentRepoInterface::class, AppointmentRepository::class);
+        $this->app->bind(MessageRepoInterface::class, MessageRepository::class);
+        $this->app->bind(BannerRepoInterface::class, BannerRepository::class);
+        $this->app->bind(TestimonialRepoInterface::class, TestimonialRepository::class);
+        $this->app->bind(TicketRepoInterface::class, TicketRepository::class);
+
     }
 
     /**
@@ -48,7 +78,7 @@ class ClientManagementServiceProvider extends ServiceProvider
     protected function registerConfig()
     {
         $this->publishes([
-            module_path($this->moduleName, 'Config/config.php') => config_path($this->moduleNameLower . '.php'),
+            module_path($this->moduleName, 'Config/config.php') => config_path($this->moduleNameLower.'.php'),
         ], 'config');
         $this->mergeConfigFrom(
             module_path($this->moduleName, 'Config/config.php'), $this->moduleNameLower
@@ -62,13 +92,13 @@ class ClientManagementServiceProvider extends ServiceProvider
      */
     public function registerViews()
     {
-        $viewPath = resource_path('views/modules/' . $this->moduleNameLower);
+        $viewPath = resource_path('views/modules/'.$this->moduleNameLower);
 
         $sourcePath = module_path($this->moduleName, 'Resources/views');
 
         $this->publishes([
-            $sourcePath => $viewPath
-        ], ['views', $this->moduleNameLower . '-module-views']);
+            $sourcePath => $viewPath,
+        ], ['views', $this->moduleNameLower.'-module-views']);
 
         $this->loadViewsFrom(array_merge($this->getPublishableViewPaths(), [$sourcePath]), $this->moduleNameLower);
     }
@@ -80,7 +110,7 @@ class ClientManagementServiceProvider extends ServiceProvider
      */
     public function registerTranslations()
     {
-        $langPath = resource_path('lang/modules/' . $this->moduleNameLower);
+        $langPath = resource_path('lang/modules/'.$this->moduleNameLower);
 
         if (is_dir($langPath)) {
             $this->loadTranslationsFrom($langPath, $this->moduleNameLower);
@@ -105,10 +135,11 @@ class ClientManagementServiceProvider extends ServiceProvider
     {
         $paths = [];
         foreach (\Config::get('view.paths') as $path) {
-            if (is_dir($path . '/modules/' . $this->moduleNameLower)) {
-                $paths[] = $path . '/modules/' . $this->moduleNameLower;
+            if (is_dir($path.'/modules/'.$this->moduleNameLower)) {
+                $paths[] = $path.'/modules/'.$this->moduleNameLower;
             }
         }
+
         return $paths;
     }
 }

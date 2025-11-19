@@ -7,11 +7,11 @@
     "FileManagement": true,
     "InvoiceManagement": true,
     "ProductManagement": true,
-    "ClientManagement": true,
     "ArchivingManagement": true,
     "TaskManagement": true,
     "DashboardManagement": true,
     "Audit": true,
     "AbsenceManagement": true,
-    "FleetAndAssetManagement": true
+    "FleetAndAssetManagement": true,
+    "ClientManagement": true
 }
