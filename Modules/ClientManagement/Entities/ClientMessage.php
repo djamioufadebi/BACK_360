@@ -50,6 +50,11 @@ class ClientMessage extends Model
         return $this->morphMany(Document::class, 'target');
     }
 
+    public function document(): MorphMany
+    {
+        return $this->documents();
+    }
+
     public function getRouteKeyName(): string
     {
         return 'uuid';

@@ -2,15 +2,16 @@
 
 namespace Modules\ClientManagement\Http\Controllers;
 
-use Illuminate\Contracts\Support\Renderable;
 use Illuminate\Http\Request;
 use Illuminate\Routing\Controller;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Contracts\Support\Renderable;
 use Modules\ClientManagement\Entities\Message;
-use Modules\ClientManagement\Http\Requests\MessageRequest;
-use Modules\ClientManagement\Http\Requests\UpdateMessageRequest;
+use Modules\ClientManagement\Entities\ClientMessage;
 use Modules\ClientManagement\Services\MessageService;
+use Modules\ClientManagement\Http\Requests\MessageRequest;
 use Modules\ClientManagement\Transformers\MessageResource;
+use Modules\ClientManagement\Http\Requests\UpdateMessageRequest;
 
 /**
  * @group Gestion des Messages
@@ -43,7 +44,8 @@ class MessageController extends Controller
      */
     public function store(MessageRequest $request)
     {
-        $message = $this->message_service->createMessage($request->validated());
+        $validated = $request->validated();
+        $message = $this->message_service->createMessage($validated);
         return createdResponse('Message enregistré avec succès', new MessageResource($message));
     }
 
@@ -55,7 +57,7 @@ class MessageController extends Controller
      * @authenticated
      *
      */
-    public function show(Message $message)
+    public function show(ClientMessage $message)
     {
         return successResponse('Détail message', new MessageResource($message));
     }
@@ -67,7 +69,7 @@ class MessageController extends Controller
      * Ce point de terminaison permet d'obtenir la mise à jour d'un message.
      *     
      */
-    public function update(UpdateMessageRequest $request, Message $message)
+    public function update(UpdateMessageRequest $request, ClientMessage $message)
     {
         Log::info($request->validated());
         $message = $this->message_service->updateMessage($message, $request->validated());
@@ -81,7 +83,7 @@ class MessageController extends Controller
      *
      * @authenticated
      */
-    public function destroy(Message $message)
+    public function destroy(ClientMessage $message)
     {
         $this->message_service->deleteMessage($message);
         return successResponse('Message supprimé avec succès');
@@ -95,7 +97,7 @@ class MessageController extends Controller
      * @authenticated
      *
      */
-    public function publish(Message $message)
+    public function publish(ClientMessage $message)
     {
         $message = $this->message_service->publishMessage($message);
         return successResponse('Message publié avec succès', new MessageResource($message));
