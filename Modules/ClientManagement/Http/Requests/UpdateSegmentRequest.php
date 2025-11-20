@@ -2,9 +2,9 @@
 
 namespace Modules\ClientManagement\Http\Requests;
 
-use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
-use Modules\ClientManagement\Entities\Client;
+use Illuminate\Foundation\Http\FormRequest;
+use Modules\MailManagement\Entities\Contact;
 
 class UpdateSegmentRequest extends FormRequest
 {
@@ -16,7 +16,7 @@ class UpdateSegmentRequest extends FormRequest
     protected function prepareForValidation()
     {
         if ($this->has('clients') && is_array($this->clients)) {
-            $clients = Client::whereIn('uuid', $this->clients)
+            $clients = Contact::whereIn('uuid', $this->clients)
                                    ->pluck('id')
                                    ->toArray();
 
@@ -39,7 +39,7 @@ class UpdateSegmentRequest extends FormRequest
             ],
             'description'       => ['nullable', 'string'],
             'clients' => ['required', 'array'],
-            'clients.*' => ['required', 'numeric', 'exists:clients,id'],
+            'clients.*' => ['required', 'numeric', 'exists:contacts,id'],
         ];
     }
 

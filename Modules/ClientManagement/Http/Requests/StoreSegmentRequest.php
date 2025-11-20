@@ -3,7 +3,7 @@
 namespace Modules\ClientManagement\Http\Requests;
 
 use Illuminate\Foundation\Http\FormRequest;
-use Modules\ClientManagement\Entities\Client;
+use Modules\MailManagement\Entities\Contact;
 
 class StoreSegmentRequest extends FormRequest
 {
@@ -15,7 +15,7 @@ class StoreSegmentRequest extends FormRequest
     protected function prepareForValidation()
     {
         if ($this->has('clients') && is_array($this->clients)) {
-            $clients = Client::whereIn('uuid', $this->clients)
+            $clients = Contact::whereIn('uuid', $this->clients)
                                    ->pluck('id')
                                    ->toArray();
 
@@ -31,7 +31,7 @@ class StoreSegmentRequest extends FormRequest
             'title'             => ['required', 'string', 'max:200', 'unique:segments,title'],
             'description'       => ['nullable', 'string'],
             'clients' => ['required', 'array'],
-            'clients.*' => ['required', 'numeric', 'exists:clients,id'],
+            'clients.*' => ['required', 'numeric', 'exists:contacts,id'],
         ];
     }
 
