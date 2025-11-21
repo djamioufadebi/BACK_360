@@ -40,38 +40,16 @@ return new class extends Migration
             // Statut
             $table->string('status')->default('available');
             $table->boolean('is_active')->default(true);
-
-            // Audit
             $table->unsignedBigInteger('created_by')->nullable();
             $table->unsignedBigInteger('updated_by')->nullable();
-
             $table->timestamps();
-
             // Lié au type d’équipement
-            $table->foreign('equipment_type_id')
-                ->references('id')
-                ->on('equipment_types');
-
-            // Site actuel
-            $table->foreign('current_site_id')
-                ->references('id')
-                ->on('sites');
-
-            // Responsable actuel
-            $table->foreign('current_holder_id')
-                ->references('id')
-                ->on('employees');
-
+            $table->foreign('equipment_type_id')->references('id')->on('equipment_types');
+            $table->foreign('current_site_id')->references('id')->on('sites');
+            $table->foreign('current_holder_id')->references('id')->on('employees');
             // Audit user
-            $table->foreign('created_by')
-                ->references('id')
-                ->on('users');
-
-            $table->foreign('updated_by')
-                ->references('id')
-                ->on('users');
-            
-
+            $table->foreign('created_by')->references('id')->on('users');
+            $table->foreign('updated_by')->references('id')->on('users');
         });
     }
 

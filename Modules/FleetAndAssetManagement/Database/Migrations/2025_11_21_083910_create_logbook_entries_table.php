@@ -29,6 +29,8 @@ return new class extends Migration
             $table->decimal('fuel_added_liters', 8, 2)->nullable();
             $table->decimal('fuel_price_per_liter', 8, 2)->nullable();
             $table->decimal('fuel_cost', 10, 2)->nullable();
+            //metadata
+            $table->json('metadata')->nullable();
             $table->text('observations')->nullable();
             $table->boolean('anomaly_reported')->default(false);
             $table->longText('signature')->nullable();

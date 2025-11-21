@@ -18,7 +18,8 @@ return new class extends Migration
             $table->uuid('uuid')->unique();
             $table->string('code')->nullable()->index();
             $table->string('name');
-            $table->string('type')->default('site'); // site/warehouse/workshop
+            // site/warehouse/workshop
+            $table->string('type')->default('site'); 
             $table->text('address')->nullable();
             $table->string('city')->nullable();
             $table->decimal('latitude', 10, 7)->nullable();
@@ -28,6 +29,10 @@ return new class extends Migration
             $table->string('status')->default('active');
             $table->unsignedBigInteger('manager_id')->nullable();
             $table->unsignedBigInteger('created_by')->nullable();
+            $table->unsignedBigInteger('updated_by')->nullable();
+            $table->foreign('manager_id')->references('id')->on('employees');
+            $table->foreign('created_by')->references('id')->on('users');
+            $table->foreign('updated_by')->references('id')->on('users');
             $table->timestamps();
         });
     }

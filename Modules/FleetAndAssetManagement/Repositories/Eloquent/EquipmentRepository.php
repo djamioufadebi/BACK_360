@@ -15,9 +15,9 @@ class EquipmentRepository implements EquipmentRepositoryInterface
 
     use DynamicQueryTrait;
 
-   public function all(Request $request): AnonymousResourceCollection
+    public function all(Request $request): AnonymousResourceCollection
     {
-        $query = Equipment::with(['type','currentSite','currentDriver']);
+        $query = Equipment::with(['type', 'currentSite', 'currentDriver']);
 
         $searchable = ['name', 'brand', 'model', 'plate_number'];
 
@@ -30,12 +30,12 @@ class EquipmentRepository implements EquipmentRepositoryInterface
 
     public function findById(int $id): ?Equipment
     {
-        return Equipment::with(['type','assignments','documents'])->find($id);
+        return Equipment::with(['type', 'assignments', 'documents'])->find($id);
     }
 
     public function findByUuid(string $uuid): ?Equipment
     {
-        return Equipment::with(['type','assignments','documents'])->where('uuid',$uuid)->first();
+        return Equipment::with(['type', 'assignments', 'documents'])->where('uuid', $uuid)->first();
     }
 
     public function create(array $data): Equipment
@@ -53,4 +53,6 @@ class EquipmentRepository implements EquipmentRepositoryInterface
     {
         return (bool) $equipment->delete();
     }
+
+    
 }
