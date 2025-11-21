@@ -35,10 +35,11 @@ class EquipmentTypeController extends Controller
     *
     * @authenticated
     */
-   public function show(EquipmentType $equipment)
+   public function show(EquipmentType $equipment_type)
    {
-    $equipment = $this->equipment_service->findById($equipment->id);
-    $equipment->loadMissing(['type','assignments','documents']);
+
+    $equipment = $this->equipment_service->findById($equipment_type->id);
+    $equipment->loadMissing(['equipments','creator','editor']);
       return successResponse('Détail du type d\'equipement', new EquipmentTypeResource($equipment));
    }
 
@@ -56,7 +57,7 @@ class EquipmentTypeController extends Controller
    public function store(StoreEquipmentTypeRequest $request)
    {
       $equipment = $this->equipment_service->createEquipmentType($request->validated());
-      $equipment->loadMissing(['type','assignments','documents']);
+      $equipment->loadMissing(['equipments','creator','editor']);
       return successResponse('Type d\'equipement enregistré avec succès', new EquipmentTypeResource($equipment));
    }
 
@@ -71,10 +72,10 @@ class EquipmentTypeController extends Controller
     * @bodyParam characteristic json|array nullable Les caractéristiques du type d'équipement.
     * @bodyParam is_active boolean nullable L'état actif du type d'équipement.
     */
-   public function update(UpdateEquipmentTypeRequest $request, EquipmentType $equipment)
+   public function update(UpdateEquipmentTypeRequest $request, EquipmentType $equipment_type)
    {
-      $equipment= $this->equipment_service->updateEquipmentType($equipment, $request->validated());
-      $equipment->loadMissing(['type','assignments','documents']);
+      $equipment= $this->equipment_service->updateEquipmentType($equipment_type, $request->validated());
+      $equipment->loadMissing(['equipments','creator','editor']);
       return successResponse('Type d\'equipement mis à jour avec succès', new EquipmentTypeResource($equipment));
    }
 
@@ -85,9 +86,9 @@ class EquipmentTypeController extends Controller
     *
     * @authenticated
     */
-   public function destroy(EquipmentType $equipment)
+   public function destroy(EquipmentType $equipment_type)
    {
-      $equipment= $this->equipment_service->deleteEquipmentType($equipment);
+      $equipment= $this->equipment_service->deleteEquipmentType($equipment_type);
       return successResponse('Type d\'equipement supprimé avec succès');
    }
 }

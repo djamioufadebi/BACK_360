@@ -14,10 +14,10 @@ class StoreEquipmentTypeRequest extends FormRequest
     public function rules(): array
     {
         return [
-             'name'=>'required|unique:equipment_types,name|max:255',
-             'description'=>'nullable|string|max:255',
-             'characteristic'=>'nullable',
-             'is_active'=>'nullable|boolean',
+            'name' => 'required|string|max:255|unique:equipment_types,name',
+            'description' => 'nullable|string|max:1000',
+            'characteristic' => 'nullable',
+            'is_active' => 'nullable|boolean',
         ];
     }
 
@@ -25,9 +25,7 @@ class StoreEquipmentTypeRequest extends FormRequest
     {
         return [
             'name.required' => 'Le nom est obligatoire.',
-            'name.unique' => 'Ce nom est deja utilisé.',
-            'description.max' => 'La description ne peut pas contenir plus de 255 caractères.',
-            'characteristic.max' => 'Les caractéristiques ne peuvent pas contenir plus de 255 caractères.',
+            'name.unique' => 'Ce nom est déjà utilisé.',
         ];
     }
 }

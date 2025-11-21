@@ -4,6 +4,7 @@ namespace Modules\FleetAndAssetManagement\Repositories\Eloquent;
 
 use Illuminate\Http\Request;
 use App\Traits\DynamicQueryTrait;
+use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Modules\FleetAndAssetManagement\Entities\EquipmentType;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Modules\FleetAndAssetManagement\Transformers\EquipmentTypeResource;
@@ -15,7 +16,7 @@ class EquipmentTypeRepository implements EquipmentTypeRepositoryInterface
 
    public function all(Request $request): AnonymousResourceCollection
     {
-        $query = EquipmentType::with(['type','equipments','creator','editor']);
+        $query = EquipmentType::with(['equipments','creator','editor']);
 
         $searchable = ['name', 'description','characteristic','is_active'];
 
@@ -28,12 +29,20 @@ class EquipmentTypeRepository implements EquipmentTypeRepositoryInterface
 
     public function findById(int $id): ?EquipmentType
     {
-        return EquipmentType::with(['type','equipments','creator','editor'])->find($id);
+        $equipmentType = EquipmentType::with(['equipments','creator','editor'])->find($id);
+        if(!$equipmentType){
+            throw new ModelNotFoundException('Type d\'équipement non trouvé');
+        }
+        return $equipmentType;
     }
 
     public function findByUuid(string $uuid): ?EquipmentType
     {
-        return EquipmentType::with(['type','equipments','creator','editor'])->where('uuid',$uuid)->first();
+        $equipmentType = EquipmentType::with(['equipments','creator','editor'])->where('uuid',$uuid)->first();
+        if(!$equipmentType){
+            throw new ModelNotFoundException('Type d\'équipement non trouvé');
+        }
+        return $equipmentType;
     }
 
     public function create(array $data): EquipmentType

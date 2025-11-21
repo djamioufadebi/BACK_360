@@ -22,7 +22,7 @@ class EquipmentTypeResource extends JsonResource
             'description' => $this->description,
             'characteristic' => $this->characteristic,
             'is_active' => $this->is_active,
-            'equipments' => $this->whenLoaded('equipments', fn () => EquipmentResource::make($this->whenLoaded('equipments'))),
+            'equipments' => EquipmentResource::collection($this->whenLoaded('equipments')),
             'created_at' => $this->created_at?->format('Y-m-d H:i:s'),
             'updated_at' => $this->updated_at?->format('Y-m-d H:i:s'),
             'created_by' => new UserResource($this->whenLoaded('creator')),

@@ -52,11 +52,6 @@ return new class extends Migration
                 ->references('id')
                 ->on('equipment_types');
 
-            // Localisation physique
-            // $table->foreign('location_id')
-            //     ->references('id')
-            //     ->on('locations');
-
             // Site actuel
             $table->foreign('current_site_id')
                 ->references('id')

@@ -19,6 +19,8 @@ class Equipment extends Model
 {
     use HasFactory, HasUuid, TrackUser;
 
+    protected $table = 'equipments';
+
     protected $fillable = [
         'equipment_type_id',
         'location_id',
@@ -54,7 +56,7 @@ class Equipment extends Model
         return 'uuid'; 
     }
 
-    public function type()
+    public function equipmentType()
     { 
         return $this->belongsTo(EquipmentType::class,'equipment_type_id'); 
     }
@@ -106,11 +108,6 @@ class Equipment extends Model
     {
         return $this->morphMany(Document::class, 'target');
     }
-
-    // public function documents()
-    // { 
-    //     return $this->morphMany(Document::class, 'target'); 
-    // }
 
 
 }
