@@ -3,6 +3,9 @@
 namespace Modules\FleetAndAssetManagement\Http\Requests;
 
 use Illuminate\Foundation\Http\FormRequest;
+use Modules\HRManagement\Entities\Employee;
+use Modules\FleetAndAssetManagement\Entities\Site;
+use Modules\FleetAndAssetManagement\Entities\EquipmentType;
 
 class StoreEquipmentRequest extends FormRequest
 {
@@ -11,10 +14,46 @@ class StoreEquipmentRequest extends FormRequest
         return true;
     }
 
+    public function prepareForValidation(): void
+    {
+        if ($this->filled('equipment_type_uuid')) {
+            $type = EquipmentType::where('uuid', $this->input('equipment_type_uuid'))->first();
+            $this->merge(['equipment_type_id' => $type?->id]);
+        }
+
+        if ($this->filled('current_site_uuid')) {
+            $site = Site::where('uuid', $this->input('current_site_uuid'))->first();
+            $this->merge(['current_site_id' => $site?->id]);
+        }
+
+        if ($this->filled('current_holder_uuid')) {
+            $holder = Employee::where('uuid', $this->input('current_holder_uuid'))->first();
+            $this->merge(['current_holder_id' => $holder?->id]);
+        }
+    }
     public function rules(): array
     {
         return [
-            // Ajoute tes règles ici
+            'equipment_type_id' => 'required|exists:equipment_types,id',
+            'current_site_id' => 'nullable|exists:sites,id',
+            'current_holder_id' => 'nullable|exists:employees,id',
+            'name' => 'required|unique:equipments,name|max:255',
+            'brand' => 'nullable',
+            'model' => 'nullable',
+            'serial_number' => 'nullable',
+            'status' => 'nullable',
+            'characteristic' => 'nullable',
+            'metadata' => 'nullable',
+            'is_active' => 'nullable',
+        ];
+    }
+
+    public function messages(): array
+    {
+        return [
+            'equipment_type_id.required' => 'Le type d’équipement est obligatoire.',
+            'name.required' => 'Le nom est obligatoire.',
+            'name.unique' => 'Un équipement avec ce nom existe déjà.',
         ];
     }
 }

@@ -5,6 +5,7 @@ namespace Modules\FleetAndAssetManagement\Transformers;
 use Illuminate\Http\Resources\Json\JsonResource;
 use Modules\AccessManagement\Transformers\UserResource;
 use Modules\FileManagement\Transformers\DocumentResource;
+use Modules\FleetAndAssetManagement\Transformers\EquipmentMovementResource;
 
 class EquipmentResource extends JsonResource
 {
@@ -23,27 +24,52 @@ class EquipmentResource extends JsonResource
             'brand' => $this->brand,
             'model' => $this->model,
             'serial_number' => $this->serial_number,
-            'registration_number' => $this->registration_number,
             'status' => $this->status,
-            'type' => $this->whenLoaded('type', function()
-                { 
-                    return [
-                        'uuid'=>$this->type->uuid,
-                        'name'=>$this->type->name]; 
-                }),
-            'location' => $this->whenLoaded('location', function()
-                { 
-                    return ['id'=>$this->location->id,
-                    'name'=>$this->location->name]; 
-                }),
-            'hours_counter' => $this->hours_counter,
-            'odometer' => $this->odometer,
-            'metadata' => $this->metadata,
-            'is_active' => (bool)$this->is_active,
-            'documents' => DocumentResource::collection($this->whenLoaded('documents')),
-            'created_by' => new UserResource($this->whenLoaded('creator')),
+            'is_active' => $this->is_active,
+
+            'equipment_type' => $this->whenLoaded('equipmentType', function () {
+                return [
+                    'uuid' => $this->equipmentType->uuid,
+                    'name' => $this->equipmentType->name,
+                    'description' => $this->equipmentType->description,
+                    'characteristic_schema' => $this->equipmentType->characteristic,  // structure du type
+                ];
+            }),
+            'characteristic' => $this->characteristic ?? [],
+            'metadata' => $this->metadata ?? [],
+
+            'current_site' => $this->whenLoaded('location', function () {
+                return [
+                    'uuid' => $this->location->uuid ?? null,
+                    'name' => $this->location->name ?? null,
+                ];
+            }),
+
+            'current_holder' => $this->whenLoaded('currentHolder', function () {
+                return [
+                    'uuid' => $this->currentHolder->uuid ?? null,
+                    'first_name' => $this->currentHolder->first_name ?? null,
+                    'last_name' => $this->currentHolder->last_name ?? null,
+                ];
+            }),
+            'logbook_entries' => LogbookEntryResource::collection($this->whenLoaded('logbookEntries')),
+            'anomalies' => AnomalyResource::collection($this->whenLoaded('anomalies')),
+            'assignments' => EquipmentAssignmentResource::collection($this->whenLoaded('assignments')),
+            'maintenance_plans' => MaintenancePlanResource::collection($this->whenLoaded('maintenancePlans')),
+            'movements' => EquipmentMovementResource::collection($this->whenLoaded('movements')),
+            'maintenance_jobs' => MaintenanceJobResource::collection($this->whenLoaded('maintenanceJobs')),
+            'documents' => $this->document ? $this->document->transform(function ($doc) {
+                return [
+                    'id' => $doc->id,
+                    'type' => $doc->type,
+                    'file' => $doc->file,
+                    'title' => $doc->title,
+                ];
+            }) : [],
             'created_at' => $this->created_at?->format('Y-m-d H:i:s'),
             'updated_at' => $this->updated_at?->format('Y-m-d H:i:s'),
+            'created_by' => new UserResource($this->whenLoaded('creator')),
+            'updated_by' => new UserResource($this->whenLoaded('editor')),
 
         ];
     }

@@ -18,7 +18,6 @@ return new class extends Migration
             $table->uuid('uuid')->unique();
             // Relations
             $table->unsignedBigInteger('equipment_type_id')->nullable();
-            // $table->unsignedBigInteger('location_id')->nullable();
             $table->unsignedBigInteger('current_site_id')->nullable();
             $table->unsignedBigInteger('current_holder_id')->nullable();
 

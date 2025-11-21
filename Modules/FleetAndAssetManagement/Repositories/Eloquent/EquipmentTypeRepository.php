@@ -20,6 +20,8 @@ class EquipmentTypeRepository implements EquipmentTypeRepositoryInterface
 
         $searchable = ['name', 'description','characteristic','is_active'];
 
+        $query->orderByDesc('created_at');
+
         $q = $this->applyDynamicSearch($query, $request, $searchable);
 
         $equipments = $this->applyDynamicPagination($q, $request, $searchable);

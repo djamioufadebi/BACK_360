@@ -23,7 +23,7 @@ class Equipment extends Model
 
     protected $fillable = [
         'equipment_type_id',
-        'location_id',
+        'current_site_id',
         'current_holder_id',
         'name',
         'brand',
@@ -31,10 +31,7 @@ class Equipment extends Model
         'serial_number',
         'registration_number',
         'status',
-        'purchase_date',
-        'warranty_until',
-        'hours_counter',
-        'odometer',
+        'characteristic',
         'metadata',
         'is_active',
         'created_by',
@@ -44,8 +41,7 @@ class Equipment extends Model
     ];
     protected $casts = [
         'metadata'=>'array',
-        'purchase_date'=>'date',
-        'warranty_until'=>'date',
+        'characteristic'=>'array',
         'is_active'=>'boolean',
         'created_at'=>'datetime',
         'updated_at'=>'datetime'
@@ -101,10 +97,7 @@ class Equipment extends Model
         return $this->hasMany(MaintenanceJob::class); 
     }
 
-
-    
-
-    public function document(): MorphMany
+    public function documents(): MorphMany
     {
         return $this->morphMany(Document::class, 'target');
     }
