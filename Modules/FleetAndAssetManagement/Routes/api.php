@@ -32,6 +32,8 @@ Route::prefix('v1')->middleware(['auth:api'])->group(function () {
     Route::apiResource('spare-parts', SparePartController::class);
     // Route::apiResource('equipment-assignments', EquipmentAssignmentController::class);
     // routes spécifiques
+
+    Route::put('equipment-types/{equipment_type}/activate',       [EquipmentTypeController::class,'activate']);
     Route::post('equipment/{equipment}/assign', [EquipmentController::class,'assign']); 
     Route::post('equipment/{equipment}/move', [EquipmentController::class,'move']); 
 });

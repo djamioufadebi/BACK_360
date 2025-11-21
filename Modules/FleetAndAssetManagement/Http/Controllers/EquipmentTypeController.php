@@ -91,4 +91,18 @@ class EquipmentTypeController extends Controller
       $equipment= $this->equipment_service->deleteEquipmentType($equipment_type);
       return successResponse('Type d\'equipement supprimé avec succès');
    }
+
+   /**
+    * Activer ou desactiver un type d\'equipement
+    *
+    * Ce point de terminaison permet d'activer ou desactiver un type d\'equipement.
+    *
+    * @authenticated
+    */
+   public function activate(EquipmentType $equipment_type)
+   {
+      $equipment= $this->equipment_service->activateEquipmentType($equipment_type);
+      $custom_message = $equipment->is_active ? 'Type d\'equipement activé avec succès' : 'Type d\'equipement desactivé avec succès';
+      return successResponse($custom_message, new EquipmentTypeResource($equipment));
+   }
 }

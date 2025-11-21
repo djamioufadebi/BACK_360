@@ -36,4 +36,11 @@ class EquipmentTypeService
     {
         return $this->equipment_repository->delete($equipment);
     }
+
+
+    public function activateEquipmentType(EquipmentType $equipment): EquipmentType
+    {
+        $equipment = $this->equipment_repository->activate($equipment);
+        return $equipment;
+    }
 }

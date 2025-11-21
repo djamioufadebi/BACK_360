@@ -60,4 +60,11 @@ class EquipmentTypeRepository implements EquipmentTypeRepositoryInterface
     {
         return (bool) $equipment->delete();
     }
+
+    public function activate(EquipmentType $equipment): EquipmentType
+    {
+        $equipment->is_active = !$equipment->is_active;
+        $equipment->update(['is_active' => $equipment->is_active]);
+        return $equipment->refresh();
+    }
 }
