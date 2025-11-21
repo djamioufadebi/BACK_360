@@ -17,10 +17,9 @@ return new class extends Migration
             $table->id();
             $table->uuid('uuid')->unique();
             $table->string('name');
-            $table->unsignedInteger('default_maintenance_interval_hours')->nullable();
-            $table->unsignedInteger('default_maintenance_interval_days')->nullable();
-            $table->json('metadata')->nullable();
-            //created_by , updated_by
+            $table->string('description')->nullable();
+            $table->json('characteristic')->nullable();
+            $table->boolean('is_active')->default(true);
             $table->unsignedBigInteger('created_by')->nullable();
             $table->unsignedBigInteger('updated_by')->nullable();
             $table->foreign('created_by')->references('id')->on('users');

@@ -2,11 +2,18 @@
 
 namespace Modules\FleetAndAssetManagement\Entities;
 
+use App\Models\User;
 use App\Traits\HasUuid;
 use App\Traits\TrackUser;
 use Illuminate\Database\Eloquent\Model;
+use Mpociot\Reflection\DocBlock\Location;
+use Modules\FileManagement\Entities\Document;
+use Illuminate\Database\Eloquent\Relations\MorphMany;
+use Modules\FleetAndAssetManagement\Entities\Anomaly;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Modules\FleetAndAssetManagement\Entities\LogbookEntry;
 use Modules\FleetAndAssetManagement\Entities\EquipmentType;
+use Modules\FleetAndAssetManagement\Entities\EquipmentMovement;
 
 class Equipment extends Model
 {
@@ -26,8 +33,8 @@ class Equipment extends Model
         'warranty_until',
         'hours_counter',
         'odometer',
-        'metadata','
-        is_active',
+        'metadata',
+        'is_active',
         'created_by',
         'updated_by',
         'created_at',
@@ -52,10 +59,58 @@ class Equipment extends Model
         return $this->belongsTo(EquipmentType::class,'equipment_type_id'); 
     }
     
-    // public function location(){ return $this->belongsTo(\Modules\Fleet\Entities\Location::class,'location_id'); }
-    // public function currentHolder(){ return $this->belongsTo(\App\Models\User::class,'current_holder_id'); }
-    // public function assignments(){ return $this->hasMany(EquipmentAssignment::class); }
-    // public function maintenanceOrders(){ return $this->hasMany(MaintenanceOrder::class); }
-    // public function documents(){ return $this->morphMany(\Modules\Fleet\Entities\Document::class,'documentable'); }
-    // public function usageLogs(){ return $this->hasMany(UsageLog::class); }
+    public function location()
+    { 
+        return $this->belongsTo(Location::class,'location_id'); 
+    }
+
+    public function logbookEntries() 
+    { 
+        return $this->hasMany(LogbookEntry::class); 
+    }
+
+    public function anomalies() 
+    { 
+        return $this->hasMany(Anomaly::class); 
+    }
+
+    public function currentHolder()
+    { 
+        return $this->belongsTo(User::class,'current_holder_id');
+    }
+
+    public function assignments()
+    { 
+        return $this->hasMany(EquipmentAssignment::class); 
+    }
+
+    public function maintenancePlans()
+    { 
+        return $this->hasMany(MaintenancePlan::class); 
+    }
+
+    public function movements() 
+    { 
+        return $this->hasMany(EquipmentMovement::class); 
+    }
+
+    public function maintenanceJobs() 
+    { 
+        return $this->hasMany(MaintenanceJob::class); 
+    }
+
+
+    
+
+    public function document(): MorphMany
+    {
+        return $this->morphMany(Document::class, 'target');
+    }
+
+    // public function documents()
+    // { 
+    //     return $this->morphMany(Document::class, 'target'); 
+    // }
+
+
 }

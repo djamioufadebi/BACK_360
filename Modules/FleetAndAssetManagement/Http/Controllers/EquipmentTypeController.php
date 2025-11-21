@@ -2,78 +2,92 @@
 
 namespace Modules\FleetAndAssetManagement\Http\Controllers;
 
-use Illuminate\Contracts\Support\Renderable;
 use Illuminate\Http\Request;
 use Illuminate\Routing\Controller;
+use Illuminate\Contracts\Support\Renderable;
+use Modules\FleetAndAssetManagement\Entities\EquipmentType;
+use Modules\FleetAndAssetManagement\Services\EquipmentTypeService;
+use Modules\FleetAndAssetManagement\Transformers\EquipmentTypeResource;
+use Modules\FleetAndAssetManagement\Http\Requests\StoreEquipmentTypeRequest;
+use Modules\FleetAndAssetManagement\Http\Requests\UpdateEquipmentTypeRequest;
 
 class EquipmentTypeController extends Controller
 {
-    /**
-     * Display a listing of the resource.
-     * @return Renderable
-     */
-    public function index()
-    {
-        return view('fleetandassetmanagement::index');
-    }
+   public function __construct(protected EquipmentTypeService $equipment_service) {}
 
-    /**
-     * Show the form for creating a new resource.
-     * @return Renderable
-     */
-    public function create()
-    {
-        return view('fleetandassetmanagement::create');
-    }
+   /**
+    * Obtenir tous les types d'équipements
+    *
+    * Ce point de terminaison permet d'accéder à la liste des types d'équipements.
+    *
+    * @authenticated
+    */
+   public function index(Request $request)
+   {
+      $equipments = $this->equipment_service->getAll($request);
+      return successResponse('Liste des types d\'equipements', EquipmentTypeResource::collection($equipments));
+   }
 
-    /**
-     * Store a newly created resource in storage.
-     * @param Request $request
-     * @return Renderable
-     */
-    public function store(Request $request)
-    {
-        //
-    }
+   /**
+    * Obtenir un type d'équipement par son ID
+    *
+    * Ce point de terminaison permet d'accéder à un type d'équipement par son ID.
+    *
+    * @authenticated
+    */
+   public function show(EquipmentType $equipment)
+   {
+    $equipment = $this->equipment_service->findById($equipment->id);
+    $equipment->loadMissing(['type','assignments','documents']);
+      return successResponse('Détail du type d\'equipement', new EquipmentTypeResource($equipment));
+   }
 
-    /**
-     * Show the specified resource.
-     * @param int $id
-     * @return Renderable
-     */
-    public function show($id)
-    {
-        return view('fleetandassetmanagement::show');
-    }
+   /**
+    * Créer un type d\'equipement
+    *
+    * Ce point de terminaison permet de créer un type d'équipement.
+    *
+    * @authenticated
+    * @bodyParam name string required Le nom du type d'équipement.
+    * @bodyParam description string nullable La description du type d'équipement.
+    * @bodyParam characteristic json|array nullable Les caractéristiques du type d'équipement.
+    * @bodyParam is_active boolean nullable L'état actif du type d'équipement.
+    */
+   public function store(StoreEquipmentTypeRequest $request)
+   {
+      $equipment = $this->equipment_service->createEquipmentType($request->validated());
+      $equipment->loadMissing(['type','assignments','documents']);
+      return successResponse('Type d\'equipement enregistré avec succès', new EquipmentTypeResource($equipment));
+   }
 
-    /**
-     * Show the form for editing the specified resource.
-     * @param int $id
-     * @return Renderable
-     */
-    public function edit($id)
-    {
-        return view('fleetandassetmanagement::edit');
-    }
+   /**
+    * Mettre à jour un type d\'equipement
+    *
+    * Ce point de terminaison permet de mettre à jour un type d\'equipement.
+    *
+    * @authenticated
+    * @bodyParam name string required Le nom du type d'équipement.
+    * @bodyParam description string nullable La description du type d'équipement.
+    * @bodyParam characteristic json|array nullable Les caractéristiques du type d'équipement.
+    * @bodyParam is_active boolean nullable L'état actif du type d'équipement.
+    */
+   public function update(UpdateEquipmentTypeRequest $request, EquipmentType $equipment)
+   {
+      $equipment= $this->equipment_service->updateEquipmentType($equipment, $request->validated());
+      $equipment->loadMissing(['type','assignments','documents']);
+      return successResponse('Type d\'equipement mis à jour avec succès', new EquipmentTypeResource($equipment));
+   }
 
-    /**
-     * Update the specified resource in storage.
-     * @param Request $request
-     * @param int $id
-     * @return Renderable
-     */
-    public function update(Request $request, $id)
-    {
-        //
-    }
-
-    /**
-     * Remove the specified resource from storage.
-     * @param int $id
-     * @return Renderable
-     */
-    public function destroy($id)
-    {
-        //
-    }
+   /**
+    * Supprimer un type d\'equipement
+    *
+    * Ce point de terminaison permet de supprimer un type d\'equipement.
+    *
+    * @authenticated
+    */
+   public function destroy(EquipmentType $equipment)
+   {
+      $equipment= $this->equipment_service->deleteEquipmentType($equipment);
+      return successResponse('Type d\'equipement supprimé avec succès');
+   }
 }

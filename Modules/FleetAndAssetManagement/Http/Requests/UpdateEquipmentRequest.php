@@ -14,7 +14,16 @@ class UpdateEquipmentRequest extends FormRequest
     public function rules(): array
     {
         return [
-            // Ajoute tes règles ici
+           
+        ];
+    }
+
+    public function messages(): array
+    {
+        return [
+            'name.required' => 'Le nom est obligatoire.',
+            'description.max' => 'La description ne peut pas contenir plus de 255 caractères.',
+            'characteristic.max' => 'Les caractéristiques ne peuvent pas contenir plus de 255 caractères.',
         ];
     }
 }
