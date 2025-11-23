@@ -6,6 +6,7 @@ use Modules\ClientManagement\Entities\Client;
 use Illuminate\Http\Resources\Json\JsonResource;
 use Modules\AccessManagement\Transformers\UserResource;
 use Modules\FileManagement\Transformers\DocumentResource;
+use Modules\MailManagement\Entities\Contact;
 
 class MessageResource extends JsonResource
 {
@@ -19,7 +20,7 @@ class MessageResource extends JsonResource
     {
         $clients = [];
         if (!empty($this->recipients) && is_array($this->recipients)) {
-            $clients = Client::whereIn('id', $this->recipients)->get();
+            $clients = Contact::whereIn('id', $this->recipients)->get();
         }
         return [
             'uuid' => $this->uuid,

@@ -1,6 +1,15 @@
 <?php
 
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Route;
+use Modules\FleetAndAssetManagement\Http\Controllers\AnomalyController;
+use Modules\FleetAndAssetManagement\Http\Controllers\EquipmentController;
+use Modules\FleetAndAssetManagement\Http\Controllers\SparePartController;
+use Modules\FleetAndAssetManagement\Http\Controllers\LogbookEntryController;
+use Modules\FleetAndAssetManagement\Http\Controllers\EquipmentTypeController;
+use Modules\FleetAndAssetManagement\Http\Controllers\MaintenanceJobController;
+use Modules\FleetAndAssetManagement\Http\Controllers\MaintenancePlanController;
+use Modules\FleetAndAssetManagement\Http\Controllers\EquipmentAssignmentController;
 
 /*
 |--------------------------------------------------------------------------
@@ -13,6 +22,18 @@ use Illuminate\Http\Request;
 |
 */
 
-Route::middleware('auth:api')->get('/fleetandassetmanagement', function (Request $request) {
-    return $request->user();
+Route::prefix('v1')->middleware(['auth:api'])->group(function () {
+    Route::apiResource('equipments', EquipmentController::class); 
+    Route::apiResource('equipment-types', EquipmentTypeController::class);
+    Route::apiResource('logbooks', LogbookEntryController::class);
+    Route::apiResource('anomalies', AnomalyController::class);
+    Route::apiResource('maintenance-plans', MaintenancePlanController::class);
+    Route::apiResource('maintenance-jobs', MaintenanceJobController::class);
+    Route::apiResource('spare-parts', SparePartController::class);
+    // Route::apiResource('equipment-assignments', EquipmentAssignmentController::class);
+    // routes spécifiques
+
+    Route::put('equipment-types/{equipment_type}/activate',       [EquipmentTypeController::class,'activate']);
+    Route::post('equipment/{equipment}/assign', [EquipmentController::class,'assign']); 
+    Route::post('equipment/{equipment}/move', [EquipmentController::class,'move']); 
 });

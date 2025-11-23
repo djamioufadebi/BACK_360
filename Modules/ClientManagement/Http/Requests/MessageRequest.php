@@ -6,6 +6,7 @@ use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Foundation\Http\FormRequest;
 use Modules\ClientManagement\Entities\Client;
 use Modules\ClientManagement\Entities\Segment;
+use Modules\MailManagement\Entities\Contact;
 
 class MessageRequest extends FormRequest
 {
@@ -29,7 +30,7 @@ class MessageRequest extends FormRequest
         if (is_array($recipients)) {
             $recipient_uuids = array_unique(array_filter($recipients));
             if (!empty($recipient_uuids)) {
-                $clients = Client::whereIn('uuid', $recipient_uuids)->get(['id', 'uuid']);
+                $clients = Contact::whereIn('uuid', $recipient_uuids)->get(['id', 'uuid']);
                 if ($clients->count() !== count($recipient_uuids)) {
                     $found_uuids = $clients->pluck('uuid')->toArray();
                     $missing_uuids = array_diff($recipient_uuids, $found_uuids);
@@ -57,6 +58,7 @@ class MessageRequest extends FormRequest
             'object' => 'required|string|max:255',
             'content' => 'required|string',
             'recipients' => 'nullable|array',
+            'recipients.*' => 'exists:contacts,id',
             'segment_id' => 'nullable|integer|exists:segments,id',
             'attachments' => 'nullable',
             'attachments.*' => 'file|mimes:pdf,doc,docx,jpeg,png',

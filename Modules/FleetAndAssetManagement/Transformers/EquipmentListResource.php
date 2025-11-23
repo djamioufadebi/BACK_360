@@ -1,0 +1,30 @@
+<?php
+
+namespace Modules\FleetAndAssetManagement\Transformers;
+
+use Illuminate\Http\Resources\Json\JsonResource;
+
+class EquipmentListResource extends JsonResource
+{
+    /**
+     * Transform the resource into an array.
+     *
+     * @param  \Illuminate\Http\Request
+     * @return array
+     */
+    public function toArray($request)
+    {
+        return [
+            'uuid' => $this->uuid,
+            'id' => $this->id,
+            'name' => $this->name,
+            'brand' => $this->brand,
+            'model' => $this->model,
+            'serial_number' => $this->serial_number,
+            'status' => $this->status,
+            'is_active' => $this->is_active,
+            'created_at' => $this->created_at?->format('Y-m-d H:i:s'),
+            'updated_at' => $this->updated_at?->format('Y-m-d H:i:s')
+        ];
+    }
+}

@@ -2,18 +2,19 @@
 
 namespace Modules\ClientManagement\Services;
 
-use App\Exceptions\BusinessRuleException;
 use Illuminate\Http\Request;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Mail;
-use Modules\ClientManagement\Emails\MessageMail;
+use App\Exceptions\BusinessRuleException;
 use Modules\ClientManagement\Entities\Message;
 use Modules\ClientManagement\Entities\Segment;
+use Modules\ClientManagement\Emails\MessageMail;
+use Modules\ClientManagement\Entities\ClientMessage;
+use Modules\FileManagement\Services\DocumentService;
 use Modules\ClientManagement\Repositories\Eloquent\ClientRepository;
 use Modules\ClientManagement\Repositories\Eloquent\MessageRepository;
-use Modules\ProductManagement\Services\DocumentService;
 
 class MessageService
 {
@@ -28,17 +29,17 @@ class MessageService
         return $this->message_repository->getAll($request);
     }
 
-    public function getMessageByUuid($uuid): Message
+    public function getMessageByUuid($uuid): ClientMessage
     {
         return $this->message_repository->findByUuid($uuid);
     }
 
-    public function getAppointmentById($id): Message
+    public function getAppointmentById($id): ClientMessage
     {
         return $this->message_repository->findById($id);
     }
 
-    public function createMessage($data): Message
+    public function createMessage($data): ClientMessage
     {
         return DB::transaction(function () use ($data) {
             $recipients = [];
@@ -82,7 +83,7 @@ class MessageService
         });
     }
 
-    public function publishMessage(Message $message): Message
+    public function publishMessage(ClientMessage $message): ClientMessage
     {
         if ($message->is_published) {
             throw new BusinessRuleException("Le message a déjà été publié.");
@@ -90,7 +91,7 @@ class MessageService
 
         // On récupère les destinataires et les pièces jointes
         $recipients = $message->recipients;
-        $attachments = $this->document_service->getDocumentsForMessage($message);
+        $attachments = $message->documents()->get()->all();
 
         // Boucle sur les destinataires pour envoyer les e-mails
         foreach ($recipients as $recipient_id) {
@@ -102,7 +103,7 @@ class MessageService
                     new MessageMail(
                         $message->object,
                         $message->content,
-                        $message->documents()->get()->all(),
+                        $attachments,
                         //$mailAttachments->all(),
                         $client_name
                     )
@@ -122,7 +123,7 @@ class MessageService
     }
 
 
-    public function updateMessage($message, $data): Message
+    public function updateMessage(ClientMessage $message, array $data): ClientMessage
     {
         return DB::transaction(function () use ($message, $data) {
 
@@ -159,7 +160,7 @@ class MessageService
     }
 
 
-    public function deleteMessage(Message $message): bool
+    public function deleteMessage(ClientMessage $message): bool
     {
         return DB::transaction(function () use ($message) {
             if ($message->is_published) {
@@ -176,7 +177,7 @@ class MessageService
         });
     }
 
-    private function syncAttachmentFiles(Message $message, $new_documents_data)
+    private function syncAttachmentFiles(ClientMessage $message, $new_documents_data)
     {
         // Indexer les documents existants
         $existing_documents = $message->documents->keyBy('uuid');
