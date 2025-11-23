@@ -19,7 +19,6 @@ class EquipmentResource extends JsonResource
     {
         return [
             'uuid' => $this->uuid,
-            'id' => $this->id,
             'name' => $this->name,
             'brand' => $this->brand,
             'model' => $this->model,

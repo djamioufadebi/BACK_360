@@ -73,6 +73,7 @@ class AbsenceType extends Model
         return $this->belongsTo(User::class, 'updated_by');
     }
 
+    // Route key name
     public function getRouteKeyName(): string 
     { 
         return 'uuid'; 

@@ -40,7 +40,7 @@ class StoreEquipmentRequest extends FormRequest
             'name' => 'required|unique:equipments,name|max:255',
             'brand' => 'nullable',
             'model' => 'nullable',
-            'serial_number' => 'nullable',
+            'serial_number' => 'nullable|unique:equipments,serial_number',
             'status' => 'nullable',
             'characteristic' => 'nullable',
             'metadata' => 'nullable',
@@ -54,6 +54,7 @@ class StoreEquipmentRequest extends FormRequest
             'equipment_type_id.required' => 'Le type d’équipement est obligatoire.',
             'name.required' => 'Le nom est obligatoire.',
             'name.unique' => 'Un équipement avec ce nom existe déjà.',
+            'serial_number.unique' => 'Un équipement avec ce numéro de série existe déjà.',
         ];
     }
 }
