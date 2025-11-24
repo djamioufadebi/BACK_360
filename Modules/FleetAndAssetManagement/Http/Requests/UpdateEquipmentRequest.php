@@ -5,6 +5,7 @@ namespace Modules\FleetAndAssetManagement\Http\Requests;
 use Illuminate\Foundation\Http\FormRequest;
 use Modules\HRManagement\Entities\Employee;
 use Modules\FleetAndAssetManagement\Entities\Site;
+use Modules\FleetAndAssetManagement\Entities\Equipment;
 use Modules\FleetAndAssetManagement\Entities\EquipmentType;
 
 class UpdateEquipmentRequest extends FormRequest
@@ -33,14 +34,18 @@ class UpdateEquipmentRequest extends FormRequest
     }
     public function rules(): array
     {
+         $equipment = $this->route('equipment');
+        $ignore_id = $equipment ? $equipment->id : null;
+
+           
         return [
             'equipment_type_id' => 'required|exists:equipment_types,id',
             'current_site_id' => 'nullable|exists:sites,id',
             'current_holder_id' => 'nullable|exists:employees,id',
-            'name' => 'required|unique:equipments,name|max:255',
+            'name' => 'required|unique:equipments,name,' . $ignore_id . '|max:255',
             'brand' => 'nullable',
             'model' => 'nullable',
-            'serial_number' => 'nullable',
+            'serial_number' => 'nullable|unique:equipments,serial_number,' . $ignore_id,
             'status' => 'nullable',
             'characteristic' => 'nullable',
             'metadata' => 'nullable',
@@ -53,7 +58,8 @@ class UpdateEquipmentRequest extends FormRequest
         return [
             'equipment_type_id.required' => 'Le type d’équipement est obligatoire.',
             'name.required' => 'Le nom est obligatoire.',
-            'name.unique' => 'Un équipement avec ce nom existe déjà.',
+            'name.unique' => 'Un équipement avec ce nom existe déjà .',
+            'serial_number.unique' => 'Un équipement avec ce numéro de série existe déjà .',
         ];
     }
 

@@ -276,9 +276,6 @@ class AbsenceController extends Controller
     }
 
 
-    
-
-
     /**
      * Activer une absence (rendre actif)
      * @authenticated

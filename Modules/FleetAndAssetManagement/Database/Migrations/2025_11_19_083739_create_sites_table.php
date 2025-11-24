@@ -20,6 +20,13 @@ return new class extends Migration
             $table->string('name');
             // site/warehouse/workshop
             $table->string('type')->default('site'); 
+            //state
+            $table->string('state')->nullable();
+            //zip code
+            $table->string('zip_code')->nullable();
+            //country
+            $table->string('country')->nullable();
+            
             $table->text('address')->nullable();
             $table->string('city')->nullable();
             $table->decimal('latitude', 10, 7)->nullable();
@@ -27,6 +34,7 @@ return new class extends Migration
             $table->date('start_date')->nullable();
             $table->date('end_date')->nullable();
             $table->string('status')->default('active');
+            $table->boolean('is_active')->default(true);
             $table->unsignedBigInteger('manager_id')->nullable();
             $table->unsignedBigInteger('created_by')->nullable();
             $table->unsignedBigInteger('updated_by')->nullable();

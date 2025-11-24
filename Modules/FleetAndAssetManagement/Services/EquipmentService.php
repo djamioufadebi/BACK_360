@@ -45,4 +45,9 @@ class EquipmentService
     {
         return $this->equipment_repository->findById($id);
     }
+
+    public function getInventorySummary(Request $request): array
+    {
+        return $this->equipment_repository->getInventorySummary($request);
+    }
 }

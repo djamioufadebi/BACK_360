@@ -2,6 +2,7 @@
 
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
+use Modules\FleetAndAssetManagement\Http\Controllers\SiteController;
 use Modules\FleetAndAssetManagement\Http\Controllers\AnomalyController;
 use Modules\FleetAndAssetManagement\Http\Controllers\EquipmentController;
 use Modules\FleetAndAssetManagement\Http\Controllers\SparePartController;
@@ -23,6 +24,7 @@ use Modules\FleetAndAssetManagement\Http\Controllers\EquipmentAssignmentControll
 */
 
 Route::prefix('v1')->middleware(['auth:api'])->group(function () {
+    Route::apiResource('sites', SiteController::class); 
     Route::apiResource('equipments', EquipmentController::class); 
     Route::apiResource('equipment-types', EquipmentTypeController::class);
     Route::apiResource('logbooks', LogbookEntryController::class);
@@ -32,6 +34,10 @@ Route::prefix('v1')->middleware(['auth:api'])->group(function () {
     Route::apiResource('spare-parts', SparePartController::class);
     // Route::apiResource('equipment-assignments', EquipmentAssignmentController::class);
     // routes spécifiques
+
+    //inventory : /equipments/inventory
+    Route::put('sites/{site}/activate',       [SiteController::class,'activate']);
+    Route::get('equipments/inventory', [EquipmentController::class, 'inventory']);
 
     Route::put('equipment-types/{equipment_type}/activate',       [EquipmentTypeController::class,'activate']);
     Route::post('equipment/{equipment}/assign', [EquipmentController::class,'assign']); 

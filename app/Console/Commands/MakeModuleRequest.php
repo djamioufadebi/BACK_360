@@ -20,10 +20,8 @@ class MakeModuleRequest extends Command
         $modulePath = base_path("Modules/{$module}");
         if (! File::exists($modulePath)) {
             $this->error("Le module '{$module}' n'existe pas !");
-
             return;
         }
-
         $requestPath = "{$modulePath}/Http/Requests";
         if (! File::exists($requestPath)) {
             File::makeDirectory($requestPath, 0755, true);
