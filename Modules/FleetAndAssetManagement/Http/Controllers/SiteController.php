@@ -68,7 +68,8 @@ class SiteController extends Controller
       $site->loadMissing([
         'creator',
         'editor',
-        'equipments'
+        'equipments',
+        'manager'
       ]);
       return successResponse('Site enregistré avec succès', new SiteResource($site));
    }
@@ -97,7 +98,8 @@ class SiteController extends Controller
       $site->loadMissing([
         'creator',
         'editor',
-        'equipments'
+        'equipments',
+        'manager'
       ]);
       return successResponse('Site mis à jour avec succès', new SiteResource($site));
    }
