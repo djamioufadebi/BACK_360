@@ -10,9 +10,10 @@ class EquipmentStatus {
     const RESERVED = 'reserved';
     const OUT_OF_SERVICE = 'out_of_service';
     const RENTED = 'rented';
+    const SOLD = 'sold';
     
 
-     public static function toArray()
+    public static function toArray()
     {
         return [
             self::AVAILABLE    => 'DISPONIBLE',
@@ -20,9 +21,7 @@ class EquipmentStatus {
             self::OUT_OF_SERVICE => 'EN SERVICE',
             self::IN_MAINTENANCE => 'EN MAINTENANCE',
             self::RESERVED => 'RESERVE',
-
-
-
+            self::SOLD => 'VENDU',
         ];
     }
 

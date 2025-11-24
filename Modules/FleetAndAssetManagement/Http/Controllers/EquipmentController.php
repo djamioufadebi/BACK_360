@@ -160,5 +160,20 @@ class EquipmentController extends Controller
       $equipment= $this->equipment_service->deleteEquipment($equipment);
       return successResponse('Equipement supprimé avec succès');
    }
+
+
+   /**
+    * Obtenir la liste des équipements
+    *
+    * Ce point de terminaison permet d'accéder à la liste des équipements.
+    *
+    * @authenticated
+    */
+   public function inventory(Request $request)
+   {
+       $data = $this->equipment_service->getInventorySummary($request);
+
+      return successResponse('Liste des équipements', $data);
+   }
     
 }

@@ -7,6 +7,7 @@ use App\Traits\DynamicQueryTrait;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Modules\FleetAndAssetManagement\Entities\Equipment;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
+use Modules\FleetAndAssetManagement\Enums\EquipmentStatus;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Modules\FleetAndAssetManagement\Transformers\EquipmentResource;
 use Modules\FleetAndAssetManagement\Repositories\Contracts\EquipmentRepositoryInterface;
@@ -20,7 +21,7 @@ class EquipmentRepository implements EquipmentRepositoryInterface
     {
         $query = Equipment::with(['equipmentType', 'assignments', 'movements', 'documents', 'logbookEntries', 'anomalies', 'currentHolder', 'maintenanceJobs', 'maintenancePlans']);
 
-        $searchable = [ 
+        $searchable = [
             'name',
             'brand',
             'model',
@@ -40,17 +41,17 @@ class EquipmentRepository implements EquipmentRepositoryInterface
     public function findById(int $id): ?Equipment
     {
         $equipment = Equipment::with([
-          'equipmentType',
-          'assignments',
-          'movements',
-          'documents',
-          'logbookEntries',
-          'anomalies',
-          'currentHolder',
-          'maintenanceJobs',
-          'maintenancePlans',
-          'creator',
-          'editor'
+            'equipmentType',
+            'assignments',
+            'movements',
+            'documents',
+            'logbookEntries',
+            'anomalies',
+            'currentHolder',
+            'maintenanceJobs',
+            'maintenancePlans',
+            'creator',
+            'editor'
         ])->find($id);
 
         if (!$equipment) {
@@ -61,17 +62,19 @@ class EquipmentRepository implements EquipmentRepositoryInterface
 
     public function findByUuid(string $uuid): ?Equipment
     {
-        $equipment = Equipment::with(['equipmentType',
-          'assignments',
-          'movements',
-          'documents',
-          'logbookEntries',
-          'anomalies',
-          'currentHolder',
-          'maintenanceJobs',
-          'maintenancePlans',
-          'creator',
-          'editor'])->where('uuid', $uuid)->first();
+        $equipment = Equipment::with([
+            'equipmentType',
+            'assignments',
+            'movements',
+            'documents',
+            'logbookEntries',
+            'anomalies',
+            'currentHolder',
+            'maintenanceJobs',
+            'maintenancePlans',
+            'creator',
+            'editor'
+        ])->where('uuid', $uuid)->first();
 
         if (!$equipment) {
             throw new ModelNotFoundException('Equipement non trouvé');
@@ -95,5 +98,30 @@ class EquipmentRepository implements EquipmentRepositoryInterface
         return (bool) $equipment->delete();
     }
 
-    
+
+    public function getInventorySummary(Request $request): array
+    {
+        return [
+            'total' => Equipment::count(),
+            'active' => Equipment::where('is_active', true)->count(),
+            'inactive' => Equipment::where('is_active', false)->count(),
+            'available' => Equipment::where('status', EquipmentStatus::AVAILABLE)->count(),
+            'in_maintenance' => Equipment::where('status', EquipmentStatus::IN_MAINTENANCE)->count(),
+            'reserved' => Equipment::where('status', EquipmentStatus::RESERVED)->count(),
+            'out_of_service' => Equipment::where('status', EquipmentStatus::OUT_OF_SERVICE)->count(),
+            'rented' => Equipment::where('status', EquipmentStatus::RENTED)->count(),
+            'sold' => Equipment::where('status', EquipmentStatus::SOLD)->count(),
+            'by_type' => Equipment::selectRaw('equipment_type_id, COUNT(*) as total')
+                ->groupBy('equipment_type_id')
+                ->pluck('total', 'equipment_type_id'),
+
+            'by_site' => Equipment::selectRaw('current_site_id, COUNT(*) as total')
+                ->groupBy('current_site_id')
+                ->pluck('total', 'current_site_id'),
+
+            'in_movement' => Equipment::whereHas('movements', function ($q) {
+                $q->whereNull('ended_at');
+            })->count(),
+        ];
+    }
 }

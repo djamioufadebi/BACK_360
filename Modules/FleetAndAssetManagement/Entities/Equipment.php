@@ -8,6 +8,7 @@ use App\Traits\TrackUser;
 use Illuminate\Database\Eloquent\Model;
 use Mpociot\Reflection\DocBlock\Location;
 use Modules\FileManagement\Entities\Document;
+use Modules\FleetAndAssetManagement\Entities\Site;
 use Illuminate\Database\Eloquent\Relations\MorphMany;
 use Modules\FleetAndAssetManagement\Entities\Anomaly;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -56,10 +57,13 @@ class Equipment extends Model
     { 
         return $this->belongsTo(EquipmentType::class,'equipment_type_id'); 
     }
-    
-    public function location()
+
+    /**
+     * @return \Illuminate\Database\Eloquent\Relations\BelongsTo
+     */
+    public function site()
     { 
-        return $this->belongsTo(Location::class,'location_id'); 
+        return $this->belongsTo(Site::class,'current_site_id'); 
     }
 
     public function logbookEntries() 
