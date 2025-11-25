@@ -4,6 +4,9 @@ namespace Modules\FleetAndAssetManagement\Transformers;
 
 use Illuminate\Http\Resources\Json\JsonResource;
 use Modules\AccessManagement\Transformers\UserResource;
+use Modules\FleetAndAssetManagement\Enums\PurposeType;
+use Modules\FleetAndAssetManagement\Transformers\SiteResource;
+use Modules\HRManagement\Transformers\Employee\EmployeeResource;
 use Modules\FleetAndAssetManagement\Transformers\EquipmentResource;
 
 class EquipmentMovementResource extends JsonResource
@@ -19,13 +22,14 @@ class EquipmentMovementResource extends JsonResource
        return [
             'uuid'=>$this->uuid,
             'equipment' => new EquipmentResource($this->whenLoaded('equipment')),
-            'from_site_id'=>$this->from_site_id,
-            'to_site_id'=>$this->to_site_id,
-            'driver_id'=>$this->driver_id,
+            'from_site' => new SiteResource($this->whenLoaded('fromSite')),
+            'to_site' => new SiteResource($this->whenLoaded('toSite')),
+            'driver' => new EmployeeResource($this->whenLoaded('driver')),
             'assigned_by'=>$this->assigned_by,
             'started_at'=>$this->started_at?->format('Y-m-d H:i:s'),
             'ended_at'=>$this->ended_at?->format('Y-m-d H:i:s'),
             'purpose'=>$this->purpose,
+            'purpose_type' => PurposeType::getLabel($this->purpose_type),
             'odometer_start'=>$this->odometer_start,
             'odometer_end'=>$this->odometer_end,
             'horameter_start'=>$this->horameter_start,

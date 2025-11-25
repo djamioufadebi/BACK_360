@@ -19,7 +19,10 @@ class EquipmentRepository implements EquipmentRepositoryInterface
 
     public function all(Request $request): AnonymousResourceCollection
     {
-        $query = Equipment::with(['equipmentType', 'assignments', 'movements', 'documents', 'logbookEntries', 'anomalies', 'currentHolder', 'maintenanceJobs', 'maintenancePlans']);
+        $query = Equipment::with(['equipmentType',
+         'assignments', 'movements', 'documents', 
+         'logbookEntries', 'anomalies', 'currentHolder', 
+         'maintenanceJobs', 'maintenancePlans', 'site']);
 
         $searchable = [
             'name',
@@ -51,7 +54,8 @@ class EquipmentRepository implements EquipmentRepositoryInterface
             'maintenanceJobs',
             'maintenancePlans',
             'creator',
-            'editor'
+            'editor',
+            'site'
         ])->find($id);
 
         if (!$equipment) {
@@ -73,7 +77,8 @@ class EquipmentRepository implements EquipmentRepositoryInterface
             'maintenanceJobs',
             'maintenancePlans',
             'creator',
-            'editor'
+            'editor',
+            'site'
         ])->where('uuid', $uuid)->first();
 
         if (!$equipment) {
@@ -84,7 +89,8 @@ class EquipmentRepository implements EquipmentRepositoryInterface
 
     public function create(array $data): Equipment
     {
-        return Equipment::create($data);
+        $equipment = Equipment::create($data);
+        return $equipment->refresh('site');
     }
 
     public function update(Equipment $equipment, array $data): Equipment

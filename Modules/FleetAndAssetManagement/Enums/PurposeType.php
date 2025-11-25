@@ -2,7 +2,8 @@
 
 namespace Modules\FleetAndAssetManagement\Enums;
 
-class PurposeType {
+class PurposeType 
+{
     const TRANSFER = 'transfer';
     const MAINTENANCE = 'maintenance';
     const RENTAL = 'rental';

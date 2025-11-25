@@ -10,6 +10,7 @@ use Modules\FleetAndAssetManagement\Http\Controllers\LogbookEntryController;
 use Modules\FleetAndAssetManagement\Http\Controllers\EquipmentTypeController;
 use Modules\FleetAndAssetManagement\Http\Controllers\MaintenanceJobController;
 use Modules\FleetAndAssetManagement\Http\Controllers\MaintenancePlanController;
+use Modules\FleetAndAssetManagement\Http\Controllers\EquipmentMovementController;
 use Modules\FleetAndAssetManagement\Http\Controllers\EquipmentAssignmentController;
 
 /*
@@ -36,7 +37,14 @@ Route::prefix('v1')->middleware('auth:api')->group(function () {
     Route::apiResource('maintenance-plans', MaintenancePlanController::class);
     Route::apiResource('maintenance-jobs', MaintenanceJobController::class);
     Route::apiResource('spare-parts', SparePartController::class);
-    // Route::apiResource('equipment-assignments', EquipmentAssignmentController::class);
+
+    // equipment movements
+    Route::apiResource('equipment-movements', EquipmentMovementController::class);
+    Route::apiResource('equipment-assignments', EquipmentAssignmentController::class);
+
+    // custom action to return equipment
+    Route::post('equipment-assignments/{equipmentAssignment}/return', [EquipmentAssignmentController::class,'return']);
+
     // routes spécifiques
 
     //inventory : /equipments/inventory

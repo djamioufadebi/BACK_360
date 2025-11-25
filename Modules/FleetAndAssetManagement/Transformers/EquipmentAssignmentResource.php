@@ -4,6 +4,7 @@ namespace Modules\FleetAndAssetManagement\Transformers;
 
 use Illuminate\Http\Resources\Json\JsonResource;
 use Modules\AccessManagement\Transformers\UserResource;
+use Modules\FleetAndAssetManagement\Transformers\EquipmentResource;
 
 class EquipmentAssignmentResource extends JsonResource
 {
@@ -17,10 +18,7 @@ class EquipmentAssignmentResource extends JsonResource
     {
         return [
             'uuid'=>$this->uuid,
-            'equipment'=> [
-                'uuid'=>$this->equipment?->uuid ?? null,
-                'name'=>$this->equipment?->name ?? null,
-            ],
+            'equipment'=> new EquipmentResource($this->whenLoaded('equipment')),
             'assignable_type'=>$this->assignable_type,
             'assignable'=> $this->whenLoaded('assignable', function()
             {

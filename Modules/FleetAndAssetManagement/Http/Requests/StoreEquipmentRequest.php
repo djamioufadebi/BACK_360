@@ -35,7 +35,7 @@ class StoreEquipmentRequest extends FormRequest
     {
         return [
             'equipment_type_id' => 'required|exists:equipment_types,id',
-            'current_site_id' => 'nullable|exists:sites,id',
+            'current_site_id' => 'required|exists:sites,id',
             'current_holder_id' => 'nullable|exists:employees,id',
             'name' => 'required|unique:equipments,name|max:255',
             'brand' => 'nullable',
@@ -52,6 +52,7 @@ class StoreEquipmentRequest extends FormRequest
     {
         return [
             'equipment_type_id.required' => 'Le type d’équipement est obligatoire.',
+            'current_site_id.required' => 'Le site actuel de l’équipement est obligatoire.',
             'name.required' => 'Le nom est obligatoire.',
             'name.unique' => 'Un équipement avec ce nom existe déjà.',
             'serial_number.unique' => 'Un équipement avec ce numéro de série existe déjà.',

@@ -5,6 +5,7 @@ namespace Modules\FleetAndAssetManagement\Transformers;
 use Illuminate\Http\Resources\Json\JsonResource;
 use Modules\AccessManagement\Transformers\UserResource;
 use Modules\FileManagement\Transformers\DocumentResource;
+use Modules\FleetAndAssetManagement\Transformers\SiteResource;
 use Modules\FleetAndAssetManagement\Transformers\EquipmentMovementResource;
 
 class EquipmentResource extends JsonResource
@@ -37,12 +38,7 @@ class EquipmentResource extends JsonResource
             'characteristic' => $this->characteristic ?? [],
             'metadata' => $this->metadata ?? [],
 
-            'current_site' => $this->whenLoaded('location', function () {
-                return [
-                    'uuid' => $this->location->uuid ?? null,
-                    'name' => $this->location->name ?? null,
-                ];
-            }),
+            'current_site' => new SiteResource($this->whenLoaded('site')),
 
             'current_holder' => $this->whenLoaded('currentHolder', function () {
                 return [

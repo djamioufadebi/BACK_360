@@ -51,7 +51,7 @@ class StoreMovementRequest extends FormRequest
             'driver_id' => 'nullable|exists:employees,id',
             'started_at' => 'nullable',
             'ended_at' => 'nullable',
-            'purpose' => ['required', Rule::in(PurposeType::toArray())],
+            'purpose' => ['required', Rule::in(['transfer', 'maintenance', 'rental', 'repair', 'test', 'other'])],
             'odometer_start' => 'nullable',
             'odometer_end' => 'nullable',
             'horameter_start' => 'nullable',
@@ -69,6 +69,7 @@ class StoreMovementRequest extends FormRequest
             'to_site_id.exists' => 'Le site d’arrivée choisi n’existe pas.',
             'driver_id.exists' => 'L’employé choisi n’existe pas.',
             'purpose.required' => 'Le but est obligatoire.',
+            'purpose.in' => 'Le but est soit transfer, maintenance, rental, repair, test ou other.',
         ];
     }
 }
