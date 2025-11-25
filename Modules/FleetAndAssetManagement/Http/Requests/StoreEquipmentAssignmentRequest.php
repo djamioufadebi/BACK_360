@@ -21,20 +21,15 @@ class StoreEquipmentAssignmentRequest extends FormRequest
             $this->merge(['equipment_id' => $equipment?->id]);
         }
 
-        if ($this->filled('employees')) {
-            $equipment = Employee::where('uuid', $this->input('employees'))->first();
-            $this->merge(['employee_id' => $equipment?->id]);
+        if ($this->filled('employee_uuid')) {
+            $employee = Employee::where('uuid', $this->input('employee_uuid'))->first();
+            $this->merge(['employee_id' => $employee?->id]);
         }
 
         if ($this->filled('site_uuid')) {
-            $equipment = Site::where('uuid', $this->input('site_uuid'))->first();
-            $this->merge(['site_id' => $equipment?->id]);
+            $site = Site::where('uuid', $this->input('site_uuid'))->first();
+            $this->merge(['site_id' => $site?->id]);
         }
-
-        // if ($this->filled('warehouse_uuid')) {
-        //     $equipment = Warehouse::where('uuid', $this->input('warehouse_uuid'))->first();
-        //     $this->merge(['warehouse_id' => $equipment?->id]);
-        // }
     }
 
     public function rules(): array
@@ -43,8 +38,6 @@ class StoreEquipmentAssignmentRequest extends FormRequest
             'equipment_id' => ['required','exists:equipments,id'],
             'employee_id' => ['nullable','exists:employees,id'],
             'site_id' => ['nullable','exists:sites,id'],
-            // 'warehouse_id' => ['nullable','exists:warehouses,id'],
-            'assigned_at' => ['nullable'],
             'horameter_start' => ['nullable'],
             'odometer_start' => ['nullable'],
             'notes' => ['nullable']

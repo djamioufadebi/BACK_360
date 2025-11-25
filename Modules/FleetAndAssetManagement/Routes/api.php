@@ -23,10 +23,14 @@ use Modules\FleetAndAssetManagement\Http\Controllers\EquipmentAssignmentControll
 |
 */
 
-Route::prefix('v1')->middleware(['auth:api'])->group(function () {
+Route::prefix('v1')->middleware('auth:api')->group(function () {
+    //sites
     Route::apiResource('sites', SiteController::class); 
+    //les équipements
     Route::apiResource('equipments', EquipmentController::class); 
+    //les types d'équipements
     Route::apiResource('equipment-types', EquipmentTypeController::class);
+    
     Route::apiResource('logbooks', LogbookEntryController::class);
     Route::apiResource('anomalies', AnomalyController::class);
     Route::apiResource('maintenance-plans', MaintenancePlanController::class);
