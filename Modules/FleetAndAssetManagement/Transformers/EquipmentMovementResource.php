@@ -29,7 +29,7 @@ class EquipmentMovementResource extends JsonResource
             'started_at'=>$this->started_at?->format('Y-m-d H:i:s'),
             'ended_at'=>$this->ended_at?->format('Y-m-d H:i:s'),
             'purpose'=>$this->purpose,
-            'purpose_type' => PurposeType::getLabel($this->purpose_type),
+            'purpose_type' => PurposeType::getLabel($this->purpose),
             'odometer_start'=>$this->odometer_start,
             'odometer_end'=>$this->odometer_end,
             'horameter_start'=>$this->horameter_start,
