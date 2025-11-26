@@ -4,6 +4,7 @@ namespace Modules\FleetAndAssetManagement\Transformers;
 
 use Illuminate\Http\Resources\Json\JsonResource;
 use Modules\AccessManagement\Transformers\UserResource;
+use Modules\FleetAndAssetManagement\Enums\MaintenanceType;
 use Modules\FleetAndAssetManagement\Transformers\EquipmentResource;
 use Modules\FleetAndAssetManagement\Transformers\EquipmentTypeResource;
 
@@ -23,6 +24,7 @@ class MaintenancePlanResource extends JsonResource
             'equipment_type' => new EquipmentTypeResource($this->whenLoaded('equipment_type')),
             'name'=>$this->name,
             'type'=>$this->type,
+            'type_label'=> MaintenanceType::getLabel($this->type),
             'every_value'=>$this->every_value,
             'every_unit'=>$this->every_unit,
             'next_due_km'=>$this->next_due_km,

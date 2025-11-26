@@ -22,6 +22,8 @@ class Kernel extends ConsoleKernel
         // Exécute la vérification toutes les 10 minutes
         $schedule->command('mail:check-submissions')->everyTenMinutes();
 
+         $schedule->command('maintenance:alerts')->daily();
+
     }
 
     /**

@@ -251,6 +251,9 @@ class RolesAndPermissionsSeeder extends Seeder
             ['name' => 'delete_messages', 'label' => 'Supprimer message'],
             ['name' => 'view_messages', 'label' => 'Voir message'],
             ['name' => 'publish_messages', 'label' => 'Publier message'],
+
+            //voir le bouton choisir chauffeur
+            ['name' => 'view_input_driver', 'label' => 'Voir le bouton choisir chauffeur'],
         ];
 
         try {
@@ -302,6 +305,7 @@ class RolesAndPermissionsSeeder extends Seeder
                 'view_module_studies', 'view_module_dao',
                 'create_absences','edit_absences','delete_absences','view_absences',
                 'approve_hr_absences','approve_manager_absences','reject_absences','cancel_absences',
+                'view_input_driver',
             ]);
 
             // PRESIDENT INTERIM
@@ -329,6 +333,7 @@ class RolesAndPermissionsSeeder extends Seeder
                 'view_module_studies', 'view_module_dao',
                 'create_absences','edit_absences','delete_absences','view_absences',
                 'approve_hr_absences','approve_manager_absences','reject_absences','cancel_absences',
+                'view_input_driver',
             ]);
 
             // DIRECTION ASSISTANT

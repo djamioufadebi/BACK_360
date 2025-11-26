@@ -2,8 +2,11 @@
 
 namespace Modules\FleetAndAssetManagement\Repositories\Eloquent;
 
+use App\Models\User;
 use Illuminate\Http\Request;
 use App\Traits\DynamicQueryTrait;
+use Illuminate\Support\Facades\Auth;
+use Modules\HRManagement\Entities\Employee;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Modules\FleetAndAssetManagement\Entities\Equipment;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
@@ -17,25 +20,63 @@ class EquipmentRepository implements EquipmentRepositoryInterface
 
     use DynamicQueryTrait;
 
+    private function applyRoleBasedVisibility($query, User $user)
+    {
+        // Admin / Président / Intérim 
+        if ($user->hasAnyRole(['president', 'interim-president', 'admin'])) {
+            return $query;
+        }
+
+        // Récupérer l'Employee lié à l'utilisateur
+        $employeeId = null;
+        if ($user->target && $user->target instanceof Employee) {
+            $employeeId = $user->target->id;
+        }
+
+        // Si pas d'Employee lié → rien à voir
+        if (!$employeeId) {
+            return $query->whereRaw('1 = 0');
+        }
+
+        return $query->where(function ($q) use ($employeeId) {
+            // Conducteur actuel de l'équipement
+            $q->where('current_holder_id', $employeeId)->orWhere('driver_id', $employeeId);
+
+            // équipement sur un chantier dont il est manager
+            $q->orWhereHas('site', function ($siteQuery) use ($employeeId) {
+                $siteQuery->where('manager_id', $employeeId);
+            });
+        });
+    }
+
     public function all(Request $request): AnonymousResourceCollection
     {
-        $query = Equipment::with(['equipmentType',
-         'assignments', 'movements', 'documents', 
-         'logbookEntries', 'anomalies', 'currentHolder', 
-         'maintenanceJobs', 'maintenancePlans', 'site']);
+        $user = Auth::user();
+
+        $query = Equipment::with([
+            'equipmentType',
+            'site',
+            'currentHolder',
+            'driver',
+            'logbookEntries',
+            'anomalies',
+            'maintenanceJobs'
+        ]);
+
+        $query = $this->applyRoleBasedVisibility($query, $user);
 
         $searchable = [
             'name',
             'brand',
             'model',
             'serial_number',
+            'plate_number',
             'status',
-            'is_active'
         ];
 
         $query->orderByDesc('created_at');
-        $q = $this->applyDynamicSearch($query, $request, $searchable);
 
+        $q = $this->applyDynamicSearch($query, $request, $searchable);
         $equipments = $this->applyDynamicPagination($q, $request, $searchable);
 
         return EquipmentResource::collection($equipments);
@@ -55,7 +96,8 @@ class EquipmentRepository implements EquipmentRepositoryInterface
             'maintenancePlans',
             'creator',
             'editor',
-            'site'
+            'site',
+            'driver'
         ])->find($id);
 
         if (!$equipment) {
@@ -78,7 +120,8 @@ class EquipmentRepository implements EquipmentRepositoryInterface
             'maintenancePlans',
             'creator',
             'editor',
-            'site'
+            'site',
+            'driver'
         ])->where('uuid', $uuid)->first();
 
         if (!$equipment) {
@@ -202,5 +245,4 @@ class EquipmentRepository implements EquipmentRepositoryInterface
             ]
         ];
     }
-
 }

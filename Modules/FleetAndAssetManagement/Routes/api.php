@@ -51,6 +51,9 @@ Route::prefix('v1')->middleware('auth:api')->group(function () {
     Route::put('sites/{site}/activate',       [SiteController::class,'activate']);
     Route::get('equipments/inventory', [EquipmentController::class, 'inventory']);
 
+    // Option : route spécifique pour activer un plan de maintenance
+    Route::put('maintenance-plans/{maintenance_plan}/activate', [MaintenancePlanController::class, 'activate']);
+
     Route::put('equipment-types/{equipment_type}/activate',       [EquipmentTypeController::class,'activate']);
     Route::post('equipment/{equipment}/assign', [EquipmentController::class,'assign']); 
     Route::post('equipment/{equipment}/move', [EquipmentController::class,'move']); 

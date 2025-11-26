@@ -12,14 +12,14 @@ use Modules\FleetAndAssetManagement\Transformers\MaintenancePlanResource;
 
 /**
  * @group Plannifications des maintenances
- * Gestion des déplacements ponctuels des équipements.
+ * Gestion des plannifications de maintenance des équipements.
  */
 class MaintenancePlanController extends Controller
 {
     public function __construct(protected MaintenancePlanService $maintenance_plan_service) {}
 
     /**
-     * Liste des mouvements
+     * Liste des plans de maintenance
      *
      * @authenticated
      */
@@ -30,71 +30,79 @@ class MaintenancePlanController extends Controller
     }
 
     /**
-     * Créer un mouvement
+     * Créer un plan de maintenance
      *
      * @authenticated
-     * @bodyParam equipment_uuid string required UUID de l'équipement.
-     * @bodyParam from_site_uuid string nullable UUID du site départ.
-     * @bodyParam to_site_uuid string nullable UUID du site arrivée.
-     * @bodyParam driver_uuid string nullable UUID du conducteur.
-     * @bodyParam purpose string required transfer|maintenance|rental|repair|test|other
-     * @bodyParam started_at string nullable Date de début.
-     * @bodyParam ended_at string nullable Date de fin.
-     * @bodyParam odometer_start string nullable Odomètre de début.
-     * @bodyParam odometer_end string nullable Odomètre de fin.
-     * @bodyParam horameter_start string nullable Horamètre de début.
-     * @bodyParam horameter_end string nullable Horamètre de fin.
-     * @bodyParam fuel_used string nullable Quantité de carburant utilisée.
-     * @bodyParam notes string nullable Notes.
+     * @bodyParam name string required Le nom du plan de maintenance.
+     * @bodyParam equipment_uuid string required UUID de l'équipement concerné.
+     * @bodyParam type string required Type de la planification (kilométrique, horaire, calendrier).
+     * @bodyParam every_value integer nullable La valeur de fréquence (par exemple, tous les 1000 km).
+     * @bodyParam every_unit string nullable L'unité de fréquence (km, heures, mois).
+     * @bodyParam next_due_km integer nullable Kilométrage prévu pour le prochain entretien.
+     * @bodyParam next_due_hours integer nullable Nombre d'heures prévu pour le prochain entretien.
+     * @bodyParam next_due_date string nullable La date du prochain entretien.
+     * @bodyParam is_active boolean nullable Statut du plan de maintenance.
      */
     public function store(StoreMaintenancePlanRequest $request)
     {
         $maintenance_plan = $this->maintenance_plan_service->createMaintenancePlan($request->validated());
-        return successResponse('Plan de maintenance créé', new MaintenancePlanResource($maintenance_plan));
+        return successResponse('Plan de maintenance créé avec succès', new MaintenancePlanResource($maintenance_plan));
     }
 
     /**
-     * Détail d'un mouvement
+     * Détail d'un plan de maintenance
      *
      * @authenticated
-     * @urlParam uuid string required UUID du mouvement.
+     * @urlParam uuid string required UUID du plan de maintenance.
      */
     public function show(MaintenancePlan $maintenance_plan)
     {
         $maintenance_plan = $this->maintenance_plan_service->findById($maintenance_plan->id);
-        $maintenance_plan->load(['equipment','fromSite','toSite','driver','creator','editor']);
+        $maintenance_plan->load(['equipment', 'creator', 'editor']);
         return successResponse('Détail du plan de maintenance', new MaintenancePlanResource($maintenance_plan));
     }
 
     /**
-     * Mettre à jour un mouvement (ex: ended_at)
+     * Mettre à jour un plan de maintenance
      *
      * @authenticated
-    * @bodyParam purpose string required transfer|maintenance|rental|repair|test|other
-     * @bodyParam started_at string nullable Date de début.
-     * @bodyParam ended_at string nullable Date de fin.
-     * @bodyParam odometer_start string nullable Odomètre de début.
-     * @bodyParam odometer_end string nullable Odomètre de fin.
-     * @bodyParam horameter_start string nullable Horamètre de début.
-     * @bodyParam horameter_end string nullable Horamètre de fin.
-     * @bodyParam fuel_used string nullable Quantité de carburant utilisée.
-     * @bodyParam notes string nullable Notes.
+     * @bodyParam name string required Le nom du plan de maintenance.
+     * @bodyParam equipment_uuid string required UUID de l'équipement concerné.
+     * @bodyParam type string required Type de la planification (kilométrique, horaire, calendrier).
+     * @bodyParam every_value integer nullable La valeur de fréquence (par exemple, tous les 1000 km).
+     * @bodyParam every_unit string nullable L'unité de fréquence (km, heures, mois).
+     * @bodyParam next_due_km integer nullable Kilométrage prévu pour le prochain entretien.
+     * @bodyParam next_due_hours integer nullable Nombre d'heures prévu pour le prochain entretien.
+     * @bodyParam next_due_date string nullable La date du prochain entretien.
+     * @bodyParam is_active boolean nullable Statut du plan de maintenance.
      */
     public function update(StoreMaintenancePlanRequest $request, MaintenancePlan $maintenance_plan)
     {
-        $movement = $this->maintenance_plan_service->updateMaintenancePlan($maintenance_plan, $request->validated());
-        return successResponse('Plan de maintenance mis à jour', new MaintenancePlanResource($movement));
+        $updated_plan = $this->maintenance_plan_service->updateMaintenancePlan($maintenance_plan, $request->validated());
+        return successResponse('Plan de maintenance mis à jour', new MaintenancePlanResource($updated_plan));
     }
 
     /**
-     * Supprimer un mouvement
+     * Supprimer un plan de maintenance
      *
      * @authenticated
-     * @urlParam uuid string required UUID du mouvement.
+     * @urlParam uuid string required UUID du plan de maintenance.
      */
     public function destroy(MaintenancePlan $maintenance_plan)
     {
         $this->maintenance_plan_service->deleteMaintenancePlan($maintenance_plan);
-        return successResponse('Plan de maintenance supprimé');
+        return successResponse('Plan de maintenance supprimé avec succès');
+    }
+
+
+    /**
+     * Activer/Désactiver 
+     * 
+     */
+    public function activate(MaintenancePlan $maintenance_plan)
+    {
+        $maintenancePlan = $this->maintenance_plan_service->activateMaintenancePlan($maintenance_plan);
+        $customMessage = $maintenancePlan->is_active ? 'Plan de maintenance activé avec succès' : 'Plan de maintenance désactivé avec succès';
+        return successResponse($customMessage, new MaintenancePlanResource($maintenancePlan));
     }
 }

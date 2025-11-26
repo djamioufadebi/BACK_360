@@ -2,11 +2,13 @@
 
 namespace Modules\FleetAndAssetManagement\Transformers;
 
+use Modules\HRManagement\Entities\Employee;
 use Illuminate\Http\Resources\Json\JsonResource;
 use Modules\AccessManagement\Transformers\UserResource;
 use Modules\FileManagement\Transformers\DocumentResource;
 use Modules\FleetAndAssetManagement\Enums\EquipmentStatus;
 use Modules\FleetAndAssetManagement\Transformers\SiteResource;
+use Modules\HRManagement\Transformers\Employee\EmployeeResource;
 use Modules\FleetAndAssetManagement\Transformers\EquipmentMovementResource;
 
 class EquipmentResource extends JsonResource
@@ -41,6 +43,8 @@ class EquipmentResource extends JsonResource
             'metadata' => $this->metadata ?? [],
 
             'current_site' => new SiteResource($this->whenLoaded('site')),
+            
+            'driver' => new EmployeeResource($this->whenLoaded('driver')),
 
             'current_holder' => $this->whenLoaded('currentHolder', function () {
                 return [

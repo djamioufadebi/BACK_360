@@ -9,6 +9,7 @@ use Modules\FleetAndAssetManagement\Entities\EquipmentAssignment;
 use Modules\FleetAndAssetManagement\Services\EquipmentAssignmentService;
 use Modules\FleetAndAssetManagement\Http\Requests\StoreEquipmentAssignmentRequest;
 use Modules\FleetAndAssetManagement\Http\Requests\ReturnEquipmentAssignmentRequest;
+use Modules\FleetAndAssetManagement\Transformers\EquipmentAssignmentResource;
 
 /**
  * @group Gestion des Assignations d'Equipements
@@ -54,7 +55,8 @@ class EquipmentAssignmentController extends Controller
      */
     public function show(EquipmentAssignment $equipmentAssignment)
     {
-        return successResponse('Affectation detail', $equipmentAssignment->load(['equipment','assignable','returnedBy','creator','editor']));
+        $equipment_assignment = $equipmentAssignment->load(['equipment','assignable','returnedBy','creator','editor']);
+        return successResponse('Affectation detail', new EquipmentAssignmentResource($equipment_assignment));
     }
 
     /**
@@ -65,7 +67,7 @@ class EquipmentAssignmentController extends Controller
     public function update(StoreEquipmentAssignmentRequest $request, EquipmentAssignment $equipmentAssignment)
     {
         $assignment = $this->service->updateAssignment($equipmentAssignment, $request->validated());
-        return successResponse('Affectation mise à jour', $assignment);
+        return successResponse('Affectation mise à jour', new EquipmentAssignmentResource($assignment));
     }
 
     /**
@@ -79,15 +81,14 @@ class EquipmentAssignmentController extends Controller
         $data = ['returned_at' => $request->input('returned_at', now()), 'returned_by' => auth()->id()];
         $assignment = $this->service->updateAssignment($equipmentAssignment, $data);
 
-        // Optionnel: remettre équipement en available
+                // Optionnel: remettre équipement en available
         $eq = $assignment->equipment;
         if ($eq) {
             $eq->status = 'available';
             $eq->current_holder_id = null;
             $eq->save();
         }
-
-        return successResponse('Equipement retourné', $assignment);
+        return successResponse('Equipement retourné', new EquipmentAssignmentResource($assignment));
     }
 
     /**

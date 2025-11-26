@@ -5,7 +5,7 @@ namespace Modules\FleetAndAssetManagement\Enums;
 class EquipmentStatus {
 
     /**available', 'in_maintenance', 'reserved', 'out_of_service', 'rented', 'sold',
-    transferred, lost, stolen, archived, in_use */
+    transferred, lost, stolen, archived, in_use, in_transit*/
     const AVAILABLE = 'available';
     const IN_MAINTENANCE = 'in_maintenance';
     const RESERVED = 'reserved';
@@ -18,6 +18,7 @@ class EquipmentStatus {
     const STOLEN = 'stolen';
     const ARCHIVED = 'archived';
     const IN_USE = 'in_use';
+    const IN_TRANSIT = 'in_transit';
 
     public static function toArray()
     {
@@ -34,6 +35,8 @@ class EquipmentStatus {
             self::STOLEN => 'VOLÉ',
             self::ARCHIVED => 'ARCHIVÉ',
             self::IN_USE => 'EN UTILISATION',
+            self::IN_TRANSIT => 'EN TRANSIT/MOUVEMENT',
+
         ];
     }
 
