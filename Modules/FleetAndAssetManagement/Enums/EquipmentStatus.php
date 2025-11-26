@@ -13,6 +13,7 @@ class EquipmentStatus {
     const RENTED = 'rented';
     const SOLD = 'sold';
     const TRANSFERRED = 'transferred';
+    const ASSIGN = 'assigned';
     const LOST = 'lost';
     const STOLEN = 'stolen';
     const ARCHIVED = 'archived';
@@ -28,6 +29,7 @@ class EquipmentStatus {
             self::RESERVED => 'RESERVE',
             self::SOLD => 'VENDU',
             self::TRANSFERRED => 'TRANSFERT',
+            self::ASSIGN => 'AFFECTE',
             self::LOST => 'PERDU',
             self::STOLEN => 'VOLÉ',
             self::ARCHIVED => 'ARCHIVÉ',

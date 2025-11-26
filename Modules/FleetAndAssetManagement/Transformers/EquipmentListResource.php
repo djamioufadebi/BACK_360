@@ -3,6 +3,7 @@
 namespace Modules\FleetAndAssetManagement\Transformers;
 
 use Illuminate\Http\Resources\Json\JsonResource;
+use Modules\FleetAndAssetManagement\Enums\EquipmentStatus;
 use Modules\FleetAndAssetManagement\Transformers\SiteResource;
 
 class EquipmentListResource extends JsonResource
@@ -23,6 +24,7 @@ class EquipmentListResource extends JsonResource
             'serial_number' => $this->serial_number,
             'characteristic' => $this->characteristic,
             'status' => $this->status,
+            'status_label' => EquipmentStatus::getLabel($this->status),
             'is_active' => $this->is_active,
             'current_site' => new SiteResource($this->whenLoaded('site')),
             'created_at' => $this->created_at?->format('Y-m-d H:i:s'),

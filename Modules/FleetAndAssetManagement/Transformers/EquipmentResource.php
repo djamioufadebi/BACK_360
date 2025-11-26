@@ -5,6 +5,7 @@ namespace Modules\FleetAndAssetManagement\Transformers;
 use Illuminate\Http\Resources\Json\JsonResource;
 use Modules\AccessManagement\Transformers\UserResource;
 use Modules\FileManagement\Transformers\DocumentResource;
+use Modules\FleetAndAssetManagement\Enums\EquipmentStatus;
 use Modules\FleetAndAssetManagement\Transformers\SiteResource;
 use Modules\FleetAndAssetManagement\Transformers\EquipmentMovementResource;
 
@@ -25,6 +26,7 @@ class EquipmentResource extends JsonResource
             'model' => $this->model,
             'serial_number' => $this->serial_number,
             'status' => $this->status,
+            'status_label' => EquipmentStatus::getLabel($this->status),
             'is_active' => $this->is_active,
 
             'equipment_type' => $this->whenLoaded('equipmentType', function () {
