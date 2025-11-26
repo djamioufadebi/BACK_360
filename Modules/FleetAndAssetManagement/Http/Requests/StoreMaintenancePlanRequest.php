@@ -43,7 +43,7 @@ class StoreMaintenancePlanRequest extends FormRequest
             'name' => 'required|string|max:191',
             'type' => ['required', Rule::in(['kilometric','hourly','calendar'])],
             'every_value' => 'nullable',
-            'every_unit' => 'nullable',
+            'every_unit' => ['nullable', Rule::in(['km', 'hours', 'months', 'years'])],
             'next_due_km' => 'nullable',
             'next_due_hours' => 'nullable',
             'next_due_date' => 'nullable',

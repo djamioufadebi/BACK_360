@@ -108,4 +108,79 @@ class MaintenancePlanService
         }
         return $next_due_date;
     }
+
+
+    public function recalculateNextDue(MaintenancePlan $plan): void
+    {
+        if (!$plan->is_active) return;
+        $equipment = $plan->equipment;
+        if (!$equipment) return;
+
+        $currentKm = $equipment->odometer_current ?? 0;
+        $currentHours = $equipment->horameter_current ?? 0;
+        $today = Carbon::today();
+
+        match ($plan->type) {
+            'kilometric' => $this->recalculateKilometric($plan, $currentKm),
+            'hourly'     => $this->recalculateHourly($plan, $currentHours),
+            'calendar'   => $this->recalculateCalendar($plan, $today),
+        };
+
+        $plan->save();
+    }
+
+    private function recalculateKilometric(MaintenancePlan $plan, int $currentKm): void
+    {
+        $interval = $plan->every_value; 
+
+        if ($plan->last_done_km) {
+            $nextKm = $plan->last_done_km + $interval;
+        } else {
+            // Première fois → on part du km actuel + intervalle
+            $nextKm = $currentKm + $interval;
+        }
+
+        $plan->next_due_km = $nextKm;
+        $plan->next_due_date = null;
+        $plan->next_due_hours = null;
+    }
+
+    private function recalculateHourly(MaintenancePlan $plan, int $currentHours): void
+    {
+        $interval = $plan->every_value; 
+
+        if ($plan->last_done_hours) {
+            $nextHours = $plan->last_done_hours + $interval;
+        } else {
+            $nextHours = $currentHours + $interval;
+        }
+
+        $plan->next_due_hours = $nextHours;
+        $plan->next_due_date = null;
+        $plan->next_due_km = null;
+    }
+
+    private function recalculateCalendar(MaintenancePlan $plan, Carbon $today): void
+    {
+        $lastDate = $plan->last_done_date ? Carbon::parse($plan->last_done_date) : null;
+
+        $nextDate = $lastDate?->copy() ?? $today->copy();
+
+        if ($plan->every_unit === 'months') {
+            $nextDate->addMonths($plan->every_value);
+        } elseif ($plan->every_unit === 'years') {
+            $nextDate->addYears($plan->every_value);
+        }
+
+        $plan->next_due_date = $nextDate;
+        $plan->next_due_km = null;
+        $plan->next_due_hours = null;
+    }
+
+    public function refreshAllPlansForEquipment($equipment): void
+    {
+        $equipment->maintenancePlans()->where('is_active', true)->each(function ($plan) {
+            $this->recalculateNextDue($plan);
+        });
+    }
 }

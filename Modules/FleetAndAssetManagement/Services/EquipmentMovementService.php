@@ -99,14 +99,6 @@ class EquipmentMovementService
         });
     }
 
-    // public function createMovement($data) : EquipmentMovement
-    // {
-    //     if (!isset($data['from_site_id'])) {
-    //         $data['from_site_id'] = $this->equipment_repository->findById($data['equipment_id'])->current_site_id;
-    //     }
-    //     return $this->movement_repository->create($data);
-    // }
-
 
     public function deleteMovement($id): bool
     {

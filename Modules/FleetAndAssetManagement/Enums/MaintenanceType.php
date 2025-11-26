@@ -1,10 +1,12 @@
 <?php
 
 namespace Modules\FleetAndAssetManagement\Enums;
-enum MaintenanceType: string {
-    const KILOMETRAGE = 'kilometrage';
-    const HORAIRE = 'horaire';
-    const CALENDRIER = 'calendrier';
+class MaintenanceType
+{
+    //'kilometric','hourly','calendar'
+    const KILOMETRAGE = 'kilometric';
+    const HORAIRE = 'hourly';
+    const CALENDRIER = 'calendar';
 
     public static function toArray()
     {

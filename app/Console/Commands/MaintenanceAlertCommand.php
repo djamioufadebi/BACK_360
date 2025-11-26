@@ -3,72 +3,123 @@
 namespace App\Console\Commands;
 
 use Carbon\Carbon;
-use App\Models\User;
 use Illuminate\Console\Command;
-use Illuminate\Support\Facades\Mail;
-use Modules\MailManagement\Entities\Contact;
-use Modules\FleetAndAssetManagement\Entities\Site;
-use Modules\FleetAndAssetManagement\Entities\Equipment;
+use App\Notifications\MaintenanceDueNotification;
 use Modules\FleetAndAssetManagement\Entities\MaintenancePlan;
-use Modules\FleetAndAssetManagement\Emails\MaintenanceAlertEmail;
 
 class MaintenanceAlertCommand extends Command
 {
     protected $signature = 'maintenance:alerts';
-    protected $description = 'Envoyer des alertes de maintenance pour les équipements';
-
-    public function __construct()
-    {
-        parent::__construct();
-    }
+    protected $description = 'Envoie des alertes de maintenance (7j, 3j, 1j avant + dépassement)';
 
     public function handle()
     {
         $today = Carbon::today();
-
-        // Récupérer tous les plans de maintenance : // Alerte 7 jours avant
-        $plans = MaintenancePlan::where('is_active', true)
-            ->where('next_due_date', '<=', $today->addDays(7))
+        $plans = MaintenancePlan::with(['equipment.driver', 'equipment.site.manager'])
+            ->where('is_active', true)
             ->get();
 
         foreach ($plans as $plan) {
-            $this->sendAlert($plan);
+            $this->checkAndSendAlerts($plan, $today);
+        }
+
+        $this->info('Alertes de maintenance envoyées avec succès !');
+    }
+
+    private function checkAndSendAlerts(MaintenancePlan $plan, Carbon $today)
+    {
+        $equipment = $plan->equipment;
+        $recipients = $this->getRecipients($equipment);
+
+        $triggered = false;
+        $message = '';
+
+        match ($plan->type) {
+            'kilometric' => $triggered = $this->checkKilometric($plan, $equipment, $message),
+            'hourly'     => $triggered = $this->checkHourly($plan, $equipment, $message),
+            'calendar'   => $triggered = $this->checkCalendar($plan, $today, $message),
+        };
+
+        if ($triggered && $recipients->isNotEmpty()) {
+            $equipment->notify(new MaintenanceDueNotification($plan, $message));
+            foreach ($recipients as $user) {
+                $user->notify(new MaintenanceDueNotification($plan, $message));
+            }
         }
     }
 
-    public function sendAlert(MaintenancePlan $plan)
+    private function checkKilometric(MaintenancePlan $plan, $equipment, &$message): bool
     {
-        // Récupérer l'équipement associé
-        $equipment = $plan->equipment;
+        $current = $equipment->odometer_current ?? 0;
+        $due = $plan->next_due_km;
 
-        // Envoi de l'alerte soit au manager du site actuelle de l'équipement, soit au driver de l'équipment quand driver_id n'est pas null
-        $recipient = null;
-        if ($equipment->driver_id) {
-            $recipient = $equipment->driver?->email;
-        } elseif ($equipment->current_site_id) {
-            $currentSite = Site::where('id', $equipment->current_site_id)->first();
-            if ($currentSite && $currentSite->manager_id) {
-                $recipient = $currentSite->manager?->email ?? 'admin@example.com';
-            }
+        if ($current >= $due + 1000) {
+            $message = "DÉPASSEMENT : +" . ($current - $due) . " km";
+            return true;
+        }
+        if ($current >= $due - 500 && $current < $due) {
+            $message = "ALERTE : dans " . ($due - $current) . " km";
+            return true;
+        }
+        return false;
+    }
+
+    private function checkHourly(MaintenancePlan $plan, $equipment, &$message): bool
+    {
+        $current = $equipment->horameter_current ?? 0;
+        $due = $plan->next_due_hours;
+
+        if ($current >= $due + 50) {
+            $message = "DÉPASSEMENT : +" . ($current - $due) . " heures";
+            return true;
+        }
+        if ($current >= $due - 25 && $current < $due) {
+            $message = "ALERTE : dans " . ($due - $current) . " heures";
+            return true;
+        }
+        return false;
+    }
+
+    private function checkCalendar(MaintenancePlan $plan, Carbon $today, &$message): bool
+    {
+        $due = Carbon::parse($plan->next_due_date);
+
+        if ($today->greaterThan($due)) {
+            $message = "DÉPASSEMENT : depuis le " . $due->format('d/m/Y');
+            return true;
         }
 
-        if (empty($recipient)) {
-            // on cherche maintenant les users qui ont le role "president ou admin"
-            $users = User::whereHas('roles', function ($query) {
-                $query->whereIn('name', ['president', 'interim-president', 'admin']);
-            })->get();
-            if ($users->isNotEmpty()) {
-                $recipient = $users->first()->email;
-                $this->info('Aucun destinataire trouvé, envoi à un admin: ' . $recipient);
-            } else {
-                $recipient = 'admin@example.com';
-                $this->info('Aucun admin trouvé, envoi à l\'admin par défaut: ' . $recipient);
+        $days = [7, 3, 1];
+        foreach ($days as $day) {
+            if ($today->equalTo($due->copy()->subDays($day))) {
+                $message = "ALERTE : dans $day jour" . ($day > 1 ? 's' : '');
+                return true;
             }
         }
-        Mail::to($recipient)->send(new MaintenanceAlertEmail($equipment, $recipient));
+        return false;
+    }
 
+    private function getRecipients($equipment)
+    {
+        $users = collect();
 
-        // Pour l'instant, on affiche une ligne de commande comme test
-        $this->info('Alerte envoyée pour ' . $equipment->name);
+        // 1. Conducteur actuel
+        if ($equipment->driver) {
+            $users->push($equipment->driver->user);
+        }
+
+        // 2. Manager du site actuel
+        if ($equipment->site?->manager) {
+            $users->push($equipment->site->manager->user);
+        }
+
+        // 3. Admin / Président (toujours notifié en cas critique)
+        if ($equipment->status === 'out_of_service' || $this->isOverdue($equipment)) {
+            $users = $users->merge(
+                \App\Models\User::role(['admin', 'president', 'interim-president'])->get()
+            );
+        }
+
+        return $users->filter()->unique('id');
     }
 }
