@@ -52,7 +52,7 @@ class DashboardService
 
     // --- Méthodes simples par module (compatibles avec tes routes) ---
 
-    public function getDashboardStatsTaskManagement(User $user): array
+    public function getDashboardStatsTask(User $user): array
     {
         return $this->runSingle('tasks', $user, [
             'total_tasks' => 0,
@@ -63,7 +63,7 @@ class DashboardService
         ]);
     }
 
-    public function getDashboardStatsProjectManagement(User $user): array
+    public function getDashboardStatsProject(User $user): array
     {
         return $this->runSingle('projects', $user, [
             'total_projects' => 0,
@@ -74,7 +74,7 @@ class DashboardService
         ]);
     }
 
-    public function getDashboardStatsMailManagement(User $user): array
+    public function getDashboardStatsMail(User $user): array
     {
         return $this->runSingle('mails', $user, [
             'total_mails' => 0,
@@ -87,7 +87,7 @@ class DashboardService
         ]);
     }
 
-    public function getDashboardStatsProductManagement(User $user): array
+    public function getDashboardStatsProduct(User $user): array
     {
         return $this->runSingle('products', $user, [
             'total_products' => 0,
@@ -95,6 +95,61 @@ class DashboardService
             'pending_products' => 0,
             'overdue_products' => 0,
             'latest_products' => [],
+        ]);
+    }
+
+    public function getDashboardStatsInvoice(User $user): array
+    {
+        return $this->runSingle('invoices', $user, [
+            'total_invoices' => 0,
+            'completed_invoices' => 0,
+            'pending_invoices' => 0,
+            'overdue_invoices' => 0,
+            'latest_invoices' => [],
+        ]);
+    }
+
+    public function getDashboardStatsClient(User $user): array
+    {
+        return $this->runSingle('clients', $user, [
+            'total_clients' => 0,
+            'completed_clients' => 0,
+            'pending_clients' => 0,
+            'overdue_clients' => 0,
+            'latest_clients' => [],
+        ]);
+    }
+
+    public function getDashboardStatsFleet(User $user): array
+    {
+        return $this->runSingle('fleet', $user, [
+            'total_fleet' => 0,
+            'completed_fleet' => 0,
+            'pending_fleet' => 0,
+            'overdue_fleet' => 0,
+            'latest_fleet' => [],
+        ]);
+    }
+
+    public function getDashboardStatsAnnounce(User $user): array
+    {
+        return $this->runSingle('announces', $user, [
+            'total_announces' => 0,
+            'completed_announces' => 0,
+            'pending_announces' => 0,
+            'overdue_announces' => 0,
+            'latest_announces' => [],
+        ]);
+    }
+
+    public function getDashboardStatsAbsence(User $user): array
+    {
+        return $this->runSingle('absences', $user, [
+            'total_absences' => 0,
+            'completed_absences' => 0,
+            'pending_absences' => 0,
+            'overdue_absences' => 0,
+            'latest_absences' => [],
         ]);
     }
 
