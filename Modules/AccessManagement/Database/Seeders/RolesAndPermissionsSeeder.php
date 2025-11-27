@@ -286,103 +286,103 @@ class RolesAndPermissionsSeeder extends Seeder
             $roleAdmin->syncPermissions($allPermissionNames);
 
             // PRESIDENT
-            $rolePresident = Role::updateOrCreate(
-                ['name' => 'president', 'guard_name' => 'api'],
-                ['label' => 'Président']
-            );
-            $rolePresident->syncPermissions([
-                'create_employees','edit_employees','delete_employees','view_employees',
-                'create_mailitems','edit_mailitems','delete_mailitems','view_mailitems',
-                'create_tasks','edit_tasks','delete_tasks','view_tasks',
-                'create_products','edit_products','delete_products','view_products',
-                'create_tags','edit_tags','delete_tags','view_tags',
-                'create_stores','edit_stores','delete_stores','view_stores',
-                'view_submitted_basket','view_sent_basket','view_received_basket','view_archived_basket',
-                'view_treated_basket','view_in_progress_basket','view_draft_basket','view_finalized_basket',
-                'view_completed_basket','setting', 'assign_mailitems',
-                'view_module_mailitems', 'view_module_administrative', 'view_module_tasks', 
-                'view_module_stocks', 'view_module_parc', 
-                'view_module_archive', 'view_module_invoice', 
-                'view_module_clients', 'view_module_contracts', 
-                'view_module_purchases', 'view_module_organigram', 
-                'view_module_employees', 'view_module_careers', 
-                'view_module_absences', 'view_module_payrolls', 
-                'view_module_visitors', 'view_module_projects', 
-                'view_module_studies', 'view_module_dao',
-                'create_absences','edit_absences','delete_absences','view_absences',
-                'approve_hr_absences','approve_manager_absences','reject_absences','cancel_absences',
-                'view_input_driver',
-            ]);
+            // $rolePresident = Role::updateOrCreate(
+            //     ['name' => 'president', 'guard_name' => 'api'],
+            //     ['label' => 'Président']
+            // );
+            // $rolePresident->syncPermissions([
+            //     'create_employees','edit_employees','delete_employees','view_employees',
+            //     'create_mailitems','edit_mailitems','delete_mailitems','view_mailitems',
+            //     'create_tasks','edit_tasks','delete_tasks','view_tasks',
+            //     'create_products','edit_products','delete_products','view_products',
+            //     'create_tags','edit_tags','delete_tags','view_tags',
+            //     'create_stores','edit_stores','delete_stores','view_stores',
+            //     'view_submitted_basket','view_sent_basket','view_received_basket','view_archived_basket',
+            //     'view_treated_basket','view_in_progress_basket','view_draft_basket','view_finalized_basket',
+            //     'view_completed_basket','setting', 'assign_mailitems',
+            //     'view_module_mailitems', 'view_module_administrative', 'view_module_tasks', 
+            //     'view_module_stocks', 'view_module_parc', 
+            //     'view_module_archive', 'view_module_invoice', 
+            //     'view_module_clients', 'view_module_contracts', 
+            //     'view_module_purchases', 'view_module_organigram', 
+            //     'view_module_employees', 'view_module_careers', 
+            //     'view_module_absences', 'view_module_payrolls', 
+            //     'view_module_visitors', 'view_module_projects', 
+            //     'view_module_studies', 'view_module_dao',
+            //     'create_absences','edit_absences','delete_absences','view_absences',
+            //     'approve_hr_absences','approve_manager_absences','reject_absences','cancel_absences',
+            //     'view_input_driver',
+            // ]);
 
             // PRESIDENT INTERIM
-            $rolePresidentInterim = Role::updateOrCreate(
-                ['name' => 'interim-president', 'guard_name' => 'api'],
-                ['label' => 'Président Intérimaire']
-            );
-            $rolePresidentInterim->syncPermissions([
-                'create_employees','edit_employees','delete_employees','view_employees',
-                'create_mailitems','edit_mailitems','delete_mailitems','view_mailitems',
-                'create_tasks','edit_tasks','delete_tasks','view_tasks',
-                'create_products','edit_products','delete_products','view_products',
-                'create_tags','edit_tags','delete_tags','view_tags',
-                'create_stores','edit_stores','delete_stores','view_stores',
-                'view_sent_basket','view_received_basket','view_archived_basket','view_treated_basket',
-                'view_in_progress_basket','view_draft_basket','view_finalized_basket','view_completed_basket',
-                'setting', 'assign_mailitems',
-                'view_module_mailitems', 'view_module_administrative', 'view_module_tasks', 
-                'view_module_stocks', 'view_module_parc', 
-                'view_module_archive', 'view_module_invoice', 
-                'view_module_clients', 'view_module_contracts',
-                'view_module_employees', 'view_module_careers', 
-                'view_module_absences', 'view_module_payrolls', 
-                'view_module_visitors', 'view_module_projects', 
-                'view_module_studies', 'view_module_dao',
-                'create_absences','edit_absences','delete_absences','view_absences',
-                'approve_hr_absences','approve_manager_absences','reject_absences','cancel_absences',
-                'view_input_driver',
-            ]);
+            // $rolePresidentInterim = Role::updateOrCreate(
+            //     ['name' => 'interim-president', 'guard_name' => 'api'],
+            //     ['label' => 'Président Intérimaire']
+            // );
+            // $rolePresidentInterim->syncPermissions([
+            //     'create_employees','edit_employees','delete_employees','view_employees',
+            //     'create_mailitems','edit_mailitems','delete_mailitems','view_mailitems',
+            //     'create_tasks','edit_tasks','delete_tasks','view_tasks',
+            //     'create_products','edit_products','delete_products','view_products',
+            //     'create_tags','edit_tags','delete_tags','view_tags',
+            //     'create_stores','edit_stores','delete_stores','view_stores',
+            //     'view_sent_basket','view_received_basket','view_archived_basket','view_treated_basket',
+            //     'view_in_progress_basket','view_draft_basket','view_finalized_basket','view_completed_basket',
+            //     'setting', 'assign_mailitems',
+            //     'view_module_mailitems', 'view_module_administrative', 'view_module_tasks', 
+            //     'view_module_stocks', 'view_module_parc', 
+            //     'view_module_archive', 'view_module_invoice', 
+            //     'view_module_clients', 'view_module_contracts',
+            //     'view_module_employees', 'view_module_careers', 
+            //     'view_module_absences', 'view_module_payrolls', 
+            //     'view_module_visitors', 'view_module_projects', 
+            //     'view_module_studies', 'view_module_dao',
+            //     'create_absences','edit_absences','delete_absences','view_absences',
+            //     'approve_hr_absences','approve_manager_absences','reject_absences','cancel_absences',
+            //     'view_input_driver',
+            // ]);
 
             // DIRECTION ASSISTANT
-            $roleDirectionAssistant = Role::updateOrCreate(
-                ['name' => 'direction-assistant', 'guard_name' => 'api'],
-                ['label' => 'Direction Assistant']
-            );
-            $roleDirectionAssistant->syncPermissions([
-                'create_employees','edit_employees','delete_employees','view_employees',
-                'create_mailitems','edit_mailitems','delete_mailitems','view_mailitems',
-                'create_tasks','edit_tasks','delete_tasks','view_tasks',
-                'create_products','edit_products','delete_products','view_products',
-                'create_tags','edit_tags','delete_tags','view_tags',
-                'create_stores','edit_stores','delete_stores','view_stores',
-                'view_sent_basket','view_received_basket','view_archived_basket','view_treated_basket',
-                'view_in_progress_basket','view_draft_basket','view_finalized_basket','view_completed_basket',
-                'view_module_mailitems', 'view_module_administrative', 'view_module_tasks', 
-                'view_module_stocks', 'view_module_parc', 
-                'view_module_archive', 'view_module_invoice', 
-                'view_module_clients', 'view_module_contracts',
-                'view_module_employees', 'view_module_careers', 
-                'view_module_absences', 'view_module_payrolls', 
-                'view_module_visitors', 'view_module_projects', 
-                'view_module_studies', 
-                'view_module_dao',
+            // $roleDirectionAssistant = Role::updateOrCreate(
+            //     ['name' => 'direction-assistant', 'guard_name' => 'api'],
+            //     ['label' => 'Direction Assistant']
+            // );
+            // $roleDirectionAssistant->syncPermissions([
+            //     'create_employees','edit_employees','delete_employees','view_employees',
+            //     'create_mailitems','edit_mailitems','delete_mailitems','view_mailitems',
+            //     'create_tasks','edit_tasks','delete_tasks','view_tasks',
+            //     'create_products','edit_products','delete_products','view_products',
+            //     'create_tags','edit_tags','delete_tags','view_tags',
+            //     'create_stores','edit_stores','delete_stores','view_stores',
+            //     'view_sent_basket','view_received_basket','view_archived_basket','view_treated_basket',
+            //     'view_in_progress_basket','view_draft_basket','view_finalized_basket','view_completed_basket',
+            //     'view_module_mailitems', 'view_module_administrative', 'view_module_tasks', 
+            //     'view_module_stocks', 'view_module_parc', 
+            //     'view_module_archive', 'view_module_invoice', 
+            //     'view_module_clients', 'view_module_contracts',
+            //     'view_module_employees', 'view_module_careers', 
+            //     'view_module_absences', 'view_module_payrolls', 
+            //     'view_module_visitors', 'view_module_projects', 
+            //     'view_module_studies', 
+            //     'view_module_dao',
 
-            ]);
+            // ]);
 
             // EMPLOYEE (utilisateur standard)
-            $roleEmployee = Role::updateOrCreate(
-                ['name' => 'employee', 'guard_name' => 'api'],
-                ['label' => 'Employé']
-            );
-            $roleEmployee->syncPermissions([
-                'create_employees','edit_employees','delete_employees','view_employees',
-                'create_mailitems','edit_mailitems','delete_mailitems','view_mailitems',
-                'create_tasks','edit_tasks','delete_tasks','view_tasks',
-                'create_products','edit_products','delete_products','view_products',
-                'create_tags','edit_tags','delete_tags','view_tags',
-                'create_stores','edit_stores','delete_stores','view_stores',
-                'view_sent_basket','view_received_basket','view_treated_basket','view_in_progress_basket',
-                'view_draft_basket','view_finalized_basket','view_completed_basket',
-            ]);
+            // $roleEmployee = Role::updateOrCreate(
+            //     ['name' => 'employee', 'guard_name' => 'api'],
+            //     ['label' => 'Employé']
+            // );
+            // $roleEmployee->syncPermissions([
+            //     'create_employees','edit_employees','delete_employees','view_employees',
+            //     'create_mailitems','edit_mailitems','delete_mailitems','view_mailitems',
+            //     'create_tasks','edit_tasks','delete_tasks','view_tasks',
+            //     'create_products','edit_products','delete_products','view_products',
+            //     'create_tags','edit_tags','delete_tags','view_tags',
+            //     'create_stores','edit_stores','delete_stores','view_stores',
+            //     'view_sent_basket','view_received_basket','view_treated_basket','view_in_progress_basket',
+            //     'view_draft_basket','view_finalized_basket','view_completed_basket',
+            // ]);
 
             Log::info('Rôles et permissions chargés/mis à jour avec succès');
             DB::commit();
