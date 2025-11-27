@@ -66,6 +66,7 @@ class StoreMaintenancePlanRequest extends FormRequest
             'every_value.required' => 'La valeur est obligatoire',
             'every_value.numeric' => 'La valeur doit être un nombre',
             'every_unit.required' => 'L\'unité est obligatoire',
+            'every_unit.in' => 'L\'unité doit être soit en km, hours, months ou years',
             'every_unit.string' => 'L\'unité doit être une chaîne de caractères',
             'next_due_km.required' => 'Le prochain entretien est obligatoire',
             'next_due_km.numeric' => 'Le prochain entretien doit être un nombre',
@@ -75,6 +76,24 @@ class StoreMaintenancePlanRequest extends FormRequest
             'next_due_date.date' => 'La date doit être une date',
             'is_active.required' => 'L\'actif est obligatoire',
             'is_active.boolean' => 'L\'actif doit être un booléen',
+        ];
+    }
+
+    public function attributes(): array
+    {
+        return [
+            'equipment_id' => 'Équipement',
+            'equipment_type_id' => 'Type d\'équipement',
+            'name' => 'Nom',
+            'type' => 'Type',
+            'every_value' => 'Valeur',
+            'every_unit' => 'Unité',
+            'next_due_km' => 'Prochain entretien',
+            'next_due_hours' => 'Prochain entretien',
+            'next_due_date' => 'Date',
+            'is_active' => 'Actif',
+            'is_active.boolean' => 'L\'actif doit être un booléen',
+            'every_unit.in' => 'L\'unité doit être soit en kilomètre, heure, mois ou année',
         ];
     }
 }
