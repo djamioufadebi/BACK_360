@@ -27,6 +27,11 @@ class EquipmentRepository implements EquipmentRepositoryInterface
             return $query;
         }
 
+        //s'il a la permission de faire un mouvement
+        if ($user->hasPermission('make_movement', )) {
+            return $query;
+        }
+
         // Récupérer l'Employee lié à l'utilisateur
         $employeeId = null;
         if ($user->target && $user->target instanceof Employee) {
