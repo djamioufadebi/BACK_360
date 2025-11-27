@@ -255,6 +255,24 @@ class RolesAndPermissionsSeeder extends Seeder
             //voir le bouton choisir chauffeur
             ['name' => 'view_input_driver', 'label' => 'Voir le bouton choisir chauffeur'],
 
+            //creer type équipement
+            ['name' => 'create_type_equipment', 'label' => 'Créer type équipement'],
+            ['name' => 'edit_type_equipment', 'label' => 'Modifier type équipement'],
+            ['name' => 'delete_type_equipment', 'label' => 'Supprimer type équipement'],
+            ['name' => 'view_type_equipment', 'label' => 'Voir type équipement'],
+
+            // voir l'équipement
+            ['name' => 'view_equipment', 'label' => 'Voir l\'équipement'],
+            ['name' => 'edit_equipment', 'label' => 'Modifier l\'équipement'],
+            ['name' => 'delete_equipment', 'label' => 'Supprimer l\'équipement'],
+            ['name' => 'create_equipment', 'label' => 'Créer l\'équipement'],
+
+            // voir le site
+            ['name' => 'view_site', 'label' => 'Voir le site'],
+            ['name' => 'edit_site', 'label' => 'Modifier le site'],
+            ['name' => 'delete_site', 'label' => 'Supprimer le site'],
+            ['name' => 'create_site', 'label' => 'Créer le site'],
+
             //faire le mouvement
             ['name' => 'make_movement', 'label' => 'Faire un mouvement'],
             ['name' => 'view_movements', 'label' => 'Voir les mouvements'],
