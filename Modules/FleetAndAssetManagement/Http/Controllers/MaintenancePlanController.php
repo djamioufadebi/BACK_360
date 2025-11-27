@@ -7,8 +7,9 @@ use Illuminate\Routing\Controller;
 use Illuminate\Contracts\Support\Renderable;
 use Modules\FleetAndAssetManagement\Entities\MaintenancePlan;
 use Modules\FleetAndAssetManagement\Services\MaintenancePlanService;
-use Modules\FleetAndAssetManagement\Http\Requests\StoreMaintenancePlanRequest;
 use Modules\FleetAndAssetManagement\Transformers\MaintenancePlanResource;
+use Modules\FleetAndAssetManagement\Http\Requests\StoreMaintenancePlanRequest;
+use Modules\FleetAndAssetManagement\Http\Requests\MaintenanceBeforeSaveRequest;
 
 /**
  * @group Plannifications des maintenances
@@ -104,5 +105,29 @@ class MaintenancePlanController extends Controller
         $maintenancePlan = $this->maintenance_plan_service->activateMaintenancePlan($maintenance_plan);
         $customMessage = $maintenancePlan->is_active ? 'Plan de maintenance activé avec succès' : 'Plan de maintenance désactivé avec succès';
         return successResponse($customMessage, new MaintenancePlanResource($maintenancePlan));
+    }
+
+    /**
+     * Calculer la prochaine date de maintenance avant enregistrement
+     *
+     * Ce point de terminaison permet de calculer la prochaine date de maintenance
+     * en fonction des valeurs saisies (type de maintenance, valeurs, etc.) et de l'équipement.
+     *
+     * @authenticated
+     * @bodyParam equipment_uuid string required Le UUID de l'équipement.
+     * @bodyParam type string required Le type de maintenance ('kilometric', 'hourly', 'calendar').
+     * @bodyParam every_value integer required La valeur associée à la périodicité.
+     * @bodyParam every_unit string nullable L'unité de la périodicité ('km', 'hours', 'months').
+     * @bodyParam last_done_km integer nullable Le dernier kilométrage effectué.
+     * @bodyParam last_done_hours integer nullable Le dernier nombre d'heures d'utilisation effectué.
+     * @bodyParam last_done_date string nullable La dernière date de maintenance (au format 'Y-m-d').
+     */
+    public function calculateNextMaintenanceBeforeSave(MaintenanceBeforeSaveRequest $request)
+    {
+        $validated = $request->validated();
+
+        $next_due = $this->maintenance_plan_service->calculateNextMaintenanceBeforeSave($validated);
+
+        return successResponse('Prochaine date de maintenance calculée', $next_due);
     }
 }

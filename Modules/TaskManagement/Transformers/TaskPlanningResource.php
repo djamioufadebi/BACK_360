@@ -9,6 +9,7 @@ use Modules\HRManagement\Transformers\Department\DepartmentResource;
 
 class TaskPlanningResource extends JsonResource
 {
+    
     /**
      * Transform the resource into an array.
      *

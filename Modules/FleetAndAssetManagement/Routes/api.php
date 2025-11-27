@@ -44,7 +44,6 @@ Route::prefix('v1')->middleware('auth:api')->group(function () {
 
     // custom action to return equipment
     Route::post('equipment-assignments/{equipmentAssignment}/return', [EquipmentAssignmentController::class,'return']);
-
     // routes spécifiques
 
     //inventory : /equipments/inventory
@@ -53,6 +52,9 @@ Route::prefix('v1')->middleware('auth:api')->group(function () {
 
     // Option : route spécifique pour activer un plan de maintenance
     Route::put('maintenance-plans/{maintenance_plan}/activate', [MaintenancePlanController::class, 'activate']);
+
+    // Option : route spécifique pour calculer la prochaine date de maintenance
+    Route::post('maintenance-plans/calculate-next', [MaintenancePlanController::class, 'calculateNextMaintenanceBeforeSave']);
 
     Route::put('equipment-types/{equipment_type}/activate',       [EquipmentTypeController::class,'activate']);
     Route::post('equipment/{equipment}/assign', [EquipmentController::class,'assign']); 

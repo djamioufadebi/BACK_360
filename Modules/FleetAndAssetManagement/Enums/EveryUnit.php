@@ -2,7 +2,7 @@
 
 namespace Modules\FleetAndAssetManagement\Enums;
 
-enum EveryUnit: string
+class EveryUnit
 {
     const KM = 'km';
     const HOURS = 'hours';

@@ -59,54 +59,64 @@ class MaintenancePlanService
     // Exemple de méthode pour calculer la date de la prochaine maintenance
     public function calculateNextMaintenance(MaintenancePlan $plan)
     {
-        $next_due_date = null;
         switch ($plan->type) {
             case 'kilometric':
-                $next_due_date = $this->calculateNextKilometricMaintenance($plan);
+                $plan->next_due_km = $this->calculateNextKilometricMaintenance($plan);
+                $plan->next_due_hours = null;
+                $plan->next_due_date = null;
                 break;
             case 'hourly':
-                $next_due_date = $this->calculateNextHourlyMaintenance($plan);
+                $plan->next_due_hours = $this->calculateNextHourlyMaintenance($plan);
+                $plan->next_due_km = null;
+                $plan->next_due_date = null;
                 break;
             case 'calendar':
-                $next_due_date = $this->calculateNextCalendarMaintenance($plan);
+                $plan->next_due_date = $this->calculateNextCalendarMaintenance($plan);
+                $plan->next_due_km = null;
+                $plan->next_due_hours = null;
                 break;
         }
 
-        $plan->next_due_date = $next_due_date;
         $plan->save();
     }
 
     public function calculateNextKilometricMaintenance(MaintenancePlan $plan)
     {
-        // Supposons que chaque maintenance soit tous les 10 000 km
-        $current_km = $plan->equipment->odometer; 
-        $next_due_km = $plan->next_due_km;
+        // Calcule le prochain kilométrage à faire
+        $currentKm = $plan->equipment->odometer_current ?? 0;
+        $interval = (int) ($plan->every_value ?? 0);
 
-        // On calcule la prochaine date de maintenance basée sur les km
-        return $current_km + $next_due_km;
+        if ($plan->last_done_km) {
+            return (int) $plan->last_done_km + $interval;
+        }
+        return $currentKm + $interval;
     }
-
-    
 
     public function calculateNextHourlyMaintenance(MaintenancePlan $plan)
     {
-        // Logique pour calculer la prochaine maintenance horaire
-        // si la maintenance est tous les 100 heures
-        $current_hours = $plan->equipment->total_hours ?? 0;
-        $next_due_hours = $plan->next_due_hours ?? 0;
-        return $current_hours + $next_due_hours;
+        // Calcule le prochain seuil d'heures à faire
+        $currentHours = $plan->equipment->horameter_current ?? 0;
+        $interval = (int) ($plan->every_value ?? 0);
+
+        if ($plan->last_done_hours) {
+            return (int) $plan->last_done_hours + $interval;
+        }
+        return $currentHours + $interval;
     }
 
     public function calculateNextCalendarMaintenance(MaintenancePlan $plan)
     {
-        // si la maintenance est mensuelle
-        $next_due_date = $plan->next_due_date;
-        if ($next_due_date) {
-            $next_due_date = Carbon::parse($next_due_date);
-            // Ajouter un mois par défaut
-            $next_due_date->addMonth();
+        // Calcule la prochaine date selon every_value/every_unit à partir de last_done_date ou aujourd'hui
+        $baseDate = $plan->last_done_date ? Carbon::parse($plan->last_done_date) : Carbon::today();
+        $value = (int) ($plan->every_value ?? 0);
+        $unit = $plan->every_unit;
+
+        if ($unit === 'months') {
+            $baseDate->addMonths($value);
+        } elseif ($unit === 'years') {
+            $baseDate->addYears($value);
         }
-        return $next_due_date;
+        return $baseDate;
     }
 
 
@@ -182,5 +192,26 @@ class MaintenancePlanService
         $equipment->maintenancePlans()->where('is_active', true)->each(function ($plan) {
             $this->recalculateNextDue($plan);
         });
+    }
+
+    public function calculateNextMaintenanceBeforeSave($data): array
+    {
+        $plan = new MaintenancePlan([
+            'equipment_id' => $data['equipment_id'],
+            'type' => $data['type'],
+            'every_value' => $data['every_value'],
+            'every_unit' => $data['every_unit'],
+            'last_done_km' => $data['last_done_km'] ?? null,
+            'last_done_hours' => $data['last_done_hours'] ?? null,
+            'last_done_date' => $data['last_done_date'] ?? null,
+        ]);
+
+        $this->calculateNextMaintenance($plan);
+
+        return [
+            'next_due_km' => $plan->next_due_km,
+            'next_due_hours' => $plan->next_due_hours,
+            'next_due_date' => $plan->next_due_date ? $plan->next_due_date->format('Y-m-d') : null,
+        ];
     }
 }
