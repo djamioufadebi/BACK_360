@@ -254,6 +254,12 @@ class RolesAndPermissionsSeeder extends Seeder
 
             //voir le bouton choisir chauffeur
             ['name' => 'view_input_driver', 'label' => 'Voir le bouton choisir chauffeur'],
+
+            //faire le mouvement
+            ['name' => 'make_movement', 'label' => 'Faire un mouvement'],
+            ['name' => 'view_movements', 'label' => 'Voir les mouvements'],
+            ['name' => 'edit_movements', 'label' => 'Modifier les mouvements'],
+            ['name' => 'delete_movements', 'label' => 'Supprimer les mouvements'],
         ];
 
         try {
