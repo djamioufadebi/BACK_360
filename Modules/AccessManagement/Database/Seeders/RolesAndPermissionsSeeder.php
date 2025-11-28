@@ -153,7 +153,7 @@ class RolesAndPermissionsSeeder extends Seeder
 
             // Tableaux de bord
             ['name' => 'view_module_mailitems', 'label' => 'Voir module courriers'],
-            ['name' => 'view_module_administrative', 'label' => 'Voir module administratif'],
+            ['name' => 'view_module_administrative', 'label' => 'Voir module communication interne'],
             ['name' => 'view_module_tasks', 'label' => 'Voir module tâches'],
             ['name' => 'view_module_stocks', 'label' => 'Voir module stocks'],
             ['name' => 'view_module_parc', 'label' => 'Voir module parc automobile'],
@@ -278,6 +278,12 @@ class RolesAndPermissionsSeeder extends Seeder
             ['name' => 'view_movements', 'label' => 'Voir les mouvements'],
             ['name' => 'edit_movements', 'label' => 'Modifier les mouvements'],
             ['name' => 'delete_movements', 'label' => 'Supprimer les mouvements'],
+
+            //gerer pôles
+            ['name' => 'manage_pole', 'label' => 'Gérer pôle'],
+
+            //gerer direction
+            ['name' => 'manage_direction', 'label' => 'Gérer direction'],
         ];
 
         try {
