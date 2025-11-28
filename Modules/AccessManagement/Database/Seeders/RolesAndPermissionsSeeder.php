@@ -335,10 +335,9 @@ class RolesAndPermissionsSeeder extends Seeder
             //     'view_module_studies', 'view_module_dao',
             //     'create_absences','edit_absences','delete_absences','view_absences',
             //     'approve_hr_absences','approve_manager_absences','reject_absences','cancel_absences',
-            //     'view_input_driver',
             // ]);
 
-            // PRESIDENT INTERIM
+            // // PRESIDENT INTERIM
             // $rolePresidentInterim = Role::updateOrCreate(
             //     ['name' => 'interim-president', 'guard_name' => 'api'],
             //     ['label' => 'Président Intérimaire']
@@ -363,10 +362,9 @@ class RolesAndPermissionsSeeder extends Seeder
             //     'view_module_studies', 'view_module_dao',
             //     'create_absences','edit_absences','delete_absences','view_absences',
             //     'approve_hr_absences','approve_manager_absences','reject_absences','cancel_absences',
-            //     'view_input_driver',
             // ]);
 
-            // DIRECTION ASSISTANT
+            // // DIRECTION ASSISTANT
             // $roleDirectionAssistant = Role::updateOrCreate(
             //     ['name' => 'direction-assistant', 'guard_name' => 'api'],
             //     ['label' => 'Direction Assistant']
@@ -392,7 +390,7 @@ class RolesAndPermissionsSeeder extends Seeder
 
             // ]);
 
-            // EMPLOYEE (utilisateur standard)
+            // // EMPLOYEE (utilisateur standard)
             // $roleEmployee = Role::updateOrCreate(
             //     ['name' => 'employee', 'guard_name' => 'api'],
             //     ['label' => 'Employé']

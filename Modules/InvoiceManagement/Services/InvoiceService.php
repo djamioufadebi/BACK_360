@@ -79,7 +79,7 @@ class InvoiceService
             $total_amount_ttc += $item_total_ttc;
 
             $product = $this->product_service->getProductById($item['product_id']);
-            if ($product->group_tax === 'B') {
+            if ($product->group_tax === 'B' || $product->group_tax === 'D') {
                 $taxe_amount += ($t_tva * $item_total_ttc) / (1 + $t_tva);
             }
         }

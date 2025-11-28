@@ -58,19 +58,4 @@ Route::prefix('v1/admin')->middleware('auth:api')->group(function () {
 
     Route::get('payment-methods', [InvoiceManagementController::class, 'paymentMethods']);
 
-    
-});
-
-
-Route::prefix('v1/public')->group(function () {
-    // Reprendre une proforma
-    Route::get('proformas/resume/{token}', [PublicProformaController::class, 'resumeProforma'])->name('proformas.resume');
-
-    Route::apiResource('proformas', PublicProformaController::class)
-        ->names([
-            'index' => 'public.proformas.index',
-            'store' => 'public.proformas.store',
-            'update' => 'public.proformas.update',
-            'destroy' => 'public.proformas.destroy',
-        ]);
 });
