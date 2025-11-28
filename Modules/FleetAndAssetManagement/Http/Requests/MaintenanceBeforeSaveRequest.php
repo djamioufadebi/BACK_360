@@ -7,24 +7,28 @@ use Modules\FleetAndAssetManagement\Entities\Equipment;
 
 class MaintenanceBeforeSaveRequest extends FormRequest
 {
-    
+
     public function authorize(): bool
     {
         return true;
     }
 
-    protected function prepareForValidation()
+    public function prepareForValidation()
     {
-        $equipment = Equipment::where('uuid', $this->equipment_uuid)->first();
-        $this->merge([
-            'equipment_id' => $equipment->id,
-        ]);
+        $equipment_uuid = $this->has('equipment_uuid');
+
+        if ($equipment_uuid) {
+            $equipment = Equipment::where('uuid', $this->equipment_uuid)->first();
+            $this->merge([
+                'equipment_id' => $equipment->id ?? null,
+            ]);
+        }
     }
 
     public function rules(): array
     {
         return [
-           'equipment_id' => 'required|exists:equipments,id',
+            'equipment_id' => 'required|exists:equipments,id',
             'type' => 'required|in:kilometric,hourly,calendar',
             'every_value' => 'required',
             'every_unit' => 'nullable',

@@ -206,12 +206,33 @@ class MaintenancePlanService
             'last_done_date' => $data['last_done_date'] ?? null,
         ]);
 
-        $this->calculateNextMaintenance($plan);
+        $this->calculateNextMaintenanceBefore($plan);
 
         return [
             'next_due_km' => $plan->next_due_km,
             'next_due_hours' => $plan->next_due_hours,
             'next_due_date' => $plan->next_due_date ? $plan->next_due_date->format('Y-m-d') : null,
         ];
+    }
+
+    public function calculateNextMaintenanceBefore($plan): void
+    {
+        switch ($plan->type) {
+            case 'kilometric':
+                $plan->next_due_km = $this->calculateNextKilometricMaintenance($plan);
+                $plan->next_due_hours = null;
+                $plan->next_due_date = null;
+                break;
+            case 'hourly':
+                $plan->next_due_hours = $this->calculateNextHourlyMaintenance($plan);
+                $plan->next_due_km = null;
+                $plan->next_due_date = null;
+                break;
+            case 'calendar':
+                $plan->next_due_date = $this->calculateNextCalendarMaintenance($plan);
+                $plan->next_due_km = null;
+                $plan->next_due_hours = null;
+                break;
+        }
     }
 }
