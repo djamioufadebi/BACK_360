@@ -41,13 +41,12 @@ class EventRepository implements EventInterface
                 'document',
                 'creator',
             ])
-            ->select('events.*')
-            ->orderBy('start_time', 'desc')
             ->orderBy('created_at', 'desc');
 
         if (!$canViewAll) {
+            // Utilisateur normal : filtrer par rôle ou destinataire
             $query->where(function ($q) use ($employeeId, $userId) {
-                // Je suis destinataire + l'événement est publié → condition principale
+                // Je suis destinataire + l'événement est publié
                 if ($employeeId) {
                     $q->where(function ($sub) use ($employeeId) {
                         $sub->whereHas('recipients', fn($r) => $r->where('employee_id', $employeeId))
