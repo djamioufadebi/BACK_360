@@ -3,6 +3,7 @@
 namespace Modules\AccessManagement\Repositories\Eloquent;
 
 use App\Models\User;
+use App\Traits\DynamicQueryTrait;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Auth;
@@ -15,30 +16,23 @@ use Modules\AccessManagement\Repositories\Contracts\UserRepositoryInterface;
 
 class UserRepository implements UserRepositoryInterface
 {
+    use DynamicQueryTrait;
     public function getAllUsers(Request $request): AnonymousResourceCollection
     {
         $query = User::query();
         $query->with(['target', 'roles']);
 
         // Appliquer la condition target_id uniquement si des utilisateurs existent avec target_id
-        $hasTargetUsers = User::whereNotNull('target_id')->exists();
-        if ($hasTargetUsers) {
-            $query->whereNotNull('target_id');
-        } else {
-            Log::warning('Aucun utilisateur avec target_id non null trouvé.');
-        }
+        // $hasTargetUsers = User::whereNotNull('target_id')->exists();
+        // if ($hasTargetUsers) {
+        //     $query->whereNotNull('target_id');
+        // } else {
+        //     Log::warning('Aucun utilisateur avec target_id non null trouvé.');
+        // }
 
-        $users = customMultipleResearch(
-            $query,
-            $request->all(),
-            ['last_name', 'first_name', 'email'],
-            ''
-        );
-
-        if ($users->isEmpty()) {
-          Log::warning('Aucune donnée utilisateur trouvée avec les filtres appliqués.');
-        }
-
+         $searchable = ['last_name', 'first_name', 'email'];
+         $query = $this->applyDynamicSearch($query, $request, $searchable);
+         $users  = $this->applyDynamicPagination($query, $request, $searchable);
         return UserResource::collection($users);
     }
 
