@@ -80,7 +80,7 @@ class UserRepository implements UserRepositoryInterface
     public function updateUser($uuid, $user_data): User
     {
         $user = $this->getUserByUuid($uuid);
-        $user->syncRoles($user_data['roles'], 'api');
+        $user->syncRoles($user_data['roles']);
         // if (isset($user_data['roles']) && is_array($user_data['roles'])) {
         //     // $user->syncRoles($user_data['roles'], 'api');
         //     $user->syncRoles($user_data['roles'], 'api');
