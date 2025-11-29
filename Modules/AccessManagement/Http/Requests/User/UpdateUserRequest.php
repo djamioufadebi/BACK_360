@@ -27,15 +27,7 @@ class UpdateUserRequest extends FormRequest
                 'email',
                  Rule::unique('users', 'email')->ignore($ignore_id),
              ],
-            // 'phone' => 'nullable|min:10|max:20',
-            // 'birthday' => 'nullable|before:today|after:1900-01-01',
-            // 'email' => [
-            //     'required',
-            //     'email',
-            //     'max:100',
-            //     Rule::unique('users', 'email')->ignore($ignore_id),
-            // ],
-            'roles' => 'required',
+            'roles' => 'required|array',
             'email_verified_at' => 'nullable'
         ];
     }
