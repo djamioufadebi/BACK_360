@@ -52,7 +52,7 @@ trait DynamicQueryTrait
     {
         // Gestion de per_page
         $perPage = $request->input('per_page',  config('app.pagination_per_page', 10));
-        $perPage = ($perPage > 0 && $perPage <= 100) ? $perPage : 10; // Limite à 100 max
+        $perPage = ($perPage > 0 && $perPage <= 100) ? $perPage : 10; 
 
         // Gestion du tri
         $sortBy = $request->input('sort_by', $defaultSortableColumns[0]);

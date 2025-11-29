@@ -15,7 +15,7 @@ class RoleService
 {
     public function __construct(protected RoleRepository $role_repository) {}
 
-
+    
     /**
      * getAllRoles
      *
