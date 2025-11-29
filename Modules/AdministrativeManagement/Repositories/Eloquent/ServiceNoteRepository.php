@@ -45,13 +45,15 @@ class ServiceNoteRepository implements ServiceNoteInterface
             $query->where(function ($q) use ($employeeId, $userId) {
                 // 1. Notes publiques + publiées → visibles par tous
                 $q->where('audience_type', 'public')
-                    ->where('status', 'published');
+                    ->where('is_published', true)
+                     ->where('status', 'published');
 
                 // 2. Notes privées dont MON EMPLOYEE est destinataire (quel que soit le statut)
                 if ($employeeId) {
                     $q->orWhere(function ($sub) use ($employeeId) {
                         $sub->where('audience_type', 'private')
                             ->whereHas('recipients', fn($r) => $r->where('employee_id', $employeeId))
+                         ->where('is_published', true)
                          ->where('status', 'published');
                     });
                 }
