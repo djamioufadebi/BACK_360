@@ -49,7 +49,7 @@ class UserRepository implements UserRepositoryInterface
 
     public function getUserByUuid($uuid): User
     {
-        $user = User::with('target')->where('uuid', $uuid)->first();
+        $user = User::with('target', 'roles')->where('uuid', $uuid)->first();
         if (!$user) {
             throw new ModelNotFoundException("User not found with uuid: {$uuid}");
         }
@@ -58,7 +58,7 @@ class UserRepository implements UserRepositoryInterface
 
     public function findByEmail(string $email): ?User
     {
-        return User::with('target')->where('email', $email)->first();
+        return User::with('target', 'roles')->where('email', $email)->first();
     }
 
     public function getUserByEmail($email): User

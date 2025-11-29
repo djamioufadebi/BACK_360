@@ -180,6 +180,8 @@ class UserController extends Controller
     public function update(UpdateUserRequest $request, User $user)
     {
         $user_updated = $this->user_service->updateUser($user->uuid, $request->validated());
+        //return roles
+        $user_updated->loadMissing('roles');
         return successResponse('Utilisateur mis à jour avec succès.', new UserResource($user_updated));
     }
 
