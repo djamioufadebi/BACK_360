@@ -20,7 +20,12 @@ class ServiceNoteRepository implements ServiceNoteInterface
     public function all(Request $request): AnonymousResourceCollection
     {
         //On peut aussi group by status? ceux qui sont publishés et ceux qui ne sont pas publishés, actifs et inactifs
-        $query = ServiceNote::with(['recipients', 'document'])->orderBy('created_at', 'desc');
+        //envoyé la liste en fonction de l'utilisateur connecté : s'il est assigné à la note et qu'il est dans les destinataires
+        $query = ServiceNote::with(['recipients', 'document'])
+            ->orderBy('created_at', 'desc')
+            ->whereHas('recipients', function ($q) {
+                $q->where('user_id', auth()->id());
+            });
         $notes = customMultipleResearch(
             $query,
             $request->only([

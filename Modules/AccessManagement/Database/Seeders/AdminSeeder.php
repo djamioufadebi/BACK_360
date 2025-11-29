@@ -15,7 +15,7 @@ class AdminSeeder extends Seeder
 {
     public function run(): void
     {
-        $adminEmail = 'admin@inov360.com';
+        $adminEmail = 'admin360@inov2b.com';
 
         // Créer ou récupérer l’admin
         $userAdmin = User::firstOrCreate(

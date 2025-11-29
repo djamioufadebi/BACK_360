@@ -117,6 +117,8 @@ class RolesAndPermissionsSeeder extends Seeder
             ['name' => 'cancel_service_notes', 'label' => 'Annuler notes de service'],
             ['name' => 'delete_service_notes', 'label' => 'Supprimer notes de service'],
             ['name' => 'publish_service_notes', 'label' => 'Publier notes de service'],
+            //voir toutes les notes de services
+            ['name' => 'view_all_service_notes', 'label' => 'Voir toutes les notes de service'],
 
             // Gestion des annonces
             ['name' => 'create_annonces', 'label' => 'Créer annonces'],
@@ -156,7 +158,7 @@ class RolesAndPermissionsSeeder extends Seeder
             ['name' => 'view_module_administrative', 'label' => 'Voir module communication interne'],
             ['name' => 'view_module_tasks', 'label' => 'Voir module tâches'],
             ['name' => 'view_module_stocks', 'label' => 'Voir module stocks'],
-            ['name' => 'view_module_parc', 'label' => 'Voir module parc automobile'],
+            ['name' => 'view_module_parc', 'label' => 'Voir module parc et équipements'],
             ['name' => 'view_module_archive', 'label' => 'Voir module archives'],
             ['name' => 'view_module_invoice', 'label' => 'Voir module factures'],
             ['name' => 'view_module_clients', 'label' => 'Voir module clients'],
