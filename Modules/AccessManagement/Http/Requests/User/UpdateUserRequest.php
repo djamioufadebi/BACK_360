@@ -22,15 +22,20 @@ class UpdateUserRequest extends FormRequest
         return [
             'last_name' => 'required|string|min:3|max:30',
             'first_name' => 'required|string|min:3|max:50',
-            'phone' => 'required|min:10|max:20',
-            'birthday' => 'nullable|before:today|after:1900-01-01',
             'email' => [
-                'required',
+                 'nullable',
                 'email',
-                'max:100',
-                Rule::unique('users', 'email')->ignore($ignore_id),
-            ],
-            'department_uuid' => 'required',
+                 Rule::unique('users', 'email')->ignore($ignore_id),
+             ],
+            // 'phone' => 'nullable|min:10|max:20',
+            // 'birthday' => 'nullable|before:today|after:1900-01-01',
+            // 'email' => [
+            //     'required',
+            //     'email',
+            //     'max:100',
+            //     Rule::unique('users', 'email')->ignore($ignore_id),
+            // ],
+            'roles' => 'required',
             'email_verified_at' => 'nullable'
         ];
     }
@@ -52,7 +57,6 @@ class UpdateUserRequest extends FormRequest
             'email.required' => 'Adresse mail obligatoire.',
             'email.email' => 'L\'adresse mail doit être valide.',
             'email.unique' => 'L\'adresse mail est déjà utilisée.',
-            'department_uuid.required' => 'Le département est obligatoire.',
         ];
     }
 }
