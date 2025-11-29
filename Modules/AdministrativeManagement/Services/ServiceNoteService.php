@@ -85,7 +85,7 @@ class ServiceNoteService
                 'content' => $note->content,
                 'action' => $action,
                 //l'url de la note depuis le front-end
-                'url' => url('/service-notes/' . $note->uuid),
+                'url' => url('/service-notes/detail/' . $note->uuid),
                 'employee_name' => trim("{$employee->first_name} {$employee->last_name}"),
                 'document_path' => $note->document_path,
                 'published_at' => $action === 'published' && $note->published_at ? $note->published_at->format('d/m/Y H:i') : null,

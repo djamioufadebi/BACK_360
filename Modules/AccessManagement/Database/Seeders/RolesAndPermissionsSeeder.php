@@ -140,6 +140,15 @@ class RolesAndPermissionsSeeder extends Seeder
             //voir tous les évènements
             ['name' => 'view_all_events', 'label' => 'voir tous les évènements'],
 
+            //Endpoints rapport d'évènement
+            //voir liste de rapports
+            ['name' => 'view_event_report', 'label' => 'voir rapports d\'événements'],
+            ['name' => 'create_event_report', 'label' => 'créer rapports d\'événements'],
+            ['name' => 'edit_event_report', 'label' => 'modifier rapports d\'événements'],
+            ['name' => 'delete_event_report', 'label' => 'supprimer rapports d\'événements'],
+            ['name' => 'export_event_report', 'label' => 'exporter rapports d\'événements'],
+            ['name' => 'approve_event_report', 'label' => 'approuver rapports d\'événements'],
+
             // gestion des bannettes
             ['name' => 'create_basket', 'label' => 'Créer bannettes'],
             ['name' => 'edit_basket', 'label' => 'Modifier bannettes'],
