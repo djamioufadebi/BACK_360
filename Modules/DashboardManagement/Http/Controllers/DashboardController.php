@@ -18,30 +18,58 @@ class DashboardController extends Controller
         return response()->json($stats);
     }
 
-    public function getDashboardStatsTaskManagement(Request $request)
+    public function getDashboardStatsTask(Request $request)
     {
-        $stats = $this->dashboard_service->getDashboardStatsTaskManagement($request->user());
+        $stats = $this->dashboard_service->getDashboardStatsTask($request->user());
 
         return response()->json($stats);
     }
 
-    public function getDashboardStatsProjectManagement(Request $request)
+    public function getDashboardStatsProject(Request $request)
     {
-        $stats = $this->dashboard_service->getDashboardStatsProjectManagement($request->user());
+        $stats = $this->dashboard_service->getDashboardStatsProject($request->user());
 
         return response()->json($stats);
     }
 
-    public function getDashboardStatsMailManagement(Request $request)
+    public function getDashboardStatsMail(Request $request)
     {
-        $stats = $this->dashboard_service->getDashboardStatsMailManagement($request->user());
+        $stats = $this->dashboard_service->getDashboardStatsMail($request->user());
 
         return response()->json($stats);
     }
 
-    public function getDashboardStatsProductManagement(Request $request)
+    public function getDashboardStatsProduct(Request $request)
     {
-        $stats = $this->dashboard_service->getDashboardStatsProductManagement($request->user());
+        $stats = $this->dashboard_service->getDashboardStatsProduct($request->user());
+
+        return response()->json($stats);
+    }
+
+    public function getDashboardStatsClient(Request $request)
+    {
+        $stats = $this->dashboard_service->getDashboardStatsClient($request->user());
+
+        return response()->json($stats);
+    }
+
+    public function getDashboardStatsAbsence(Request $request)
+    {
+        $stats = $this->dashboard_service->getDashboardStatsAbsence($request->user());
+
+        return response()->json($stats);
+    }
+
+    public function getDashboardStatsFleet(Request $request)
+    {
+        $stats = $this->dashboard_service->getDashboardStatsFleet($request->user());
+
+        return response()->json($stats);
+    }
+
+    public function getDashboardStatsInvoice(Request $request)
+    {
+        $stats = $this->dashboard_service->getDashboardStatsInvoice($request->user());
 
         return response()->json($stats);
     }

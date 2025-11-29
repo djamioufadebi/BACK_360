@@ -36,7 +36,7 @@ class UpdateEmployeeRequest extends FormRequest
         return [
             'last_name' => 'nullable|string|max:50',
             'first_name' => 'nullable|string|max:50',
-            'phone' => 'nullable|string|max:20',
+            'phone' => 'nullable|unique:employees,phone,' . $employee_id,
             'birthday' => 'nullable',
             'email' => 'nullable|email|unique:employees,email,' . $employee_id . '|unique:users,email,' . ($this->employee->user?->id ?? ''),
             'department_id' => 'required|exists:departments,id',

@@ -9,6 +9,7 @@ use Modules\FileManagement\Services\DocumentService;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Modules\AdministrativeManagement\Entities\ServiceNote;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Modules\AdministrativeManagement\Repositories\Contracts\ServiceNoteInterface;
 use Modules\AdministrativeManagement\Transformers\ServiceNote\ServiceNoteResource;
@@ -19,13 +20,57 @@ class ServiceNoteRepository implements ServiceNoteInterface
 
     public function all(Request $request): AnonymousResourceCollection
     {
-        //On peut aussi group by status? ceux qui sont publishés et ceux qui ne sont pas publishés, actifs et inactifs
-        $query = ServiceNote::with(['recipients', 'document'])->orderBy('created_at', 'desc');
+        $user = Auth::user();
+        $userId = $user->id;
+
+        $employee = $user->target;
+        $employeeId = $employee?->id;
+
+        // Permission globale : voit absolument tout
+        $canViewAll = $user->hasPermissionTo('view_all_service_notes');
+
+        $query = ServiceNote::query()
+            ->with([
+                'recipients', 
+                'document',
+                'creator'
+            ])
+            ->select('service_notes.*')
+            ->orderBy('created_at', 'desc');
+
+        if ($canViewAll) {
+            // Admin RH ou DG → voit tout (brouillon, publié, privé, public)
+        } else {
+            // Utilisateur standard → visibilité restreinte
+            $query->where(function ($q) use ($employeeId, $userId) {
+                // 1. Notes publiques + publiées → visibles par tous
+                $q->where('audience_type', 'public')
+                    ->where('is_published', true)
+                     ->where('status', 'published');
+
+                // 2. Notes privées dont MON EMPLOYEE est destinataire (quel que soit le statut)
+                if ($employeeId) {
+                    $q->orWhere(function ($sub) use ($employeeId) {
+                        $sub->where('audience_type', 'private')
+                            ->whereHas('recipients', fn($r) => $r->where('employee_id', $employeeId))
+                         ->where('is_published', true)
+                         ->where('status', 'published');
+                    });
+                }
+
+                // 3. Toutes les notes créées par moi 
+                $q->orWhere('created_by', $userId);
+            });
+        }
+
+        // Recherche, filtres, tri, pagination
         $notes = customMultipleResearch(
             $query,
             $request->only([
                 'q',
                 'filter_by_id',
+                'filter_by_status',
+                'filter_by_audience',
                 'sort_by',
                 'sort_order',
                 'per_page'
@@ -35,17 +80,12 @@ class ServiceNoteRepository implements ServiceNoteInterface
                 'description',
                 'content',
                 'status',
+                'audience_type',
                 'created_by',
-                'updated_by',
-                'created_at',
-                'updated_at'
+                'updated_by'
             ],
             'id'
         );
-
-        if ($notes->isEmpty()) {
-            Log::warning('Aucune donnée de note de service trouvée avec les filtres appliqués: ' . json_encode($request->only(['q', 'filter_by_id', 'sort_by', 'sort_order', 'per_page'])));
-        }
 
         return ServiceNoteResource::collection($notes);
     }
@@ -55,7 +95,7 @@ class ServiceNoteRepository implements ServiceNoteInterface
         return DB::transaction(function () use ($data) {
             $service_note = ServiceNote::create($data);
             if (isset($data['document_path']) && $data['document_path']) {
-               $this->document_service->createDocument($service_note, $data['document_path'], 'service_notes_attachments');
+                $this->document_service->createDocument($service_note, $data['document_path'], 'service_notes_attachments');
             }
             return $service_note;
         });
@@ -87,13 +127,13 @@ class ServiceNoteRepository implements ServiceNoteInterface
 
             // Gestion du document
             $existingDocument = $service_note->document()->first();
-            
+
             if (isset($data['document_path']) && $data['document_path']) {
                 $this->document_service->updateDocument(
-                    $existingDocument,  
-                    $service_note,      
-                    $data['document_path'],  
-                    'service_notes_attachments'  
+                    $existingDocument,
+                    $service_note,
+                    $data['document_path'],
+                    'service_notes_attachments'
                 );
             } elseif ($existingDocument) {
                 // Suppression du document si aucun fichier n'est spécifié

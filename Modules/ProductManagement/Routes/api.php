@@ -140,29 +140,3 @@ Route::prefix('v1/admin')
     // Supprimer une quantité entreposée dans un magasin (action très spécifique)
     Route::delete('supplies/details/{supply_detail}/stores/{store}', [StockController::class, 'destroySupplyAllocation']);
   });
-
-
-
-Route::prefix('v1/public')->group(function () {
-
-  Route::get('menu-categories', [PublicCategoryController::class, 'getMenuCategories']);
-
-  // Catégories publiques 
-  Route::get('categories/{category:slug}', [PublicCategoryController::class, 'show']);
-  Route::get('categories', [PublicCategoryController::class, 'index']);
-  Route::get('catalog', [PublicCategoryController::class, 'catalog']);
-  Route::get('categories-search', [PublicCategoryController::class, 'search']);
-
-  // Produits publics
-
-  Route::get('products/{product:slug}', [PublicProductController::class, 'show']);
-  Route::get('products', [PublicProductController::class, 'index']);
-
-  Route::get('products-search', [PublicProductController::class, 'search']);
-
-  Route::get('product/customization-continue/{token}', [PublicProductController::class, 'resumeCustomization']);
-
-  // Étiquettes publiques (Tags)
-  Route::apiResource('tags', PublicTagController::class)
-    ->only(['index']);
-});

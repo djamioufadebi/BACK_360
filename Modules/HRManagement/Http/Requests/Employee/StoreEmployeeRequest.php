@@ -40,7 +40,7 @@ class StoreEmployeeRequest extends FormRequest
             'last_name' => 'required|string|max:30',
             'first_name' => 'required|string|max:50',
             'email' => 'required|email|max:100|unique:employees,email',
-            'phone' => 'nullable|string|max:30',
+            'phone' => 'nullable|unique:employees,phone',
             'ifu' => 'nullable|string|max:50|unique:employees,ifu',
             'marital_status' => 'nullable',
             'sex' => 'nullable|in:M,F',

@@ -22,12 +22,19 @@ class TaskStatsProvider implements DashboardStatsProviderInterface
     {
         $limit = (int) config('dashboard.latest_limit', 5);
 
-        // Base de visibilité (à adapter à ton modèle) :
+    //L'administrateur quand le role est admin ou president voit toutes les tâches  peut importe le statut, sinon il voit uniquement ses propres courriers
+
+    $isAdmin = $user->hasAnyRole(['admin', 'president']);
+
+      if ($isAdmin) {
+        $base = Task::query();
+      } else {
         $base = Task::query()
             ->where(function ($q) use ($user) {
                 $q->where('created_by', $user->id)
                   ->orWhereHas('assignees', fn($a) => $a->where('users.id', $user->id));
             });
+      }
 
         $total     = (clone $base)->count();
         $completed = (clone $base)->where('status', 'completed')->count();

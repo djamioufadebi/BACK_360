@@ -57,7 +57,8 @@ class EquipmentController extends Controller
         'maintenanceJobs',
         'maintenancePlans',
         'creator',
-        'editor'
+        'editor',
+        'driver'
       ]
     );
       return successResponse('Détail de l\'equipement', new EquipmentResource($equipment));
@@ -72,6 +73,7 @@ class EquipmentController extends Controller
     * @bodyParam equipment_type_uuid string required Le UUID du type d'équipement.
     * @bodyParam location_uuid string nullable Le UUID de la localisation.
     * @bodyParam current_holder_uuid string nullable Le UUID du détenteur actuel.
+    * @bodyParam driver_uuid string nullable Le UUID du conducteur.
     * @bodyParam name string required Le nom de l'équipement.
     * @bodyParam brand string nullable La marque de l'équipement.
     * @bodyParam model string nullable Le modèle de l'équipement.
@@ -100,7 +102,8 @@ class EquipmentController extends Controller
           'maintenanceJobs',
           'maintenancePlans',
           'creator',
-          'editor'
+          'editor',
+          'driver'
         ]
       );
       return successResponse('Equipement enregistré avec succès', new EquipmentListResource($equipment));
@@ -115,6 +118,7 @@ class EquipmentController extends Controller
     * @bodyParam equipment_type_uuid string required Le UUID du type d'équipement.
     * @bodyParam location_uuid string nullable Le UUID de la localisation.
     * @bodyParam current_holder_uuid string nullable Le UUID du détenteur actuel.
+    * @bodyParam driver_uuid string nullable Le UUID du conducteur.
     * @bodyParam name string required Le nom de l'équipement.
     * @bodyParam brand string nullable La marque de l'équipement.
     * @bodyParam model string nullable Le modèle de l'équipement.
@@ -141,7 +145,8 @@ class EquipmentController extends Controller
           'anomalies',
           'currentHolder',
           'maintenanceJobs',
-          'maintenancePlans'
+          'maintenancePlans',
+          'driver'
         ]
       );
       return successResponse('Equipement mis à jour avec succès', new EquipmentResource($equipment));

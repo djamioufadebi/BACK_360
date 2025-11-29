@@ -3,6 +3,7 @@
 namespace Modules\AccessManagement\Repositories\Eloquent;
 
 use App\Models\User;
+use App\Traits\DynamicQueryTrait;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Auth;
@@ -15,30 +16,23 @@ use Modules\AccessManagement\Repositories\Contracts\UserRepositoryInterface;
 
 class UserRepository implements UserRepositoryInterface
 {
+    use DynamicQueryTrait;
     public function getAllUsers(Request $request): AnonymousResourceCollection
     {
         $query = User::query();
         $query->with(['target', 'roles']);
 
         // Appliquer la condition target_id uniquement si des utilisateurs existent avec target_id
-        $hasTargetUsers = User::whereNotNull('target_id')->exists();
-        if ($hasTargetUsers) {
-            $query->whereNotNull('target_id');
-        } else {
-            Log::warning('Aucun utilisateur avec target_id non null trouvé.');
-        }
+        // $hasTargetUsers = User::whereNotNull('target_id')->exists();
+        // if ($hasTargetUsers) {
+        //     $query->whereNotNull('target_id');
+        // } else {
+        //     Log::warning('Aucun utilisateur avec target_id non null trouvé.');
+        // }
 
-        $users = customMultipleResearch(
-            $query,
-            $request->all(),
-            ['last_name', 'first_name', 'email'],
-            ''
-        );
-
-        if ($users->isEmpty()) {
-          Log::warning('Aucune donnée utilisateur trouvée avec les filtres appliqués.');
-        }
-
+         $searchable = ['last_name', 'first_name', 'email'];
+         $query = $this->applyDynamicSearch($query, $request, $searchable);
+         $users  = $this->applyDynamicPagination($query, $request, $searchable);
         return UserResource::collection($users);
     }
 
@@ -55,7 +49,7 @@ class UserRepository implements UserRepositoryInterface
 
     public function getUserByUuid($uuid): User
     {
-        $user = User::with('target')->where('uuid', $uuid)->first();
+        $user = User::with('target', 'roles')->where('uuid', $uuid)->first();
         if (!$user) {
             throw new ModelNotFoundException("User not found with uuid: {$uuid}");
         }
@@ -64,7 +58,7 @@ class UserRepository implements UserRepositoryInterface
 
     public function findByEmail(string $email): ?User
     {
-        return User::with('target')->where('email', $email)->first();
+        return User::with('target', 'roles')->where('email', $email)->first();
     }
 
     public function getUserByEmail($email): User
@@ -86,11 +80,12 @@ class UserRepository implements UserRepositoryInterface
     public function updateUser($uuid, $user_data): User
     {
         $user = $this->getUserByUuid($uuid);
-        if (isset($user_data['roles']) && is_array($user_data['roles'])) {
-            $user->syncRoles($user_data['roles'], 'api');
-        }
+        // if (isset($user_data['roles']) && is_array($user_data['roles'])) {
+        //     // $user->syncRoles($user_data['roles'], 'api');
+        //     $user->syncRoles($user_data['roles'], 'api');
+        // }
         $user->update($user_data);
-
+        $user->syncRoles($user_data['roles']);
         return $user;
     }
 

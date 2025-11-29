@@ -19,10 +19,31 @@ class MailStatsProvider implements DashboardStatsProviderInterface
         $now        = Carbon::now();
         $employeeId = optional($user->target)->id;
 
-        $base = MailItem::query()->where(function ($q) use ($user, $employeeId) {
+        //L'administrateur quand le role est admin ou president voit tous les courriers peut importe le statut, sinon il voit uniquement ses propres courriers
+        // Vérification du rôle de l'utilisateur
+        $isAdmin = $user->hasAnyRole(['admin', 'president']);
+        
+        if ($isAdmin) {
+            $base = MailItem::query();
+        } else {
+            // Autres utilisateurs voir uniquement leurs courriers
+            $base = MailItem::query()->where(function ($q) use ($user, $employeeId) {
+                $q->where('created_by', $user->id);
+
+                if ($employeeId) {
+                    $q->orWhereHas('assignments.employees', fn($a) => $a->whereKey($employeeId))
+                      ->orWhereHas('assignments.departments', fn($d) => $d->where('departments.responsible_id', $employeeId))
+                      ->orWhereHas('assignments.groups', function ($g) use ($employeeId) {
+                          $g->whereHas('employees', fn($e) => $e->whereKey($employeeId));
+                      });
+                }
+            });
+        }
+        
+        $base = MailItem::query()->where(function ($q) use ($user, $employeeId, $isAdmin) {
             $q->where('created_by', $user->id);
 
-            if ($employeeId) {
+            if ($employeeId && !$isAdmin) {
                 $q->orWhereHas('assignments.employees', fn($a) => $a->whereKey($employeeId))
                   ->orWhereHas('assignments.departments', fn($d) => $d->where('departments.responsible_id', $employeeId))
                   ->orWhereHas('assignments.groups', function ($g) use ($employeeId) {

@@ -2,9 +2,13 @@
 
 namespace Modules\FleetAndAssetManagement\Transformers;
 
+use Modules\HRManagement\Entities\Employee;
 use Illuminate\Http\Resources\Json\JsonResource;
 use Modules\AccessManagement\Transformers\UserResource;
 use Modules\FileManagement\Transformers\DocumentResource;
+use Modules\FleetAndAssetManagement\Enums\EquipmentStatus;
+use Modules\FleetAndAssetManagement\Transformers\SiteResource;
+use Modules\HRManagement\Transformers\Employee\EmployeeResource;
 use Modules\FleetAndAssetManagement\Transformers\EquipmentMovementResource;
 
 class EquipmentResource extends JsonResource
@@ -24,6 +28,7 @@ class EquipmentResource extends JsonResource
             'model' => $this->model,
             'serial_number' => $this->serial_number,
             'status' => $this->status,
+            'status_label' => EquipmentStatus::getLabel($this->status),
             'is_active' => $this->is_active,
 
             'equipment_type' => $this->whenLoaded('equipmentType', function () {
@@ -37,12 +42,9 @@ class EquipmentResource extends JsonResource
             'characteristic' => $this->characteristic ?? [],
             'metadata' => $this->metadata ?? [],
 
-            'current_site' => $this->whenLoaded('location', function () {
-                return [
-                    'uuid' => $this->location->uuid ?? null,
-                    'name' => $this->location->name ?? null,
-                ];
-            }),
+            'current_site' => new SiteResource($this->whenLoaded('site')),
+            
+            'driver' => new EmployeeResource($this->whenLoaded('driver')),
 
             'current_holder' => $this->whenLoaded('currentHolder', function () {
                 return [

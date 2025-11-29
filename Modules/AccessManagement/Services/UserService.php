@@ -123,9 +123,6 @@ class UserService
 
     public function updateUser($uuid, $data): User
     {
-        // Vérifier si l'utilisateur existe
-        $user = $this->getUserByUuid($uuid);
-
         return $this->user_repository->updateUser($uuid, $data);
     }
 

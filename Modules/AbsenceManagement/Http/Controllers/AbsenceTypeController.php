@@ -7,6 +7,7 @@ use Illuminate\Routing\Controller;
 use Modules\AbsenceManagement\Entities\AbsenceType;
 use Modules\AbsenceManagement\Services\AbsenceTypeService;
 use Modules\AbsenceManagement\Transformers\AbsenceTypeResource;
+use Modules\AbsenceManagement\Transformers\AbsenceTypeListResource;
 use Modules\AbsenceManagement\Http\Requests\StoreAbsenceTypeRequest;
 use Modules\AbsenceManagement\Http\Requests\UpdateAbsenceTypeRequest;
 
@@ -34,7 +35,7 @@ class AbsenceTypeController extends Controller
     public function index(Request $request)
     {
         $rows = $this->absence_type_service->getAll($request);
-        return successResponse('Types des absences récupérés', AbsenceTypeResource::collection($rows));
+        return successResponse('Types des absences récupérés', AbsenceTypeListResource::collection($rows));
     }
 
     /**

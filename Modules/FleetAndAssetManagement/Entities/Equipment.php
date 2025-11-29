@@ -7,6 +7,7 @@ use App\Traits\HasUuid;
 use App\Traits\TrackUser;
 use Illuminate\Database\Eloquent\Model;
 use Mpociot\Reflection\DocBlock\Location;
+use Modules\HRManagement\Entities\Employee;
 use Modules\FileManagement\Entities\Document;
 use Modules\FleetAndAssetManagement\Entities\Site;
 use Illuminate\Database\Eloquent\Relations\MorphMany;
@@ -26,6 +27,7 @@ class Equipment extends Model
         'equipment_type_id',
         'current_site_id',
         'current_holder_id',
+        'driver_id',
         'name',
         'brand',
         'model',
@@ -78,7 +80,12 @@ class Equipment extends Model
 
     public function currentHolder()
     { 
-        return $this->belongsTo(User::class,'current_holder_id');
+        return $this->belongsTo(Employee::class,'current_holder_id');
+    }
+
+    public function driver()
+    { 
+        return $this->belongsTo(Employee::class,'driver_id');
     }
 
     public function assignments()

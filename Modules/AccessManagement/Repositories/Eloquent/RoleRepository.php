@@ -2,6 +2,7 @@
 
 namespace Modules\AccessManagement\Repositories\Eloquent;
 
+use App\Traits\DynamicQueryTrait;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Illuminate\Support\Facades\Log;
 use Modules\AccessManagement\Entities\Role;
@@ -10,19 +11,19 @@ use Modules\AccessManagement\Transformers\RoleResource;
 
 class RoleRepository implements RoleRepositoryInterface
 {    
-    /**
-     * Retourne la liste des rôles dans une collection avec recherche dynamique
-     *
-     * @param  mixed $filters
-     * @return AnonymousResourceCollection
-     */
+    Use DynamicQueryTrait;
+    
     public function getAllRoles($filters = []): AnonymousResourceCollection
     {
         $roles = Role::with('permissions')
             ->when(isset($filters['name']), function ($query) use ($filters) {
                 $query->where('name', 'like', '%' . $filters['name'] . '%');
             })
-            ->paginate($filters['per_page'] ?? 10); 
+            ->paginate($filters['per_page'] ?? 25); 
+
+        // $searchable = ['name'];
+        // $query = $this->applyDynamicSearch($roles, $filters, $searchable);
+        // $rows  = $this->applyDynamicPagination($query, $filters, $searchable);
 
         return RoleResource::collection($roles);
     }

@@ -25,7 +25,7 @@ class EmployeeService
             $employee = $this->employee_repository->create($data);
 
             // Si system_access est true, créer un utilisateur associé
-            if ($data['system_access']) {
+            if ($data['system_access'] === true) {
                 $temp_pwd = Str::random(8);
                 $user = User::create([
                     'last_name' => $data['last_name'],

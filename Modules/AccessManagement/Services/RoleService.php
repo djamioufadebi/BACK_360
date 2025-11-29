@@ -15,7 +15,7 @@ class RoleService
 {
     public function __construct(protected RoleRepository $role_repository) {}
 
-
+    
     /**
      * getAllRoles
      *
@@ -51,11 +51,13 @@ class RoleService
      */
     public function createRole($role, $permissions = []): Role
     {
+        $label = $role['label'];
         $name = Str::slug($role['label']);
         if (Role::where('name', $name)->exists()) {
             throw new ValidationException('Un rôle avec ce nom existe déjà.');
         }
         $role['name'] = $name;
+        $role['label'] = $label;
         $role = $this->role_repository->createRole($role);
         if (! empty($permissions)) {
             $this->role_repository->assignPermissionsToRole($role, $permissions);

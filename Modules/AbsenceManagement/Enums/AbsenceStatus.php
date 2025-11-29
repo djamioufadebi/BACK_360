@@ -4,6 +4,7 @@ namespace Modules\AbsenceManagement\Enums;
 
 class AbsenceStatus
 {
+    /**draft,  pending, submitted, approved_manager, approved_hr, rejected, canceled*/
     const DRAFT = 'draft';
     const PENDING = 'pending';
     const SUBMITTED = 'submitted';

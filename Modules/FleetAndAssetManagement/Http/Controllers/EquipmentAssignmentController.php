@@ -2,78 +2,103 @@
 
 namespace Modules\FleetAndAssetManagement\Http\Controllers;
 
-use Illuminate\Contracts\Support\Renderable;
 use Illuminate\Http\Request;
 use Illuminate\Routing\Controller;
+use Illuminate\Contracts\Support\Renderable;
+use Modules\FleetAndAssetManagement\Entities\EquipmentAssignment;
+use Modules\FleetAndAssetManagement\Services\EquipmentAssignmentService;
+use Modules\FleetAndAssetManagement\Http\Requests\StoreEquipmentAssignmentRequest;
+use Modules\FleetAndAssetManagement\Http\Requests\ReturnEquipmentAssignmentRequest;
+use Modules\FleetAndAssetManagement\Transformers\EquipmentAssignmentResource;
 
+/**
+ * @group Gestion des Assignations d'Equipements
+ *
+ * Ces points de terminaisons permettent de gérer les assignations d'équipements.
+ */
 class EquipmentAssignmentController extends Controller
 {
+    public function __construct(protected EquipmentAssignmentService $service) {}
+
     /**
-     * Display a listing of the resource.
-     * @return Renderable
+     * Liste des affectations
+     *
+     * @authenticated
      */
-    public function index()
+    public function index(Request $request)
     {
-        return view('fleetandassetmanagement::index');
+        $data = $this->service->getAll($request);
+        return successResponse('Listes des affectations', $data);
     }
 
     /**
-     * Show the form for creating a new resource.
-     * @return Renderable
+     * Créer une affectation
+     *
+     * @authenticated
+     * @bodyParam equipment_uuid string required UUID de l'équipement.
+     * @bodyParam assignable_type string required site|employee|warehouse
+     * @bodyParam assignable_id int required ID de la cible selon type
+     * @bodyParam horameter_start number nullable
+     * @bodyParam odometer_start number nullable
+     * @bodyParam notes string nullable
      */
-    public function create()
+    public function store(StoreEquipmentAssignmentRequest $request)
     {
-        return view('fleetandassetmanagement::create');
+        $assignment = $this->service->createAssignment($request->validated());
+        return successResponse('Affectation effectuée', $assignment);
     }
 
     /**
-     * Store a newly created resource in storage.
-     * @param Request $request
-     * @return Renderable
+     * Détail d'une affectation
+     *
+     * @authenticated
      */
-    public function store(Request $request)
+    public function show(EquipmentAssignment $equipmentAssignment)
     {
-        //
+        $equipment_assignment = $equipmentAssignment->load(['equipment','assignable','returnedBy','creator','editor']);
+        return successResponse('Affectation detail', new EquipmentAssignmentResource($equipment_assignment));
     }
 
     /**
-     * Show the specified resource.
-     * @param int $id
-     * @return Renderable
+     * Mettre à jour une affectation
+     *
+     * @authenticated
      */
-    public function show($id)
+    public function update(StoreEquipmentAssignmentRequest $request, EquipmentAssignment $equipmentAssignment)
     {
-        return view('fleetandassetmanagement::show');
+        $assignment = $this->service->updateAssignment($equipmentAssignment, $request->validated());
+        return successResponse('Affectation mise à jour', new EquipmentAssignmentResource($assignment));
     }
 
     /**
-     * Show the form for editing the specified resource.
-     * @param int $id
-     * @return Renderable
+     * Retourner l'équipement (marquer returned_at)
+     *
+     * @authenticated
+     * @bodyParam returned_at datetime nullable Date de retour (default now)
      */
-    public function edit($id)
+    public function return(EquipmentAssignment $equipmentAssignment, ReturnEquipmentAssignmentRequest $request)
     {
-        return view('fleetandassetmanagement::edit');
+        $data = ['returned_at' => $request->input('returned_at', now()), 'returned_by' => auth()->id()];
+        $assignment = $this->service->updateAssignment($equipmentAssignment, $data);
+
+                // Optionnel: remettre équipement en available
+        $eq = $assignment->equipment;
+        if ($eq) {
+            $eq->status = 'available';
+            $eq->current_holder_id = null;
+            $eq->save();
+        }
+        return successResponse('Equipement retourné', new EquipmentAssignmentResource($assignment));
     }
 
     /**
-     * Update the specified resource in storage.
-     * @param Request $request
-     * @param int $id
-     * @return Renderable
+     * Supprimer une affectation
+     *
+     * @authenticated
      */
-    public function update(Request $request, $id)
+    public function destroy(EquipmentAssignment $equipmentAssignment)
     {
-        //
-    }
-
-    /**
-     * Remove the specified resource from storage.
-     * @param int $id
-     * @return Renderable
-     */
-    public function destroy($id)
-    {
-        //
+        $this->service->deleteAssignment($equipmentAssignment);
+        return successResponse('Affectation supprimée');
     }
 }

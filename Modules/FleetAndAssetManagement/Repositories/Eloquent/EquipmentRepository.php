@@ -2,8 +2,11 @@
 
 namespace Modules\FleetAndAssetManagement\Repositories\Eloquent;
 
+use App\Models\User;
 use Illuminate\Http\Request;
 use App\Traits\DynamicQueryTrait;
+use Illuminate\Support\Facades\Auth;
+use Modules\HRManagement\Entities\Employee;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Modules\FleetAndAssetManagement\Entities\Equipment;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
@@ -17,22 +20,68 @@ class EquipmentRepository implements EquipmentRepositoryInterface
 
     use DynamicQueryTrait;
 
+    private function applyRoleBasedVisibility($query, User $user)
+    {
+        // Admin / Président / Intérim 
+        if ($user->hasAnyRole(['president', 'interim-president', 'admin'])) {
+            return $query;
+        }
+
+        //s'il a la permission de faire un mouvement
+        if ($user->hasPermission('make_movement', )) {
+            return $query;
+        }
+
+        // Récupérer l'Employee lié à l'utilisateur
+        $employeeId = null;
+        if ($user->target && $user->target instanceof Employee) {
+            $employeeId = $user->target->id;
+        }
+
+        // Si pas d'Employee lié → rien à voir
+        if (!$employeeId) {
+            return $query->whereRaw('1 = 0');
+        }
+
+        return $query->where(function ($q) use ($employeeId) {
+            // Conducteur actuel de l'équipement
+            $q->where('current_holder_id', $employeeId)->orWhere('driver_id', $employeeId);
+
+            // équipement sur un chantier dont il est manager
+            $q->orWhereHas('site', function ($siteQuery) use ($employeeId) {
+                $siteQuery->where('manager_id', $employeeId);
+            });
+        });
+    }
+
     public function all(Request $request): AnonymousResourceCollection
     {
-        $query = Equipment::with(['equipmentType', 'assignments', 'movements', 'documents', 'logbookEntries', 'anomalies', 'currentHolder', 'maintenanceJobs', 'maintenancePlans']);
+        $user = Auth::user();
+
+        $query = Equipment::with([
+            'equipmentType',
+            'site',
+            'currentHolder',
+            'driver',
+            'logbookEntries',
+            'anomalies',
+            'maintenanceJobs'
+        ]);
+
+        $query = $this->applyRoleBasedVisibility($query, $user);
 
         $searchable = [
             'name',
             'brand',
             'model',
             'serial_number',
+            'plate_number',
             'status',
-            'is_active'
         ];
 
         $query->orderByDesc('created_at');
-        $q = $this->applyDynamicSearch($query, $request, $searchable);
 
+        $q = $this->applyDynamicSearch($query, $request, $searchable);
         $equipments = $this->applyDynamicPagination($q, $request, $searchable);
 
         return EquipmentResource::collection($equipments);
@@ -51,7 +100,9 @@ class EquipmentRepository implements EquipmentRepositoryInterface
             'maintenanceJobs',
             'maintenancePlans',
             'creator',
-            'editor'
+            'editor',
+            'site',
+            'driver'
         ])->find($id);
 
         if (!$equipment) {
@@ -73,7 +124,9 @@ class EquipmentRepository implements EquipmentRepositoryInterface
             'maintenanceJobs',
             'maintenancePlans',
             'creator',
-            'editor'
+            'editor',
+            'site',
+            'driver'
         ])->where('uuid', $uuid)->first();
 
         if (!$equipment) {
@@ -84,7 +137,8 @@ class EquipmentRepository implements EquipmentRepositoryInterface
 
     public function create(array $data): Equipment
     {
-        return Equipment::create($data);
+        $equipment = Equipment::create($data);
+        return $equipment->refresh('site');
     }
 
     public function update(Equipment $equipment, array $data): Equipment
@@ -98,30 +152,102 @@ class EquipmentRepository implements EquipmentRepositoryInterface
         return (bool) $equipment->delete();
     }
 
-
     public function getInventorySummary(Request $request): array
     {
-        return [
-            'total' => Equipment::count(),
-            'active' => Equipment::where('is_active', true)->count(),
-            'inactive' => Equipment::where('is_active', false)->count(),
+        // Statistiques de base
+        $total = Equipment::count();
+        $active = Equipment::where('is_active', true)->count();
+        $inactive = Equipment::where('is_active', false)->count();
+
+        // Par statut opérationnel
+        $statusCounts = [
             'available' => Equipment::where('status', EquipmentStatus::AVAILABLE)->count(),
-            'in_maintenance' => Equipment::where('status', EquipmentStatus::IN_MAINTENANCE)->count(),
+            'in_use' => Equipment::where('status', EquipmentStatus::IN_USE)->count(),
             'reserved' => Equipment::where('status', EquipmentStatus::RESERVED)->count(),
+            'in_maintenance' => Equipment::where('status', EquipmentStatus::IN_MAINTENANCE)->count(),
             'out_of_service' => Equipment::where('status', EquipmentStatus::OUT_OF_SERVICE)->count(),
             'rented' => Equipment::where('status', EquipmentStatus::RENTED)->count(),
             'sold' => Equipment::where('status', EquipmentStatus::SOLD)->count(),
-            'by_type' => Equipment::selectRaw('equipment_type_id, COUNT(*) as total')
-                ->groupBy('equipment_type_id')
-                ->pluck('total', 'equipment_type_id'),
+            'transferred' => Equipment::where('status', EquipmentStatus::TRANSFERRED)->count(),
+            'lost' => Equipment::where('status', EquipmentStatus::LOST)->count(),
+            'stolen' => Equipment::where('status', EquipmentStatus::STOLEN)->count(),
+            'archived' => Equipment::where('status', EquipmentStatus::ARCHIVED)->count(),
+            'in_use' => Equipment::where('status', EquipmentStatus::IN_USE)->count(),
+        ];
 
-            'by_site' => Equipment::selectRaw('current_site_id, COUNT(*) as total')
-                ->groupBy('current_site_id')
-                ->pluck('total', 'current_site_id'),
+        // Répartition par type
+        $byType = Equipment::selectRaw('equipment_type_id, COUNT(*) as total')
+            ->groupBy('equipment_type_id')
+            ->pluck('total', 'equipment_type_id');
 
-            'in_movement' => Equipment::whereHas('movements', function ($q) {
-                $q->whereNull('ended_at');
-            })->count(),
+        // Répartition par site
+        $bySite = Equipment::selectRaw('current_site_id, COUNT(*) as total')
+            ->groupBy('current_site_id')
+            ->pluck('total', 'current_site_id');
+
+        // Équipements actuellement en mouvement (transfert non terminé)
+        $inMovement = Equipment::whereHas('movements', function ($q) {
+            $q->whereNull('ended_at');
+        })->count();
+
+        // Équipements avec documents expirés
+        $expiredDocuments = Equipment::whereHas('documents', function ($q) {
+            $q->whereNotNull('expires_at')
+                ->where('expires_at', '<', now());
+        })->count();
+
+        // Équipements avec documents bientôt expirés (30 jours)
+        $documentsExpiringSoon = Equipment::whereHas('documents', function ($q) {
+            $q->whereNotNull('expires_at')
+                ->whereBetween('expires_at', [now(), now()->addDays(30)]);
+        })->count();
+
+        // Anomalies ouvertes / critiques
+        $anomalies = [
+            'open' => Equipment::whereHas('anomalies', fn($q) => $q->where('status', 'open'))->count(),
+            'in_progress' => Equipment::whereHas('anomalies', fn($q) => $q->where('status', 'in_progress'))->count(),
+            'critical' => Equipment::whereHas('anomalies', fn($q) => $q->where('severity', 'critical')->whereIn('status', ['open', 'in_progress']))->count(),
+        ];
+
+        // Dernière activité connue (logbook / mouvements / maintenance)
+        $lastActivity = Equipment::select([
+            'uuid',
+            'name',
+            'updated_at'
+        ])->orderByDesc('updated_at')->limit(10)->get();
+
+        // Équipements actifs mais jamais utilisés (utile pour inventaire)
+        $neverUsed = Equipment::doesntHave('logbookEntries')
+            ->where('is_active', true)
+            ->count();
+
+        return [
+            'global' => [
+                'total' => $total,
+                'active' => $active,
+                'inactive' => $inactive,
+            ],
+
+            'status' => $statusCounts,
+
+            'by_type' => $byType,
+            'by_site' => $bySite,
+
+            'movement' => [
+                'in_movement' => $inMovement,
+            ],
+
+            'documents' => [
+                'expired' => $expiredDocuments,
+                'expiring_soon' => $documentsExpiringSoon,
+            ],
+
+            'anomalies' => $anomalies,
+
+            'activity' => [
+                'recent_updates' => $lastActivity,
+                'never_used' => $neverUsed,
+            ]
         ];
     }
 }

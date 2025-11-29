@@ -17,11 +17,12 @@ use Modules\AbsenceManagement\Http\Controllers\AbsenceTypeController;
 */
 
 Route::prefix('v1')->middleware('auth:api')->group(function () {
+
+    //Obtenir list de types restreinte sans les relations
+    // Route::get('absences-types/list', [AbsenceTypeController::class, 'getList']);
      // Types
     Route::apiResource('types', AbsenceTypeController::class);
-
-        Route::put('types/{type}/activate',       [AbsenceTypeController::class,'activate']);
-
+    Route::put('types/{type}/activate',       [AbsenceTypeController::class,'activate']);
     // Mes demandes d’absence
     Route::get('absences/my-requests',   [AbsenceController::class,'myRequests']);
     // Mes absences (validées et en cours)

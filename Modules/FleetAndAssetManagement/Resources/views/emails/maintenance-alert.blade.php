@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Notification de maintenance - A INOV360</title>
+    <style>
+        body { font-family: 'Helvetica', Arial, sans-serif; line-height: 1.6; color: #333; margin: 0; padding: 0; }
+        .container { max-width: 600px; margin: 0 auto; padding: 20px; background: #f9f9f9; }
+        .header { background: #2c3e50; color: white; text-align: center; padding: 10px; }
+        .header img { max-height: 50px; }
+        h1 { color: #2c3e50; font-size: 24px; margin: 20px 0 10px; }
+        p { margin: 10px 0; }
+        .content { background: white; padding: 20px; border-radius: 5px; box-shadow: 0 0 5px rgba(0,0,0,0.1); }
+        a { color: #3498db; text-decoration: none; font-weight: bold; }
+        a:hover { text-decoration: underline; }
+        .footer { font-size: 12px; color: #7f8c8d; text-align: center; margin-top: 20px; padding-top: 10px; border-top: 1px solid #ddd; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h2>INOV360 - Notification de maintenance</h2>
+        </div>
+        <div class="content">
+            <h1>Bonjour {{ $data['nom'] }},</h1>
+            <p>Nous vous informons que notre plateforme sera en maintenance prévue pour le {{ $data['date_debut'] }} à {{ $data['heure_debut'] }}.</p>
+            <p>Nous vous remercions pour votre compréhension et nous vous assurons que votre expérience utilisateur ne sera pas perturbée.</p>
+            <p>Nous vous remercions pour votre confiance dans notre plateforme.</p>
+        </div>
+        <div class="footer">
+            <p>Cet e-mail a été envoyé automatiquement par INOV360. Ne répondez pas directement à cet e-mail.</p>
+            <p>Pour toute question, contactez le support à <a href="mailto:inov360@site-client.shop">inov360@site-client.shop</a> | <a href="https://site-client.shop">Visitez notre site</a></p>
+            <p>&copy; {{ date('Y') }} INOV360. Tous droits réservés.</p>
+        </div>
+    </div>
+</body>
+</html>

@@ -10,6 +10,7 @@ use Modules\FleetAndAssetManagement\Http\Controllers\LogbookEntryController;
 use Modules\FleetAndAssetManagement\Http\Controllers\EquipmentTypeController;
 use Modules\FleetAndAssetManagement\Http\Controllers\MaintenanceJobController;
 use Modules\FleetAndAssetManagement\Http\Controllers\MaintenancePlanController;
+use Modules\FleetAndAssetManagement\Http\Controllers\EquipmentMovementController;
 use Modules\FleetAndAssetManagement\Http\Controllers\EquipmentAssignmentController;
 
 /*
@@ -23,21 +24,37 @@ use Modules\FleetAndAssetManagement\Http\Controllers\EquipmentAssignmentControll
 |
 */
 
-Route::prefix('v1')->middleware(['auth:api'])->group(function () {
+Route::prefix('v1')->middleware('auth:api')->group(function () {
+    //sites
     Route::apiResource('sites', SiteController::class); 
+    //les équipements
     Route::apiResource('equipments', EquipmentController::class); 
+    //les types d'équipements
     Route::apiResource('equipment-types', EquipmentTypeController::class);
+    
     Route::apiResource('logbooks', LogbookEntryController::class);
     Route::apiResource('anomalies', AnomalyController::class);
     Route::apiResource('maintenance-plans', MaintenancePlanController::class);
     Route::apiResource('maintenance-jobs', MaintenanceJobController::class);
     Route::apiResource('spare-parts', SparePartController::class);
-    // Route::apiResource('equipment-assignments', EquipmentAssignmentController::class);
+
+    // equipment movements
+    Route::apiResource('equipment-movements', EquipmentMovementController::class);
+    Route::apiResource('equipment-assignments', EquipmentAssignmentController::class);
+
+    // custom action to return equipment
+    Route::post('equipment-assignments/{equipmentAssignment}/return', [EquipmentAssignmentController::class,'return']);
     // routes spécifiques
 
     //inventory : /equipments/inventory
     Route::put('sites/{site}/activate',       [SiteController::class,'activate']);
     Route::get('equipments/inventory', [EquipmentController::class, 'inventory']);
+
+    // Option : route spécifique pour activer un plan de maintenance
+    Route::put('maintenance-plans/{maintenance_plan}/activate', [MaintenancePlanController::class, 'activate']);
+
+    // Option : route spécifique pour calculer la prochaine date de maintenance
+    Route::post('maintenance-plans/calculate-next', [MaintenancePlanController::class, 'calculateNextMaintenanceBeforeSave']);
 
     Route::put('equipment-types/{equipment_type}/activate',       [EquipmentTypeController::class,'activate']);
     Route::post('equipment/{equipment}/assign', [EquipmentController::class,'assign']); 

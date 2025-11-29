@@ -4,7 +4,7 @@ namespace Modules\FleetAndAssetManagement\Http\Requests;
 
 use Illuminate\Foundation\Http\FormRequest;
 
-class LogbookEntryRequest extends FormRequest
+class UpdateAnomalyRequest extends FormRequest
 {
     public function authorize(): bool
     {

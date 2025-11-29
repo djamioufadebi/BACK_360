@@ -117,6 +117,8 @@ class RolesAndPermissionsSeeder extends Seeder
             ['name' => 'cancel_service_notes', 'label' => 'Annuler notes de service'],
             ['name' => 'delete_service_notes', 'label' => 'Supprimer notes de service'],
             ['name' => 'publish_service_notes', 'label' => 'Publier notes de service'],
+            //voir toutes les notes de services
+            ['name' => 'view_all_service_notes', 'label' => 'Voir toutes les notes de service'],
 
             // Gestion des annonces
             ['name' => 'create_annonces', 'label' => 'Créer annonces'],
@@ -125,6 +127,8 @@ class RolesAndPermissionsSeeder extends Seeder
             ['name' => 'view_annonces', 'label' => 'Voir annonces'],
             ['name' => 'publish_annonces', 'label' => 'Publier annonces'],
             ['name' => 'cancel_annonces', 'label' => 'Annuler annonces'],
+            //voir tous les annonces
+            ['name' => 'view_all_annonces', 'label' => 'voir tous les annonces'],
 
             // Gestion des événements
             ['name' => 'create_events', 'label' => 'Créer événements'],
@@ -133,6 +137,8 @@ class RolesAndPermissionsSeeder extends Seeder
             ['name' => 'view_events', 'label' => 'Voir événements'],
             ['name' => 'publish_events', 'label' => 'Publier événements'],
             ['name' => 'cancel_events', 'label' => 'Annuler événements'],
+            //voir tous les évènements
+            ['name' => 'view_all_events', 'label' => 'voir tous les évènements'],
 
             // gestion des bannettes
             ['name' => 'create_basket', 'label' => 'Créer bannettes'],
@@ -153,10 +159,10 @@ class RolesAndPermissionsSeeder extends Seeder
 
             // Tableaux de bord
             ['name' => 'view_module_mailitems', 'label' => 'Voir module courriers'],
-            ['name' => 'view_module_administrative', 'label' => 'Voir module administratif'],
+            ['name' => 'view_module_administrative', 'label' => 'Voir module communication interne'],
             ['name' => 'view_module_tasks', 'label' => 'Voir module tâches'],
             ['name' => 'view_module_stocks', 'label' => 'Voir module stocks'],
-            ['name' => 'view_module_parc', 'label' => 'Voir module parc automobile'],
+            ['name' => 'view_module_parc', 'label' => 'Voir module parc et équipements'],
             ['name' => 'view_module_archive', 'label' => 'Voir module archives'],
             ['name' => 'view_module_invoice', 'label' => 'Voir module factures'],
             ['name' => 'view_module_clients', 'label' => 'Voir module clients'],
@@ -251,6 +257,39 @@ class RolesAndPermissionsSeeder extends Seeder
             ['name' => 'delete_messages', 'label' => 'Supprimer message'],
             ['name' => 'view_messages', 'label' => 'Voir message'],
             ['name' => 'publish_messages', 'label' => 'Publier message'],
+
+            //voir le bouton choisir chauffeur
+            ['name' => 'view_input_driver', 'label' => 'Voir le bouton choisir chauffeur'],
+
+            //creer type équipement
+            ['name' => 'create_type_equipment', 'label' => 'Créer type équipement'],
+            ['name' => 'edit_type_equipment', 'label' => 'Modifier type équipement'],
+            ['name' => 'delete_type_equipment', 'label' => 'Supprimer type équipement'],
+            ['name' => 'view_type_equipment', 'label' => 'Voir type équipement'],
+
+            // voir l'équipement
+            ['name' => 'view_equipment', 'label' => 'Voir l\'équipement'],
+            ['name' => 'edit_equipment', 'label' => 'Modifier l\'équipement'],
+            ['name' => 'delete_equipment', 'label' => 'Supprimer l\'équipement'],
+            ['name' => 'create_equipment', 'label' => 'Créer l\'équipement'],
+
+            // voir le site
+            ['name' => 'view_site', 'label' => 'Voir le site'],
+            ['name' => 'edit_site', 'label' => 'Modifier le site'],
+            ['name' => 'delete_site', 'label' => 'Supprimer le site'],
+            ['name' => 'create_site', 'label' => 'Créer le site'],
+
+            //faire le mouvement
+            ['name' => 'make_movement', 'label' => 'Faire un mouvement'],
+            ['name' => 'view_movements', 'label' => 'Voir les mouvements'],
+            ['name' => 'edit_movements', 'label' => 'Modifier les mouvements'],
+            ['name' => 'delete_movements', 'label' => 'Supprimer les mouvements'],
+
+            //gerer pôles
+            ['name' => 'manage_pole', 'label' => 'Gérer pôle'],
+
+            //gerer direction
+            ['name' => 'manage_direction', 'label' => 'Gérer direction'],
         ];
 
         try {
@@ -277,10 +316,12 @@ class RolesAndPermissionsSeeder extends Seeder
             $roleAdmin->syncPermissions($allPermissionNames);
 
             // PRESIDENT
-            // $rolePresident = Role::updateOrCreate(
-            //     ['name' => 'president', 'guard_name' => 'api'],
-            //     ['label' => 'Président']
-            // );
+            $rolePresident = Role::updateOrCreate(
+                ['name' => 'president', 'guard_name' => 'api'],
+                ['label' => 'Président']
+            );
+             // donner toutes les permissions disponibles au rôle président
+            $rolePresident->syncPermissions($allPermissionNames);
             // $rolePresident->syncPermissions([
             //     'create_employees','edit_employees','delete_employees','view_employees',
             //     'create_mailitems','edit_mailitems','delete_mailitems','view_mailitems',
