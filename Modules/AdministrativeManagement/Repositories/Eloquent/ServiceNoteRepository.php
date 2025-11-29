@@ -20,46 +20,55 @@ class ServiceNoteRepository implements ServiceNoteInterface
 
     public function all(Request $request): AnonymousResourceCollection
     {
-       
-        //S'Il a la permission "view_all_service_notes" il peut voir tout que ce soit public ou privéé (Quand c'est public "audience_type"="public" )
-        //Mais quand il n'a pas la permission "view_all_service_notes", il voit les public publié(status="published"), si c'est privé, il réçoit ce qu'il a été assigné(dont il est destinateurs) publié
         $user = Auth::user();
         $userId = $user->id;
+
+        $employee = $user->target;
+        $employeeId = $employee?->id;
 
         // Permission globale : voit absolument tout
         $canViewAll = $user->hasPermissionTo('view_all_service_notes');
 
         $query = ServiceNote::query()
-            ->with(['recipients', 'document', 'creator'])
+            ->with([
+                'recipients', 
+                'document',
+                'creator'
+            ])
             ->select('service_notes.*')
             ->orderBy('created_at', 'desc');
 
         if ($canViewAll) {
-            // Rien à filtrer : l'admin voit tout
+            // Admin RH ou DG → voit tout (brouillon, publié, privé, public)
         } else {
-            // Utilisateur standard → logique stricte de visibilité
-            $query->where(function ($q) use ($userId) {
-                // 1. Notes PUBLIQUES + PUBLIÉES → visibles par tous
+            // Utilisateur standard → visibilité restreinte
+            $query->where(function ($q) use ($employeeId, $userId) {
+                // 1. Notes publiques + publiées → visibles par tous
                 $q->where('audience_type', 'public')
                     ->where('status', 'published');
 
-                // 2. OU Notes PRIVÉES dont je suis destinataire (quel que soit le statut)
-                $q->orWhere(function ($sub) use ($userId) {
-                    $sub->where('audience_type', 'private')
-                        ->whereHas('recipients', fn($r) => $r->where('user_id', $userId))
-                        ->where('status', 'published');
-                });
+                // 2. Notes privées dont MON EMPLOYEE est destinataire (quel que soit le statut)
+                if ($employeeId) {
+                    $q->orWhere(function ($sub) use ($employeeId) {
+                        $sub->where('audience_type', 'private')
+                            ->whereHas('recipients', fn($r) => $r->where('employee_id', $employeeId))
+                         ->where('status', 'published');
+                    });
+                }
 
-                // Option bonus : permettre aux créateurs de voir leurs propres brouillons privés
+                // 3. Toutes les notes créées par moi 
                 $q->orWhere('created_by', $userId);
             });
         }
 
+        // Recherche, filtres, tri, pagination
         $notes = customMultipleResearch(
             $query,
             $request->only([
                 'q',
                 'filter_by_id',
+                'filter_by_status',
+                'filter_by_audience',
                 'sort_by',
                 'sort_order',
                 'per_page'
@@ -69,10 +78,9 @@ class ServiceNoteRepository implements ServiceNoteInterface
                 'description',
                 'content',
                 'status',
+                'audience_type',
                 'created_by',
-                'updated_by',
-                'created_at',
-                'updated_at'
+                'updated_by'
             ],
             'id'
         );
