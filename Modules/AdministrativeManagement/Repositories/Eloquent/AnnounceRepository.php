@@ -3,8 +3,10 @@
 namespace Modules\AdministrativeManagement\Repositories\Eloquent;
 
 use Illuminate\Http\Request;
+use App\Traits\DynamicQueryTrait;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Auth;
 use Modules\FileManagement\Services\DocumentService;
 use Modules\AdministrativeManagement\Entities\Announce;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
@@ -17,20 +19,24 @@ class AnnounceRepository implements AnnounceInterface
 {
     public function __construct(protected DocumentService $document_service) {}
     
+     use DynamicQueryTrait;
     public function all(Request $request): AnonymousResourceCollection
     {
+
+        $user = Auth::user();
+        $userId = $user->id;
+        $employee = $user->target;
+        $employeeId = $employee?->id;
+
+        // Si user a permission "view_all_annonces" il voit tout, sinon il voit les publiés
+        $canViewAll = $user->hasPermissionTo('view_all_annonces');
         $query = Announce::query()->orderBy('created_at', 'desc');
-        
-        $announces = customMultipleResearch(
-            $query,
-            $request->only([
-                'q',
-                'filter_by_id',
-                'sort_by',
-                'sort_order',
-                'per_page'
-            ]),
-            [
+
+        if (!$canViewAll) {
+            $query->where('is_published', true);
+        }
+
+        $searchableColumns = [
                 'name',
                 'description',
                 'department_manager',
@@ -46,16 +52,11 @@ class AnnounceRepository implements AnnounceInterface
                 'expiration_date',
                 'is_archived',
                 'file_path',
-                'created_by',
-                'updated_by',
                 'status'
-            ],
-            'id'
-        );
+        ];
 
-        if ($announces->isEmpty()) {
-            Log::warning('Aucune donnée d\'annonce trouvée avec les filtres appliqués: ' . json_encode($request->only(['q', 'filter_by_id', 'sort_by', 'sort_order', 'per_page'])));
-        }
+        $query = $this->applyDynamicSearch($query, $request, $searchableColumns);
+        $announces = $this->applyDynamicPagination($query, $request, $searchableColumns);
 
         return AnnounceResource::collection($announces);
     }

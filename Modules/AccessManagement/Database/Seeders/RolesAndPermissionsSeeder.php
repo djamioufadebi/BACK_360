@@ -127,6 +127,8 @@ class RolesAndPermissionsSeeder extends Seeder
             ['name' => 'view_annonces', 'label' => 'Voir annonces'],
             ['name' => 'publish_annonces', 'label' => 'Publier annonces'],
             ['name' => 'cancel_annonces', 'label' => 'Annuler annonces'],
+            //voir tous les annonces
+            ['name' => 'view_all_annonces', 'label' => 'voir tous les annonces'],
 
             // Gestion des événements
             ['name' => 'create_events', 'label' => 'Créer événements'],
