@@ -250,7 +250,7 @@ class EventReportService
 
                 // Trouver la personne (Employé ou Contact)
                 $p = Employee::where('uuid', $uuid)->first()
-                    ?? Contact::with('company')->where('uuid', $uuid)->first();
+                    ?? Contact::where('uuid', $uuid)->first();
 
                 if ($p) {
                     $companyName = '—';
@@ -259,7 +259,7 @@ class EventReportService
                         $companyName = 'Interne';
                     } elseif ($p instanceof Contact) {
                         // Pour un contact, on cherche sa compagnie ou organisation
-                        $companyName = $p->company?->name ?? ($p->organization ?? '—');
+                        $companyName = $p->company?->name ?? ($p?->organization ?? '—');
                     }
 
                     $formattedAttendance[] = [
