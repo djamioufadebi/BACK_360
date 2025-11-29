@@ -22,9 +22,9 @@ class TaskStatsProvider implements DashboardStatsProviderInterface
     {
         $limit = (int) config('dashboard.latest_limit', 5);
 
-    //L'administrateur quand le role est admin voit toutes les tâches  peut importe le statut, sinon il voit uniquement ses propres courriers
+    //L'administrateur quand le role est admin ou president voit toutes les tâches  peut importe le statut, sinon il voit uniquement ses propres courriers
 
-    $isAdmin = $user->hasRole('admin');
+    $isAdmin = $user->hasAnyRole(['admin', 'president']);
 
       if ($isAdmin) {
         $base = Task::query();

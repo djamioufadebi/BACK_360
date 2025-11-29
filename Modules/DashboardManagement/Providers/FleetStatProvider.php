@@ -23,13 +23,32 @@ class FleetStatProvider implements DashboardStatsProviderInterface
     {
         $limit = (int) config('dashboard.latest_limit', 5);
 
-        $base = Equipment::query()
-            ->where(function ($q) use ($user) {
-                $q->where('created_by', $user->id);
-            });
+        $isAdmin = $user->hasAnyRole(['admin', 'president']);
+        
+        if ($isAdmin) {
+            $base = Equipment::query();
+        } else {
+            $base = Equipment::query()
+                ->where(function ($q) use ($user) {
+                    $q->where('created_by', $user->id);
+                });
+        }
 
         $total     = (clone $base)->count();
         $inmaintenance = (clone $base)->where('status', 'in_maintenance')->count();
+        $available   = (clone $base)->where('status', 'available')->count();
+
+        $notavailable   = (clone $base)->where('status', 'not_available')->count();
+        $inuse   = (clone $base)->where('status', 'in_use')->count();
+        $intransit   = (clone $base)->where('status', 'in_transit')->count();
+        $reserved   = (clone $base)->where('status', 'reserved')->count();
+        $outofservice   = (clone $base)->where('status', 'out_of_service')->count();
+        $rented   = (clone $base)->where('status', 'rented')->count();
+        $sold   = (clone $base)->where('status', 'sold')->count();
+        $transferred   = (clone $base)->where('status', 'transferred')->count();
+        $lost   = (clone $base)->where('status', 'lost')->count();
+        $stolen   = (clone $base)->where('status', 'stolen')->count();
+        $archived   = (clone $base)->where('status', 'archived')->count();
         $available   = (clone $base)->where('status', 'available')->count();
         $notavailable   = (clone $base)->where('status', 'not_available')->count();
         $inuse   = (clone $base)->where('status', 'in_use')->count();

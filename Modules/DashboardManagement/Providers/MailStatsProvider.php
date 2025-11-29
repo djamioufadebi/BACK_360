@@ -19,9 +19,9 @@ class MailStatsProvider implements DashboardStatsProviderInterface
         $now        = Carbon::now();
         $employeeId = optional($user->target)->id;
 
-        //L'administrateur quand le role est admin voit tous les courriers peut importe le statut, sinon il voit uniquement ses propres courriers
+        //L'administrateur quand le role est admin ou president voit tous les courriers peut importe le statut, sinon il voit uniquement ses propres courriers
         // Vérification du rôle de l'utilisateur
-        $isAdmin = $user->hasRole('admin');
+        $isAdmin = $user->hasAnyRole(['admin', 'president']);
         
         if ($isAdmin) {
             $base = MailItem::query();
