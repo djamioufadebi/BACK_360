@@ -18,8 +18,8 @@ use Modules\AdministrativeManagement\Repositories\Contracts\AnnounceInterface;
 class AnnounceRepository implements AnnounceInterface
 {
     public function __construct(protected DocumentService $document_service) {}
-    
-     use DynamicQueryTrait;
+
+    use DynamicQueryTrait;
     public function all(Request $request): AnonymousResourceCollection
     {
 
@@ -28,31 +28,41 @@ class AnnounceRepository implements AnnounceInterface
         $employee = $user->target;
         $employeeId = $employee?->id;
 
-        // Si user a permission "view_all_annonces" il voit tout, sinon il voit les publiés
+        // Si user a permission "view_all_annonces" il voit tout, le créateur voit ce qu'il a créé, sinon il voit les publiés
         $canViewAll = $user->hasPermissionTo('view_all_annonces');
-        $query = Announce::query()->orderBy('created_at', 'desc');
+        $query = Announce::query()->orderByDesc('created_at');
 
         if (!$canViewAll) {
-            $query->where('is_published', true);
+            // createur ou quand c'est publié "is_published"
+            $query->where(function ($q) use ($userId) {
+                $q->where('created_by', $userId)
+                    ->orWhere(function ($q) {
+                        $q->where('is_published', true);
+                    });
+            });
         }
 
         $searchableColumns = [
-                'name',
-                'description',
-                'department_manager',
-                'title',
-                'slug',
-                'content',
-                'priority',
-                'category',
-                'visibility_scope',
-                'target_departments',
-                'published_by',
-                'publish_at',
-                'expiration_date',
-                'is_archived',
-                'file_path',
-                'status'
+            'title',
+            'slug',
+            'content',
+            'priority',
+            'category',
+            'visibility_scope',
+            'target_departments',
+            'published_by',
+            'publish_at',
+            'expiration_date',
+            'is_archived',
+            'file_path',
+            'is_cancelled',
+            'observation',
+            'created_by',
+            'updated_by',
+            'status',
+            'is_published',
+            'is_active',
+            'is_archived'
         ];
 
         $query = $this->applyDynamicSearch($query, $request, $searchableColumns);
@@ -66,7 +76,7 @@ class AnnounceRepository implements AnnounceInterface
         return DB::transaction(function () use ($data) {
             $announce = Announce::create($data);
             if (isset($data['document_path']) && $data['document_path']) {
-               $this->document_service->createDocument($announce, $data['document_path'], 'announces_attachments');
+                $this->document_service->createDocument($announce, $data['document_path'], 'announces_attachments');
             }
             return $announce;
         });
