@@ -135,6 +135,8 @@ class RolesAndPermissionsSeeder extends Seeder
             ['name' => 'view_events', 'label' => 'Voir événements'],
             ['name' => 'publish_events', 'label' => 'Publier événements'],
             ['name' => 'cancel_events', 'label' => 'Annuler événements'],
+            //voir tous les évènements
+            ['name' => 'view_all_events', 'label' => 'voir tous les évènements'],
 
             // gestion des bannettes
             ['name' => 'create_basket', 'label' => 'Créer bannettes'],
@@ -312,10 +314,12 @@ class RolesAndPermissionsSeeder extends Seeder
             $roleAdmin->syncPermissions($allPermissionNames);
 
             // PRESIDENT
-            // $rolePresident = Role::updateOrCreate(
-            //     ['name' => 'president', 'guard_name' => 'api'],
-            //     ['label' => 'Président']
-            // );
+            $rolePresident = Role::updateOrCreate(
+                ['name' => 'president', 'guard_name' => 'api'],
+                ['label' => 'Président']
+            );
+             // donner toutes les permissions disponibles au rôle président
+            $rolePresident->syncPermissions($allPermissionNames);
             // $rolePresident->syncPermissions([
             //     'create_employees','edit_employees','delete_employees','view_employees',
             //     'create_mailitems','edit_mailitems','delete_mailitems','view_mailitems',
