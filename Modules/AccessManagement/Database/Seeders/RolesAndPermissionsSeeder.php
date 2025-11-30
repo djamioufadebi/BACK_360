@@ -110,7 +110,7 @@ class RolesAndPermissionsSeeder extends Seeder
             ['name' => 'view_plannings', 'label' => 'Voir plannings'],
             ['name' => 'assign_plannings', 'label' => 'Assigner plannings'],
             //voir tous les plannings
-            ['name' => 'view_all_plannings', 'label' => 'voir tous les plannings'],
+            ['name' => 'view_all_plannings', 'label' => 'Voir tous les plannings'],
 
             // Gestion des notes de service
             ['name' => 'create_service_notes', 'label' => 'Créer notes de service'],
