@@ -2,11 +2,12 @@
 
 namespace Modules\HRManagement\Http\Requests\Employee;
 
+use Illuminate\Support\Facades\Log;
 use Illuminate\Foundation\Http\FormRequest;
-use Illuminate\Contracts\Validation\Validator;
-use Illuminate\Database\Eloquent\ModelNotFoundException;
-use Illuminate\Http\Exceptions\HttpResponseException;
 use Modules\HRManagement\Entities\Department;
+use Illuminate\Contracts\Validation\Validator;
+use Illuminate\Http\Exceptions\HttpResponseException;
+use Illuminate\Database\Eloquent\ModelNotFoundException;
 
 class UpdateEmployeeRequest extends FormRequest
 {
@@ -17,7 +18,11 @@ class UpdateEmployeeRequest extends FormRequest
 
     protected function prepareForValidation()
     {
-        $department_id = Department::where('uuid', $this->input('department_uuid'))->value('id');
+        $department_uuid = $this->input('department_uuid');
+        Log::info('Send department UUID: ' . $department_uuid);
+        $department_id = Department::where('uuid', $department_uuid)->value('id');
+
+        Log::info('Department ID from UUID: ' . $department_id);
 
         if (!$department_id) {
             throw new ModelNotFoundException("Département non trouvé avec UUID: " . $this->input('department_uuid'));
