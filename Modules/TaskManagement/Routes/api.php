@@ -46,7 +46,8 @@ Route::prefix('v1')->middleware('auth:api')->group(function () {
     //mes tâches qui me sont assignées
     Route::get('my-tasks', [TaskController::class, 'myTasks']);
 
-     //mes tâches qui m'ont été assignées 
+    // Tâches assignées par plannings à l'utilisateur connecté[/INST]
+    Route::get('my-assigned-by-plannings', [TaskController::class, 'myTasksAssignedByPlannings']);
 
 
     // Nouvelle route pour les statistiques de tâches

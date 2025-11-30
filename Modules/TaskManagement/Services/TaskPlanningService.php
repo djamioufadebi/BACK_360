@@ -47,7 +47,6 @@ class TaskPlanningService
         return $this->planning_repository->create($data);
     }
 
-
     public function updatePlanning(TaskPlanning $planning, array $data): TaskPlanning
     {
         if (isset($data['department_id'])) {

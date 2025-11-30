@@ -2,10 +2,10 @@
 
 namespace Modules\TaskManagement\Emails;
 
-use App\Models\User;
 use Illuminate\Bus\Queueable;
 use Illuminate\Mail\Mailable;
 use Illuminate\Queue\SerializesModels;
+use Modules\HRManagement\Entities\Employee;
 use Modules\TaskManagement\Entities\Task;
 
 class TaskAssignedNotification extends Mailable
@@ -13,17 +13,17 @@ class TaskAssignedNotification extends Mailable
     use Queueable, SerializesModels;
 
     public $task;
-    public $user;
+    public $employee;
 
     /**
      * Create a new message instance.
      *
      * @return void
      */
-    public function __construct(Task $task, User $user)
+    public function __construct(Task $task, Employee $employee)
     {
         $this->task = $task;
-        $this->user = $user;
+        $this->employee = $employee;
     }
 
     /**
@@ -38,7 +38,7 @@ class TaskAssignedNotification extends Mailable
                     ->subject('Nouvelle affectation de tâche')
                     ->with([
                         'task' => $this->task,
-                        'user' => $this->user
+                        'employee' => $this->employee
                     ]);
     }
 }

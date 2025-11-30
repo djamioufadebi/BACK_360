@@ -240,6 +240,24 @@ class TaskRepository implements TaskRepositoryInterface
         return TaskListResource::collection($tasks);
     }
 
+    // Tâches assignées par plannings à l'utilisateur connecté
+    public function myTasksAssignedByPlannings(Request $request): AnonymousResourceCollection
+    {
+        $user = Auth::user();
+
+        $user_id = $user->id;
+        $employee = $user->target;    
+        $employeeId = $employee?->id;
+
+        $tasks = Task::query()
+            ->whereNull('parent_id')
+            ->whereHas('section.planning.assignees', function ($subQuery) use ($employeeId) {
+                $subQuery->where('employees.id', $employeeId);
+            })->with(['assignees', 'creator', 'section', 'parent', 'subtasks', 'blockingTasks', 'blockedTasks', 'comments', 'taskTags', 'section.planning',])->orderBy('created_at', 'desc')->paginate($request->input('per_page', 15));
+
+        return TaskListResource::collection($tasks);
+    }
+
     // Définir tous les statuts possibles pour les tâches
     protected array $allTaskStatuses = ['assigned', 'pending', 'in_progress', 'completed', 'overdue', 'archived', 'cancelled'];
 

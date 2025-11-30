@@ -37,7 +37,7 @@
 </head>
 <body>
     <div class="container">
-    <h2>Bonjour {{ $user->first_name }},</h2>
+    <h2>Bonjour {{ $employee->first_name }},</h2>
 
     <p>
         Une nouvelle tâche vous a été assignée.

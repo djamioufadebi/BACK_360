@@ -79,9 +79,9 @@ class TaskService
 
     public function sendAssignmentNotifications(Task $task): void
     {
-        foreach ($task->assignees as $user) {
-            if ($user->email) {
-                Mail::to($user->email)->send(new TaskAssignedNotification($task, $user));
+        foreach ($task->assignees as $employee) {
+            if ($employee->user->email) {
+                Mail::to($employee->user->email)->send(new TaskAssignedNotification($task, $employee));
             }
         }
     }
@@ -192,12 +192,15 @@ class TaskService
         });
     }
 
-
-
-
     public function myTasks(Request $request)
     {
         return $this->taskRepository->myTasks($request);
+    }
+
+    //myTasksAssignedByPlannings
+    public function myTasksAssignedByPlannings(Request $request)
+    {
+        return $this->taskRepository->myTasksAssignedByPlannings($request);
     }
 
     public function getTasksStats($filters)

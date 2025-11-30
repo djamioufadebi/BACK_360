@@ -357,6 +357,15 @@ class TaskController extends Controller
     }
 
 
+    //myTasksAssignedByPlannings
+    public function myTasksAssignedByPlannings(Request $request)
+    {
+        $tasks = $this->taskService->myTasksAssignedByPlannings($request);
+        return successResponse('Tâches assignées par plannings récupérées avec succès', TaskResource::collection($tasks));
+    }
+
+
+
      /**
      * @group Tâches
      * @queryParam department_id int ID du département pour filtrer les stats. Example: 1
