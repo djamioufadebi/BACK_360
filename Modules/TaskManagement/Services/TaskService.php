@@ -90,7 +90,6 @@ class TaskService
     public function insertAll(array $data)
     {
         return DB::transaction(function () use ($data) {
-
             // ✅ 1. Calcul du poids total de toutes les tâches du planning
             $totalWeight = 0;
             foreach ($data['sections'] as $sectionData) {
