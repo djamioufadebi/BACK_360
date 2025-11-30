@@ -21,7 +21,6 @@ class AssigneeTaskRequest extends FormRequest
             $this->merge([
                 'assignee_id' => $assignee,
             ]);
-          
         }
     }
 

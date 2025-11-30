@@ -46,6 +46,8 @@ Route::prefix('v1')->middleware('auth:api')->group(function () {
     //mes tâches qui me sont assignées
     Route::get('my-tasks', [TaskController::class, 'myTasks']);
 
+     //mes tâches qui m'ont été assignées 
+
 
     // Nouvelle route pour les statistiques de tâches
     //GET api/v1/tasks-stats

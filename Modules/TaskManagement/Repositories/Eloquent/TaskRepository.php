@@ -83,7 +83,7 @@ class TaskRepository implements TaskRepositoryInterface
         $data['section_id'] = $section->id;
         $task->update($data);
 
-        if (isset($data['assignee_id']) && !empty($data['assignee_id'])) {
+        if (isset($data['assignee_id']) && is_array($data['assignee_id']) && !empty($data['assignee_id'])) {
             $task->assignees()->sync($data['assignee_id']);
         }
         $task->update([
@@ -225,11 +225,8 @@ class TaskRepository implements TaskRepositoryInterface
 
         $tasks = Task::query()
             ->whereNull('parent_id')
-            ->where(function ($query) use ($user_id) {
-                $query->where('created_by', $user_id)
-                    ->orWhereHas('assignees', function ($subQuery) use ($user_id) {
-                        $subQuery->where('users.id', $user_id);
-                    });
+            ->whereHas('assignees', function ($subQuery) use ($user_id) {
+                $subQuery->where('users.id', $user_id);
             })->with(['assignees', 'creator', 'section', 'parent', 'subtasks', 'blockingTasks', 'blockedTasks', 'comments', 'taskTags', 'section.planning',])->orderBy('created_at', 'desc')->paginate($request->input('per_page', 15));
 
         return TaskListResource::collection($tasks);
