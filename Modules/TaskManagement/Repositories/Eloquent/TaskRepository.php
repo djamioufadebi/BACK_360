@@ -10,9 +10,11 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Database\Eloquent\Builder;
 use Modules\TaskManagement\Entities\Task;
 use Modules\TaskManagement\Entities\Section;
+use Modules\TaskManagement\Entities\TaskPlanning;
 use Modules\TaskManagement\Transformers\TaskResource;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Modules\TaskManagement\Transformers\TaskListResource;
+use Modules\TaskManagement\Transformers\TaskPlanningResource;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Modules\TaskManagement\Repositories\Contracts\TaskRepositoryInterface;
 
@@ -245,17 +247,26 @@ class TaskRepository implements TaskRepositoryInterface
     {
         $user = Auth::user();
 
-        $user_id = $user->id;
         $employee = $user->target;    
         $employeeId = $employee?->id;
 
-        $tasks = Task::query()
-            ->whereNull('parent_id')
-            ->whereHas('section.planning.assignees', function ($subQuery) use ($employeeId) {
+        // Récupérer les plannings où l'utilisateur est assigné
+        $plannings = TaskPlanning::query()
+            ->whereHas('sections.tasks.assignees', function ($subQuery) use ($employeeId) {
                 $subQuery->where('employees.id', $employeeId);
-            })->with(['assignees', 'creator', 'section', 'parent', 'subtasks', 'blockingTasks', 'blockedTasks', 'comments', 'taskTags', 'section.planning',])->orderBy('created_at', 'desc')->paginate($request->input('per_page', 15));
+            })->get();
 
-        return TaskListResource::collection($tasks);
+        // Récupérer les tâches qui lui ont été assignées
+        // $tasks = Task::query()
+        //     ->whereNull('parent_id')
+        //     ->whereIn('section_id', $plannings->pluck('id'))
+        //     ->whereHas('assignees', function ($subQuery) use ($employeeId) {
+        //         $subQuery->where('employees.id', $employeeId);
+        //     })->with(['assignees', 'creator', 'section', 'parent', 'subtasks', 'blockingTasks', 'blockedTasks',
+        //      'comments', 'taskTags', 
+        //     'section.planning',])->orderBy('created_at', 'desc')->paginate($request->input('per_page', 15));
+
+        return TaskPlanningResource::collection($plannings);
     }
 
     // Définir tous les statuts possibles pour les tâches

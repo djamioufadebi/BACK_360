@@ -47,7 +47,7 @@
         <li><strong>Sujet :</strong> {{ $task->name }}</li>
         <li><strong>Description :</strong> {{ $task->description }}</li>
         <li><strong>Priorité :</strong> {{ $task->priority }}</li>
-        <li><strong>Délai de fin :</strong> <strong style="color: red;">{{ $task->due_on->format('d/m/Y à H:i') }}</strong></li>
+        <li><strong>Délai de fin :</strong> <strong style="color: red;">{{ $task->due_on }}</strong></li>
     </ul>
 
     <p>

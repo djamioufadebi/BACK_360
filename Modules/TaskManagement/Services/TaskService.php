@@ -138,7 +138,6 @@ class TaskService
         });
     }
 
-
     public function updateAll(array $data, TaskPlanning $planning)
     {
         return DB::transaction(function () use ($data, $planning) {
