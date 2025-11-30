@@ -29,7 +29,7 @@ class AnnounceService
                 'announce_title' => $announce->title,
                 'content' => $announce->content,
                 'action' => $action,
-                'url' => url('/service-notes/' . $announce->uuid),
+                'url' => url('/announces/detail/' . $announce->uuid),
                 'employee_name' => trim("{$employee->first_name} {$employee->last_name}"),
                 'document_path' => $announce->document_path,
                 'published_at' => $action === 'published' && $announce->published_at ? $announce->published_at->format('d/m/Y H:i') : null,
