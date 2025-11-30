@@ -20,7 +20,7 @@ class UpdateEmployeeRequest extends FormRequest
         $department_id = Department::where('uuid', $this->input('department_uuid'))->value('id');
 
         if (!$department_id) {
-            throw new ModelNotFoundException("Département non trouvé");
+            throw new ModelNotFoundException("Département non trouvé avec UUID: " . $this->input('department_uuid'));
         }
 
         $this->merge([
