@@ -4,6 +4,7 @@ namespace Modules\TaskManagement\Transformers;
 
 use Illuminate\Http\Resources\Json\JsonResource;
 use Modules\AccessManagement\Transformers\UserResource;
+use Modules\HRManagement\Transformers\Employee\EmployeeResource;
 
 class TaskListResource extends JsonResource
 {
@@ -19,7 +20,7 @@ class TaskListResource extends JsonResource
             'uuid' => $this->uuid,
             'name' => $this->name,
             'description' => $this->description,
-            'assignees' => UserResource::collection($this->whenLoaded('assignees')),
+            'assignees' => EmployeeResource::collection($this->whenLoaded('assignees')),
             'due_on' => $this->due_on?->format('Y-m-d H:i:s'),
             'is_completed' => $this->is_completed,
             'completed_at' => $this->completed_at?->format('Y-m-d H:i:s'),

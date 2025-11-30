@@ -16,6 +16,7 @@ use Illuminate\Database\Eloquent\Relations\MorphMany;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\MorphToMany;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
+use Modules\HRManagement\Entities\Employee;
 
 class Task extends Model
 {
@@ -61,9 +62,14 @@ class Task extends Model
     }
 
   
+    // public function assignees(): BelongsToMany
+    // {
+    //     return $this->belongsToMany(User::class, 'task_user', 'task_id', 'user_id');
+    // }
+
     public function assignees(): BelongsToMany
     {
-        return $this->belongsToMany(User::class, 'task_user', 'task_id', 'user_id');
+        return $this->belongsToMany(Employee::class, 'employee_task', 'task_id', 'employee_id');
     }
     
     /**

@@ -6,6 +6,8 @@ use Modules\TaskManagement\Enums\TaskStatus;
 use Modules\TaskManagement\Enums\TaskPriority;
 use Illuminate\Http\Resources\Json\JsonResource;
 use Modules\AccessManagement\Transformers\UserResource;
+use Modules\HRManagement\Entities\Employee;
+use Modules\HRManagement\Transformers\Employee\EmployeeResource;
 use Modules\TaskManagement\Transformers\SectionResource;
 
 class TaskResource extends JsonResource
@@ -36,7 +38,7 @@ class TaskResource extends JsonResource
             'weight' => (double)$this->weight,
             'status' => isset($this->status) ? $this->status : null,
             'status_label' => isset($this->status) ? TaskStatus::getLabel($this->status) : null,
-            'assignees' => UserResource::collection($this->whenLoaded('assignees')),
+            'assignees' => EmployeeResource::collection($this->whenLoaded('assignees')),
             'parent_id' => $this->parent_id,
             'parent' => $this->whenLoaded('parent'),
             'children' => $this->whenLoaded('children'),

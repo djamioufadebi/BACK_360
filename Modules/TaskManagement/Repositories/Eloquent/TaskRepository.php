@@ -117,14 +117,18 @@ class TaskRepository implements TaskRepositoryInterface
 
     public function getAll(Request $request, Section $section): AnonymousResourceCollection
     {
-        $user_id = Auth::id();
+        $user = Auth::user();
+
+        $user_id = $user->id;
+        $employee = $user->target;
+        $employeeId = $employee?->id;
 
         $tasks = Task::query()
             ->whereNull('parent_id')
-            ->where(function ($query) use ($user_id, $section) {
+            ->where(function ($query) use ($employeeId, $user_id) {
                 $query->where('created_by', $user_id)
-                    ->orWhereHas('assignees', function ($subQuery) use ($user_id) {
-                        $subQuery->where('users.id', $user_id);
+                    ->orWhereHas('assignees', function ($subQuery) use ($employeeId) {
+                        $subQuery->where('employees.id', $employeeId);
                     });
             })->where('section_id', $section->id)->with(['assignees', 'creator'])->latest()->paginate($request->input('per_page', 15));
 
@@ -221,12 +225,16 @@ class TaskRepository implements TaskRepositoryInterface
 
     public function myTasks(Request $request): AnonymousResourceCollection
     {
-        $user_id = Auth::id();
+        $user = Auth::user();
+
+        $user_id = $user->id;
+        $employee = $user->target;    
+        $employeeId = $employee?->id;
 
         $tasks = Task::query()
             ->whereNull('parent_id')
-            ->whereHas('assignees', function ($subQuery) use ($user_id) {
-                $subQuery->where('users.id', $user_id);
+            ->whereHas('assignees', function ($subQuery) use ($employeeId) {
+                $subQuery->where('employees.id', $employeeId);
             })->with(['assignees', 'creator', 'section', 'parent', 'subtasks', 'blockingTasks', 'blockedTasks', 'comments', 'taskTags', 'section.planning',])->orderBy('created_at', 'desc')->paginate($request->input('per_page', 15));
 
         return TaskListResource::collection($tasks);
@@ -239,6 +247,9 @@ class TaskRepository implements TaskRepositoryInterface
     public function getTasksStatisticsAndLatest(array $filters = []): array
     {
         $user = Auth::user();
+        $user_id = $user->id;
+        $employee = $user->target;    
+        $employeeId = $employee?->id;
         $loggedInUserId = $user->id;
 
         // Requête de base pour les tâches visibles par l'utilisateur connecté
@@ -260,17 +271,17 @@ class TaskRepository implements TaskRepositoryInterface
             // - Les tâches de son département
             // - Les tâches qu'il a créées
             // - Les tâches qui lui sont assignées
-            $baseQuery->where(function ($q) use ($departmentId, $loggedInUserId) {
+            $baseQuery->where(function ($q) use ($departmentId, $loggedInUserId, $employeeId) {
                 if ($departmentId) {
                     $q->where('department_id', $departmentId)
                         ->orWhere('created_by', $loggedInUserId)
-                        ->orWhereHas('assignees', function ($subQuery) use ($loggedInUserId) {
-                            $subQuery->where('user_id', $loggedInUserId);
+                        ->orWhereHas('assignees', function ($subQuery) use ($employeeId) {
+                            $subQuery->where('employees.id', $employeeId);
                         });
                 } else {
                     $q->where('created_by', $loggedInUserId)
-                        ->orWhereHas('assignees', function ($subQuery) use ($loggedInUserId) {
-                            $subQuery->where('user_id', $loggedInUserId);
+                        ->orWhereHas('assignees', function ($subQuery) use ($employeeId) {
+                            $subQuery->where('employees.id', $employeeId);
                         });
                 }
             });
@@ -278,10 +289,10 @@ class TaskRepository implements TaskRepositoryInterface
         // Les collaborateurs (utilisateurs simples)
         else {
             // Pour les utilisateurs simples, la baseQuery est limitée à leurs tâches créées ou assignées
-            $baseQuery->where(function ($q) use ($loggedInUserId) {
+            $baseQuery->where(function ($q) use ($loggedInUserId, $employeeId) {
                 $q->where('created_by', $loggedInUserId)
-                    ->orWhereHas('assignees', function ($subQuery) use ($loggedInUserId) {
-                        $subQuery->where('user_id', $loggedInUserId);
+                    ->orWhereHas('assignees', function ($subQuery) use ($employeeId) {
+                        $subQuery->where('employees.id', $employeeId);
                     });
             });
         }
@@ -302,18 +313,18 @@ class TaskRepository implements TaskRepositoryInterface
 
         if ($user->hasRole('admin') || $user->hasRole('president') || $user->hasRole('interim-president') || ($user->target && $user->target->is_responsible)) {
             // Pour les responsables, "Mes Tâches" sont celles qui leur sont assignées OU qu'ils ont créées
-            $myTasksQuery->where(function ($q) use ($loggedInUserId) {
+            $myTasksQuery->where(function ($q) use ($loggedInUserId, $employeeId) {
                 $q->where('created_by', $loggedInUserId)
-                    ->orWhereHas('assignees', function ($subQuery) use ($loggedInUserId) {
-                        $subQuery->where('user_id', $loggedInUserId);
+                    ->orWhereHas('assignees', function ($subQuery) use ($employeeId) {
+                        $subQuery->where('employees.id', $employeeId);
                     });
             });
 
             $otherTasksQuery = (clone $baseQuery);
-            $otherTasksQuery->where(function ($q) use ($loggedInUserId) {
+            $otherTasksQuery->where(function ($q) use ($loggedInUserId, $employeeId) {
                 $q->where('created_by', '!=', $loggedInUserId)
-                    ->whereDoesntHave('assignees', function ($subQuery) use ($loggedInUserId) {
-                        $subQuery->where('user_id', $loggedInUserId);
+                    ->whereDoesntHave('assignees', function ($subQuery) use ($employeeId) {
+                        $subQuery->where('employees.id', $employeeId);
                     });
             });
 

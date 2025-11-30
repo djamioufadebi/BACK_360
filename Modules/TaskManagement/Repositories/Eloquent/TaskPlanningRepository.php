@@ -43,6 +43,9 @@ class TaskPlanningRepository implements TaskPlanningInterface
     {
         $user = Auth::user();
         $loggedInUserId = $user->id;
+       
+        $employee = $user->target;
+        $employeeId = $employee?->id;
         //uniquement les plannings qui ne sont pas encore terminé // ou execution_rate < 100
         $query = TaskPlanning::query()->where('is_completed', false);
 
@@ -59,19 +62,19 @@ class TaskPlanningRepository implements TaskPlanningInterface
                 // Le responsable de département voit les plannings de son département
                 // OU les plannings qu'il a créés
                 // OU les plannings qui contiennent des tâches qui lui sont assignées
-                $query->where(function ($q) use ($departmentId, $loggedInUserId) {
+                $query->where(function ($q) use ($departmentId, $loggedInUserId, $employeeId) {
                     $q->where('department_id', $departmentId)
                         ->orWhere('created_by', $loggedInUserId)
-                        ->orWhereHas('sections.tasks.assignees', function ($subQuery) use ($loggedInUserId) {
-                            $subQuery->where('user_id', $loggedInUserId);
+                        ->orWhereHas('sections.tasks.assignees', function ($subQuery) use ( $employeeId) {
+                            $subQuery->where('employee_id', $employeeId);
                         });
                 });
             } else {
                 // Fallback si pas de département : voit les siens ou ceux avec des tâches assignées
-                $query->where(function ($q) use ($loggedInUserId) {
+                $query->where(function ($q) use ($loggedInUserId, $employeeId) {
                     $q->where('created_by', $loggedInUserId)
-                        ->orWhereHas('sections.tasks.assignees', function ($subQuery) use ($loggedInUserId) {
-                            $subQuery->where('user_id', $loggedInUserId);
+                        ->orWhereHas('sections.tasks.assignees', function ($subQuery) use ( $employeeId) {
+                            $subQuery->where('employee_id', $employeeId);
                         });
                 });
             }
@@ -79,10 +82,10 @@ class TaskPlanningRepository implements TaskPlanningInterface
         // 3- Les utilisateurs simples verront les plannings qu'ils ont créés OU
         // les plannings qui contiennent des tâches qui leur sont assignées.
         else {
-            $query->where(function ($q) use ($loggedInUserId) {
+            $query->where(function ($q) use ($loggedInUserId, $employeeId) {
                 $q->where('created_by', $loggedInUserId)
-                    ->orWhereHas('sections.tasks.assignees', function ($subQuery) use ($loggedInUserId) {
-                        $subQuery->where('user_id', $loggedInUserId);
+                    ->orWhereHas('sections.tasks.assignees', function ($subQuery) use ($employeeId) {
+                        $subQuery->where('employee_id', $employeeId);
                     });
             });
         }
@@ -90,7 +93,7 @@ class TaskPlanningRepository implements TaskPlanningInterface
         // --- PARTIE 2: Chargement et filtrage des sections.tasks (les tâches à l'intérieur des plannings) ---
         $query->with([
             'sections',
-            'sections.tasks' => function ($taskQuery) use ($user, $loggedInUserId) {
+            'sections.tasks' => function ($taskQuery) use ($user, $loggedInUserId, $employeeId) {
                 // !!! AJOUT DE LA LOGIQUE DE TRI ICI !!!
                 $taskQuery->orderBy('due_on', 'desc'); // Ou 'due_date' si c'est le nom de votre colonne
 
@@ -102,30 +105,30 @@ class TaskPlanningRepository implements TaskPlanningInterface
                 else if ($user->target->is_responsible) {
                     $departmentId = $user->target->department_id;
 
-                    $taskQuery->where(function ($q) use ($departmentId, $loggedInUserId) {
+                    $taskQuery->where(function ($q) use ($departmentId, $loggedInUserId, $employeeId) {
                         // S'assure que la tâche est soit du département du responsable,
                         // soit créée par le responsable lui-même, soit assignée au responsable
                         if ($departmentId) {
                             $q->where('department_id', $departmentId)
                                 ->orWhere('created_by', $loggedInUserId)
-                                ->orWhereHas('assignees', function ($subQuery) use ($loggedInUserId) {
-                                    $subQuery->where('user_id', $loggedInUserId);
+                                ->orWhereHas('assignees', function ($subQuery) use ($employeeId) {
+                                    $subQuery->where('employee_id', $employeeId);
                                 });
                         } else {
                             // Fallback si pas de département pour le responsable (le responsable est créateur ou assigné)
                             $q->where('created_by', $loggedInUserId)
-                                ->orWhereHas('assignees', function ($subQuery) use ($loggedInUserId) {
-                                    $subQuery->where('user_id', $loggedInUserId);
+                                ->orWhereHas('assignees', function ($subQuery) use ($employeeId) {
+                                    $subQuery->where('employee_id', $employeeId);
                                 });
                         }
                     });
                 }
                 // Les collaborateurs (utilisateurs simples) verront leurs tâches ou les tâches qu'on leur a assigné
                 else {
-                    $taskQuery->where(function ($q) use ($loggedInUserId) {
+                    $taskQuery->where(function ($q) use ($loggedInUserId, $employeeId) {
                         $q->where('created_by', $loggedInUserId) // L'utilisateur est le créateur de la tâche
-                            ->orWhereHas('assignees', function ($subQuery) use ($loggedInUserId) {
-                                $subQuery->where('user_id', $loggedInUserId);
+                            ->orWhereHas('assignees', function ($subQuery) use ($employeeId) {
+                                $subQuery->where('employee_id', $employeeId);
                             });
                     });
                 }

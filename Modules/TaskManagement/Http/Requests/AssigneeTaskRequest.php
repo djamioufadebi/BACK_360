@@ -4,6 +4,7 @@ namespace Modules\TaskManagement\Http\Requests;
 
 use App\Models\User;
 use Illuminate\Foundation\Http\FormRequest;
+use Modules\HRManagement\Entities\Employee;
 
 class AssigneeTaskRequest extends FormRequest
 {
@@ -16,7 +17,7 @@ class AssigneeTaskRequest extends FormRequest
     {
          if ($this->has('assignee_uuids') && is_array($this->assignee_uuids)) {
 
-            $assignee = User::whereIn('uuid', $this->assignee_uuids)->pluck('id')->toArray();
+            $assignee = Employee::whereIn('uuid', $this->assignee_uuids)->pluck('id')->toArray();
             
             $this->merge([
                 'assignee_id' => $assignee,
@@ -27,8 +28,8 @@ class AssigneeTaskRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'assignee_id' => 'required|min:1',
-            'assignee_id.*' => 'exists:users,id',
+            'assignee_id' => 'required|array',
+            'assignee_id.*' => 'exists:employees,id',
         ];
     }
 

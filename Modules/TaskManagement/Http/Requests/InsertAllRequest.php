@@ -52,14 +52,7 @@ class InsertAllRequest extends FormRequest
 
                     // 2.2. Conversion assignee_uuids en assignee_ids
                     if (isset($taskData['assignee_uuids']) && is_array($taskData['assignee_uuids'])) {
-                        $employees = Employee::whereIn('uuid', $taskData['assignee_uuids'])->get();
-
-                        $assigneeUserIds = [];
-                        foreach ($employees as $employee) {
-                            if ($employee->user) {
-                                $assigneeUserIds[] = $employee->user->id;
-                            }
-                        }
+                        $assigneeUserIds = Employee::whereIn('uuid', $taskData['assignee_uuids'])->pluck('id')->toArray();
                         $sections[$sectionIndex]['tasks'][$taskIndex]['assignee_ids'] = $assigneeUserIds;
                         unset($sections[$sectionIndex]['tasks'][$taskIndex]['assignee_uuids']);
                     }
