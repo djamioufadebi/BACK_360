@@ -103,6 +103,7 @@ class UpdateEmployeeRequest extends FormRequest
             'email.unique' => 'Cet email est déjà utilisé',
 
             'phone.required' => 'Le numéro de téléphone est obligatoire.',
+            'phone.unique' => 'Ce numéro de téléphone est déjà utilisé.',
             'phone.string' => 'Le numéro de téléphone doit être une chaîne de caractères.',
             'phone.max' => 'Le numéro de téléphone ne doit pas dépasser 30 caractères.',
 
