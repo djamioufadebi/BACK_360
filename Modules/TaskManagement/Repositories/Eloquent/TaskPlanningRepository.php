@@ -62,6 +62,17 @@ class TaskPlanningRepository implements TaskPlanningInterface
         return TaskPlanningResource::collection($query->get());
     }
 
+
+    public function getemployeeIdsofDepartmentTreeIds($departmentId)
+    {
+        $ids = [$departmentId];
+        $children = Employee::whereIn('department_id', $departmentId)->pluck('id')->toArray();
+        foreach ($children as $childId) {
+            $ids = array_merge($ids, $this->getDepartmentTreeIds($childId));
+        }
+        return array_unique($ids);
+    }
+
     public function all(Request $request): AnonymousResourceCollection
     {
         $user = Auth::user();

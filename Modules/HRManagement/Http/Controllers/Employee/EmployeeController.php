@@ -207,9 +207,10 @@ class EmployeeController extends Controller
      *   "message": "Les données fournies ne sont pas valides."
      * }
      */
-    public function update(UpdateEmployeeRequest $request, Employee $employee)
+    public function update(Request $request, Employee $employee)
     {
-        Log::info('Receiving update request for employee: ' .$request->validated());
+        //UpdateEmployeeRequest
+        Log::info('Receiving update request for employee: ' .$request->all());
 
         $updated_employee = $this->employee_service->updateEmployee($employee, $request->validated());
         $responseData = new EmployeeResource($updated_employee);
