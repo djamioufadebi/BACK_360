@@ -210,7 +210,7 @@ class EmployeeController extends Controller
     public function update(Request $request, Employee $employee)
     {
         //UpdateEmployeeRequest
-        Log::info('Receiving update request for employee: ' .$request->all());
+        Log::info($request->all());
 
         $updated_employee = $this->employee_service->updateEmployee($employee, $request->validated());
         $responseData = new EmployeeResource($updated_employee);
