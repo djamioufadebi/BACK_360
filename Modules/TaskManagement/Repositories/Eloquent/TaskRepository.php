@@ -2,6 +2,7 @@
 
 namespace Modules\TaskManagement\Repositories\Eloquent;
 
+use App\Exceptions\BusinessRuleException;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 use App\Traits\DynamicQueryTrait;
@@ -10,6 +11,7 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Database\Eloquent\Builder;
 use Modules\TaskManagement\Entities\Task;
 use Modules\TaskManagement\Entities\Section;
+use Modules\HRManagement\Entities\Department;
 use Modules\TaskManagement\Entities\TaskPlanning;
 use Modules\TaskManagement\Transformers\TaskResource;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
@@ -230,7 +232,7 @@ class TaskRepository implements TaskRepositoryInterface
         $user = Auth::user();
 
         $user_id = $user->id;
-        $employee = $user->target;    
+        $employee = $user->target;
         $employeeId = $employee?->id;
 
         $tasks = Task::query()
@@ -247,7 +249,8 @@ class TaskRepository implements TaskRepositoryInterface
     {
         $user = Auth::user();
 
-        $employee = $user->target;    
+
+        $employee = $user->target;
         $employeeId = $employee?->id;
 
         // Récupérer les plannings où l'utilisateur est assigné
@@ -266,15 +269,73 @@ class TaskRepository implements TaskRepositoryInterface
         return TaskPlanningResource::collection($plannings);
     }
 
+
+    public function myDepartmentPlannings(Request $request): AnonymousResourceCollection
+    {
+        $user = Auth::user()->loadMissing('target'); 
+
+        if (!$user->hasPermissionTo('view_entity_plannings')) {
+            throw new BusinessRuleException('Vous n\'avez pas la permission de voir les plannings d\'entité.');
+        }
+
+        $employee = $user->target;
+
+        if (!$employee?->department_id) {
+             throw new BusinessRuleException('Vous n\'avez pas le département.');
+        }
+
+        $allowedDepartmentIds = $this->getDepartmentTreeIds($employee->department_id);
+
+        $plannings = TaskPlanning::with([
+            'owner',
+            'creator',
+            'editor',
+            'department',
+            'sections.tasks' => fn($q) => $q
+                ->whereHas('assignees', fn($sub) => $sub->whereIn('employees.department_id', $allowedDepartmentIds))
+                ->with(['assignees.user', 'parent', 'subtasks', 'comments'])
+                ->orderBy('due_on', 'desc'),
+            'sections' => fn($q) => $q->withCount('tasks')
+        ])
+            ->where(function ($q) use ($allowedDepartmentIds) {
+                $q->whereIn('department_id', $allowedDepartmentIds)
+                    ->orWhereHas(
+                        'sections.tasks.assignees',
+                        fn($sub) =>
+                        $sub->whereIn('employees.department_id', $allowedDepartmentIds)
+                    );
+            })
+            ->orderBy('created_at', 'desc')
+            ->get();
+
+        return TaskPlanningResource::collection($plannings);
+    }
+
+    private function getDepartmentTreeIds(int $departmentId): array
+    {
+        $ids = [$departmentId];
+
+        $children = Department::where('parent_id', $departmentId)
+            ->pluck('id')
+            ->toArray();
+
+        foreach ($children as $childId) {
+            $ids = array_merge($ids, $this->getDepartmentTreeIds($childId));
+        }
+
+        return array_unique($ids);
+    }
+
+
     // Définir tous les statuts possibles pour les tâches
     protected array $allTaskStatuses = ['assigned', 'pending', 'in_progress', 'completed', 'overdue', 'archived', 'cancelled'];
 
-    
+
     public function getTasksStatisticsAndLatest(array $filters = []): array
     {
         $user = Auth::user();
         $user_id = $user->id;
-        $employee = $user->target;    
+        $employee = $user->target;
         $employeeId = $employee?->id;
         $loggedInUserId = $user->id;
 
@@ -436,5 +497,4 @@ class TaskRepository implements TaskRepositoryInterface
 
         return $response;
     }
-
 }

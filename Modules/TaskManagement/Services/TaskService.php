@@ -231,6 +231,11 @@ class TaskService
         return $this->taskRepository->myTasksAssignedByPlannings($request);
     }
 
+    public function myDepartmentPlannings(Request $request)
+    {
+        return $this->taskRepository->myDepartmentPlannings($request);
+    }
+
     public function getTasksStats($filters)
     {
         return $this->taskRepository->getTasksStatisticsAndLatest($filters);

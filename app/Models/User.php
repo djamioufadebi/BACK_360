@@ -61,6 +61,21 @@ class User extends Authenticatable implements MustVerifyEmail
         'password' => 'hashed',
     ];
 
+    protected $with = ['target'];
+
+    public function getTargetAttribute()
+    {
+        if ($this->relationLoaded('target')) {
+            return $this->getRelation('target');
+        }
+
+        if ($this->target_type && $this->target_id) {
+            return $this->target()->first();
+        }
+
+        return null;
+    }
+
     protected string $guard_name = 'api';
 
     /**

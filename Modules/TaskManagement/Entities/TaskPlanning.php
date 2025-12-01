@@ -5,6 +5,7 @@ namespace Modules\TaskManagement\Entities;
 use App\Models\User;
 use App\Traits\HasUuid;
 use App\Traits\TrackUser;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Modules\TaskManagement\Entities\Section;
 use Illuminate\Database\Eloquent\SoftDeletes;
@@ -19,9 +20,22 @@ class TaskPlanning extends Model
     use HasFactory, HasUuid, TrackUser, SoftDeletes;
 
     protected $fillable = [
-        'department_id', 'owner_id', 'name', 'description', 
-        'start_date', 'due_date', 'status', 'color', 'is_private', 'is_active', 'is_completed', 'completed_at',
-        'created_by', 'updated_by', 'created_at', 'updated_at'
+        'department_id',
+        'owner_id',
+        'name',
+        'description',
+        'start_date',
+        'due_date',
+        'status',
+        'color',
+        'is_private',
+        'is_active',
+        'is_completed',
+        'completed_at',
+        'created_by',
+        'updated_by',
+        'created_at',
+        'updated_at'
     ];
 
     protected $appends = ['execution_rate'];
@@ -73,7 +87,7 @@ class TaskPlanning extends Model
         return $this->hasManyThrough(Task::class, Section::class);
     }
 
-    
+
     public function creator()
     {
         return $this->belongsTo(User::class, 'created_by');
@@ -85,6 +99,39 @@ class TaskPlanning extends Model
     }
 
 
+
+
+    public function scopeVisibleInDepartmentTree(Builder $query, array $departmentIds): Builder
+    {
+        return $query->where(function ($q) use ($departmentIds) {
+            $q->whereIn('department_id', $departmentIds)
+                ->orWhereHas('sections.tasks.assignees', function ($sub) use ($departmentIds) {
+                    $sub->whereIn('department_id', $departmentIds);
+                });
+        });
+    }
+
+    public function scopeWithVisibleTasksInDepartmentTree(Builder $query, array $departmentIds): Builder
+    {
+        return $query->with([
+            'sections.tasks' => function ($taskQuery) use ($departmentIds) {
+                $taskQuery->whereHas('assignees', function ($sub) use ($departmentIds) {
+                    $sub->whereIn('department_id', $departmentIds);
+                })
+                    ->with([
+                        'assignees.user',
+                        'parent',
+                        'subtasks',
+                        'comments',
+                        'blockingTasks',
+                        'blockedTasks',
+                        'taskTags'
+                    ])
+                    ->orderBy('due_on', 'desc');
+            },
+            'sections' => fn($q) => $q->withCount('tasks')
+        ]);
+    }
     /**
      * Taux d'exécution (%) calculé dynamiquement.
      * - Pondéré par "weight" si au moins une tâche a un poids > 0
@@ -118,5 +165,4 @@ class TaskPlanning extends Model
 
         return round(($doneTasks / $totalTasks) * 100, 2);
     }
-
 }

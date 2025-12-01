@@ -102,6 +102,10 @@ class RolesAndPermissionsSeeder extends Seeder
             ['name' => 'view_tasks', 'label' => 'Voir tâches'],
             ['name' => 'assign_tasks', 'label' => 'Assigner tâches'],
             ['name' => 'archive_tasks', 'label' => 'Archiver tâches'],
+            //voir tous les tâches
+            ['name' => 'view_all_tasks', 'label' => 'Voir tous les tâches'],
+            //voir les plannings de mon departement
+            ['name' => 'view_entity_plannings', 'label' => 'Voir plannings de mon departement'],
 
             // Gestion des plannings
             ['name' => 'create_plannings', 'label' => 'Créer plannings'],

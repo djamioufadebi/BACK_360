@@ -357,11 +357,73 @@ class TaskController extends Controller
     }
 
 
-    //myTasksAssignedByPlannings
+   /**
+    * @group Tâches - Utilisateur
+    *
+    * Obtenir les tâches assignées par plannings à l'utilisateur connecté
+    *
+    * Récupère la liste paginée des tâches où l'utilisateur authentifié est assigné.
+    * Inclut toutes les relations nécessaires pour afficher une tâche complète.
+    *
+    * @authenticated
+    * @response 200 scenario="success" {
+    * "message": "Mes tâches récupérées avec succès",
+    * "data": [
+    * {
+    * "id": 1,
+    * "uuid": "...",
+    * "name": "Tâche assignée",
+    * "description": "...",
+    * "section": { ... },
+    * "assignees": [ { "id": 7, "name": "User 7", ... } ],
+    * "parent": { ... },
+    * "subtasks": [ ... ],
+    * "comments": [ ... ],
+    * // ... toutes les autres relations chargées
+    * }
+    * ]
+    * }
+    * @response 401 scenario="Unauthenticated" {
+    * "message": "Unauthenticated."
+    * }
+    */
     public function myTasksAssignedByPlannings(Request $request)
     {
         $tasks = $this->taskService->myTasksAssignedByPlannings($request);
         return successResponse('Tâches assignées par plannings récupérées avec succès', TaskPlanningResource::collection($tasks));
+    }
+
+    /**
+     * @group Tâches - Utilisateur
+     *
+     * Obtenir les plannings et tâches de mon département
+     *
+     * Récupère la liste paginée des plannings et tâches où l'utilisateur authentifié est assigné.
+     * Inclut toutes les relations nécessaires pour afficher une tâche complète.
+     *
+     * @authenticated
+     * @response 200 scenario="success" {
+     * "message": "Mes plannings récupérés avec succès",
+     * "data": [
+     * {
+     * "id": 1,
+     * "uuid": "...",
+     * "name": "Planning test",
+     * "description": "...",
+     * "sections": [ ... ],
+     * "tasks": [ ... ],
+     * // ... toutes les autres relations chargées
+     * }
+     * ]
+     * }
+     * @response 401 scenario="Unauthenticated" {
+     * "message": "Unauthenticated."
+     * }
+     */
+    public function myDepartmentPlannings(Request $request)
+    {
+        $plannings = $this->taskService->myDepartmentPlannings($request);
+        return successResponse('Plannings récupérés avec succès', TaskPlanningResource::collection($plannings));
     }
 
 
