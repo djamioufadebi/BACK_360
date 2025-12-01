@@ -251,20 +251,17 @@ class TaskRepository implements TaskRepositoryInterface
         $employeeId = $employee?->id;
 
         // Récupérer les plannings où l'utilisateur est assigné
-        $plannings = TaskPlanning::query()
-            ->whereHas('sections.tasks.assignees', function ($subQuery) use ($employeeId) {
-                $subQuery->where('employees.id', $employeeId);
-            })->get();
-
-        // Récupérer les tâches qui lui ont été assignées
-        // $tasks = Task::query()
-        //     ->whereNull('parent_id')
-        //     ->whereIn('section_id', $plannings->pluck('id'))
-        //     ->whereHas('assignees', function ($subQuery) use ($employeeId) {
-        //         $subQuery->where('employees.id', $employeeId);
-        //     })->with(['assignees', 'creator', 'section', 'parent', 'subtasks', 'blockingTasks', 'blockedTasks',
-        //      'comments', 'taskTags', 
-        //     'section.planning',])->orderBy('created_at', 'desc')->paginate($request->input('per_page', 15));
+        $plannings = TaskPlanning::query()->with([
+            'owner',
+            'creator',
+            'editor',
+            'department',
+            'sections.tasks' => function ($taskQuery) use ($employeeId) {
+                $taskQuery->whereHas('assignees', function ($subQuery) use ($employeeId) {
+                    $subQuery->where('employees.id', $employeeId);
+                })->orderBy('due_on', 'desc');
+            },
+        ])->get();
 
         return TaskPlanningResource::collection($plannings);
     }

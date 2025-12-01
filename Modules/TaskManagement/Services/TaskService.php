@@ -2,9 +2,11 @@
 
 namespace Modules\TaskManagement\Services;
 
+use Exception;
 use Illuminate\Support\Arr;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Mail;
 use Modules\TaskManagement\Entities\Task;
 use Modules\TaskManagement\Entities\Section;
@@ -80,11 +82,39 @@ class TaskService
     public function sendAssignmentNotifications(Task $task): void
     {
         foreach ($task->assignees as $employee) {
-            if ($employee->user->email) {
-                Mail::to($employee->user->email)->send(new TaskAssignedNotification($task, $employee));
+            // Vérification sécurisée : l'employé a-t-il un utilisateur actif ?
+            if ($employee->user?->email) {
+                try {
+                    Mail::to($employee->user->email)
+                        ->send(new TaskAssignedNotification($task, $employee));
+                } catch (Exception $e) {
+                    Log::warning('Échec envoi mail tâche assignée', [
+                        'task_id' => $task->id,
+                        'employee_id' => $employee->id,
+                        'email' => $employee->user->email,
+                        'error' => $e->getMessage()
+                    ]);
+                }
+            } else {
+                Log::info('Pas d\'email pour notification de tâche', [
+                    'task_id' => $task->id,
+                    'employee_id' => $employee->id,
+                    'employee_name' => $employee->full_name ?? 'Inconnu',
+                    'has_user' => !is_null($employee->user),
+                    'user_email' => $employee->user?->email
+                ]);
             }
         }
     }
+
+    // public function sendAssignmentNotifications(Task $task): void
+    // {
+    //     foreach ($task->assignees as $employee) {
+    //         if ($employee->user->email) {
+    //             Mail::to($employee->user->email)->send(new TaskAssignedNotification($task, $employee));
+    //         }
+    //     }
+    // }
 
 
     public function insertAll(array $data)

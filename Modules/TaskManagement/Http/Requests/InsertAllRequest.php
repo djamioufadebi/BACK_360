@@ -115,7 +115,7 @@ class InsertAllRequest extends FormRequest
         return [
             'planning.name' => 'required|string|unique:task_plannings,name',
             'planning.description' => 'nullable|string',
-            'planning.start_date' => 'nullable|date',
+            'planning.start_date' => 'nullable|date|after_or_equal:today',
             'planning.due_date' => 'nullable|date|after_or_equal:planning.start_date',
             'planning.status' => 'nullable|string',
             'planning.color' => 'nullable|string',
@@ -189,6 +189,7 @@ class InsertAllRequest extends FormRequest
             'planning.name.required' => 'Le nom du planning est obligatoire.',
             'planning.name.unique' => 'Un planning avec ce nom existe déjà.',
             'planning.start_date.date' => 'La date de début du planning doit être une date valide.',
+            'planning.start_date.after_or_equal' => 'La date de début du planning ne peut pas être antérieure à aujourd\'hui.',
             'planning.due_date.date' => 'La date de fin du planning doit être une date valide.',
             'planning.due_date.after_or_equal' => 'La date de fin du planning ne peut pas être antérieure à la date de début.',
             'planning.completed_at.date' => 'La date de complétion du planning doit être une date valide.',

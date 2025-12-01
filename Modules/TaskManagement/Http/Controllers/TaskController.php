@@ -361,7 +361,7 @@ class TaskController extends Controller
     public function myTasksAssignedByPlannings(Request $request)
     {
         $tasks = $this->taskService->myTasksAssignedByPlannings($request);
-        return successResponse('Tâches assignées par plannings récupérées avec succès', TaskResource::collection($tasks));
+        return successResponse('Tâches assignées par plannings récupérées avec succès', TaskPlanningResource::collection($tasks));
     }
 
 
