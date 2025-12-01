@@ -21,7 +21,7 @@ class EmployeeRepository implements EmployeeRepositoryInterface
     public function all(Request $request): AnonymousResourceCollection
     {
 
-        $query = Employee::with('department', 'document');
+        $query = Employee::with('department', 'document', 'user.roles');
 
         // Définir les colonnes recherchables
         $searchableColumns = [
@@ -59,7 +59,7 @@ class EmployeeRepository implements EmployeeRepositoryInterface
             if (isset($data['picture_path']) && $data['picture_path']) {
                 $this->document_service->createDocument($employee, $data['picture_path'], 'employees_pictures');
             }
-            return $employee->fresh(['document']);
+            return $employee->fresh(['document', 'user.roles']);
         });
     }
 
@@ -69,7 +69,7 @@ class EmployeeRepository implements EmployeeRepositoryInterface
         if (!$employee) {
             throw new ModelNotFoundException('Employé non trouvé');
         }
-        return $employee->fresh(['document']);
+        return $employee->fresh(['document', 'user.roles']);
     }
 
     public function findById($id): Employee
@@ -78,7 +78,7 @@ class EmployeeRepository implements EmployeeRepositoryInterface
         if (!$employee) {
             throw new ModelNotFoundException('Employé non trouvé');
         }
-        return $employee->fresh(['document']);
+        return $employee->fresh(['document', 'user.roles']);
     }
 
     public function update(Employee $employee, $data): Employee
@@ -100,7 +100,7 @@ class EmployeeRepository implements EmployeeRepositoryInterface
                 // Suppression du document si aucun fichier n'est spécifié
                 $this->document_service->deleteDocument($existingDocument, 'employees_pictures');
             }
-            return $employee->fresh(['document']);
+            return $employee->fresh(['document', 'user.roles']);
         });
     }
 
