@@ -261,15 +261,11 @@ class TaskPlanningRepository implements TaskPlanningInterface
 
             foreach ($planning->sections as $section) {
                 foreach ($section->tasks as $task) {
-                    $this->deleteTaskRecursively($task);
+                    $task->delete();
                 }
             }
-
             $planning->sections()->delete();
-
-
             $planning->delete();
-
             return true;
         });
     }
@@ -277,21 +273,21 @@ class TaskPlanningRepository implements TaskPlanningInterface
     /**
      * Supprime une tâche et tout son sous-arbre, en nettoyant pivots et enfants d'abord.
      */
-    private function deleteTaskRecursively(Task $task): void
-    {
-        $task->loadMissing(['subtasks', 'comments', 'assignees', 'blockingTasks', 'blockedTasks', 'taskTags']);
+    // private function deleteTaskRecursively(Task $task): void
+    // {
+    //     $task->loadMissing(['subtasks', 'comments', 'assignees', 'blockingTasks', 'blockedTasks', 'taskTags']);
 
-        foreach ($task->subtasks as $child) {
-            $this->deleteTaskRecursively($child);
-        }
-        $task->assignees()->detach();
-        $task->blockingTasks()->detach();
-        $task->blockedTasks()->detach();
-        $task->taskTags()->detach();
+    //     foreach ($task->subtasks as $child) {
+    //         $this->deleteTaskRecursively($child);
+    //     }
+    //     $task->assignees()->detach();
+    //     $task->blockingTasks()->detach();
+    //     $task->blockedTasks()->detach();
+    //     $task->taskTags()->detach();
 
-        $task->comments()->delete();
-        $task->delete();
-    }
+    //     $task->comments()->delete();
+    //     $task->delete();
+    // }
 }
 
 
