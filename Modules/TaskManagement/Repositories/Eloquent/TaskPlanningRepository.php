@@ -22,8 +22,6 @@ class TaskPlanningRepository implements TaskPlanningInterface
 {
     use DynamicQueryTrait;
 
-    // Dans TaskPlanningRepository.php
-
     private function getCurrentUserDepartmentTreeIds(): array
     {
         $user = Auth::user();

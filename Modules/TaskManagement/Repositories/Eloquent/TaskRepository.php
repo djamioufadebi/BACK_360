@@ -245,34 +245,77 @@ class TaskRepository implements TaskRepositoryInterface
     }
 
     // Tâches assignées par plannings à l'utilisateur connecté
+
+
     public function myTasksAssignedByPlannings(Request $request): AnonymousResourceCollection
     {
         $user = Auth::user();
+        $employee = $user->target()->withTrashed()->first();
 
+        $employeeId = $employee->id;
 
-        $employee = $user->target;
-        $employeeId = $employee?->id;
-
-        // Récupérer les plannings où l'utilisateur est assigné
-        $plannings = TaskPlanning::query()->with([
-            'owner',
-            'creator',
-            'editor',
-            'department',
-            'sections.tasks' => function ($taskQuery) use ($employeeId) {
-                $taskQuery->whereHas('assignees', function ($subQuery) use ($employeeId) {
-                    $subQuery->where('employees.id', $employeeId);
-                })->orderBy('due_on', 'desc');
-            },
-        ])->get();
+        $plannings = TaskPlanning::query()
+            ->whereHas('sections.tasks.assignees', function ($q) use ($employeeId) {
+                $q->where('employee_id', $employeeId);
+            })
+            ->with([
+                'owner',
+                'creator',
+                'editor',
+                'department',
+                'sections' => fn($q) => $q->withCount('tasks'),
+                'sections.tasks' => function ($taskQuery) use ($employeeId) {
+                    $taskQuery->whereHas('assignees', fn($q) => $q->where('employee_id', $employeeId))
+                        ->with([
+                            'assignees.user',
+                            'parent',
+                            'subtasks',
+                            'comments',
+                            'blockingTasks',
+                            'blockedTasks',
+                            'taskTags'
+                        ])
+                        ->orderBy('due_on', 'desc');
+                },
+            ])
+            ->orderBy('updated_at', 'desc')
+            ->get();
 
         return TaskPlanningResource::collection($plannings);
     }
+    // public function myTasksAssignedByPlannings(Request $request): AnonymousResourceCollection
+    // {
+    //     $user = Auth::user();
+
+
+    //     $employee = $user->target;
+    //     $employeeId = $employee?->id;
+
+    //     // Récupérer uniquement les plannings des tâches assignées à l'utilisateur connecté
+    //     //On n'affiche pas un planning si il n'y a pas de tâche assignée à l'utilisateur connecté
+    //     $plannings = TaskPlanning::query()
+    //         ->whereHas('sections.tasks.assignees', function ($q) use ($employeeId) {
+    //             $q->where('employee_id', $employeeId);
+    //         })
+    //         ->with([
+    //         'owner',
+    //         'creator',
+    //         'editor',
+    //         'department',
+    //         'sections.tasks' => function ($taskQuery) use ($employeeId) {
+    //             $taskQuery->whereHas('assignees', function ($subQuery) use ($employeeId) {
+    //                 $subQuery->where('employees.id', $employeeId);
+    //             })->orderBy('due_on', 'desc');
+    //         },
+    //     ])->get();
+
+    //     return TaskPlanningResource::collection($plannings);
+    // }
 
 
     public function myDepartmentPlannings(Request $request): AnonymousResourceCollection
     {
-        $user = Auth::user()->loadMissing('target'); 
+        $user = Auth::user()->loadMissing('target');
 
         if (!$user->hasPermissionTo('view_entity_plannings')) {
             throw new BusinessRuleException('Vous n\'avez pas la permission de voir les plannings d\'entité.');
@@ -281,7 +324,7 @@ class TaskRepository implements TaskRepositoryInterface
         $employee = $user->target;
 
         if (!$employee?->department_id) {
-             throw new BusinessRuleException('Vous n\'avez pas le département.');
+            throw new BusinessRuleException('Vous n\'avez pas le département.');
         }
 
         $allowedDepartmentIds = $this->getDepartmentTreeIds($employee->department_id);
