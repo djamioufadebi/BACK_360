@@ -111,56 +111,10 @@ class TaskPlanningRepository implements TaskPlanningInterface
 
     public function findByUuid(string $uuid): ?TaskPlanning
     {
-        $planning = TaskPlanning::where('uuid', $uuid)->first();
+        $planning = TaskPlanning::with(['owner', 'creator', 'editor', 'department', 'sections.tasks' => fn($q) => $q->with(['assignees.user', 'parent', 'subtasks', 'comments', 'blockingTasks', 'blockedTasks', 'taskTags'])])->where('uuid', $uuid)->first();
 
         if (!$planning) {
             throw new ModelNotFoundException('Planning non trouvé');
-        }
-
-        $user = Auth::user();
-        $employee = $user->target()->withTrashed()->first();
-
-        $employeeId = $employee?->id;
-        $userId = $user->id;
-
-        // Si l'utilisateur a la permission view_entity_plannings, on applique le filtre
-        if ($user->hasPermissionTo('view_entity_plannings') && $employee?->department_id) {
-            $allowedIds = $this->getCurrentUserDepartmentTreeIds();
-
-            $planning->load([
-                'owner',
-                'creator',
-                'editor',
-                'department',
-                'sections.tasks' => fn($q) => $q
-                    ->whereHas('assignees', fn($sub) => $sub->whereIn('employees.department_id', $allowedIds))
-                    ->with(['assignees.user', 'parent', 'subtasks', 'comments', 'blockingTasks', 'blockedTasks', 'taskTags'])
-                    ->orderBy('due_on', 'desc'),
-                'sections' => fn($q) => $q->withCount('tasks')
-            ]);
-        } else {
-            // Sinon, garde le comportement actuel (tâches assignées ou créées)
-            $planning->load([
-                'sections.tasks' => function ($q) use ($userId, $employeeId) {
-                    $q->where(function ($tq) use ($userId, $employeeId) {
-                        $tq->where('created_by', $userId)
-                            ->orWhereHas('assignees', function ($sub) use ($employeeId) {
-                                $sub->where('employee_id', $employeeId);
-                            });
-                    })
-                        ->with([
-                            'assignees.user',
-                            'parent',
-                            'subtasks',
-                            'comments',
-                            'blockingTasks',
-                            'blockedTasks',
-                            'taskTags',
-                        ])
-                        ->orderBy('due_on', 'desc');
-                },
-                'sections' => fn($q) => $q->withCount('tasks'),
-            ]);
         }
 
         return $planning;
@@ -168,51 +122,61 @@ class TaskPlanningRepository implements TaskPlanningInterface
 
     public function findById(int $id): ?TaskPlanning
     {
-        $planning = TaskPlanning::where('id', $id)->first();
+        $planning = TaskPlanning::with(['owner', 'creator', 'editor', 'department', 'sections.tasks' => fn($q) => $q->with(['assignees.user', 'parent', 'subtasks', 'comments', 'blockingTasks', 'blockedTasks', 'taskTags'])])->where('id', $id)->first();
         if (!$planning) {
             throw new ModelNotFoundException('Planning non trouvé');
-        }
-        $user = Auth::user();
-        $employee = $user->target()->withTrashed()->first();
-        $employeeId = $employee?->id;
-        $userId = $user->id;
-
-        // Si l'utilisateur a la permission view_entity_plannings → applique le filtre
-        if ($user->hasPermissionTo('view_entity_plannings') && $employee?->department_id) {
-            $allowedIds = $this->getCurrentUserDepartmentTreeIds();
-
-            $planning->load([
-                'owner',
-                'creator',
-                'editor',
-                'department',
-                'sections.tasks' => fn($q) => $q
-                    ->whereHas('assignees', fn($sub) => $sub->whereIn('employees.department_id', $allowedIds))
-                    ->with(['assignees.user', 'parent', 'subtasks', 'comments', 'blockingTasks', 'blockedTasks', 'taskTags'])
-                    ->orderBy('due_on', 'desc'),
-                'sections' => fn($q) => $q->withCount('tasks')
-            ]);
-        } else {
-            // Sinon, garde le comportement actuel (tâches assignées ou créées)
-            $planning->load([
-                'sections.tasks' => fn($q) => $q
-                    ->whereHas('assignees', fn($sub) => $sub->whereIn('employee_id', $employeeId))
-                    ->with([
-                        'assignees.user',
-                        'parent',
-                        'subtasks',
-                        'comments',
-                        'blockingTasks',
-                        'blockedTasks',
-                        'taskTags',
-                    ])
-                    ->orderBy('due_on', 'desc'),
-                'sections' => fn($q) => $q->withCount('tasks'),
-            ]);
         }
 
         return $planning;
     }
+
+    // public function findById(int $id): ?TaskPlanning
+    // {
+    //     $planning = TaskPlanning::where('id', $id)->first();
+    //     if (!$planning) {
+    //         throw new ModelNotFoundException('Planning non trouvé');
+    //     }
+    //     $user = Auth::user();
+    //     $employee = $user->target()->withTrashed()->first();
+    //     $employeeId = $employee?->id;
+    //     $userId = $user->id;
+
+    //     // Si l'utilisateur a la permission view_entity_plannings → applique le filtre
+    //     if ($user->hasPermissionTo('view_entity_plannings') && $employee?->department_id) {
+    //         $allowedIds = $this->getCurrentUserDepartmentTreeIds();
+
+    //         $planning->load([
+    //             'owner',
+    //             'creator',
+    //             'editor',
+    //             'department',
+    //             'sections.tasks' => fn($q) => $q
+    //                 ->whereHas('assignees', fn($sub) => $sub->whereIn('employees.department_id', $allowedIds))
+    //                 ->with(['assignees.user', 'parent', 'subtasks', 'comments', 'blockingTasks', 'blockedTasks', 'taskTags'])
+    //                 ->orderBy('due_on', 'desc'),
+    //             'sections' => fn($q) => $q->withCount('tasks')
+    //         ]);
+    //     } else {
+    //         // Sinon, garde le comportement actuel (tâches assignées ou créées)
+    //         $planning->load([
+    //             'sections.tasks' => fn($q) => $q
+    //                 ->whereHas('assignees', fn($sub) => $sub->whereIn('employee_id', $employeeId))
+    //                 ->with([
+    //                     'assignees.user',
+    //                     'parent',
+    //                     'subtasks',
+    //                     'comments',
+    //                     'blockingTasks',
+    //                     'blockedTasks',
+    //                     'taskTags',
+    //                 ])
+    //                 ->orderBy('due_on', 'desc'),
+    //             'sections' => fn($q) => $q->withCount('tasks'),
+    //         ]);
+    //     }
+
+    //     return $planning;
+    // }
 
     public function getDepartmentById(int $id): ?Department
     {
