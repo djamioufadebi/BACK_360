@@ -35,20 +35,6 @@ class DashboardManagementServiceProvider extends ServiceProvider
         $this->registerConfig();
         $this->registerViews();
         $this->loadMigrationsFrom(module_path($this->moduleName, 'Database/Migrations'));
-
-        // $this->app->booted(function () {
-        //     config([
-        //         'dashboard.providers' => [
-        //             TaskStatsProvider::class,
-        //             MailStatsProvider::class,
-        //             AbsenceStatProvider::class,
-        //             AnnounceStatsProvider::class,
-        //             FleetStatProvider::class,
-        //            ClientManagementStatProvider::class,
-        //             InvoiceStatProvider::class,
-        //         ]
-        //     ]);
-        // });
     }
 
     /**

@@ -40,7 +40,8 @@ class TaskStatRepository
                 $q->whereIn('department_id', $departmentTreeIds);
             });
         } else {
-            $departmentQuery = null;
+            // Renvoie les données avec les valeurs 0, au lieu de null, pour le front-end
+            $department = $this->zeroStats($limit);
         }
 
         // Stats personnelles
