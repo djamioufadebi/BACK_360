@@ -30,9 +30,9 @@ class UserRepository implements UserRepositoryInterface
         //     Log::warning('Aucun utilisateur avec target_id non null trouvé.');
         // }
 
-         $searchable = ['last_name', 'first_name', 'email'];
-         $query = $this->applyDynamicSearch($query, $request, $searchable);
-         $users  = $this->applyDynamicPagination($query, $request, $searchable);
+        $searchable = ['last_name', 'first_name', 'email'];
+        $query = $this->applyDynamicSearch($query, $request, $searchable);
+        $users  = $this->applyDynamicPagination($query, $request, $searchable);
         return UserResource::collection($users);
     }
 
@@ -63,7 +63,7 @@ class UserRepository implements UserRepositoryInterface
 
     public function getUserByEmail($email): User
     {
-        
+
         $user = $this->findByEmail($email);
         if (!$user) {
             throw new ModelNotFoundException("User not found with email: {$email}");
@@ -74,8 +74,24 @@ class UserRepository implements UserRepositoryInterface
     public function getAuthenticatedUser(): ?User
     {
         $user = Auth::guard('api')->user();
+        if (!$user) {
+            return null;
+        }
+
+        // Charger les relations
+        $user->loadMissing([
+            'roles.permissions',
+            'target.department',
+        ]);
+
         return $user;
     }
+
+    // public function getAuthenticatedUser(): ?User
+    // {
+    //     $user = Auth::guard('api')->user();
+    //     return $user;
+    // }
 
     public function updateUser($uuid, $user_data): User
     {

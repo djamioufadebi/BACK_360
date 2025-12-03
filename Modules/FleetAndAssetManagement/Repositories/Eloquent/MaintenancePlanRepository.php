@@ -18,7 +18,7 @@ class MaintenancePlanRepository implements MaintenancePlanInterface
         $query = MaintenancePlan::with(['equipment', 'creator', 'editor']);
 
         $searchable = [
-            'name', 
+        'name', 
         'every_value',
         'every_unit',
         'next_due_km',
