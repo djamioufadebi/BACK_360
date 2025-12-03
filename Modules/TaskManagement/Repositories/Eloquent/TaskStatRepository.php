@@ -109,7 +109,13 @@ class TaskStatRepository
             ->where('due_on', '<', now())
             ->count();
 
+            $user = Auth()->user();
+            $employee = $user->target()->withTrashed()->first();
+
+            //assignées à l'utilisateur 
         $latest = (clone $baseQuery)
+            ->join('employee_task', 'tasks.id', '=', 'employee_task.task_id')
+            ->where('employee_task.employee_id', '=', $employee->id)
             ->select('tasks.uuid', 'tasks.name', 'tasks.status', 'tasks.due_on', 'tasks.is_completed', 'tasks.created_at')
             ->orderByDesc('tasks.created_at')
             ->limit($limit)

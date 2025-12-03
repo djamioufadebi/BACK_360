@@ -62,11 +62,6 @@ class Task extends Model
     }
 
   
-    // public function assignees(): BelongsToMany
-    // {
-    //     return $this->belongsToMany(User::class, 'task_user', 'task_id', 'user_id');
-    // }
-
     public function assignees(): BelongsToMany
     {
         return $this->belongsToMany(Employee::class, 'employee_task', 'task_id', 'employee_id');
