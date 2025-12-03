@@ -128,54 +128,6 @@ class TaskPlanningRepository implements TaskPlanningInterface
         return $planning;
     }
 
-    // public function findById(int $id): ?TaskPlanning
-    // {
-    //     $planning = TaskPlanning::where('id', $id)->first();
-    //     if (!$planning) {
-    //         throw new ModelNotFoundException('Planning non trouvé');
-    //     }
-    //     $user = Auth::user();
-    //     $employee = $user->target()->withTrashed()->first();
-    //     $employeeId = $employee?->id;
-    //     $userId = $user->id;
-
-    //     // Si l'utilisateur a la permission view_entity_plannings → applique le filtre
-    //     if ($user->hasPermissionTo('view_entity_plannings') && $employee?->department_id) {
-    //         $allowedIds = $this->getCurrentUserDepartmentTreeIds();
-
-    //         $planning->load([
-    //             'owner',
-    //             'creator',
-    //             'editor',
-    //             'department',
-    //             'sections.tasks' => fn($q) => $q
-    //                 ->whereHas('assignees', fn($sub) => $sub->whereIn('employees.department_id', $allowedIds))
-    //                 ->with(['assignees.user', 'parent', 'subtasks', 'comments', 'blockingTasks', 'blockedTasks', 'taskTags'])
-    //                 ->orderBy('due_on', 'desc'),
-    //             'sections' => fn($q) => $q->withCount('tasks')
-    //         ]);
-    //     } else {
-    //         // Sinon, garde le comportement actuel (tâches assignées ou créées)
-    //         $planning->load([
-    //             'sections.tasks' => fn($q) => $q
-    //                 ->whereHas('assignees', fn($sub) => $sub->whereIn('employee_id', $employeeId))
-    //                 ->with([
-    //                     'assignees.user',
-    //                     'parent',
-    //                     'subtasks',
-    //                     'comments',
-    //                     'blockingTasks',
-    //                     'blockedTasks',
-    //                     'taskTags',
-    //                 ])
-    //                 ->orderBy('due_on', 'desc'),
-    //             'sections' => fn($q) => $q->withCount('tasks'),
-    //         ]);
-    //     }
-
-    //     return $planning;
-    // }
-
     public function getDepartmentById(int $id): ?Department
     {
         $department = Department::where('id', $id)->first();
@@ -243,47 +195,7 @@ class TaskPlanningRepository implements TaskPlanningInterface
         });
     }
 
-    // public function delete(TaskPlanning $planning): bool
-    // {
-    //     return DB::transaction(function () use ($planning) {
 
-    //         $planning->load([
-    //             'sections.tasks' => function ($q) {
-    //                 $q->with(['subtasks', 'comments', 'assignees', 'blockingTasks', 'blockedTasks', 'taskTags']);
-    //             },
-    //         ]);
-
-    //         $hasCompletedTask = false;
-    //         foreach ($planning->sections as $section) {
-    //             foreach ($section->tasks as $task) {
-    //                 if ($task->is_completed == true) {
-    //                     $hasCompletedTask = true;
-    //                     break;
-    //                 }
-    //             }
-    //             if ($hasCompletedTask) {
-    //                 break;
-    //             }
-    //         }
-
-    //         if ($hasCompletedTask) {
-    //             throw new BusinessRuleException('Impossible de supprimer un planning contenant des tâches terminées');
-    //         }
-
-    //         foreach ($planning->sections as $section) {
-    //             foreach ($section->tasks as $task) {
-    //                 $task->delete();
-    //             }
-    //         }
-    //         $planning->sections()->delete();
-    //         $planning->delete();
-    //         return true;
-    //     });
-    // }
-
-    /**
-     * Supprime une tâche et tout son sous-arbre, en nettoyant pivots et enfants d'abord.
-     */
     private function deleteTaskRecursively(Task $task): void
     {
         $task->loadMissing(['subtasks', 'comments', 'assignees', 'blockingTasks', 'blockedTasks', 'taskTags']);

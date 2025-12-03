@@ -284,35 +284,6 @@ class TaskRepository implements TaskRepositoryInterface
         return TaskPlanningResource::collection($plannings);
     }
     
-    // public function myTasksAssignedByPlannings(Request $request): AnonymousResourceCollection
-    // {
-    //     $user = Auth::user();
-
-
-    //     $employee = $user->target;
-    //     $employeeId = $employee?->id;
-
-    //     // Récupérer uniquement les plannings des tâches assignées à l'utilisateur connecté
-    //     //On n'affiche pas un planning si il n'y a pas de tâche assignée à l'utilisateur connecté
-    //     $plannings = TaskPlanning::query()
-    //         ->whereHas('sections.tasks.assignees', function ($q) use ($employeeId) {
-    //             $q->where('employee_id', $employeeId);
-    //         })
-    //         ->with([
-    //         'owner',
-    //         'creator',
-    //         'editor',
-    //         'department',
-    //         'sections.tasks' => function ($taskQuery) use ($employeeId) {
-    //             $taskQuery->whereHas('assignees', function ($subQuery) use ($employeeId) {
-    //                 $subQuery->where('employees.id', $employeeId);
-    //             })->orderBy('due_on', 'desc');
-    //         },
-    //     ])->get();
-
-    //     return TaskPlanningResource::collection($plannings);
-    // }
-
 
     public function myDepartmentPlannings(Request $request): AnonymousResourceCollection
     {

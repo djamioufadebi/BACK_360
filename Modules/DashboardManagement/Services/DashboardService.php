@@ -153,8 +153,6 @@ class DashboardService
         ]);
     }
 
-    // --- Helpers ---
-
     protected function runSingle(string $key, User $user, array $fallback): array
     {
         $ttl  = (int) config('dashboard.cache_ttl', 60);

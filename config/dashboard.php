@@ -9,9 +9,8 @@ use Modules\DashboardManagement\Providers\ClientManagementStatProvider;
 use Modules\DashboardManagement\Providers\InvoiceStatProvider;
 
 return [
-    'cache_ttl' => 60,
-
-    'default_limit' => 5,
+    'cache_ttl'     => env('DASHBOARD_CACHE_TTL', 60),
+    'latest_limit'  => env('DASHBOARD_LATEST_LIMIT', 5),
 
     'providers' => [
         AnnounceStatsProvider::class,

@@ -6,6 +6,7 @@ use Modules\TaskManagement\Http\Controllers\TaskController;
 use Modules\TaskManagement\Http\Controllers\ReportController;
 use Modules\TaskManagement\Http\Controllers\CommentController;
 use Modules\TaskManagement\Http\Controllers\SectionController;
+use Modules\TaskManagement\Http\Controllers\TaskStatsController;
 use Modules\TaskManagement\Http\Controllers\TaskCommentController;
 use Modules\TaskManagement\Http\Controllers\TaskPlanningController;
 
@@ -21,6 +22,9 @@ use Modules\TaskManagement\Http\Controllers\TaskPlanningController;
 */
 
 Route::prefix('v1')->middleware('auth:api')->group(function () {
+
+    //statistic task
+    Route::get('task/stats', [TaskStatsController::class, 'getTasksStats']);
 
     //all tasks
     Route::get('all-tasks', [TaskController::class, 'getAllTasks']);

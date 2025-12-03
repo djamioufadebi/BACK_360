@@ -4,6 +4,13 @@ namespace Modules\DashboardManagement\Providers;
 
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Database\Eloquent\Factory;
+use Modules\DashboardManagement\Providers\FleetStatProvider;
+use Modules\DashboardManagement\Providers\MailStatsProvider;
+use Modules\DashboardManagement\Providers\TaskStatsProvider;
+use Modules\DashboardManagement\Providers\AbsenceStatProvider;
+use Modules\DashboardManagement\Providers\InvoiceStatProvider;
+use Modules\DashboardManagement\Providers\AnnounceStatsProvider;
+use Modules\DashboardManagement\Providers\ClientManagementStatProvider;
 
 class DashboardManagementServiceProvider extends ServiceProvider
 {
@@ -28,6 +35,20 @@ class DashboardManagementServiceProvider extends ServiceProvider
         $this->registerConfig();
         $this->registerViews();
         $this->loadMigrationsFrom(module_path($this->moduleName, 'Database/Migrations'));
+
+        // $this->app->booted(function () {
+        //     config([
+        //         'dashboard.providers' => [
+        //             TaskStatsProvider::class,
+        //             MailStatsProvider::class,
+        //             AbsenceStatProvider::class,
+        //             AnnounceStatsProvider::class,
+        //             FleetStatProvider::class,
+        //            ClientManagementStatProvider::class,
+        //             InvoiceStatProvider::class,
+        //         ]
+        //     ]);
+        // });
     }
 
     /**
@@ -51,7 +72,8 @@ class DashboardManagementServiceProvider extends ServiceProvider
             module_path($this->moduleName, 'Config/config.php') => config_path($this->moduleNameLower . '.php'),
         ], 'config');
         $this->mergeConfigFrom(
-            module_path($this->moduleName, 'Config/config.php'), $this->moduleNameLower
+            module_path($this->moduleName, 'Config/config.php'),
+            $this->moduleNameLower
         );
     }
 
