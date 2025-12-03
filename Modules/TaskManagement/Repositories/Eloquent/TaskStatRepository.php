@@ -5,15 +5,15 @@ namespace Modules\TaskManagement\Repositories\Eloquent;
 use Modules\TaskManagement\Entities\Task;
 use Modules\HRManagement\Entities\Department;
 
-class TaskStatRepository 
+class TaskStatRepository
 {
 
-    
+
     public function getTasksStats($user, array $options = []): array
     {
-        $limit = (int) ($options['limit'] ?? config('dashboard.latest_limit', 5));
+        $limit = (int) ($options['limit'] ?? config('dashboard.latest_limit', 10));
 
-          // Récupération sécurisée de l'employé
+        // Récupération sécurisée de l'employé
         $employee = $user->target()->withTrashed()->first();
         if (!$employee || !$employee->department_id) {
             return $this->emptyStats($limit);
@@ -54,9 +54,9 @@ class TaskStatRepository
             $department = null;
         }
 
-        //Stats globales (personnelles + département si applicable)
+        //Stats globales (personnelles + département)
         if ($hasEntityView) {
-            $globalQuery = Task::query()->where(function ($q) use ($employeeId, $departmentTreeIds) {
+            $globalQuery = Task::query()->distinct()->where(function ($q) use ($employeeId, $departmentTreeIds) {
                 $q->whereHas('assignees', fn($q) => $q->where('employee_id', $employeeId))
                     ->orWhereHas('assignees', fn($q) => $q->whereIn('department_id', $departmentTreeIds));
             });
@@ -86,33 +86,35 @@ class TaskStatRepository
                 'overdue'      => $department['overdue'],
                 'latest'       => $department['latest'],
             ] : null,
-
-            // Vue globale (utilisée pour les graphiques généraux)
+            // Vue globale 
             'global' => $global,
         ];
     }
 
-
-        private function computeStats($query, int $limit): array
+    private function computeStats($query, int $limit): array
     {
         if (!$query) {
             return ['total' => 0, 'completed' => 0, 'pending' => 0, 'overdue' => 0, 'latest' => []];
         }
 
-        $total     = (clone $query)->count();
-        $completed = (clone $query)->where('is_completed', true)->count();
+        // on compte les TÂCHES
+        $baseQuery = (clone $query)->distinct();
+
+        $total     = $baseQuery->count();
+        $completed = (clone $baseQuery)->where('is_completed', true)->count();
         $pending   = $total - $completed;
-        $overdue   = (clone $query)
+        $overdue   = (clone $baseQuery)
             ->where('is_completed', false)
             ->whereNotNull('due_on')
             ->where('due_on', '<', now())
             ->count();
 
-        $latest = (clone $query)
-            ->select('uuid', 'name', 'status', 'due_on', 'is_completed', 'created_at')
-            ->orderByDesc('created_at')
+        $latest = (clone $baseQuery)
+            ->select('tasks.uuid', 'tasks.name', 'tasks.status', 'tasks.due_on', 'tasks.is_completed', 'tasks.created_at')
+            ->orderByDesc('tasks.created_at')
             ->limit($limit)
             ->get();
+
 
         return compact('total', 'completed', 'pending', 'overdue', 'latest');
     }
@@ -134,7 +136,7 @@ class TaskStatRepository
         return [
             'view_entity' => false,
             'my_tasks' => $this->zeroStats($limit),
-            'department_tasks' => null,
+            'department_tasks' => $this->zeroStats($limit),
             'global' => $this->zeroStats($limit),
         ];
     }
@@ -160,5 +162,4 @@ class TaskStatRepository
         }
         return array_unique($ids);
     }
-
 }
