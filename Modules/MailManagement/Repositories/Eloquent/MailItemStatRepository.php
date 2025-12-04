@@ -51,9 +51,6 @@ class MailItemStatRepository
             'termines'               => $byStatus[MailStatus::COMPLETED] ?? 0,
             'a_traiter'              => $base->clone()
                 ->whereIn('status', [
-                    MailStatus::INDEXED,
-                    MailStatus::SUBMITTED,
-                    MailStatus::PENDING_VALIDATION,
                     MailStatus::ASSIGNED,
                 ])
                 ->whereDoesntHave('assignments', $overdueScope)

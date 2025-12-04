@@ -17,7 +17,7 @@ class BasketSeederTableSeeder extends Seeder
         $system = [
             // [
             //     'code'=>'indexed',
-            //     'label'=>'Tous les courriers',
+            //     'label'=>' Tous les courriers arrivés',
             //     'scope'=>'both',
             //     'filter_json'=>[
             //         'current'=>[

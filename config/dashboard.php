@@ -13,12 +13,12 @@ return [
     'latest_limit'  => env('DASHBOARD_LATEST_LIMIT', 10),
 
     'providers' => [
-        AnnounceStatsProvider::class,
-        TaskStatsProvider::class,
-        MailStatsProvider::class,
-        AbsenceStatProvider::class,
-        FleetStatProvider::class,
-        ClientManagementStatProvider::class,
-        InvoiceStatProvider::class,
+        // AnnounceStatsProvider::class,
+        // TaskStatsProvider::class,
+        // MailStatsProvider::class,
+        // AbsenceStatProvider::class,
+        // FleetStatProvider::class,
+        // ClientManagementStatProvider::class,
+        // InvoiceStatProvider::class,
     ],
 ];

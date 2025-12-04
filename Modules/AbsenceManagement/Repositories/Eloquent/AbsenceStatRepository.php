@@ -60,7 +60,6 @@ class AbsenceStatRepository
         $rejected   = (clone $base)->where('status', 'rejected')->count();
         $canceled   = (clone $base)->where('status', 'canceled')->count();
         $overdue   = (clone $base)->whereIn('status', ['pending', 'in_progress', 'submitted'])
-        //start_date, end_date, return_date - overdue absences
         ->where(function ($q) {
             $q->where('start_date', '<', now())
                 ->orWhere('end_date', '>', now());
