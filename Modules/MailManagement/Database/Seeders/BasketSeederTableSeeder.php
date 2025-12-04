@@ -15,20 +15,20 @@ class BasketSeederTableSeeder extends Seeder
         Model::unguard();
         DB::statement('TRUNCATE TABLE baskets RESTART IDENTITY CASCADE');
         $system = [
-            // [
-            //     'code'=>'indexed',
-            //     'label'=>' Tous les courriers arrivés',
-            //     'scope'=>'both',
-            //     'filter_json'=>[
-            //         'current'=>[
-            //             [
-            //                 'field'=>'status',
-            //                 'op'=>'=','value'=>'indexed'
-            //             ]
-            //         ]
-            //     ],
-            //     'status'=>'indexed'
-            // ],
+            [
+                'code'=>'indexed',
+                'label'=>'courriers arrivés indexés',
+                'scope'=>'both',
+                'filter_json'=>[
+                    'current'=>[
+                        [
+                            'field'=>'status',
+                            'op'=>'=','value'=>'indexed'
+                        ]
+                    ]
+                ],
+                'status'=>'indexed'
+            ],
             [
                 'code' => 'assigned',
                 'label' => 'À traiter ',
@@ -121,7 +121,6 @@ class BasketSeederTableSeeder extends Seeder
                     ]
                 ],
             ],
-
         ];
 
         foreach ($system as $i => $row) {

@@ -81,39 +81,66 @@ class TaskStatRepository
         ];
     }
 
-    private function computeStats($query, int $limit): array
+    private function computeStats($query, int $employeeId, int $limit): array
     {
-        if (!$query) {
-            return ['total' => 0, 'completed' => 0, 'pending' => 0, 'overdue' => 0, 'latest' => []];
+        if (!$query || !$employeeId) {
+            return $this->zeroStats($limit);
         }
 
-        // on compte les TÂCHES
         $baseQuery = (clone $query)->distinct();
 
         $total     = $baseQuery->count();
-        $completed = (clone $baseQuery)->where('is_completed', true)->count();
+        $completed = $baseQuery->clone()->where('is_completed', true)->count();
         $pending   = $total - $completed;
-        $overdue   = (clone $baseQuery)
+        $overdue   = $baseQuery->clone()
             ->where('is_completed', false)
             ->whereNotNull('due_on')
             ->where('due_on', '<', now())
             ->count();
 
-        $user = Auth()->user();
-        $employee = $user->target()->withTrashed()->first();
-
-        //assignées à l'utilisateur 
-        $latest = (clone $baseQuery)
-            ->join('employee_task', 'tasks.id', '=', 'employee_task.task_id')
-            ->where('employee_task.employee_id', '=', $employee->id)
-            ->select('tasks.uuid', 'tasks.name', 'tasks.status', 'tasks.due_on', 'tasks.is_completed', 'tasks.created_at')
-            ->orderByDesc('tasks.created_at')
-            ->limit($limit)
+        $latest = $baseQuery->clone()
+            ->whereHas('assignees', fn($q) => $q->where('employee_id', $employeeId))
+            ->select('uuid', 'name', 'status', 'due_on', 'is_completed', 'created_at')
+            ->latest('created_at')
+            ->take($limit)
             ->get();
-
 
         return compact('total', 'completed', 'pending', 'overdue', 'latest');
     }
+
+    // private function computeStats($query, int $limit): array
+    // {
+    //     if (!$query) {
+    //         return ['total' => 0, 'completed' => 0, 'pending' => 0, 'overdue' => 0, 'latest' => []];
+    //     }
+
+    //     // on compte les TÂCHES
+    //     $baseQuery = (clone $query)->distinct();
+
+    //     $total     = $baseQuery->count();
+    //     $completed = (clone $baseQuery)->where('is_completed', true)->count();
+    //     $pending   = $total - $completed;
+    //     $overdue   = (clone $baseQuery)
+    //         ->where('is_completed', false)
+    //         ->whereNotNull('due_on')
+    //         ->where('due_on', '<', now())
+    //         ->count();
+
+    //     $user = Auth()->user();
+    //     $employee = $user->target()->withTrashed()->first();
+
+    //     //assignées à l'utilisateur 
+    //     $latest = (clone $baseQuery)
+    //         ->join('employee_task', 'tasks.id', '=', 'employee_task.task_id')
+    //         ->where('employee_task.employee_id', '=', $employee->id)
+    //         ->select('tasks.uuid', 'tasks.name', 'tasks.status', 'tasks.due_on', 'tasks.is_completed', 'tasks.created_at')
+    //         ->orderByDesc('tasks.created_at')
+    //         ->limit($limit)
+    //         ->get();
+
+
+    //     return compact('total', 'completed', 'pending', 'overdue', 'latest');
+    // }
 
     private function computeGlobalStats($query, int $limit): array
     {
