@@ -29,31 +29,36 @@ class TaskStatRepository
         $personalQuery = Task::query()->whereHas('assignees', function ($q) use ($employeeId) {
             $q->where('employee_id', $employeeId);
         });
-        $personal = $this->computeStats($personalQuery, $limit);
+        // $personal = $this->computeStats($personalQuery, $limit);
+        $personal = $this->computeStats($personalQuery, $employeeId, $limit);
+
 
         // 2. les stats de départements (si permission)
         if ($hasEntityView) {
             $departmentQuery = Task::query()->whereHas('assignees', function ($q) use ($employeeDpartmentIds) {
                 $q->whereIn('employee_id', $employeeDpartmentIds);
             })->distinct();
-            $department = $this->computeStats($departmentQuery, $limit);
+            // $department = $this->computeStats($departmentQuery, $limit);
+            $department = $this->computeStats($departmentQuery, $employeeId, $limit);
 
             $globalQuery = Task::query()->distinct()
                 ->where(function ($q) use ($employeeId, $employeeDpartmentIds) {
                     $q->whereHas('assignees', function ($subQuery) use ($employeeId) {
                         $subQuery->where('employee_id', $employeeId);
                     })
-                    ->orWhereHas('assignees', function ($subQuery) use ($employeeDpartmentIds) {
-                        $subQuery->whereIn('employee_id', $employeeDpartmentIds);
-                    });
+                        ->orWhereHas('assignees', function ($subQuery) use ($employeeDpartmentIds) {
+                            $subQuery->whereIn('employee_id', $employeeDpartmentIds);
+                        });
                 });
 
-            $global = $this->computeGlobalStats($globalQuery, $limit);
+            $global = $this->computeGlobalStats($globalQuery, $employeeId, $limit);
+
+            // $global = $this->computeGlobalStats($globalQuery, $limit);
         } else {
             $department = $this->zeroStats($limit);
 
             $globalQuery = $personalQuery;
-            $global = $this->computeGlobalStats($globalQuery, $limit);
+            $global = $this->computeGlobalStats($globalQuery, $employeeId, $limit);
         }
 
         return [
@@ -81,43 +86,73 @@ class TaskStatRepository
         ];
     }
 
-    private function computeStats($query, int $limit): array
+    // private function computeStats($query, int $limit): array
+    // {
+    //     if (!$query) {
+    //         return ['total' => 0, 'completed' => 0, 'pending' => 0, 'overdue' => 0, 'latest' => []];
+    //     }
+
+    //     // on compte les TÂCHES
+    //     $baseQuery = (clone $query)->distinct();
+
+    //     $total     = $baseQuery->count();
+    //     $completed = (clone $baseQuery)->where('is_completed', true)->count();
+    //     $pending   = $total - $completed;
+    //     $overdue   = (clone $baseQuery)
+    //         ->where('is_completed', false)
+    //         ->whereNotNull('due_on')
+    //         ->where('due_on', '<', now())
+    //         ->count();
+
+    //     $user = Auth()->user();
+    //     $employee = $user->target()->withTrashed()->first();
+
+    //     //assignées à l'utilisateur 
+    //     $latest = (clone $baseQuery)
+    //         ->join('employee_task', 'tasks.id', '=', 'employee_task.task_id')
+    //         ->where('employee_task.employee_id', '=', $employee->id)
+    //         ->select('tasks.uuid', 'tasks.name', 'tasks.status', 'tasks.due_on', 'tasks.is_completed', 'tasks.created_at')
+    //         ->orderByDesc('tasks.created_at')
+    //         ->limit($limit)
+    //         ->get();
+
+
+    //     return compact('total', 'completed', 'pending', 'overdue', 'latest');
+    // }
+
+    private function computeStats($query, int $employeeId, int $limit): array
     {
-        if (!$query) {
-            return ['total' => 0, 'completed' => 0, 'pending' => 0, 'overdue' => 0, 'latest' => []];
+        if (!$query || !$employeeId) {
+            return $this->zeroStats($limit);
         }
 
-        // on compte les TÂCHES
-        $baseQuery = (clone $query)->distinct();
+        // On force les tâches uniques dès le départ
+        $baseQuery = (clone $query)->distinct()->select('tasks.*');
 
         $total     = $baseQuery->count();
-        $completed = (clone $baseQuery)->where('is_completed', true)->count();
+        $completed = $baseQuery->clone()->where('is_completed', true)->count();
         $pending   = $total - $completed;
-        $overdue   = (clone $baseQuery)
+
+        $overdue   = $baseQuery->clone()
             ->where('is_completed', false)
             ->whereNotNull('due_on')
             ->where('due_on', '<', now())
             ->count();
 
-        $user = Auth()->user();
-        $employee = $user->target()->withTrashed()->first();
-
-        //assignées à l'utilisateur 
-        $latest = (clone $baseQuery)
-            ->join('employee_task', 'tasks.id', '=', 'employee_task.task_id')
-            ->where('employee_task.employee_id', '=', $employee->id)
+        // CORRECTION CLÉ : plus de JOIN → on utilise whereHas pour éviter les doublons
+        $latest = $baseQuery->clone()
+            ->whereHas('assignees', fn($q) => $q->where('employee_id', $employeeId))
             ->select('tasks.uuid', 'tasks.name', 'tasks.status', 'tasks.due_on', 'tasks.is_completed', 'tasks.created_at')
-            ->orderByDesc('tasks.created_at')
-            ->limit($limit)
+            ->latest('tasks.created_at')
+            ->take($limit)
             ->get();
-
 
         return compact('total', 'completed', 'pending', 'overdue', 'latest');
     }
 
-    private function computeGlobalStats($query, int $limit): array
+    private function computeGlobalStats($query, int $employeeId, int $limit): array
     {
-        $stats = $this->computeStats($query, $limit);
+        $stats = $this->computeStats($query, $employeeId, $limit);
         return [
             'total_tasks'     => $stats['total'],
             'completed_tasks' => $stats['completed'],
@@ -126,6 +161,18 @@ class TaskStatRepository
             'latest_tasks'    => $stats['latest'],
         ];
     }
+
+    // private function computeGlobalStats($query, int $limit): array
+    // {
+    //     $stats = $this->computeStats($query, $limit);
+    //     return [
+    //         'total_tasks'     => $stats['total'],
+    //         'completed_tasks' => $stats['completed'],
+    //         'pending_tasks'   => $stats['pending'],
+    //         'overdue_tasks'   => $stats['overdue'],
+    //         'latest_tasks'    => $stats['latest'],
+    //     ];
+    // }
 
     private function emptyStats(int $limit): array
     {
