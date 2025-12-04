@@ -3,6 +3,7 @@
 namespace Modules\TaskManagement\Repositories\Eloquent;
 
 use Modules\TaskManagement\Entities\Task;
+use Modules\HRManagement\Entities\Employee;
 use Modules\HRManagement\Entities\Department;
 
 class TaskStatRepository
@@ -15,56 +16,43 @@ class TaskStatRepository
 
         // Récupération sécurisée de l'employé
         $employee = $user->target()->withTrashed()->first();
-        if (!$employee || !$employee->department_id) {
-            return $this->emptyStats($limit);
-        }
-
         $employeeId = $employee->id;
+        $departmentId = $employee?->department_id;
+        $departmentIds = $this->getDepartmentTreeIds($departmentId);
+
+        //recuperer tous les user_id des employés de ces departementsFilsIds
+        $employeeDpartmentIds = Employee::whereIn('department_id', $departmentIds)->pluck('id')->toArray();
+
         $hasEntityView = $user->hasPermissionTo('view_entity_plannings');
 
-        // 2. Arbre des départements (si permission)
-        if ($hasEntityView) {
-            $departmentTreeIds = $this->getDepartmentTreeIds($employee->department_id);
-        } else {
-            $departmentTreeIds = [$employee->department_id];
-        }
-
-        // Tâches PERSONNELLES (assignées directement à l'utilisateur)
-        $personalQuery = Task::query()
-            ->whereHas('assignees', fn($q) => $q->where('employee_id', $employeeId));
-
-        // Tâches du DÉPARTEMENT + fils (uniquement si permission)
-        if ($hasEntityView) {
-            $departmentQuery = Task::query();
-            $departmentQuery->whereHas('assignees', function ($q) use ($departmentTreeIds) {
-                $q->whereIn('department_id', $departmentTreeIds);
-            });
-        } else {
-            // Renvoie les données avec les valeurs 0, au lieu de null, pour le front-end
-            $department = $this->zeroStats($limit);
-        }
-
-        // Stats personnelles
+        // 1- les stats personnelles (même si on voit tout)
+        $personalQuery = Task::query()->whereHas('assignees', fn($q) => $q->where('employee_id', $employeeId));
         $personal = $this->computeStats($personalQuery, $limit);
 
-        // Stats départementales (seulement si permission
+        // 2. les stats de départements (si permission)
         if ($hasEntityView) {
-            $department = $this->computeStats($departmentQuery, $limit);
-        } else {
-            $department = null;
-        }
-
-        //Stats globales (personnelles + département)
-        if ($hasEntityView) {
-            $globalQuery = Task::query()->distinct()->where(function ($q) use ($employeeId, $departmentTreeIds) {
-                $q->whereHas('assignees', fn($q) => $q->where('employee_id', $employeeId))
-                    ->orWhereHas('assignees', fn($q) => $q->whereIn('department_id', $departmentTreeIds));
+            $departmentQuery = Task::query()->whereHas('assignees', function ($q) use ($employeeDpartmentIds) {
+                $q->whereIn('employee_id', $employeeDpartmentIds);
             });
-        } else {
-            $globalQuery = $personalQuery;
-        }
+            $department = $this->computeStats($departmentQuery, $limit);
 
-        $global = $this->computeGlobalStats($globalQuery, $limit);
+            $globalQuery = Task::query()
+                ->distinct()
+                ->where(function ($q) use ($employeeId, $employeeDpartmentIds) {
+                    $q->whereHas('assignees', function ($subQuery) use ($employeeId) {
+                        $subQuery->where('employee_id', $employeeId);
+                    })->orWhereHas('assignees', function ($subQuery) use ($employeeDpartmentIds) {
+                        $subQuery->whereIn('employee_id', $employeeDpartmentIds);
+                    });
+                });
+
+            $global = $this->computeGlobalStats($globalQuery, $limit);
+        } else {
+            $department = $this->zeroStats($limit);
+
+            $globalQuery = $personalQuery;
+            $global = $this->computeGlobalStats($globalQuery, $limit);
+        }
 
         return [
             'view_entity' => $hasEntityView,
@@ -78,7 +66,7 @@ class TaskStatRepository
                 'latest'       => $personal['latest'],
             ],
 
-            // Tâches de ton département + fils s'il a la permission
+            // Tâches de ton département + fils (si permission)
             'department_tasks' => $department ? [
                 'total'        => $department['total'],
                 'completed'    => $department['completed'],
@@ -109,10 +97,10 @@ class TaskStatRepository
             ->where('due_on', '<', now())
             ->count();
 
-            $user = Auth()->user();
-            $employee = $user->target()->withTrashed()->first();
+        $user = Auth()->user();
+        $employee = $user->target()->withTrashed()->first();
 
-            //assignées à l'utilisateur 
+        //assignées à l'utilisateur 
         $latest = (clone $baseQuery)
             ->join('employee_task', 'tasks.id', '=', 'employee_task.task_id')
             ->where('employee_task.employee_id', '=', $employee->id)
