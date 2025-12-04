@@ -4,30 +4,30 @@ namespace Modules\MailManagement\Enums;
 
 class MailStatus
 {
-    const indexed = 'indexed';
-    const submitted = 'submitted';
-    const assigned = 'assigned';
-    const in_progress = 'in_progress';
-    const pending_validation = 'pending_validation';
-    const completed = 'completed';
-    const returned = 'returned';
-    const sent = 'sent';
-    const finalised = 'finalised';
-    const draft = 'draft';
+    const INDEXED = 'indexed';
+    const SUBMITTED = 'submitted';
+    const ASSIGNED = 'assigned';
+    const IN_PROGRESS = 'in_progress';
+    const PENDING_VALIDATION = 'pending_validation';
+    const COMPLETED = 'completed';
+    const RETURNED = 'returned';
+    const SENT = 'sent';
+    const FINALISED = 'finalised';
+    const DRAFT = 'draft';
 
     public static function toArray()
     {
         return [
-            self::draft    => 'Brouillon',
-            self::indexed    => 'Indexé',
-            self::submitted    => 'Soumis',
-            self::assigned => 'Affecté',
-            self::in_progress => 'En cours',
-            self::sent => 'Envoyé',
-            self::pending_validation => 'En attente de validation',
-            self::completed => 'Completé',
-            self::returned => 'Retourné',
-            self::finalised => 'Finalisé',
+            self::DRAFT    => 'Brouillon',
+            self::INDEXED    => 'Indexé',
+            self::SUBMITTED    => 'Soumis',
+            self::ASSIGNED => 'Affecté',
+            self::IN_PROGRESS => 'En cours',
+            self::SENT => 'Envoyé',
+            self::PENDING_VALIDATION => 'En attente de validation',
+            self::COMPLETED => 'Completé',
+            self::RETURNED => 'Retourné',
+            self::FINALISED => 'Finalisé',
         ];
     }   
 

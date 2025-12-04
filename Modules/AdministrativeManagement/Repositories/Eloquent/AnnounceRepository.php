@@ -71,6 +71,16 @@ class AnnounceRepository implements AnnounceInterface
         return AnnounceResource::collection($announces);
     }
 
+    //getRecentAnnounces
+    public function getRecentAnnounces(Request $request): AnonymousResourceCollection
+    {
+        $recentAnnounces = Announce::with(['creator', 'publishedBy', 'document'])->where('is_published', true)
+            ->orderBy('publish_at', 'desc')
+            ->limit(5)
+            ->get();
+        return AnnounceResource::collection($recentAnnounces);
+    }
+
     public function create(array $data): Announce
     {
         return DB::transaction(function () use ($data) {

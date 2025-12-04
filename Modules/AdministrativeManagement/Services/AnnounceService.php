@@ -21,6 +21,11 @@ class AnnounceService
         return $this->repository->all($request);
     }
 
+    public function getRecentAnnounces(Request $request) : AnonymousResourceCollection
+    {
+        return $this->repository->getRecentAnnounces($request);
+    }
+
     public function sendNotification(Announce $announce, string $action)
     {
         $employeesData = Employee::whereIn('id', $this->getAllEmployeeIds())->get();

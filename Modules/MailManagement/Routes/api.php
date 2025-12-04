@@ -31,10 +31,8 @@ Route::prefix('v1')->middleware('auth:api')->group(function () {
     // Ressource de base pour les MailItems
     Route::apiResource('mail-items', MailItemController::class);
 
-
     // Routes spécifiques pour UN courrier
     Route::prefix('mail-items/{mail_item}')->name('mail-items.')->group(function () {
-
 
         //endpoint pour finaliser le courrier sortant et ajouter la décharge après l'envoi au destinataire
         Route::match(['POST', 'PUT'], 'finalise', [MailItemController::class, 'finalise']);
@@ -45,12 +43,10 @@ Route::prefix('v1')->middleware('auth:api')->group(function () {
         // Clôturer définitivement le traitement d'un courrier.
         Route::put('close', [MailItemController::class, 'close']);
 
-
         //marquer comme envoyé
         Route::put('send', [MailItemController::class, 'send']);
 
         Route::put('return', [MailItemController::class, 'return']);
-
 
         // Transmettre un courrier sortant à l’assistant(e) de direction
         Route::put('transmit-to-assistant', [MailItemController::class, 'transmitToAssistant']);
@@ -58,7 +54,6 @@ Route::prefix('v1')->middleware('auth:api')->group(function () {
         Route::apiResource('history-logs', MailHistoryLogController::class);
         Route::apiResource('assignments', MailAssignmentController::class);
         Route::apiResource('treatments', MailTreatmentController::class);
-
 
         //ajouter pièces jointes au courrier comme projet de réponse
         Route::post('add-attachments', [MailItemController::class, 'addAttachments']);
@@ -78,7 +73,6 @@ Route::prefix('v1')->middleware('auth:api')->group(function () {
 
         Route::put('validate', [MailTreatmentController::class, 'validateTreatment']);
     });
-
 
     Route::prefix('baskets/{basket}')->group(function () {
 

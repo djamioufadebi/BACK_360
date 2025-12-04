@@ -1,6 +1,6 @@
 <?php
 
-namespace Modules\DashboardManagement\Providers;
+namespace Modules\DashboardManagement\Stats\Providers;
 
 use App\Models\User;
 use Modules\ClientManagement\Entities\Client;

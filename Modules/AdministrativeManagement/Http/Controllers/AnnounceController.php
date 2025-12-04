@@ -87,6 +87,48 @@ class AnnounceController extends Controller
     }
 
     /**
+     * Obtenir les 5 dernières annonces publiées
+     * 
+     * Retourne les 5 dernières annonces ayant le statut publié.
+     * 
+     * @authenticated
+     * @response 200 {
+     *   "success": true,
+     *   "message": "Annonces récentes",
+     *   "data": [
+     *     {
+     *       "uuid": "550e8400-e29b-41d4-a716-446655440000",
+     *       "id": 1,
+     *       "title": "Mise à jour système",
+     *       "slug": "mise-a-jour-systeme",
+     *       "content": "Mise à jour prévue à 14h",
+     *       "priority": "high",
+     *       "category": "IT",
+     *       "visibility_scope": "internal",
+     *       "target_departments": null,
+     *       "published_by": 1,
+     *       "publish_at": "2025-08-12T14:00:00Z",
+     *       "expiration_date": "2025-08-15T00:00:00Z",
+     *       "is_archived": false,
+     *       "file_path": null,
+     *       "created_at": "2025-08-12T09:00:00Z",
+     *       "updated_at": "2025-08-12T09:00:00Z"
+     *     }
+     *   ]
+     * }
+     * @response 401 {
+     *   "success": false,
+     *   "message": "Non autorisé."
+     * }
+     */
+    public function getRecentAnnounces(Request $request)
+    {
+        $recentAnnounces = $this->service->getRecentAnnounces($request);
+        return successResponse('Annonces récentes', $recentAnnounces);
+    }
+
+
+    /**
      * @group Administration - Annonces
      *
      * Créer une annonce

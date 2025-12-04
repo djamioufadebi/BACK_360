@@ -26,7 +26,8 @@ Route::prefix('v1')->middleware('auth:api')->group(function () {
     // Routes pour les Notes de Service
     Route::apiResource('service-notes', ServiceNoteController::class);
 
-
+    // stats des 5 dernières announces
+    Route::get('/announces/stats', [AnnounceController::class, 'getRecentAnnounces']);
 
     Route::prefix('service-notes')->group(function () {
         Route::put('{service_note}/add-recipients', [ServiceNoteController::class, 'addRecipients']);

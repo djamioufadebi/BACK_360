@@ -1,6 +1,6 @@
 <?php
 
-namespace Modules\DashboardManagement\Providers;
+namespace Modules\DashboardManagement\Stats\Providers;
 
 use Carbon\Carbon;
 use App\Models\User;
