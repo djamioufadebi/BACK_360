@@ -35,15 +35,15 @@ class TaskStatRepository
         if ($hasEntityView) {
             $departmentQuery = Task::query()->whereHas('assignees', function ($q) use ($employeeDpartmentIds) {
                 $q->whereIn('employee_id', $employeeDpartmentIds);
-            });
+            })->distinct();
             $department = $this->computeStats($departmentQuery, $limit);
 
-            $globalQuery = Task::query()
-                ->distinct()
+            $globalQuery = Task::query()->distinct()
                 ->where(function ($q) use ($employeeId, $employeeDpartmentIds) {
                     $q->whereHas('assignees', function ($subQuery) use ($employeeId) {
                         $subQuery->where('employee_id', $employeeId);
-                    })->orWhereHas('assignees', function ($subQuery) use ($employeeDpartmentIds) {
+                    })
+                    ->orWhereHas('assignees', function ($subQuery) use ($employeeDpartmentIds) {
                         $subQuery->whereIn('employee_id', $employeeDpartmentIds);
                     });
                 });
