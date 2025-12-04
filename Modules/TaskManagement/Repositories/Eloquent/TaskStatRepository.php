@@ -81,33 +81,6 @@ class TaskStatRepository
         ];
     }
 
-    // private function computeStats($query, int $employeeId, int $limit): array
-    // {
-    //     if (!$query || !$employeeId) {
-    //         return $this->zeroStats($limit);
-    //     }
-
-    //     $baseQuery = (clone $query)->distinct();
-
-    //     $total     = $baseQuery->count();
-    //     $completed = $baseQuery->clone()->where('is_completed', true)->count();
-    //     $pending   = $total - $completed;
-    //     $overdue   = $baseQuery->clone()
-    //         ->where('is_completed', false)
-    //         ->whereNotNull('due_on')
-    //         ->where('due_on', '<', now())
-    //         ->count();
-
-    //     $latest = $baseQuery->clone()
-    //         ->whereHas('assignees', fn($q) => $q->where('employee_id', $employeeId))
-    //         ->select('uuid', 'name', 'status', 'due_on', 'is_completed', 'created_at')
-    //         ->latest('created_at')
-    //         ->take($limit)
-    //         ->get();
-
-    //     return compact('total', 'completed', 'pending', 'overdue', 'latest');
-    // }
-
     private function computeStats($query, int $limit): array
     {
         if (!$query) {
