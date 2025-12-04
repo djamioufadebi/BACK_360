@@ -25,8 +25,10 @@ class TaskStatRepository
 
         $hasEntityView = $user->hasPermissionTo('view_entity_plannings');
 
-        // 1- les stats personnelles (même si on voit tout)
-        $personalQuery = Task::query()->whereHas('assignees', fn($q) => $q->where('employee_id', $employeeId));
+        // 1- les stats personnelles (de l'utilisateur connecté)
+        $personalQuery = Task::query()->whereHas('assignees', function ($q) use ($employeeId) {
+            $q->where('employee_id', $employeeId);
+        });
         $personal = $this->computeStats($personalQuery, $limit);
 
         // 2. les stats de départements (si permission)

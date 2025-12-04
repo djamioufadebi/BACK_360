@@ -4,6 +4,7 @@ use Illuminate\Support\Facades\Route;
 use Modules\MailManagement\Http\Controllers\BasketController;
 use Modules\MailManagement\Http\Controllers\ContactController;
 use Modules\MailManagement\Http\Controllers\MailItemController;
+use Modules\MailManagement\Http\Controllers\MailStatController;
 use Modules\MailManagement\Http\Controllers\MailNatureController;
 use Modules\MailManagement\Http\Controllers\DocumentTypeController;
 use Modules\MailManagement\Http\Controllers\MailTreatmentController;
@@ -18,6 +19,9 @@ Route::prefix('v1')->middleware('auth:api')->group(function () {
 
     // Routes globales pour les mails
     Route::get('mail-items/stats', [MailItemController::class, 'stats']);
+
+    
+    Route::get('mails/stats', [MailStatController::class, 'getDashboardStats']);
 
 
     Route::get('mail-items/assigned-to-me', [MailItemController::class, 'getAssignedToMeMailItems']);
