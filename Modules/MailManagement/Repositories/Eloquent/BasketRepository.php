@@ -27,7 +27,7 @@ class BasketRepository implements BasketRepositoryInterface
         $withItems   = $request->boolean('with_items', false);
         $itemsLimit  = max(1, min(50, $request->integer('items_limit', 5)));
 
-        $q = Basket::query()->where('is_active', true)
+        $query = Basket::query()->where('is_active', true)
             ->when($request->filled('search'), function ($qq) use ($request) {
                 $s = $request->string('search');
                 $qq->where(function ($w) use ($s) {
@@ -55,45 +55,43 @@ class BasketRepository implements BasketRepositoryInterface
                   });
             })->orderBy('order_index');
 
-        $baskets = $q->paginate($request->integer('per_page', 20));
+        $baskets = $query->paginate($request->integer('per_page', 20));
 
-        // --- Enrichissement léger et optionnel ---
+        //Enrichissement léger et optionnel
         if ($withCounts || $withItems) {
             $collection = $baskets->getCollection();
 
-            $enriched = $collection->map(function (Basket $b) use ($withCounts, $withItems, $itemsLimit, $user) {
+            $enriched = $collection->map(function (Basket $basket) use ($withCounts, $withItems, $itemsLimit, $user) {
 
                 // Compteur (cache 30s)
                 if ($withCounts) {
                     $count = Cache::remember(
-                        sprintf('basket_count:%s:%s', $b->uuid, $user->id),
+                        sprintf('basket_count:%s:%s', $basket->uuid, $user->id),
                         now()->addSeconds(30),
-                        function () use ($b) {
-                            $qb = $b->filter_mode === 'sql'
-                                ? $this->queryService->runSql($b)
-                                : $this->queryService->buildQuery($b);
+                        function () use ($basket) {
+                            $qb = $basket->filter_mode === 'sql'
+                                ? $this->queryService->runSql($basket)
+                                : $this->queryService->buildQuery($basket);
                             return (int) (clone $qb)->count('id');
                         }
                     );
-                    $b->setAttribute('_count', $count);
+                    $basket->setAttribute('_count', $count);
                 }
-
                 // Aperçu des items
                 if ($withItems) {
-                    $qb = $b->filter_mode === 'sql'
-                        ? $this->queryService->runSql($b)
-                        : $this->queryService->buildQuery($b);
+                    $qb = $basket->filter_mode === 'sql'
+                        ? $this->queryService->runSql($basket)
+                        : $this->queryService->buildQuery($basket);
 
                     $preview = $qb->limit($itemsLimit)->get();
-                    $b->setAttribute('_items', $preview);
+                    $basket->setAttribute('_items', $preview);
                 }
 
-                return $b;
+                return $basket;
             });
 
             $baskets->setCollection($enriched);
         }
-
         // Retourne TOUJOURS une ResourceCollection comme avant
         return BasketResource::collection($baskets)->additional([
             'meta' => [
@@ -172,10 +170,7 @@ class BasketRepository implements BasketRepositoryInterface
 
         $perPage = $request->integer('per_page', 15);
         $items   = $qb->paginate($perPage); 
-
-
         $count   = $items->total();
-
         return MailItemResource::collection($items)->additional([
             'count' => $count,      
         ]);
