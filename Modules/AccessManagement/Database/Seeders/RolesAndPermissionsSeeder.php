@@ -205,6 +205,9 @@ class RolesAndPermissionsSeeder extends Seeder
             ['name' => 'approve_hr_absences', 'label' => 'Approuver absences HR'],
             //valider manager
             ['name' => 'approve_manager_absences', 'label' => 'Approuver absences manager'],
+            //view_entity_absences
+            ['name' => 'view_entity_absences', 'label' => 'Voir les absences de l\'entité'],
+
 
             //permissions test
             ['name' => 'permission_test', 'label' => 'Permission test'],

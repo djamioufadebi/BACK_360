@@ -2,16 +2,19 @@
 
 namespace Modules\AbsenceManagement\Repositories\Eloquent;
 
+use App\Exceptions\BusinessRuleException;
 use Illuminate\Support\Str;
 use Illuminate\Http\Request;
 use App\Traits\DynamicQueryTrait;
 use Illuminate\Support\Facades\Auth;
+use Modules\HRManagement\Entities\Employee;
+use Modules\HRManagement\Entities\Department;
 use Modules\AbsenceManagement\Entities\Absence;
+use Modules\FileManagement\Services\DocumentService;
 use Modules\AbsenceManagement\Entities\AbsenceAttachment;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Modules\AbsenceManagement\Transformers\AbsenceListResource;
 use Modules\AbsenceManagement\Repositories\Contracts\AbsenceInterface;
-use Modules\FileManagement\Services\DocumentService;
 
 class AbsenceRepository implements AbsenceInterface
 {
@@ -144,12 +147,29 @@ class AbsenceRepository implements AbsenceInterface
 
     public function teamAbsences(Request $request): AnonymousResourceCollection
     {
-        $empId = Auth::user()?->target?->id;
-        //si la demande est soumise déjà si c'est pas lui qui l'a créé
-        $absences = Absence::with(['employee', 'type'])
+        $user = Auth::user();
+        $employee = Auth::user()?->target;
+
+        $departmentId = $employee?->department_id;
+        $departementFilsIds = $this->getDepartmentTreeIds($departmentId);
+        //recuperer tous les user_id des employés de ces departementsFilsIds
+        $employeeIds = Employee::whereIn('department_id', $departementFilsIds)->pluck('id')->toArray();
+        $canViewEntityPlannings = $user->hasPermissionTo('view_entity_absences');
+        if ($canViewEntityPlannings) {
+            $absences = Absence::with(['employee', 'type'])
             ->whereIn('status', ['approved_manager', 'approved_hr'])
-            ->whereHas('employee.department', fn($q) => $q->where('responsible_id', $empId))
+            ->whereIn('employee_id', $employeeIds)
             ->orderByDesc('start_date');
+        }
+        else {
+            throw new BusinessRuleException('Vous n\'avez pas la permission de voir les absences de l\'équipe.');
+            //  $employeeIds = [$employee->id];
+            //  $absences = Absence::with(['employee', 'type'])
+            // ->whereIn('status', ['approved_manager', 'approved_hr'])
+            // ->whereIn('employee_id', $employeeIds)
+            // ->orderByDesc('start_date');
+        }
+       
 
         $searchable = [
             'status',
@@ -183,6 +203,27 @@ class AbsenceRepository implements AbsenceInterface
         $rows  = $this->applyDynamicPagination($query, $request, $searchable);
 
         return AbsenceListResource::collection($rows);
+    }
+
+
+    private function getCurrentUserDepartmentTreeIds(): array
+    {
+        $user = Auth::user();
+        $employee = $user->target;
+        if (!$employee?->department_id) {
+            return [];
+        }
+        return $this->getDepartmentTreeIds($employee->department_id);
+    }
+
+    private function getDepartmentTreeIds(int $departmentId): array
+    {
+        $ids = [$departmentId];
+        $children = Department::where('parent_id', $departmentId)->pluck('id')->toArray();
+        foreach ($children as $childId) {
+            $ids = array_merge($ids, $this->getDepartmentTreeIds($childId));
+        }
+        return array_unique($ids);
     }
 
     public function findByUuid(string $uuid): Absence

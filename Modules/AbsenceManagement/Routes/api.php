@@ -3,6 +3,7 @@
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 use Modules\AbsenceManagement\Http\Controllers\AbsenceController;
+use Modules\AbsenceManagement\Http\Controllers\AbsenceStatController;
 use Modules\AbsenceManagement\Http\Controllers\AbsenceTypeController;
 
 /*
@@ -18,8 +19,8 @@ use Modules\AbsenceManagement\Http\Controllers\AbsenceTypeController;
 
 Route::prefix('v1')->middleware('auth:api')->group(function () {
 
-    //Obtenir list de types restreinte sans les relations
-    // Route::get('absences-types/list', [AbsenceTypeController::class, 'getList']);
+    //Obtenir les stats des absences en fonction de l'utilisateur connecté
+    Route::get('absences/stats', [AbsenceStatController::class, 'getAbsenceStats']);
      // Types
     Route::apiResource('types', AbsenceTypeController::class);
     Route::put('types/{type}/activate',       [AbsenceTypeController::class,'activate']);
@@ -27,6 +28,7 @@ Route::prefix('v1')->middleware('auth:api')->group(function () {
     Route::get('absences/my-requests',   [AbsenceController::class,'myRequests']);
     // Mes absences (validées et en cours)
     Route::get('absences/my-absences',   [AbsenceController::class,'myAbsences']);
+    //Les absences de mon équipe/ departements
     Route::get('absences/team-absences', [AbsenceController::class,'teamAbsences']);
 
     Route::post('absences/calculate-dates', [AbsenceController::class, 'calculateDates']);

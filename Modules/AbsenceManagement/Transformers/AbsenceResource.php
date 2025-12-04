@@ -21,9 +21,7 @@ class AbsenceResource extends JsonResource
 
         return [
             'uuid'          => $this->uuid,
-
             'employee' => $this->when($employee, [
-                'id'        => $employee?->id,
                 'uuid'      => $employee?->uuid,
                 'matricule' => $employee?->matricule ?? null,
                 'first_name'=> $employee?->first_name,
@@ -58,7 +56,7 @@ class AbsenceResource extends JsonResource
 
             // Approvals
             'manager' => $this->when($this->manager, [
-                'id'         => $this->manager?->id,
+                'uuid'       => $this->manager?->uuid,
                 'first_name' => $this->manager?->first_name,
                 'last_name'  => $this->manager?->last_name,
                 'email'      => $this->manager?->email,
@@ -66,7 +64,7 @@ class AbsenceResource extends JsonResource
             'manager_approved_at' => $this->manager_approved_at?->format('Y-m-d H:i:s'),
 
             'hr' => $this->when($this->hr, [
-                'id'         => $this->hr?->id,
+                'uuid' => $this->hr?->uuid,
                 'first_name' => $this->hr?->first_name,
                 'last_name'  => $this->hr?->last_name,
                 'email'      => $this->hr?->email,
@@ -74,7 +72,7 @@ class AbsenceResource extends JsonResource
             'hr_approved_at' => $this->hr_approved_at?->format('Y-m-d H:i:s'),
 
             'replacement' => $this->when($this->replacement, [
-                'id'         => $this->replacement?->id,
+                'uuid'         => $this->replacement?->uuid,
                 'first_name' => $this->replacement?->first_name,
                 'last_name'  => $this->replacement?->last_name,
                 'email'      => $this->replacement?->email,
