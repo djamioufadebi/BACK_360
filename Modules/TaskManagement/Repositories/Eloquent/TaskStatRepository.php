@@ -40,7 +40,6 @@ class TaskStatRepository
             $departmentQuery = Task::query()->whereHas('assignees', function ($q) use ($employeeDpartmentIds) {
                 $q->whereIn('employee_id', $employeeDpartmentIds);
             });
-            // $department = $this->computeStats($departmentQuery, $limit);
             $department = $this->computeStats($departmentQuery, $employeeId, $limit);
 
             $globalQuery = Task::query()->distinct()
@@ -52,10 +51,10 @@ class TaskStatRepository
                             $subQuery->whereIn('employee_id', $employeeDpartmentIds);
                         });
                 });
+            //la somme des tâches personnelles et des tâches des départements
 
             $global = $this->computeGlobalStats($globalQuery, $employeeId, $limit);
 
-            // $global = $this->computeGlobalStats($globalQuery, $limit);
         } else {
             $department = $this->zeroStats($limit);
 
@@ -102,7 +101,7 @@ class TaskStatRepository
 
         $total     = $baseQuery->count();
         $completed = $baseQuery->clone()->where('is_completed', true)->count();
-        $pending   = $baseQuery->clone()->where('status', 'pending')->count();
+        $pending   = $baseQuery->clone()->where('status', 'pending')->where('due_on', '<', now())->count();
 
         //en cours mais en retard
        $pending_overdue   = $baseQuery->clone()->where('status', 'pending')->where('due_on', '<', now())->count();
