@@ -126,7 +126,7 @@ class TaskStatRepository
             ->take($limit)
             ->get();
 
-        return compact('total', 'completed', 'pending', 'pending_overdue', 'overdue', 'completed_overdue',  'latest');
+        return compact('total', 'completed', 'pending', 'pending_overdue', 'overdue', 'completed_overdue', 'latest');
     }
 
     private function computeGlobalStats($query, int $employeeId, int $limit): array

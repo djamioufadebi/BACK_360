@@ -8,7 +8,6 @@ use App\Traits\TrackUser;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Modules\TaskManagement\Entities\Section;
-use Illuminate\Database\Eloquent\SoftDeletes;
 use Modules\HRManagement\Entities\Department;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -17,7 +16,7 @@ use Illuminate\Database\Eloquent\Relations\HasManyThrough;
 
 class TaskPlanning extends Model
 {
-    use HasFactory, HasUuid, TrackUser, SoftDeletes;
+    use HasFactory, HasUuid, TrackUser;
 
     protected $fillable = [
         'department_id',
