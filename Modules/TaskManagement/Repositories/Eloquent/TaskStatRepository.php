@@ -95,25 +95,21 @@ class TaskStatRepository
         if (!$query || !$employeeId) {
             return $this->zeroStats($limit);
         }
-
+      
         // On force les tâches uniques dès le départ
         $baseQuery = (clone $query)->distinct()->select('tasks.*');
 
         $total     = $baseQuery->count();
         $completed = $baseQuery->clone()->where('is_completed', true)->count();
-        $pending   = $baseQuery->clone()->where('status', 'pending')->where('due_on', '>', now())->count();
-
-        //en cours mais en retard
-    //    $pending_overdue   = $baseQuery->clone()->where('status', 'pending')->where('due_on', '<', now())->count();
+        $pending   = $baseQuery->clone()->where('status', 'pending')->where('due_on', '>=', now()->format('Y-m-d'))->count();
 
         $overdue   = $baseQuery->clone()
-            // ->where('is_completed', false)
-            ->where('due_on', '<', now())
+            ->where('is_completed', false)
+            ->where('due_on', '<', now()->format('Y-m-d'))
             ->count();
 
         // $completed_overdue = $baseQuery->clone()
         //     ->where('is_completed', true)
-        //     ->whereNotNull('due_on')
         //     ->whereColumn('due_on', '<', 'completed_at')
         //     ->count();
 
