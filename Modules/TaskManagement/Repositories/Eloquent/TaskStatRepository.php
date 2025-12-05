@@ -2,6 +2,7 @@
 
 namespace Modules\TaskManagement\Repositories\Eloquent;
 
+use Illuminate\Support\Facades\DB;
 use Modules\TaskManagement\Entities\Task;
 use Modules\HRManagement\Entities\Employee;
 use Modules\HRManagement\Entities\Department;
@@ -29,6 +30,7 @@ class TaskStatRepository
         $personalQuery = Task::query()->whereHas('assignees', function ($q) use ($employeeId) {
             $q->where('employee_id', $employeeId);
         });
+
         // $personal = $this->computeStats($personalQuery, $limit);
         $personal = $this->computeStats($personalQuery, $employeeId, $limit);
 
@@ -37,7 +39,7 @@ class TaskStatRepository
         if ($hasEntityView) {
             $departmentQuery = Task::query()->whereHas('assignees', function ($q) use ($employeeDpartmentIds) {
                 $q->whereIn('employee_id', $employeeDpartmentIds);
-            })->distinct();
+            });
             // $department = $this->computeStats($departmentQuery, $limit);
             $department = $this->computeStats($departmentQuery, $employeeId, $limit);
 
@@ -64,61 +66,30 @@ class TaskStatRepository
         return [
             'view_entity' => $hasEntityView,
 
-            // Tes tâches personnelles
             'my_tasks' => [
                 'total'        => $personal['total'],
                 'completed'    => $personal['completed'],
                 'pending'      => $personal['pending'],
                 'overdue'      => $personal['overdue'],
+                'pending_overdue' => $personal['pending_overdue'],
+                'completed_overdue' => $personal['completed_overdue'],
                 'latest'       => $personal['latest'],
             ],
 
-            // Tâches de ton département + fils (si permission)
+            // Tâches de ton département + fils
             'department_tasks' => $department ? [
                 'total'        => $department['total'],
                 'completed'    => $department['completed'],
                 'pending'      => $department['pending'],
                 'overdue'      => $department['overdue'],
+                'pending_overdue' => $department['pending_overdue'],
+                'completed_overdue' => $department['completed_overdue'],
                 'latest'       => $department['latest'],
             ] : null,
             // Vue globale 
             'global' => $global,
         ];
     }
-
-    // private function computeStats($query, int $limit): array
-    // {
-    //     if (!$query) {
-    //         return ['total' => 0, 'completed' => 0, 'pending' => 0, 'overdue' => 0, 'latest' => []];
-    //     }
-
-    //     // on compte les TÂCHES
-    //     $baseQuery = (clone $query)->distinct();
-
-    //     $total     = $baseQuery->count();
-    //     $completed = (clone $baseQuery)->where('is_completed', true)->count();
-    //     $pending   = $total - $completed;
-    //     $overdue   = (clone $baseQuery)
-    //         ->where('is_completed', false)
-    //         ->whereNotNull('due_on')
-    //         ->where('due_on', '<', now())
-    //         ->count();
-
-    //     $user = Auth()->user();
-    //     $employee = $user->target()->withTrashed()->first();
-
-    //     //assignées à l'utilisateur 
-    //     $latest = (clone $baseQuery)
-    //         ->join('employee_task', 'tasks.id', '=', 'employee_task.task_id')
-    //         ->where('employee_task.employee_id', '=', $employee->id)
-    //         ->select('tasks.uuid', 'tasks.name', 'tasks.status', 'tasks.due_on', 'tasks.is_completed', 'tasks.created_at')
-    //         ->orderByDesc('tasks.created_at')
-    //         ->limit($limit)
-    //         ->get();
-
-
-    //     return compact('total', 'completed', 'pending', 'overdue', 'latest');
-    // }
 
     private function computeStats($query, int $employeeId, int $limit): array
     {
@@ -131,7 +102,10 @@ class TaskStatRepository
 
         $total     = $baseQuery->count();
         $completed = $baseQuery->clone()->where('is_completed', true)->count();
-        $pending   = $total - $completed;
+        $pending   = $baseQuery->clone()->where('status', 'pending')->count();
+
+        //en cours mais en retard
+       $pending_overdue   = $baseQuery->clone()->where('status', 'pending')->where('due_on', '<', now())->count();
 
         $overdue   = $baseQuery->clone()
             ->where('is_completed', false)
@@ -139,7 +113,12 @@ class TaskStatRepository
             ->where('due_on', '<', now())
             ->count();
 
-        // CORRECTION CLÉ : plus de JOIN → on utilise whereHas pour éviter les doublons
+        $completed_overdue = $baseQuery->clone()
+            ->where('is_completed', true)
+            ->whereNotNull('due_on')
+            ->whereColumn('due_on', '<', 'completed_at')
+            ->count();
+
         $latest = $baseQuery->clone()
             ->whereHas('assignees', fn($q) => $q->where('employee_id', $employeeId))
             ->select('tasks.uuid', 'tasks.name', 'tasks.status', 'tasks.due_on', 'tasks.is_completed', 'tasks.created_at')
@@ -147,7 +126,7 @@ class TaskStatRepository
             ->take($limit)
             ->get();
 
-        return compact('total', 'completed', 'pending', 'overdue', 'latest');
+        return compact('total', 'completed', 'pending', 'pending_overdue', 'overdue', 'completed_overdue',  'latest');
     }
 
     private function computeGlobalStats($query, int $employeeId, int $limit): array
@@ -157,30 +136,10 @@ class TaskStatRepository
             'total_tasks'     => $stats['total'],
             'completed_tasks' => $stats['completed'],
             'pending_tasks'   => $stats['pending'],
+            'pending_overdue_tasks'   => $stats['pending_overdue'],
             'overdue_tasks'   => $stats['overdue'],
+            'completed_overdue_tasks'   => $stats['completed_overdue'],
             'latest_tasks'    => $stats['latest'],
-        ];
-    }
-
-    // private function computeGlobalStats($query, int $limit): array
-    // {
-    //     $stats = $this->computeStats($query, $limit);
-    //     return [
-    //         'total_tasks'     => $stats['total'],
-    //         'completed_tasks' => $stats['completed'],
-    //         'pending_tasks'   => $stats['pending'],
-    //         'overdue_tasks'   => $stats['overdue'],
-    //         'latest_tasks'    => $stats['latest'],
-    //     ];
-    // }
-
-    private function emptyStats(int $limit): array
-    {
-        return [
-            'view_entity' => false,
-            'my_tasks' => $this->zeroStats($limit),
-            'department_tasks' => $this->zeroStats($limit),
-            'global' => $this->zeroStats($limit),
         ];
     }
 
@@ -191,6 +150,8 @@ class TaskStatRepository
             'completed' => 0,
             'pending'   => 0,
             'overdue'   => 0,
+            'pending_overdue' => 0,
+            'completed_overdue' => 0,
             'latest'    => [],
         ];
     }
