@@ -70,8 +70,8 @@ class TaskStatRepository
                 'completed'    => $personal['completed'],
                 'pending'      => $personal['pending'],
                 'overdue'      => $personal['overdue'],
-                'pending_overdue' => $personal['pending_overdue'],
-                'completed_overdue' => $personal['completed_overdue'],
+                // 'pending_overdue' => $personal['pending_overdue'],
+                // 'completed_overdue' => $personal['completed_overdue'],
                 'latest'       => $personal['latest'],
             ],
 
@@ -81,8 +81,8 @@ class TaskStatRepository
                 'completed'    => $department['completed'],
                 'pending'      => $department['pending'],
                 'overdue'      => $department['overdue'],
-                'pending_overdue' => $department['pending_overdue'],
-                'completed_overdue' => $department['completed_overdue'],
+                // 'pending_overdue' => $department['pending_overdue'],
+                // 'completed_overdue' => $department['completed_overdue'],
                 'latest'       => $department['latest'],
             ] : null,
             // Vue globale 
@@ -104,7 +104,7 @@ class TaskStatRepository
         $pending   = $baseQuery->clone()->where('status', 'pending')->where('due_on', '>', now())->count();
 
         //en cours mais en retard
-       $pending_overdue   = $baseQuery->clone()->where('status', 'pending')->where('due_on', '<', now())->count();
+    //    $pending_overdue   = $baseQuery->clone()->where('status', 'pending')->where('due_on', '<', now())->count();
 
         $overdue   = $baseQuery->clone()
             ->where('is_completed', false)
@@ -112,11 +112,11 @@ class TaskStatRepository
             ->where('due_on', '<', now())
             ->count();
 
-        $completed_overdue = $baseQuery->clone()
-            ->where('is_completed', true)
-            ->whereNotNull('due_on')
-            ->whereColumn('due_on', '<', 'completed_at')
-            ->count();
+        // $completed_overdue = $baseQuery->clone()
+        //     ->where('is_completed', true)
+        //     ->whereNotNull('due_on')
+        //     ->whereColumn('due_on', '<', 'completed_at')
+        //     ->count();
 
         $latest = $baseQuery->clone()
             ->whereHas('assignees', fn($q) => $q->where('employee_id', $employeeId))
@@ -125,7 +125,7 @@ class TaskStatRepository
             ->take($limit)
             ->get();
 
-        return compact('total', 'completed', 'pending', 'pending_overdue', 'overdue', 'completed_overdue', 'latest');
+        return compact('total', 'completed', 'pending',  'overdue', 'latest');
     }
 
     private function computeGlobalStats($query, int $employeeId, int $limit): array
@@ -135,9 +135,9 @@ class TaskStatRepository
             'total_tasks'     => $stats['total'],
             'completed_tasks' => $stats['completed'],
             'pending_tasks'   => $stats['pending'],
-            'pending_overdue_tasks'   => $stats['pending_overdue'],
+            // 'pending_overdue_tasks'   => $stats['pending_overdue'],
             'overdue_tasks'   => $stats['overdue'],
-            'completed_overdue_tasks'   => $stats['completed_overdue'],
+            // 'completed_overdue_tasks'   => $stats['completed_overdue'],
             'latest_tasks'    => $stats['latest'],
         ];
     }
@@ -149,8 +149,8 @@ class TaskStatRepository
             'completed' => 0,
             'pending'   => 0,
             'overdue'   => 0,
-            'pending_overdue' => 0,
-            'completed_overdue' => 0,
+            // 'pending_overdue' => 0,
+            // 'completed_overdue' => 0,
             'latest'    => [],
         ];
     }
