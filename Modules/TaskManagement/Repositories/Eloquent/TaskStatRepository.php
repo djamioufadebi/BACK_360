@@ -107,8 +107,7 @@ class TaskStatRepository
     //    $pending_overdue   = $baseQuery->clone()->where('status', 'pending')->where('due_on', '<', now())->count();
 
         $overdue   = $baseQuery->clone()
-            ->where('is_completed', false)
-            ->whereNotNull('due_on')
+            // ->where('is_completed', false)
             ->where('due_on', '<', now())
             ->count();
 
