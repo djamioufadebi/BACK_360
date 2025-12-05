@@ -14,7 +14,6 @@ return new class extends Migration
     public function up()
     {
         Schema::table('task_plannings', function (Blueprint $table) {
-            $table->dropIndex(['deleted_at']);
             // Supprime la colonne deleted_at
             $table->dropSoftDeletes();
         });
