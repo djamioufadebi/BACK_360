@@ -283,45 +283,75 @@ class TaskRepository implements TaskRepositoryInterface
 
         return TaskPlanningResource::collection($plannings);
     }
-    
+
 
     public function myDepartmentPlannings(Request $request): AnonymousResourceCollection
     {
         $user = Auth::user()->loadMissing('target');
 
         if (!$user->hasPermissionTo('view_entity_plannings')) {
-            throw new BusinessRuleException('Vous n\'avez pas la permission de voir les plannings d\'entité.');
+            $employee = $user->target()->withTrashed()->first();
+
+            $employeeId = $employee->id;
+
+            $plannings = TaskPlanning::query()
+                ->whereHas('sections.tasks.assignees', function ($q) use ($employeeId) {
+                    $q->where('employee_id', $employeeId);
+                })
+                ->with([
+                    'owner',
+                    'creator',
+                    'editor',
+                    'department',
+                    'sections' => fn($q) => $q->withCount('tasks'),
+                    'sections.tasks' => function ($taskQuery) use ($employeeId) {
+                        $taskQuery->whereHas('assignees', fn($q) => $q->where('employee_id', $employeeId))
+                            ->with([
+                                'assignees.user',
+                                'parent',
+                                'subtasks',
+                                'comments',
+                                'blockingTasks',
+                                'blockedTasks',
+                                'taskTags'
+                            ])
+                            ->orderBy('due_on', 'desc');
+                    },
+                ])
+                ->orderBy('updated_at', 'desc')
+                ->get();
+         } else {
+
+            $employee = $user->target;
+
+            if (!$employee?->department_id) {
+                throw new BusinessRuleException('Vous n\'avez pas le département.');
+            }
+
+            $allowedDepartmentIds = $this->getDepartmentTreeIds($employee->department_id);
+
+            $plannings = TaskPlanning::with([
+                'owner',
+                'creator',
+                'editor',
+                'department',
+                'sections.tasks' => fn($q) => $q
+                    ->whereHas('assignees', fn($sub) => $sub->whereIn('employees.department_id', $allowedDepartmentIds))
+                    ->with(['assignees.user', 'parent', 'subtasks', 'comments'])
+                    ->orderBy('due_on', 'desc'),
+                'sections' => fn($q) => $q->withCount('tasks')
+            ])
+                ->where(function ($q) use ($allowedDepartmentIds) {
+                    $q->whereIn('department_id', $allowedDepartmentIds)
+                        ->orWhereHas(
+                            'sections.tasks.assignees',
+                            fn($sub) =>
+                            $sub->whereIn('employees.department_id', $allowedDepartmentIds)
+                        );
+                })
+                ->orderBy('created_at', 'desc')
+                ->get();
         }
-
-        $employee = $user->target;
-
-        if (!$employee?->department_id) {
-            throw new BusinessRuleException('Vous n\'avez pas le département.');
-        }
-
-        $allowedDepartmentIds = $this->getDepartmentTreeIds($employee->department_id);
-
-        $plannings = TaskPlanning::with([
-            'owner',
-            'creator',
-            'editor',
-            'department',
-            'sections.tasks' => fn($q) => $q
-                ->whereHas('assignees', fn($sub) => $sub->whereIn('employees.department_id', $allowedDepartmentIds))
-                ->with(['assignees.user', 'parent', 'subtasks', 'comments'])
-                ->orderBy('due_on', 'desc'),
-            'sections' => fn($q) => $q->withCount('tasks')
-        ])
-            ->where(function ($q) use ($allowedDepartmentIds) {
-                $q->whereIn('department_id', $allowedDepartmentIds)
-                    ->orWhereHas(
-                        'sections.tasks.assignees',
-                        fn($sub) =>
-                        $sub->whereIn('employees.department_id', $allowedDepartmentIds)
-                    );
-            })
-            ->orderBy('created_at', 'desc')
-            ->get();
 
         return TaskPlanningResource::collection($plannings);
     }
