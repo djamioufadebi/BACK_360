@@ -245,8 +245,6 @@ class TaskRepository implements TaskRepositoryInterface
     }
 
     // Tâches assignées par plannings à l'utilisateur connecté
-
-
     public function myTasksAssignedByPlannings(Request $request): AnonymousResourceCollection
     {
         $user = Auth::user();
@@ -340,7 +338,6 @@ class TaskRepository implements TaskRepositoryInterface
 
         return array_unique($ids);
     }
-
 
     // Définir tous les statuts possibles pour les tâches
     protected array $allTaskStatuses = ['assigned', 'pending', 'in_progress', 'completed', 'overdue', 'archived', 'cancelled'];
@@ -512,4 +509,5 @@ class TaskRepository implements TaskRepositoryInterface
 
         return $response;
     }
+    
 }
