@@ -2,6 +2,7 @@
 
 namespace Modules\TaskManagement\Repositories\Eloquent;
 
+use App\Models\User;
 use Illuminate\Support\Facades\DB;
 use Modules\TaskManagement\Entities\Task;
 use Modules\HRManagement\Entities\Employee;
@@ -14,7 +15,7 @@ class TaskStatRepository
     {
         $limit = (int) ($options['limit'] ?? config('dashboard.latest_limit', 10));
 
-        // 1. Récupération de l'employé lié à l'utilisateur
+        // Récupération de l'employé lié à l'utilisateur
         $employee = $user->target()->withTrashed()->first();
         if (!$employee) {
             return $this->zeroStats($limit);
@@ -23,20 +24,19 @@ class TaskStatRepository
         $employeeId = $employee->id;
         $departmentId = $employee->department_id;
 
-        // 2. Récupération de tous les départements fils (même logique que dans all())
+        // Récupération de tous les départements fils 
         $departmentIds = $this->getDepartmentTreeIds($departmentId);
 
-        // 3. Récupération de tous les employés de ces départements
+        // Récupération de tous les employés de ces départements
         $employeeIds = Employee::whereIn('department_id', $departmentIds)->pluck('id')->toArray();
+
+        //les user_ids de ces employees
+        $userIds = User::whereIn('target_id', $employeeIds)->pluck('id')->toArray();
 
         // Permission : voir tout l'entité ?
         $canViewEntity = $user->hasPermissionTo('view_entity_plannings');
 
-        /**
-         * ===========================================================
-         *                  1) STATS PERSONNELLES
-         * ===========================================================
-         */
+       // Stats des tâches personnelles
         $personalTasks = Task::query()
             ->whereHas('assignees', function ($q) use ($employeeId) {
                 $q->where('employee_id', $employeeId);
@@ -45,24 +45,22 @@ class TaskStatRepository
         $personalStats = $this->simpleStats($personalTasks, $limit);
 
 
-        /**
-         * ===========================================================
-         *          2) STATS DU DÉPARTEMENT (si permission)
-         * ===========================================================
-         */
+        // Stats des tâches du département (si permission est disponible)
         if ($canViewEntity) {
 
             // Tâches de tous les employés du département
-            $departmentTasks = Task::query()
+            $departmentTasks = Task::query()->with(['section.planning'])
                 ->whereHas('assignees', function ($q) use ($employeeIds) {
                     $q->whereIn('employee_id', $employeeIds);
+                })
+                // Filtre sur les tâches créées par les employés du département et des départements fils
+                ->whereHas('section.planning', function ($q) use ($userIds) {
+                    $q->whereIn('created_by', $userIds);
                 });
 
             $departmentStats = $this->simpleStats($departmentTasks, $limit);
 
-            /**
-             * Global = tâches perso + tâches département
-             */
+            // Stats globales = tâches perso + tâches département
             $globalTasks = Task::query()
                 ->where(function ($q) use ($employeeId, $employeeIds) {
                     $q->whereHas('assignees', function ($q2) use ($employeeId) {
@@ -83,12 +81,6 @@ class TaskStatRepository
             $globalStats = $this->simpleStats($personalTasks, $limit);
         }
 
-
-        /**
-         * ===========================================================
-         *                  FORMAT DE RETOUR
-         * ===========================================================
-         */
         return [
             'view_entity' => $canViewEntity,
 
