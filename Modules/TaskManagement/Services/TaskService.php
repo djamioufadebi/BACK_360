@@ -120,7 +120,7 @@ class TaskService
     public function insertAll(array $data)
     {
         return DB::transaction(function () use ($data) {
-            // ✅ 1. Calcul du poids total de toutes les tâches du planning
+            // Calcul du poids total de toutes les tâches du planning
             $totalWeight = 0;
             foreach ($data['sections'] as $sectionData) {
                 if (isset($sectionData['tasks']) && is_array($sectionData['tasks'])) {
@@ -134,10 +134,10 @@ class TaskService
                 }
             }
 
-            // ✅ 3. Création du planning
+            // Création du planning
             $planning = $this->taskPlanningService->createPlanning($data['planning']);
 
-            // ✅ 4. Création des sections et tâches
+            // Création des sections et tâches
             foreach ($data['sections'] as $sectionData) {
                 $section = $this->sectionService->createSection($planning, $sectionData);
 
@@ -172,7 +172,7 @@ class TaskService
     {
         return DB::transaction(function () use ($data, $planning) {
 
-            // ✅ 1. Calcul du poids total de toutes les tâches du planning
+            // Calcul du poids total de toutes les tâches du planning
             $totalWeight = 0;
             foreach ($data['sections'] as $sectionData) {
                 if (isset($sectionData['tasks']) && is_array($sectionData['tasks'])) {
@@ -186,10 +186,10 @@ class TaskService
                 }
             }
 
-            // ✅ 3. Mise à jour du planning
+            // Mise à jour du planning
             $planning = $this->taskPlanningService->updatePlanning($planning, $data['planning']);
 
-            // ✅ 4. Mise à jour des sections et tâches
+            // Mise à jour des sections et tâches
             foreach ($data['sections'] as $sectionData) {
                 $section = $this->sectionService->updateSection($planning, $sectionData['id'], $sectionData);
 
