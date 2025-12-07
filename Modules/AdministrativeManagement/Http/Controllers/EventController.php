@@ -5,7 +5,6 @@ namespace Modules\AdministrativeManagement\Http\Controllers;
 use Illuminate\Http\Request;
 use Illuminate\Routing\Controller;
 use Illuminate\Support\Facades\Log;
-use Illuminate\Contracts\Support\Renderable;
 use Symfony\Component\HttpFoundation\Response;
 use Modules\AdministrativeManagement\Entities\Event;
 use Modules\AdministrativeManagement\Entities\EventReport;
@@ -94,7 +93,7 @@ class EventController extends Controller
     public function index(Request $request)
     {
         $events = $this->service->getAllEvents($request);
-        return successResponse('Liste des événements', EventResource::collection($events));
+        return successResponse('Liste des événements', $events);
     }
 
     /**

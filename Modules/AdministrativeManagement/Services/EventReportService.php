@@ -132,8 +132,75 @@ class EventReportService
         return DB::transaction(function () use ($event, $report, $data) {
             $data['event_type'] = $event->type;
 
+            if (isset($data['attendance_sheet']) || isset($data['extra_participants'])) {
+                $data['attendance_sheet'] = $this->processAttendanceData($data);
+                $data['extra_participants'] = []; 
+            }
+
             return $this->repository->update($report, $data);
         });
+    }
+
+    private function processAttendanceData(array $data): array
+    {
+        $attendance = [];
+
+        // Traitement de la liste principale
+        if (isset($data['attendance_sheet']) && !empty($data['attendance_sheet'])) {
+            foreach ($data['attendance_sheet'] as $particip) {
+                // Si c'est un UUID valide (Interne ou Contact existant)
+                if (isset($particip['uuid']) && $particip['uuid'] !== "" && !str_starts_with($particip['uuid'], 'ext-')) {
+                    $attendance[] = [
+                        'uuid'   => $particip['uuid'],
+                        'status' => $particip['status'] ?? '-',
+                    ];
+                } else {
+                    // Si pas d'UUID, c'est un externe ajouté manuellement dans la liste principale
+                    // On crée un Contact pour lui
+                    $contact = Contact::create([
+                        'full_name'    => $particip['name'] ?? '—',
+                        'type'         => "partner",
+                        'organization' => $particip['entreprise'] ?? null,
+                        'phone'        => $particip['phone'] ?? null,
+                        'email'        => $particip['email'] ?? null,
+                        'type_client'  => "partner",
+                        'created_by'   => auth()->id(),
+                    ]);
+                    
+                    $attendance[] = [
+                        'uuid'   => $contact->uuid,
+                        'status' => $particip['status'] ?? '-',
+                    ];
+                }
+            }
+        }
+
+        // Traitement des "Nouveaux participants" (extra_participants)
+        // Ils sont fusionnés dans la liste de présence principale en tant que Contacts
+        if (isset($data['extra_participants']) && !empty($data['extra_participants'])) {
+            foreach ($data['extra_participants'] as $participant) {
+                // On évite les doublons si le frontend renvoie aussi l'UUID
+                if (!isset($participant['uuid']) || empty($participant['uuid'])) {
+                    $contact = Contact::create([
+                        'full_name'    => $participant['nom'],
+                        'type'         => "partner",
+                        'function'     => $participant['fonction'] ?? null,
+                        'organization' => $participant['enterprise'] ?? null, // Attention à la clé 'enterprise' vs 'entreprise'
+                        'phone'        => $participant['phone'] ?? null,
+                        'email'        => $participant['email'] ?? null,
+                        'type_client'  => "partner",
+                        'created_by'   => auth()->id(),
+                    ]);
+                    
+                    $attendance[] = [
+                        'uuid'   => $contact->uuid,
+                        'status' => $participant['status'] ?? 'present',
+                    ];
+                }
+            }
+        }
+
+        return $attendance;
     }
 
     /**
@@ -233,7 +300,6 @@ class EventReportService
         // Horaire effectif (commun)
         $actualSchedule = $report->actual_schedule ?: $event->event_schedule;
 
-        // Présence (commun)
         $attendance = is_array($report->attendance_sheet)
             ? $report->attendance_sheet
             : json_decode($report->attendance_sheet ?? '[]', true);
@@ -243,11 +309,20 @@ class EventReportService
             foreach ($attendance as $participant) {
                 $uuid = $participant['uuid'] ?? null;
                 $status = $participant['status'] ?? null;
-
+                
+                // CAS 1 : C'est un externe sans UUID (Animateur/Participant externe ajouté manuellement)
                 if (!$uuid) {
-                    continue; // Skip si pas d'UUID
+                    $formattedAttendance[] = [
+                        'name'    => $participant['name'] ?? '—',
+                        'email'   => $participant['email'] ?? '—',
+                        'company' => 'Externe', // Ou une autre valeur par défaut
+                        'type'    => 'Externe',
+                        'status'  => ucfirst($status ?? '—'),
+                    ];
+                    continue; // On passe au suivant
                 }
 
+                // CAS 2 : C'est un interne ou un contact avec UUID
                 // Trouver la personne (Employé ou Contact)
                 $p = Employee::where('uuid', $uuid)->first()
                     ?? Contact::where('uuid', $uuid)->first();
@@ -255,10 +330,8 @@ class EventReportService
                 if ($p) {
                     $companyName = '—';
                     if ($p instanceof Employee) {
-                        // Pour un employé, vous pouvez mettre 'Interne' ou le nom de votre entreprise
                         $companyName = 'Interne';
                     } elseif ($p instanceof Contact) {
-                        // Pour un contact, on cherche sa compagnie ou organisation
                         $companyName = $p->company?->name ?? ($p?->organization ?? '—');
                     }
 

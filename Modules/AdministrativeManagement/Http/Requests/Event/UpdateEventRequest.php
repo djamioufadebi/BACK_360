@@ -92,6 +92,10 @@ class UpdateEventRequest extends FormRequest
             'organization' => ['nullable', 'string', 'RequiredIf:type,conference_communication'],
 
             'feedback_link' => ['nullable', 'string'],
+            'external_moderator' => ['nullable', 'array'],
+            'external_participants' => ['nullable', 'array'],
+            'external_trainer' => ['nullable', 'array'],
+            'agenda_items' => ['nullable', 'array'],
 
 
         ];
