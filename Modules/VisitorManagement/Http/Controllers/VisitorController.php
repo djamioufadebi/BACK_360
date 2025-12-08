@@ -3,14 +3,14 @@
 namespace Modules\VisitorManagement\Http\Controllers;
 
 use Illuminate\Http\Request;
-use Illuminate\Routing\Controller;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Routing\Controller;
 use Modules\VisitorManagement\Entities\Visitor;
 use Modules\VisitorManagement\Services\VisitorService;
+use Modules\VisitorManagement\Http\Requests\UpdateVisitorRequest;
 use Modules\VisitorManagement\Transformers\Visit\VisitorResource;
 use Modules\VisitorManagement\Http\Requests\StoreMultipleVisitorRequest;
 use Modules\VisitorManagement\Http\Requests\Visitor\StoreVisitorRequest;
-use Modules\VisitorManagement\Http\Requests\Visitor\UpdateVisitorRequest;
 
 
 class VisitorController extends Controller

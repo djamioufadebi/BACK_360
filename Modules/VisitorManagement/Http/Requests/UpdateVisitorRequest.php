@@ -1,17 +1,17 @@
 <?php
 
-namespace Modules\VisitorManagement\Http\Requests\Visitor;
+namespace Modules\VisitorManagement\Http\Requests;
 
 use Illuminate\Foundation\Http\FormRequest;
 
-class UpdatevisitorRequest extends FormRequest
+class UpdateVisitorRequest extends FormRequest
 {
     public function authorize(): bool
     {
         return true;
     }
 
-    public function rules(): array
+     public function rules(): array
     {
         $visitor = $this->route('visitor');
         $ignore_id = $visitor ? $visitor->id : null;
