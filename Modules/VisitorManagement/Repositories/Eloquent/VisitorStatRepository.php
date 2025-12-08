@@ -49,44 +49,48 @@ class VisitorStatRepository
         $canViewAllVisits = $user->hasPermissionTo('view_all_visits');
 
         if  ($canViewAllVisits) {
-            $visits = Visit::with('visitor', 'employeeVisited', 'badge', 'creator', 'editor');
+            $visits = Visit::with('visitors', 'employeeVisited', 'badge', 'creator', 'editor');
         } 
         elseif ($canViewEntityVisits) {
-            $visits = Visit::with('visitor', 'employeeVisited', 'badge', 'creator', 'editor')->whereIn('employee_visited_id', $employeeIds);
+            $visits = Visit::with('visitors', 'employeeVisited', 'badge', 'creator', 'editor')->whereIn('employee_visited_id', $employeeIds);
         }
         else {
-            $visits = Visit::with('visitor', 'employeeVisited', 'badge', 'creator', 'editor')->where('created_by', $user->id);
+            $visits = Visit::with('visitors', 'badge', 'creator', 'editor')->where('created_by', $user->id);
         }
+
+        //il faut récupérer quelques champs de la table visit pas besoin de toutes les colonnes et toutes les relations " 'purpose', 'notes',
+        //'checkin_time', 'checkout_time', 'status',"
+        $latestVisits = $visits->latest()->take($limit)->select('purpose', 'notes', 'checkin_time', 'checkout_time', 'status')->get();
 
         return [
             'visits_count' => $visits->count(),
-            'latest' => $visits->latest()->take($limit)->get(),
+            'latest' => $latestVisits,
             'badges_count' => $this->getBadgeStats(),
             'visitors_count' => $this->getVisitorCount(),
-            'zones_count' => $this->getVisitCount(),
+            'zones_count' => $this->getZoneCount(),
         ];
     }
 
     public function getBadgeStats()
     {
         //compter le nombre de badges par status
-        $badges = Badge::all()->groupBy('status')->count();
-        return [
-            'badges' => $badges,
-        ];
+        $badges = Badge::groupBy('status')->count();
+        return $badges;
     }
 
     //le nombre de visitors par status
     public function getVisitorCount()
     {
         //count le nombre de visitors par status
-        return Visitor::all()->groupBy('status')->count();
+        $visitors = Visitor::groupBy('status')->count();
+        return $visitors;
     }
 
     //le nombre de zones par status
-    public function getVisitCount()
+    public function getZoneCount()
     {
-        //count le nombre de zones par status
-        return AccessZone::all()->groupBy('status')->count();
+        //count le nombre de zones par status et "is_active"
+        $zones = AccessZone::groupBy('status')->count();
+        return $zones;
     }
 }
