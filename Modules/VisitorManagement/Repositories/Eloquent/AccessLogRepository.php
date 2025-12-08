@@ -4,6 +4,7 @@ namespace Modules\VisitorManagement\Repositories\Eloquent;
 
 use Illuminate\Http\Request;
 use App\Traits\DynamicQueryTrait;
+use Illuminate\Support\Facades\DB;
 use Modules\VisitorManagement\Entities\AccessLog;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Modules\VisitorManagement\Transformers\AccessLogResource;
@@ -87,6 +88,8 @@ class AccessLogRepository implements AccessLogInterface
         }
         return $access_log;
     }
+
+
 
 
 }

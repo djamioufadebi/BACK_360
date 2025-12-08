@@ -10,10 +10,11 @@ use Modules\VisitorManagement\Entities\Badge;
 use Modules\VisitorManagement\Entities\Visit;
 use Modules\VisitorManagement\Entities\AccessLog;
 use Modules\VisitorManagement\Entities\AccessZone;
+use Modules\VisitorManagement\Enums\AccessLogType;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Modules\VisitorManagement\Repositories\Eloquent\VisitRepository;
 
-class VisitService 
+class VisitService
 {
     public function __construct(protected VisitRepository $visit_repository) {}
 
@@ -55,24 +56,42 @@ class VisitService
     }
 
 
-    public function checkIn(Visit $visit): Visit
+    public function checkIn(array $data): Visit
     {
 
-        $visit->update([
-            'status' => 'checked_in',
-            'checkin_time' => now(),
-        ]);
+        return DB::transaction(function () use ($data) {
 
-        return $visit;
+            $visit = $this->visit_repository->findById($data['visit_id']);
+            $visit->update([
+                'status' => 'checked_in',
+                'checkin_time' => now(),
+            ]);
+
+            $action_type = AccessLogType::entry;
+
+            //enregistrer le log d'acces
+            $this->logAccess($visit, $data, $action_type);
+
+            return $visit;
+        });
     }
 
-    public function checkOut(Visit $visit): Visit
+    public function checkOut(array $data): Visit
     {
-        $visit->update([
-            'status' => 'checked_out',
-            'checkout_time' => now(),
-        ]);
-        return $visit;  
+        return DB::transaction(function () use ($data) {
+            $visit = $this->visit_repository->findById($data['visit_id']);
+            $visit->update([
+                'status' => 'checked_out',
+                'checkout_time' => now()
+            ]);
+
+            $action_type = AccessLogType::exit;
+
+            //enregistrer le log d'acces
+            $this->logAccess($visit, $data, $action_type);
+
+            return $visit;
+        });
     }
 
     public function issueBadge(Visit $visit): Badge
@@ -102,7 +121,7 @@ class VisitService
      * Enregistre le passage d'un visiteur dans une zone d'accès.
      *
      */
-    public function logAccess(Visit $visit, array $data): AccessLog
+    public function logAccess(Visit $visit, array $data, string $action_type): AccessLog
     {
         $zone = $this->getAccessZoneById($data['zone_id']);
 
@@ -110,7 +129,8 @@ class VisitService
             'visit_id' => $visit->id,
             'zone_id' => $zone->id,
             'accessed_at' => now(),
-            'authorized_by' => auth()->id(), 
+            'authorized_by' => auth()->id(),
+            'action_type' => $action_type,
         ]);
         return $log;
     }
@@ -119,5 +139,4 @@ class VisitService
     {
         return $this->visit_repository->export($request);
     }
-
 }

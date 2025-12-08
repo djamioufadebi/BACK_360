@@ -9,6 +9,7 @@ use Modules\VisitorManagement\Entities\Visit;
 use Modules\VisitorManagement\Services\VisitService;
 use Modules\VisitorManagement\Transformers\Visit\VisitResource;
 use Modules\VisitorManagement\Http\Requests\StoreAccessLogRequest;
+use Modules\VisitorManagement\Http\Requests\UpdateAccessLogRequest;
 use Modules\VisitorManagement\Http\Requests\Visit\StoreVisitRequest;
 use Modules\VisitorManagement\Http\Requests\Visit\UpdatevisitRequest;
 
@@ -103,10 +104,11 @@ class VisitController extends Controller
      * @urlParam visit Visit required Instance de la visite.
      * @response 200 { "success": true, "message": "Visite check-in effectuée" }
      */
-    public function checkIn(Visit $visit, StoreAccessLogRequest $request)
+    public function checkIn(StoreAccessLogRequest $request)
     {
-        $this->visit_service->checkIn($visit, $request->validated());
-        return successResponse('La Visite a été check-in avec succès');
+        $this->visit_service->checkIn($request->validated());
+        $visit = $this->visit_service->findVisitById($request->validated()['visit_id']);
+        return successResponse('Le check-in a été effectué avec succès', new VisitResource($visit));
     }
 
     /**@group Visit Management
@@ -115,10 +117,11 @@ class VisitController extends Controller
      * @urlParam visit Visit required Instance de la visite.
      * @response 200 { "success": true, "message": "Visite check-out effectuée" }
      */
-    public function checkOut(Visit $visit)
+    public function checkOut(UpdateAccessLogRequest $request)
     {
-        $this->visit_service->checkOut($visit);
-        return successResponse('La Visite a été check-out avec succès');
+        $this->visit_service->checkOut($request->validated());
+        $visit = $this->visit_service->findVisitById($request->validated()['visit_id']);
+        return successResponse('Le check-out a été effectué avec succès', new VisitResource($visit));
     }
 
     /**

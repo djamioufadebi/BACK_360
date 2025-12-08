@@ -11,7 +11,7 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 
 class AccessLog extends Model
 {
-    use HasUuid, HasFactory, TrackUser, SoftDeletes;
+    use HasUuid, HasFactory, TrackUser;
 
     protected $fillable = [
         'visit_id', 'zone_id', 'action_type', 'access_method', 'accessed_at',

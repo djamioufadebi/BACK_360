@@ -41,9 +41,9 @@ Route::prefix('v1')->middleware('auth:api')->group(function () {
     
     Route::prefix('visits/visit')->group(function () {
         //route pour check-in
-        Route::post('/check-in', [VisitController::class, 'checkIn']);
+        Route::post('/check-in', [AccessLogController::class, 'checkIn']);
         //route pour check-out
-        Route::post('/check-out', [VisitController::class, 'checkOut']);
+        Route::post('/check-out', [AccessLogController::class, 'checkOut']);
         //route pour issue-badge
         Route::post('/issue-badge', [VisitController::class, 'issueBadge']);
         //route pour log-access
@@ -54,6 +54,9 @@ Route::prefix('v1')->middleware('auth:api')->group(function () {
     });
 
     Route::prefix('access_zones/access_zone')->group(function () {
+
+        Route::post('/check-in', [AccessLogController::class, 'checkIn']);
+        Route::post('/check-out', [AccessLogController::class, 'checkOut']);
         //route pour disable
         Route::put('/disable', [AccessZoneController::class, 'disable']);
         //route pour report

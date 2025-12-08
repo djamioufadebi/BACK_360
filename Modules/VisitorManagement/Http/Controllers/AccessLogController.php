@@ -8,6 +8,7 @@ use Illuminate\Contracts\Support\Renderable;
 use Modules\VisitorManagement\Entities\AccessLog;
 use Modules\VisitorManagement\Services\AccessLogService;
 use Modules\VisitorManagement\Transformers\AccessLogResource;
+use Modules\VisitorManagement\Transformers\AccessLogListResource;
 use Modules\VisitorManagement\Http\Requests\StoreAccessLogRequest;
 use Modules\VisitorManagement\Http\Requests\UpdateAccessLogRequest;
 
@@ -85,4 +86,34 @@ class AccessLogController extends Controller
         $this->accessLog_service->delete($accessLog);
         return successResponse('Log d\'accès supprimé');
     }
+
+    
+    /**@group Visit Management
+     * @authenticated
+     * Check-in d'une visite
+     * @urlParam visit Visit required Instance de la visite.
+     * @response 200 { "success": true, "message": "Visite check-in effectuée" }
+     */
+    public function checkIn(StoreAccessLogRequest $request)
+    {
+        $accessLog = $this->accessLog_service->checkIn($request->validated());
+        $accessLog->loadMissing( ['visit', 'zone', 'authorizedBy', 'creator', 'editor']);
+        return successResponse('Le check-in a été effectué avec succès', new AccessLogListResource($accessLog));
+    }
+
+    /**@group Visit Management
+     * @authenticated
+     * Check-out d'une visite
+     * @urlParam visit Visit required Instance de la visite.
+     * @response 200 { "success": true, "message": "Visite check-out effectuée" }
+     */
+    public function checkOut(UpdateAccessLogRequest $request)
+    {
+        $accessLog = $this->accessLog_service->checkOut($request->validated());
+        $accessLog->loadMissing( ['visit', 'zone', 'authorizedBy', 'creator', 'editor']);
+        return successResponse('Le check-out a été effectué avec succès', new AccessLogListResource($accessLog));
+    }
+
+
+
 }
