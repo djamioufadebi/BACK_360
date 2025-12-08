@@ -2,6 +2,7 @@
 
 namespace Modules\VisitorManagement\Repositories\Eloquent;
 
+use App\Exceptions\BusinessRuleException;
 use Illuminate\Http\Request;
 use App\Traits\DynamicQueryTrait;
 use Illuminate\Database\Eloquent\Collection;
@@ -77,6 +78,11 @@ class VisitorRepository implements VisitorInterface
 
     public function delete(Visitor $visitor): bool
     {
+        //verifier si le visiteur a des visites
+        if ($visitor->visits()->count() > 0) {
+            throw new BusinessRuleException('Le visiteur a des visites');
+        }
+
         return $visitor->delete();
     }
 }
