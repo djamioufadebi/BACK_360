@@ -43,7 +43,9 @@ class EventReportRepository implements EventReportInterface
 
     public function findReportByUuid(string $uuid): EventReport
     {
-        $report = EventReport::where('uuid', $uuid)->first();
+        $report = EventReport::where('uuid', $uuid)
+            ->with(['event', 'creator', 'validator']) 
+            ->first();
         if (!$report) {
             throw new ModelNotFoundException('Rapport non trouvé.');
         }
@@ -66,12 +68,11 @@ class EventReportRepository implements EventReportInterface
     {
         return DB::transaction(function () use ($data) {
             $report = EventReport::create($data);
+            
             if (isset($data['document_path']) && $data['document_path']) {
                $this->document_service->createDocument($report, $data['document_path'], 'event_reports_attachments');
             }
-            // if (isset($data['attendance_sheet']) && $data['attendance_sheet']) {
-            //    $this->document_service->createDocument($report, $data['attendance_sheet'], 'event_reports_attachments');
-            // }
+            
             return $report->fresh(['document']);
         });
     }
@@ -80,11 +81,9 @@ class EventReportRepository implements EventReportInterface
     {
         return DB::transaction(function () use ($report, $data) {
             $report->update($data);
-            //attendance_sheet et document_path
-            $existingDocument = $report->document()->first();
-            $existingAttendanceSheet = $report->attendance_sheet()->first();
             
-            // Handle document update/delete
+            $existingDocument = $report->document()->first();
+            
             if (isset($data['document_path']) && $data['document_path']) {
                 $this->document_service->updateDocument(
                     $existingDocument,
@@ -92,21 +91,12 @@ class EventReportRepository implements EventReportInterface
                     $data['document_path'],
                     'event_reports_attachments'
                 );
-            } elseif ($existingDocument) {
-                $this->document_service->deleteDocument($existingDocument, 'event_reports_attachments');
+            } elseif (isset($data['document_path']) && $data['document_path'] === null && $existingDocument) {
+                // Si on envoie null explicitement, on supprime 
+                // $this->document_service->deleteDocument($existingDocument, 'event_reports_attachments');
             }
             
-            // Handle attendance sheet update/delete
-            if (isset($data['attendance_sheet']) && $data['attendance_sheet']) {
-                $this->document_service->updateDocument(
-                    $existingAttendanceSheet,
-                    $report,
-                    $data['attendance_sheet'],
-                    'event_reports_attachments'
-                );
-            } elseif ($existingAttendanceSheet) {
-                $this->document_service->deleteDocument($existingAttendanceSheet, 'event_reports_attachments');
-            }
+
             return $report->fresh(['document']); 
         });
     }
@@ -114,10 +104,12 @@ class EventReportRepository implements EventReportInterface
     public function delete(EventReport $report): bool
     {
         return DB::transaction(function () use ($report) {
-            $report->delete();
+            // Suppression des documents liés
             if ($report->document()->first()) {
                 $this->document_service->deleteDocument($report->document()->first(), 'event_reports_attachments');
             }
+
+            $report->delete();
             return true;
         });
     }

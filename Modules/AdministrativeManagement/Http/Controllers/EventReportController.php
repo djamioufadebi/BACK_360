@@ -237,6 +237,8 @@ class EventReportController extends Controller
     public function update(UpdateEventReportRequest $request, Event $event, EventReport $report)
     {
         $updatedReport = $this->service->updateReport($event, $report, $request->validated());
+        Log::info($report);
+
         return successResponse('Rapport mis à jour avec succès', new EventReportResource($updatedReport));
     }
 

@@ -44,7 +44,6 @@ class StoreEventReportRequest extends FormRequest
             'feedback_summary' => 'nullable|string|max:1000',
             'tags' => 'nullable|array',
             'tags.*' => 'string',
-            'document_path' => 'nullable|file|mimes:pdf,doc,docx|max:10240',
             'participant_feedback' => 'nullable|array',
             'participant_feedback.*' => 'string',
             'minutes_details' => 'nullable|string',
@@ -88,10 +87,6 @@ class StoreEventReportRequest extends FormRequest
             'satisfaction_rating.between' => 'La note de satisfaction doit être entre 1 et 5.',
             'feedback_summary.max' => 'Le résumé de feedback ne doit pas dépasser 1000 caractères.',
             'tags.array' => 'Les tags doivent être un tableau.',
-            'document_path.file' => 'Le document doit être un fichier valide.',
-            'document_path.mimes' => 'Le document doit être un fichier PDF.',
-            'document_path.max' => 'Le document ne doit pas dépasser 10Mo.',
-            'attendance_sheet.file' => 'La feuille de présence doit être un fichier valide.',
             'attendance_sheet.mimes' => 'La feuille de présence doit être un fichier PDF ou Word.',
             'attendance_sheet.max' => 'La feuille de présence ne doit pas dépasser 10Mo.',
 

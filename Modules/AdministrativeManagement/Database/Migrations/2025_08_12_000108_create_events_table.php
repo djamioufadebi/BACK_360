@@ -67,16 +67,7 @@ return new class extends Migration
 
             //participant externe
             $table->json('external_participant')->nullable();
-
-            $table->json('course_materials')->nullable();
-
-            $table->integer('duration_hours')->nullable();
-            $table->json('speakers')->nullable();
-            $table->string('registration_link')->nullable();
-            $table->text('venue_details')->nullable();
-            $table->string('theme')->nullable();
-            $table->string('catering_provider')->nullable();
-            $table->json('custom_fields')->nullable();
+            
 
             $table->unsignedBigInteger('created_by')->nullable();
             $table->unsignedBigInteger('updated_by')->nullable();

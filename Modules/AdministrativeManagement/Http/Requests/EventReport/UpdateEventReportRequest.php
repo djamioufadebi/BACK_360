@@ -16,7 +16,6 @@ class UpdateEventReportRequest extends FormRequest
     protected function prepareForValidation()
     {
         if ($this->has('participants_uuid') && is_array($this->participants_uuid)) {
-            // On récupère les IDs des employés en fonction des UUIDs fournis
             $employees = Employee::whereIn('uuid', $this->participants_uuid)
                 ->pluck('id')
                 ->toArray();
@@ -39,12 +38,14 @@ class UpdateEventReportRequest extends FormRequest
             'participants_list.*' => 'nullable|exists:employees,id',
             'satisfaction_rating' => 'sometimes|nullable|integer|between:1,5',
             'feedback_summary' => 'sometimes|nullable|string|max:1000',
+            
             'follow_up_actions' => 'sometimes|nullable|array',
-            'follow_up_actions.*' => 'string',
+            'follow_up_actions.*.action' => 'nullable|string',
+            'follow_up_actions.*.assignee_uuid' => 'nullable|string',
+            'follow_up_actions.*.due_date' => 'nullable|string', 
+
             'tags' => 'sometimes|nullable|array',
             'tags.*' => 'string',
-            'document_path' => 'sometimes|nullable|file|mimes:pdf,doc,docx|max:10240',
-            'attendance_sheet' => 'sometimes|nullable|file|mimes:pdf,doc,docx|max:10240',
             'participant_feedback' => 'sometimes|nullable|array',
             'participant_feedback.*' => 'string',
             'minutes_details' => 'sometimes|nullable|string',
@@ -99,13 +100,12 @@ class UpdateEventReportRequest extends FormRequest
             'participants_list.*.exists' => 'Un ou plusieurs participants ne sont pas valides.',
             'satisfaction_rating.between' => 'La note de satisfaction doit être entre 1 et 5.',
             'feedback_summary.max' => 'Le résumé de feedback ne doit pas dépasser 1000 caractères.',
+            
             'follow_up_actions.array' => 'Les actions à suivre doivent être un tableau.',
-            'follow_up_actions.*.string' => 'Chaque action à suivre doit être une chaîne de caractères.',
+            'follow_up_actions.*.string' => 'Chaque action à suivre doit être une chaîne de caractères.', 
+
             'tags.array' => 'Les tags doivent être un tableau.',
             'tags.*.string' => 'Chaque tag doit être une chaîne de caractères.',
-            'document_path.file' => 'Le document doit être un fichier valide.',
-            'document_path.mimes' => 'Le document doit être un fichier PDF, DOC ou DOCX.',
-            'document_path.max' => 'Le document ne doit pas dépasser 10Mo.',
             'attendance_sheet.file' => 'La feuille de présence doit être un fichier valide.',
             'attendance_sheet.mimes' => 'La feuille de présence doit être un fichier PDF, DOC ou DOCX.',
             'attendance_sheet.max' => 'La feuille de présence ne doit pas dépasser 10Mo.',
