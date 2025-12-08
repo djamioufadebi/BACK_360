@@ -8,13 +8,30 @@ use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Modules\VisitorManagement\Transformers\AccessZoneResource;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Http\Request;
+use App\Traits\DynamicQueryTrait;
 
 class AccessZonesRepository implements AccessZoneInterface
 {
    
+    use DynamicQueryTrait;
     public function all(Request $request) : AnonymousResourceCollection
     {
-        $zones = AccessZone::with('accessLogs')->orderBy('created_at', 'desc')->get();
+        $query = AccessZone::with('accessLogs')
+            ->orderByDesc('created_at');
+
+        $searchable = [
+            'name', 
+            'description',
+            'allowed_hours', 
+            'status', 
+            'is_active', 
+            'created_at', 
+            'updated_at', 
+            'created_by', 
+            'updated_by'
+        ];
+        $query = $this->applyDynamicSearch($query, $request, $searchable);
+        $zones  = $this->applyDynamicPagination($query, $request, $searchable);
 
         return AccessZoneResource::collection($zones);
     }

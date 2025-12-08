@@ -2,25 +2,30 @@
 
 namespace Modules\VisitorManagement\Repositories\Eloquent;
 
+use Illuminate\Http\Request;
+use App\Traits\DynamicQueryTrait;
 use Modules\VisitorManagement\Entities\Badge;
 use Modules\VisitorManagement\Transformers\BadgeResource;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Modules\VisitorManagement\Repositories\Contracts\BadgeInterface;
-use Illuminate\Http\Request;
 
 
 class BadgeRepository implements BadgeInterface
 {
+    use DynamicQueryTrait;
     public function all(Request $request): AnonymousResourceCollection
     {
         $query = Badge::with('visit')
-            ->orderBy($request->input('sort', 'issued_at'), $request->input('order', 'desc'));
+            ->orderByDesc( 'created_at');
 
-        if ($request->has('search')) {
-            $query->where('badge_code', 'like', '%' . $request->search . '%');
-        }
+        $searchable = [
+            'badge_code', 'description', 'visit_id', 'issued_at', 'expired_at',
+            'status', 'is_active', 'created_by', 'updated_by'
+        ];
+        $query = $this->applyDynamicSearch($query, $request, $searchable);
+        $badges  = $this->applyDynamicPagination($query, $request, $searchable);
 
-        return BadgeResource::collection($query->paginate($request->input('per_page', 10)));
+        return BadgeResource::collection($badges);
     }
 
     public function findById(int $id): ?Badge
@@ -65,4 +70,5 @@ class BadgeRepository implements BadgeInterface
         }
         return $badge;
     }
+
 }

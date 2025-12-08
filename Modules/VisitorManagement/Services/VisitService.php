@@ -5,6 +5,7 @@ namespace Modules\VisitorManagement\Services;
 use Exception;
 use Illuminate\Support\Str;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Modules\VisitorManagement\Entities\Badge;
 use Modules\VisitorManagement\Entities\Visit;
 use Modules\VisitorManagement\Entities\AccessLog;
@@ -28,7 +29,19 @@ class VisitService
 
     public function createVisit(array $data): Visit
     {
-        return $this->visit_repository->create($data);
+        return DB::transaction(function () use ($data) {
+            $visit = $this->visit_repository->create($data);
+            //enregistrer plusieurs visites
+            if (isset($data['visitor_id']) && !empty($data['visitor_id'])) {
+                $this->addVisitors($visit, $data['visitor_id']);
+            }
+            return $visit;
+        });
+    }
+
+    public function addVisitors(Visit $visit, array $visitor_id)
+    {
+        $visit->visitors()->attach($visitor_id);
     }
 
     public function updateVisit(Visit $visit, array $data): Visit
@@ -99,7 +112,6 @@ class VisitService
             'accessed_at' => now(),
             'authorized_by' => auth()->id(), 
         ]);
-
         return $log;
     }
 

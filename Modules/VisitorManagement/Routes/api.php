@@ -7,6 +7,7 @@ use Modules\VisitorManagement\Http\Controllers\VisitController;
 use Modules\VisitorManagement\Http\Controllers\VisitorController;
 use Modules\VisitorManagement\Http\Controllers\AccessLogController;
 use Modules\VisitorManagement\Http\Controllers\AccessZoneController;
+use Modules\VisitorManagement\Http\Controllers\VisitorManagementController;
 
 /*
 |--------------------------------------------------------------------------
@@ -21,6 +22,12 @@ use Modules\VisitorManagement\Http\Controllers\AccessZoneController;
 
 Route::prefix('v1')->middleware('auth:api')->group(function () {
 
+    ///visits/stats
+    Route::get('/visits/stats', [VisitorManagementController::class, 'stats']);
+
+    Route::post('visitors/multiple', [VisitorController::class, 'storeMultiple']);
+
+
     Route::apiResource('visitors', VisitorController::class);
 
     Route::apiResource('visits', VisitController::class);
@@ -31,6 +38,7 @@ Route::prefix('v1')->middleware('auth:api')->group(function () {
 
     Route::apiResource('access_logs', AccessLogController::class);
 
+    
     Route::prefix('visits/visit')->group(function () {
         //route pour check-in
         Route::post('/check-in', [VisitController::class, 'checkIn']);

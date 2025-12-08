@@ -2,78 +2,37 @@
 
 namespace Modules\VisitorManagement\Http\Controllers;
 
-use Illuminate\Contracts\Support\Renderable;
 use Illuminate\Http\Request;
 use Illuminate\Routing\Controller;
+use Modules\VisitorManagement\Services\VisitorStatService;
 
 class VisitorManagementController extends Controller
 {
+    public function __construct(protected VisitorStatService $visitor_stat_service) {}
+    
     /**
-     * Display a listing of the resource.
-     * @return Renderable
+     * @group Visitor Management
+     * Stats des visites
+     *
+     * @authenticated
+     * @response 200 { "success": true, "message": "Stats des visites", "data": {...} }
      */
-    public function index()
+    public function stats(Request $request) 
     {
-        return view('visitormanagement::index');
+        $stats = $this->visitor_stat_service->getVisitorStats($request);
+        return response()->json($stats);
     }
 
     /**
-     * Show the form for creating a new resource.
-     * @return Renderable
+     * @group Visitor Management
+     * Latest des visites
+     *
+     * @authenticated
+     * @response 200 { "success": true, "message": "Stats des visites", "data": {...} }
      */
-    public function create()
+    public function latest(Request $request)
     {
-        return view('visitormanagement::create');
-    }
-
-    /**
-     * Store a newly created resource in storage.
-     * @param Request $request
-     * @return Renderable
-     */
-    public function store(Request $request)
-    {
-        //
-    }
-
-    /**
-     * Show the specified resource.
-     * @param int $id
-     * @return Renderable
-     */
-    public function show($id)
-    {
-        return view('visitormanagement::show');
-    }
-
-    /**
-     * Show the form for editing the specified resource.
-     * @param int $id
-     * @return Renderable
-     */
-    public function edit($id)
-    {
-        return view('visitormanagement::edit');
-    }
-
-    /**
-     * Update the specified resource in storage.
-     * @param Request $request
-     * @param int $id
-     * @return Renderable
-     */
-    public function update(Request $request, $id)
-    {
-        //
-    }
-
-    /**
-     * Remove the specified resource from storage.
-     * @param int $id
-     * @return Renderable
-     */
-    public function destroy($id)
-    {
-        //
+        $stats = $this->visitor_stat_service->getVisitorStats($request);
+        return response()->json($stats);
     }
 }

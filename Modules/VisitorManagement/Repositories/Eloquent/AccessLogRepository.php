@@ -3,6 +3,7 @@
 namespace Modules\VisitorManagement\Repositories\Eloquent;
 
 use Illuminate\Http\Request;
+use App\Traits\DynamicQueryTrait;
 use Modules\VisitorManagement\Entities\AccessLog;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Modules\VisitorManagement\Transformers\AccessLogResource;
@@ -11,6 +12,8 @@ use Modules\VisitorManagement\Repositories\Contracts\AccessLogInterface;
 
 class AccessLogRepository implements AccessLogInterface
 {
+    use DynamicQueryTrait;
+
     public function create(array $data): AccessLog
     {
         return AccessLog::create($data);
@@ -19,19 +22,24 @@ class AccessLogRepository implements AccessLogInterface
     public function all(Request $request): AnonymousResourceCollection
     {
         $query = AccessLog::with(['visit', 'zone'])
-            ->orderBy($request->input('sort', 'accessed_at'), $request->input('order', 'desc'));
+            ->orderByDesc('accessed_at');
 
-        if ($request->has('search')) {
-            $query->where(function ($q) use ($request) {
-                $q->whereHas('visit', function ($q) use ($request) {
-                    $q->where('purpose', 'like', '%' . $request->search . '%');
-                })->orWhereHas('zone', function ($q) use ($request) {
-                    $q->where('name', 'like', '%' . $request->search . '%');
-                });
-            });
-        }
+        $searchable = [
+            'visit_id', 
+            'zone_id', 
+            'access_method', 
+            'accessed_at', 
+            'authorized_by', 
+            'status', 
+            'created_at', 
+            'updated_at', 
+            'created_by', 
+            'updated_by'
+        ];
+        $query = $this->applyDynamicSearch($query, $request, $searchable);
+        $access_logs  = $this->applyDynamicPagination($query, $request, $searchable);
 
-        return AccessLogResource::collection($query->paginate($request->input('per_page', 10)));
+        return AccessLogResource::collection($access_logs);
     }
 
     public function findByUuid(string $uuid): ?AccessLog

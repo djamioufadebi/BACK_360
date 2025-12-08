@@ -14,7 +14,7 @@ class AccessLog extends Model
     use HasUuid, HasFactory, TrackUser, SoftDeletes;
 
     protected $fillable = [
-        'visit_id', 'zone_id', 'access_method', 'accessed_at',
+        'visit_id', 'zone_id', 'action_type', 'access_method', 'accessed_at',
         'authorized_by', 'status', 'created_by', 'updated_by'
     ];
 

@@ -18,7 +18,7 @@ class UpdateVisitRequest extends FormRequest
 
     protected function prepareForValidation()
     {
-        //On va faire visit_uuid 
+        //On va faire employee_visited_uuid 
         if ($this->has('employee_visited_uuid')) {
             // On récupère l'ID de l'employé en fonction de l'UUID fourni
             $employee_visited = Employee::where('uuid', $this->employee_visited_uuid)->first();
@@ -28,12 +28,12 @@ class UpdateVisitRequest extends FormRequest
             ]);
         }
 
-        if ($this->has('visitor_uuid')) {
+        if ($this->has('visitor_uuid') && is_array($this->visitor_uuid) ) {
             // On récupère l'ID du visiteur en fonction de l'UUID fourni
-            $visitor = Visitor::where('uuid', $this->visitor_uuid)->first();
+            $visitor = Visitor::whereIn('uuid', $this->visitor_uuid)->pluck('id')->toArray();
 
             $this->merge([
-                'visitor_id' => $visitor->id,
+                'visitor_id' => $visitor,
             ]);
         }
 
@@ -50,13 +50,14 @@ class UpdateVisitRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'visitor_id' => 'sometimes|required|exists:visitors,id',
-            'employee_visited_id' => 'sometimes|required|exists:employees,id',
-            'badge_id' => 'sometimes|required|exists:badges,id',
-            'purpose' => 'sometimes|required|string|max:255',
-            'notes' => 'sometimes|required|string',
-            'checkin_time' => 'sometimes|nullable|date',
-            'checkout_time' => 'sometimes|nullable|date|after_or_equal:checkin_time',
+            'visitor_id' => 'nullable|array',
+            'visitor_id.*' => 'nullable|exists:visitors,id',
+            'employee_visited_id' => 'nullable|exists:employees,id',
+            'badge_id' => 'nullable|exists:badges,id',
+            'purpose' => 'nullable|string|max:255',
+            'notes' => 'nullable|string',
+            'checkin_time' => 'nullable',
+            'checkout_time' => 'nullable|after_or_equal:checkin_time',
             'status' => 'nullable',
         ];
     }

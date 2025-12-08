@@ -3,6 +3,8 @@
 namespace Modules\VisitorManagement\Repositories\Eloquent;
 
 use Illuminate\Http\Request;
+use App\Traits\DynamicQueryTrait;
+use Illuminate\Database\Eloquent\Collection;
 use Modules\VisitorManagement\Entities\Visitor;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Modules\VisitorManagement\Transformers\Visit\VisitorResource;
@@ -10,19 +12,31 @@ use Modules\VisitorManagement\Repositories\Contracts\VisitorInterface;
 
 class VisitorRepository implements VisitorInterface
 {
+    use DynamicQueryTrait;
+
     public function all(Request $request): AnonymousResourceCollection
     {
         $query = Visitor::with('visits')
-            ->orderBy($request->input('sort', 'created_at'), $request->input('order', 'desc'));
+            ->orderByDesc('created_at');
+        $searchable = [
+            'full_name',
+            'email',
+            'phone',
+            'organization',
+            'status',
+            'identity_doc_type',
+            'identity_number',
+            'is_active',
+            'created_at',
+            'updated_at',
+            'created_by',
+            'updated_by',
+        ];
 
-        if ($request->has('search')) {
-            $query->where(function ($q) use ($request) {
-                $q->where('full_name', 'like', '%' . $request->search . '%')
-                  ->orWhere('email', 'like', '%' . $request->search . '%');
-            });
-        }
+        $query = $this->applyDynamicSearch($query, $request, $searchable);
+        $visitors  = $this->applyDynamicPagination($query, $request, $searchable);
 
-        return VisitorResource::collection($query->paginate($request->input('per_page', 10)));
+        return VisitorResource::collection($visitors);
     }
 
     public function findById(int $id): ?Visitor
@@ -39,6 +53,21 @@ class VisitorRepository implements VisitorInterface
     {
         return Visitor::create($data);
     }
+
+    public function createMultiple(array $data): Collection
+    {
+        $visitorsData = $data['visitors'] ?? [];
+
+        $createdVisitors = new Collection();
+
+        foreach ($visitorsData as $visitorData) {
+            $visitor = Visitor::create($visitorData);
+            $createdVisitors->push($visitor);
+        }
+
+        return $createdVisitors;
+    }
+
 
     public function update(Visitor $visitor, array $data): Visitor
     {

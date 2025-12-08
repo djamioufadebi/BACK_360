@@ -7,8 +7,10 @@ use App\Models\User;
 use App\Traits\HasUuid;
 use App\Traits\TrackUser;
 use Illuminate\Database\Eloquent\Model;
-use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\SoftDeletes;
+use Modules\VisitorManagement\Entities\Visit;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 
 
 class Visitor extends Model
@@ -37,14 +39,24 @@ class Visitor extends Model
         'is_active' => 'boolean',
     ];
 
-    public function visits()
-    {
-        return $this->hasMany(Visit::class, 'visitor_id');
-    }
+    // public function visits()
+    // {
+    //     return $this->hasMany(Visit::class, 'visitor_id');
+    // }
 
     public function creator()
     {
         return $this->belongsTo(User::class, 'created_by');
+    }
+
+    public function visits(): BelongsToMany
+    {
+        return $this->belongsToMany(
+            Visit::class,
+            'visit_visitor',
+            'visitor_id',
+            'visit_id'
+        )->withTimestamps();
     }
 
     public function editor()

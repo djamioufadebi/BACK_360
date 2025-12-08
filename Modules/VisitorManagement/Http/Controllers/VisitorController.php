@@ -4,9 +4,11 @@ namespace Modules\VisitorManagement\Http\Controllers;
 
 use Illuminate\Http\Request;
 use Illuminate\Routing\Controller;
+use Illuminate\Http\JsonResponse;
 use Modules\VisitorManagement\Entities\Visitor;
 use Modules\VisitorManagement\Services\VisitorService;
 use Modules\VisitorManagement\Transformers\Visit\VisitorResource;
+use Modules\VisitorManagement\Http\Requests\StoreMultipleVisitorRequest;
 use Modules\VisitorManagement\Http\Requests\Visitor\StoreVisitorRequest;
 use Modules\VisitorManagement\Http\Requests\Visitor\UpdateVisitorRequest;
 
@@ -48,6 +50,25 @@ class VisitorController extends Controller
     {
         $visitor = $this->visitor_service->createVisitor($request->validated());
         return successResponse('Visiteur créé', new VisitorResource($visitor));
+    }
+
+    /**
+     * @group Visitor Management
+     * Gestion des visiteurs
+     * Créer plusieurs visiteurs
+     * @authenticated
+     * @bodyParam full_name string required Nom complet. Exemple: "John Doe"
+     * @bodyParam email string required Email. Exemple: "john@example.com"
+     * @bodyParam phone string nullable Téléphone. Exemple: "123456789"
+     * @bodyParam organization string nullable Organisation. Exemple: "Organization"
+     * @bodyParam identity_doc_type string nullable Type de document d'identité. Exemple: "Type"
+     * @bodyParam identity_number string nullable Numéro de document d'identité. Exemple: "123456789"
+     * @response 201 { "success": true, "message": "Visiteur créé", "data": {...} }
+     */
+    public function storeMultiple(StoreMultipleVisitorRequest $request) : JsonResponse
+    {
+        $visitors = $this->visitor_service->createMultipleVisitors($request->validated());
+        return successResponse('Les Visiteurs ont été créés avec succès', VisitorResource::collection($visitors));
     }
 
     /**

@@ -308,6 +308,40 @@ class RolesAndPermissionsSeeder extends Seeder
 
             //gerer direction
             ['name' => 'manage_direction', 'label' => 'Gérer direction'],
+            
+            //gerer visiteurs
+            ['name' => 'manage_visitors', 'label' => 'Gérer visiteurs'],
+            //les permissions de visiteurs
+            ['name' => 'create_visitors', 'label' => 'Créer visiteurs'],
+            ['name' => 'edit_visitors', 'label' => 'Modifier visiteurs'],
+            ['name' => 'delete_visitors', 'label' => 'Supprimer visiteurs'],
+            ['name' => 'view_visitors', 'label' => 'Voir visiteurs'],
+            //les permissions de visites
+            ['name' => 'create_visits', 'label' => 'Créer visites'],
+            ['name' => 'edit_visits', 'label' => 'Modifier visites'],
+            ['name' => 'delete_visits', 'label' => 'Supprimer visites'],
+            ['name' => 'view_visits', 'label' => 'Voir visites'],
+            //view_entity_visits
+            ['name' => 'view_entity_visits', 'label' => 'Voir les visites de l\'entité'],
+            //voir toutes les visites
+            ['name' => 'view_all_visits', 'label' => 'Voir toutes les visites'],
+
+            //les permissions de badges
+            ['name' => 'create_badges', 'label' => 'Créer badges'],
+            ['name' => 'edit_badges', 'label' => 'Modifier badges'],
+            ['name' => 'delete_badges', 'label' => 'Supprimer badges'],
+            ['name' => 'view_badges', 'label' => 'Voir badges'],
+            //les permissions de zones d'acces
+            ['name' => 'create_access_zones', 'label' => 'Créer zones d\'acces'],
+            ['name' => 'edit_access_zones', 'label' => 'Modifier zones d\'acces'],
+            ['name' => 'delete_access_zones', 'label' => 'Supprimer zones d\'acces'],
+            ['name' => 'view_access_zones', 'label' => 'Voir zones d\'acces'],
+            //les permissions de logs d'acces
+            ['name' => 'create_access_logs', 'label' => 'Créer logs d\'acces'],
+            ['name' => 'edit_access_logs', 'label' => 'Modifier logs d\'acces'],
+            ['name' => 'delete_access_logs', 'label' => 'Supprimer logs d\'acces'],
+            ['name' => 'view_access_logs', 'label' => 'Voir logs d\'acces'],
+
         ];
 
         try {

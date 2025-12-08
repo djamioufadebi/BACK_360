@@ -3,6 +3,7 @@
 namespace Modules\VisitorManagement\Services;
 
 use Illuminate\Http\Request;
+use Illuminate\Database\Eloquent\Collection;
 use Modules\VisitorManagement\Entities\Visitor;
 use Modules\VisitorManagement\Repositories\Contracts\VisitorInterface;
 use Modules\VisitorManagement\Repositories\Eloquent\VisitorRepository;
@@ -23,7 +24,13 @@ class VisitorService
 
     public function createVisitor(array $data): Visitor
     {
+       
         return $this->visitor_repository->create($data);
+    }
+
+    public function createMultipleVisitors(array $data): Collection
+    {
+        return $this->visitor_repository->createMultiple($data);
     }
 
     public function updateVisitor(Visitor $visitor, array $data): Visitor

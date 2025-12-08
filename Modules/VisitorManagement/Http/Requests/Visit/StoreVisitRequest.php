@@ -18,7 +18,7 @@ class StoreVisitRequest extends FormRequest
 
     protected function prepareForValidation()
     {
-        //On va faire visit_uuid 
+        //On va faire employee_visited_uuid 
         if ($this->has('employee_visited_uuid')) {
             // On récupère l'ID de l'employé en fonction de l'UUID fourni
             $employee_visited = Employee::where('uuid', $this->employee_visited_uuid)->first();
@@ -28,12 +28,12 @@ class StoreVisitRequest extends FormRequest
             ]);
         }
 
-        if ($this->has('visitor_uuid')) {
+        if ($this->has('visitor_uuid') && is_array($this->visitor_uuid)) {
             // On récupère l'ID du visiteur en fonction de l'UUID fourni
-            $visitor = Visitor::where('uuid', $this->visitor_uuid)->first();
+            $visitor = Visitor::whereIn('uuid', $this->visitor_uuid)->pluck('id')->toArray();
 
             $this->merge([
-                'visitor_id' => $visitor->id,
+                'visitor_id' => $visitor,
             ]);
         }
 
@@ -50,7 +50,8 @@ class StoreVisitRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'visitor_id' => 'required|exists:visitors,id',
+            'visitor_id' => 'required|array',
+            'visitor_id.*' => 'required|exists:visitors,id',
             'employee_visited_id' => 'required|exists:employees,id',
             'badge_id' => 'nullable|exists:badges,id',
             'purpose' => 'required|string',
@@ -72,8 +73,8 @@ class StoreVisitRequest extends FormRequest
             'purpose.required' => 'Le but de la visite est requis.',
             
             'notes.string' => 'Les notes doivent être une chaîne de caractères.',
-            'checkin_time.after_or_equal' => 'La date de check-in doit être antérieure ou égale à la date de check-out.',
-            'checkout_time.after_or_equal' => 'La date de check-out doit être antérieure ou égale à la date de check-in.',
+            'checkin_time.after_or_equal' => 'La date d\'entrée doit être antérieure ou égale à la date de sortie.',
+            'checkout_time.after_or_equal' => 'La date de sortie doit être antérieure ou égale à la date d\'entrée.',
         ];
     }
 }

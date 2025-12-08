@@ -34,6 +34,8 @@ class BasketQueryService
         }
 
         $user        = auth()->user();
+        // user a la permission view_indexed_basket
+        $canSeeIndexed = $user && $user->hasPermissionTo('view_indexed_basket');
         $isPresident = $user && $user->hasAnyRole(['president', 'interim-president']);
         $rules       = $basket->filter_json['current'] ?? $basket->filter_json;
 
@@ -47,6 +49,7 @@ class BasketQueryService
                 $vals = is_array($val) ? array_values(array_unique($val)) : [$val];
 
                 $user        = auth()->user();
+                $canSeeIndexed = $user && $user->hasPermissionTo('view_indexed_basket');
                 $isPresident = $user && $user->hasAnyRole(['president', 'interim-president']);
                 $employeeId  = optional($user->target)->id;
 
@@ -71,16 +74,16 @@ class BasketQueryService
                     }
                 }
 
-                $qb->where(function ($w) use ($canSee, $scopedVals, $indexedOnly, $isPresident, $user, $employeeId) {
+                $qb->where(function ($w) use ($canSee, $scopedVals, $indexedOnly, $isPresident, $user, $employeeId, $canSeeIndexed) {
                     $hasCondition = false;
 
                     // 1. Cas "indexed" → visibilité très restreinte
                     if ($indexedOnly) {
-                        if ($isPresident) {
+                        if ($isPresident || $canSeeIndexed) {
                             // Président voit TOUS les indexed
                             $w->orWhere('status', 'indexed');
                         } else {
-                            // Employé ne voit QUE les indexed qu'il a créés lui-même
+                            // Employé ne voit QUE les indexed qu'il a créés lui-même ou s'il a la permission view_indexed_basket 
                             $w->orWhere(function ($sub) use ($user) {
                                 $sub->where('status', 'indexed')
                                     ->where('created_by', $user->id);
@@ -136,90 +139,6 @@ class BasketQueryService
 
                 continue;
             }
-
-            // if ($field === 'status') {
-            //     $vals       = is_array($val) ? array_values(array_unique($val)) : [$val];
-            //     $hasIndexed = in_array('indexed', $vals, true);
-
-            //     //Cas "Indexés"
-            //     if ($hasIndexed) {
-            //         if (!$isPresident) {
-            //             // Employé : ne voit que ce qu'il a créé, et pas "submitted"
-            //             $qb->where('created_by', $user->id)
-            //                 ->where('status', '!=', 'submitted');
-            //         }
-            //         // Président : aucun filtre statut
-            //         continue;
-            //     }
-
-            //     // Cas statuts spécifiques
-            //     // visibles seulement par président
-            //     $presOnly   = ['submitted']; 
-            //     // portée restreinte (affectations)
-            //     $needScope  = ['assigned', 'in_progress', 'returned', 'completed']; 
-
-            //     $canSee     = []; // visibles sans contrainte d’affectation
-            //     $scopedVals = []; // exigent affectation
-
-            //     foreach ($vals as $st) {
-            //         if (in_array($st, $presOnly, true)) {
-            //             if ($isPresident) $canSee[] = $st;
-            //         } elseif (in_array($st, $needScope, true)) {
-            //             $scopedVals[] = $st;
-            //         } else {
-            //             // autres (ex: archived, etc.)
-            //             $canSee[] = $st; 
-            //         }
-            //     }
-
-            //     if (empty($canSee) && empty($scopedVals)) {
-            //         $qb->whereRaw('1=0');
-            //         continue;
-            //     }
-
-            //     $employeeId = optional($user->target)->id;
-
-            //     $qb->where(function ($w) use ($canSee, $scopedVals, $employeeId, $isPresident, $user) {
-            //         // (A) statuts "libres"
-            //         if (!empty($canSee)) {
-            //             $w->whereIn('status', $canSee);
-            //         }
-
-            //         // statuts à portée (affectations)
-            //         if (!empty($scopedVals)) {
-            //             $applyScoped = function ($x) use ($scopedVals, $employeeId, $isPresident, $user) {
-            //                 $x->whereIn('status', $scopedVals)
-            //                     ->where(function ($guard) use ($employeeId, $isPresident, $user) {
-            //                         // Employé concerné par l’affectation active
-            //                         if ($employeeId) {
-            //                             $guard->whereHas('assignments', function ($aq) use ($employeeId) {
-            //                                 $aq->where('status', '!=', 'completed')
-            //                                     ->where(function ($q) use ($employeeId) {
-            //                                         $q->whereHas('employees', fn($qq) => $qq->where('employees.id', $employeeId))
-            //                                             ->orWhereHas('departments', fn($qq) => $qq->where('responsible_id', $employeeId))
-            //                                             ->orWhereHas('groups.employees', fn($qq) => $qq->where('employees.id', $employeeId));
-            //                                     });
-            //                             });
-            //                         } else {
-            //                             $guard->whereRaw('1=0');
-            //                         }
-
-            //                         // OU : Président & c'est moi qui ai créé l’affectation (quel que soit l’état)
-            //                         if ($isPresident) {
-            //                             $guard->orWhereHas('assignments', function ($aq) use ($user) {
-            //                                 $aq->where('created_by', $user->id);
-            //                             });
-            //                         }
-            //                     });
-            //             };
-
-            //             if (!empty($canSee)) $w->orWhere($applyScoped);
-            //             else                $w->where($applyScoped);
-            //         }
-            //     });
-
-            //     continue; 
-            // }
 
             // --- Filtres classiques ---
             switch ($field) {

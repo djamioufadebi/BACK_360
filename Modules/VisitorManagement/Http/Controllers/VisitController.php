@@ -51,7 +51,9 @@ class VisitController extends Controller
         return successResponse('La Visite a été créée avec succès', new VisitResource($visit));
     }
 
-    /**@group Visit Management
+
+
+    /**@group Visit Managements
      * @authenticated
      * Afficher une visite
      * @urlParam visit Visit required Instance de la visite.
@@ -60,7 +62,7 @@ class VisitController extends Controller
     public function show(Visit $visit)
     {
         $visit = $this->visit_service->findVisitById($visit->id);
-        $visit->loadMissing('visitor', 'employeeVisited', 'badge', 'accessLogs');
+        $visit->loadMissing('visitors', 'employeeVisited', 'badge', 'accessLogs');
         return successResponse('Détails de la visite', new VisitResource($visit));
     }
 

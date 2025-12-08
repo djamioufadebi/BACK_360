@@ -8,15 +8,15 @@ use App\Traits\TrackUser;
 use Illuminate\Database\Eloquent\Model;
 use Modules\HRManagement\Entities\Employee;
 use Illuminate\Database\Eloquent\SoftDeletes;
-use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 
 class Visit extends Model
 {
     use HasFactory, HasUuid, TrackUser, SoftDeletes;
 
     protected $fillable = [
-        'visitor_id', 'employee_visited_id', 'badge_id', 'purpose', 'notes',
+      'employee_visited_id', 'badge_id', 'purpose', 'notes',
         'checkin_time', 'checkout_time', 'status', 'created_by', 'updated_by'
     ];
 
@@ -28,9 +28,14 @@ class Visit extends Model
         'deleted_at' => 'datetime',
     ];
 
-    public function visitor()
+    public function visitors(): BelongsToMany
     {
-        return $this->belongsTo(Visitor::class);
+        return $this->belongsToMany(
+            Visitor::class,
+            'visit_visitor',
+            'visit_id',
+            'visitor_id'
+        )->withTimestamps();
     }
 
     public function employeeVisited()

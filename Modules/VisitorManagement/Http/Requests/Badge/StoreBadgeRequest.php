@@ -41,9 +41,9 @@ class StoreBadgeRequest extends FormRequest
             'visit_id' => 'nullable|exists:visits,id',
             'badge_code' => 'required|string|unique:badges,badge_code',
             'description' => 'nullable|string',
-            'is_active' => 'nullable|boolean',
+            'is_active' => 'nullable',
             'issued_at' => ['nullable', ],
-            'expired_at' => ['nullable'],
+            'expired_at' => ['nullable', 'after_or_equal:today'],
             'status' => [
                 'nullable',
                 Rule::in(array_column(BadgeStatus::cases(), 'value')),
@@ -55,6 +55,7 @@ class StoreBadgeRequest extends FormRequest
     {
         return [
             'badge_code.unique' => 'Le code du badge existe déjà.',
+            'expired_at.after_or_equal' => 'La date d\'expiration doit être supérieure ou égale à aujourd\'hui.',
         ];
     }
 }

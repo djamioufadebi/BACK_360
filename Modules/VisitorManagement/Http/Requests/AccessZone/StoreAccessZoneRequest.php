@@ -32,4 +32,6 @@ class StoreAccessZoneRequest extends FormRequest
             'name.unique' => 'Ce nom de zone d\'accès est deja utilisé',
         ];
     }
+
+    
 }
