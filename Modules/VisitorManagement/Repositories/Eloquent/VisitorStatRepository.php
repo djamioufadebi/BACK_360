@@ -29,16 +29,18 @@ class VisitorStatRepository
         $limit = (int) config('dashboard.latest_limit', 10);
 
         $user = Auth::user();
-        $employee = $user->target()->withTrashed()->first();
-        if (! $employee) {
-            $employee = null;
+        $employee = null;
+        $employeeIds = [];
+
+        if ($user->target_type === Employee::class) {
+            $employee = $user->target()->withTrashed()->first(['id', 'department_id']);
         }
-        if ($employee) {
-            $departmentId = $employee->department_id;
-            // Récupération de tous les départements fils
-            $departementFilsIds = $this->getDepartmentTreeIds($departmentId);
-            // recuperer tous les user_id des employés de ces departementsFilsIds
-            $employeeIds = Employee::whereIn('department_id', $departementFilsIds)->pluck('id')->toArray();
+
+        if ($employee?->department_id) {
+            $departmentIds = $this->getDepartmentTreeIds($employee->department_id);
+            $employeeIds = Employee::whereIn('department_id', $departmentIds)
+                ->pluck('id')
+                ->toArray();
         }
         $canViewEntityVisits = $user->hasPermissionTo('view_entity_visits');
         $canViewAllVisits = $user->hasPermissionTo('view_all_visits');
