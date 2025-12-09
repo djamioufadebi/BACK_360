@@ -14,15 +14,6 @@ use Modules\VisitorManagement\Entities\AccessZone;
 class VisitorStatRepository 
 {
 
-    private function getCurrentUserDepartmentTreeIds(): array
-    {
-        $user = Auth::user();
-        $employee = $user->target;
-        if (!$employee?->department_id) {
-            return [];
-        }
-        return $this->getDepartmentTreeIds($employee->department_id);
-    }
 
     private function getDepartmentTreeIds(int $departmentId): array
     {
@@ -39,16 +30,17 @@ class VisitorStatRepository
          $limit = (int) config('dashboard.latest_limit', 10);
 
         $user = Auth::user();
-        $employee = $user->target;
+        $employee = $user->target()->withTrashed()->first();
 
-        $departmentId = $employee?->department_id;
+        $departmentId = $employee->department_id;
+        // Récupération de tous les départements fils 
         $departementFilsIds = $this->getDepartmentTreeIds($departmentId);
         //recuperer tous les user_id des employés de ces departementsFilsIds
         $employeeIds = Employee::whereIn('department_id', $departementFilsIds)->pluck('id')->toArray();
         $canViewEntityVisits = $user->hasPermissionTo('view_entity_visits');
         $canViewAllVisits = $user->hasPermissionTo('view_all_visits');
 
-        if  ($canViewAllVisits) {
+        if  ($canViewAllVisits || !$employee) {
             $visits = Visit::with('visitors', 'employeeVisited', 'badge', 'creator', 'editor');
         } 
         elseif ($canViewEntityVisits) {
