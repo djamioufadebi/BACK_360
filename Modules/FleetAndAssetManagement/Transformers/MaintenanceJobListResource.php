@@ -3,6 +3,7 @@
 namespace Modules\FleetAndAssetManagement\Transformers;
 
 use Illuminate\Http\Resources\Json\JsonResource;
+use Modules\FleetAndAssetManagement\Enums\MaintenanceJobStatus;
 
 class MaintenanceJobListResource extends JsonResource
 {
@@ -25,7 +26,7 @@ class MaintenanceJobListResource extends JsonResource
             'downtime_hours'=>$this->downtime_hours,
             'description'=>$this->description,
             'status'=>$this->status,
-            
+            'status_label'=>MaintenanceJobStatus::getLabel($this->status),
             'created_at'=>$this->created_at?->format('Y-m-d H:i:s'),
             'updated_at'=>$this->updated_at?->format('Y-m-d H:i:s'),
         ];

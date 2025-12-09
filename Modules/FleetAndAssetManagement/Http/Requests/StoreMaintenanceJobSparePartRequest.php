@@ -15,14 +15,14 @@ class StoreMaintenanceJobSparePartRequest extends FormRequest
 
     public function prepareForValidation()
     {
-        $hasMaintenanceJob = $this->has('maintenance_job_uuid');
+        // $hasMaintenanceJob = $this->has('maintenance_job_uuid');
 
-        if ($hasMaintenanceJob) {
-            $maintenanceJob = MaintenanceJob::where('uuid', $this->maintenance_job_uuid)->first();
-            $this->merge([
-                'maintenance_job_id' => $maintenanceJob->id ?? null,
-            ]);
-        }
+        // if ($hasMaintenanceJob) {
+        //     $maintenanceJob = MaintenanceJob::where('uuid', $this->maintenance_job_uuid)->first();
+        //     $this->merge([
+        //         'maintenance_job_id' => $maintenanceJob->id ?? null,
+        //     ]);
+        // }
 
         $hasSparePart = $this->has('spare_part_uuid');
 
@@ -37,7 +37,7 @@ class StoreMaintenanceJobSparePartRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'maintenance_job_id' => 'required|exists:maintenance_jobs,id',
+            // 'maintenance_job_id' => 'required|exists:maintenance_jobs,id',
             'spare_part_id' => 'required|exists:spare_parts,id',
             'description' => 'nullable',
             'quantity' => 'required|numeric|min:0.01',
@@ -49,7 +49,7 @@ class StoreMaintenanceJobSparePartRequest extends FormRequest
     public function messages(): array
     {
         return [
-            'maintenance_job_id.exists' => 'La plannification de maintenance n\'existe pas',
+            // 'maintenance_job_id.exists' => 'La plannification de maintenance n\'existe pas',
             'spare_part_id.exists' => 'Le composant n\'existe pas',
             'quantity.min' => 'La quantité doit être supérieure à 0',
             'unit_price.min' => 'Le prix unitaire doit être supérieur à 0',

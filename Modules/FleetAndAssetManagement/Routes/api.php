@@ -39,8 +39,8 @@ Route::prefix('v1')->middleware('auth:api')->group(function () {
     Route::apiResource('maintenance-jobs', MaintenanceJobController::class);
     Route::apiResource('spare-parts', SparePartController::class);
 
-    //maintenance-job-spare-parts
-    Route::apiResource('maintenance-job-spare-parts', MaintenanceJobSparePartController::class);
+    //maintenance-job/{maintenance_job}/maintenance-job-spare-parts({maintenance_job_spare_part})
+    Route::apiResource('maintenance-job/{maintenance_job}/maintenance-job-spare-parts', MaintenanceJobSparePartController::class);
 
     // equipment movements
     Route::apiResource('equipment-movements', EquipmentMovementController::class);

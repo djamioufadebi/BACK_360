@@ -39,6 +39,12 @@ class MaintenanceJobSparePart extends Model
         return 'uuid'; 
     }
 
+    //$data['total_price'] = $data['quantity'] * $data['unit_price'];
+    public function getTotalPriceAttribute()
+    {
+        return $this->quantity * $this->unit_price;
+    }
+
     public function creator()
     {
         return $this->belongsTo(User::class, 'created_by');

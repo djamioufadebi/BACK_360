@@ -17,9 +17,9 @@ class StoreMaintenanceJobRequest extends FormRequest
 
     public function prepareForValidation()
     {
-        $hasManager = $this->has('equipment_uuid');
+        $equipmentUuid = $this->has('equipment_uuid');
 
-        if ($hasManager) {
+        if ($equipmentUuid) {
             $equipment = Equipment::where('uuid', $this->equipment_uuid)->first();
             $this->merge([
                 'equipment_id' => $equipment->id ?? null,
@@ -27,17 +27,16 @@ class StoreMaintenanceJobRequest extends FormRequest
         }
 
         //maintenance_plan_id
-        $maintenance_plan_uuid = $this->has('maintenance_plan_uuid');
-        if($maintenance_plan_uuid) {
-            $maintenance_plan = MaintenancePlan::where('uuid', $maintenance_plan_uuid)->first();
+        $maintenancePlanUuid = $this->has('maintenance_plan_uuid');
+       
+        if($maintenancePlanUuid) {
+            $maintenancePlan = MaintenancePlan::where('uuid', $this->maintenance_plan_uuid)->first();
             $this->merge([
-                'maintenance_plan_id' => $maintenance_plan->id ?? null,
+                'maintenance_plan_id' => $maintenancePlan->id ?? null,
             ]);
         }
 
-
         $hasSupplier = $this->has('technician_uuid');
-
         if ($hasSupplier) {
             $supplier = Contact::where('uuid', $this->technician_uuid)->first();
             $this->merge([

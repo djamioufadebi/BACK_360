@@ -2,21 +2,22 @@
 
 namespace Modules\FleetAndAssetManagement\Repositories\Eloquent;
 
+use Illuminate\Http\Request;
 use App\Traits\DynamicQueryTrait;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
-use Illuminate\Http\Request;
+use Modules\FleetAndAssetManagement\Entities\MaintenanceJob;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Modules\FleetAndAssetManagement\Entities\MaintenanceJobSparePart;
-use Modules\FleetAndAssetManagement\Repositories\Contracts\MaintenanceJobSparePartInterface;
 use Modules\FleetAndAssetManagement\Transformers\MaintenanceJobSparePartListResource;
+use Modules\FleetAndAssetManagement\Repositories\Contracts\MaintenanceJobSparePartInterface;
 
 class MaintenanceJobSparePartRepository implements MaintenanceJobSparePartInterface
 {
     use DynamicQueryTrait;
 
-    public function all(Request $request): AnonymousResourceCollection
+    public function all(MaintenanceJob $maintenance_job, Request $request): AnonymousResourceCollection
     {
-        $jobs_part = MaintenanceJobSparePart::orderByDesc('created_at');
+        $jobs_part = MaintenanceJobSparePart::where('maintenance_job_id', $maintenance_job->id)->orderByDesc('created_at');
 
         $searchable = [
             'maintenance_job_id',
@@ -61,20 +62,25 @@ class MaintenanceJobSparePartRepository implements MaintenanceJobSparePartInterf
         return $maintenance_job_spare_part;
     }
 
-    public function create(array $data): MaintenanceJobSparePart
+    public function create(MaintenanceJob $maintenance_job, array $data): MaintenanceJobSparePart
     {
-        return MaintenanceJobSparePart::create($data);
+        $data['maintenance_job_id'] = $maintenance_job->id;
+
+        $maintenance_job_spare_part = MaintenanceJobSparePart::create($data);
+
+        return $maintenance_job_spare_part;
     }
 
-    public function update(MaintenanceJobSparePart $item, array $data): MaintenanceJobSparePart
+    public function update(MaintenanceJob $maintenance_job, MaintenanceJobSparePart $maintenance_job_spare_part, array $data): MaintenanceJobSparePart
     {
-        $item->update($data);
+        $data['maintenance_job_id'] = $maintenance_job->id;
+        $maintenance_job_spare_part->update($data);
 
-        return $item;
+        return $maintenance_job_spare_part;
     }
 
-    public function delete(MaintenanceJobSparePart $item): bool
+    public function delete(MaintenanceJob $maintenance_job, MaintenanceJobSparePart $maintenance_job_spare_part): bool
     {
-        return $item->delete();
+        return $maintenance_job_spare_part->delete();
     }
 }

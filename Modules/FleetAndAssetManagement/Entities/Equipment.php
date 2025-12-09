@@ -113,5 +113,16 @@ class Equipment extends Model
         return $this->morphMany(Document::class, 'target');
     }
 
+    //creator
+    public function creator()
+    {
+        return $this->belongsTo(User::class, 'created_by');
+    }
+
+    public function editor()
+    {
+        return $this->belongsTo(User::class, 'updated_by');
+    }
+
 
 }

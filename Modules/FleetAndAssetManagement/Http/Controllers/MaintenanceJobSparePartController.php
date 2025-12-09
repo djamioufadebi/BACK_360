@@ -5,6 +5,7 @@ namespace Modules\FleetAndAssetManagement\Http\Controllers;
 use Illuminate\Http\Request;
 use Illuminate\Routing\Controller;
 use Illuminate\Contracts\Support\Renderable;
+use Modules\FleetAndAssetManagement\Entities\MaintenanceJob;
 use Modules\FleetAndAssetManagement\Entities\MaintenanceJobSparePart;
 use Modules\FleetAndAssetManagement\Services\MaintenanceJobSparePartService;
 use Modules\FleetAndAssetManagement\Transformers\MaintenanceJobSparePartResource;
@@ -33,9 +34,9 @@ class MaintenanceJobSparePartController extends Controller
      *  "data": [ { "id": 101, "maintenance_job_id": 42, "spare_part_id": 7, "quantity": 1 } ]
      * }
      */
-    public function index(Request $request)
+    public function index(MaintenanceJob $maintenance_job, Request $request)
     {
-        $list = $this->jobSparePartService->getAll($request);
+        $list = $this->jobSparePartService->getAll($maintenance_job, $request);
         return successResponse('Liste des pièces', MaintenanceJobSparePartListResource::collection($list));
     }
 
@@ -53,10 +54,10 @@ class MaintenanceJobSparePartController extends Controller
      *  "data": { "id": 101, "quantity": 1, "total_price": 15.5 }
      * }
      */
-    public function store(StoreMaintenanceJobSparePartRequest $request)
+    public function store(MaintenanceJob $maintenance_job, StoreMaintenanceJobSparePartRequest $request)
     {
         $payload = $request->validated();
-        $item = $this->jobSparePartService->create($payload);
+        $item = $this->jobSparePartService->createMaintenanceJobSparePart($maintenance_job, $payload);
         return successResponse('Pièce enregistrée pour l\'intervention', new MaintenanceJobSparePartResource($item));
     }
 
@@ -66,9 +67,9 @@ class MaintenanceJobSparePartController extends Controller
      * @authenticated
      * @urlParam maintenance_job_spare_part uuid required UUID de la ressource. Example: 9f8e7d6c-....
      */
-    public function show(MaintenanceJobSparePart $maintenance_job_spare_part)
+    public function show(MaintenanceJob $maintenance_job, MaintenanceJobSparePart $maintenance_job_spare_part)
     {
-        $item = $this->jobSparePartService->findById($maintenance_job_spare_part->id);
+        $item = $this->jobSparePartService->findById($maintenance_job_spare_part->id, $maintenance_job);
         return successResponse('Détail pièce', new MaintenanceJobSparePartResource($item));
     }
 
@@ -85,9 +86,9 @@ class MaintenanceJobSparePartController extends Controller
      *  "data": { "id": 101, "quantity": 2, "total_price": 31.0 }
      * }
      */
-    public function update(UpdateMaintenanceJobSparePartRequest $request, MaintenanceJobSparePart $maintenance_job_spare_part)
+    public function update(MaintenanceJob $maintenance_job, MaintenanceJobSparePart $maintenance_job_spare_part, UpdateMaintenanceJobSparePartRequest $request )
     {
-        $item = $this->jobSparePartService->update($maintenance_job_spare_part, $request->validated());
+        $item = $this->jobSparePartService->updateMaintenanceJobSparePart($maintenance_job, $maintenance_job_spare_part, $request->validated());
         return successResponse('Pièce mise à jour', new MaintenanceJobSparePartResource($item));
     }
 
@@ -97,9 +98,9 @@ class MaintenanceJobSparePartController extends Controller
      * @authenticated
      * @urlParam maintenance_job_spare_part uuid required UUID de la ressource.
      */
-    public function destroy(MaintenanceJobSparePart $maintenance_job_spare_part)
+    public function destroy(MaintenanceJob $maintenance_job, MaintenanceJobSparePart $maintenance_job_spare_part)
     {
-        $this->jobSparePartService->delete($maintenance_job_spare_part);
+        $this->jobSparePartService->deleteMaintenanceJobSparePart($maintenance_job, $maintenance_job_spare_part);
         return successResponse('Pièce supprimée');
     }
 }
