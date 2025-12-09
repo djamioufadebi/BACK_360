@@ -7,6 +7,8 @@ enum BadgeStatus: string
     case ACTIVE = 'active';
     case INACTIVE = 'inactive';
     case EXPIRED = 'expired';
+    case LOST     = 'lost';        
+    case DAMAGED  = 'damaged';
 
     public static function toArray()
     {
@@ -14,6 +16,9 @@ enum BadgeStatus: string
             self::ACTIVE => 'Actif',
             self::INACTIVE => 'Inactif',
             self::EXPIRED => 'Expire',
+            self::LOST => 'Perdu',
+            self::DAMAGED => 'Endommagé',
+
         ];
     }
 

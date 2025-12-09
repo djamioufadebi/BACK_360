@@ -4,17 +4,15 @@ namespace Modules\VisitorManagement\Repositories\Eloquent;
 
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
-use Modules\HRManagement\Entities\Employee;
 use Modules\HRManagement\Entities\Department;
+use Modules\HRManagement\Entities\Employee;
+use Modules\VisitorManagement\Entities\AccessZone;
 use Modules\VisitorManagement\Entities\Badge;
 use Modules\VisitorManagement\Entities\Visit;
 use Modules\VisitorManagement\Entities\Visitor;
-use Modules\VisitorManagement\Entities\AccessZone;
 
-class VisitorStatRepository 
+class VisitorStatRepository
 {
-
-
     private function getDepartmentTreeIds(int $departmentId): array
     {
         $ids = [$departmentId];
@@ -22,6 +20,7 @@ class VisitorStatRepository
         foreach ($children as $childId) {
             $ids = array_merge($ids, $this->getDepartmentTreeIds($childId));
         }
+
         return array_unique($ids);
     }
 
@@ -33,31 +32,49 @@ class VisitorStatRepository
         $employee = $user->target()->withTrashed()->first();
         if ($employee) {
             $departmentId = $employee->department_id;
-            // Récupération de tous les départements fils 
+            // Récupération de tous les départements fils
             $departementFilsIds = $this->getDepartmentTreeIds($departmentId);
             //recuperer tous les user_id des employés de ces departementsFilsIds
             $employeeIds = Employee::whereIn('department_id', $departementFilsIds)->pluck('id')->toArray();
         }
 
+
         $canViewEntityVisits = $user->hasPermissionTo('view_entity_visits');
         $canViewAllVisits = $user->hasPermissionTo('view_all_visits');
 
-        if  ($canViewAllVisits || !$employee) {
-            $visits = Visit::with('visitors', 'employeeVisited', 'badge', 'creator', 'editor');
-        } 
+        // === 1. Construction de la query des visites visibles ===
+        $visitsQuery = Visit::query();
+
+        if  ($canViewAllVisits) {
+            $visitsQuery = Visit::query();
+        }
         elseif ($canViewEntityVisits) {
-            $visits = Visit::with('visitors', 'employeeVisited', 'badge', 'creator', 'editor')->whereIn('employee_visited_id', $employeeIds);
+            $visitsQuery->where('employee_visited_id', $employeeIds);
         }
         else {
-            $visits = Visit::with('visitors', 'badge', 'creator', 'editor')->where('created_by', $user->id);
+            $visitsQuery = Visit::where('created_by', $user->id);
         }
+
+        // === 2. Stats rapides ===
+        $totalVisits = $visitsQuery->count();
 
         //il faut récupérer quelques champs de la table visit pas besoin de toutes les colonnes et toutes les relations " 'purpose', 'notes',
         //'checkin_time', 'checkout_time', 'status',"
-        $latestVisits = $visits->latest()->take($limit)->select('purpose', 'notes', 'checkin_time', 'checkout_time', 'status')->get();
+        // $latestVisits = $visitsQuery->latest()->take($limit)->select('purpose', 'notes', 'checkin_time', 'checkout_time', 'status')->get();
+
+        $latestVisits = (clone $visitsQuery)
+            ->select('id', 'uuid', 'purpose', 'status', 'checkin_time', 'checkout_time', 'created_at')
+            ->with([
+                'visitors:uuid,full_name,email,phone',
+                'employeeVisited:uuid,first_name,last_name',
+                'badge:id,badge_code, expired_at, status',
+            ])
+            ->latest('checkin_time')
+            ->take($limit)
+            ->get();
 
         return [
-            'visits_count' => $visits->count(),
+            'visits_count' => $totalVisits,
             'latest' => $latestVisits,
             'badges_count' => $this->getBadgeStats(),
             'visitors_count' => $this->getVisitorCount(),
