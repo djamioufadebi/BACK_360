@@ -39,7 +39,7 @@ class StoreSparePartRequest extends FormRequest
         return [
             'code' => 'nullable|unique:spare_parts,code',
             'name' => 'required|unique:spare_parts,name',
-            'reference' => 'nullable',
+            'reference' => 'nullable|unique:spare_parts,reference',
             'brand' => 'nullable',
             'unit' => 'nullable',
             'unit_price' => 'nullable',

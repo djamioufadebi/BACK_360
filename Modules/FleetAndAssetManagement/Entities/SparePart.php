@@ -50,6 +50,12 @@ class SparePart extends Model
         return $this->belongsTo(User::class, 'created_by');
     }
 
+    //maintenance job spare parts
+    public function maintenanceJobSpareParts()
+    {
+        return $this->hasMany(MaintenanceJobSparePart::class);
+    }
+
     public function editor()
     {
         return $this->belongsTo(User::class, 'updated_by');

@@ -34,8 +34,8 @@ class SparePartResource extends JsonResource
             'updated_at'=>$this->updated_at?->format('Y-m-d H:i:s'),
             'supplier'=>new ContactResource($this->whenLoaded('supplier')),
             'site'=>new SiteResource($this->whenLoaded('site')),
-            'created_by'=>new UserResource($this->whenLoaded('createdBy')),
-            'updated_by'=>new UserResource($this->whenLoaded('updatedBy')),
+            'creator'=>new UserResource($this->whenLoaded('creator')),
+            'editor'=>new UserResource($this->whenLoaded('editor')),
         ];
     }
 }

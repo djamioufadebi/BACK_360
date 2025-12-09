@@ -40,8 +40,8 @@ class UpdateSparePartRequest extends FormRequest
         $ignore_id = $sparePart ? $sparePart->id : null;
         return [
             'code' => 'nullable|unique:spare_parts,code,' . $ignore_id,
-            'name' => 'required|unique:spare_parts,name,' . $ignore_id,
-            'reference' => 'nullable',
+            'name' => 'nullable|unique:spare_parts,name,' . $ignore_id,
+            'reference' => 'nullable|unique:spare_parts,reference,' . $ignore_id,
             'brand' => 'nullable',
             'unit' => 'nullable',
             'unit_price' => 'nullable',

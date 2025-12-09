@@ -6,6 +6,7 @@ use Illuminate\Validation\Rule;
 use Illuminate\Foundation\Http\FormRequest;
 use Modules\MailManagement\Entities\Contact;
 use Modules\FleetAndAssetManagement\Entities\Equipment;
+use Modules\FleetAndAssetManagement\Entities\MaintenancePlan;
 
 class StoreMaintenanceJobRequest extends FormRequest
 {
@@ -24,6 +25,16 @@ class StoreMaintenanceJobRequest extends FormRequest
                 'equipment_id' => $equipment->id ?? null,
             ]);
         }
+
+        //maintenance_plan_id
+        $maintenance_plan_uuid = $this->has('maintenance_plan_uuid');
+        if($maintenance_plan_uuid) {
+            $maintenance_plan = MaintenancePlan::where('uuid', $maintenance_plan_uuid)->first();
+            $this->merge([
+                'maintenance_plan_id' => $maintenance_plan->id ?? null,
+            ]);
+        }
+
 
         $hasSupplier = $this->has('technician_uuid');
 
