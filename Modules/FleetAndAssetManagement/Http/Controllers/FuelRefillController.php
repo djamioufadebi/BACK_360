@@ -5,6 +5,7 @@ namespace Modules\FleetAndAssetManagement\Http\Controllers;
 use Illuminate\Http\Request;
 use Illuminate\Routing\Controller;
 use Illuminate\Contracts\Support\Renderable;
+use Modules\FleetAndAssetManagement\Entities\FuelRefill;
 use Modules\FleetAndAssetManagement\Services\FuelRefillService;
 use Modules\FleetAndAssetManagement\Transformers\FuelRefillResource;
 use Modules\FleetAndAssetManagement\Http\Requests\StoreFuelRefillRequest;
@@ -73,8 +74,8 @@ class FuelRefillController extends Controller
      *   "message": "Détail ravitaillement",
      * }
      */
-    public function show($fuel_refill) {
-        $item = $this->fuel_refill_service->findByUuid($fuel_refill);
+    public function show(FuelRefill $fuel_refill) {
+        $item = $this->fuel_refill_service->findById($fuel_refill->id);
         return successResponse('Détail ravitaillement', new FuelRefillResource($item));
     }
 
@@ -93,7 +94,7 @@ class FuelRefillController extends Controller
      *   "message": "Ravitaillement mis à jour",
      * }
      */
-    public function update(UpdateFuelRefillRequest $request, $fuel_refill) {
+    public function update(UpdateFuelRefillRequest $request, FuelRefill $fuel_refill) {
         $item = $this->fuel_refill_service->updateRefill($fuel_refill, $request->validated());
         return successResponse('Ravitaillement mis à jour', new FuelRefillResource($item));
     }
@@ -110,7 +111,7 @@ class FuelRefillController extends Controller
      *   "message": "Ravitaillement supprimé"
      * }
      */
-    public function destroy($fuel_refill) {
+    public function destroy(FuelRefill $fuel_refill) {
         $this->fuel_refill_service->deleteRefill($fuel_refill);
         return successResponse('Ravitaillement supprimé');
     }

@@ -4,7 +4,6 @@ namespace Modules\FleetAndAssetManagement\Http\Controllers;
 
 use Illuminate\Http\Request;
 use Illuminate\Routing\Controller;
-use Illuminate\Contracts\Support\Renderable;
 use Modules\FleetAndAssetManagement\Services\EquipmentDocumentService;
 use Modules\FleetAndAssetManagement\Transformers\EquipmentDocumentResource;
 use Modules\FleetAndAssetManagement\Http\Requests\StoreEquipmentDocumentRequest;

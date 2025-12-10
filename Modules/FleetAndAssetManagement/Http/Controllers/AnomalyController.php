@@ -4,6 +4,7 @@ namespace Modules\FleetAndAssetManagement\Http\Controllers;
 
 use Illuminate\Http\Request;
 use Illuminate\Routing\Controller;
+use Modules\FleetAndAssetManagement\Entities\Anomaly;
 use Modules\FleetAndAssetManagement\Services\AnomalyService;
 use Modules\FleetAndAssetManagement\Transformers\AnomalyResource;
 use Modules\FleetAndAssetManagement\Transformers\AnomalyListResource;
@@ -79,9 +80,9 @@ class AnomalyController extends Controller
      *   "message": "Détail anomalie",
      * }
      */
-    public function show($anomaly)
+    public function show(Anomaly $anomaly)
     {
-        $item = $this->anomaly_service->findByUuid($anomaly);
+        $item = $this->anomaly_service->findById($anomaly->id);
 
         return successResponse('Détail anomalie', new AnomalyResource($item));
     }
@@ -103,7 +104,7 @@ class AnomalyController extends Controller
      *   "message": "Anomalie mise à jour"
      * }
      */
-    public function update(UpdateAnomalyRequest $request, $anomaly)
+    public function update(UpdateAnomalyRequest $request, Anomaly $anomaly)
     {
         $item = $this->anomaly_service->updateAnomaly($anomaly, $request->validated());
         return successResponse('Anomalie mise à jour', new AnomalyListResource($item));
@@ -122,7 +123,7 @@ class AnomalyController extends Controller
      *   "message": "Anomalie supprimée"
      * }
      */
-    public function destroy($anomaly)
+    public function destroy(Anomaly $anomaly)
     {
         $this->anomaly_service->deleteAnomaly($anomaly);
         return successResponse('Anomalie supprimée');

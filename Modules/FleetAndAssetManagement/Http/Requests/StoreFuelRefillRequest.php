@@ -15,18 +15,18 @@ class StoreFuelRefillRequest extends FormRequest
 
     public function prepareForValidation()
     {
-        $hasManager = $this->has('equipment_uuid');
+        $equipment = $this->has('equipment_uuid');
 
-        if ($hasManager) {
+        if ($equipment) {
             $equipment = Equipment::where('uuid', $this->equipment_uuid)->first();
             $this->merge([
                 'equipment_id' => $equipment->id ?? null,
             ]);
         }
 
-        $hasSupplier = $this->has('supplier_uuid');
+        $supplier = $this->has('supplier_uuid');
 
-        if ($hasSupplier) {
+        if ($supplier) {
             $supplier = Contact::where('uuid', $this->supplier_uuid)->first();
             $this->merge([
                 'supplier_id' => $supplier->id ?? null,
@@ -41,7 +41,8 @@ class StoreFuelRefillRequest extends FormRequest
             'date' => 'nullable',
             'liters' => 'required|min:0.01',
             'price_per_liter' => 'nullable',
-            'supplier' => 'nullable|exists:contacts,id'
+            'supplier_id' => 'nullable|exists:contacts,id',
+            'odometer_at_refill' => 'nullable',
         ];
     }
 

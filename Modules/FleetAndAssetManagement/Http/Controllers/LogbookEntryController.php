@@ -37,7 +37,7 @@ class LogbookEntryController extends Controller
      */
     public function index(Request $request) {
         $list = $this->logbook_entry_service->getAllLogbookEntries($request);
-        return successResponse('Liste des entrées', LogbookEntryListResource::collection($list));
+        return successResponse('Liste des carnets de bord', LogbookEntryListResource::collection($list));
     }
 
     /**
@@ -61,7 +61,6 @@ class LogbookEntryController extends Controller
      * @bodyParam fuel_cost integer nullable Coût total du carburant. Exemple: 45
      * @bodyParam anomaly_reported boolean nullable Indique si une anomalie a été signalée. Exemple: true
      * @bodyParam observations string nullable Observations supplémentaires. Exemple: Aucun problème
-     *
      * @response 201 {
      *   "message": "Entrée ajoutée",
      * }

@@ -3,14 +3,14 @@
 namespace Modules\FleetAndAssetManagement\Services;
 
 use Illuminate\Http\Request;
+use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Illuminate\Support\Facades\DB;
 use Modules\FleetAndAssetManagement\Entities\FuelRefill;
-use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Modules\FleetAndAssetManagement\Repositories\Eloquent\FuelRefillRepository;
 
-class FuelRefillService 
+class FuelRefillService
 {
-     public function __construct(protected FuelRefillRepository $fuel_refill_repository) {}
+    public function __construct(protected FuelRefillRepository $fuel_refill_repository) {}
 
     public function getAllRefills(Request $request): AnonymousResourceCollection
     {
@@ -19,14 +19,24 @@ class FuelRefillService
 
     public function createRefill(array $payload): FuelRefill
     {
-        return DB::transaction(function() use ($payload) {
+        return DB::transaction(function () use ($payload) {
+            if ($payload['price_per_liter'] && $payload['liters']) {
+                $payload['cost'] = $payload['price_per_liter'] * $payload['liters'];
+            }
             return $this->fuel_refill_repository->create($payload);
         });
     }
 
     public function updateRefill(FuelRefill $fuel_refill, array $payload): FuelRefill
     {
-        return DB::transaction(function() use ($fuel_refill, $payload){
+        return DB::transaction(function () use ($fuel_refill, $payload) {
+            if ($payload['price_per_liter'] && $payload['liters']) {
+                $payload['cost'] = $payload['price_per_liter'] * $payload['liters'];
+            }
+            else {
+                $payload['cost'] = $fuel_refill->price_per_liter * $fuel_refill->liters;
+            }
+
             return $this->fuel_refill_repository->update($fuel_refill, $payload);
         });
     }

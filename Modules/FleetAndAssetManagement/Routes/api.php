@@ -6,10 +6,12 @@ use Modules\FleetAndAssetManagement\Http\Controllers\SiteController;
 use Modules\FleetAndAssetManagement\Http\Controllers\AnomalyController;
 use Modules\FleetAndAssetManagement\Http\Controllers\EquipmentController;
 use Modules\FleetAndAssetManagement\Http\Controllers\SparePartController;
+use Modules\FleetAndAssetManagement\Http\Controllers\FuelRefillController;
 use Modules\FleetAndAssetManagement\Http\Controllers\LogbookEntryController;
 use Modules\FleetAndAssetManagement\Http\Controllers\EquipmentTypeController;
 use Modules\FleetAndAssetManagement\Http\Controllers\MaintenanceJobController;
 use Modules\FleetAndAssetManagement\Http\Controllers\MaintenancePlanController;
+use Modules\FleetAndAssetManagement\Http\Controllers\EquipmentDocumentController;
 use Modules\FleetAndAssetManagement\Http\Controllers\EquipmentMovementController;
 use Modules\FleetAndAssetManagement\Http\Controllers\EquipmentAssignmentController;
 use Modules\FleetAndAssetManagement\Http\Controllers\MaintenanceJobSparePartController;
@@ -38,6 +40,12 @@ Route::prefix('v1')->middleware('auth:api')->group(function () {
     Route::apiResource('maintenance-plans', MaintenancePlanController::class);
     Route::apiResource('maintenance-jobs', MaintenanceJobController::class);
     Route::apiResource('spare-parts', SparePartController::class);
+
+    //FuelRefill routes
+    Route::apiResource('fuel-refills', FuelRefillController::class);
+
+    //EquipmentDocuments routes
+    Route::apiResource('equipment-docs', EquipmentDocumentController::class);
 
     //maintenance-job/{maintenance_job}/maintenance-job-spare-parts({maintenance_job_spare_part})
     Route::apiResource('maintenance-job/{maintenance_job}/maintenance-job-spare-parts', MaintenanceJobSparePartController::class);
