@@ -41,7 +41,6 @@ class MailItemRepository implements MailItemInterface
             $mails = $query->paginate($request->input('per_page', 15));
             return MailListResource::collection($mails);
         }
-
         //mail_type
         if ($request->has('mail_type')) {
              $query->where('mail_type', $request->mail_type);
