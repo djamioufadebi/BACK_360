@@ -36,6 +36,7 @@ class SiteResource extends JsonResource
             'latitude' => $this->latitude,
             'longitude' => $this->longitude,
             'is_active' => $this->is_active,
+            'responsible_name' => $this->responsible_name,
             'created_at' => $this->created_at->format('Y-m-d H:i:s'),
             'updated_at' => $this->updated_at->format('Y-m-d H:i:s'),
             'manager' => new EmployeeResource($this->whenLoaded('manager')),
