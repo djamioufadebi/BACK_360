@@ -3,6 +3,7 @@
 namespace Modules\VisitorManagement\Repositories\Eloquent;
 
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Auth;
 use Modules\HRManagement\Entities\Employee;
 use Modules\HRManagement\Entities\Department;
@@ -10,6 +11,7 @@ use Modules\VisitorManagement\Entities\Badge;
 use Modules\VisitorManagement\Entities\Visit;
 use Modules\VisitorManagement\Entities\Visitor;
 use Modules\VisitorManagement\Enums\BadgeStatus;
+use Modules\VisitorManagement\Enums\VisitStatus;
 use Modules\VisitorManagement\Entities\AccessZone;
 
 class VisitorStatRepository
@@ -59,6 +61,10 @@ class VisitorStatRepository
 
         // Stats rapides
         $totalVisits = $visitsQuery->count();
+        $scheduledVisitsCount = $visitsQuery->where('status', VisitStatus::scheduled)->count();
+        $checkedInVisitsCount = $visitsQuery->where('status', VisitStatus::checked_in)->count();
+        $checkedOutVisitsCount = $visitsQuery->where('status', VisitStatus::checked_out)->count();
+        $cancelledVisitsCount = $visitsQuery->where('status', VisitStatus::cancelled)->count();
 
         // il faut récupérer quelques champs de la table visit pas besoin de toutes les colonnes et toutes les relations
         $latestVisits = (clone $visitsQuery)
@@ -73,7 +79,13 @@ class VisitorStatRepository
             ->get();
 
         return [
-            'visits_count' => $totalVisits,
+            'visits' =>[
+                'total' => $totalVisits,
+                 VisitStatus::getLabel(VisitStatus::scheduled) => $scheduledVisitsCount,
+                 VisitStatus::getLabel(VisitStatus::checked_in) => $checkedInVisitsCount,
+                VisitStatus::getLabel(VisitStatus::checked_out) => $checkedOutVisitsCount,
+                VisitStatus::getLabel(VisitStatus::cancelled) => $cancelledVisitsCount,
+            ],
             'latest' => $latestVisits,
             'badges' => $this->getBadgeStats(),
             'visitors' => $this->getVisitorCount(),
@@ -95,11 +107,11 @@ class VisitorStatRepository
 
         return [
             'total' => $totalBadges,
-            'active' => $activeBadges,
-            'inactive' => $inactiveBadges,
-            'expired' => $expiredBadges,
-            'lost' => $lostBadges,
-            'damaged' => $damagedBadges,
+            BadgeStatus::getLabel(BadgeStatus::ACTIVE) => $activeBadges,
+            BadgeStatus::getLabel(BadgeStatus::INACTIVE) => $inactiveBadges,
+            BadgeStatus::getLabel(BadgeStatus::EXPIRED) => $expiredBadges,
+            BadgeStatus::getLabel(BadgeStatus::LOST) => $lostBadges,
+            BadgeStatus::getLabel(BadgeStatus::DAMAGED) => $damagedBadges,
         ];
 
     }
