@@ -28,6 +28,7 @@ class Site extends Model
         'start_date',
         'end_date',
         'status',
+        'responsible_name',
         'is_active',
         'manager_id',
         'created_by',

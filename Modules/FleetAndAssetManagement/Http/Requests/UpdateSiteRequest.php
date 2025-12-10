@@ -42,6 +42,7 @@ class UpdateSiteRequest extends FormRequest
             'start_date' => 'nullable',
             'end_date' => 'nullable',
             'manager_id' => 'nullable|exists:employees,id',
+            'responsible_name' => 'nullable|max:255'
         ];
     }
 
