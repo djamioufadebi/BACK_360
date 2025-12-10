@@ -165,7 +165,7 @@ class BasketRepository implements BasketRepositoryInterface
     public function getItems(Basket $basket, Request $request): AnonymousResourceCollection
     {
         $qb = $basket->filter_mode === 'sql'
-            ? $this->queryService->runSql($basket)     
+            ? $this->queryService->runSql($basket)    
             : $this->queryService->buildQuery($basket); 
 
         $perPage = $request->integer('per_page', 15);

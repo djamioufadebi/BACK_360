@@ -42,6 +42,11 @@ class MailItemRepository implements MailItemInterface
             return MailListResource::collection($mails);
         }
 
+        //mail_type
+        if ($request->has('mail_type')) {
+             $query->where('mail_type', $request->mail_type);
+        }
+
         $searchableColumns = [
             'subject',
             'reference_code',

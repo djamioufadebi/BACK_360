@@ -16,8 +16,8 @@ class BasketSeederTableSeeder extends Seeder
         DB::statement('TRUNCATE TABLE baskets RESTART IDENTITY CASCADE');
         $system = [
             [
-                'code'=>'indexed',
-                'label'=>'courriers arrivés indexés',
+                'code'=>'indexed_incoming',
+                'label'=>'Arrivés indexés',
                 'scope'=>'both',
                 'filter_json'=>[
                     'current'=>[
@@ -62,7 +62,7 @@ class BasketSeederTableSeeder extends Seeder
             ],
             [
                 'code' => 'in_progress',
-                'label' => 'En cours de traitement',
+                'label' => 'En traitement',
                 'status' => 'in_progress',
                 'scope' => 'current',
                 //'scope' => 'both',
@@ -72,21 +72,6 @@ class BasketSeederTableSeeder extends Seeder
                             'field' => 'status',
                             'op' => '=',
                             'value' => 'in_progress'
-                        ]
-                    ]
-                ],
-            ],
-            [
-                'code' => 'draft',
-                'label' => 'Départ en attente',
-                'status' => 'draft',
-                'scope' => 'both',
-                'filter_json' => [
-                    'current' => [
-                        [
-                            'field' => 'status',
-                            'op' => '=',
-                            'value' => 'draft'
                         ]
                     ]
                 ],
@@ -105,6 +90,35 @@ class BasketSeederTableSeeder extends Seeder
                         ]
                     ]
                 ],
+            ],
+            [
+                'code' => 'draft',
+                'label' => 'Départ Brouillon',
+                'status' => 'draft',
+                'scope' => 'both',
+                'filter_json' => [
+                    'current' => [
+                        [
+                            'field' => 'status',
+                            'op' => '=',
+                            'value' => 'draft'
+                        ]
+                    ]
+                ],
+            ],
+            [
+                'code'=>'indexed_outgoing',
+                'label'=>'Départ indexés',
+                'scope'=>'both',
+                'filter_json'=>[
+                    'current'=>[
+                        [
+                            'field'=>'status',
+                            'op'=>'=','value'=>'indexed'
+                        ]
+                    ]
+                ],
+                'status'=>'indexed'
             ],
             [
                 'code' => 'sent',
