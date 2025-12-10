@@ -4,12 +4,13 @@ namespace Modules\VisitorManagement\Repositories\Eloquent;
 
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
-use Modules\HRManagement\Entities\Department;
 use Modules\HRManagement\Entities\Employee;
-use Modules\VisitorManagement\Entities\AccessZone;
+use Modules\HRManagement\Entities\Department;
 use Modules\VisitorManagement\Entities\Badge;
 use Modules\VisitorManagement\Entities\Visit;
 use Modules\VisitorManagement\Entities\Visitor;
+use Modules\VisitorManagement\Enums\BadgeStatus;
+use Modules\VisitorManagement\Entities\AccessZone;
 
 class VisitorStatRepository
 {
@@ -45,18 +46,18 @@ class VisitorStatRepository
         $canViewEntityVisits = $user->hasPermissionTo('view_entity_visits');
         $canViewAllVisits = $user->hasPermissionTo('view_all_visits');
 
-        // === 1. Construction de la query des visites visibles ===
+        // Construction de la query des visites visibles
         $visitsQuery = Visit::query();
 
         if ($canViewAllVisits) {
-            $visitsQuery = Visit::query();
+            $visitsQuery = $visitsQuery;
         } elseif ($canViewEntityVisits) {
             $visitsQuery->where('employee_visited_id', $employeeIds);
         } else {
-            $visitsQuery = Visit::where('created_by', $user->id);
+            $visitsQuery->where('created_by', $user->id);
         }
 
-        // === 2. Stats rapides ===
+        // Stats rapides
         $totalVisits = $visitsQuery->count();
 
         // il faut récupérer quelques champs de la table visit pas besoin de toutes les colonnes et toutes les relations
@@ -74,35 +75,64 @@ class VisitorStatRepository
         return [
             'visits_count' => $totalVisits,
             'latest' => $latestVisits,
-            'badges_count' => $this->getBadgeStats(),
-            'visitors_count' => $this->getVisitorCount(),
-            'zones_count' => $this->getZoneCount(),
+            'badges' => $this->getBadgeStats(),
+            'visitors' => $this->getVisitorCount(),
+            'zones' => $this->getZoneCount(),
         ];
     }
 
-    public function getBadgeStats()
+    //stats badges
+    public function getBadgeStats(): array
     {
         // compter le nombre de badges par status
-        $badges = Badge::groupBy('status')->count();
+        $badges = Badge::all();
+        $totalBadges = $badges->count();
+        $inactiveBadges = $badges->where('status', BadgeStatus::INACTIVE)->count();
+        $activeBadges = $badges->where('status', BadgeStatus::ACTIVE)->count();
+        $expiredBadges = $badges->where('status', BadgeStatus::EXPIRED)->count();
+        $lostBadges = $badges->where('status', BadgeStatus::LOST)->count();
+        $damagedBadges = $badges->where('status', BadgeStatus::DAMAGED)->count();
 
-        return $badges;
+        return [
+            'total' => $totalBadges,
+            'active' => $activeBadges,
+            'inactive' => $inactiveBadges,
+            'expired' => $expiredBadges,
+            'lost' => $lostBadges,
+            'damaged' => $damagedBadges,
+        ];
+
     }
 
-    // le nombre de visitors par status
-    public function getVisitorCount()
+    // stats des visitors
+    public function getVisitorCount() : array
     {
         // count le nombre de visitors par status
-        $visitors = Visitor::groupBy('status')->count();
+        $visitors = Visitor::all();
+        $totalVisitors = $visitors->count();
+        $activeVisitors = $visitors->where('is_active', true)->count();
+        $inactiveVisitors = $visitors->where('is_active', false)->count();
 
-        return $visitors;
+        return [
+            'total' => $totalVisitors,
+            'active' => $activeVisitors,
+            'inactive' => $inactiveVisitors,
+        ];
     }
 
-    // le nombre de zones par status
-    public function getZoneCount()
+    // stats des zones
+    public function getZoneCount() : array
     {
         // count le nombre de zones par status et "is_active"
-        $zones = AccessZone::groupBy('status')->count();
+        $zones = AccessZone::all();
+        $totalZones = $zones->count();
+        $activeZones = $zones->where('is_active', true)->count();
+        $inactiveZones = $zones->where('is_active', false)->count();
 
-        return $zones;
+        return [
+            'total' => $totalZones,
+            'active' => $activeZones,
+            'inactive' => $inactiveZones,
+        ];
     }
 }
