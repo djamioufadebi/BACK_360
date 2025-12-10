@@ -2,78 +2,117 @@
 
 namespace Modules\FleetAndAssetManagement\Http\Controllers;
 
-use Illuminate\Contracts\Support\Renderable;
 use Illuminate\Http\Request;
 use Illuminate\Routing\Controller;
+use Illuminate\Contracts\Support\Renderable;
+use Modules\FleetAndAssetManagement\Services\FuelRefillService;
+use Modules\FleetAndAssetManagement\Transformers\FuelRefillResource;
+use Modules\FleetAndAssetManagement\Http\Requests\StoreFuelRefillRequest;
+use Modules\FleetAndAssetManagement\Http\Requests\UpdateFuelRefillRequest;
 
+/**
+ * @group Gestion des ravitaillements en carburant
+ *
+ * Gestion des ravitaillements en carburant pour les équipements.
+ */
 class FuelRefillController extends Controller
 {
-    /**
-     * Display a listing of the resource.
-     * @return Renderable
+   public function __construct(protected FuelRefillService $fuel_refill_service) {}
+   /**
+     * Liste des ravitaillements en carburant
+     *
+     * Retourne la liste des ravitaillements effectués sur les équipements.
+     *
+     * @authenticated
+     * @queryParam equipment_id integer nullable ID de l'équipement pour filtrer. Exemple: 5
+     * @queryParam per_page integer nullable Nombre d'éléments par page. Exemple: 25
+     * @queryParam page integer nullable Numéro de page. Exemple: 1
+     *
+     * @response 200 {
+     *   "message": "Liste des ravitaillements",
+     *   "meta": { "current_page": 1, "per_page": 25, "total": 100 }
+     * }
      */
-    public function index()
-    {
-        return view('fleetandassetmanagement::index');
+    public function index(Request $request) {
+        $list = $this->fuel_refill_service->getAllRefills($request);
+        return successResponse('Liste des ravitaillements', FuelRefillResource::collection($list));
     }
 
     /**
-     * Show the form for creating a new resource.
-     * @return Renderable
+     * Ajouter un ravitaillement en carburant
+     *
+     * Permet d'ajouter un ravitaillement en carburant pour un équipement spécifique.
+     *
+     * @authenticated
+     * @bodyParam equipment_id integer required ID de l'équipement. Exemple: 12
+     * @bodyParam date string required Date du ravitaillement. Exemple: 2025-11-21
+     * @bodyParam liters number required Quantité de carburant. Exemple: 60
+     * @bodyParam price_per_liter number nullable Prix par litre. Exemple: 1.4
+     * @bodyParam supplier string nullable Fournisseur du carburant. Exemple: Station A
+     * @bodyParam odometer_at_refill integer nullable Kilométrage lors du ravitaillement. Exemple: 15040
+     * @bodyParam added_by integer nullable ID de l'utilisateur ajoutant l'information. Exemple: 1
+     *
+     * @response 201 {
+     *   "message": "Ravitaillement ajouté"
+     * }
      */
-    public function create()
-    {
-        return view('fleetandassetmanagement::create');
+    public function store(StoreFuelRefillRequest $request) {
+        $item = $this->fuel_refill_service->createRefill($request->validated());
+        return successResponse('Ravitaillement ajouté', new FuelRefillResource($item));
     }
 
     /**
-     * Store a newly created resource in storage.
-     * @param Request $request
-     * @return Renderable
+     * Détail d'un ravitaillement
+     *
+     * Affiche les détails d'un ravitaillement spécifique.
+     *
+     * @authenticated
+     * @urlParam fuel_refill uuid required UUID du ravitaillement. Exemple: 3d2c1b0a-....
+     *
+     * @response 200 {
+     *   "message": "Détail ravitaillement",
+     * }
      */
-    public function store(Request $request)
-    {
-        //
+    public function show($fuel_refill) {
+        $item = $this->fuel_refill_service->findByUuid($fuel_refill);
+        return successResponse('Détail ravitaillement', new FuelRefillResource($item));
     }
 
     /**
-     * Show the specified resource.
-     * @param int $id
-     * @return Renderable
+     * Mettre à jour un ravitaillement
+     *
+     * Permet de modifier les informations d'un ravitaillement en carburant.
+     *
+     * @authenticated
+     * @urlParam fuel_refill uuid required UUID du ravitaillement. Exemple: 3d2c1b0a-....
+     * @bodyParam liters number nullable Quantité de carburant. Exemple: 70
+     * @bodyParam price_per_liter number nullable Prix par litre. Exemple: 1.5
+     * @bodyParam supplier string nullable Fournisseur du carburant. Exemple: Station B
+     *
+     * @response 200 {
+     *   "message": "Ravitaillement mis à jour",
+     * }
      */
-    public function show($id)
-    {
-        return view('fleetandassetmanagement::show');
+    public function update(UpdateFuelRefillRequest $request, $fuel_refill) {
+        $item = $this->fuel_refill_service->updateRefill($fuel_refill, $request->validated());
+        return successResponse('Ravitaillement mis à jour', new FuelRefillResource($item));
     }
 
     /**
-     * Show the form for editing the specified resource.
-     * @param int $id
-     * @return Renderable
+     * Supprimer un ravitaillement
+     *
+     * Permet de supprimer un ravitaillement spécifique.
+     *
+     * @authenticated
+     * @urlParam fuel_refill uuid required UUID du ravitaillement. Exemple: 3d2c1b0a-....
+     *
+     * @response 200 {
+     *   "message": "Ravitaillement supprimé"
+     * }
      */
-    public function edit($id)
-    {
-        return view('fleetandassetmanagement::edit');
+    public function destroy($fuel_refill) {
+        $this->fuel_refill_service->deleteRefill($fuel_refill);
+        return successResponse('Ravitaillement supprimé');
     }
 
-    /**
-     * Update the specified resource in storage.
-     * @param Request $request
-     * @param int $id
-     * @return Renderable
-     */
-    public function update(Request $request, $id)
-    {
-        //
-    }
-
-    /**
-     * Remove the specified resource from storage.
-     * @param int $id
-     * @return Renderable
-     */
-    public function destroy($id)
-    {
-        //
-    }
 }

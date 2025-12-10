@@ -31,7 +31,7 @@ class UpdateSiteRequest extends FormRequest
         return [
             'code' => 'nullable',
             'name' => 'required|max:255|unique:sites,name,' . $ignore_id,
-            'type' => 'nullable|in:site,warehouse,workshop',
+            'type' => 'nullable',
             'address' => 'nullable|max:255',
             'city' => 'nullable|max:255',
             'state' => 'nullable|max:255',

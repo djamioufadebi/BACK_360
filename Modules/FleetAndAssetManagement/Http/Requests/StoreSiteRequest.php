@@ -29,7 +29,7 @@ class StoreSiteRequest extends FormRequest
         return [
             'code' => 'nullable',
             'name' => 'required|unique:sites,name|max:255',
-            'type' => 'nullable|in:site,warehouse,workshop',
+            'type' => 'nullable',
             'address' => 'nullable|max:255',
             'city' => 'nullable|max:255',
             'state' => 'nullable|max:255',
