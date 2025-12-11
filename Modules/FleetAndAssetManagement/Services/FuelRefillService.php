@@ -23,7 +23,10 @@ class FuelRefillService
             if ($payload['price_per_liter'] && $payload['liters']) {
                 $payload['cost'] = $payload['price_per_liter'] * $payload['liters'];
             }
-            return $this->fuel_refill_repository->create($payload);
+
+             $fuel_refill = $this->fuel_refill_repository->create($payload);
+
+            return $fuel_refill;
         });
     }
 

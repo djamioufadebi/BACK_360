@@ -43,7 +43,8 @@ class UpdateFuelRefillRequest extends FormRequest
             'liters' => 'required|min:0.01',
             'price_per_liter' => 'nullable',
             'supplier_id' => 'nullable|exists:contacts,id',
-            'odometer_at_refill' => 'nullable'
+            'odometer_at_refill' => 'nullable',
+            'receipt' => 'nullable|file|mimes:pdf,jpg,jpeg,png|max:10024',
         ];
     }
 
@@ -58,6 +59,9 @@ class UpdateFuelRefillRequest extends FormRequest
             'price_per_liter.required' => 'Le prix par litre est obligatoire',
             'supplier_id.required' => 'Le fournisseur est obligatoire',
             'supplier_id.exists' => 'Le fournisseur n\'existe pas',
+            'receipt.required' => 'Le reçu est obligatoire',
+            'receipt.mimes' => 'Le reçu doit être un fichier PDF, JPG, JPEG ou PNG',
+            'receipt.max' => 'Le reçu doit être inférieur à 10 Mo',
         ];
     }
 }

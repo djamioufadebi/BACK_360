@@ -45,13 +45,14 @@ class FuelRefillController extends Controller
      * Permet d'ajouter un ravitaillement en carburant pour un équipement spécifique.
      *
      * @authenticated
-     * @bodyParam equipment_id integer required ID de l'équipement. Exemple: 12
+     * @bodyParam equipment_uuid string required UUID de l'équipement. 
      * @bodyParam date string required Date du ravitaillement. Exemple: 2025-11-21
      * @bodyParam liters number required Quantité de carburant. Exemple: 60
      * @bodyParam price_per_liter number nullable Prix par litre. Exemple: 1.4
-     * @bodyParam supplier string nullable Fournisseur du carburant. Exemple: Station A
+     * @bodyParam supplier_uuid string nullable uuid du fournisseur du carburant. Exemple: Station A
      * @bodyParam odometer_at_refill integer nullable Kilométrage lors du ravitaillement. Exemple: 15040
      * @bodyParam added_by integer nullable ID de l'utilisateur ajoutant l'information. Exemple: 1
+     * @bodyParam receipt file nullable Reçu du ravitaillement (PDF, JPG, JPEG, PNG).
      *
      * @response 201 {
      *   "message": "Ravitaillement ajouté"
@@ -88,7 +89,10 @@ class FuelRefillController extends Controller
      * @urlParam fuel_refill uuid required UUID du ravitaillement. Exemple: 3d2c1b0a-....
      * @bodyParam liters number nullable Quantité de carburant. Exemple: 70
      * @bodyParam price_per_liter number nullable Prix par litre. Exemple: 1.5
-     * @bodyParam supplier string nullable Fournisseur du carburant. Exemple: Station B
+     * @bodyParam supplier_uuid string nullable uuid du fournisseur du carburant. Exemple: Station B
+     * @bodyParam odometer_at_refill integer nullable Kilométrage lors du ravitaillement. Exemple: 15040
+     * @bodyParam added_by integer nullable ID de l'utilisateur ajoutant l'information. Exemple: 1
+     * @bodyParam receipt file nullable Reçu du ravitaillement (PDF, JPG, JPEG, PNG).
      *
      * @response 200 {
      *   "message": "Ravitaillement mis à jour",

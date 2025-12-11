@@ -58,8 +58,12 @@ Route::prefix('v1/admin')
       Route::delete('/{step_uuid}', [CategoryProcessingStepController::class, 'destroy']);
       // Route pour le réordonnancement des étapes
       Route::post('/reorder', [CategoryProcessingStepController::class, 'reorder']);
-    });
 
+      // NOUVELLES ROUTES
+      Route::get('export-template', [CategoryController::class, 'exportTemplate']);
+      //la route : api/v1/admin/categories/{category}/processing-steps/import-products
+      Route::post('import-products', [CategoryController::class, 'importProducts']);
+    });
 
     Route::get('categories-search', [CategoryController::class, 'search']);
 

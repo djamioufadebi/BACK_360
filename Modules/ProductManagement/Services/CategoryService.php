@@ -4,16 +4,24 @@ namespace Modules\ProductManagement\Services;
 
 use App\Exceptions\BusinessRuleException;
 use App\Helpers\FileUploaderHelper;
+use Exception;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Http\Request;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Modules\ProductManagement\Entities\Category;
 use Modules\ProductManagement\Repositories\Eloquent\CategoryRepository;
+use Modules\ProductManagement\Repositories\Eloquent\OtherCaracteristicRepository;
+use Modules\ProductManagement\Repositories\Eloquent\ProductRepository;
 
 class CategoryService
 {
-    public function __construct(protected CategoryRepository $category_repository) {}
+    public function __construct(protected CategoryRepository $category_repository,
+        protected ProductRepository $product_repository,
+        protected OtherCaracteristicRepository $other_caracteristic_repository,
+        protected StoreService $store_service
+    ) {}
 
     /**
      * Appelle le repository pour récupérer la liste des catégories
@@ -48,6 +56,7 @@ class CategoryService
         if (! $category) {
             throw new ModelNotFoundException('Catégorie non trouvée.');
         }
+
         return $category;
     }
 
@@ -57,6 +66,7 @@ class CategoryService
         if (! $category) {
             throw new ModelNotFoundException('Catégorie non trouvée.');
         }
+
         return $category;
     }
 
@@ -66,6 +76,7 @@ class CategoryService
         if (! $category) {
             throw new ModelNotFoundException('Catégorie non trouvée.');
         }
+
         return $category;
     }
 
@@ -103,13 +114,11 @@ class CategoryService
         return $category;
     }
 
-        
     /**
      * Appelle le repository pour mettre à jour une catégorie
      *
-     * @param  mixed $category
-     * @param  mixed $data
-     * @return Category
+     * @param  mixed  $category
+     * @param  mixed  $data
      */
     public function updateCategory($category, $data): Category
     {
@@ -118,18 +127,16 @@ class CategoryService
 
         // Mettre à jour l'icône
         $data['icon_path'] = $this->updateImageOrIcon($category, $data, 'icon', 'icon_images');
-       
+
         $this->category_repository->update($category, $data);
-        
+
         return $category;
     }
-
 
     /**
      * Appelle le repository pour supprimer une catégorie
      *
-     * @param  mixed $uuid
-     * @return bool
+     * @param  mixed  $uuid
      */
     public function deleteCategory($category): bool
     {
@@ -141,23 +148,23 @@ class CategoryService
         if (count($category->products) > 0) {
             throw new BusinessRuleException('Impossible de supprimer cette catégorie. Un produit au moins y est associé.');
         }
+
         return $this->category_repository->delete($category);
     }
-
 
     /**
      * Mettre à jour l'image ou l'icône de la catégorie
      *
-     * @param  mixed $category
-     * @param  mixed $data
+     * @param  mixed  $category
+     * @param  mixed  $data
      * @return void
      */
     public function updateImageOrIcon(Category $category, &$data, $type_file, $upload_folder)
     {
         $file_path = null;
-        if($type_file === 'image'){
+        if ($type_file === 'image') {
             $file_path = $category->image_path;
-        }else{
+        } else {
             $file_path = $category->icon_path;
         }
 
@@ -167,8 +174,8 @@ class CategoryService
             try {
 
                 // Supprimer l'ancienne image si elle existe
-                if ($category->$type_file . '_path') {
-                    FileUploaderHelper::deleteFile($category->$type_file . '_path');
+                if ($category->$type_file.'_path') {
+                    FileUploaderHelper::deleteFile($category->$type_file.'_path');
                 }
 
                 // Télécharger la nouvelle image
@@ -176,16 +183,80 @@ class CategoryService
                 $file_path = $new_image_url; // Met à jour le tableau de données avec la nouvelle URL
 
             } catch (\Exception $e) {
-                Log::error("Erreur lors du téléchargement/suppression de l'image de catégorie pour ID {$category->id}: " . $e->getMessage(), ['exception' => $e]);
-                throw new \Exception("Échec de la mise à jour de l'image de catégorie : " . $e->getMessage());
+                Log::error("Erreur lors du téléchargement/suppression de l'image de catégorie pour ID {$category->id}: ".$e->getMessage(), ['exception' => $e]);
+                throw new \Exception("Échec de la mise à jour de l'image de catégorie : ".$e->getMessage());
             }
-        }      
-        
+        }
 
         return $file_path;
     }
 
-    
+    public function importProducts(Category $category, array $products): array
+    {
+        $successCount = 0;
+        $errors = [];
 
+        DB::transaction(function () use ($category, $products, &$successCount, &$errors) {
+            foreach ($products as $index => $item) {
+                try {
+                    if (empty($item['reference']) || empty($item['name'])) {
+                        throw new BusinessRuleException('Référence ou nom manquant');
+                    }
+
+                    $productData = [
+                        'category_id' => $category->id,
+                        'reference' => $item['reference'],
+                        'name' => $item['name'],
+                        'price' => $item['price'],
+                        'partner_price' => $item['partner_price'] ?? null,
+                        'description' => $item['description'] ?? null,
+                        'group_tax' => $item['group_tax'] ?? null,
+                        'config_code' => $item['config_code'] ?? null,
+                        'location' => $item['location'] ?? null,
+                        'is_in_catalog' => $item['is_in_catalog'] ?? true,
+                        'is_active' => $item['is_active'] ?? true,
+                        'is_customizable' => $item['is_customizable'] ?? true,
+                        'is_highlighted_product' => $item['is_highlighted_product'] ?? true
+                    ];
+
+                    $product = $this->product_repository->create($productData);
+
+                    if (! empty($item['characteristics'])) {
+                        foreach ($item['characteristics'] as $char) {
+                            $this->other_caracteristic_repository->create([
+                                'product_id' => $product->id,
+                                'label' => $char['label'],
+                                'type_label' => $char['type_label'] ?? 'text',
+                                'value' => is_array($char['value']) ? json_encode($char['value']) : $char['value'],
+                            ]);
+                        }
+                    }
+
+                    if (! empty($item['tags'])) {
+                        $tagUuids = is_array($item['tags']) ? $item['tags'] : [$item['tags']];
+                        $this->product_repository->syncTags($product, $tagUuids);
+                    }
+
+                    $successCount++;
+
+                } catch (\Exception $e) {
+                    Log::error('Import error', ['item' => $item, 'error' => $e->getMessage()]);
+
+                    $errors[] = [
+                        'line' => (int) $index + 2,
+                        'reference' => $item['reference'] ?? 'inconnue',
+                        'error' => $e->getMessage(),
+                    ];
+                }
+            }
+        });
+
+        return [
+            'total' => count($products),
+            'imported' => $successCount,
+            'failed' => count($errors),
+            'errors' => $errors,
+        ];
+    }
 
 }

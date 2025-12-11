@@ -7,6 +7,8 @@ use App\Traits\HasUuid;
 use App\Traits\TrackUser;
 use Illuminate\Database\Eloquent\Model;
 use Modules\MailManagement\Entities\Contact;
+use Modules\FileManagement\Entities\Document;
+use Illuminate\Database\Eloquent\Relations\MorphMany;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 
 class FuelRefill extends Model
@@ -25,6 +27,7 @@ class FuelRefill extends Model
         'updated_by',
         'created_at',
         'updated_at',
+        'receipt_path'
     ];
 
     protected $casts = [
@@ -46,6 +49,11 @@ class FuelRefill extends Model
     public function getRouteKeyName()
     { 
         return 'uuid'; 
+    }
+
+    public function document(): MorphMany
+    {
+        return $this->morphMany(Document::class, 'target');
     }
 
     public function creator()

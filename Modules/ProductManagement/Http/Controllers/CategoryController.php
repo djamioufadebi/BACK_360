@@ -9,6 +9,7 @@ use Illuminate\Support\Facades\Log;
 use Modules\ProductManagement\Entities\Category;
 use Modules\ProductManagement\Http\Requests\Category\StoreCategoryRequest;
 use Modules\ProductManagement\Http\Requests\Category\UpdateCategoryRequest;
+use Modules\ProductManagement\Http\Requests\ImportProductsJsonRequest;
 use Modules\ProductManagement\Services\CategoryService;
 use Modules\ProductManagement\Transformers\CategoryResource;
 
@@ -31,9 +32,9 @@ class CategoryController extends Controller
     public function index(Request $request)
     {
         $categories = $this->category_service->getAllCategories($request);
+
         return successResponse('Liste des catégories', CategoryResource::collection($categories));
     }
-
 
     /**
      * Ajouter une catégorie
@@ -41,7 +42,6 @@ class CategoryController extends Controller
      * Ce point de terminaison permet d'ajouter une categorie.
      *
      * @authenticated
-     *
      */
     public function store(StoreCategoryRequest $request)
     {
@@ -52,7 +52,6 @@ class CategoryController extends Controller
         return createdResponse('Catégorie ajoutée avec succès', new CategoryResource($category));
     }
 
-
     /**
      * Obtenir le détail d'une catégorie
      *
@@ -60,7 +59,7 @@ class CategoryController extends Controller
      *
      * @authenticated
      *
-     * @param  mixed $uuid
+     * @param  mixed  $uuid
      * @return void
      */
     public function show(Category $category)
@@ -68,14 +67,12 @@ class CategoryController extends Controller
         return successResponse('Détail', new CategoryResource($category));
     }
 
-
     /**
      * Obtenir la mise à jour d'une categorie
      *
      * Ce point de terminaison permet de mettre à jour d'une categorie.
      *
      * @authenticated
-     *
      */
     public function update(UpdateCategoryRequest $request, Category $category)
     {
@@ -84,7 +81,6 @@ class CategoryController extends Controller
         return successResponse('Catégorie mise à jour avec succès', new CategoryResource($category));
     }
 
-
     /**
      * Obtenir la suppression d'une catégorie
      *
@@ -92,7 +88,7 @@ class CategoryController extends Controller
      *
      * @authenticated
      *
-     * @param  mixed $uuid
+     * @param  mixed  $uuid
      * @return void
      */
     public function destroy(Category $category)
@@ -101,7 +97,6 @@ class CategoryController extends Controller
 
         return successResponse('Catégorie supprimée avec succès');
     }
-
 
     public function search(Request $request, ElasticsearchService $es)
     {
@@ -122,10 +117,30 @@ class CategoryController extends Controller
 
                 return collect($hits)->pluck('_source');
             } else {
-                //return $this->category_service->manualSearch($q);
+                // return $this->category_service->manualSearch($q);
             }
         } catch (\Throwable $e) {
-            Log::error('Erreur ES : ' . $e->getMessage());
+            Log::error('Erreur ES : '.$e->getMessage());
         }
+    }
+
+    /**
+     * @group Gestion des Produits
+     * Import massif de produits (données JSON envoyées par le front)
+     *
+     * @authenticated
+     *
+     * @bodyParam products array required Tableau de produits à créer
+     * @bodyParam products.*.reference string required Référence unique
+     * @bodyParam products.*.name string required Nom du produit
+     * @bodyParam products.*.price numeric required Prix HT
+     */
+    public function importProducts(Category $category, ImportProductsJsonRequest $request)
+    {
+        $validatedData = $request->validated();
+
+        $result = $this->category_service->importProducts($category, $validatedData['products']);
+
+        return successResponse('Produits importés avec succès', $result);
     }
 }

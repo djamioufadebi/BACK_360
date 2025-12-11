@@ -24,6 +24,7 @@ class FuelRefillResource extends JsonResource
             'liters'=>$this->liters,
             'cost'=>$this->cost,
             'price_per_liter'=>$this->price_per_liter,
+            'receipt_path'=>$this->receipt_path,
             'supplier'=>$this->supplier,
             'supplier'=> new ContactResource($this->whenLoaded('supplier')),
             'odometer_at_refill'=>$this->odometer_at_refill,
