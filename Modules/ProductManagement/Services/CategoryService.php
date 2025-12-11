@@ -199,9 +199,17 @@ class CategoryService
         DB::transaction(function () use ($category, $products, &$successCount, &$errors) {
             foreach ($products as $index => $item) {
                 try {
-                    if (empty($item['reference']) || empty($item['name'])) {
-                        throw new BusinessRuleException('Référence ou nom manquant');
+                    if (empty($item['name'])) {
+                        throw new BusinessRuleException('nom manquant');
                     }
+
+                    $product_type = $category->product_type;
+                    // Première lettre A ou S
+                    $prefix = $product_type[0];
+                    // Le numéro de l'id à attribuer
+                    $next_id = getNextModelIDForProduct($product_type);
+                    // Génération de la référence
+                    $item['reference'] = generateRegistration($prefix, $next_id);
 
                     $productData = [
                         'category_id' => $category->id,

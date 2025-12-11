@@ -21,7 +21,6 @@ class ImportProductsJsonRequest extends FormRequest
 
         foreach ($products as $rawProduct) {
             $normalized[] = [
-                'reference' => $rawProduct['reference'] ?? $rawProduct['Référence'] ?? null,
                 'name' => $rawProduct['name'] ?? $rawProduct['Nom'] ?? null,
                 'price' => $rawProduct['price'] ?? $rawProduct['Prix HT'] ?? $rawProduct['Prix'] ?? null,
                 'partner_price' => $rawProduct['partner_price'] ?? $rawProduct['Prix partenaire'] ?? null,
@@ -48,7 +47,7 @@ class ImportProductsJsonRequest extends FormRequest
     {
         return [
             'products' => 'required|array|min:1|max:1000',
-            'products.*.reference' => 'required|string|max:50|unique:products,reference',
+            'products.*.reference' => 'nullable|string|max:50|unique:products,reference',
             'products.*.name' => 'required|string|max:255',
             'products.*.price' => 'required|numeric|min:0',
             'products.*.partner_price' => 'nullable|numeric|min:0',
@@ -76,10 +75,7 @@ class ImportProductsJsonRequest extends FormRequest
         return [
             'products.required' => 'Le tableau des produits est obligatoire.',
             'products.max' => 'Vous ne pouvez pas importer plus de 1000 produits à la fois.',
-
-            'products.*.reference.required' => 'La référence est obligatoire (ligne :index).',
             'products.*.reference.unique' => 'La référence ":input" existe déjà (ligne :index).',
-            'products.*.reference.max' => 'La référence ne doit pas dépasser 50 caractères (ligne :index).',
 
             'products.*.name.required' => 'Le nom du produit est obligatoire (ligne :index).',
 
