@@ -13,8 +13,8 @@ enum StockExitRequestStatus: string
     public static function toArray()
     {
         return [
-            self::DRAFT    => 'En cours',
-            self::PENDING => 'Traité',
+            self::DRAFT    => 'Brouillon',
+            self::PENDING => 'En attente',
             self::APPROVED => 'Approuvé',
             self::REJECTED => 'Rejeté',
             self::EXECUTED => 'Exécuté',
