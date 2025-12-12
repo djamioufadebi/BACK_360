@@ -6,6 +6,7 @@ use Illuminate\Http\Resources\Json\JsonResource;
 use Modules\ProductManagement\Transformers\StoreResource;
 use Modules\ProductManagement\Enums\StockExitRequestStatus;
 use Modules\FleetAndAssetManagement\Transformers\SiteResource;
+use Modules\HRManagement\Transformers\Employee\EmployeeResource;
 
 class StockExitRequestListResource extends JsonResource
 {
@@ -15,6 +16,7 @@ class StockExitRequestListResource extends JsonResource
             'uuid' => $this->uuid,
             'reference' => $this->reference,
             'reason' => $this->reason,
+            'beneficiary' => new EmployeeResource($this->beneficiary),
             'beneficiary_name' => $this->beneficiary_name,
             'store_id' => $this->store_id,
             'destination_site_id' => $this->destination_site_id,
