@@ -1,0 +1,61 @@
+<?php
+
+namespace Modules\ProductManagement\Entities;
+
+use App\Models\User;
+use App\Traits\HasUuid;
+use App\Traits\TrackUser;
+use Illuminate\Database\Eloquent\Model;
+use Modules\HRManagement\Entities\Employee;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Modules\ProductManagement\Entities\StockExitRequestItem;
+
+class StockExitRequest extends Model
+{
+    use HasFactory, HasUuid, TrackUser;
+
+    protected $fillable = [
+        'beneficiary_id', 'reason', 'project_code', 'decision', 'beneficiary_name',
+        'destination', 'approved_by', 'status', 'rejection_reason', 'created_by', 'updated_by',
+    ];
+
+    protected $casts = [
+        'requested_at' => 'datetime',
+        'approved_at' => 'datetime',
+        'executed_at' => 'datetime',
+        'created_at' => 'datetime',
+        'updated_at' => 'datetime',
+    ];
+
+    public function beneficiary()
+    {
+        return $this->belongsTo(Employee::class, 'beneficiary_id');
+    }
+
+    // beneficiary, approver, items, creator, editor
+    public function approver()
+    {
+        return $this->belongsTo(User::class, 'approved_by');
+    }
+
+    public function items(): HasMany
+    {
+        return $this->hasMany(StockExitRequestItem::class, 'stock_exit_request_id');
+    }
+
+    public function getRouteKeyName(): string
+    {
+        return 'uuid';
+    }
+
+    public function creator()
+    {
+        return $this->belongsTo(User::class, 'created_by');
+    }
+
+    public function editor()
+    {
+        return $this->belongsTo(User::class, 'updated_by');
+    }
+}
