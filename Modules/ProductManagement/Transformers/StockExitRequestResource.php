@@ -8,6 +8,7 @@ use Modules\ProductManagement\Transformers\StoreResource;
 use Modules\ProductManagement\Enums\StockExitRequestStatus;
 use Modules\FleetAndAssetManagement\Transformers\SiteResource;
 use Modules\HRManagement\Transformers\Employee\EmployeeResource;
+use Modules\ProductManagement\Transformers\StockExitRequestItemResource;
 
 class StockExitRequestResource extends JsonResource
 {

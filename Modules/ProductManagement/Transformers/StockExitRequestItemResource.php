@@ -22,7 +22,7 @@ class StockExitRequestItemResource extends JsonResource
             'comment' => $this->comment,
             'batch_number' => $this->batch_number,
             'expiry_date' => $this->expiry_date?->format('Y-m-d'),
-            // 'product' => $this->product ? new ProductResource($this->product) : null,
+            'product' => $this->product ? new ProductResource($this->product) : null,
         ];
     }
 }

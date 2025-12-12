@@ -115,11 +115,9 @@ class StockExitRequestController extends Controller
      */
     public function destroy(StockExitRequest $stock_exit_request)
     {
-        $this->stock_exit_request_service->deleteStockExitRequest($stock_exit_request->uuid);
+        $this->stock_exit_request_service->deleteStockExitRequest($stock_exit_request);
         return successResponse('Demande de sortie de stock supprimée avec succès');
     }
-
-    //validateStockExitRequest
     
     /**
      * Valider/rejeter une demande de sortie de stock
