@@ -58,7 +58,7 @@ class StoreStockExitRequest extends FormRequest
             'beneficiary_id' => 'required|exists:employees,id',
             'beneficiary_name' => 'nullable|string|max:255',
             'reason' => 'required|string|max:255',
-            'project_code' => 'required|string|max:255',
+            'project_code' => 'nullable|string|max:255',
             'destination' => 'required|string|max:255',
             'status' => 'nullable',
             'rejection_reason' => 'nullable|max:255',
