@@ -70,18 +70,28 @@ class StockExitRequestService
             
             $stockexitrequest = $this->stock_exit_request_repository->update($stock_exit_request, $data);
 
-                        // GÉNÉRATION AUTOMATIQUE DE LA RÉFÉRENCE
-            $data['reference'] = $stock_exit_request->reference;
-            // Puis attacher les items via la relation
+                        // Mettre à jour la référence
+            $stockexitrequest->reference = $data['reference'] ?? $stockexitrequest->reference;
+            // Mettre à jour les items via la relation
             if (!empty($data['items']) && is_array($data['items'])) {
                 foreach ($data['items'] as $item) {
-                    $stockexitrequest->items()->create([
-                        'product_id' => $item['product_id'],
-                        'requested_quantity' => $item['requested_quantity'] ?? null,
-                        'comment' => $item['comment'] ?? null,
-                        'batch_number' => $item['batch_number'] ?? null,
-                        'expiry_date' => $item['expiry_date'] ?? null,
-                    ]);
+                    $stock_exit_request_item = $stockexitrequest->items()->where('product_id', $item['product_id'])->first();
+                    if ($stock_exit_request_item) {
+                        $stock_exit_request_item->update([
+                            'requested_quantity' => $item['requested_quantity'] ?? null,
+                            'comment' => $item['comment'] ?? null,
+                            'batch_number' => $item['batch_number'] ?? null,
+                            'expiry_date' => $item['expiry_date'] ?? null,
+                        ]);
+                    } else {
+                        $stockexitrequest->items()->create([
+                            'product_id' => $item['product_id'],
+                            'requested_quantity' => $item['requested_quantity'] ?? null,
+                            'comment' => $item['comment'] ?? null,
+                            'batch_number' => $item['batch_number'] ?? null,
+                            'expiry_date' => $item['expiry_date'] ?? null,
+                        ]);
+                    }
                 }
             }
             return $stockexitrequest;
