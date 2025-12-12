@@ -21,6 +21,7 @@ class StockExitRequestResource extends JsonResource
     {
         return [
             'uuid' => $this->uuid,
+            'reference' => $this->reference,
             'beneficiary' => new EmployeeResource($this->beneficiary),
             'store' => new StoreResource($this->whenLoaded('store')),
             'destination_site' => new SiteResource($this->whenLoaded('destinationSite')),

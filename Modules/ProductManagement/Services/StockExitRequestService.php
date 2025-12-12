@@ -8,6 +8,7 @@ use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Modules\ProductManagement\Entities\StockExitRequest;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Modules\ProductManagement\Repositories\Eloquent\StockExitRequestRepository;
+use function App\Helpers\generateStockExitRequestReference;
 
 class StockExitRequestService 
 {
@@ -33,6 +34,9 @@ class StockExitRequestService
     public function createStockExitRequest($data): StockExitRequest
     {
         return DB::transaction(function () use ($data) {
+
+            // GÉNÉRATION AUTOMATIQUE DE LA RÉFÉRENCE
+        $data['reference'] = generateStockExitRequestReference();
 
             // Créer la demande d'abord
             $stock_exit_request = $this->stock_exit_request_repository->create($data);
@@ -66,6 +70,8 @@ class StockExitRequestService
             
             $stockexitrequest = $this->stock_exit_request_repository->update($stock_exit_request, $data);
 
+                        // GÉNÉRATION AUTOMATIQUE DE LA RÉFÉRENCE
+            $data['reference'] = $stock_exit_request->reference;
             // Puis attacher les items via la relation
             if (!empty($data['items']) && is_array($data['items'])) {
                 foreach ($data['items'] as $item) {

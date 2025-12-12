@@ -2,8 +2,10 @@
 
 namespace App\Helpers;
 
+use Illuminate\Support\Facades\DB;
+use Modules\ProductManagement\Entities\StockExitRequest;
 
-if (!function_exists('generate_document_notation')) {
+if (! function_exists('generate_document_notation')) {
 
     /**
      * Génère un code de notation dynamique et cohérent.
@@ -12,8 +14,8 @@ if (!function_exists('generate_document_notation')) {
      * de documents déjà existants pour garantir un formatage
      * cohérent et un tri correct.
      *
-     * @param int $nextNumber Le numéro du nouveau document à créer (ex: 1, 5, 124).
-     * @param int $totalCurrentDocs Le nombre total de documents déjà enregistrés.
+     * @param  int  $nextNumber  Le numéro du nouveau document à créer (ex: 1, 5, 124).
+     * @param  int  $totalCurrentDocs  Le nombre total de documents déjà enregistrés.
      * @return string Le code de notation final (ex: "A005-2025").
      */
     function generate_document_notation(int $nextNumber, int $totalCurrentDocs): string
@@ -31,17 +33,16 @@ if (!function_exists('generate_document_notation')) {
             $paddingLength = 4;
         } elseif ($totalCurrentDocs >= 9999) {
             // Logique pour les volumes très élevés
-            $paddingLength = strlen((string)($totalCurrentDocs + 1));
+            $paddingLength = strlen((string) ($totalCurrentDocs + 1));
         }
 
         // 2. Formater le nouveau numéro avec des zéros à gauche
-        $paddedNumber = str_pad((string)$nextNumber, $paddingLength, '0', STR_PAD_LEFT);
+        $paddedNumber = str_pad((string) $nextNumber, $paddingLength, '0', STR_PAD_LEFT);
 
         // 3. Assembler le code de référence final$prefix .. $suffix
-        return  $paddedNumber ;
+        return $paddedNumber;
     }
 }
-
 
 if (! function_exists('imageToBase64')) {
     /**
@@ -70,11 +71,42 @@ if (! function_exists('imageToBase64')) {
             if ($full && is_file($full)) {
                 $mime = File::mimeType($full) ?: 'image/png';
                 $data = base64_encode(file_get_contents($full));
+
                 return "data:{$mime};base64,{$data}";
             }
         }
 
         // Pixel PNG 1x1 transparent (fallback)
         return 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8Xw8AAqMB3hFZQ8UAAAAASUVORK5CYII=';
+    }
+}
+
+if (! function_exists('generateStockExitRequestReference')) {
+    function generateStockExitRequestReference(): string
+    {
+        return DB::transaction(function () {
+            $prefix = 'DS';
+            $currentMonthYear = now()->format('m-y'); // ex: 06-25
+            $yearMonth = now()->format('ym'); // ex: 2506 
+
+            // On cherche la dernière référence du mois en cours
+            $last = StockExitRequest::where('reference', 'like', "{$prefix}/%")
+                ->where('reference', 'like', '%' . $currentMonthYear)
+                ->orderByDesc('reference')
+                ->lockForUpdate()
+                ->first();
+
+            $nextNumber = 1;
+
+            if ($last) {
+                preg_match('/\/(\d+)\//', $last->reference, $matches);
+                $nextNumber = isset($matches[1]) ? (int) $matches[1] + 1 : 1;
+            }
+
+            // Formatage sur 3 chiffres
+            $formattedNumber = str_pad($nextNumber, 3, '0', STR_PAD_LEFT);
+
+            return "{$prefix}/{$formattedNumber}/{$currentMonthYear}";
+        });
     }
 }

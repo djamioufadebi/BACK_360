@@ -13,6 +13,7 @@ class StockExitRequestListResource extends JsonResource
     {
         return [
             'uuid' => $this->uuid,
+            'reference' => $this->reference,
             'reason' => $this->reason,
             'beneficiary_name' => $this->beneficiary_name,
             'store_id' => $this->store_id,
