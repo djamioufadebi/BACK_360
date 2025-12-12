@@ -16,7 +16,7 @@ class StockExitRequest extends Model
     use HasFactory, HasUuid, TrackUser;
 
     protected $fillable = [
-        'beneficiary_id', 'reason', 'project_code', 'decision', 'beneficiary_name', 'approved_at',
+        'beneficiary_id', 'reason', 'project_code', 'decision', 'beneficiary_name', 'approved_at', 'reference',
         'destination', 'approved_by', 'rejected_by', 'rejected_at',  'status', 'rejection_reason', 'created_by', 'updated_by',
     ];
 

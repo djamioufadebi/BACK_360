@@ -14,6 +14,8 @@ return new class extends Migration
     public function up()
     {
         Schema::table('stock_exit_requests', function (Blueprint $table) {
+            //reference
+            $table->string('reference')->nullable();
             //rejected_at
             $table->dateTime('rejected_at')->nullable();
             //validated_by
@@ -31,6 +33,7 @@ return new class extends Migration
     {
         Schema::table('stock_exit_requests', function (Blueprint $table) {
             $table->dropColumn('rejected_at');
+            $table->dropColumn('reference');
             $table->dropForeign('stock_exit_requests_rejected_by_foreign');
             $table->dropColumn('rejected_by');
         });
