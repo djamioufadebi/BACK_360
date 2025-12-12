@@ -84,7 +84,7 @@ class StockExitRequestController extends Controller
      */
     public function update(UpdateStockExitRequest $request, StockExitRequest $stock_exit_request)
     {
-        $stockexitrequest = $this->stock_exit_request_service->updateStockExitRequest($stock_exit_request->uuid, $request->validated());
+        $stockexitrequest = $this->stock_exit_request_service->updateStockExitRequest($stock_exit_request, $request->validated());
         return successResponse('Demande de sortie de stock mise à jour avec succès', new StockExitRequestListResource($stockexitrequest));
     }
 
