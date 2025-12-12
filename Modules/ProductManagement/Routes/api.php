@@ -151,6 +151,7 @@ Route::prefix('v1/admin')
         Route::put('stock-exit-requests/{stock_exit_request}/status', [StockExitRequestController::class, 'setStockExitRequestStatus']);
         // valider une demande de sortie de stock
         Route::put('stock-exit-requests/{stock_exit_request}/validate', [StockExitRequestController::class, 'validateStockExitRequest']);
+        Route::put('stock-exit-requests/{stock_exit_request}/reject', [StockExitRequestController::class, 'rejectStockExitRequest']);
 
         // Liste des entrées en stock
         Route::get('stores/{store}/supplies/allocations', [StoreController::class, 'getSupplyAllocationsByStore']);

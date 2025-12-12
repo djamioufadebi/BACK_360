@@ -15,7 +15,8 @@ class ValidateStockExitRequest extends FormRequest
     {
         return [
             'decision' => 'nullable|string',
-            'status' => 'nullable|string|in:approve,reject',
+            'status' => 'nullable|string|in:approved,rejected',
+            'rejection_reason' => 'nullable|string|required_if:status,rejected',
         ];
     }
 
@@ -24,6 +25,7 @@ class ValidateStockExitRequest extends FormRequest
     {
         return [
             'status.in' => 'Le status doit être soit "approuvé" soit "refusé".',
+            'rejection_reason.required_if' => 'Le motif de rejet est requis si la demande est "refusée".',
         ];
     }
     

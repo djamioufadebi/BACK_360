@@ -120,9 +120,9 @@ class StockExitRequestController extends Controller
     //validateStockExitRequest
     
     /**
-     * Valider une demande de sortie de stock
+     * Valider/rejeter une demande de sortie de stock
      *
-     * Ce point de terminaison permet de valider une demande de sortie de stock.
+     * Ce point de terminaison permet de valider/rejeter une demande de sortie de stock.
      *
      * @authenticated
      *
@@ -130,8 +130,27 @@ class StockExitRequestController extends Controller
     public function validateStockExitRequest(StockExitRequest $stock_exit_request, ValidateStockExitRequest $request)
     {
         $stock_exit_request = $this->stock_exit_request_service->validateStockExitRequest($stock_exit_request, $request->validated());
-        return successResponse('Demande de sortie de stock validée avec succès', new StockExitRequestResource($stock_exit_request));
+        $custom_message = $stock_exit_request->status == 'approved' ? 'Demande de sortie de stock validée avec succès' : 'Demande de sortie de stock rejetée avec succès';
+        return successResponse($custom_message, new StockExitRequestResource($stock_exit_request));
     }
+
+
+    //rejectStockExitRequest
+    
+    /**
+     * Rejeter une demande de sortie de stock
+     *
+     * Ce point de terminaison permet de rejeter une demande de sortie de stock.
+     *
+     * @authenticated
+     *
+     */
+    public function rejectStockExitRequest(StockExitRequest $stock_exit_request, ValidateStockExitRequest $request)
+    {
+        $stock_exit_request = $this->stock_exit_request_service->rejectStockExitRequest($stock_exit_request, $request->validated());
+        return successResponse('Demande de sortie de stock rejetée avec succès', new StockExitRequestResource($stock_exit_request));
+    }
+
 
 
 }

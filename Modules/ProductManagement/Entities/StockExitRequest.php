@@ -17,11 +17,12 @@ class StockExitRequest extends Model
 
     protected $fillable = [
         'beneficiary_id', 'reason', 'project_code', 'decision', 'beneficiary_name',
-        'destination', 'approved_by', 'status', 'rejection_reason', 'created_by', 'updated_by',
+        'destination', 'approved_by', 'rejected_by', 'rejected_at',  'status', 'rejection_reason', 'created_by', 'updated_by',
     ];
 
     protected $casts = [
         'requested_at' => 'datetime',
+        'rejected_at' => 'datetime',
         'approved_at' => 'datetime',
         'executed_at' => 'datetime',
         'created_at' => 'datetime',
@@ -37,6 +38,11 @@ class StockExitRequest extends Model
     public function approver()
     {
         return $this->belongsTo(User::class, 'approved_by');
+    }
+
+    public function rejectedBy()
+    {
+        return $this->belongsTo(User::class, 'rejected_by');
     }
 
     public function items(): HasMany

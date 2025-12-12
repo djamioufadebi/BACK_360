@@ -108,5 +108,20 @@ class StockExitRequestService
         return $stock_exit_request;
     }
 
+    
+    /**
+     * Rejeter une demande de sortie de stock
+     *
+     * @param  StockExitRequest $stock_exit_request
+     * @param  array $data
+     * @return StockExitRequest
+     */
+    public function rejectStockExitRequest(StockExitRequest $stock_exit_request, array $data): StockExitRequest
+    {
+        $this->stock_exit_request_repository->rejectStockExitRequest($stock_exit_request, $data);
+        return $stock_exit_request;
+    }
+
+
 
 }

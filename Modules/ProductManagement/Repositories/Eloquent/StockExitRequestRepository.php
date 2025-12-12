@@ -2,19 +2,18 @@
 
 namespace Modules\ProductManagement\Repositories\Eloquent;
 
-use Illuminate\Http\Request;
 use App\Traits\DynamicQueryTrait;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
-use Modules\ProductManagement\Entities\StockExitRequest;
-use Modules\ProductManagement\Enums\StockExitRequestStatus;
+use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
-use Modules\ProductManagement\Transformers\StockExitRequestListResource;
+use Illuminate\Support\Facades\DB;
+use Modules\ProductManagement\Entities\StockExitRequest;
 use Modules\ProductManagement\Repositories\Contracts\StockExitRequestInterface;
+use Modules\ProductManagement\Transformers\StockExitRequestListResource;
 
 class StockExitRequestRepository implements StockExitRequestInterface
 {
-     use DynamicQueryTrait;
+    use DynamicQueryTrait;
 
     public function all(Request $request): AnonymousResourceCollection
     {
@@ -22,7 +21,10 @@ class StockExitRequestRepository implements StockExitRequestInterface
 
         $searchable = [
             'beneficiary_id', 'reason', 'project_code',
-        'destination', 'approved_by', 'status', 'rejection_reason', 'created_by', 'updated_by'];
+            'rejected_by', 'destination', 'approved_by',
+            'status', 'rejection_reason', 'created_by', 
+            'rejected_at','approved_at',
+            'updated_by'];
 
         $query->orderByDesc('created_at');
 
@@ -39,6 +41,7 @@ class StockExitRequestRepository implements StockExitRequestInterface
         if (! $stock_exit_request) {
             throw new ModelNotFoundException('Demande de sortie de stock non trouvée');
         }
+
         return $stock_exit_request;
     }
 
@@ -47,17 +50,16 @@ class StockExitRequestRepository implements StockExitRequestInterface
         $stock_exit_request = StockExitRequest::with([
             'beneficiary',
             'approver',
-            'items.product',  
+            'items.product',
             'creator',
-            'editor'
+            'editor',
         ])->where('uuid', $uuid)->firstOrFail();
-         if (! $stock_exit_request) {
+        if (! $stock_exit_request) {
             throw new ModelNotFoundException('Demande de sortie de stock non trouvée');
         }
 
-         return $stock_exit_request;
+        return $stock_exit_request;
     }
-
 
     public function create(array $data): StockExitRequest
     {
@@ -75,24 +77,52 @@ class StockExitRequestRepository implements StockExitRequestInterface
     {
         return DB::transaction(function () use ($stock_exit_request) {
 
-            //supprimer les items
+            // supprimer les items
             $stock_exit_request->items()->delete();
 
             $stock_exit_request->delete();
+
             return true;
         });
     }
 
-
     public function validateStockExitRequest(StockExitRequest $stock_exit_request, array $data): StockExitRequest
     {
-        $stock_exit_request->update([
-            'decision' => $data['decision'] ?? null,
-            'status' => $data['status'],
-            'rejection_reason' => $data['rejection_reason'] ?? null,
-        ]);
-       
+        if ($data['status'] == 'approved') {
+            $stock_exit_request->update([
+                'decision' => $data['decision'] ?? null,
+                'status' => $data['status'] ?? 'approved',
+                'approved_at'  => now(),
+                'approved_by'=> auth()->user()->id,
+                'rejected_by'=> null,
+                'rejected_at'  => null,
+                'rejection_reason' => null,
+            ]);
+        } elseif ($data['status'] == 'rejected' && !empty($data['rejection_reason'])) {
+
+            $stock_exit_request->update([
+                'decision' => $data['decision'] ?? null,
+                'status' => 'rejected',
+                'rejected_at' => now(),
+                'rejected_by'=> auth()->user()->id,
+                'approved_by'=> null,
+                'validated_at' => null,
+                'rejection_reason' => $data['rejection_reason'] ,
+            ]);
+        }
+
         return $stock_exit_request->refresh();
     }
 
+    public function rejectStockExitRequest(StockExitRequest $stock_exit_request, array $data): StockExitRequest
+    {
+        $stock_exit_request->update([
+            'decision' => $data['decision'] ?? null,
+            'status' => 'rejected',
+            'rejected_at'  => now(),
+            'rejection_reason' => $data['rejection_reason'] ?? null,
+        ]);
+
+        return $stock_exit_request->refresh();
+    }
 }
