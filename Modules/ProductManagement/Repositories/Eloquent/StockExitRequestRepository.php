@@ -37,11 +37,10 @@ class StockExitRequestRepository implements StockExitRequestInterface
 
     public function findById(int $id): ?StockExitRequest
     {
-        $stock_exit_request = StockExitRequest::with(['beneficiary', 'approver', 'items.product', 'creator', 'editor'])->find($id);
+        $stock_exit_request = StockExitRequest::with(['beneficiary', 'approver', 'rejectedBy', 'items.product', 'creator', 'editor'])->find($id);
         if (! $stock_exit_request) {
             throw new ModelNotFoundException('Demande de sortie de stock non trouvée');
         }
-
         return $stock_exit_request;
     }
 
@@ -50,11 +49,12 @@ class StockExitRequestRepository implements StockExitRequestInterface
         $stock_exit_request = StockExitRequest::with([
             'beneficiary',
             'approver',
+            'rejectedBy',
             'items.product',
             'creator',
             'editor',
         ])->where('uuid', $uuid)->firstOrFail();
-        if (! $stock_exit_request) {
+        if (!$stock_exit_request) {
             throw new ModelNotFoundException('Demande de sortie de stock non trouvée');
         }
 
