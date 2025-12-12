@@ -3,7 +3,9 @@
 namespace Modules\ProductManagement\Transformers;
 
 use Illuminate\Http\Resources\Json\JsonResource;
+use Modules\ProductManagement\Transformers\StoreResource;
 use Modules\ProductManagement\Enums\StockExitRequestStatus;
+use Modules\FleetAndAssetManagement\Transformers\SiteResource;
 
 class StockExitRequestListResource extends JsonResource
 {
@@ -13,9 +15,11 @@ class StockExitRequestListResource extends JsonResource
             'uuid' => $this->uuid,
             'reason' => $this->reason,
             'beneficiary_name' => $this->beneficiary_name,
+            'store_id' => $this->store_id,
+            'destination_site_id' => $this->destination_site_id,
+            'other_destination' => $this->destination,
             'project_code' => $this->project_code,
             'decision' => $this->decision,
-            'destination' => $this->destination,
             'approved_at' => $this->approved_at,
             'rejected_at' => $this->rejected_at,
             'approved_by' => $this->approved_by,

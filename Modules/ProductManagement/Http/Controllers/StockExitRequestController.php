@@ -45,6 +45,8 @@ class StockExitRequestController extends Controller
      * @bodyParam beneficiary_name string|null Nom du bénéficiaire.
      * @bodyParam destination string required Destination de la demande.
      * @bodyParam status string required Statut de la demande.
+     * @bodyParam store_uuid string required UUID du magasin.
+     * @bodyParam destination_site_uuid string required UUID du site de destination.
      * @bodyParam rejection_reason string|null Motif de rejet de la demande.
      * @bodyParam items array required Tableau d'items de la demande.
      * @bodyParam items.*.product_uuid string required UUID du produit.

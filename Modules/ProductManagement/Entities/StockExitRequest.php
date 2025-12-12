@@ -7,6 +7,8 @@ use App\Traits\HasUuid;
 use App\Traits\TrackUser;
 use Illuminate\Database\Eloquent\Model;
 use Modules\HRManagement\Entities\Employee;
+use Modules\ProductManagement\Entities\Store;
+use Modules\FleetAndAssetManagement\Entities\Site;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Modules\ProductManagement\Entities\StockExitRequestItem;
@@ -18,6 +20,7 @@ class StockExitRequest extends Model
     protected $fillable = [
         'beneficiary_id', 'reason', 'project_code', 'decision', 'beneficiary_name', 'approved_at', 'reference',
         'destination', 'approved_by', 'rejected_by', 'rejected_at',  'status', 'rejection_reason', 'created_by', 'updated_by',
+        'store_id', 'destination_site_id',
     ];
 
     protected $casts = [
@@ -38,6 +41,18 @@ class StockExitRequest extends Model
     public function approver()
     {
         return $this->belongsTo(User::class, 'approved_by');
+    }
+
+    //store destination site
+    public function store()
+    {
+        return $this->belongsTo(Store::class, 'store_id');
+    }
+
+    //destination site
+    public function destinationSite()
+    {
+        return $this->belongsTo(Site::class, 'destination_site_id');
     }
 
     public function rejectedBy()

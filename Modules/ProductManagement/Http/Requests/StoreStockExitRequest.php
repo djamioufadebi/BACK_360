@@ -4,7 +4,9 @@ namespace Modules\ProductManagement\Http\Requests;
 
 use Illuminate\Foundation\Http\FormRequest;
 use Modules\HRManagement\Entities\Employee;
+use Modules\ProductManagement\Entities\Store;
 use Modules\ProductManagement\Entities\Product;
+use Modules\FleetAndAssetManagement\Entities\Site;
 
 class StoreStockExitRequest extends FormRequest
 {
@@ -23,7 +25,19 @@ class StoreStockExitRequest extends FormRequest
             $input['beneficiary_id'] = $beneficiary_id ?: null;
         }
 
-        // 2. Conversion des items : product_uuid → product_id
+         // 2. Conversion store_uuid → store_id
+        if ($this->filled('store_uuid')) {
+            $store_id = Store::where('uuid', $this->store_uuid)->value('id');
+            $input['store_id'] = $store_id ?: null;
+        }
+
+        //3- destination_site_uuid - destination_site_id
+        if ($this->filled('destination_site_uuid')) {
+            $destination_site_id = Site::where('uuid', $this->destination_site_uuid)->value('id');
+            $input['destination_site_id'] = $destination_site_id ?: null;
+        }
+
+        // 4. Conversion des items : product_uuid → product_id
         if ($this->has('items') && is_array($this->items)) {
             $normalizedItems = [];
 
@@ -57,6 +71,8 @@ class StoreStockExitRequest extends FormRequest
         return [
             'beneficiary_id' => 'required|exists:employees,id',
             'beneficiary_name' => 'nullable|string|max:255',
+            'store_id' => 'required|exists:stores,id',
+            'destination_site_id' => 'nullable|exists:sites,id',
             'reason' => 'required|string|max:255',
             'project_code' => 'nullable|string|max:255',
             'destination' => 'required|string|max:255',
@@ -80,6 +96,9 @@ class StoreStockExitRequest extends FormRequest
             'items.*.requested_quantity.required' => 'La quantité est requise.',
             'items.*.product_id.exists' => 'Le produit spécifié n\'existe pas.',
             'beneficiary_id.exists' => 'Le bénéficiaire spécifié n\'existe pas.',
+            'store_id.required' => 'Le magasin est requis.',
+            'store_id.exists' => 'Le magasin spécifié n\'existe pas.',
+            'destination_site_id.exists' => 'Le site de destination spécifié n\'existe pas.',
         ];
     }
 }
