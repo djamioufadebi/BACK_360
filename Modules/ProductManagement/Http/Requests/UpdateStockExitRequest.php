@@ -69,9 +69,9 @@ class UpdateStockExitRequest extends FormRequest
         return [
             'beneficiary_id' => 'required|exists:employees,id',
             'beneficiary_name' => 'nullable|string|max:255',
-            'reason' => 'required|string|max:255',
+            'reason' => 'nullable|string|max:255',
             'project_code' => 'nullable|string|max:255',
-            'destination' => 'required|string|max:255',
+            'destination' => 'nullable|string|max:255',
             'beneficiary_name' => 'nullable|string|max:255',
             'store_id' => 'required|exists:stores,id',
             'destination_site_id' => 'nullable|exists:sites,id',
