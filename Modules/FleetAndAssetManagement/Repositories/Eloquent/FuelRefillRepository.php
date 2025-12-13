@@ -2,15 +2,15 @@
 
 namespace Modules\FleetAndAssetManagement\Repositories\Eloquent;
 
-use Illuminate\Http\Request;
 use App\Traits\DynamicQueryTrait;
+use Illuminate\Database\Eloquent\ModelNotFoundException;
+use Illuminate\Http\Request;
+use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Illuminate\Support\Facades\DB;
 use Modules\FileManagement\Services\DocumentService;
-use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Modules\FleetAndAssetManagement\Entities\FuelRefill;
-use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
-use Modules\FleetAndAssetManagement\Transformers\FuelRefillListResource;
 use Modules\FleetAndAssetManagement\Repositories\Contracts\FuelRefillInterface;
+use Modules\FleetAndAssetManagement\Transformers\FuelRefillListResource;
 
 class FuelRefillRepository implements FuelRefillInterface
 {
@@ -65,6 +65,12 @@ class FuelRefillRepository implements FuelRefillInterface
 
     public function create(array $data): FuelRefill
     {
+        if (empty($data['total_cost']) && isset($data['quantity'], $data['unit_price'])) {
+            $data['total_cost'] = round($data['quantity'] * $data['unit_price'], 2);
+        }
+        if (empty($data['unit_price']) && isset($data['total_cost'], $data['quantity']) && $data['quantity'] > 0) {
+            $data['unit_price'] = round($data['total_cost'] / $data['quantity'], 2);
+        }
         $createdFuelRefill = FuelRefill::create($data);
         if (isset($data['receipt']) && $data['receipt']) {
             $document = $this->document_service->createDocument($createdFuelRefill, $data['receipt'], 'fuel_refills_receipts');
@@ -78,6 +84,12 @@ class FuelRefillRepository implements FuelRefillInterface
 
     public function update(FuelRefill $fuelrefill, array $data): FuelRefill
     {
+        if (empty($data['total_cost']) && isset($data['quantity'], $data['unit_price'])) {
+            $data['total_cost'] = round($data['quantity'] * $data['unit_price'], 2);
+        }
+        if (empty($data['unit_price']) && isset($data['total_cost'], $data['quantity']) && $data['quantity'] > 0) {
+            $data['unit_price'] = round($data['total_cost'] / $data['quantity'], 2);
+        }
         $fuelrefill->update($data);
 
         $existingDocument = $fuelrefill->document()->first();
@@ -107,9 +119,8 @@ class FuelRefillRepository implements FuelRefillInterface
                 $this->document_service->deleteDocument($fuelrefill->document()->first(), 'fuel_refills_receipts');
             }
             $fuelrefill->delete();
+
             return true;
         });
     }
-
-
 }

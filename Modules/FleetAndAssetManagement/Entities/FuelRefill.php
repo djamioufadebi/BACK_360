@@ -5,11 +5,11 @@ namespace Modules\FleetAndAssetManagement\Entities;
 use App\Models\User;
 use App\Traits\HasUuid;
 use App\Traits\TrackUser;
-use Illuminate\Database\Eloquent\Model;
-use Modules\MailManagement\Entities\Contact;
-use Modules\FileManagement\Entities\Document;
-use Illuminate\Database\Eloquent\Relations\MorphMany;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\MorphMany;
+use Modules\FileManagement\Entities\Document;
+use Modules\MailManagement\Entities\Contact;
 
 class FuelRefill extends Model
 {
@@ -20,6 +20,17 @@ class FuelRefill extends Model
         'date',
         'liters',
         'price_per_liter',
+        'quantity',
+        'unit',
+        'fuel_type',
+        'unit_price',
+        'total_cost',
+        'currency',
+        'payment_method',
+        'vendor_name',
+        'receipt_metadata',
+        'is_bulk_purchase',
+        'notes',
         'cost',
         'supplier_id',
         'odometer_at_refill',
@@ -27,13 +38,18 @@ class FuelRefill extends Model
         'updated_by',
         'created_at',
         'updated_at',
-        'receipt_path'
+        'receipt_path',
     ];
 
     protected $casts = [
         'date' => 'date',
         'created_at' => 'datetime',
         'updated_at' => 'datetime',
+        'receipt_metadata' => 'array',
+        'quantity' => 'decimal:2',
+        'unit_price' => 'decimal:2',
+        'total_cost' => 'decimal:2',
+        'is_bulk_purchase' => 'boolean',
     ];
 
     public function equipment()
@@ -47,8 +63,8 @@ class FuelRefill extends Model
     }
 
     public function getRouteKeyName()
-    { 
-        return 'uuid'; 
+    {
+        return 'uuid';
     }
 
     public function document(): MorphMany

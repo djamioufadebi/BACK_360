@@ -3,8 +3,8 @@
 namespace Modules\FleetAndAssetManagement\Http\Requests;
 
 use Illuminate\Foundation\Http\FormRequest;
-use Modules\MailManagement\Entities\Contact;
 use Modules\FleetAndAssetManagement\Entities\Equipment;
+use Modules\MailManagement\Entities\Contact;
 
 class StoreFuelRefillRequest extends FormRequest
 {
@@ -39,11 +39,24 @@ class StoreFuelRefillRequest extends FormRequest
         return [
             'equipment_id' => 'required|exists:equipments,id',
             'date' => 'nullable',
-            'liters' => 'required|min:0.01',
-            'price_per_liter' => 'nullable',
+            // 'liters' => 'required|min:0.01',
+            // 'price_per_liter' => 'nullable',
+            // 'supplier_id' => 'nullable|exists:contacts,id',
+            // 'odometer_at_refill' => 'nullable',
+            // 'receipt' => 'nullable|file|mimes:pdf,jpg,jpeg,png|max:10024',
+            'quantity' => 'required|numeric|min:0.0001',
+            'unit' => 'required|string|max:20',
+            'fuel_type' => 'required|string|in:diesel,petrol,lpg,adblue,electric,other',
+            'unit_price' => 'nullable|min:0',
+            'total_cost' => 'nullable|min:0',
+            'currency' => 'nullable|size:3',
+            'payment_method' => 'nullable|string|in:cash,card,company_card,account,invoice,other',
             'supplier_id' => 'nullable|exists:contacts,id',
-            'odometer_at_refill' => 'nullable',
+            'vendor_name' => 'nullable|string|max:191',
+            'odometer_at_refill' => 'nullable|integer',
             'receipt' => 'nullable|file|mimes:pdf,jpg,jpeg,png|max:10024',
+            'receipt_metadata' => 'nullable|array',
+            'notes' => 'nullable|string',
         ];
     }
 

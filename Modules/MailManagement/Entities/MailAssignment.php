@@ -5,16 +5,14 @@ namespace Modules\MailManagement\Entities;
 use App\Models\User;
 use App\Traits\HasUuid;
 use App\Traits\TrackUser;
-use Illuminate\Database\Eloquent\Model;
-use Modules\HRManagement\Entities\Group;
-use Modules\HRManagement\Entities\Employee;
-use Modules\HRManagement\Entities\Department;
-use Modules\MailManagement\Entities\MailItem;
-use Modules\MailManagement\Entities\MailTreatment;
-use Illuminate\Database\Eloquent\Relations\HasMany;
-use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
-
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+use Modules\HRManagement\Entities\Department;
+use Modules\HRManagement\Entities\Employee;
+use Modules\HRManagement\Entities\Group;
 
 class MailAssignment extends Model
 {
@@ -39,7 +37,6 @@ class MailAssignment extends Model
         return $this->hasMany(MailTreatment::class, 'mail_assignment_id');
     }
 
-
     public function creator()
     {
         return $this->belongsTo(User::class, 'created_by');
@@ -50,7 +47,7 @@ class MailAssignment extends Model
         return $this->belongsTo(User::class, 'updated_by');
     }
 
-      /**
+    /**
      * Obtenir l'affectation parente (si elle existe).
      */
     public function parent(): BelongsTo
@@ -67,7 +64,7 @@ class MailAssignment extends Model
     }
 
     /**
-     * Obtenir tous les employés assignés 
+     * Obtenir tous les employés assignés
      */
     public function employees()
     {
@@ -78,6 +75,7 @@ class MailAssignment extends Model
     {
         return $this->morphedByMany(Group::class, 'assignable');
     }
+
     /**
      * Obtenir tous les départements assignés
      */
@@ -91,5 +89,51 @@ class MailAssignment extends Model
         return 'uuid';
     }
 
-    
+    public function getRemainingProcessingTimeAttribute(): array
+    {
+        if (!$this->deadline) {
+            return [
+                'seconds' => null,
+                'human' => null,
+                'is_overdue' => false,
+            ];
+        }
+
+        $now = now();
+        $deadline = Carbon::parse($this->deadline);
+
+        $seconds = $now->diffInSeconds($deadline, false); 
+
+        return [
+            'seconds' => $seconds,
+            'human' => $seconds !== null ? $this->humanize(abs($seconds)) : null,
+            'is_overdue' => $seconds < 0,
+            'deadline' => $deadline->toDateTimeString(),
+        ];
+    }
+
+    private function humanize(int $seconds): string
+    {
+        $days = intdiv($seconds, 86400);
+        $seconds %= 86400;
+        $hours = intdiv($seconds, 3600);
+        $seconds %= 3600;
+        $mins = intdiv($seconds, 60);
+
+        $parts = [];
+        if ($days) {
+            $parts[] = $days.' jour(s)';
+        }
+        if ($hours) {
+            $parts[] = $hours.' h';
+        }
+        if ($mins) {
+            $parts[] = $mins.' min';
+        }
+        if (! $days && ! $hours && ! $mins) {
+            $parts[] = $seconds.' s';
+        }
+
+        return implode(' ', $parts);
+    }
 }

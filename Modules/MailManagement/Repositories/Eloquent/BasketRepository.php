@@ -7,6 +7,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Cache;
 use Modules\MailManagement\Entities\Basket;
+use Modules\HRManagement\Entities\Department;
 use Modules\MailManagement\Entities\BasketFavorite;
 use Modules\MailManagement\Services\BasketQueryService;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
@@ -47,7 +48,7 @@ class BasketRepository implements BasketRepositoryInterface
                                 $w->where('visible_type', get_class($user))
                                   ->where('visible_id', $user->id)
                                   ->orWhere(function ($w) use ($user) {
-                                      $w->where('visible_type', 'Modules\\HRManagement\\Entities\\Department')
+                                      $w->where('visible_type', Department::class)
                                         ->where('visible_id', $user->department_id);
                                   });
                             });
