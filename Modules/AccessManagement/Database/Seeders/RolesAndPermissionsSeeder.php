@@ -176,6 +176,7 @@ class RolesAndPermissionsSeeder extends Seeder
             ['name' => 'view_outgoing_indexed_basket', 'label' => 'Voir bannettes départ indexées'],
 
             ['name' => 'view_incoming_indexed_basket', 'label' => 'Voir bannettes arrivées indexées'],
+            //
 
             // Tableaux de bord
             ['name' => 'view_module_mailitems', 'label' => 'Voir module courriers'],
