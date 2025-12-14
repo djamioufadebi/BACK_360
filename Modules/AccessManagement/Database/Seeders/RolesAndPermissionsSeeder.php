@@ -374,12 +374,12 @@ class RolesAndPermissionsSeeder extends Seeder
             $roleAdmin->syncPermissions($allPermissionNames);
 
             // PRESIDENT
-            $rolePresident = Role::updateOrCreate(
-                ['name' => 'president', 'guard_name' => 'api'],
-                ['label' => 'Président']
-            );
+            // $rolePresident = Role::updateOrCreate(
+            //     ['name' => 'president', 'guard_name' => 'api'],
+            //     ['label' => 'Président']
+            // );
              // donner toutes les permissions disponibles au rôle président
-            $rolePresident->syncPermissions($allPermissionNames);
+            // $rolePresident->syncPermissions($allPermissionNames);
             // $rolePresident->syncPermissions([
             //     'create_employees','edit_employees','delete_employees','view_employees',
             //     'create_mailitems','edit_mailitems','delete_mailitems','view_mailitems',

@@ -43,8 +43,7 @@ class AdminSeeder extends Seeder
 
         $allPermissions = Permission::where('guard_name', 'api')->pluck('name')->toArray();
         $roleAdmin->syncPermissions($allPermissions);
-
-
+        
         Log::info('Administrateur et rôle admin synchronisés avec toutes les permissions.');
     }
 }

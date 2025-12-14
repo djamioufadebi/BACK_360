@@ -24,5 +24,6 @@ class MailManagementDatabaseSeeder extends Seeder
             MailActionsSeederTableSeeder::class,
             BasketSeederTableSeeder::class,
         ]);
+
     }
 }

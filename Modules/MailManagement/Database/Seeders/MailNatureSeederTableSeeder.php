@@ -59,7 +59,8 @@ class MailNatureSeederTableSeeder extends Seeder
                     'Education nationale',
                 ]
             ],
-            ['code' => '04', 'name' => 'Finances', 'children' => [
+            ['code' => '04', 'name' => 'Finances', 
+            'children' => [
                 'Contestation financière',
                 'contrat de prêt',
                 'Facture ou avoir',
@@ -69,14 +70,16 @@ class MailNatureSeederTableSeeder extends Seeder
                 'Quotidien Familial',
                 'Subvention',
             ]],
-            ['code' => '05', 'name' => 'Juridique', 'children' => [
+            ['code' => '05', 'name' => 'Juridique', 
+            'children' => [
                 'Hospitalisation d\'office',
                 'Mise en demeure',
                 'Plainte',
                 'Recours contentieux',
                 'Recours grâcieux et réclamations',
             ]],
-            ['code' => '06', 'name' => 'Population', 'children' => [
+            ['code' => '06', 'name' => 'Population', 
+            'children' => [
                 'Demande d\'Etat civil',
                 'Débits de boisson',
                 'Marché',
@@ -86,7 +89,8 @@ class MailNatureSeederTableSeeder extends Seeder
                 'Élections',
                 'Étrangers',
             ]],
-            ['code' => '07', 'name' => 'Ressources Humaines', 'children' => [
+            ['code' => '07', 'name' => 'Ressources Humaines', 
+            'children' => [
                 'Arrêts de travail et maladie',
                 'Assurance du personnel',
                 'Candidature',
@@ -99,7 +103,8 @@ class MailNatureSeederTableSeeder extends Seeder
                 'Stage',
                 'Syndicats',
             ]],
-            ['code' => '08', 'name' => 'Social', 'children' => [
+            ['code' => '08', 'name' => 'Social', 
+            'children' => [
                 'Aide Financière',
                 'Aide à domicile',
                 'Animations retraités',
@@ -111,7 +116,8 @@ class MailNatureSeederTableSeeder extends Seeder
                 'RSA',
                 'Scolarisation à domicile',
             ]],
-            ['code' => '09', 'name' => 'Technique', 'children' => [
+            ['code' => '09', 'name' => 'Technique', 
+            'children' => [
                 'Aire d\'accueil des gens du voyage',
                 'Assainissement',
                 'Assurance et sinistre',
@@ -131,13 +137,15 @@ class MailNatureSeederTableSeeder extends Seeder
                 'Transports',
                 'Travaux',
             ]],
-            ['code' => '10', 'name' => 'Urbanisme', 'children' => [
+            ['code' => '10', 'name' => 'Urbanisme', 
+            'children' => [
                 'Alignement',
                 'Avis d\'urbanisme',
                 'Commerces',
                 'Numérotation',
             ]],
-            ['code' => '11', 'name' => 'Silence vaut acceptation', 'children' => [
+            ['code' => '11', 'name' => 'Silence vaut acceptation', 
+            'children' => [
                 'Autorisation de buvette',
                 'Cimetière',
                 'Demande de dérogation scolaire',
@@ -145,10 +153,8 @@ class MailNatureSeederTableSeeder extends Seeder
                 'Inscription à la cantine et activités périscolaires',
                 'Travaux ERP',
             ]],
-            [
-                'code' => '12',
-                'name' => 'Formulaires',
-                'children' => [
+            ['code' => '12', 'name' => 'Formulaires', 
+            'children' => [
                     'Appel téléphonique',
                     'Courriel importé',
                     'Demande intervention voirie',

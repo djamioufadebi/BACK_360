@@ -20,11 +20,11 @@ class FuelRefillService
     public function createRefill(array $payload): FuelRefill
     {
         return DB::transaction(function () use ($payload) {
-            if ($payload['price_per_liter'] && $payload['liters']) {
+            if (isset($payload['price_per_liter']) && !empty($payload['price_per_liter']) && isset($payload['liters']) && !empty($payload['liters'])) {
                 $payload['cost'] = $payload['price_per_liter'] * $payload['liters'];
             }
 
-             $fuel_refill = $this->fuel_refill_repository->create($payload);
+            $fuel_refill = $this->fuel_refill_repository->create($payload);
 
             return $fuel_refill;
         });
@@ -33,7 +33,7 @@ class FuelRefillService
     public function updateRefill(FuelRefill $fuel_refill, array $payload): FuelRefill
     {
         return DB::transaction(function () use ($fuel_refill, $payload) {
-            if ($payload['price_per_liter'] && $payload['liters']) {
+            if (isset($payload['price_per_liter']) && !empty($payload['price_per_liter']) && isset($payload['liters']) && !empty($payload['liters'])) {
                 $payload['cost'] = $payload['price_per_liter'] * $payload['liters'];
             }
             else {
