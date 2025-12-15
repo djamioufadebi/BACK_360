@@ -93,9 +93,13 @@ class BasketQueryService
                         $query->where('status', 'submitted');
                     }
                 }
-                // statut brouillon, c'est le créateur qui le voit
+                // statut brouillon, c'est le créateur qui le voit/ ou admin
                 elseif (in_array('draft', $requestedStatuses, true)) {
-                    $query->where('status', 'draft')->where('created_by', $user->id);
+                    if($isAdmin){
+                        $query->where('status', 'draft');
+                    }else{
+                        $query->where('status', 'draft')->where('created_by', $user->id);
+                    }
                 }
                 // statut nécessitant une affectation active
                 elseif (in_array($status, ['assigned', 'in_progress', 'returned', 'completed', 'archived', 'sent'], true)) {
