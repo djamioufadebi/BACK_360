@@ -32,7 +32,7 @@ class BasketQueryService
     {
         $user = auth()->user();
 
-        $employeeId = optional($user->target)->id;
+        $employeeId = $user->target?->id;
 
         $isPresident = $user->hasAnyRole(['president', 'interim-president']);
         $isAdmin = $user->hasAnyRole(['admin', 'super-admin']);
@@ -47,6 +47,8 @@ class BasketQueryService
 
         foreach ($rules as $rule) {
             if (($rule['field'] ?? null) !== 'status') {
+
+                dd($rule);
                 continue;
             }
 
