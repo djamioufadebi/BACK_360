@@ -3,7 +3,6 @@
 namespace Modules\MailManagement\Services;
 
 use Illuminate\Database\Eloquent\Builder;
-use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Modules\MailManagement\Entities\Basket;
 use Modules\MailManagement\Entities\MailItem;
@@ -39,6 +38,10 @@ class BasketQueryService
         $canSeeAllIndexed = $user->hasPermissionTo('view_indexed_basket');
         $canSeeIncomingIndexed = $user->hasPermissionTo('view_incoming_indexed_basket');
         $canSeeOutgoingIndexed = $user->hasPermissionTo('view_outgoing_indexed_basket');
+        //peut voir courrier envoyé
+        $canSeeSentBasket = $user->hasPermissionTo('view_sent_basket');
+        //peut tous les courriers envoyés
+        $canSeeAllSentMailitems = $user->hasPermissionTo('view_all_sent_mailitems');
 
         $isIncomingBasket = $basket->code === 'indexed_incoming';
         $isOutgoingBasket = $basket->code === 'indexed_outgoing';
@@ -47,8 +50,6 @@ class BasketQueryService
 
         foreach ($rules as $rule) {
             if (($rule['field'] ?? null) !== 'status') {
-
-                dd($rule);
                 continue;
             }
 
@@ -92,8 +93,12 @@ class BasketQueryService
                         $query->where('status', 'submitted');
                     }
                 }
+                // statut brouillon, c'est le créateur qui le voit
+                elseif (in_array('draft', $requestedStatuses, true)) {
+                    $query->where('status', 'draft')->where('created_by', $user->id);
+                }
                 // statut nécessitant une affectation active
-                elseif (in_array($status, ['assigned', 'in_progress', 'returned', 'completed'], true)) {
+                elseif (in_array($status, ['assigned', 'in_progress', 'returned', 'completed', 'archived', 'sent'], true)) {
                     $query->orWhere(function ($sub) use ($status, $employeeId, $isPresident, $user, $isAdmin) {
                         $sub->whereIn('status', [$status])
                             ->whereHas('assignments', function ($assign) use ($employeeId, $isPresident, $user, $isAdmin) {
@@ -109,9 +114,14 @@ class BasketQueryService
                             });
                     });
                 }
-                // autres statuts
-                else {
-                    $query->where('status', $status);
+                // ceux qui ont la permission de voir les "sent" ou le président ou admin
+                else if (($isPresident || $isAdmin ) || $canSeeAllSentMailitems) {
+                    if (in_array('sent', $requestedStatuses, true)) {
+                        $query->where('status', 'sent');
+                    }elseif($canSeeSentBasket){
+                        //c'est le créateur de sent qui le voit
+                        $query->where('status', 'sent')->where('created_by', $user->id);
+                    }
                 }
             }
         }
@@ -283,9 +293,10 @@ class BasketQueryService
     public function runSql(Basket $basket)
     {
         $bindings = [
-            'current_user_id' => auth()->id(),
-            'current_employee_id' => optional(auth()->user()->target)->id,
-            'current_department_id' => optional(optional(auth()->user()->target)->department)->id,
+            'basket_id' => $basket->id,
+            'current_user_id' => auth()->user()->id,
+            'current_employee_id' => (auth()->user()->target?->id ?? null),
+            'current_department_id' => (auth()->user()->target?->department?->id ?? null),
         ];
         $ids = collect(DB::select($basket->filter_sql, $bindings))->pluck('id')->take(2000);
 

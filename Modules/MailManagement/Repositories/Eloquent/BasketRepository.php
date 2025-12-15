@@ -165,12 +165,14 @@ class BasketRepository implements BasketRepositoryInterface
 
     public function getItems(Basket $basket, Request $request): AnonymousResourceCollection
     {
-        $qb = $basket->filter_mode === 'sql'
-            ? $this->queryService->runSql($basket)    
-            : $this->queryService->buildQuery($basket); 
+        if ($basket->filter_mode === 'sql') {
+            $query = $this->queryService->runSql($basket);
+        } else {
+            $query = $this->queryService->buildQuery($basket);
+        }
 
         $perPage = $request->integer('per_page', 15);
-        $items   = $qb->paginate($perPage); 
+        $items   = $query->paginate($perPage); 
         $count   = $items->total();
         return MailItemResource::collection($items)->additional([
             'count' => $count,      
