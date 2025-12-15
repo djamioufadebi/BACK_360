@@ -75,7 +75,6 @@ Route::prefix('v1')->middleware('auth:api')->group(function () {
     });
 
     Route::prefix('baskets/{basket}')->group(function () {
-
         Route::get('items', [BasketController::class, 'items']);
         Route::post('toggle-favorite', [BasketController::class, 'toggleFavorite']);
 

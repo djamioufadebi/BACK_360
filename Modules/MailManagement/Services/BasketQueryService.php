@@ -10,7 +10,6 @@ use Modules\MailManagement\Entities\MailItem;
 
 class BasketQueryService
 {
-    
     public function buildQuery(Basket $basket): Builder
     {
         $query = MailItem::query();
@@ -29,330 +28,132 @@ class BasketQueryService
         return $query->with(['sender', 'recipient', 'assignments', 'historyLogs']);
     }
 
-    protected function applyCurrentRules(Builder $qb, Basket $basket): void
+    protected function applyCurrentRules(Builder $query, Basket $basket): void
     {
-        if ($basket->filter_mode !== 'json' || ! is_array($basket->filter_json)) {
-            return;
-        }
-
         $user = auth()->user();
-        // user a la permission view_indexed_basket
-        $canSeeIndexed = $user && $user->hasPermissionTo('view_indexed_basket');
+        $employeeId = $user->target?->id ?? null;
+        // Toutes les permissions et rôles
+        $isPresident = $user->hasAnyRole(['president', 'interim-president']);
+        $isAdmin = $user->hasAnyRole(['admin', 'super-admin']);
+        $canSeeAllIndexed = $user->hasPermissionTo('view_indexed_basket');
+        $canSeeIncomingIndexed = $user->hasPermissionTo('view_incoming_indexed_basket');
+        $canSeeOutgoingIndexed = $user->hasPermissionTo('view_outgoing_indexed_basket');
+        // Filtre par type de courrier selon la bannette
+        $isIncomingBasket = $basket->code === 'indexed_incoming';
+        $isOutgoingBasket = $basket->code === 'indexed_outgoing';
 
-        $canSeeOutgoingIndexed = $user && $user->hasPermissionTo('view_outgoing_indexed_basket');
-        $canSeeIncomingIndexed = $user && $user->hasPermissionTo('view_incoming_indexed_basket');
-
-        $isPresident = $user && $user->hasAnyRole(['president', 'interim-president']);
-        $rules = $basket->filter_json['current'] ?? $basket->filter_json;
+        $rules = $basket->filter_json['current'] ?? $basket->filter_json ?? [];
 
         foreach ($rules as $rule) {
-            $field = $rule['field'] ?? null;
-            $op = $rule['op'] ?? '=';
-            $val = $rule['value'] ?? null;
-            if (! $field) {
-                continue;
+            if (($rule['field'] ?? null) !== 'status') {
+                // On traite uniquement le filtre status ici
+                continue; 
             }
 
-            if ($field === 'status') {
-                $vals = is_array($val) ? array_values(array_unique($val)) : [$val];
+            if (!is_array($rule['value'])) {
+                $requestedStatuses = [$rule['value']];
+            } else {
+                $requestedStatuses = array_values(array_unique($rule['value']));
+            }
 
-                $user = auth()->user();
-                $canSeeIndexed = $user && $user->hasPermissionTo('view_indexed_basket');
-                $canSeeOutgoingIndexed = $user && $user->hasPermissionTo('view_outgoing_indexed_basket');
-                $canSeeIncomingIndexed = $user && $user->hasPermissionTo('view_incoming_indexed_basket');
-                $isPresident = $user && $user->hasAnyRole(['president', 'interim-president']);
-                $employeeId = optional($user->target)->id;
+            // Classification des statuts
+            // statuts visibles librement
+            $freeStatuses = []; 
+            // statuts nécessitant une affectation active
+            $scopedStatuses = []; 
+            // statuts visibles uniquement par le président
+            $presidentOnly = ['submitted'];
+            // statuts nécessitant une affectation active
+            $scopedRequired = ['assigned', 'in_progress', 'returned', 'completed'];
+            // statuts indexés
+            $hasIndexed = in_array('indexed', $requestedStatuses, true);
 
-                $canSee = [];
-                $scopedVals = [];
-                $presOnly = ['submitted'];
-                $needScope = ['assigned', 'in_progress', 'returned', 'completed'];
-                $indexedOnly = in_array('indexed', $vals, true);
-
-                foreach ($vals as $st) {
-                    if ($st === 'indexed') {
-                        continue;
-                    } // traité après
-                    if (in_array($st, $presOnly, true)) {
-                        if ($isPresident) {
-                            $canSee[] = $st;
-                        }
-                    } elseif (in_array($st, $needScope, true)) {
-                        $scopedVals[] = $st;
-                    } else {
-                        $canSee[] = $st;
-                    }
+            foreach ($requestedStatuses as $status) {
+                if ($status === 'indexed') {
+                    continue;
                 }
 
-                $qb->where(function ($w) use ($canSee, $scopedVals, $indexedOnly, $isPresident, $user, $canSeeIndexed, $basket, $employeeId) {
-                    $hasCondition = false;
-
-                    // === 1. CAS "INDEXED" → on ajoute le filtre mail_type selon la bannette ===
-                    if ($indexedOnly) {
-                        $w->where('status', 'indexed');
-
-                        // on regarde le code de la bannette
-                        if ($basket->code === 'indexed_incoming') {
-                            $w->where('mail_type', 'incoming');
-                        } elseif ($basket->code === 'indexed_outgoing') {
-                            $w->where('mail_type', 'outgoing');
-                        }
-                        // sinon : les deux (cas par défaut ou ancien code 'indexed')
-
-                        // Permissions : président ou permission spéciale voit tout
-                        if (! ($isPresident || $canSeeIndexed)) {
-                            $w->where('created_by', $user->id);
-                        }
-                        $hasCondition = true;
+                if (in_array($status, $presidentOnly, true)) {
+                    if ($isPresident || $isAdmin) {
+                        $freeStatuses[] = $status;
                     }
-
-                    // === 2. Autres statuts (inchangés) ===
-                    if (! empty($canSee)) {
-                        if ($hasCondition) {
-                            $w->orWhereIn('status', $canSee);
-                        } else {
-                            $w->whereIn('status', $canSee);
-                            $hasCondition = true;
-                        }
-                    }
-
-                    if (! empty($scopedVals)) {
-                        $scopedBlock = function ($x) use ($scopedVals, $employeeId, $isPresident, $user) {
-                            $x->whereIn('status', $scopedVals)
-                                ->where(function ($guard) use ($employeeId, $isPresident, $user) {
-                                    if ($employeeId) {
-                                        $guard->whereHas('assignments', function ($aq) use ($employeeId) {
-                                            $aq->where('status', '!=', 'completed')
-                                                ->where(function ($q) use ($employeeId) {
-                                                    $q->whereHas('employees', fn ($qq) => $qq->whereKey($employeeId))
-                                                        ->orWhereHas('departments', fn ($qq) => $qq->where('responsible_id', $employeeId))
-                                                        ->orWhereHas('groups.employees', fn ($qq) => $qq->whereKey($employeeId));
-                                                });
-                                        });
-                                    }
-
-                                    if ($isPresident) {
-                                        $guard->orWhereHas('assignments', fn ($aq) => $aq->where('created_by', $user->id));
-                                    }
-                                });
-                        };
-
-                        if ($hasCondition) {
-                            $w->orWhere($scopedBlock);
-                        } else {
-                            $w->where($scopedBlock);
-                        }
-                    }
-
-                    if (! $hasCondition) {
-                        $w->whereRaw('1 = 0');
-                    }
-                });
-
-                continue;
-            }
-
-            // --- Filtres classiques ---
-            switch ($field) {
-                case 'priority':
-                case 'confidentiality':
-                    $qb->where($field, $op, $val);
-                    break;
-
-                case 'assigned_to_me':
-                    if ($val) {
-                        $employeeId = optional($user->target)->id;
-                        if (! $employeeId) {
-                            $qb->whereRaw('1=0');
-                            break;
-                        }
-                        $qb->whereHas('assignments', function ($aq) use ($employeeId) {
-                            $aq->where('status', '!=', 'completed')->where(function ($q) use ($employeeId) {
-                                $q->whereHas('employees', fn ($qq) => $qq->where('employees.id', $employeeId))
-                                    ->orWhereHas('departments', fn ($qq) => $qq->where('responsible_id', $employeeId))
-                                    ->orWhereHas('groups.employees', fn ($qq) => $qq->where('employees.id', $employeeId));
-                            });
-                        });
-                    }
-                    break;
-
-                default:
-                    // ajouter ici d’autres colonnes sûres si besoin
-                    break;
-            }
-
-        }
-    }
-
-    protected function applyScopedStatuses(Builder $qb, array $scopedVals, ?int $employeeId, bool $isPresident, $user): void
-    {
-        $qb->whereIn('status', $scopedVals)
-            ->where(function ($guard) use ($employeeId, $isPresident, $user) {
-                // A) Je suis effectivement concerné par l’affectation (actuelle)
-                if ($employeeId) {
-                    $guard->whereHas('assignments', function ($aq) use ($employeeId) {
-                        $aq->where('status', '!=', 'completed')
-                            ->where(function ($q) use ($employeeId) {
-                                $q->whereHas('employees', fn ($qq) => $qq->where('employees.id', $employeeId))
-                                    ->orWhereHas('departments', fn ($qq) => $qq->where('responsible_id', $employeeId))
-                                    ->orWhereHas('groups.employees', fn ($qq) => $qq->where('employees.id', $employeeId));
-                            });
-                    });
+                } elseif (in_array($status, $scopedRequired, true)) {
+                    $scopedStatuses[] = $status;
                 } else {
-                    // si pas de profil employé, on rend cette branche impossible
-                    $guard->whereRaw('1=0');
-                }
-
-                // B) OU : je suis président et c’est **moi** qui ai créé l’affectation (peu importe son état)
-                if ($isPresident) {
-                    $guard->orWhereHas('assignments', function ($aq) use ($user) {
-                        $aq->where('created_by', $user->id);
-                    });
-                }
-            });
-    }
-
-    protected function applyStatusRule(
-        Builder $qb,
-        array $requestedStatuses,
-        Basket $basket,
-        $user,
-        bool $canSeeIndexed,
-        bool $isPresident,
-        ?int $employeeId,
-        bool $canSeeIncomingIndexed,
-        bool $canSeeOutgoingIndexed
-    ): void {
-        $statuses = array_values(array_unique($requestedStatuses));
-
-        // Classification des statuts
-        $freeStatuses = []; // visibles par tous
-        $scopedStatuses = []; // nécessitent une affectation active
-        $presidentOnly = ['submitted'];
-        $scopedRequired = ['assigned', 'in_progress', 'returned', 'completed'];
-        $isIndexedOnly = in_array('indexed', $statuses, true);
-
-        foreach ($statuses as $status) {
-            if ($status === 'indexed') {
-                continue;
-            }
-
-            if (in_array($status, $presidentOnly, true)) {
-                if ($isPresident) {
                     $freeStatuses[] = $status;
                 }
-            } elseif (in_array($status, $scopedRequired, true)) {
-                $scopedStatuses[] = $status;
-            } else {
-                $freeStatuses[] = $status;
             }
-        }
 
-        $qb->where(function ($w) use (
-            $freeStatuses, $scopedStatuses, $isIndexedOnly,
-            $isPresident, $canSeeIndexed, $user, $basket, $employeeId,
-            $canSeeIncomingIndexed, $canSeeOutgoingIndexed,
-        ) {
-            $hasCondition = false;
+            $query->where(function ($q) use (
+                $freeStatuses, $scopedStatuses, $hasIndexed,
+                $isPresident, $isAdmin, $canSeeAllIndexed,
+                $canSeeIncomingIndexed, $canSeeOutgoingIndexed,
+                $user, $basket, $employeeId, $isIncomingBasket, $isOutgoingBasket,
+            ) {
+                $hasCondition = false;
 
-            // 1. Statut "indexed" → visibilité très contrôlée
-            if ($isIndexedOnly) {
-                $w->where('status', 'indexed');
+                // === 1. CAS INDEXED : visibilité très contrôlée ===
+                if ($hasIndexed) {
+                    $q->where('status', 'indexed');
 
-                // Filtre incoming/outgoing selon le code de la bannette
-                if ($basket->code === 'indexed_incoming') {
-                    $w->where('mail_type', 'incoming');
-                } elseif ($basket->code === 'indexed_outgoing') {
-                    $w->where('mail_type', 'outgoing');
+                    // Filtre par type de courrier selon la bannette
+                    if ($isIncomingBasket) {
+                        $q->where('mail_type', 'incoming');
+                    } elseif ($isOutgoingBasket) {
+                        $q->where('mail_type', 'outgoing');
+                    }
+                    // Qui peut voir les indexés ?
+                    $canSeeThisIndexed = $isPresident || $isAdmin || $canSeeAllIndexed;
+
+                    if ($isIncomingBasket) {
+                        $canSeeThisIndexed = $canSeeThisIndexed || $canSeeIncomingIndexed;
+                    } elseif ($isOutgoingBasket) {
+                        $canSeeThisIndexed = $canSeeThisIndexed || $canSeeOutgoingIndexed;
+                    }
+
+                    if (!$canSeeThisIndexed) {
+                        // Seulement ceux créés par lui
+                        $q->where('created_by', $user->id); 
+                    }
+                    $hasCondition = true;
                 }
 
-                // Permissions
-                if (! ($isPresident || $canSeeIndexed)) {
-                    $w->where('created_by', $user->id);
+                // Statuts visibles librement (draft, sent, archived)
+                if (!empty($freeStatuses)) {
+                    if ($hasCondition) {
+                        $q->orWhereIn('status', $freeStatuses);
+                    } else {
+                        $q->whereIn('status', $freeStatuses);
+                    }
+                    $hasCondition = true;
                 }
-                $hasCondition = true;
-            }
 
-            // 2. Statuts visibles par tous
-            if (! empty($freeStatuses)) {
-                $hasCondition ? $w->orWhereIn('status', $freeStatuses)
-                              : $w->whereIn('status', $freeStatuses);
-                $hasCondition = true;
-            }
+                // Statuts à portée : affectations actives
+                if (!empty($scopedStatuses) && $employeeId) {
+                    $q->orWhere(function ($sub) use ($scopedStatuses, $employeeId, $isPresident, $user, $isAdmin) {
+                        $sub->whereIn('status', $scopedStatuses)
+                            ->whereHas('assignments', function ($assign) use ($employeeId, $isPresident, $user, $isAdmin) {
+                                $assign->where('status', '!=', 'completed')
+                                    ->where(function ($target) use ($employeeId) {
+                                        $target->whereHas('employees', fn ($empl) => $empl->where('id', $employeeId))
+                                            ->orWhereHas('departments', fn ($department) => $department->where('responsible_id', $employeeId))
+                                            ->orWhereHas('groups.employees', fn ($groupEmployee) => $groupEmployee->where('employee_id', $employeeId));
+                                    });
 
-            // 3. Statuts à portée (affectations)
-            if (! empty($scopedStatuses)) {
-                $block = fn ($x) => $this->applyScopedStatusesBlock($x, $scopedStatuses, $employeeId, $isPresident, $user);
-                $hasCondition ? $w->orWhere($block) : $w->where($block);
-                $hasCondition = true;
-            }
-
-            // Sécurité par défaut
-            if (! $hasCondition) {
-                $w->whereRaw('1 = 0');
-            }
-        });
-    }
-
-    protected function applyScopedStatusesBlock(Builder $qb, array $statuses, ?int $employeeId, bool $isPresident, $user): void
-    {
-        $qb->whereIn('status', $statuses)
-            ->where(function ($guard) use ($employeeId, $isPresident, $user) {
-                if ($employeeId) {
-                    $guard->whereHas('assignments', function ($aq) use ($employeeId) {
-                        $aq->where('status', '!=', 'completed')
-                            ->where(function ($q) use ($employeeId) {
-                                $q->whereHas('employees', fn ($qq) => $qq->whereKey($employeeId))
-                                    ->orWhereHas('departments', fn ($qq) => $qq->where('responsible_id', $employeeId))
-                                    ->orWhereHas('groups.employees', fn ($qq) => $qq->whereKey($employeeId));
+                                // Président voit aussi ceux qu'il a créés
+                                if ($isPresident || $isAdmin) {
+                                    $assign->orWhere('created_by', $user->id);
+                                }
                             });
                     });
+                    $hasCondition = true;
                 }
 
-                if ($isPresident) {
-                    $guard->orWhereHas('assignments', fn ($aq) => $aq->where('created_by', $user->id));
+                // Sécurité par défaut
+                if (! $hasCondition) {
+                    $q->whereRaw('1 = 0');
                 }
             });
-    }
-
-    protected function applySimpleRule(Builder $qb, array $rule): void
-    {
-        $field = $rule['field'] ?? null;
-        $op = $rule['op'] ?? '=';
-        $val = $rule['value'] ?? null;
-
-        if (! $field) {
-            return;
-        }
-
-        $user = Auth::user();
-        $employeeId = optional($user->target)->id;
-
-        switch ($field) {
-            case 'priority':
-            case 'confidentiality':
-                $qb->where($field, $op, $val);
-                break;
-
-            case 'assigned_to_me':
-                if ($val && $employeeId) {
-                    $qb->whereHas('assignments', function ($aq) use ($employeeId) {
-                        $aq->where('status', '!=', 'completed')
-                            ->where(function ($q) use ($employeeId) {
-                                $q->whereHas('employees', fn ($qq) => $qq->whereKey($employeeId))
-                                    ->orWhereHas('departments', fn ($qq) => $qq->where('responsible_id', $employeeId))
-                                    ->orWhereHas('groups.employees', fn ($qq) => $qq->whereKey($employeeId));
-                            });
-                    });
-                }
-                break;
-
-            default:
-                // Fallback sécurisé : on accepte seulement les colonnes connues
-                if (in_array($field, ['created_by_me', 'date_received_between'])) {
-                    // À implémenter si besoin
-                }
-                break;
         }
     }
 
@@ -360,32 +161,32 @@ class BasketQueryService
     {
         if ($basket->filter_mode === 'json' && is_array($basket->filter_json)) {
             $rules = $basket->filter_json['history'] ?? [];
-            foreach ($rules as $r) {
-                if (($r['field'] ?? null) === 'action') {
-                    $h->whereIn('action_code', (array) $r['value']);
+            foreach ($rules as $rule) {
+                if (($rule['field'] ?? null) === 'action') {
+                    $h->whereIn('action_code', (array) $rule['value']);
                 }
-                if (($r['field'] ?? null) === 'done_by_me' && $r['value']) {
+                if (($rule['field'] ?? null) === 'done_by_me' && $rule['value']) {
                     $h->where('done_by', auth()->id());
                 }
-                if (($r['field'] ?? null) === 'done_at_from') {
-                    $h->where('done_at', '>=', $r['value']);
+                if (($rule['field'] ?? null) === 'done_at_from') {
+                    $h->where('done_at', '>=', $rule['value']);
                 }
-                if (($r['field'] ?? null) === 'done_at_to') {
-                    $h->where('done_at', '<=', $r['value']);
+                if (($rule['field'] ?? null) === 'done_at_to') {
+                    $h->where('done_at', '<=', $rule['value']);
                 }
             }
         }
     }
 
-    protected function applyOptions(Builder $qb, Basket $basket): void
+    protected function applyOptions(Builder $queryBuilder, Basket $basket): void
     {
-        $opts = $basket->options ?? [];
-        if (! empty($opts['sort'])) {
-            foreach ($opts['sort'] as $s) {
-                $qb->orderBy($s['field'], $s['dir'] ?? 'asc');
+        $options = $basket->options ?? [];
+        if (! empty($options['sort'])) {
+            foreach ($options['sort'] as $s) {
+                $queryBuilder->orderBy($s['field'], $s['dir'] ?? 'asc');
             }
         } else {
-            $qb->latest('id');
+            $queryBuilder->latest('id');
         }
     }
 
