@@ -4,11 +4,114 @@ namespace Modules\MailManagement\Services;
 
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Facades\DB;
+use Modules\MailManagement\Entities\Assignable;
 use Modules\MailManagement\Entities\Basket;
+use Modules\MailManagement\Entities\MailAssignment;
 use Modules\MailManagement\Entities\MailItem;
 
 class BasketQueryService
 {
+
+    // Arrivé indexé
+    public function countMailItemsByIncomingIndexed() :array
+    {
+        $employeeId = getConnectedEmployeeId();
+
+        $basketScope = 'current';
+
+        $basketStatus = ['value' => 'indexed'];
+
+        $basketCode = 'indexed_incoming';
+
+        $basketMailType = 'incoming';
+
+        // Récupérer les courriers
+        $mailItems = MailItem::where('status', $basketStatus['value'])->where('mail_type', $basketMailType);
+
+        //retourner les courriers et le count
+
+        return [
+            'count' => $mailItems->count(),
+            'items' => $mailItems->get()
+        ];
+
+    }
+
+    // Départ indexé
+    public function countMailItemsByOutgoingIndexed() :array
+    {
+        $employeeId = getConnectedEmployeeId();
+
+        $basketScope = 'current';
+
+        $basketStatus = ['value' => 'indexed'];
+
+        $basketCode = 'indexed_outgoing';
+
+        $basketMailType = 'outgoing';
+
+        // Récupérer les courriers
+        $mailItems = MailItem::where('status', $basketStatus['value'])->where('mail_type', $basketMailType);
+
+        return [
+            'count' => $mailItems->count(),
+            'items' => $mailItems->get()
+        ];
+
+    }
+    
+    // Soumis
+    public function countMailItemsBySubmitted() :array
+    {
+        $employeeId = getConnectedEmployeeId();
+
+        $basketStatus = ['value' => 'submitted'];
+
+        // Récupérer les courriers
+        $mailItems = MailItem::where('status', $basketStatus['value']);
+
+        $assignableIds = Assignable::where('assignable_id', $employeeId)->pluck('assignable_id');
+
+        $mailAssignmentIds = MailAssignment::whereIn('id', $assignableIds)->pluck('mail_id');
+
+        $mailItems->whereIn('id', $mailAssignmentIds);
+
+        return [
+            'count' => $mailItems->count(),
+            'items' => $mailItems->get()
+        ];
+
+    }
+
+    // Indexed
+    public function countMailItemsByInTreatment() :array
+    {
+        $employeeId = getConnectedEmployeeId();
+
+        $basketScope = 'current';
+
+        $basketStatus = ['value' => 'indexed'];
+
+        $basketCode = 'indexed_incoming';
+
+        $basketMailType = 'incoming';
+
+        // Récupérer les courriers
+        $mailItems = MailItem::where('status', $basketStatus['value']);
+
+        $assignableIds = Assignable::where('assignable_id', $employeeId)->pluck('assignable_id');
+
+        $mailAssignmentIds = MailAssignment::whereIn('id', $assignableIds)->pluck('mail_id');
+
+        $mailItems->whereIn('id', $mailAssignmentIds);
+
+        return [
+            'count' => $mailItems->count(),
+            'items' => $mailItems->get()
+        ];
+
+    }
+
     public function buildQuery(Basket $basket): Builder
     {
         $query = MailItem::query();

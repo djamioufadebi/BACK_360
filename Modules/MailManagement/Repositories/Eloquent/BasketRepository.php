@@ -29,6 +29,68 @@ class BasketRepository implements BasketRepositoryInterface
         $itemsLimit  = max(1, min(50, $request->integer('items_limit', 5)));
 
         $query = Basket::where('is_active', true)->orderBy('order_index');
+    
+        $baskets = $query->paginate($request->integer('per_page', 20));
+
+        //si l'utilisateur n'a pas permission de voir une banette, on ne la retourne pas
+
+        //vérifier si on veut les counts et les items
+        if($withCounts){
+            foreach ($baskets as $key => $basket) {
+                //par status de bannettes et courrier 
+                 $basketStatus = $basket->filter_json['current'] ?? $basket->filter_json ?? [];
+                //  $basketValue = $basketStatus['value'] ?? null;
+                 $basketCode = $basket->code;
+                 //countMailItemsByIncomingIndexed
+                 if($basketCode == 'indexed_incoming'){
+                    $basketCountAndItems = $this->queryService->countMailItemsByIncomingIndexed();
+                    $basket->setAttribute('_count', $basketCountAndItems['count']);
+                    if($withItems){
+                        $basket->setAttribute('_items', $basketCountAndItems['items']);
+                    }
+                 }
+                 //countMailItemsByOutgoingIndexed
+                 elseif($basketCode == 'indexed_outgoing'){
+                    $basketCountAndItems = $this->queryService->countMailItemsByOutgoingIndexed();
+                    $basket->setAttribute('_count', $basketCountAndItems['count']);
+                    if($withItems){
+                        $basket->setAttribute('_items', $basketCountAndItems['items']);
+                    }
+                }
+                //countMailItemsBySubmitted
+                // if($basketValue == 'submitted'){
+                //     $basketCountAndItems = $this->queryService->countMailItemsBySubmitted();
+                //     $basket->setAttribute('_count', $basketCountAndItems['count']);
+                //     if($withItems){
+                //         $basket->setAttribute('_items', $basketCountAndItems['items']);
+                //     }
+                // }
+                // //countMailItemsByInTreatment
+                // elseif($basketValue == 'in_progress'){
+                //     $basket->count = $this->queryService->countMailItemsByInTreatment();
+                // }
+            }
+        }
+
+        // Retourne TOUJOURS une ResourceCollection comme avant
+        return BasketResource::collection($baskets)->additional([
+            'meta' => [
+                'with_counts' => $withCounts,
+                'with_items'  => $withItems,
+                'items_limit' => $itemsLimit,
+            ],
+        ]);
+    }
+
+
+     public function getAll(Basket $basket, Request $request): AnonymousResourceCollection
+    {
+        $user        = Auth::user();
+        $withCounts  = $request->boolean('with_counts', false);
+        $withItems   = $request->boolean('with_items', false);
+        $itemsLimit  = max(1, min(50, $request->integer('items_limit', 5)));
+
+        $query = Basket::where('is_active', true)->orderBy('order_index');
         //$query = Basket::query()->where('is_active', true)->orderBy('order_index');
             // ->where(function ($q) use ($user) {
             //     $q->where('type', 'system')
@@ -100,6 +162,7 @@ class BasketRepository implements BasketRepositoryInterface
             ],
         ]);
     }
+
 
     public function findById(int $id): ?Basket
     {

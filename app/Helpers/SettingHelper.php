@@ -27,6 +27,21 @@ if (! function_exists('elasticsearchIsActive')) {
     }
 }
 
+// Récupérer l'utilisateur connecté
+if(!function_exists('getConnectedUser')) {
+    function getConnectedUser() {
+        return auth()->user();
+    }
+}
+
+// Récupérer l'employé connecté
+if(!function_exists('getConnectedEmployeeId')) {
+    function getConnectedEmployeeId() {
+        return auth()->user()->target_id;
+    }
+}
+
+
 
 // Génère un code pour un document
 if (!function_exists('generateRegistration')) {
