@@ -47,12 +47,7 @@ class BasketQueryService
         $isOutgoingBasket = $basket->code === 'indexed_outgoing';
 
         $rules = $basket->filter_json['current'] ?? $basket->filter_json ?? [];
-
         foreach ($rules as $rule) {
-            if (($rule['field'] ?? null) !== 'status') {
-                continue;
-            }
-
             // recuperer les statuts demandés
             if (is_array($rule['value'])) {
                 $requestedStatuses = array_values(array_unique($rule['value']));
@@ -260,6 +255,18 @@ class BasketQueryService
     //     }
     // }
 
+    private function getrequestedStatuses(Basket $basket): array
+    {
+        $rules = $basket->filter_json['current'] ?? $basket->filter_json ?? [];
+        $rules = (array) $rules;
+        if (is_array($rules['value'])) {
+            $requestedStatuses = array_values(array_unique($rules['value']));
+        } else {
+            $requestedStatuses = [$rules['value']];
+        }
+        return $requestedStatuses;
+    }
+
     protected function applyHistoryRules(Builder $h, Basket $basket): void
     {
         if ($basket->filter_mode === 'json' && is_array($basket->filter_json)) {
@@ -306,4 +313,5 @@ class BasketQueryService
 
         return MailItem::query()->whereIn('id', $ids)->with(['sender', 'recipient', 'assignments', 'historyLogs']);
     }
+
 }

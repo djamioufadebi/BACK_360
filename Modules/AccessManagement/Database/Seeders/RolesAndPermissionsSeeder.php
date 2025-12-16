@@ -97,7 +97,6 @@ class RolesAndPermissionsSeeder extends Seeder
             //view_all_sent_mailitems
             ['name' => 'view_all_sent_mailitems', 'label' => 'Voir tous les courriers envoyés'],
 
-
             // Gestion des tâches
             ['name' => 'create_tasks', 'label' => 'Créer tâches'],
             ['name' => 'edit_tasks', 'label' => 'Modifier tâches'],

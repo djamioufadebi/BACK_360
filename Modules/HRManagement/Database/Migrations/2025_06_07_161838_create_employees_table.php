@@ -21,7 +21,6 @@ return new class extends Migration
             $table->unsignedBigInteger('department_id')->nullable();
 
             $table->string('matricule', 100)->unique();
-
             $table->string('cnss_number', 100)->unique();
 
             $table->string('last_name', 30);
