@@ -25,7 +25,7 @@ class MailStatus
             self::IN_PROGRESS => 'En cours',
             self::SENT => 'Envoyé',
             self::PENDING_VALIDATION => 'En attente de validation',
-            self::COMPLETED => 'Completé',
+            self::COMPLETED => 'Terminé',
             self::RETURNED => 'Retourné',
             self::FINALISED => 'Finalisé',
         ];
