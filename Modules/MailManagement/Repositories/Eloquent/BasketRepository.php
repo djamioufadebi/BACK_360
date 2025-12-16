@@ -28,61 +28,59 @@ class BasketRepository implements BasketRepositoryInterface
         $withItems   = $request->boolean('with_items', false);
         $itemsLimit  = max(1, min(50, $request->integer('items_limit', 5)));
 
-        $query = Basket::query()->where('is_active', true)
-            ->when($request->filled('search'), function ($qq) use ($request) {
-                $s = $request->string('search');
-                $qq->where(function ($w) use ($s) {
-                    $w->where('label', 'like', "%{$s}%")
-                      ->orWhere('code',  'like', "%{$s}%");
-                });
-            })
-            ->where(function ($q) use ($user) {
-                $q->where('type', 'system')
-                  ->orWhere(function ($q) use ($user) {
-                      $q->where('type', 'personal')->where('owner_id', $user->id);
-                  })
-                  ->orWhere(function ($q) use ($user) {
-                      $q->where('type', 'shared')
-                        ->whereHas('visibilities', function ($v) use ($user) {
-                            $v->where(function ($w) use ($user) {
-                                $w->where('visible_type', get_class($user))
-                                  ->where('visible_id', $user->id)
-                                  ->orWhere(function ($w) use ($user) {
-                                      $w->where('visible_type', Department::class)
-                                        ->where('visible_id', $user->department_id);
-                                  });
-                            });
-                        });
-                  });
-            })->orderBy('order_index');
+        $query = Basket::where('is_active', true)->orderBy('order_index');
+        //$query = Basket::query()->where('is_active', true)->orderBy('order_index');
+            // ->where(function ($q) use ($user) {
+            //     $q->where('type', 'system')
+            //       ->orWhere(function ($q) use ($user) {
+            //           $q->where('type', 'personal')->where('owner_id', $user->id);
+            //       })
+            //       ->orWhere(function ($q) use ($user) {
+            //           $q->where('type', 'shared')
+            //             ->whereHas('visibilities', function ($v) use ($user) {
+            //                 $v->where(function ($w) use ($user) {
+            //                     $w->where('visible_type', get_class($user))
+            //                       ->where('visible_id', $user->id)
+            //                       ->orWhere(function ($w) use ($user) {
+            //                           $w->where('visible_type', Department::class)
+            //                             ->where('visible_id', $user->department_id);
+            //                       });
+            //                 });
+            //             });
+            //       });
+            // })->orderBy('order_index');
 
         $baskets = $query->paginate($request->integer('per_page', 20));
 
         //Enrichissement léger et optionnel
         if ($withCounts || $withItems) {
-            $collection = $baskets->getCollection();
+            // $collection = $baskets->getCollection();
 
-            $enriched = $collection->map(function (Basket $basket) use ($withCounts, $withItems, $itemsLimit, $user) {
+            $enriched = $baskets->map(function (Basket $basket) use ($withCounts, $withItems, $itemsLimit, $user) {
 
                 // Compteur (cache 30s)
-                if ($withCounts) {
-                    $count = Cache::remember(
-                        sprintf('basket_count:%s:%s', $basket->uuid, $user->id),
-                        now()->addSeconds(30),
-                        function () use ($basket) {
-                            $qb = $basket->filter_mode === 'sql'
-                                ? $this->queryService->runSql($basket)
-                                : $this->queryService->buildQuery($basket);
-                            return (int) (clone $qb)->count('id');
-                        }
-                    );
-                    $basket->setAttribute('_count', $count);
-                }
+                // if ($withCounts) {
+                //     $count = Cache::remember(
+                //         sprintf('basket_count:%s:%s', $basket->uuid, $user->id),
+                //         now()->addSeconds(30),
+                //         function () use ($basket) {
+                //             if ($basket->filter_mode === 'sql') {
+                //                 $qb = $this->queryService->runSql($basket);
+                //             } else {
+                //                 $qb = $this->queryService->buildQuery($basket);
+                //             }
+                //             return (int) (clone $qb)->count('id');
+                //         }
+                //     );
+                //     $basket->setAttribute('_count', $count);
+                // }
                 // Aperçu des items
                 if ($withItems) {
-                    $qb = $basket->filter_mode === 'sql'
-                        ? $this->queryService->runSql($basket)
-                        : $this->queryService->buildQuery($basket);
+                    if ($basket->filter_mode === 'sql') {
+                        $qb = $this->queryService->runSql($basket);
+                    } else {
+                        $qb = $this->queryService->buildQuery($basket);
+                    }
 
                     $preview = $qb->limit($itemsLimit)->get();
                     $basket->setAttribute('_items', $preview);

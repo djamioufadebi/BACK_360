@@ -29,22 +29,22 @@ class BasketQueryService
 
     protected function applyCurrentRules(Builder $query, Basket $basket): void
     {
+        $query = MailItem::query();
         $user = auth()->user();
 
         $employeeId = $user->target?->id;
 
         $isPresident = $user->hasAnyRole(['president', 'interim-president']);
         $isAdmin = $user->hasAnyRole(['admin', 'super-admin']);
-        $canSeeAllIndexed = $user->hasPermissionTo('view_indexed_basket');
-        $canSeeIncomingIndexed = $user->hasPermissionTo('view_incoming_indexed_basket');
-        $canSeeOutgoingIndexed = $user->hasPermissionTo('view_outgoing_indexed_basket');
-        //view_draft_basket, view_sent_basket
-        $canSeeDraftIndexed = $user->hasPermissionTo('view_draft_basket');
-        //view_submitted_basket
-        $canSeeSubmittedIndexed = $user->hasPermissionTo('view_submitted_basket');
 
-        // peut voir courrier envoyé
-        $canSeeSentBasket = $user->hasPermissionTo('view_sent_basket');
+        $canSeeAllIndexed = $user->hasPermissionTo('view_indexed_basket');
+        $canViewIncomingIndexed = $user->hasPermissionTo('view_incoming_indexed_basket');
+        $canViewOutgoingIndexed = $user->hasPermissionTo('view_outgoing_indexed_basket');
+        // view_draft_basket, view_sent_basket
+        $canViewDraftIndexed = $user->hasPermissionTo('view_draft_basket');
+        // view_submitted_basket
+        $canViewSubmittedIndexed = $user->hasPermissionTo('view_submitted_basket');
+
         // peut tous les courriers envoyés
         $canSeeAllSentMailitems = $user->hasPermissionTo('view_all_sent_mailitems');
 
@@ -54,95 +54,81 @@ class BasketQueryService
         $rules = $basket->filter_json['current'] ?? $basket->filter_json ?? [];
         foreach ($rules as $rule) {
             // recuperer les statuts demandés
-            if (is_array($rule['value'])) {
-                $requestedStatuses = array_values(array_unique($rule['value']));
-            } else {
-                $requestedStatuses = [$rule['value']];
-            }
-
+            $requestedStatuses = [$rule['value']];
             $hasIndexed = in_array('indexed', $requestedStatuses, true);
-
+            $hasAssigned = in_array('assigned', $requestedStatuses, true);
+            $hasCompleted = in_array('completed', $requestedStatuses, true);
+            $hasSubmitted = in_array('submitted', $requestedStatuses, true);
+            $hasDraft = in_array('draft', $requestedStatuses, true);
+            $hasSent = in_array('sent', $requestedStatuses, true);
             foreach ($requestedStatuses as $status) {
                 // statut indexé
-                if ($status === 'indexed') {
-                    if ($hasIndexed) {
-                        $query->where('status', 'indexed');
+                if ($hasIndexed) {
+                    $query->where('status', 'indexed');
+                    if ($isIncomingBasket) {
+                        $query->where('mail_type', 'incoming');
+                    } elseif ($isOutgoingBasket) {
+                        $query->where('mail_type', 'outgoing');
+                    }
 
-                        if ($isIncomingBasket) {
-                            $query->where('mail_type', 'incoming');
-                        } elseif ($isOutgoingBasket) {
-                            $query->where('mail_type', 'outgoing');
-                        }
+                    $canSeeThisIndexed = $canSeeAllIndexed;
 
-                        $canSeeThisIndexed = $isPresident || $isAdmin || $canSeeAllIndexed;
-
-                        if ($isIncomingBasket) {
-                            $canSeeThisIndexed = $canSeeThisIndexed || $canSeeIncomingIndexed;
-                        } elseif ($isOutgoingBasket) {
-                            $canSeeThisIndexed = $canSeeThisIndexed || $canSeeOutgoingIndexed;
-                        }
-
-                        if (!$canSeeThisIndexed) {
-                            $query->where('created_by', $user->id);
-                        }
-
+                    if ($isIncomingBasket) {
+                        $canSeeThisIndexed = $canSeeThisIndexed || $canViewIncomingIndexed;
+                    } elseif ($isOutgoingBasket) {
+                        $canSeeThisIndexed = $canSeeThisIndexed || $canViewOutgoingIndexed;
+                    } else {
+                        $query->where('created_by', $user->id);
                     }
                 }
                 // statut soumis uniquement par le président ou admin
                 elseif (in_array($status, ['submitted'], true)) {
-                    if ($isPresident || $isAdmin || $canSeeSubmittedIndexed) {
+                    if ($canViewSubmittedIndexed) {
                         $query->where('status', 'submitted');
                     }
                 }
                 // statut brouillon, c'est le créateur qui le voit/ ou admin
                 elseif (in_array($status, ['draft'], true)) {
-                    if ($isAdmin || $canSeeDraftIndexed) {
-                        $query->where('status', 'draft');
-                    } else {
-                        $query->where('status', 'draft')->where('created_by', $user->id);
-                    }
+                    $query->where('status', 'draft')->where('created_by', $user->id);
                 }
-                // 'completed'
+                // statut terminé
                 elseif (in_array($status, ['completed'], true)) {
                     if ($isPresident || $isAdmin) {
                         $query->where('status', 'completed');
                     } else {
-                    $query->where('status', 'completed')->whereHas('assignments', function ($assign) use ($employeeId) {
-                        $assign->where(function ($target) use ($employeeId) {
-                            $target->whereHas('employees', fn ($empl) => $empl->where('id', $employeeId))
-                                ->orWhereHas('departments', fn ($department) => $department->where('responsible_id', $employeeId))
-                                ->orWhereHas('groups.employees', fn ($groupEmployee) => $groupEmployee->where('employee_id', $employeeId));
-                        });
-                    });
+                        $query->where('status', 'completed')
+                            ->whereHas('assignments', function ($assign) use ($employeeId) {
+                                $assign->where(function ($target) use ($employeeId) {
+                                    $target->whereHas('employees', fn ($empl) => $empl->where('id', $employeeId))
+                                        ->orWhereHas('groups.employees', fn ($groupEmployee) => $groupEmployee->where('employee_id', $employeeId));
+                                });
+                            });
                     }
                 }
-                // statut nécessitant une affectation active
+                // statuts assigné, en cours, retourné
                 elseif (in_array($status, ['assigned', 'in_progress', 'returned'], true)) {
-                    $query->orWhere(function ($sub) use ($status, $employeeId, $isPresident, $user, $isAdmin) {
+                    $query->orWhere(function ($sub) use ($status, $employeeId) {
                         $sub->whereIn('status', [$status])
-                            ->whereHas('assignments', function ($assign) use ($employeeId, $isPresident, $user, $isAdmin) {
+                            ->whereHas('assignments', function ($assign) use ($employeeId) {
                                 $assign->where(function ($target) use ($employeeId) {
                                     $target->whereHas('employees', fn ($empl) => $empl->where('id', $employeeId))
                                         ->orWhereHas('departments', fn ($department) => $department->where('responsible_id', $employeeId))
                                         ->orWhereHas('groups.employees', fn ($groupEmployee) => $groupEmployee->where('employee_id', $employeeId));
                                 });
-                                // if ($isPresident || $isAdmin) {
-                                //     $assign->orWhere('created_by', $user->id);
-                                // }
                             });
                     });
                 }
                 // ceux qui ont la permission de voir les "sent" ou le président ou admin
                 elseif (in_array($status, ['sent'], true)) {
-                    //($isPresident || $isAdmin) || $canSeeAllSentMailitems
-                    if ($isPresident || $isAdmin || $canSeeAllSentMailitems) {
+                    // si le président ou admin ou voir tous les courriers envoyés
+                    if ($canSeeAllSentMailitems) {
                         $query->where('status', 'sent');
                     } else {
-                        // c'est le créateur de sent qui le voit
+                        // sinon c'est le créateur de sent qui le voit
                         $query->where('status', 'sent')->where('created_by', $user->id);
                     }
                 }
-                
+
             }
         }
     }
