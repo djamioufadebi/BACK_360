@@ -104,6 +104,9 @@ class BasketQueryService
                 }
                 // 'completed'
                 elseif (in_array($status, ['completed'], true)) {
+                    if ($isPresident || $isAdmin) {
+                        $query->where('status', 'completed');
+                    } else {
                     $query->where('status', 'completed')->whereHas('assignments', function ($assign) use ($employeeId) {
                         $assign->where(function ($target) use ($employeeId) {
                             $target->whereHas('employees', fn ($empl) => $empl->where('id', $employeeId))
@@ -111,6 +114,7 @@ class BasketQueryService
                                 ->orWhereHas('groups.employees', fn ($groupEmployee) => $groupEmployee->where('employee_id', $employeeId));
                         });
                     });
+                    }
                 }
                 // statut nécessitant une affectation active
                 elseif (in_array($status, ['assigned', 'in_progress', 'returned'], true)) {
