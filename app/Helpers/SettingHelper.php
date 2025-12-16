@@ -4,12 +4,13 @@ use Illuminate\Support\Str;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Config;
+use Modules\HRManagement\Entities\Employee;
 use Modules\MailManagement\Entities\MailItem;
 use Modules\InvoiceManagement\Entities\CashBox;
 use Illuminate\Contracts\Database\Eloquent\Builder;
-use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 
 use function App\Helpers\generate_document_notation;
+use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 
 // Gération d'une chaine de carctères aléatoire de 10 carctères
 if (! function_exists('generateRandomString')) {
@@ -38,6 +39,28 @@ if(!function_exists('getConnectedUser')) {
 if(!function_exists('getConnectedEmployeeId')) {
     function getConnectedEmployeeId() {
         return auth()->user()->target_id;
+    }
+}
+
+//recupérer le departement de l'utilisateur s'il existe 
+
+if(!function_exists('getConnectedEmployeeDepartmentId')) {
+    function getConnectedEmployeeDepartmentId() {
+        return auth()->user()->target?->department_id;
+    }
+}
+
+// Récupérer l'objet employée de l'utilisateur connecté
+if(!function_exists('getConnectedEmployee')) {
+    function getConnectedEmployee() {
+        return auth()->user()->target;
+    }
+}
+
+// Récupérer le nombre d'employés d'un département
+if(!function_exists('getEmployeesCountOfDepartment')) {
+    function getEmployeesCountOfDepartment($departmentId) {
+        return Employee::where('department_id', $departmentId)->count();
     }
 }
 
