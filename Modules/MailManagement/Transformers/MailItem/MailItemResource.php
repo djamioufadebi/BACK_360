@@ -41,6 +41,8 @@ class MailItemResource extends JsonResource
             'subject' => $this->subject,
             'reference_code' => $this->reference_code,
             'internal_reference' => $this->internal_reference,
+            'status' => $this->status,
+            'status_label' => MailStatus::getLabel($this->status),
             'mail_type' => $this->mail_type,
             'mail_type_label' => MailItemType::getLabel($this->mail_type),
             'in_response_to_mail_id' => $this->in_response_to_mail_id,
@@ -74,8 +76,6 @@ class MailItemResource extends JsonResource
             'in_response_to_uuid' => $this->in_response_to_uuid,
             'content' => $this->content,
             'decision' => $this->decision,
-            'status' => $this->status,
-            'status_label' => MailStatus::getLabel($this->status),
             'can_treat' => $can_treat,
             'can_return' => $can_return,
             'can_close' => $can_close,
@@ -91,7 +91,6 @@ class MailItemResource extends JsonResource
             'history_logs' => $this->whenLoaded('historyLogs', fn() => MailHistoryLogResource::collection($this->historyLogs)),
             'assignments' => $this->whenLoaded('assignments', fn() => MailAssignmentResource::collection($this->assignments)),
             'treatments' => $this->whenLoaded('treatments', fn() => MailTreatmentResource::collection($this->treatments)),
-
             // --- NEW: fenêtre & durée de traitement calculées depuis l’historique
             'processing_started_at'       => $metrics['processing_started_at'],
             'processing_completed_at'     => $metrics['processing_completed_at'],

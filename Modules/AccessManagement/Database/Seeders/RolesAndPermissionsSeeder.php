@@ -170,6 +170,7 @@ class RolesAndPermissionsSeeder extends Seeder
             ['name' => 'view_received_basket', 'label' => 'Voir bannettes reçues'],
             ['name' => 'view_archived_basket', 'label' => 'Voir bannettes archivées'],
             ['name' => 'view_treated_basket', 'label' => 'Voir bannettes traitées'],
+
             ['name' => 'view_draft_basket', 'label' => 'Voir bannettes brouillon'],
             ['name' => 'view_finalized_basket', 'label' => 'Voir bannettes finalisées'],
             ['name' => 'view_completed_basket', 'label' => 'Voir bannettes complétées'],
