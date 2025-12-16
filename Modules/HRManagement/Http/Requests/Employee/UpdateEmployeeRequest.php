@@ -41,12 +41,12 @@ class UpdateEmployeeRequest extends FormRequest
         return [
             'last_name' => 'nullable|string|max:50',
             'first_name' => 'nullable|string|max:50',
-            'phone' => 'nullable|unique:employees,phone,' . $employee_id,
+            'phone' => 'required|unique:employees,phone,' . $employee_id,
             'birthday' => 'nullable',
             'email' => 'nullable|email|unique:employees,email,' . $employee_id . '|unique:users,email,' . ($this->employee->user?->id ?? ''),
             'department_id' => 'required|exists:departments,id',
             'matricule' => 'nullable|string|max:20|unique:employees,matricule,' . $employee_id,
-            'cnss_number' => 'nullable|string|max:20|unique:employees,cnss_number,' . $employee_id,
+            'cnss_number' => 'required|string|max:20|unique:employees,cnss_number,' . $employee_id,
             'ifu' => 'nullable|string|max:20|unique:employees,ifu,' . $employee_id,
             'marital_status' => 'nullable',
             'sex' => 'nullable|in:M,F',
@@ -75,7 +75,7 @@ class UpdateEmployeeRequest extends FormRequest
 
             'department_uuid.required' => 'Le département est obligatoire.',
             'department_uuid.exists' => 'Le département sélectionné n\'existe pas.',
-
+            'phone.required' => 'Le numéro de téléphone est obligatoire.',
             'matricule.required' => 'Le matricule est obligatoire.',
             'matricule.string' => 'Le matricule doit être une chaîne de caractères.',
             'matricule.max' => 'Le matricule ne doit pas dépasser 100 caractères.',

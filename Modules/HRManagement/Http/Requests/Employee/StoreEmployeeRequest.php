@@ -40,7 +40,7 @@ class StoreEmployeeRequest extends FormRequest
             'last_name' => 'required|string|max:30',
             'first_name' => 'required|string|max:50',
             'email' => 'required|email|max:100|unique:employees,email',
-            'phone' => 'nullable|unique:employees,phone',
+            'phone' => 'required|unique:employees,phone',
             'ifu' => 'nullable|string|max:50|unique:employees,ifu',
             'marital_status' => 'nullable',
             'sex' => 'nullable|in:M,F',
@@ -69,7 +69,7 @@ class StoreEmployeeRequest extends FormRequest
         return [
             'department_uuid.required' => 'Le département est obligatoire.',
             'department_uuid.exists' => 'Le département sélectionné n\'existe pas.',
-
+            'phone.required' => 'Le numéro de téléphone est obligatoire.',
             'matricule.required' => 'Le matricule est obligatoire.',
             'matricule.string' => 'Le matricule doit être une chaîne de caractères.',
             'matricule.max' => 'Le matricule ne doit pas dépasser 100 caractères.',
