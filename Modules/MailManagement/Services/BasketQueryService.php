@@ -2,13 +2,14 @@
 
 namespace Modules\MailManagement\Services;
 
-use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Facades\DB;
-use Modules\HRManagement\Entities\Department;
+use Illuminate\Support\Facades\Log;
 use Modules\HRManagement\Entities\Group;
-use Modules\MailManagement\Entities\Assignable;
+use Illuminate\Database\Eloquent\Builder;
 use Modules\MailManagement\Entities\Basket;
+use Modules\HRManagement\Entities\Department;
 use Modules\MailManagement\Entities\MailItem;
+use Modules\MailManagement\Entities\Assignable;
 
 class BasketQueryService
 {
@@ -86,7 +87,9 @@ class BasketQueryService
         $dataDepartmentAssigned = collect();
         $dataGroupAssigned = collect();
         $employeeId = getConnectedEmployeeId();
-        $EmployeeGroups = getConnectedEmployee()->groups;
+       
+        $EmployeeGroups = getConnectedEmployee()?->groups;
+        Log::info($EmployeeGroups);
 
         $employeeIdDepartment = getConnectedEmployeeDepartmentId();
 
@@ -149,7 +152,7 @@ class BasketQueryService
         $dataTreatmentByDepartment = collect();
         $dataTreatmentByGroup = collect();
         $employeeId = getConnectedEmployeeId();
-        $EmployeeGroups = getConnectedEmployee()->groups;
+        $EmployeeGroups = getConnectedEmployee()?->groups;
 
         $employeeIdDepartment = getConnectedEmployeeDepartmentId();
 
@@ -218,7 +221,7 @@ class BasketQueryService
         $dataCompletedByDepartment = collect();
         $dataCompletedByGroup = collect();
         $employeeId = getConnectedEmployeeId();
-        $EmployeeGroups = getConnectedEmployee()->groups;
+        $EmployeeGroups = getConnectedEmployee()?->groups;
 
         $employeeIdDepartment = getConnectedEmployeeDepartmentId();
 
@@ -251,7 +254,6 @@ class BasketQueryService
 
             // Si c'est affecté à un groupe
             if ($employeeId) {
-                $EmployeeGroups = getConnectedEmployee()->groups;
 
                 if ($EmployeeGroups->isNotEmpty() && $EmployeeGroups->count() > 0) {
                     $EmployeeGroupIds = $EmployeeGroups->pluck('id');
@@ -285,7 +287,7 @@ class BasketQueryService
         $dataSentByEmployee = collect();
         $dataSentByDepartment = collect();
         $employeeId = getConnectedEmployeeId();
-        $EmployeeGroups = getConnectedEmployee()->groups;
+        $EmployeeGroups = getConnectedEmployee()?->groups;
 
         $employeeIdDepartment = getConnectedEmployeeDepartmentId();
         $canSeeAllSentMailitems = $user->hasPermissionTo('view_all_sent_mailitems');
@@ -316,7 +318,6 @@ class BasketQueryService
 
             // Si c'est affecté à un groupe
             if ($employeeId) {
-                $EmployeeGroups = getConnectedEmployee()->groups;
 
                 if ($EmployeeGroups->isNotEmpty() && $EmployeeGroups->count() > 0) {
                     $EmployeeGroupIds = $EmployeeGroups->pluck('id');
@@ -364,7 +365,7 @@ class BasketQueryService
                 $this->applyHistoryRules($h, $basket);
             });
         }
-
+        
         if ($basket->scope === 'current' || $basket->scope === 'both') {
             $this->applyCurrentRules($query, $basket);
         }
