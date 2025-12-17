@@ -83,6 +83,7 @@ class BasketQueryService
         $count = 0;  $items = []; $dataEmployeeAssigned = collect(); $dataDepartmentAssigned = collect();
         $dataGroupAssigned = collect();
         $employeeId = getConnectedEmployeeId();
+        $groups = getConnectedEmployee()->groups;
 
         $employeeIdDepartment = getConnectedEmployeeDepartmentId();
 
@@ -116,7 +117,7 @@ class BasketQueryService
             // Si c'est affecté à un groupe : si l'employé est dans un groupe auquel est affecté le courrier
             if ($employeeId) {
                 $groups = getConnectedEmployee()->groups;
-                if ($groups->isNotEmpty() && $groups->count() > 0) {
+                if ($groups->count() > 0) {
                     $groupIds = $groups->pluck('id');
                     $mailAssignmentIds = Assignable::where('assignable_type', Group::class)->whereIn('assignable_id', $groupIds)->pluck('mail_assignment_id');
                     $dataGroupAssigned = $mailItems->whereHas('assignments', function ($query) use ($mailAssignmentIds) {
@@ -147,6 +148,7 @@ class BasketQueryService
         $count = 0;  $items = []; $dataTreatmentByEmployee = collect(); $dataTreatmentByDepartment = collect();
         $dataTreatmentByGroup = collect();
         $employeeId = getConnectedEmployeeId();
+        $groups = getConnectedEmployee()->groups;
 
         $employeeIdDepartment = getConnectedEmployeeDepartmentId();
 
@@ -214,6 +216,7 @@ class BasketQueryService
         $count = 0;  $items = []; $dataCompletedByEmployee = collect(); $dataCompletedByDepartment = collect();
         $dataCompletedByGroup = collect();
         $employeeId = getConnectedEmployeeId();
+        $groups = getConnectedEmployee()->groups;
 
         $employeeIdDepartment = getConnectedEmployeeDepartmentId();
 
@@ -280,6 +283,7 @@ class BasketQueryService
         $user = getConnectedUser();
         $count = 0;  $items = []; $dataSentByEmployee = collect(); $dataSentByDepartment = collect();
         $employeeId = getConnectedEmployeeId();
+        $groups = getConnectedEmployee()->groups;
 
         $employeeIdDepartment = getConnectedEmployeeDepartmentId();
         $canSeeAllSentMailitems = $user->hasPermissionTo('view_all_sent_mailitems');
