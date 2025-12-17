@@ -117,10 +117,9 @@ class BasketQueryService
             if ($employeeId) {
                 $groups = getConnectedEmployee()->groups;
                 $groupIds = $groups->pluck('id');
-                $dataGroupAssigned = $mailItems->whereHas('assignments', function ($query) use ($groupIds) {
-                    $query->whereHas('assignable', function ($query) use ($groupIds) {
-                        $query->whereIn('assignable_id', $groupIds)->where('assignable_type', Group::class);
-                    });
+                $mailAssignmentIds = Assignable::where('assignable_type', Group::class)->whereIn('assignable_id', $groupIds)->pluck('mail_assignment_id');
+                $dataGroupAssigned = $mailItems->whereHas('assignments', function ($query) use ($mailAssignmentIds) {
+                    $query->whereIn('id', $mailAssignmentIds);
                 })->get();
             }
             
@@ -182,14 +181,11 @@ class BasketQueryService
             if ($employeeId) {
                 $groups = getConnectedEmployee()->groups;
                 $groupIds = $groups->pluck('id');
-                $dataTreatmentByGroup = $mailItems->whereHas('assignments', function ($query) use ($groupIds) {
-                    $query->whereHas('assignable', function ($query) use ($groupIds) {
-                        $query->whereIn('assignable_id', $groupIds)->where('assignable_type', Group::class);
-                    });
+                $mailAssignmentIds = Assignable::where('assignable_type', Group::class)->whereIn('assignable_id', $groupIds)->pluck('mail_assignment_id');
+                $dataTreatmentByGroup = $mailItems->whereHas('assignments', function ($query) use ($mailAssignmentIds) {
+                    $query->whereIn('id', $mailAssignmentIds);
                 })->get();
             }
-            
-
            
 
             return [
@@ -246,10 +242,9 @@ class BasketQueryService
             if ($employeeId) {
                 $groups = getConnectedEmployee()->groups;
                 $groupIds = $groups->pluck('id');
-                $dataCompletedByGroup = $mailItems->whereHas('assignments', function ($query) use ($groupIds) {
-                    $query->whereHas('assignable', function ($query) use ($groupIds) {
-                        $query->whereIn('assignable_id', $groupIds)->where('assignable_type', Group::class);
-                    });
+                $mailAssignmentIds = Assignable::where('assignable_type', Group::class)->whereIn('assignable_id', $groupIds)->pluck('mail_assignment_id');
+                $dataCompletedByGroup = $mailItems->whereHas('assignments', function ($query) use ($mailAssignmentIds) {
+                    $query->whereIn('id', $mailAssignmentIds);
                 })->get();
             }
             
@@ -308,10 +303,9 @@ class BasketQueryService
             if ($employeeId) {
                 $groups = getConnectedEmployee()->groups;
                 $groupIds = $groups->pluck('id');
-                $dataSentByGroup = $mailItems->whereHas('assignments', function ($query) use ($groupIds) {
-                    $query->whereHas('assignable', function ($query) use ($groupIds) {
-                        $query->whereIn('assignable_id', $groupIds)->where('assignable_type', Group::class);
-                    });
+                $mailAssignmentIds = Assignable::where('assignable_type', Group::class)->whereIn('assignable_id', $groupIds)->pluck('mail_assignment_id');
+                $dataSentByGroup = $mailItems->whereHas('assignments', function ($query) use ($mailAssignmentIds) {
+                    $query->whereIn('id', $mailAssignmentIds);
                 })->get();
             }
             
