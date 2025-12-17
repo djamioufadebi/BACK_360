@@ -17,7 +17,6 @@ class HRManagementDatabaseSeeder extends Seeder
         Model::unguard();
 
         // $this->call([
-        //    // EmployeeSeederTableSeeder::class,
         // ]);
     }
 }
