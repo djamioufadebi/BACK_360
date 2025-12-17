@@ -2,13 +2,13 @@
 
 namespace Modules\MailManagement\Services;
 
-use Illuminate\Support\Facades\DB;
-use Modules\HRManagement\Entities\Group;
 use Illuminate\Database\Eloquent\Builder;
-use Modules\MailManagement\Entities\Basket;
+use Illuminate\Support\Facades\DB;
 use Modules\HRManagement\Entities\Department;
-use Modules\MailManagement\Entities\MailItem;
+use Modules\HRManagement\Entities\Group;
 use Modules\MailManagement\Entities\Assignable;
+use Modules\MailManagement\Entities\Basket;
+use Modules\MailManagement\Entities\MailItem;
 
 class BasketQueryService
 {
@@ -80,10 +80,13 @@ class BasketQueryService
     // Assigné
     public function countMailItemsByAssigned(): array
     {
-        $count = 0;  $items = []; $dataEmployeeAssigned = collect(); $dataDepartmentAssigned = collect();
+        $count = 0;
+        $items = [];
+        $dataEmployeeAssigned = collect();
+        $dataDepartmentAssigned = collect();
         $dataGroupAssigned = collect();
         $employeeId = getConnectedEmployeeId();
-        $groups = getConnectedEmployee()->groups;
+        $EmployeeGroups = getConnectedEmployee()->groups;
 
         $employeeIdDepartment = getConnectedEmployeeDepartmentId();
 
@@ -111,22 +114,17 @@ class BasketQueryService
                     $dataDepartmentAssigned = $mailItems->whereHas('assignments', function ($query) use ($mailAssignmentIds) {
                         $query->whereIn('id', $mailAssignmentIds);
                     })->get();
-                }             
+                }
             }
 
             // Si c'est affecté à un groupe : si l'employé est dans un groupe auquel est affecté le courrier
-            if ($employeeId) {
-                $groups = getConnectedEmployee()->groups;
-                if ($groups->count() > 0) {
-                    $groupIds = $groups->pluck('id');
-                    $mailAssignmentIds = Assignable::where('assignable_type', Group::class)->whereIn('assignable_id', $groupIds)->pluck('mail_assignment_id');
-                    $dataGroupAssigned = $mailItems->whereHas('assignments', function ($query) use ($mailAssignmentIds) {
-                        $query->whereIn('id', $mailAssignmentIds);
-                    })->get();
-                }
+            if ($employeeId && $EmployeeGroups->count() > 0) {
+                $EmployeeGroupIds = $EmployeeGroups->pluck('id');
+                $mailAssignmentIds = Assignable::where('assignable_type', Group::class)->whereIn('assignable_id', $EmployeeGroupIds)->pluck('mail_assignment_id');
+                $dataGroupAssigned = $mailItems->whereHas('assignments', function ($query) use ($mailAssignmentIds) {
+                    $query->whereIn('id', $mailAssignmentIds);
+                })->get();
             }
-            
-           
 
             return [
                 'count' => $dataEmployeeAssigned->count() + $dataDepartmentAssigned->count() + $dataGroupAssigned->count(),
@@ -145,10 +143,13 @@ class BasketQueryService
     // en traitement
     public function countMailItemsByInTreatment(): array
     {
-        $count = 0;  $items = []; $dataTreatmentByEmployee = collect(); $dataTreatmentByDepartment = collect();
+        $count = 0;
+        $items = [];
+        $dataTreatmentByEmployee = collect();
+        $dataTreatmentByDepartment = collect();
         $dataTreatmentByGroup = collect();
         $employeeId = getConnectedEmployeeId();
-        $groups = getConnectedEmployee()->groups;
+        $EmployeeGroups = getConnectedEmployee()->groups;
 
         $employeeIdDepartment = getConnectedEmployeeDepartmentId();
 
@@ -178,23 +179,21 @@ class BasketQueryService
                     $dataTreatmentByDepartment = $mailItems->whereHas('assignments', function ($query) use ($mailAssignmentIds) {
                         $query->whereIn('id', $mailAssignmentIds);
                     })->get();
-                }             
+                }
             }
 
             // Si c'est affecté à un groupe
             if ($employeeId) {
-                $groups = getConnectedEmployee()->groups;
-                
-                if ($groups->isNotEmpty() && $groups->count() > 0) {
-                    $groupIds = $groups->pluck('id');
-                    $mailAssignmentIds = Assignable::where('assignable_type', Group::class)->whereIn('assignable_id', $groupIds)->pluck('mail_assignment_id');
+                $EmployeeGroups = getConnectedEmployee()->groups;
+
+                if ($EmployeeGroups->isNotEmpty() && $EmployeeGroups->count() > 0) {
+                    $EmployeeGroupIds = $EmployeeGroups->pluck('id');
+                    $mailAssignmentIds = Assignable::where('assignable_type', Group::class)->whereIn('assignable_id', $EmployeeGroupIds)->pluck('mail_assignment_id');
                     $dataTreatmentByGroup = $mailItems->whereHas('assignments', function ($query) use ($mailAssignmentIds) {
                         $query->whereIn('id', $mailAssignmentIds);
                     })->get();
                 }
             }
-            
-           
 
             return [
                 'count' => $dataTreatmentByEmployee->count() + $dataTreatmentByDepartment->count() + $dataTreatmentByGroup->count(),
@@ -213,10 +212,13 @@ class BasketQueryService
     // Terminé
     public function countMailItemsByCompleted(): array
     {
-        $count = 0;  $items = []; $dataCompletedByEmployee = collect(); $dataCompletedByDepartment = collect();
+        $count = 0;
+        $items = [];
+        $dataCompletedByEmployee = collect();
+        $dataCompletedByDepartment = collect();
         $dataCompletedByGroup = collect();
         $employeeId = getConnectedEmployeeId();
-        $groups = getConnectedEmployee()->groups;
+        $EmployeeGroups = getConnectedEmployee()->groups;
 
         $employeeIdDepartment = getConnectedEmployeeDepartmentId();
 
@@ -244,24 +246,21 @@ class BasketQueryService
                     $dataCompletedByDepartment = $mailItems->whereHas('assignments', function ($query) use ($mailAssignmentIds) {
                         $query->whereIn('id', $mailAssignmentIds);
                     })->get();
-                }             
+                }
             }
 
             // Si c'est affecté à un groupe
             if ($employeeId) {
-                $groups = getConnectedEmployee()->groups;
-                
-                if ($groups->isNotEmpty() && $groups->count() > 0) {
-                    $groupIds = $groups->pluck('id');
-                    $mailAssignmentIds = Assignable::where('assignable_type', Group::class)->whereIn('assignable_id', $groupIds)->pluck('mail_assignment_id');
+                $EmployeeGroups = getConnectedEmployee()->groups;
+
+                if ($EmployeeGroups->isNotEmpty() && $EmployeeGroups->count() > 0) {
+                    $EmployeeGroupIds = $EmployeeGroups->pluck('id');
+                    $mailAssignmentIds = Assignable::where('assignable_type', Group::class)->whereIn('assignable_id', $EmployeeGroupIds)->pluck('mail_assignment_id');
                     $dataCompletedByGroup = $mailItems->whereHas('assignments', function ($query) use ($mailAssignmentIds) {
                         $query->whereIn('id', $mailAssignmentIds);
                     })->get();
                 }
             }
-            
-
-           
 
             return [
                 'count' => $dataCompletedByEmployee->count() + $dataCompletedByDepartment->count() + $dataCompletedByGroup->count(),
@@ -281,14 +280,17 @@ class BasketQueryService
     public function countMailItemsBySent(): array
     {
         $user = getConnectedUser();
-        $count = 0;  $items = []; $dataSentByEmployee = collect(); $dataSentByDepartment = collect();
+        $count = 0;
+        $items = [];
+        $dataSentByEmployee = collect();
+        $dataSentByDepartment = collect();
         $employeeId = getConnectedEmployeeId();
-        $groups = getConnectedEmployee()->groups;
+        $EmployeeGroups = getConnectedEmployee()->groups;
 
         $employeeIdDepartment = getConnectedEmployeeDepartmentId();
         $canSeeAllSentMailitems = $user->hasPermissionTo('view_all_sent_mailitems');
         $basketStatus = 'sent';
-       // Récupérer les courriers
+        // Récupérer les courriers
         $mailItems = MailItem::where('status', $basketStatus);
 
         if ($mailItems->count() > 0) {
@@ -303,29 +305,27 @@ class BasketQueryService
 
             // Si c'est affecté à un département
             if ($employeeIdDepartment) {
-                //Si c'est le responsable du département ou le seul du département
+                // Si c'est le responsable du département ou le seul du département
                 if (getConnectedEmployee()->is_responsible || getEmployeesCountOfDepartment($employeeIdDepartment) == 1) {
                     $mailAssignmentIds = Assignable::where('assignable_type', Department::class)->pluck('mail_assignment_id');
                     $dataSentByDepartment = $mailItems->whereHas('assignments', function ($query) use ($mailAssignmentIds) {
                         $query->whereIn('id', $mailAssignmentIds);
                     })->get();
-                }             
+                }
             }
 
             // Si c'est affecté à un groupe
             if ($employeeId) {
-                $groups = getConnectedEmployee()->groups;
-                
-                if ($groups->isNotEmpty() && $groups->count() > 0) {
-                    $groupIds = $groups->pluck('id');
-                    $mailAssignmentIds = Assignable::where('assignable_type', Group::class)->whereIn('assignable_id', $groupIds)->pluck('mail_assignment_id');
+                $EmployeeGroups = getConnectedEmployee()->groups;
+
+                if ($EmployeeGroups->isNotEmpty() && $EmployeeGroups->count() > 0) {
+                    $EmployeeGroupIds = $EmployeeGroups->pluck('id');
+                    $mailAssignmentIds = Assignable::where('assignable_type', Group::class)->whereIn('assignable_id', $EmployeeGroupIds)->pluck('mail_assignment_id');
                     $dataSentByGroup = $mailItems->whereHas('assignments', function ($query) use ($mailAssignmentIds) {
                         $query->whereIn('id', $mailAssignmentIds);
                     })->get();
                 }
             }
-            
-            
 
             return [
                 'count' => $dataSentByEmployee->count() + $dataSentByDepartment->count() + $dataSentByGroup->count(),
@@ -526,6 +526,4 @@ class BasketQueryService
 
         return MailItem::query()->whereIn('id', $ids)->with(['sender', 'recipient', 'assignments', 'historyLogs']);
     }
-
-
 }
