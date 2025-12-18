@@ -24,16 +24,24 @@ class MailItemStatRepository
         if (!$canViewAll && $employeeId) {
             $base->where(function ($q) use ($user, $employeeId) {
                 $q->where('created_by', $user->id)
-                    ->orWhereHas('assignments.employees', fn($q) => $q->whereKey($employeeId))
-                    ->orWhereHas('assignments.departments', fn($q) => $q->where('responsible_id', $employeeId))
-                    ->orWhereHas('assignments.groups.employees', fn($q) => $q->whereKey($employeeId));
+                    ->orWhereHas('assignments.employees', function($q) use ($employeeId) {
+                        $q->whereKey($employeeId);
+                    })
+                    ->orWhereHas('assignments.departments', function($q) use ($employeeId) {
+                        $q->where('responsible_id', $employeeId);
+                    })
+                    ->orWhereHas('assignments.groups.employees', function($q) use ($employeeId) {
+                        $q->whereKey($employeeId);
+                    });
             });
         }
 
         // Scope réutilisable pour les retards
-        $overdueScope = fn($q) => $q->where('status', '!=', MailStatus::COMPLETED)
-            ->whereNotNull('deadline')
-            ->where('deadline', '<', $now);
+        $overdueScope = function($q) use ($now) {
+            $q->where('status', '!=', MailStatus::COMPLETED)
+                ->whereNotNull('deadline')
+                ->where('deadline', '<', $now);
+        };
 
         // Stats en 3 requêtes max (au lieu de 8+)
         $total = $base->count();

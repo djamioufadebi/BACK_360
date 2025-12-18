@@ -111,6 +111,7 @@ class EmployeeSeederTableSeeder extends Seeder
         // 2 Responsable PPFP (clarita.hounsinou)
         $claritaEmail = 'clarita.hounsinou@inov2b.com';
         
+        
         $claritaEmployee = Employee::updateOrCreate(
             ['email' => $claritaEmail], 
             [
