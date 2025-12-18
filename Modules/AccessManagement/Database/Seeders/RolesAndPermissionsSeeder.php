@@ -506,7 +506,7 @@ class RolesAndPermissionsSeeder extends Seeder
 
             $ResponsablePPFP = Role::updateOrCreate(
                 ['name' => 'responsable-ppfp', 'guard_name' => 'api'],
-                ['label' => 'Responsable PRSI']
+                ['label' => 'Responsable PPFP']
             );
             $ResponsablePPFP->syncPermissions([
                 'create_employees','edit_employees','delete_employees','view_employees',
