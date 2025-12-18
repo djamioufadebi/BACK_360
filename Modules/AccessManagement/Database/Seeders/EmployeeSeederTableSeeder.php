@@ -39,8 +39,8 @@ class EmployeeSeederTableSeeder extends Seeder
 
 
 
-        $rolePresident = Role::firstOrCreate(['name' => 'president', 'guard_name' => 'api'], ['label' => 'Président']);
-        $roleInterim = Role::firstOrCreate(['name' => 'interim-president', 'guard_name' => 'api'], ['label' => 'Président Intérimaire']);
+        $rolePresident = Role::where('name', 'president')->first();
+        $roleInterim = Role::where('name', 'interim-president')->first();
         $roleAssistant = Role::firstOrCreate(['name' => 'direction-assistant', 'guard_name' => 'api'], ['label' => 'Direction Assistant']);
         $roleEmployee = Role::firstOrCreate(['name' => 'employee', 'guard_name' => 'api'], ['label' => 'Employé']);
 
