@@ -33,8 +33,9 @@ class EmployeeSeederTableSeeder extends Seeder
         //PRSP
         $deptPRSP = Department::where('code', 'PRSP')->first();
         //PPF
-        //PPF
         $deptPPF = Department::where('code', 'PPF')->first();
+        //PEI
+        $deptPEI = Department::where('code', 'PEI')->first();
 
 
 
@@ -62,6 +63,9 @@ class EmployeeSeederTableSeeder extends Seeder
         $ResponsablePRSP = Role::where('name', 'responsable-prsp')->first();
         //Responsable PPFP
         $ResponsablePPFP = Role::where('name', 'responsable-ppfp')->first();
+        //Responsable PEI 
+        $ResponsablePEI = Role::where('name', 'responsable-pei')->first();
+
         
 
          //1- President (sedjro.yehounme@inov2b.com)
@@ -163,7 +167,7 @@ class EmployeeSeederTableSeeder extends Seeder
 
 
 
-        //Maurice est dans PRSI
+        //HOUNYE Maurice est dans PRSI
         // prsi@inov2b.com
          // Passoword = "BFnfAEx6"
          $mauriceEmail = 'prsi@inov2b.com';
@@ -174,7 +178,7 @@ class EmployeeSeederTableSeeder extends Seeder
             ['email' => $mauriceEmail], // Clé de recherche
             [
                 'uuid' => Str::uuid()->toString(), // Ne sera mis à jour que si nouveau
-                'last_name' => 'PRSI',
+                'last_name' => 'HOUNYE',
                 'first_name' => 'Maurice',
                 'phone' => '019187955655',
                 'birthday' => Carbon::now(),
@@ -199,7 +203,7 @@ class EmployeeSeederTableSeeder extends Seeder
             ['email' => $mauriceEmail],
             [
                 'uuid' => Str::uuid()->toString(),
-                'last_name' => 'PRSI',
+                'last_name' => 'HOUNYE',
                 'first_name' => 'Maurice',
                 'password' => Hash::make('BFnfAEx6'),
                 'is_true_password' => true,
@@ -265,6 +269,114 @@ class EmployeeSeederTableSeeder extends Seeder
             $userManihou->assignRole($ResponsablePRSP);
         }
         Log::info('Manihou responsable prsp traité : ' . $manihouEmail);
+
+
+        // GANDOHOUNTO Paul
+        /**
+         *  paul.gandohounto@inov2b.com
+         * password = "C8ZYYMOp"
+         * Role = Responsable PEI
+         */
+         $paulEmail = 'paul.gandohounto@inov2b.com';
+        
+        $paulGandoEmployee = Employee::firstOrCreate(
+            ['email' => $paulEmail],
+            [
+                'uuid' => Str::uuid()->toString(),
+                'last_name' => 'GANDOHOUNTO',
+                'first_name' => 'Paul',
+                'phone' => '0655555555',
+                'birthday' => Carbon::now(),
+                'department_id' => $deptPEI?->id,
+                'matricule' => '12349974P',
+                'cnss_number' => '308994975985LP',
+                'ifu' => '98765036747',
+                'marital_status' => 'Single',
+                'sex' => 'M',
+                'address' => 'Cotonou Bénin',
+                'seniority' => Carbon::now()->format('Y-m-d'),
+                'picture_path' => 'https://via.placeholder.com/150',
+                'nationality' => 'Béninois',
+                // 'contact_person' => 'Florent Ganiero',
+                'active' => true,
+                'system_access' => true,
+                'created_by' => 1,
+            ]
+        );
+        
+        // Création/Récupération User
+        $userPaul = User::firstOrCreate(
+            ['email' => $paulEmail],
+            [
+                'uuid' => Str::uuid()->toString(),
+                'last_name' => 'GANDOHOUNTO',
+                'first_name' => 'Paul',
+                'password' => Hash::make('C8ZYYMOp'),
+                'is_true_password' => true,
+                'email_verified_at' => Carbon::now(),
+                'target_id' => $paulGandoEmployee->id,
+                'target_type' => get_class($paulGandoEmployee),
+            ]
+        );
+        
+        // Assigner le rôle si pas encore fait
+        if (!$userPaul->hasRole('responsable-pei')) {
+            $userPaul->assignRole($ResponsablePEI);
+        }
+        Log::info('Paul responsable pei traité : ' . $paulEmail);
+
+
+        //DJISSOU Alexis
+        //Agent PRSI
+        //adjissou89@gmail.com
+        //Password = "6X9X6X9X"
+        $alexisEmail = 'adjissou89@gmail.com';
+        
+        $alexisAgentPRSI = Employee::firstOrCreate(
+            ['email' => $alexisEmail],
+            [
+                'uuid' => Str::uuid()->toString(),
+                'last_name' => 'DJISSOU',
+                'first_name' => 'Alexis',
+                'phone' => '0655555555',
+                'birthday' => Carbon::now(),
+                'department_id' => $deptPRSI?->id,
+                'matricule' => '9734999007',
+                'cnss_number' => '3089980054',
+                'ifu' => '98765036747',
+                'marital_status' => 'Single',
+                'sex' => 'M',
+                'address' => 'Cotonou Bénin',
+                'seniority' => Carbon::now()->format('Y-m-d'),
+                'picture_path' => 'https://via.placeholder.com/150',
+                'nationality' => 'Béninois',
+                // 'contact_person' => 'Florent Ganiero',
+                'active' => true,
+                'system_access' => true,
+                'created_by' => 1,
+            ]
+        );
+        
+        // Création/Récupération User
+        $userAlexis = User::firstOrCreate(
+            ['email' => $alexisEmail],
+            [
+                'uuid' => Str::uuid()->toString(),
+                'last_name' => 'DJISSOU',
+                'first_name' => 'Alexis',
+                'password' => Hash::make('6X9X6X9X'),
+                'is_true_password' => true,
+                'email_verified_at' => Carbon::now(),
+                'target_id' => $alexisAgentPRSI->id,
+                'target_type' => get_class($alexisAgentPRSI),
+            ]
+        );
+        
+        // Assigner le rôle si pas encore fait
+        if (!$userAlexis->hasRole('agent-prsi')) {
+            $userAlexis->assignRole($roleAgentPRSI);
+        }
+        Log::info('Alexis agent prsi traité : ' . $alexisEmail);
 
 
     }
