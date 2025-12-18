@@ -195,10 +195,10 @@ class EmployeeSeederTableSeeder extends Seeder
             ]
         );
         
-        if ($userMaurice && $roleAgentPRSI && !$userMaurice->hasRole('agent-prsi')) {
-            $userMaurice->assignRole($roleAgentPRSI);
+        if ($userMaurice && $ResponsablePRSI && !$userMaurice->hasRole('responsable-prsi')) {
+            $userMaurice->assignRole($ResponsablePRSI);
         }
-        Log::info('Maurice agent prsi traité : ' . $mauriceEmail);
+        Log::info('Maurice responsable prsi traité : ' . $mauriceEmail);
 
         //BANI Manihou
         $manihouEmail = 'manihou.bani@inov2b.com';
