@@ -655,7 +655,6 @@ class BasketQueryService
         ];
     }
 
-
     // Brouillon
     public function countMailItemsByDraft(): array
     {
