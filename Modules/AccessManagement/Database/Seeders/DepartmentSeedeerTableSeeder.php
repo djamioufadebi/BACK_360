@@ -4,8 +4,7 @@ namespace Modules\AccessManagement\Database\Seeders;
 
 use Illuminate\Database\Seeder;
 use Illuminate\Database\Eloquent\Model;
-use Illuminate\Support\Facades\DB;
-use Modules\HRManagement\Entities\Department;
+use Modules\HRManagement\Entities\Department; // Assurez-vous que ce chemin est correct
 use Illuminate\Support\Str;
 
 class DepartmentSeedeerTableSeeder extends Seeder
@@ -19,119 +18,146 @@ class DepartmentSeedeerTableSeeder extends Seeder
     {
         Model::unguard();
 
-        DB::table('departments')->truncate();
-
         // --- NIVEAU 1 ---
-        $assemblee = DB::table('departments')->insertGetId([
-            'uuid' => Str::uuid(),
-            'code' => 'AGA',
-            'description' => 'Organe décisionnel suprême, définit les orientations stratégiques.',
-            'name' => 'Assemblée Générale des Associés',
-        ]);
+        $assemblee = Department::updateOrCreate(
+            ['code' => 'AGA'], // On cherche par le Code
+            [
+                'uuid' => Str::uuid(), // Note : Si l'entrée existe, l'UUID sera mis à jour.
+                'name' => 'Assemblée Générale des Associés',
+                'description' => 'Organe décisionnel suprême, définit les orientations stratégiques.',
+                'parent_id' => null,
+            ]
+        );
 
         // --- NIVEAU 2 ---
-        $president = DB::table('departments')->insertGetId([
-            'uuid' => Str::uuid(),
-            'code' => 'PDG',
-            'name' => 'Président',
-            'description' => 'Met en œuvre les décisions de l’AG, supervise les directions, représente légalement la société. ',
-            'parent_id' => $assemblee,
-        ]);
+        $president = Department::updateOrCreate(
+            ['code' => 'PDG'],
+            [
+                'uuid' => Str::uuid(),
+                'name' => 'Président',
+                'description' => 'Met en œuvre les décisions de l’AG, supervise les directions, représente légalement la société. ',
+                'parent_id' => $assemblee->id, // Liaison avec l'ID de l'objet récupéré
+            ]
+        );
 
         // --- NIVEAU 3 ---
-        $assistant = DB::table('departments')->insertGetId([
-            'uuid' => Str::uuid(),
-            'code' => 'AD',
-            'name' => 'Assistant de Direction',
-            'description' => 'Appuie le Président, gère la caisse, coordonne avec toutes les directions.',
-            'parent_id' => $president,
-        ]);
+        $assistant = Department::updateOrCreate(
+            ['code' => 'AD'],
+            [
+                'uuid' => Str::uuid(),
+                'name' => 'Assistant de Direction',
+                'description' => 'Appuie le Président, gère la caisse, coordonne avec toutes les directions.',
+                'parent_id' => $president->id,
+            ]
+        );
 
-        $cmet = DB::table('departments')->insertGetId([
-            'uuid' => Str::uuid(),
-            'code' => 'CMET',
-            'name' => 'CMET',
-            'parent_id' => $president,
-        ]);
+        $cmet = Department::updateOrCreate(
+            ['code' => 'CMET'],
+            [
+                'uuid' => Str::uuid(),
+                'name' => 'CMET',
+                'parent_id' => $president->id,
+            ]
+        );
 
         // --- DIRECTIONS PRINCIPALES ---
-        $directionPerformance = DB::table('departments')->insertGetId([
-            'uuid' => Str::uuid(),
-            'code' => 'DPS',
-            'name' => 'Direction Performance & Ressource stratégique',
-            'parent_id' => $president,
-        ]);
+        $directionPerformance = Department::updateOrCreate(
+            ['code' => 'DPS'],
+            [
+                'uuid' => Str::uuid(),
+                'name' => 'Direction Performance & Ressource stratégique',
+                'parent_id' => $president->id,
+            ]
+        );
 
-        $directionTechnique = DB::table('departments')->insertGetId([
-            'uuid' => Str::uuid(),
-            'code' => 'DOT',
-            'name' => 'Direction des Opérations Technique',
-            'parent_id' => $president,
-        ]);
+        $directionTechnique = Department::updateOrCreate(
+            ['code' => 'DOT'],
+            [
+                'uuid' => Str::uuid(),
+                'name' => 'Direction des Opérations Technique',
+                'parent_id' => $president->id,
+            ]
+        );
 
-        $directionMarketing = DB::table('departments')->insertGetId([
-            'uuid' => Str::uuid(),
-            'code' => 'DOR',
-            'name' => 'Direction Marketing Recherche & Développement',
-            'parent_id' => $president,
-        ]);
+        $directionMarketing = Department::updateOrCreate(
+            ['code' => 'DOR'],
+            [
+                'uuid' => Str::uuid(),
+                'name' => 'Direction Marketing Recherche & Développement',
+                'parent_id' => $president->id,
+            ]
+        );
 
         // --- DÉPARTEMENTS SOUS DIRECTION PERFORMANCE ---
-        $polePerformance = DB::table('departments')->insertGetId([
-            'uuid' => Str::uuid(),
-            'code' => 'PPF',
-            'name' => 'Pôle Performance Financier & Pilotage',
-            'description' => 'Stratégie financière et Pilotage des ressources',
-            'parent_id' => $directionPerformance,
-        ]);
+        $polePerformance = Department::updateOrCreate(
+            ['code' => 'PPF'],
+            [
+                'uuid' => Str::uuid(),
+                'name' => 'Pôle Performance Financier & Pilotage',
+                'description' => 'Stratégie financière et Pilotage des ressources',
+                'parent_id' => $directionPerformance->id,
+            ]
+        );
 
-        $poleRessources = DB::table('departments')->insertGetId([
-            'uuid' => Str::uuid(),
-            'code' => 'PRSI',
-            'name' => 'Pôle Ressources & Services Internes',
-            'description' => 'Valorisation du CH et services supports',
-            'parent_id' => $directionPerformance,
-        ]);
+        $poleRessources = Department::updateOrCreate(
+            ['code' => 'PRSI'],
+            [
+                'uuid' => Str::uuid(),
+                'name' => 'Pôle Ressources & Services Internes',
+                'description' => 'Valorisation du CH et services supports',
+                'parent_id' => $directionPerformance->id,
+            ]
+        );
 
-        $logistique = DB::table('departments')->insertGetId([
-            'uuid' => Str::uuid(),
-            'code' => 'LOG',
-            'name' => 'Logistique',
-            'parent_id' => $poleRessources,
-        ]);
+        $logistique = Department::updateOrCreate(
+            ['code' => 'LOG'],
+            [
+                'uuid' => Str::uuid(),
+                'name' => 'Logistique',
+                'parent_id' => $poleRessources->id,
+            ]
+        );
 
         // --- DÉPARTEMENTS SOUS DIRECTION TECHNIQUE ---
-        $poleEtude = DB::table('departments')->insertGetId([
-            'uuid' => Str::uuid(),
-            'code' => 'PEI',
-            'name' => 'Pôle Étude & Ingénierie',
-            'description' => 'Conception technique des projets',
-            'parent_id' => $directionTechnique,
-        ]);
+        $poleEtude = Department::updateOrCreate(
+            ['code' => 'PEI'],
+            [
+                'uuid' => Str::uuid(),
+                'name' => 'Pôle Étude & Ingénierie',
+                'description' => 'Conception technique des projets',
+                'parent_id' => $directionTechnique->id,
+            ]
+        );
 
-        $poleRealisation = DB::table('departments')->insertGetId([
-            'uuid' => Str::uuid(),
-            'code' => 'PRSPQHSE',
-            'name' => 'Pôle Réalisation, Suivi de Projet & QHSE',
-            'description' => 'Mise en œuvre opérationnelle, Culture qualité & sécurité',
-            'parent_id' => $directionTechnique,
-        ]);
+        $poleRealisation = Department::updateOrCreate(
+            ['code' => 'PRSPQHSE'],
+            [
+                'uuid' => Str::uuid(),
+                'name' => 'Pôle Réalisation, Suivi de Projet & QHSE',
+                'description' => 'Mise en œuvre opérationnelle, Culture qualité & sécurité',
+                'parent_id' => $directionTechnique->id,
+            ]
+        );
 
         // --- DÉPARTEMENTS SOUS DIRECTION MARKETING ---
-        $poleInnovation = DB::table('departments')->insertGetId([
-            'uuid' => Str::uuid(),
-            'code' => 'PIPD',
-            'name' => 'Pôle Innovation & Développement',
-            'description' => 'Recherche & développement, Veille & partenariats',
-            'parent_id' => $directionMarketing,
-        ]);
+        $poleInnovation = Department::updateOrCreate(
+            ['code' => 'PIPD'],
+            [
+                'uuid' => Str::uuid(),
+                'name' => 'Pôle Innovation & Développement',
+                'description' => 'Recherche & développement, Veille & partenariats',
+                'parent_id' => $directionMarketing->id,
+            ]
+        );
 
-        $poleMarketing = DB::table('departments')->insertGetId([
-            'uuid' => Str::uuid(),
-            'code' => 'PMSO',
-            'name' => 'Pôle Marketing Stratégie & Opérationnel',
-            'description' => 'Positionnement & communication',
-            'parent_id' => $directionMarketing,
-        ]);
+        $poleMarketing = Department::updateOrCreate(
+            ['code' => 'PMSO'],
+            [
+                'uuid' => Str::uuid(),
+                'name' => 'Pôle Marketing Stratégie & Opérationnel',
+                'description' => 'Positionnement & communication',
+                'parent_id' => $directionMarketing->id,
+            ]
+        );
     }
 }

@@ -6,12 +6,12 @@ use Carbon\Carbon;
 use App\Models\User;
 use Illuminate\Support\Str;
 use Illuminate\Database\Seeder;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Database\Eloquent\Model;
 use Modules\AccessManagement\Entities\Role;
 use Modules\HRManagement\Entities\Employee;
+use Modules\HRManagement\Entities\Department;
 
 class PresidentSeederTableSeeder extends Seeder
 {
@@ -24,21 +24,35 @@ class PresidentSeederTableSeeder extends Seeder
     {
         Model::unguard();
 
-        //president djamiou fadebi : djamioufadebi2@gmail.com password : President@Inov360@2025 : president //levyganiero@gmail.com
-            $presidentEmail = 'djamioufadebi2@gmail.com';
+        // --- 1. RÉCUPÉRATION DYNAMIQUE DES DÉPARTEMENTS (Par Code) ---
+        // On récupère les IDs réels depuis la base de données au lieu de mettre 1, 2, 3...
+        $deptPresident = Department::where('code', 'PDG')->first();
+        $deptAssemblee = Department::where('code', 'AGA')->first(); // Anciennement ID 1
+        $deptAssistant = Department::where('code', 'AD')->first();  // Anciennement ID 3
+        $deptPerformance = Department::where('code', 'DPS')->first(); // Anciennement ID 5 (selon l'ordre d'insertion)
 
-            $rolePresident = Role::firstOrCreate(['name' => 'president', 'guard_name' => 'api'], ['label' => 'Président']);
+        // --- 2. CRÉATION DES RÔLES ---
+        $rolePresident = Role::firstOrCreate(['name' => 'president', 'guard_name' => 'api'], ['label' => 'Président']);
+        $roleInterim = Role::firstOrCreate(['name' => 'interim-president', 'guard_name' => 'api'], ['label' => 'Président Intérimaire']);
+        $roleAssistant = Role::firstOrCreate(['name' => 'direction-assistant', 'guard_name' => 'api'], ['label' => 'Direction Assistant']);
+        $roleEmployee = Role::firstOrCreate(['name' => 'employee', 'guard_name' => 'api'], ['label' => 'Employé']);
 
-            $employee1 = Employee::firstOrCreate([
-                'uuid' => Str::uuid()->toString(),
+
+        // ==========================================
+        // 1. PRESIDENT (Djamiou Fadebi)
+        // ==========================================
+        $presidentEmail = 'djamioufadebi2@gmail.com';
+
+        // Création/Mise à jour de l'employé
+        $employee1 = Employee::updateOrCreate(
+            ['email' => $presidentEmail], // Clé de recherche
+            [
+                'uuid' => Str::uuid()->toString(), // Ne sera mis à jour que si nouveau
                 'last_name' => 'System',
                 'first_name' => 'President',
-                'email' => $presidentEmail,
                 'phone' => '0655555555',
                 'birthday' => Carbon::now(),
-                'department_id' => 2,
-                'created_by' => 1,
-                'updated_by' => 1,
+                'department_id' => $deptPresident?->id, // ID Dynamique (PDG)
                 'matricule' => '12349974P',
                 'cnss_number' => '1230149700MLP',
                 'ifu' => '1234OIUE025P',
@@ -51,42 +65,47 @@ class PresidentSeederTableSeeder extends Seeder
                 'contact_person' => 'Florent Ganiero',
                 'active' => true,
                 'system_access' => true,
-            ]);
+                'created_by' => 1,
+            ]
+        );
+
+        // Création/Récupération User
+        $userPresident = User::firstOrCreate(
+            ['email' => $presidentEmail],
+            [
+                'uuid' => Str::uuid()->toString(),
+                'last_name' => 'President',
+                'first_name' => 'System',
+                'password' => Hash::make('President@Inov360@2025'),
+                'is_true_password' => true,
+                'email_verified_at' => Carbon::now(),
+                'target_id' => $employee1->id,
+                'target_type' => get_class($employee1),
+            ]
+        );
+        
+        // Assigner le rôle si pas encore fait
+        if (!$userPresident->hasRole('president')) {
+            $userPresident->assignRole($rolePresident);
+        }
+
+        Log::info('Président traité : ' . $presidentEmail);
 
 
-            if (!User::where('email', $presidentEmail)->exists()) {
-                $userPresident = User::create([
-                    'uuid' => Str::uuid()->toString(),
-                    'last_name' => 'President',
-                    'first_name' => 'System',
-                    'email' => $presidentEmail,
-                    'password' => Hash::make('President@Inov360@2025'),
-                    'is_true_password' => true,
-                    'target_id' => $employee1->id,
-                    'target_type' => get_class($employee1),
-                    'email_verified_at' => Carbon::now(),
-                ]);
+        // ==========================================
+        // 2. PRESIDENT INTÉRIMAIRE (Florent Ganiero)
+        // ==========================================
+        $presidentInterimEmail = 'florentganiero1@gmail.com';
 
-                $userPresident->assignRole($rolePresident);
-
-                Log::info('Président créé avec succès : ' . $presidentEmail);
-            } else {
-                Log::info('Président déjà existant : ' . $presidentEmail);
-            }
-
-
-        //president intérimaire Florent Ganiero //florentganiero1@gmail.com , password : President@Inov360@2025
-            $presidentInterimEmail = 'florentganiero1@gmail.com';
-            $employee2 = Employee::firstOrCreate([
+        $employee2 = Employee::updateOrCreate(
+            ['email' => $presidentInterimEmail],
+            [
                 'uuid' => Str::uuid()->toString(),
                 'last_name' => 'Ganiero',
                 'first_name' => 'Florent',
-                'email' => 'florentganiero1@gmail.com',
                 'phone' => '0655555555',
                 'birthday' => Carbon::now(),
-                'department_id' => 1,
-                'created_by' => 1,
-                'updated_by' => 1,
+                'department_id' => $deptAssemblee?->id, // ID Dynamique (AGA - Anciennement ID 1)
                 'matricule' => '123456MLK',
                 'cnss_number' => '12300000LK',
                 'ifu' => '1234569706YZZE',
@@ -99,43 +118,45 @@ class PresidentSeederTableSeeder extends Seeder
                 'contact_person' => 'Florent Ganiero',
                 'active' => true,
                 'system_access' => true,
-            ]);
-            if (!User::where('email', $presidentInterimEmail)->exists()) {
-                $userPresidentInterim = User::create([
-                    'uuid' => Str::uuid()->toString(),
-                    'last_name' => 'Ganiero',
-                    'first_name' => 'Florent',
-                    'email' => $presidentInterimEmail,
-                    'password' => Hash::make('Florent@Inov360@2025'),
-                    'is_true_password' => true,
-                    'email_verified_at' => Carbon::now(),
-                    'target_id' => $employee2->id,
-                    'target_type' => get_class($employee2),
-                ]);
+                'created_by' => 1,
+            ]
+        );
+
+        $userPresidentInterim = User::firstOrCreate(
+            ['email' => $presidentInterimEmail],
+            [
+                'uuid' => Str::uuid()->toString(),
+                'last_name' => 'Ganiero',
+                'first_name' => 'Florent',
+                'password' => Hash::make('Florent@Inov360@2025'),
+                'is_true_password' => true,
+                'email_verified_at' => Carbon::now(),
+                'target_id' => $employee2->id,
+                'target_type' => get_class($employee2),
+            ]
+        );
+
+        if (!$userPresidentInterim->hasRole('interim-president')) {
+            $userPresidentInterim->assignRole($roleInterim);
+        }
+
+        Log::info('Président intérimaire traité : ' . $presidentInterimEmail);
 
 
-                $rolePresidentInterim = Role::firstOrCreate(['name' => 'interim-president', 'guard_name' => 'api'], ['label' => 'Président Intérimaire']);
-                $userPresidentInterim->assignRole($rolePresidentInterim);
+        // ==========================================
+        // 3. EMPLOYÉ TECH (Adechina Ganiero)
+        // ==========================================
+        $employee4Email = 'adechinaganiero1@gmail.com';
 
-                Log::info('Président intérimaire créé avec succès : ' . $presidentInterimEmail);
-            } else {
-                Log::info('Président intérimaire déjà existant : ' . $presidentInterimEmail);
-            }
-
-
-        //employee technology employee //adechinaganiero1@gmail.com //afolabitechnology1@gmail.com
-
-            $employee4Email = 'adechinaganiero1@gmail.com';
-            $employee4 = Employee::firstOrCreate([
+        $employee4 = Employee::updateOrCreate(
+            ['email' => $employee4Email],
+            [
                 'uuid' => Str::uuid()->toString(),
                 'last_name' => 'Ganiero',
                 'first_name' => 'Adechina',
-                'email' => $employee4Email,
                 'phone' => '0655555555',
                 'birthday' => Carbon::now(),
-                'department_id' => 5,
-                'created_by' => 1,
-                'updated_by' => 1,
+                'department_id' => $deptPerformance?->id, // ID Dynamique (DPS - Anciennement ID 5)
                 'matricule' => '123456MLJE',
                 'cnss_number' => '12300000MLJE',
                 'ifu' => '12345697896443MLJE',
@@ -149,39 +170,43 @@ class PresidentSeederTableSeeder extends Seeder
                 'active' => true,
                 'system_access' => true,
                 'is_responsible' => true,
-            ]);
+                'created_by' => 1,
+            ]
+        );
 
-            if (!User::where('email', $employee4Email)->exists()) {
-                $userEmployee4 = User::create([
-                    'uuid' => Str::uuid()->toString(),
-                    'last_name' => 'Ganiero',
-                    'first_name' => 'Adechina',
-                    'email' => $employee4Email,
-                    'password' => Hash::make('F@lb1F@lb1'),
-                    'is_true_password' => true,
-                    'email_verified_at' => Carbon::now(),
-                    'target_id' => $employee4->id,
-                    'target_type' => get_class($employee4),
-                ]);
-                $roleEmployee = Role::firstOrCreate(['name' => 'employee', 'guard_name' => 'api'], ['label' => 'Employé']);
-                $userEmployee4->assignRole($roleEmployee);
+        $userEmployee4 = User::firstOrCreate(
+            ['email' => $employee4Email],
+            [
+                'uuid' => Str::uuid()->toString(),
+                'last_name' => 'Ganiero',
+                'first_name' => 'Adechina',
+                'password' => Hash::make('F@lb1F@lb1'),
+                'is_true_password' => true,
+                'email_verified_at' => Carbon::now(),
+                'target_id' => $employee4->id,
+                'target_type' => get_class($employee4),
+            ]
+        );
 
-            Log::info('Employé créé avec succès : ' . $employee4Email);
-            }
+        if (!$userEmployee4->hasRole('employee')) {
+            $userEmployee4->assignRole($roleEmployee);
+        }
 
-        //saliou aboudou direction assistant
-            //employé direction assistant // aboudousaliou284@gmail.com password : Aboudou@Inov360@2025
-            $employeeDirectionAssistantEmail = 'aboudousaliou284@gmail.com';
-            $employee5 = Employee::firstOrCreate([
+
+        // ==========================================
+        // 4. ASSISTANT DIRECTION (Saliou Aboudou)
+        // ==========================================
+        $employeeDirectionAssistantEmail = 'aboudousaliou284@gmail.com';
+
+        $employee5 = Employee::updateOrCreate(
+            ['email' => $employeeDirectionAssistantEmail],
+            [
                 'uuid' => Str::uuid()->toString(),
                 'last_name' => 'Saliou',
                 'first_name' => 'Aboudou',
-                'email' => $employeeDirectionAssistantEmail,
                 'phone' => '0655555555',
                 'birthday' => Carbon::now(),
-                'department_id' => 3,
-                'created_by' => 1,
-                'updated_by' => 1,
+                'department_id' => $deptAssistant?->id, // ID Dynamique (AD - Anciennement ID 3)
                 'matricule' => 'MATR000001',
                 'cnss_number' => '12300BBGZE',
                 'ifu' => '50006978964',
@@ -195,40 +220,43 @@ class PresidentSeederTableSeeder extends Seeder
                 'active' => true,
                 'system_access' => true,
                 'is_responsible' => true,
-            ]);
+                'created_by' => 1,
+            ]
+        );
 
-            if (!User::where('email', $employeeDirectionAssistantEmail)->exists()) {
-                $userEmployeeDirectionAssistant = User::create([
-                    'uuid' => Str::uuid()->toString(),
-                    'last_name' => 'ebusiness',
-                    'first_name' => 'Afolabi',
-                    'email' => $employeeDirectionAssistantEmail,
-                    'password' => Hash::make('Aboudou@Inov360@2025'),
-                    'is_true_password' => true,
-                    'email_verified_at' => Carbon::now(),
-                    'target_id' => $employee5->id,
-                    'target_type' => get_class($employee5),
-                ]);
+        $userAssistant = User::firstOrCreate(
+            ['email' => $employeeDirectionAssistantEmail],
+            [
+                'uuid' => Str::uuid()->toString(),
+                'last_name' => 'ebusiness',
+                'first_name' => 'Afolabi',
+                'password' => Hash::make('Aboudou@Inov360@2025'),
+                'is_true_password' => true,
+                'email_verified_at' => Carbon::now(),
+                'target_id' => $employee5->id,
+                'target_type' => get_class($employee5),
+            ]
+        );
 
-                $roleEmployeeDirectionAssistant = Role::firstOrCreate(['name' => 'direction-assistant', 'guard_name' => 'api'], ['label' => 'Direction Assistant']);
-                $userEmployeeDirectionAssistant->assignRole($roleEmployeeDirectionAssistant);
+        if (!$userAssistant->hasRole('direction-assistant')) {
+            $userAssistant->assignRole($roleAssistant);
+        }
 
-                Log::info('Assistant de direction créé avec succès : ' . $employeeDirectionAssistantEmail);
 
-            }
+        // ==========================================
+        // 5. EMPLOYÉ DIVERS (Afolabi)
+        // ==========================================
+        $employee6Email = 'afolabiebusiness@gmail.com';
 
-            $employee6Email = 'afolabiebusiness@gmail.com';
-
-            $employee6 = Employee::firstOrCreate([
+        $employee6 = Employee::updateOrCreate(
+            ['email' => $employee6Email],
+            [
                 'uuid' => Str::uuid()->toString(),
                 'last_name' => 'ebusiness',
                 'first_name' => 'Afolabi employee',
-                'email' => $employee6Email,
                 'phone' => '0655555555',
                 'birthday' => Carbon::now(),
-                'department_id' => 3,
-                'created_by' => 1,
-                'updated_by' => 1,
+                'department_id' => $deptAssistant?->id, // ID Dynamique (AD - Anciennement ID 3)
                 'matricule' => 'MATR009341',
                 'cnss_number' => '123ERABBGZE',
                 'ifu' => '50009393078964',
@@ -241,29 +269,28 @@ class PresidentSeederTableSeeder extends Seeder
                 'contact_person' => 'Florent Ganiero',
                 'active' => true,
                 'system_access' => true,
-            ]);
+                'created_by' => 1,
+            ]
+        );
 
-            if (!User::where('email', $employee6Email)->exists()) {
-                $UserEmployee6 = User::create([
-                    'uuid' => Str::uuid()->toString(),
-                    'last_name' => 'Afolabi',
-                    'first_name' => 'ebusiness (Employé)',
-                    'email' => $employee6Email,
-                    'password' => Hash::make('F@lb1F@lb1'),
-                    'is_true_password' => true,
-                    'email_verified_at' => Carbon::now(),
-                    'target_id' => $employee6->id,
-                    'target_type' => get_class($employee6),
-                ]);
+        $userEmployee6 = User::firstOrCreate(
+            ['email' => $employee6Email],
+            [
+                'uuid' => Str::uuid()->toString(),
+                'last_name' => 'Afolabi',
+                'first_name' => 'ebusiness (Employé)',
+                'password' => Hash::make('F@lb1F@lb1'),
+                'is_true_password' => true,
+                'email_verified_at' => Carbon::now(),
+                'target_id' => $employee6->id,
+                'target_type' => get_class($employee6),
+            ]
+        );
 
-                $roleEmployee = Role::firstOrCreate(['name' => 'employee', 'guard_name' => 'api'], ['label' => 'Employé']);
-                $UserEmployee6->assignRole($roleEmployee);
+        if (!$userEmployee6->hasRole('employee')) {
+            $userEmployee6->assignRole($roleEmployee);
+        }
 
-                Log::info('Employé créé avec succès : ' . $employee6Email);
-
-            }
-
-
-
+        Log::info('Seed Employees & Users terminé avec succès.');
     }
 }
