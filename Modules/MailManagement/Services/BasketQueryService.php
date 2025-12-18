@@ -287,7 +287,7 @@ class BasketQueryService
         $dataSentByEmployee = collect();
         $dataSentByDepartment = collect();
         $employeeId = getConnectedEmployeeId();
-        $EmployeeGroups = getConnectedEmployee()?->groups;
+        $EmployeeGroups = getConnectedEmployee()?->groups ?? collect();
 
         $employeeIdDepartment = getConnectedEmployeeDepartmentId();
         $canSeeAllSentMailitems = $user->hasPermissionTo('view_all_sent_mailitems');
