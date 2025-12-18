@@ -377,7 +377,5 @@ class EmployeeSeederTableSeeder extends Seeder
             $userAlexis->assignRole($roleAgentPRSI);
         }
         Log::info('Alexis agent prsi traité : ' . $alexisEmail);
-
-
     }
 }
