@@ -24,6 +24,12 @@ class EmployeeSeederTableSeeder extends Seeder
     {
         Model::unguard();
 
+        // --- CORRECTION DU BUG ---
+        // On récupère le premier utilisateur (Admin) pour l'attribuer à "created_by".
+        // Si aucun user n'existe, on met null pour éviter le crash.
+        $systemUser = User::first(); 
+        $creatorId = $systemUser ? $systemUser->id : null;
+
         $deptPresident = Department::where('code', 'PDG')->first();
         $deptAssemblee = Department::where('code', 'AGA')->first();
         $deptAssistant = Department::where('code', 'AD')->first(); 
@@ -37,51 +43,39 @@ class EmployeeSeederTableSeeder extends Seeder
         //PEI
         $deptPEI = Department::where('code', 'PEI')->first();
 
-
-
+        // Rôles
         $rolePresident = Role::where('name', 'president')->first();
         $roleInterim = Role::where('name', 'interim-president')->first();
         $roleAssistant = Role::firstOrCreate(['name' => 'direction-assistant', 'guard_name' => 'api'], ['label' => 'Direction Assistant']);
         $roleEmployee = Role::firstOrCreate(['name' => 'employee', 'guard_name' => 'api'], ['label' => 'Employé']);
 
         $roleAgentPRSI = Role::where('name', 'agent-prsi')->first();
-        //Agent PRSP
         $roleAgentPRSP = Role::where('name', 'agent-prsp')->first();
-        //Agent PPFP
         $roleAgentPPFP = Role::where('name', 'agent-ppfp')->first();
-        //	Agent PID	
         $roleAgentPID = Role::where('name', 'agent-pid')->first();
-        //Agent PMSO
         $roleAgentPMSO = Role::where('name', 'agent-pmso')->first();
-        //Agent PEI
         $roleAgentPEI = Role::where('name', 'agent-pei')->first();
-        //Agent PMSI
         $roleAgentPMSI = Role::where('name', 'agent-pmsi')->first();
-        //Responsable PRSI
+        
         $ResponsablePRSI = Role::where('name', 'responsable-prsi')->first();
-        //Responsable PRSP
         $ResponsablePRSP = Role::where('name', 'responsable-prsp')->first();
-        //Responsable PPFP
         $ResponsablePPFP = Role::where('name', 'responsable-ppfp')->first();
-        //Responsable PEI 
         $ResponsablePEI = Role::where('name', 'responsable-pei')->first();
 
         
-
-         //1- President (sedjro.yehounme@inov2b.com)
+        //1- President (sedjro.yehounme@inov2b.com)
         $sedjroEmail = 'sedjro.yehounme@inov2b.com';
-        // Création/Mise à jour de l'employé
+        
         $sedjroEmployee = Employee::updateOrCreate(
-            ['email' => $sedjroEmail], // Clé de recherche
+            ['email' => $sedjroEmail], 
             [
-                'uuid' => Str::uuid()->toString(), // Ne sera mis à jour que si nouveau
+                'uuid' => Str::uuid()->toString(), 
                 'last_name' => 'Yehounme',
                 'first_name' => 'Sedjro',
                 'phone' => '019155955655',
                 'birthday' => Carbon::now(),
                 'department_id' => $deptAssistant?->id,
                 'matricule' => 'MAT034997',
-                // 'cnss_number' => '1230149700LP',
                 'ifu' => '80259875446',
                 'marital_status' => 'Single',
                 'sex' => 'F',
@@ -89,14 +83,12 @@ class EmployeeSeederTableSeeder extends Seeder
                 'seniority' => Carbon::now()->format('Y-m-d'),
                 'picture_path' => 'https://via.placeholder.com/150',
                 'nationality' => 'Béninois',
-                // 'contact_person' => 'Florent Ganiero',
                 'active' => true,
                 'system_access' => true,
-                'created_by' => 1,
+                'created_by' => $creatorId, // <-- Utilisation de l'ID dynamique ou null
             ]
         );
 
-        // Création/Récupération User
         $userSedjro = User::firstOrCreate(
             ['email' => $sedjroEmail],
             [
@@ -111,19 +103,18 @@ class EmployeeSeederTableSeeder extends Seeder
             ]
         );
         
-        // Assigner le rôle si pas encore fait
-        if (!$userSedjro->hasRole('president')) {
+        if ($userSedjro && $rolePresident && !$userSedjro->hasRole('president')) {
             $userSedjro->assignRole($rolePresident);
         }
         Log::info('President traité : ' . $sedjroEmail);
 
         // 2 Responsable PPFP (clarita.hounsinou)
         $claritaEmail = 'clarita.hounsinou@inov2b.com';
-        // Création/Mise à jour de l'employé
+        
         $claritaEmployee = Employee::updateOrCreate(
-            ['email' => $claritaEmail], // Clé de recherche
+            ['email' => $claritaEmail], 
             [
-                'uuid' => Str::uuid()->toString(), // Ne sera mis à jour que si nouveau
+                'uuid' => Str::uuid()->toString(), 
                 'last_name' => 'Hounsinou',
                 'first_name' => 'Clarita',
                 'phone' => '01955555655',
@@ -140,11 +131,10 @@ class EmployeeSeederTableSeeder extends Seeder
                 'contact_person' => 'Florent Ganiero',
                 'active' => true,
                 'system_access' => true,
-                'created_by' => 1,
+                'created_by' => $creatorId, // <-- Correction
             ]
         );
 
-        // Création/Récupération User
         $userClarita = User::firstOrCreate(
             ['email' => $claritaEmail],
             [
@@ -159,25 +149,19 @@ class EmployeeSeederTableSeeder extends Seeder
             ]
         );
         
-        // Assigner le rôle si pas encore fait
-        if (!$userClarita->hasRole('responsable-ppfp')) {
+        if ($userClarita && $ResponsablePPFP && !$userClarita->hasRole('responsable-ppfp')) {
             $userClarita->assignRole($ResponsablePPFP);
         }
         Log::info('Clarita responsable ppfp traité : ' . $claritaEmail);
 
 
+        //HOUNYE Maurice
+        $mauriceEmail = 'prsi@inov2b.com';
 
-        //HOUNYE Maurice est dans PRSI
-        // prsi@inov2b.com
-         // Passoword = "BFnfAEx6"
-         $mauriceEmail = 'prsi@inov2b.com';
-
-        
-        // Création/Mise à jour de l'employé
         $mauriceEmployee = Employee::updateOrCreate(
-            ['email' => $mauriceEmail], // Clé de recherche
+            ['email' => $mauriceEmail], 
             [
-                'uuid' => Str::uuid()->toString(), // Ne sera mis à jour que si nouveau
+                'uuid' => Str::uuid()->toString(), 
                 'last_name' => 'HOUNYE',
                 'first_name' => 'Maurice',
                 'phone' => '019187955655',
@@ -191,14 +175,12 @@ class EmployeeSeederTableSeeder extends Seeder
                 'seniority' => Carbon::now()->format('Y-m-d'),
                 'picture_path' => 'https://via.placeholder.com/150',
                 'nationality' => 'Béninois',
-                // 'contact_person' => 'Florent Ganiero',
                 'active' => true,
                 'system_access' => true,
-                'created_by' => 1,
+                'created_by' => $creatorId, // <-- Correction
             ]
         );
 
-        // Création/Récupération User
         $userMaurice = User::firstOrCreate(
             ['email' => $mauriceEmail],
             [
@@ -213,22 +195,18 @@ class EmployeeSeederTableSeeder extends Seeder
             ]
         );
         
-        // Assigner le rôle si pas encore fait
-        if (!$userMaurice->hasRole('agent-prsi')) {
+        if ($userMaurice && $roleAgentPRSI && !$userMaurice->hasRole('agent-prsi')) {
             $userMaurice->assignRole($roleAgentPRSI);
         }
         Log::info('Maurice agent prsi traité : ' . $mauriceEmail);
 
         //BANI Manihou
-        //"manihou.bani@inov2b.com"
-         /// password = "HYbFUrxW"
-         $manihouEmail = 'manihou.bani@inov2b.com';
+        $manihouEmail = 'manihou.bani@inov2b.com';
 
-         // Création/Mise à jour de l'employé
         $manihouEmployee = Employee::updateOrCreate(
-            ['email' => $manihouEmail], // Clé de recherche
+            ['email' => $manihouEmail], 
             [
-                'uuid' => Str::uuid()->toString(), // Ne sera mis à jour que si nouveau
+                'uuid' => Str::uuid()->toString(), 
                 'last_name' => 'BANI',
                 'first_name' => 'Manihou',
                 'phone' => '019187955655',
@@ -242,14 +220,12 @@ class EmployeeSeederTableSeeder extends Seeder
                 'seniority' => Carbon::now()->format('Y-m-d'),
                 'picture_path' => 'https://via.placeholder.com/150',
                 'nationality' => 'Béninois',
-                // 'contact_person' => 'Florent Ganiero',
                 'active' => true,
                 'system_access' => true,
-                'created_by' => 1,
+                'created_by' => $creatorId, // <-- Correction
             ]
         );
         
-        // Création/Récupération User
         $userManihou = User::firstOrCreate(
             ['email' => $manihouEmail],
             [
@@ -264,20 +240,14 @@ class EmployeeSeederTableSeeder extends Seeder
             ]
         );
         
-        // Assigner le rôle si pas encore fait
-        if (!$userManihou->hasRole('responsable-prsp')) {
+        if ($userManihou && $ResponsablePRSP && !$userManihou->hasRole('responsable-prsp')) {
             $userManihou->assignRole($ResponsablePRSP);
         }
         Log::info('Manihou responsable prsp traité : ' . $manihouEmail);
 
 
         // GANDOHOUNTO Paul
-        /**
-         *  paul.gandohounto@inov2b.com
-         * password = "C8ZYYMOp"
-         * Role = Responsable PEI
-         */
-         $paulEmail = 'paul.gandohounto@inov2b.com';
+        $paulEmail = 'paul.gandohounto@inov2b.com';
         
         $paulGandoEmployee = Employee::firstOrCreate(
             ['email' => $paulEmail],
@@ -297,14 +267,12 @@ class EmployeeSeederTableSeeder extends Seeder
                 'seniority' => Carbon::now()->format('Y-m-d'),
                 'picture_path' => 'https://via.placeholder.com/150',
                 'nationality' => 'Béninois',
-                // 'contact_person' => 'Florent Ganiero',
                 'active' => true,
                 'system_access' => true,
-                'created_by' => 1,
+                'created_by' => $creatorId, // <-- Correction
             ]
         );
         
-        // Création/Récupération User
         $userPaul = User::firstOrCreate(
             ['email' => $paulEmail],
             [
@@ -319,17 +287,13 @@ class EmployeeSeederTableSeeder extends Seeder
             ]
         );
         
-        // Assigner le rôle si pas encore fait
-        if (!$userPaul->hasRole('responsable-pei')) {
+        if ($userPaul && $ResponsablePEI && !$userPaul->hasRole('responsable-pei')) {
             $userPaul->assignRole($ResponsablePEI);
         }
         Log::info('Paul responsable pei traité : ' . $paulEmail);
 
 
         //DJISSOU Alexis
-        //Agent PRSI
-        //adjissou89@gmail.com
-        //Password = "6X9X6X9X"
         $alexisEmail = 'adjissou89@gmail.com';
         
         $alexisAgentPRSI = Employee::firstOrCreate(
@@ -350,14 +314,12 @@ class EmployeeSeederTableSeeder extends Seeder
                 'seniority' => Carbon::now()->format('Y-m-d'),
                 'picture_path' => 'https://via.placeholder.com/150',
                 'nationality' => 'Béninois',
-                // 'contact_person' => 'Florent Ganiero',
                 'active' => true,
                 'system_access' => true,
-                'created_by' => 1,
+                'created_by' => $creatorId, // <-- Correction
             ]
         );
         
-        // Création/Récupération User
         $userAlexis = User::firstOrCreate(
             ['email' => $alexisEmail],
             [
@@ -372,8 +334,7 @@ class EmployeeSeederTableSeeder extends Seeder
             ]
         );
         
-        // Assigner le rôle si pas encore fait
-        if (!$userAlexis->hasRole('agent-prsi')) {
+        if ($userAlexis && $roleAgentPRSI && !$userAlexis->hasRole('agent-prsi')) {
             $userAlexis->assignRole($roleAgentPRSI);
         }
         Log::info('Alexis agent prsi traité : ' . $alexisEmail);
