@@ -34,7 +34,8 @@ class MailItemRepository implements MailItemInterface
     public function all(Request $request): AnonymousResourceCollection
     {
 
-        $query = MailItem::with(['sender', 'recipient', 'assignments.employees', 'attachments', 'document', 'mailNature'])->orderBy('created_at', 'desc');
+        $query = MailItem::with(['sender', 'recipient', 'assignments.employees','assignments.departments',
+            'assignments.groups', 'attachments', 'document', 'mailNature'])->orderBy('created_at', 'desc');
 
         // all
         if ($request->has('status') && $request->status == 'all') {

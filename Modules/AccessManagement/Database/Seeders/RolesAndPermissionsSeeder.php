@@ -84,6 +84,10 @@ class RolesAndPermissionsSeeder extends Seeder
 
             // Gestion des courriers
             ['name' => 'create_mailitems', 'label' => 'Créer courriers'],
+            //Créer sortant
+            ['name' => 'create_outgoing_mailitems', 'label' => 'Créer courrier sortant'],
+            //Créer entrant
+            ['name' => 'create_incoming_mailitems', 'label' => 'Créer courrier entrant'],
             ['name' => 'edit_mailitems', 'label' => 'Modifier courriers'],
             ['name' => 'delete_mailitems', 'label' => 'Supprimer courriers'],
             ['name' => 'view_mailitems', 'label' => 'Voir courriers'],

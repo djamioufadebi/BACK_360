@@ -2,26 +2,24 @@
 
 namespace Modules\MailManagement\Services;
 
-use Carbon\Carbon;
+use App\Exceptions\BusinessRuleException;
 use App\Models\User;
+use Carbon\Carbon;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Mail;
-use Spatie\Permission\Models\Permission;
+use Modules\FileManagement\Services\DocumentService;
 use Modules\HRManagement\Entities\Employee;
+use Modules\MailManagement\Emails\MailSubmittedNotification;
+use Modules\MailManagement\Emails\MailTransmittedToAssistantNotification;
 use Modules\MailManagement\Entities\Contact;
-use Modules\MailManagement\Enums\MailStatus;
 use Modules\MailManagement\Entities\MailItem;
 use Modules\MailManagement\Enums\MailActionType;
-use function App\Helpers\generate_document_notation;
-
-use Modules\FileManagement\Services\DocumentService;
-use Modules\MailManagement\Services\MailHistoryLogService;
-use Modules\MailManagement\Emails\MailSubmittedNotification;
-use Modules\MailManagement\Repositories\Eloquent\MailItemRepository;
-use Modules\MailManagement\Emails\MailTransmittedToAssistantNotification;
+use Modules\MailManagement\Enums\MailStatus;
 use Modules\MailManagement\Repositories\Eloquent\MailAssignmentRepository;
+use Modules\MailManagement\Repositories\Eloquent\MailItemRepository;
+use Spatie\Permission\Models\Permission;
 
 class MailItemService
 {
@@ -40,6 +38,7 @@ class MailItemService
     protected function getPresidentAndPresidentInterimIds(): array
     {
         $presidentAndPresidentInterimIds = User::role(['president', 'interim-president'])->pluck('id')->toArray();
+
         return $presidentAndPresidentInterimIds;
     }
 
@@ -63,6 +62,7 @@ class MailItemService
     public function getById(int $id): ?MailItem
     {
         $mail = $this->mail_repository->findById($id);
+
         return $mail->fresh([
             'attachments',
             'sender',
@@ -83,7 +83,7 @@ class MailItemService
             'inResponseTo',
             'inResponseTo.sender',
             'inResponseTo.recipient',
-            'deliveryDocumentAttachment'
+            'deliveryDocumentAttachment',
         ]);
     }
 
@@ -97,17 +97,28 @@ class MailItemService
         $user = auth()->user();
 
         if ($mailType === 'outgoing') {
-            // Important: préciser le guard
-            $has = $user?->hasPermissionTo('create_mailitems', 'api') ?? false;
-            return $has ? 'indexed' : 'draft';
+            $has = $user?->hasPermissionTo('create_mailitems') ?? false;
+            if($has){
+                return 'indexed';
+            }
+            return 'draft';
         }
-
-        return 'indexed';
+        else {
+            return 'indexed';
+        }
     }
 
     public function createMail(array $data): MailItem
     {
+        // verifier s'il a la permission "create_mailitems"
+        $user = Auth::user();
+        $has = $user?->hasPermissionTo('create_mailitems') ?? false;
+        if (! $has) {
+            throw new BusinessRuleException("Vous n'avez pas la permission de créer un courrier.");
+        }
+
         $generatedData = generateInternalReference($data['mail_type']);
+
         return DB::transaction(function () use ($data, $generatedData) {
 
             $data['year'] = now()->year;
@@ -115,15 +126,15 @@ class MailItemService
             $data['internal_reference'] = $generatedData['reference'];
             $data['number'] = $generatedData['number'];
 
-            if (isset($data['sender_uuid']) && !empty($data['sender_uuid'])) {
+            if (isset($data['sender_uuid']) && ! empty($data['sender_uuid'])) {
                 $data['sender_id'] = $this->mail_repository->findContactByUuid($data['sender_uuid'])->id;
             }
 
-            if (isset($data['recipient_uuid']) && !empty($data['recipient_uuid'])) {
+            if (isset($data['recipient_uuid']) && ! empty($data['recipient_uuid'])) {
                 $data['recipient_id'] = $this->mail_repository->findContactByUuid($data['recipient_uuid'])->id;
             }
 
-            if (isset($data['assigne_to_id']) && !empty($data['assigne_to_id'])) {
+            if (isset($data['assigne_to_id']) && ! empty($data['assigne_to_id'])) {
                 $data['assigne_to_id'] = $this->mail_repository->findEmployeeById($data['assigne_to_id'])->id;
             }
 
@@ -131,14 +142,14 @@ class MailItemService
             $data['status'] = $data['status'] ?? $this->defaultStatusForCreate($data['mail_type'] ?? null);
 
             // Résoudre l’entrant auquel on répond (si présent)
-            if (!empty($data['in_response_to_uuid'])) {
+            if (! empty($data['in_response_to_uuid'])) {
                 $parent = $this->mail_repository->findByUuid($data['in_response_to_uuid']);
                 $data['in_response_to_mail_id'] = $parent->id;
 
                 // mail sortant => expéditeur = destinataire de l’entrant (souvent l’organisation),
                 // destinataire = expéditeur de l’entrant (l’interlocuteur externe).
                 if (($data['mail_type'] ?? null) === 'outgoing') {
-                    $data['sender_id']    = $data['sender_id']    ?? $parent->recipient_id;
+                    $data['sender_id'] = $data['sender_id'] ?? $parent->recipient_id;
                     $data['recipient_id'] = $data['recipient_id'] ?? $parent->sender_id;
                 }
             }
@@ -150,11 +161,11 @@ class MailItemService
                 $mail,
                 MailActionType::CREATED->value,
                 ['initial_status' => $data['status']],
-                'Courrier créé avec le statut initial: ' . $data['status'] . '.'
+                'Courrier créé avec le statut initial: '.$data['status'].'.'
             );
             // Traçabilité de la réponse (si applicable)
-            if (!empty($data['in_response_to_mail_id'])) {
-                if (defined(MailActionType::class . '::REPLY_LINKED')) {
+            if (! empty($data['in_response_to_mail_id'])) {
+                if (defined(MailActionType::class.'::REPLY_LINKED')) {
                     $this->history_log_service->logAction(
                         $mail,
                         MailActionType::REPLY_LINKED->value,
@@ -170,27 +181,34 @@ class MailItemService
 
     public function updateMail(MailItem $mail, array $data): MailItem
     {
+        // verifier s'il a la permission "create_mailitems"
+        $user = Auth::user();
+        $has = $user?->hasPermissionTo('edit_mailitems') ?? false;
+        if (! $has) {
+            throw new BusinessRuleException("Vous n'avez pas la permission de modifier un courrier.");
+        }
+
         return DB::transaction(function () use ($mail, $data) {
-            if (isset($data['sender_uuid']) && !empty($data['sender_uuid'])) {
+            if (isset($data['sender_uuid']) && ! empty($data['sender_uuid'])) {
                 $data['sender_id'] = $this->mail_repository->findContactByUuid($data['sender_uuid'])->id;
             }
-            if (isset($data['recipient_uuid']) && !empty($data['recipient_uuid'])) {
+            if (isset($data['recipient_uuid']) && ! empty($data['recipient_uuid'])) {
                 $data['recipient_id'] = $this->mail_repository->findContactByUuid($data['recipient_uuid'])->id;
             }
 
-            if (isset($data['assigne_to_uuid']) && !empty($data['assigne_to_uuid'])) {
+            if (isset($data['assigne_to_uuid']) && ! empty($data['assigne_to_uuid'])) {
                 $data['assigne_to_id'] = $this->mail_repository->findEmployeeById($data['assigne_to_uuid'])->id;
             }
 
             // Résoudre l’entrant auquel on répond (si présent)
-            if (!empty($data['in_response_to_uuid'])) {
+            if (! empty($data['in_response_to_uuid'])) {
                 $parent = $this->mail_repository->findByUuid($data['in_response_to_uuid']);
                 $data['in_response_to_mail_id'] = $parent->id;
 
                 // mail sortant => expéditeur = destinataire de l’entrant (souvent l’organisation),
                 // destinataire = expéditeur de l’entrant (l’interlocuteur externe).
                 if (($data['mail_type'] ?? null) === 'outgoing') {
-                    $data['sender_id']    = $data['sender_id']    ?? $parent->recipient_id;
+                    $data['sender_id'] = $data['sender_id'] ?? $parent->recipient_id;
                     $data['recipient_id'] = $data['recipient_id'] ?? $parent->sender_id;
                 }
             }
@@ -206,8 +224,8 @@ class MailItemService
             );
 
             // Traçabilité de la réponse (si applicable)
-            if (!empty($data['in_response_to_mail_id'])) {
-                if (defined(MailActionType::class . '::REPLY_LINKED')) {
+            if (! empty($data['in_response_to_mail_id'])) {
+                if (defined(MailActionType::class.'::REPLY_LINKED')) {
                     $this->history_log_service->logAction(
                         $mail,
                         MailActionType::UPDATED_REPLY_LINKED->value,
@@ -232,12 +250,14 @@ class MailItemService
     public function findByReferenceCode(string $referenceCode): ?MailItem
     {
         $mail = $this->mail_repository->findByReferenceCode($referenceCode);
+
         return $mail->fresh(['document', 'attachments', 'sender', 'recipient', 'historyLogs', 'submittedBy', 'assignments']);
     }
 
     public function findByUuid(string $uuid): MailItem
     {
         $mail = $this->mail_repository->findByUuid($uuid);
+
         return $mail->fresh([
             'document',
             'attachments',
@@ -257,7 +277,7 @@ class MailItemService
             'assignments.groups',
             'inResponseTo',
             'inResponseTo.sender',
-            'inResponseTo.recipient'
+            'inResponseTo.recipient',
         ]);
     }
 
@@ -271,13 +291,13 @@ class MailItemService
 
         return DB::transaction(function () use ($mail_item) {
 
-            if (!$mail_item->is_submitted) {
+            if (! $mail_item->is_submitted) {
                 $mail_item->update(
                     [
                         'is_submitted' => true,
                         'submit_date' => now(),
                         'submitted_by' => auth()->user()->id,
-                        'status' => 'submitted'
+                        'status' => 'submitted',
                     ]
                 );
                 $this->sendNotification($mail_item);
@@ -287,10 +307,11 @@ class MailItemService
                         'is_submitted' => false,
                         'submit_date' => null,
                         'submitted_by' => null,
-                        'status' => 'indexed'
+                        'status' => 'indexed',
                     ]
                 );
             }
+
             return $mail_item->fresh(['document', 'attachments', 'sender', 'recipient', 'historyLogs', 'submittedBy']);
         });
     }
@@ -306,12 +327,13 @@ class MailItemService
                 ['is_active' => true]
             );
         }
+
         return $mail->fresh(['document', 'attachments', 'sender', 'recipient', 'historyLogs', 'submittedBy']);
     }
 
     public function markAsRead(MailItem $mail): MailItem
     {
-        if (!$mail->is_read) {
+        if (! $mail->is_read) {
             $mail->update(['is_read' => true]);
         } else {
             $mail->update(['is_read' => false]);
@@ -324,6 +346,7 @@ class MailItemService
             ['from' => $mail->is_read ? 'unread' : 'read', 'to' => $mail->is_read ? 'read' : 'unread'],
             'Statut de lecture modifié.'
         );
+
         return $mail->fresh(['document', 'attachments', 'sender', 'recipient', 'historyLogs', 'submittedBy']);
     }
 
@@ -345,10 +368,10 @@ class MailItemService
             MailActionType::CLOSED->value,
             [
                 'reason' => $decision,
-                "clôturé par " . auth()->user()->first_name . " " . auth()->user()->last_name,
-                'clôturé le ' . now()->format('Y-m-d H:i:s')
+                'clôturé par '.auth()->user()->first_name.' '.auth()->user()->last_name,
+                'clôturé le '.now()->format('Y-m-d H:i:s'),
             ],
-            "Le courrier a été clôturé."
+            'Le courrier a été clôturé.'
         );
 
         return $mail_item;
@@ -385,6 +408,7 @@ class MailItemService
                 'L\'envoi du courriel a été annulé.'
             );
         }
+
         return $mail_item;
     }
 
@@ -396,15 +420,14 @@ class MailItemService
         return User::permission('assign_mailitems')->first();
     }
 
-
     public function returnMail(MailItem $mailItem, array $data): MailItem
     {
         return DB::transaction(function () use ($mailItem, $data) {
 
-            $currentUser     = auth()->user();
+            $currentUser = auth()->user();
             $currentEmployee = $currentUser->target;
 
-            $decision          = $data['decision'] ?? null;
+            $decision = $data['decision'] ?? null;
             $returnToPresident = (bool) ($data['return_to_president'] ?? false);
 
             // 1) Identifier la dernière affectation adressée au currentEmployee
@@ -424,16 +447,16 @@ class MailItemService
                     // c) Assigné à un groupe auquel j’appartiens
                     if ($currentEmployee->groups()->exists()) {
                         $ids = $currentEmployee->groups()->pluck('groups.id');
-                        $query->orWhereHas('groups', fn($q) => $q->whereIn('groups.id', $ids));
+                        $query->orWhereHas('groups', fn ($q) => $q->whereIn('groups.id', $ids));
                     }
                 })
                 ->latest()
                 ->first();
 
             // 2) Construire la destination du retour (listes d'IDs pivot)
-            $employeeIds   = $data['employees']   ?? [];
+            $employeeIds = $data['employees'] ?? [];
             $departmentIds = $data['departments'] ?? [];
-            $groupIds      = $data['groups']      ?? [];
+            $groupIds = $data['groups'] ?? [];
 
             if ($returnToPresident) {
                 $employeeIds = $this->getPresidentEmployeesIds();
@@ -454,16 +477,16 @@ class MailItemService
 
             // 3) Mettre à jour le courrier
             $mailItem->update([
-                'status'       => 'returned',
-                'returned_at'  => now(),
-                'returned_by'  => $currentUser->id,
-                'decision'     => $decision,
+                'status' => 'returned',
+                'returned_at' => now(),
+                'returned_by' => $currentUser->id,
+                'decision' => $decision,
             ]);
 
             // 4) Clore l’affectation actuelle si trouvée
             if ($lastAssignmentToMe) {
                 $lastAssignmentToMe->update([
-                    'status'      => 'returned',
+                    'status' => 'returned',
                     'returned_at' => now(),
                     'returned_by' => $currentUser->id,
                 ]);
@@ -471,14 +494,14 @@ class MailItemService
 
             // 5) Créer la nouvelle affectation (avec pivots via repo)
             $newAssignmentData = [
-                'parent_id'    => $lastAssignmentToMe?->id,
-                'instructions' => "Courrier retourné pour correction. Raison : " . ($decision ?? "Non spécifiée."),
-                'priority'     => $mailItem->priority,
-                'status'       => 'assigned',
+                'parent_id' => $lastAssignmentToMe?->id,
+                'instructions' => 'Courrier retourné pour correction. Raison : '.($decision ?? 'Non spécifiée.'),
+                'priority' => $mailItem->priority,
+                'status' => 'assigned',
                 'employees' => $employeeIds,
                 'departments' => $departmentIds,
-                'groups'    => $groupIds,
-                'created_by'   => $currentUser->id,
+                'groups' => $groupIds,
+                'created_by' => $currentUser->id,
             ];
 
             $this->mail_assignment_repository->create($newAssignmentData, $mailItem);
@@ -488,14 +511,14 @@ class MailItemService
                 $mailItem,
                 MailActionType::RETURNED->value,
                 [
-                    'reason'       => $decision,
-                    'returned_by'  => $currentUser->first_name . " " . $currentUser->last_name,
+                    'reason' => $decision,
+                    'returned_by' => $currentUser->first_name.' '.$currentUser->last_name,
                     'employees' => $employeeIds,
                     'departments' => $departmentIds,
-                    'groups'    => $groupIds,
-                    'returned_at'  => now()->format('Y-m-d H:i:s'),
+                    'groups' => $groupIds,
+                    'returned_at' => now()->format('Y-m-d H:i:s'),
                 ],
-                "Courrier retourné."
+                'Courrier retourné.'
             );
 
             return $mailItem->fresh([
@@ -509,18 +532,17 @@ class MailItemService
                 'assignments',
                 'assignments.employees',
                 'assignments.departments',
-                'assignments.groups'
+                'assignments.groups',
             ]);
         });
     }
-
 
     protected function getPresidentEmployeesIds(): array
     {
         return User::role(['president', 'interim-president'])
             ->get()
-            ->filter(fn($u) => $u->target instanceof Employee)
-            ->map(fn($u) => $u->target->id)
+            ->filter(fn ($u) => $u->target instanceof Employee)
+            ->map(fn ($u) => $u->target->id)
             ->values()
             ->all();
     }
@@ -531,13 +553,13 @@ class MailItemService
         $mail_item->loadMissing(['sender', 'recipient']);
 
         // Suggestions par défaut : destinataire = expéditeur de l’entrant ; expéditeur = destinataire de l’entrant
-        $suggestedSubject = filled($mail_item->subject) ? 'Re: ' . $mail_item->subject : null;
+        $suggestedSubject = filled($mail_item->subject) ? 'Re: '.$mail_item->subject : null;
 
         $mail_item_data = [
-            'subject'                    => $suggestedSubject,
-            'content'                    => null,
-            'in_response_to_uuid'        => $mail_item->uuid,
-            'sender_contact'   => $mail_item->recipient ? [
+            'subject' => $suggestedSubject,
+            'content' => null,
+            'in_response_to_uuid' => $mail_item->uuid,
+            'sender_contact' => $mail_item->recipient ? [
                 'uuid' => $mail_item->recipient->uuid,
                 'type' => $mail_item->recipient->type,
                 'full_name' => $mail_item->recipient->full_name,
@@ -553,7 +575,7 @@ class MailItemService
                 'last_name' => $mail_item->sender->last_name,
                 'email' => $mail_item->sender->email ?? null,
             ] : null,
-            'suggested_dates'            => [
+            'suggested_dates' => [
                 'mail_date' => now()->toDateString(),
                 'date_sent' => now()->toDateString(),
             ],
@@ -561,12 +583,12 @@ class MailItemService
 
         // Tu peux aussi renvoyer un “résumé” de l’entrant pour l’UI
         $original = [
-            'uuid'         => $mail_item->uuid,
-            'subject'      => $mail_item->subject,
-            'reference'    => $mail_item->internal_reference ?? $mail_item->reference_code,
-            'sender'       => $mail_item->sender,
-            'recipient'    => $mail_item->recipient,
-            'mail_date'    => optional($mail_item->mail_date)?->toDateString(),
+            'uuid' => $mail_item->uuid,
+            'subject' => $mail_item->subject,
+            'reference' => $mail_item->internal_reference ?? $mail_item->reference_code,
+            'sender' => $mail_item->sender,
+            'recipient' => $mail_item->recipient,
+            'mail_date' => optional($mail_item->mail_date)?->toDateString(),
         ];
 
         return [
@@ -581,26 +603,26 @@ class MailItemService
 
             $file = $data['delivery_document'] ?? null;
 
-            $ref  = isset($data['delivery_document_ref']) ? trim((string) $data['delivery_document_ref']) : null;
+            $ref = isset($data['delivery_document_ref']) ? trim((string) $data['delivery_document_ref']) : null;
             $note = isset($data['delivery_document_note']) ? trim((string) $data['delivery_document_note']) : null;
 
             $date = null;
-            if (!empty($data['delivery_document_date'])) {
+            if (! empty($data['delivery_document_date'])) {
                 $date = $this->parseFinaliseDateOrNull($data['delivery_document_date']);
             }
 
             if ($mail_item->is_finalised) {
-                throw new \DomainException("Ce courrier est déjà finalisé.");
+                throw new \DomainException('Ce courrier est déjà finalisé.');
             }
 
             $payload = [
-                'delivery_document_ref'  => $ref,
+                'delivery_document_ref' => $ref,
                 'delivery_document_date' => $date,
                 'delivery_document_note' => $note,
-                'is_finalised'           => true,
-                'status'                 => MailStatus::finalised,
-                'finalised_by'           => Auth::id(),
-                'finalised_at'           => now(),
+                'is_finalised' => true,
+                'status' => MailStatus::FINALISED,
+                'finalised_by' => Auth::id(),
+                'finalised_at' => now(),
             ];
 
             $mail_item = $this->mail_repository->finaliseOutgoing($mail_item, $payload);
@@ -618,8 +640,8 @@ class MailItemService
                 MailActionType::FINALIZED->value,
                 [
                     'delivery_document_attachment_id' => $deliveryDocumentAttachment?->id,
-                    'delivery_document_ref'           => $mail_item->delivery_document_ref,
-                    'delivery_document_date'          => optional($mail_item->delivery_document_date)->toDateTimeString(),
+                    'delivery_document_ref' => $mail_item->delivery_document_ref,
+                    'delivery_document_date' => optional($mail_item->delivery_document_date)->toDateTimeString(),
                 ],
                 $mail_item->delivery_document_note ?? 'Courrier finalisé avec décharge.'
             );
@@ -650,12 +672,12 @@ class MailItemService
                     // on tente le format suivant
                 }
             }
+
             return Carbon::parse((string) $value);
         } catch (\Throwable $e) {
             return null;
         }
     }
-
 
     public function getDirectionAssistant(): array
     {
@@ -669,8 +691,8 @@ class MailItemService
 
         // On extrait les IDs employés rattachés à ces users
         return $assistantUsers
-            ->filter(fn($u) => $u->target instanceof Employee)
-            ->map(fn($u) => $u->target->id)
+            ->filter(fn ($u) => $u->target instanceof Employee)
+            ->map(fn ($u) => $u->target->id)
             ->unique()
             ->values()
             ->all();
@@ -687,7 +709,7 @@ class MailItemService
             [
                 'status' => 'indexed',
             ],
-            "Courrier transmis à l’assistant(e) de direction pour soumission."
+            'Courrier transmis à l’assistant(e) de direction pour soumission.'
         );
 
         $this->sendNotificationToDirectionAssistant($mail_item);
@@ -699,7 +721,7 @@ class MailItemService
             'recipient',
             'historyLogs',
             'assignments',
-            'assignments.employees'
+            'assignments.employees',
         ]);
     }
 
@@ -750,3 +772,4 @@ class MailItemService
         });
     }
 }
+
