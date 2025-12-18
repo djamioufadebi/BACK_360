@@ -131,7 +131,7 @@ class EmployeeSeederTableSeeder extends Seeder
                 'contact_person' => 'Florent Ganiero',
                 'active' => true,
                 'system_access' => true,
-                'created_by' => $creatorId, // <-- Correction
+                'created_by' => $creatorId,
             ]
         );
 
@@ -177,7 +177,7 @@ class EmployeeSeederTableSeeder extends Seeder
                 'nationality' => 'Béninois',
                 'active' => true,
                 'system_access' => true,
-                'created_by' => $creatorId, // <-- Correction
+                'created_by' => $creatorId,
             ]
         );
 
@@ -222,7 +222,7 @@ class EmployeeSeederTableSeeder extends Seeder
                 'nationality' => 'Béninois',
                 'active' => true,
                 'system_access' => true,
-                'created_by' => $creatorId, // <-- Correction
+                'created_by' => $creatorId,
             ]
         );
         
@@ -269,7 +269,7 @@ class EmployeeSeederTableSeeder extends Seeder
                 'nationality' => 'Béninois',
                 'active' => true,
                 'system_access' => true,
-                'created_by' => $creatorId, // <-- Correction
+                'created_by' => $creatorId,
             ]
         );
         
@@ -316,7 +316,7 @@ class EmployeeSeederTableSeeder extends Seeder
                 'nationality' => 'Béninois',
                 'active' => true,
                 'system_access' => true,
-                'created_by' => $creatorId, // <-- Correction
+                'created_by' => $creatorId,
             ]
         );
         
