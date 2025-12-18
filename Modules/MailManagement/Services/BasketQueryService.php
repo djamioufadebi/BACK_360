@@ -6,6 +6,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Modules\HRManagement\Entities\Group;
 use Illuminate\Database\Eloquent\Builder;
+use Modules\HRManagement\Entities\Employee;
 use Modules\MailManagement\Entities\Basket;
 use Modules\HRManagement\Entities\Department;
 use Modules\MailManagement\Entities\MailItem;
@@ -87,7 +88,7 @@ class BasketQueryService
         $dataDepartmentAssigned = collect();
         $dataGroupAssigned = collect();
         $employeeId = getConnectedEmployeeId();
-       
+
         $EmployeeGroups = getConnectedEmployee()?->groups;
         Log::info($EmployeeGroups);
 
@@ -365,7 +366,7 @@ class BasketQueryService
                 $this->applyHistoryRules($h, $basket);
             });
         }
-        
+
         if ($basket->scope === 'current' || $basket->scope === 'both') {
             $this->applyCurrentRules($query, $basket);
         }
