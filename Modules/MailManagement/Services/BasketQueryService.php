@@ -339,7 +339,8 @@ class BasketQueryService
         }
 
     }
-
+    
+    // Assigné
     // public function countMailItemsByAssigned(): array
     // {
     //     $employee = getConnectedEmployee();
