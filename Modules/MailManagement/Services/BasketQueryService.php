@@ -88,8 +88,7 @@ class BasketQueryService
         $dataGroupAssigned = collect();
         $employeeId = getConnectedEmployeeId();
        
-        $EmployeeGroups = getConnectedEmployee()?->groups;
-        Log::info($EmployeeGroups);
+        $EmployeeGroups = getConnectedEmployee()?->groups ?? collect();
 
         $employeeIdDepartment = getConnectedEmployeeDepartmentId();
 
@@ -152,7 +151,7 @@ class BasketQueryService
         $dataTreatmentByDepartment = collect();
         $dataTreatmentByGroup = collect();
         $employeeId = getConnectedEmployeeId();
-        $EmployeeGroups = getConnectedEmployee()?->groups;
+        $EmployeeGroups = getConnectedEmployee()?->groups ?? collect();
 
         $employeeIdDepartment = getConnectedEmployeeDepartmentId();
 
@@ -187,7 +186,6 @@ class BasketQueryService
 
             // Si c'est affecté à un groupe
             if ($employeeId) {
-                $EmployeeGroups = getConnectedEmployee()->groups;
 
                 if ($EmployeeGroups->isNotEmpty() && $EmployeeGroups->count() > 0) {
                     $EmployeeGroupIds = $EmployeeGroups->pluck('id');
@@ -221,7 +219,7 @@ class BasketQueryService
         $dataCompletedByDepartment = collect();
         $dataCompletedByGroup = collect();
         $employeeId = getConnectedEmployeeId();
-        $EmployeeGroups = getConnectedEmployee()?->groups;
+        $EmployeeGroups = getConnectedEmployee()?->groups ?? collect();
 
         $employeeIdDepartment = getConnectedEmployeeDepartmentId();
 
