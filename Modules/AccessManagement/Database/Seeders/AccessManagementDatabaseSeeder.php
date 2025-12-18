@@ -23,12 +23,9 @@ class AccessManagementDatabaseSeeder extends Seeder
             RolesAndPermissionsSeeder::class,
             AuditPermissionTableSeeder::class,
             AdminSeeder::class,
-            //DepartmentSeedeerTableSeeder::class,
-            //PresidentSeederTableSeeder::class,
+            DepartmentSeedeerTableSeeder::class,
             EmployeeSeederTableSeeder::class,
 
-            //GroupSeedeerTableSeeder::class,
-            //PresidentSeederTableSeeder2::class,
         ]);
     }
 }
