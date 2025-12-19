@@ -80,268 +80,6 @@ class BasketQueryService
         ];
 
     }
-
-    // Assigné
-    // public function countMailItemsByAssigned(): array
-    // {
-    //     $count = 0;
-    //     $items = [];
-    //     $dataEmployeeAssigned = collect();
-    //     $dataDepartmentAssigned = collect();
-    //     $dataGroupAssigned = collect();
-    //     $employeeId = getConnectedEmployeeId();
-
-    //     $EmployeeGroups = getConnectedEmployee()?->groups ?? collect();
-
-    //     $employeeIdDepartment = getConnectedEmployeeDepartmentId();
-
-    //     $basketStatus = 'assigned';
-
-    //     // Récupérer les courriers
-    //     $mailItems = MailItem::where('status', $basketStatus);
-
-    //     if ($mailItems->count() > 0) {
-    //         // S'il c'est affecté à une employé
-    //         if ($employeeId) {
-    //             $mailAssignmentIds = Assignable::where('assignable_id', $employeeId)->pluck('mail_assignment_id');
-
-    //             $dataEmployeeAssigned = $mailItems->whereHas('assignments', function ($query) use ($mailAssignmentIds) {
-    //                 $query->whereIn('id', $mailAssignmentIds);
-    //             })->get();
-    //         }
-
-    //         // Si c'est affecté à un département
-    //         if ($employeeIdDepartment) {
-    //             // Si c'est le responsable du département ou le seul du département
-    //             if (getConnectedEmployee()->is_responsible || getEmployeesCountOfDepartment($employeeIdDepartment) == 1) {
-    //                 $mailAssignmentIds = Assignable::where('assignable_type', Department::class)->pluck('mail_assignment_id');
-
-    //                 $dataDepartmentAssigned = $mailItems->whereHas('assignments', function ($query) use ($mailAssignmentIds) {
-    //                     $query->whereIn('id', $mailAssignmentIds);
-    //                 })->get();
-    //             }
-    //         }
-
-    //         // Si c'est affecté à un groupe : si l'employé est dans un groupe auquel est affecté le courrier
-    //         if ($employeeId && $EmployeeGroups->count() > 0) {
-    //             $EmployeeGroupIds = $EmployeeGroups->pluck('id');
-    //             $mailAssignmentIds = Assignable::where('assignable_type', Group::class)->whereIn('assignable_id', $EmployeeGroupIds)->pluck('mail_assignment_id');
-    //             $dataGroupAssigned = $mailItems->whereHas('assignments', function ($query) use ($mailAssignmentIds) {
-    //                 $query->whereIn('id', $mailAssignmentIds);
-    //             })->get();
-    //         }
-
-    //         return [
-    //             'count' => $dataEmployeeAssigned->count() + $dataDepartmentAssigned->count() + $dataGroupAssigned->count(),
-    //             'items' => $dataEmployeeAssigned->merge($dataDepartmentAssigned)->merge($dataGroupAssigned),
-    //         ];
-
-    //     } else {
-    //         return [
-    //             'count' => $count,
-    //             'items' => $items,
-    //         ];
-    //     }
-
-    // }
-
-    // en traitement
-    // public function countMailItemsByInTreatment(): array
-    // {
-    //     $count = 0;
-    //     $items = [];
-    //     $dataTreatmentByEmployee = collect();
-    //     $dataTreatmentByDepartment = collect();
-    //     $dataTreatmentByGroup = collect();
-    //     $employeeId = getConnectedEmployeeId();
-    //     $EmployeeGroups = getConnectedEmployee()?->groups ?? collect();
-
-    //     $employeeIdDepartment = getConnectedEmployeeDepartmentId();
-
-    //     $basketScope = 'current';
-
-    //     $basketStatus = 'in_progress';
-
-    //     // Récupérer les courriers
-    //     $mailItems = MailItem::where('status', $basketStatus);
-
-    //     if ($mailItems->count() > 0) {
-    //         // S'il c'est affecté à une employé
-    //         if ($employeeId) {
-    //             $mailAssignmentIds = Assignable::where('assignable_id', $employeeId)->pluck('mail_assignment_id');
-
-    //             $dataTreatmentByEmployee = $mailItems->whereHas('assignments', function ($query) use ($mailAssignmentIds) {
-    //                 $query->whereIn('id', $mailAssignmentIds);
-    //             })->get();
-    //         }
-
-    //         // Si c'est affecté à un département
-    //         if ($employeeIdDepartment) {
-    //             // Si c'est le responsable du département ou le seul du département
-    //             if (getConnectedEmployee()->is_responsible || getEmployeesCountOfDepartment($employeeIdDepartment) == 1) {
-    //                 $mailAssignmentIds = Assignable::where('assignable_type', Department::class)->pluck('mail_assignment_id');
-
-    //                 $dataTreatmentByDepartment = $mailItems->whereHas('assignments', function ($query) use ($mailAssignmentIds) {
-    //                     $query->whereIn('id', $mailAssignmentIds);
-    //                 })->get();
-    //             }
-    //         }
-
-    //         // Si c'est affecté à un groupe
-    //         if ($employeeId) {
-
-    //             if ($EmployeeGroups->isNotEmpty() && $EmployeeGroups->count() > 0) {
-    //                 $EmployeeGroupIds = $EmployeeGroups->pluck('id');
-    //                 $mailAssignmentIds = Assignable::where('assignable_type', Group::class)->whereIn('assignable_id', $EmployeeGroupIds)->pluck('mail_assignment_id');
-    //                 $dataTreatmentByGroup = $mailItems->whereHas('assignments', function ($query) use ($mailAssignmentIds) {
-    //                     $query->whereIn('id', $mailAssignmentIds);
-    //                 })->get();
-    //             }
-    //         }
-
-    //         return [
-    //             'count' => $dataTreatmentByEmployee->count() + $dataTreatmentByDepartment->count() + $dataTreatmentByGroup->count(),
-    //             'items' => $dataTreatmentByEmployee->merge($dataTreatmentByDepartment)->merge($dataTreatmentByGroup),
-    //         ];
-
-    //     } else {
-    //         return [
-    //             'count' => $count,
-    //             'items' => $items,
-    //         ];
-    //     }
-
-    // }
-
-    //Terminé
-    // public function countMailItemsByCompleted(): array
-    // {
-    //     $count = 0;
-    //     $items = [];
-    //     $dataCompletedByEmployee = collect();
-    //     $dataCompletedByDepartment = collect();
-    //     $dataCompletedByGroup = collect();
-    //     $employeeId = getConnectedEmployeeId();
-    //     $EmployeeGroups = getConnectedEmployee()?->groups ?? collect();
-
-    //     $employeeIdDepartment = getConnectedEmployeeDepartmentId();
-
-    //     $basketStatus = 'completed';
-
-    //     // Récupérer les courriers
-    //     $mailItems = MailItem::where('status', $basketStatus);
-
-    //     if ($mailItems->count() > 0) {
-    //         // S'il c'est affecté à une employé
-    //         if ($employeeId) {
-    //             $mailAssignmentIds = Assignable::where('assignable_id', $employeeId)->pluck('mail_assignment_id');
-
-    //             $dataCompletedByEmployee = $mailItems->whereHas('assignments', function ($query) use ($mailAssignmentIds) {
-    //                 $query->whereIn('id', $mailAssignmentIds);
-    //             })->get();
-    //         }
-
-    //         // Si c'est affecté à un département
-    //         if ($employeeIdDepartment) {
-    //             // Si c'est le responsable du département ou le seul du département
-    //             if (getConnectedEmployee()->is_responsible || getEmployeesCountOfDepartment($employeeIdDepartment) == 1) {
-    //                 $mailAssignmentIds = Assignable::where('assignable_type', Department::class)->pluck('mail_assignment_id');
-
-    //                 $dataCompletedByDepartment = $mailItems->whereHas('assignments', function ($query) use ($mailAssignmentIds) {
-    //                     $query->whereIn('id', $mailAssignmentIds);
-    //                 })->get();
-    //             }
-    //         }
-
-    //         // Si c'est affecté à un groupe
-    //         if ($employeeId) {
-
-    //             if ($EmployeeGroups->isNotEmpty() && $EmployeeGroups->count() > 0) {
-    //                 $EmployeeGroupIds = $EmployeeGroups->pluck('id');
-    //                 $mailAssignmentIds = Assignable::where('assignable_type', Group::class)->whereIn('assignable_id', $EmployeeGroupIds)->pluck('mail_assignment_id');
-    //                 $dataCompletedByGroup = $mailItems->whereHas('assignments', function ($query) use ($mailAssignmentIds) {
-    //                     $query->whereIn('id', $mailAssignmentIds);
-    //                 })->get();
-    //             }
-    //         }
-
-    //         return [
-    //             'count' => $dataCompletedByEmployee->count() + $dataCompletedByDepartment->count() + $dataCompletedByGroup->count(),
-    //             'items' => $dataCompletedByEmployee->merge($dataCompletedByDepartment)->merge($dataCompletedByGroup),
-    //         ];
-
-    //     } else {
-    //         return [
-    //             'count' => $count,
-    //             'items' => $items,
-    //         ];
-    //     }
-
-    // }
-
-    //Envoyé
-    // public function countMailItemsBySent(): array
-    // {
-    //     $user = getConnectedUser();
-    //     $count = 0;
-    //     $items = [];
-    //     $dataSentByEmployee = collect();
-    //     $dataSentByDepartment = collect();
-    //     $employeeId = getConnectedEmployeeId();
-    //     $EmployeeGroups = getConnectedEmployee()?->groups ?? collect();
-
-    //     $employeeIdDepartment = getConnectedEmployeeDepartmentId();
-    //     $canSeeAllSentMailitems = $user->hasPermissionTo('view_all_sent_mailitems');
-    //     $basketStatus = 'sent';
-    //     // Récupérer les courriers
-    //     $mailItems = MailItem::where('status', $basketStatus);
-
-    //     if ($mailItems->count() > 0) {
-    //         // S'il c'est affecté à une employé
-    //         if ($employeeId) {
-    //             $mailAssignmentIds = Assignable::where('assignable_id', $employeeId)->pluck('mail_assignment_id');
-
-    //             $dataSentByEmployee = $mailItems->whereHas('assignments', function ($query) use ($mailAssignmentIds) {
-    //                 $query->whereIn('id', $mailAssignmentIds);
-    //             })->get();
-    //         }
-
-    //         // Si c'est affecté à un département
-    //         if ($employeeIdDepartment) {
-    //             // Si c'est le responsable du département ou le seul du département
-    //             if (getConnectedEmployee()->is_responsible || getEmployeesCountOfDepartment($employeeIdDepartment) == 1) {
-    //                 $mailAssignmentIds = Assignable::where('assignable_type', Department::class)->pluck('mail_assignment_id');
-    //                 $dataSentByDepartment = $mailItems->whereHas('assignments', function ($query) use ($mailAssignmentIds) {
-    //                     $query->whereIn('id', $mailAssignmentIds);
-    //                 })->get();
-    //             }
-    //         }
-
-    //         // Si c'est affecté à un groupe
-    //         if ($employeeId) {
-
-    //             if ($EmployeeGroups->isNotEmpty() && $EmployeeGroups->count() > 0) {
-    //                 $EmployeeGroupIds = $EmployeeGroups->pluck('id');
-    //                 $mailAssignmentIds = Assignable::where('assignable_type', Group::class)->whereIn('assignable_id', $EmployeeGroupIds)->pluck('mail_assignment_id');
-    //                 $dataSentByGroup = $mailItems->whereHas('assignments', function ($query) use ($mailAssignmentIds) {
-    //                     $query->whereIn('id', $mailAssignmentIds);
-    //                 })->get();
-    //             }
-    //         }
-
-    //         return [
-    //             'count' => $dataSentByEmployee->count() + $dataSentByDepartment->count() + $dataSentByGroup->count(),
-    //             'items' => $dataSentByEmployee->merge($dataSentByDepartment)->merge($dataSentByGroup),
-    //         ];
-
-    //     } else {
-    //         return [
-    //             'count' => $count,
-    //             'items' => $items,
-    //         ];
-    //     }
-
-    // }
     
     // Assigné
     public function countMailItemsByAssigned(): array
@@ -421,8 +159,14 @@ class BasketQueryService
         $employee = getConnectedEmployee();
         $user     = auth()->user();
 
-        if (!$employee || !$user) {
-            return ['count' => 0, 'items' => collect()];
+        $canSeeAllInProgress = $user->hasPermissionTo('view_all_in_progress_mailitems');
+        if ($canSeeAllInProgress) {
+            // Tous les courriers en cours de traitement
+            $mailItems = MailItem::query()->where('status', 'in_progress')->with('sender', 'recipient', 'creator', 'editor');
+            return [
+                'count' => $mailItems->count(),
+                'items' => $mailItems->take(5), 
+            ];
         }
 
         $employeeId     = $employee->id;
@@ -512,6 +256,16 @@ class BasketQueryService
     {
         $employee = getConnectedEmployee();
         $user     = auth()->user();
+
+        $canSeeAllCompleted = $user->hasPermissionTo('view_all_completed_mailitems');
+        if ($canSeeAllCompleted) {
+            // Tous les courriers en cours de traitement
+            $mailItems = MailItem::query()->where('status', 'completed')->with('sender', 'recipient', 'creator', 'editor');
+            return [
+                'count' => $mailItems->count(),
+                'items' => $mailItems->take(5), 
+            ];
+        }
 
         $employeeId     = $employee->id;
         $departmentId   = $employee->department_id;
@@ -606,6 +360,16 @@ class BasketQueryService
         $user = Auth::user();
 
         $employee = getConnectedEmployee();
+
+        $canSeeAllSent = $user->hasPermissionTo('view_all_sent_mailitems');
+        if ($canSeeAllSent) {
+            // Tous les courriers en cours de traitement
+            $mailItems = MailItem::query()->where('status', 'sent')->with('sender', 'recipient', 'creator', 'editor');
+            return [
+                'count' => $mailItems->count(),
+                'items' => $mailItems->take(5), 
+            ];
+        }
 
         $employeeId     = $employee->id;
         $departmentId   = $employee->department_id;

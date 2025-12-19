@@ -106,6 +106,8 @@ class RolesAndPermissionsSeeder extends Seeder
             ['name' => 'view_all_finalised_mailitems', 'label' => 'Voir tous les courriers finalisés'],
             //view_all_returned_mailitems
             ['name' => 'view_all_returned_mailitems', 'label' => 'Voir tous les courriers retournés'],
+            //view_all_completed_mailitems
+            ['name' => 'view_all_completed_mailitems', 'label' => 'Voir tous les courriers terminés'],
 
             // Gestion des tâches
             ['name' => 'create_tasks', 'label' => 'Créer tâches'],

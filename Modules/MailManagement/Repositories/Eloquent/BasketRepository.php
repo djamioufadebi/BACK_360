@@ -531,8 +531,14 @@ class BasketRepository implements BasketRepositoryInterface
 
         $basketStatus = $basketCode;
 
-        $employee = getConnectedEmployee();
         $user = auth()->user();
+        $canSeeAllCompleted = $user->hasPermissionTo('view_all_completed_mailitems');
+        if ($canSeeAllCompleted) {
+            $mailItems = MailItem::query()->where('status', 'completed')->with('sender', 'recipient', 'creator', 'editor')->get();
+            return MailItemResource::collection($mailItems);
+        }
+
+        $employee = getConnectedEmployee();
 
         $employeeId = $employee->id;
         $departmentId = $employee->department_id;
@@ -665,6 +671,12 @@ class BasketRepository implements BasketRepositoryInterface
         $basketStatus = $basketCode;
 
         $user = Auth::user();
+
+        $canSeeAllSent = $user->hasPermissionTo('view_all_sent_mailitems');
+        if ($canSeeAllSent) {
+            $mailItems = MailItem::query()->where('status', 'sent')->with('sender', 'recipient', 'creator', 'editor')->get();
+            return MailItemResource::collection($mailItems);
+        }
 
         $employee = getConnectedEmployee();
 
@@ -863,6 +875,13 @@ class BasketRepository implements BasketRepositoryInterface
         $basketStatus = $basketCode;
 
         $user = Auth::user();
+
+        //view_all_finalised_mailitems
+        $canSeeAllFinalised = $user->hasPermissionTo('view_all_finalised_mailitems');
+        if ($canSeeAllFinalised) {
+            $mailItems = MailItem::query()->where('status', 'finalised')->with('sender', 'recipient', 'creator', 'editor')->get();
+            return MailItemResource::collection($mailItems);
+        }
 
         $employee = getConnectedEmployee();
 
