@@ -30,7 +30,7 @@ class BasketQueryService
         $basketMailType = 'incoming';
 
         // Récupérer les courriers
-        $mailItems = MailItem::with('sender', 'recipient', 'creator', 'editor')->where('status', $basketStatus['value'])->where('mail_type', $basketMailType);
+        $mailItems = MailItem::with('sender', 'recipient', 'creator', 'editor')->where('status', $basketStatus['value'])->where('mail_type', $basketMailType)->orderBy('id', 'desc');
 
         // retourner les courriers et le count
         return [
@@ -54,7 +54,7 @@ class BasketQueryService
         $basketMailType = 'outgoing';
 
         // Récupérer les courriers
-        $mailItems = MailItem::with('sender', 'recipient', 'creator', 'editor')->where('status', $basketStatus['value'])->where('mail_type', $basketMailType);
+        $mailItems = MailItem::with('sender', 'recipient', 'creator', 'editor')->where('status', $basketStatus['value'])->where('mail_type', $basketMailType)->orderBy('id', 'desc');
 
         return [
             'count' => $mailItems->count(),
@@ -71,7 +71,7 @@ class BasketQueryService
         $basketStatus = 'submitted';
 
         // Récupérer les courriers
-        $mailItems = MailItem::with('sender', 'recipient', 'creator', 'editor')->where('status', $basketStatus);
+        $mailItems = MailItem::with('sender', 'recipient', 'creator', 'editor')->where('status', $basketStatus)->orderBy('id', 'desc');
 
         return [
             'count' => $mailItems->count(),
@@ -98,7 +98,7 @@ class BasketQueryService
         $isOnlyEmployeeInDept = getEmployeesCountOfDepartment($departmentId) === 1;
 
         // On part d'un Builder propre
-        $query = MailItem::query()->where('status', 'assigned')->with('sender', 'recipient', 'creator', 'editor');
+        $query = MailItem::query()->where('status', 'assigned')->with('sender', 'recipient', 'creator', 'editor')->orderBy('id', 'desc');
 
         $items = collect();
 
@@ -161,7 +161,7 @@ class BasketQueryService
         $canSeeAllInProgress = $user->hasPermissionTo('view_all_in_progress_mailitems');
         if ($canSeeAllInProgress) {
             // Tous les courriers en cours de traitement
-            $mailItems = MailItem::where('status', 'in_progress')->with('sender', 'recipient', 'creator', 'editor')->orderByDesc('created_at');
+            $mailItems = MailItem::where('status', 'in_progress')->with('sender', 'recipient', 'creator', 'editor')->orderBy('id', 'desc');
             return [
                 'count' => $mailItems->count(),
                 'items' => $mailItems->take(5)->get(), 
@@ -176,7 +176,7 @@ class BasketQueryService
         $isOnlyInDept  = $departmentId && getEmployeesCountOfDepartment($departmentId) === 1;
 
         // Tous les courriers en cours de traitement
-        $mailItems = MailItem::query()->where('status', 'in_progress')->with('sender', 'recipient', 'creator', 'editor')->orderByDesc('created_at');
+        $mailItems = MailItem::query()->where('status', 'in_progress')->with('sender', 'recipient', 'creator', 'editor')->orderBy('id', 'desc');
 
         $itemsByEmployee    = collect();
         $itemsByDepartment  = collect();
@@ -259,7 +259,7 @@ class BasketQueryService
         $canSeeAllCompleted = $user->hasPermissionTo('view_all_completed_mailitems');
         if ($canSeeAllCompleted) {
             // Tous les courriers en cours de traitement
-            $mailItems = MailItem::where('status', 'completed')->with('sender', 'recipient', 'creator', 'editor')->orderByDesc('created_at');
+            $mailItems = MailItem::where('status', 'completed')->with('sender', 'recipient', 'creator', 'editor')->orderBy('id', 'desc');
             return [
                 'count' => $mailItems->count(),
                 'items' => $mailItems->take(5)->get(), 
@@ -274,7 +274,7 @@ class BasketQueryService
         $isOnlyInDept  = $departmentId && getEmployeesCountOfDepartment($departmentId) === 1;
 
         // Base : courriers terminés
-        $mailItems = MailItem::query()->where('status', 'completed')->with('sender', 'recipient', 'creator', 'editor')->orderByDesc('created_at');
+        $mailItems = MailItem::query()->where('status', 'completed')->with('sender', 'recipient', 'creator', 'editor')->orderBy('id', 'desc');
 
         $items = collect();
 
@@ -340,11 +340,6 @@ class BasketQueryService
             }
         }
 
-        // Optionnel : président voit TOUT
-        if ($user->hasAnyRole(['president', 'interim-president', 'admin'])) {
-            $items = $mailItems->clone()->get();
-        }
-
         $uniqueItems = $items->unique('id');
 
         return [
@@ -363,14 +358,13 @@ class BasketQueryService
         $canSeeAllSent = $user->hasPermissionTo('view_all_sent_mailitems');
         if ($canSeeAllSent) {
             // Tous les courriers en cours de traitement
-            $mailItems = MailItem::where('status', 'sent')->with('sender', 'recipient', 'creator', 'editor')->orderByDesc('created_at');
+            $mailItems = MailItem::where('status', 'sent')->with('sender', 'recipient', 'creator', 'editor')->orderBy('id', 'desc');
             return [
                 'count' => $mailItems->count(),
                 'items' => $mailItems->take(5)->get(), 
             ];
         }
 
-        $employeeId     = $employee->id;
         $departmentId   = $employee->department_id;
         // Récupération de tous les départements fils 
         $departmentIds = $this->getDepartmentTreeIds($departmentId);
@@ -383,10 +377,9 @@ class BasketQueryService
         $isOnlyInDept   = $departmentId && getEmployeesCountOfDepartment($departmentId) === 1;
 
         $canSeeAllSent = $user->hasPermissionTo('view_all_sent_mailitems');
-        $isSupervisor  = $user->hasAnyRole(['president', 'interim-president', 'admin', 'super-admin']);
 
         // Base : tous les courriers envoyés
-        $mailItems = MailItem::query()->where('status', 'sent')->with('sender', 'recipient', 'creator', 'editor');
+        $mailItems = MailItem::query()->where('status', 'sent')->with('sender', 'recipient', 'creator', 'editor')->orderBy('id', 'desc');
 
         $items = collect();
 
@@ -411,11 +404,6 @@ class BasketQueryService
             );
         }
 
-        // 3. Si permission spéciale ou superviseur : TOUT voir
-        if ($canSeeAllSent || $isSupervisor) {
-            $items = $mailItems->clone()->get();
-        }
-
         $uniqueItems = $items->unique('id');
 
         return [
@@ -430,7 +418,7 @@ class BasketQueryService
         $user = getConnectedUser();
         $basketStatus = 'draft';
         // Récupérer les courriers
-        $mailItems = MailItem::with('sender', 'recipient', 'creator', 'editor')->where('status', $basketStatus)->where('created_by', $user->id);
+        $mailItems = MailItem::with('sender', 'recipient', 'creator', 'editor')->where('status', $basketStatus)->where('created_by', $user->id)->orderBy('id', 'desc');
 
         return [
             'count' => $mailItems->count(),
