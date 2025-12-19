@@ -162,10 +162,10 @@ class BasketQueryService
         $canSeeAllInProgress = $user->hasPermissionTo('view_all_in_progress_mailitems');
         if ($canSeeAllInProgress) {
             // Tous les courriers en cours de traitement
-            $mailItems = MailItem::query()->where('status', 'in_progress')->with('sender', 'recipient', 'creator', 'editor');
+            $mailItems = MailItem::where('status', 'in_progress')->with('sender', 'recipient', 'creator', 'editor');
             return [
                 'count' => $mailItems->count(),
-                'items' => $mailItems->take(5), 
+                'items' => $mailItems->take(5)->get(), 
             ];
         }
 
@@ -260,10 +260,10 @@ class BasketQueryService
         $canSeeAllCompleted = $user->hasPermissionTo('view_all_completed_mailitems');
         if ($canSeeAllCompleted) {
             // Tous les courriers en cours de traitement
-            $mailItems = MailItem::query()->where('status', 'completed')->with('sender', 'recipient', 'creator', 'editor');
+            $mailItems = MailItem::where('status', 'completed')->with('sender', 'recipient', 'creator', 'editor')->orderByDesc('created_at');
             return [
                 'count' => $mailItems->count(),
-                'items' => $mailItems->take(5), 
+                'items' => $mailItems->take(5)->get(), 
             ];
         }
 
@@ -364,10 +364,10 @@ class BasketQueryService
         $canSeeAllSent = $user->hasPermissionTo('view_all_sent_mailitems');
         if ($canSeeAllSent) {
             // Tous les courriers en cours de traitement
-            $mailItems = MailItem::query()->where('status', 'sent')->with('sender', 'recipient', 'creator', 'editor');
+            $mailItems = MailItem::where('status', 'sent')->with('sender', 'recipient', 'creator', 'editor')->orderByDesc('created_at');
             return [
                 'count' => $mailItems->count(),
-                'items' => $mailItems->take(5), 
+                'items' => $mailItems->take(5)->get(), 
             ];
         }
 
