@@ -308,7 +308,7 @@ class BasketRepository implements BasketRepositoryInterface
     }
 
     // getIndexedIncoming
-    public function getIndexedIncoming(Basket $basket, Request $request)
+    public function getIndexedIncoming(Basket $basket, Request $request) : AnonymousResourceCollection
     {
         return $this->getMailItemsByIncomingIndexed($basket, $request);
     }
@@ -323,7 +323,7 @@ class BasketRepository implements BasketRepositoryInterface
 
         // Récupérer les courriers
         $mailItems = MailItem::where('status', $basketStatus)->where('mail_type', $basketMailType)->with('assignments.employees', 'assignments.departments',
-            'assignments.groups', 'attachments', 'document', 'mailNature')->get();
+            'assignments.groups', 'attachments', 'document', 'mailNature','sender', 'recipient', 'creator', 'editor')->get();
 
         // $searchableColumns = [
         //     'subject',
@@ -358,7 +358,7 @@ class BasketRepository implements BasketRepositoryInterface
     }
 
     // getIndexedOutgoing
-    public function getIndexedOutgoing(Basket $basket, Request $request)
+    public function getIndexedOutgoing(Basket $basket, Request $request) : AnonymousResourceCollection
     {
         return $this->getMailItemsByOutgoingIndexed($basket, $request);
     }
@@ -372,8 +372,8 @@ class BasketRepository implements BasketRepositoryInterface
         $basketMailType = 'outgoing';
 
         // Récupérer les courriers
-        $mailItems = MailItem::where('status', $basketStatus)->where('mail_type', $basketMailType)->with('assignments.employees', 'assignments.departments',
-            'assignments.groups', 'attachments', 'document', 'mailNature')->get();
+        $mailItems = MailItem::where('status', $basketStatus)->where('mail_type', $basketMailType)->with('sender', 'recipient', 'assignments.employees', 'assignments.departments',
+            'assignments.groups', 'attachments', 'document', 'mailNature','creator', 'editor', 'sender', 'recipient')->get();
 
         // $searchableColumns = [
         //     'subject',
@@ -434,8 +434,8 @@ class BasketRepository implements BasketRepositoryInterface
         $isOnlyEmployeeInDept = getEmployeesCountOfDepartment($departmentId) === 1;
 
         // On part d'un Builder propre
-        $query = MailItem::query()->where('status', $basketStatus)->with('assignments.employees', 'assignments.departments',
-            'assignments.groups', 'attachments', 'document', 'mailNature');
+        $query = MailItem::query()->where('status', $basketStatus)->with('sender', 'recipient', 'assignments.employees', 'assignments.departments',
+            'assignments.groups', 'attachments', 'document', 'mailNature', 'creator', 'editor');
 
         $items = collect();
 
@@ -508,8 +508,8 @@ class BasketRepository implements BasketRepositoryInterface
         // Construire un Builder à partir des IDs uniques pour respecter la signature attendue
         $ids = $uniqueItems->pluck('id')->all();
         $baseQuery = MailItem::query()
-            ->with('assignments.employees', 'assignments.departments',
-                'assignments.groups', 'attachments', 'document', 'mailNature')
+            ->with('sender', 'recipient', 'assignments.employees', 'assignments.departments',
+                'assignments.groups', 'attachments', 'document', 'mailNature', 'creator', 'editor')
             ->whereIn('id', $ids);
 
         $query = $this->applyDynamicSearch($baseQuery, $request, $searchableColumns);
@@ -542,8 +542,8 @@ class BasketRepository implements BasketRepositoryInterface
         $isOnlyInDept = $departmentId && getEmployeesCountOfDepartment($departmentId) === 1;
 
         // Base : courriers terminés
-        $mailItems = MailItem::query()->where('status', $basketStatus)->with('assignments.employees', 'assignments.departments',
-            'assignments.groups', 'attachments', 'document', 'mailNature');
+        $mailItems = MailItem::query()->where('status', $basketStatus)->with('sender', 'recipient', 'assignments.employees', 'assignments.departments',
+            'assignments.groups', 'attachments', 'document', 'mailNature', 'creator', 'editor');
 
         $items = collect();
 
@@ -641,8 +641,8 @@ class BasketRepository implements BasketRepositoryInterface
         // Construire un Builder à partir des IDs uniques pour respecter la signature attendue
         $ids = $uniqueItems->pluck('id')->all();
         $baseQuery = MailItem::query()
-            ->with('assignments.employees', 'assignments.departments',
-                'assignments.groups', 'attachments', 'document', 'mailNature')
+            ->with('sender', 'recipient', 'assignments.employees', 'assignments.departments',
+                'assignments.groups', 'attachments', 'document', 'mailNature', 'creator', 'editor')
             ->whereIn('id', $ids);
 
         $query = $this->applyDynamicSearch($baseQuery, $request, $searchableColumns);
@@ -684,8 +684,8 @@ class BasketRepository implements BasketRepositoryInterface
         $isSupervisor = $user->hasAnyRole(['president', 'interim-president', 'admin', 'super-admin']);
 
         // Base : tous les courriers envoyés
-        $mailItems = MailItem::query()->where('status', $basketStatus)->with('assignments.employees', 'assignments.departments',
-            'assignments.groups', 'attachments', 'document', 'mailNature');
+        $mailItems = MailItem::query()->where('status', $basketStatus)->with('sender', 'recipient', 'assignments.employees', 'assignments.departments',
+            'assignments.groups', 'attachments', 'document', 'mailNature', 'creator', 'editor');
 
         $items = collect();
 
@@ -742,8 +742,8 @@ class BasketRepository implements BasketRepositoryInterface
         // Construire un Builder à partir des IDs uniques pour respecter la signature attendue
         $ids = $uniqueItems->pluck('id')->all();
         $baseQuery = MailItem::query()
-            ->with('assignments.employees', 'assignments.departments',
-                'assignments.groups', 'attachments', 'document', 'mailNature')
+            ->with('sender', 'recipient', 'assignments.employees', 'assignments.departments',
+                'assignments.groups', 'attachments', 'document', 'mailNature', 'creator', 'editor')
             ->whereIn('id', $ids);
 
         $query = $this->applyDynamicSearch($baseQuery, $request, $searchableColumns);
@@ -784,8 +784,8 @@ class BasketRepository implements BasketRepositoryInterface
         $isSupervisor = $user->hasAnyRole(['president', 'interim-president', 'admin', 'super-admin']);
 
         // Base : tous les courriers envoyés
-        $mailItems = MailItem::query()->where('status', $basketStatus)->with('assignments.employees', 'assignments.departments',
-            'assignments.groups', 'attachments', 'document', 'mailNature');
+        $mailItems = MailItem::query()->where('status', $basketStatus)->with('sender', 'recipient', 'assignments.employees', 'assignments.departments',
+            'assignments.groups', 'attachments', 'document', 'mailNature', 'creator', 'editor');
 
         $items = collect();
 
@@ -842,8 +842,8 @@ class BasketRepository implements BasketRepositoryInterface
         // Construire un Builder à partir des IDs uniques pour respecter la signature attendue
         $ids = $uniqueItems->pluck('id')->all();
         $baseQuery = MailItem::query()
-            ->with('assignments.employees', 'assignments.departments',
-                'assignments.groups', 'attachments', 'document', 'mailNature')
+            ->with('sender', 'recipient', 'assignments.employees', 'assignments.departments',
+                'assignments.groups', 'attachments', 'document', 'mailNature', 'creator', 'editor')
             ->whereIn('id', $ids);
 
         $query = $this->applyDynamicSearch($baseQuery, $request, $searchableColumns);
@@ -885,8 +885,8 @@ class BasketRepository implements BasketRepositoryInterface
         $isSupervisor = $user->hasAnyRole(['president', 'interim-president', 'admin', 'super-admin']);
 
         // Base : tous les courriers envoyés
-        $mailItems = MailItem::query()->where('status', $basketStatus)->with('assignments.employees', 'assignments.departments',
-            'assignments.groups', 'attachments', 'document', 'mailNature');
+        $mailItems = MailItem::query()->where('status', $basketStatus)->with('sender', 'recipient', 'assignments.employees', 'assignments.departments',
+            'assignments.groups', 'attachments', 'document', 'mailNature', 'creator', 'editor');
 
         $items = collect();
 
@@ -943,8 +943,8 @@ class BasketRepository implements BasketRepositoryInterface
         // Construire un Builder à partir des IDs uniques pour respecter la signature attendue
         $ids = $uniqueItems->pluck('id')->all();
         $baseQuery = MailItem::query()
-            ->with('assignments.employees', 'assignments.departments',
-                'assignments.groups', 'attachments', 'document', 'mailNature')
+            ->with('sender', 'recipient', 'assignments.employees', 'assignments.departments',
+                'assignments.groups', 'attachments', 'document', 'mailNature', 'creator', 'editor')
             ->whereIn('id', $ids);
 
         $query = $this->applyDynamicSearch($baseQuery, $request, $searchableColumns);
@@ -966,8 +966,8 @@ class BasketRepository implements BasketRepositoryInterface
         $basketStatus = $basketCode;
 
         // Récupérer les courriers
-        $mailItems = MailItem::where('status', $basketStatus)->with('assignments.employees', 'assignments.departments',
-            'assignments.groups', 'attachments', 'document', 'mailNature')->get();
+        $mailItems = MailItem::where('status', $basketStatus)->with('sender', 'recipient', 'assignments.employees', 'assignments.departments',
+            'assignments.groups', 'attachments', 'document', 'mailNature', 'creator', 'editor')->get();
 
         // $searchableColumns = [
         //     'subject',
@@ -1010,8 +1010,8 @@ class BasketRepository implements BasketRepositoryInterface
         $user = getConnectedUser();
         $basketStatus = $basketCode;
         // Récupérer les courriers
-        $mailItems = MailItem::where('status', $basketStatus)->where('created_by', $user->id)->with('assignments.employees', 'assignments.departments',
-            'assignments.groups', 'attachments', 'document', 'mailNature')->get();
+        $mailItems = MailItem::where('status', $basketStatus)->where('created_by', $user->id)->with('sender', 'recipient', 'assignments.employees', 'assignments.departments',
+            'assignments.groups', 'attachments', 'document', 'mailNature', 'creator', 'editor')->get();
 
         // $searchableColumns = [
         //     'subject',
