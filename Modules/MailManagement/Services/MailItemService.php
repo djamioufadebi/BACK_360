@@ -175,13 +175,6 @@ class MailItemService
 
     public function updateMail(MailItem $mail, array $data): MailItem
     {
-        // verifier s'il a la permission "create_mailitems"
-        $user = Auth::user();
-        $has = $user?->hasPermissionTo('edit_mailitems') ?? false;
-        if (! $has) {
-            throw new BusinessRuleException("Vous n'avez pas la permission de modifier un courrier.");
-        }
-
         return DB::transaction(function () use ($mail, $data) {
             if (isset($data['sender_uuid']) && ! empty($data['sender_uuid'])) {
                 $data['sender_id'] = $this->mail_repository->findContactByUuid($data['sender_uuid'])->id;
