@@ -314,7 +314,7 @@ class BasketRepository implements BasketRepositoryInterface
     }
 
     // Arrivé indexé
-    public function getMailItemsByIncomingIndexed(Basket $basket, Request $request): AnonymousResourceCollection
+    public function getMailItemsByIncomingIndexed(Basket $basket, Request $request)
     {
 
         $basketStatus = "indexed";
@@ -364,7 +364,7 @@ class BasketRepository implements BasketRepositoryInterface
     }
 
     // Départ indexé
-    public function getMailItemsByOutgoingIndexed(Basket $basket, Request $request): AnonymousResourceCollection
+    public function getMailItemsByOutgoingIndexed(Basket $basket, Request $request)
     {
 
        $basketStatus = "indexed";
@@ -375,33 +375,33 @@ class BasketRepository implements BasketRepositoryInterface
         $mailItems = MailItem::where('status', $basketStatus)->where('mail_type', $basketMailType)->with('assignments.employees', 'assignments.departments',
             'assignments.groups', 'attachments', 'document', 'mailNature')->get();
 
-        $searchableColumns = [
-            'subject',
-            'reference_code',
-            'mail_type',
-            'priority',
-            'confidentiality',
-            'sender_id',
-            'recipient_id',
-            'date_sent',
-            'date_received',
-            'content',
-            'created_by',
-            'updated_by',
-            'status',
-            'is_started',
-            'is_published',
-            'is_active',
-            'is_archived',
-            'archived_by',
-            'archived_at',
-        ];
+        // $searchableColumns = [
+        //     'subject',
+        //     'reference_code',
+        //     'mail_type',
+        //     'priority',
+        //     'confidentiality',
+        //     'sender_id',
+        //     'recipient_id',
+        //     'date_sent',
+        //     'date_received',
+        //     'content',
+        //     'created_by',
+        //     'updated_by',
+        //     'status',
+        //     'is_started',
+        //     'is_published',
+        //     'is_active',
+        //     'is_archived',
+        //     'archived_by',
+        //     'archived_at',
+        // ];
 
-        $query = $this->applyDynamicSearch($mailItems, $request, $searchableColumns);
+        // $query = $this->applyDynamicSearch($mailItems, $request, $searchableColumns);
 
-        $mails = $this->applyDynamicPagination($query, $request, $searchableColumns);
+        // $mails = $this->applyDynamicPagination($query, $request, $searchableColumns);
 
-        return MailItemResource::collection($mails);
+        return $mailItems;
 
     }
 

@@ -101,7 +101,7 @@ Route::prefix('v1')->middleware('auth:api')->group(function () {
         Route::get('/finalised', [BasketController::class, 'finalised']);
         //GET api/v1/baskets/{basket}/indexed-incoming
         Route::get('/indexed-incoming', [BasketController::class, 'indexedIncoming']);
-        //GET api/v1/baskets/{basket}/indexed-outgoing
+        
         Route::get('/indexed-outgoing', [BasketController::class, 'indexedOutgoing']);
     });
 });
