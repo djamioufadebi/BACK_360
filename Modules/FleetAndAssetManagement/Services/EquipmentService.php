@@ -32,6 +32,7 @@ class EquipmentService
                 directionCode: $department->code,
                 acquisitionDate: $payload['acquisition_date'] ?? now()
             );
+
             $equipment = $this->equipment_repository->create($payload);
 
             return $equipment;

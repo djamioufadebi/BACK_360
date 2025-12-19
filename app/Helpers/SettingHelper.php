@@ -1,5 +1,6 @@
 <?php
 
+use App\Exceptions\BusinessRuleException;
 use Illuminate\Support\Str;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
@@ -195,7 +196,7 @@ if (! function_exists('generateAssetReference')) {
         $acquisitionDate = $acquisitionDate ?? now();
 
         if (empty($directionCode)) {
-            throw new \InvalidArgumentException('Le code direction/service est obligatoire');
+            throw new BusinessRuleException('Le code direction/service est obligatoire');
         }
 
         // Récupération du code court de la catégorie
@@ -204,7 +205,7 @@ if (! function_exists('generateAssetReference')) {
             ->value('code');
 
         if (!$category) {
-            throw new \InvalidArgumentException("Catégorie invalide, inactive ou sans code : ID {$categoryId}");
+            throw new BusinessRuleException("Catégorie invalide, inactive ou sans code : ID {$categoryId}");
         }
 
         $typeCode = strtoupper($category);
@@ -214,20 +215,20 @@ if (! function_exists('generateAssetReference')) {
 
         return DB::transaction(function () use ($pattern, $typeCode, $directionCode, $monthYear, $equipment) {
             // Utilisation du modèle Equipment avec lockForUpdate
-            $query = Equipment::where('reference', 'LIKE', $pattern)
+            $query = Equipment::where('code', 'LIKE', $pattern)
                 ->lockForUpdate()
-                ->orderByDesc('reference');
+                ->orderByDesc('code');
 
             // Si on a une instance (ex: dans un observer updating), on exclut l'équipement courant
             if ($equipment && $equipment->exists) {
                 $query->where('id', '!=', $equipment->id);
             }
 
-            $last = $query->first(['reference']);
+            $last = $query->first(['code']);
 
             $nextNumber = 1;
 
-            if ($last && preg_match('/\/(\d+)\//', $last->reference, $matches)) {
+            if ($last && preg_match('/\/(\d+)\//', $last->code, $matches)) {
                 $nextNumber = (int) $matches[1] + 1;
             }
 
