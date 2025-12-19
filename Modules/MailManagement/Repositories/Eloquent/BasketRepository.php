@@ -323,7 +323,7 @@ class BasketRepository implements BasketRepositoryInterface
 
         // Récupérer les courriers
         $mailItems = MailItem::where('status', $basketStatus)->where('mail_type', $basketMailType)->with('assignments.employees', 'assignments.departments',
-            'assignments.groups', 'attachments', 'document', 'mailNature','sender', 'recipient', 'creator', 'editor')->orderByDesc('created_at')->get();
+            'assignments.groups', 'attachments', 'document', 'mailNature','sender', 'recipient', 'creator', 'editor')->orderBy('id', 'desc')->get();
 
         // $searchableColumns = [
         //     'subject',
@@ -373,7 +373,7 @@ class BasketRepository implements BasketRepositoryInterface
 
         // Récupérer les courriers
         $mailItems = MailItem::where('status', $basketStatus)->where('mail_type', $basketMailType)->with('sender', 'recipient', 'assignments.employees', 'assignments.departments',
-            'assignments.groups', 'attachments', 'document', 'mailNature','creator', 'editor', 'sender', 'recipient')->orderByDesc('created_at')->get();
+            'assignments.groups', 'attachments', 'document', 'mailNature','creator', 'editor', 'sender', 'recipient')->orderBy('id', 'desc')->get();
 
         // $searchableColumns = [
         //     'subject',
@@ -435,7 +435,7 @@ class BasketRepository implements BasketRepositoryInterface
 
         // On part d'un Builder propre
         $query = MailItem::query()->where('status', $basketStatus)->with('sender', 'recipient', 'assignments.employees', 'assignments.departments',
-            'assignments.groups', 'attachments', 'document', 'mailNature', 'creator', 'editor')->orderByDesc('created_at');
+            'assignments.groups', 'attachments', 'document', 'mailNature', 'creator', 'editor')->orderBy('id', 'desc');
 
         $items = collect();
 
@@ -512,7 +512,7 @@ class BasketRepository implements BasketRepositoryInterface
         $baseQuery = MailItem::query()
             ->with('sender', 'recipient', 'assignments.employees', 'assignments.departments',
                 'assignments.groups', 'attachments', 'document', 'mailNature', 'creator', 'editor')
-            ->whereIn('id', $ids);
+            ->whereIn('id', $ids)->orderBy('id', 'desc');
 
         $query = $this->applyDynamicSearch($baseQuery, $request, $searchableColumns);
 
@@ -536,7 +536,7 @@ class BasketRepository implements BasketRepositoryInterface
         $user = auth()->user();
         $canSeeAllCompleted = $user->hasPermissionTo('view_all_completed_mailitems');
         if ($canSeeAllCompleted) {
-            $mailItems = MailItem::query()->where('status', 'completed')->with('sender', 'recipient', 'creator', 'editor')->orderByDesc('created_at')->get();
+            $mailItems = MailItem::query()->where('status', 'completed')->with('sender', 'recipient', 'creator', 'editor')->orderBy('id', 'desc')->get();
             return MailItemResource::collection($mailItems);
         }
 
@@ -551,7 +551,7 @@ class BasketRepository implements BasketRepositoryInterface
 
         // Base : courriers terminés
         $mailItems = MailItem::query()->where('status', $basketStatus)->with('sender', 'recipient', 'assignments.employees', 'assignments.departments',
-            'assignments.groups', 'attachments', 'document', 'mailNature', 'creator', 'editor');
+            'assignments.groups', 'attachments', 'document', 'mailNature', 'creator', 'editor')->orderBy('id', 'desc');
 
         $items = collect();
 
@@ -651,7 +651,7 @@ class BasketRepository implements BasketRepositoryInterface
         $baseQuery = MailItem::query()
             ->with('sender', 'recipient', 'assignments.employees', 'assignments.departments',
                 'assignments.groups', 'attachments', 'document', 'mailNature', 'creator', 'editor')
-            ->whereIn('id', $ids);
+            ->whereIn('id', $ids)->orderBy('id', 'desc');
 
         $query = $this->applyDynamicSearch($baseQuery, $request, $searchableColumns);
 
@@ -676,7 +676,7 @@ class BasketRepository implements BasketRepositoryInterface
 
         $canSeeAllSent = $user->hasPermissionTo('view_all_sent_mailitems');
         if ($canSeeAllSent) {
-            $mailItems = MailItem::query()->where('status', 'sent')->with('sender', 'recipient', 'creator', 'editor')->orderByDesc('created_at')->get();
+            $mailItems = MailItem::query()->where('status', 'sent')->with('sender', 'recipient', 'creator', 'editor')->orderBy('id', 'desc')->get();
             return MailItemResource::collection($mailItems);
         }
 
@@ -697,7 +697,7 @@ class BasketRepository implements BasketRepositoryInterface
 
         // Base : tous les courriers envoyés
         $mailItems = MailItem::query()->where('status', $basketStatus)->with('sender', 'recipient', 'assignments.employees', 'assignments.departments',
-            'assignments.groups', 'attachments', 'document', 'mailNature', 'creator', 'editor');
+            'assignments.groups', 'attachments', 'document', 'mailNature', 'creator', 'editor')->orderBy('id', 'desc');
 
         $items = collect();
 
@@ -756,7 +756,7 @@ class BasketRepository implements BasketRepositoryInterface
         $baseQuery = MailItem::query()
             ->with('sender', 'recipient', 'assignments.employees', 'assignments.departments',
                 'assignments.groups', 'attachments', 'document', 'mailNature', 'creator', 'editor')
-            ->whereIn('id', $ids);
+            ->whereIn('id', $ids)->orderBy('id', 'desc');
 
         $query = $this->applyDynamicSearch($baseQuery, $request, $searchableColumns);
 
@@ -796,7 +796,7 @@ class BasketRepository implements BasketRepositoryInterface
 
         // Base : tous les courriers envoyés
         $mailItems = MailItem::query()->where('status', $basketStatus)->with('sender', 'recipient', 'assignments.employees', 'assignments.departments',
-            'assignments.groups', 'attachments', 'document', 'mailNature', 'creator', 'editor')->orderByDesc('created_at');
+            'assignments.groups', 'attachments', 'document', 'mailNature', 'creator', 'editor')->orderBy('id', 'desc');
 
         $items = collect();
 
@@ -881,7 +881,7 @@ class BasketRepository implements BasketRepositoryInterface
         //view_all_finalised_mailitems
         $canSeeAllFinalised = $user->hasPermissionTo('view_all_finalised_mailitems');
         if ($canSeeAllFinalised) {
-            $mailItems = MailItem::query()->where('status', 'finalised')->with('sender', 'recipient', 'creator', 'editor')->orderByDesc('created_at')->get();
+            $mailItems = MailItem::query()->where('status', 'finalised')->with('sender', 'recipient', 'creator', 'editor')->orderBy('id', 'desc')->get();
             return MailItemResource::collection($mailItems);
         }
 
@@ -903,7 +903,7 @@ class BasketRepository implements BasketRepositoryInterface
 
         // Base : tous les courriers envoyés
         $mailItems = MailItem::query()->where('status', $basketStatus)->with('sender', 'recipient', 'assignments.employees', 'assignments.departments',
-            'assignments.groups', 'attachments', 'document', 'mailNature', 'creator', 'editor')->orderByDesc('created_at');
+            'assignments.groups', 'attachments', 'document', 'mailNature', 'creator', 'editor')->orderBy('id', 'desc');
 
         $items = collect();
 
@@ -962,7 +962,7 @@ class BasketRepository implements BasketRepositoryInterface
         $baseQuery = MailItem::query()
             ->with('sender', 'recipient', 'assignments.employees', 'assignments.departments',
                 'assignments.groups', 'attachments', 'document', 'mailNature', 'creator', 'editor')
-            ->whereIn('id', $ids);
+            ->whereIn('id', $ids)->orderBy('id', 'desc');
 
         $query = $this->applyDynamicSearch($baseQuery, $request, $searchableColumns);
 
@@ -984,7 +984,7 @@ class BasketRepository implements BasketRepositoryInterface
 
         // Récupérer les courriers
         $mailItems = MailItem::where('status', $basketStatus)->with('sender', 'recipient', 'assignments.employees', 'assignments.departments',
-            'assignments.groups', 'attachments', 'document', 'mailNature', 'creator', 'editor')->orderByDesc('created_at')->get();
+            'assignments.groups', 'attachments', 'document', 'mailNature', 'creator', 'editor')->orderBy('id', 'desc')->get();
 
         // $searchableColumns = [
         //     'subject',
@@ -1027,7 +1027,7 @@ class BasketRepository implements BasketRepositoryInterface
         $user     = auth()->user();
         $canSeeAllInProgress = $user->hasPermissionTo('view_all_in_progress_mailitems');
         if ($canSeeAllInProgress) {
-            $mailItems = MailItem::query()->where('status', 'in_progress')->with('sender', 'recipient', 'creator', 'editor')->orderByDesc('created_at')->get();
+            $mailItems = MailItem::query()->where('status', 'in_progress')->with('sender', 'recipient', 'creator', 'editor')->orderBy('id', 'desc')->get();
             return MailItemResource::collection($mailItems);
         }
 
@@ -1039,7 +1039,7 @@ class BasketRepository implements BasketRepositoryInterface
         $isOnlyInDept  = $departmentId && getEmployeesCountOfDepartment($departmentId) === 1;
 
         // Tous les courriers en cours de traitement
-        $mailItems = MailItem::query()->where('status', 'in_progress')->with('sender', 'recipient', 'creator', 'editor')->orderByDesc('created_at');
+        $mailItems = MailItem::query()->where('status', 'in_progress')->with('sender', 'recipient', 'creator', 'editor')->orderBy('id', 'desc');
 
         $itemsByEmployee    = collect();
         $itemsByDepartment  = collect();
@@ -1123,7 +1123,7 @@ class BasketRepository implements BasketRepositoryInterface
         $basketStatus = $basketCode;
         // Récupérer les courriers
         $mailItems = MailItem::where('status', $basketStatus)->where('created_by', $user->id)->with('sender', 'recipient', 'assignments.employees', 'assignments.departments',
-            'assignments.groups', 'attachments', 'document', 'mailNature', 'creator', 'editor')->orderByDesc('created_at')->get();
+            'assignments.groups', 'attachments', 'document', 'mailNature', 'creator', 'editor')->orderBy('id', 'desc')->get();
 
         // $searchableColumns = [
         //     'subject',
