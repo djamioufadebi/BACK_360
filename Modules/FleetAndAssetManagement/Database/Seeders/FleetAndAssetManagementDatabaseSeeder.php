@@ -4,6 +4,7 @@ namespace Modules\FleetAndAssetManagement\Database\Seeders;
 
 use Illuminate\Database\Seeder;
 use Illuminate\Database\Eloquent\Model;
+use Modules\FleetAndAssetManagement\Database\Seeders\PropertiesCategorySeederTableSeeder;
 
 class FleetAndAssetManagementDatabaseSeeder extends Seeder
 {
@@ -16,6 +17,8 @@ class FleetAndAssetManagementDatabaseSeeder extends Seeder
     {
         Model::unguard();
 
-        // $this->call("OthersTableSeeder");
+        $this->call([
+            PropertiesCategorySeederTableSeeder::class,
+        ]);
     }
 }

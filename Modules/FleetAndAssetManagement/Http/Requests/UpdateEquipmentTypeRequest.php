@@ -2,14 +2,23 @@
 
 namespace Modules\FleetAndAssetManagement\Http\Requests;
 
-use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
+use Illuminate\Foundation\Http\FormRequest;
+use Modules\FleetAndAssetManagement\Entities\PropertiesCategory;
 
 class UpdateEquipmentTypeRequest extends FormRequest
 {
     public function authorize(): bool
     {
         return true;
+    }
+
+    public function prepareForValidation(): void
+    {
+        if ($this->filled('properties_category_uuid')) {
+            $type = PropertiesCategory::where('uuid', $this->input('properties_category_uuid'))->first();
+            $this->merge(['properties_category_id' => $type?->id]);
+        }
     }
 
     public function rules(): array
@@ -27,6 +36,7 @@ class UpdateEquipmentTypeRequest extends FormRequest
             'description' => 'nullable|string|max:255',
             'characteristic' => 'nullable',
             'is_active' => 'nullable|boolean',
+            'properties_category_id' => 'required|exists:properties_categories,id',
         ];
     }
 
@@ -37,6 +47,8 @@ class UpdateEquipmentTypeRequest extends FormRequest
             'name.unique' => 'Ce nom est deja utilisé.',
             'description.max' => 'La description ne peut pas contenir plus de 255 caractères.',
             'characteristic.max' => 'Les caractéristiques ne peuvent pas contenir plus de 255 caractères.',
+            'properties_category_id.required' => 'La catégorie est obligatoire.',
+            'properties_category_id.exists' => 'La catégorie n\'existe pas.',
         ];
     }
 }

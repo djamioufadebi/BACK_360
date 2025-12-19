@@ -2,8 +2,11 @@
 
 namespace App\Helpers;
 
+use Carbon\Carbon;
 use Illuminate\Support\Facades\DB;
+use Modules\FleetAndAssetManagement\Entities\Equipment;
 use Modules\ProductManagement\Entities\StockExitRequest;
+use Modules\FleetAndAssetManagement\Entities\PropertiesCategory;
 
 if (! function_exists('generate_document_notation')) {
 

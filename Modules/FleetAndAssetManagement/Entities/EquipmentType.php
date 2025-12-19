@@ -8,6 +8,7 @@ use App\Traits\TrackUser;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Modules\FleetAndAssetManagement\Entities\Equipment;
+use Modules\FleetAndAssetManagement\Entities\PropertiesCategory;
 
 class EquipmentType extends Model
 {
@@ -16,6 +17,7 @@ class EquipmentType extends Model
     protected $fillable = [
         'name',
         'description',
+        'properties_category_id',
         'characteristic',
         'is_active',
         'created_by',
@@ -48,5 +50,10 @@ class EquipmentType extends Model
     public function equipments()
     { 
         return $this->hasMany(Equipment::class,'equipment_type_id'); 
+    }
+
+    public function propertiesCategory()
+    {
+        return $this->belongsTo(PropertiesCategory::class);
     }
 }

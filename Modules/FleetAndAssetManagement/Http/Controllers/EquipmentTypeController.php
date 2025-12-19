@@ -52,6 +52,7 @@ class EquipmentTypeController extends Controller
     * @bodyParam name string required Le nom du type d'équipement.
     * @bodyParam description string nullable La description du type d'équipement.
     * @bodyParam characteristic json|array nullable Les caractéristiques du type d'équipement.
+    * @bodyParam properties_category_uuid string nullable L'UUID de la catégorie de l'équipement.
     * @bodyParam is_active boolean nullable L'état actif du type d'équipement.
     */
    public function store(StoreEquipmentTypeRequest $request)
@@ -70,6 +71,7 @@ class EquipmentTypeController extends Controller
     * @bodyParam name string required Le nom du type d'équipement.
     * @bodyParam description string nullable La description du type d'équipement.
     * @bodyParam characteristic json|array nullable Les caractéristiques du type d'équipement.
+    * @bodyParam properties_category_uuid string nullable L'UUID de la catégorie de l'équipement.
     * @bodyParam is_active boolean nullable L'état actif du type d'équipement.
     */
    public function update(UpdateEquipmentTypeRequest $request, EquipmentType $equipment_type)

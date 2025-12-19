@@ -64,22 +64,40 @@ class PropertiesCategorySeederTableSeeder extends Seeder
                 // BIENS DURABLES
                 [
                     'name' => 'Matériel de bureau',
-                    'code' => 'MATERIEL_BUREAU',
+                    'code' => 'MAB',
                     'parent' => 'BIENS_DURABLES',
                 ],
                 [
                     'name' => 'Matériel informatique',
-                    'code' => 'MATERIEL_INFORMATIQUE',
-                    'parent' => 'BIENS_DURABLES',
-                ],
-                [
-                    'name' => 'Matériel bureautique',
-                    'code' => 'MATERIEL_BUREAUTIQUE',
+                    'code' => 'MAI',
                     'parent' => 'BIENS_DURABLES',
                 ],
                 [
                     'name' => 'Mobilier de bureau',
-                    'code' => 'MOBILIER_BUREAU',
+                    'code' => 'MOB',
+                    'parent' => 'BIENS_DURABLES',
+                ],
+
+                //aménagement de bureau (AMAG), logiciel (LOG), matériels et outillages (MAO) et terrain (TER)
+                [
+                    'name' => 'Logiciel',
+                    'code' => 'LOG',
+                    'parent' => 'BIENS_DURABLES',
+                ],
+                [
+                    'name' => 'Aménagement de bureau',
+                    'code' => 'AMAG',
+                    'parent' => 'BIENS_DURABLES',
+                ],
+                //matériels et outillages
+                [
+                    'name' => 'Matériels et outillages',
+                    'code' => 'MAO',
+                    'parent' => 'BIENS_DURABLES',
+                ],
+                [
+                    'name' => 'Terrain',
+                    'code' => 'TER',
                     'parent' => 'BIENS_DURABLES',
                 ],
 
@@ -101,12 +119,12 @@ class PropertiesCategorySeederTableSeeder extends Seeder
                 ],
                 [
                     'name' => 'Matériel de transport',
-                    'code' => 'MATERIEL_TRANSPORT',
+                    'code' => 'MATR',
                     'parent' => 'FOURNITURES_CONSOMMABLES',
                 ],
                 [
                     'name' => 'Matériel audiovisuel',
-                    'code' => 'MATERIEL_AUDIOVISUEL',
+                    'code' => 'MAAV',
                     'parent' => 'FOURNITURES_CONSOMMABLES',
                 ],
             ];

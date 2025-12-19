@@ -9,6 +9,7 @@ use Modules\FileManagement\Transformers\DocumentResource;
 use Modules\FleetAndAssetManagement\Enums\EquipmentStatus;
 use Modules\FleetAndAssetManagement\Transformers\SiteResource;
 use Modules\HRManagement\Transformers\Employee\EmployeeResource;
+use Modules\HRManagement\Transformers\Department\DepartmentResource;
 use Modules\FleetAndAssetManagement\Transformers\EquipmentMovementResource;
 
 class EquipmentResource extends JsonResource
@@ -23,6 +24,7 @@ class EquipmentResource extends JsonResource
     {
         return [
             'uuid' => $this->uuid,
+            'code' => $this->code,
             'name' => $this->name,
             'brand' => $this->brand,
             'model' => $this->model,
@@ -45,6 +47,7 @@ class EquipmentResource extends JsonResource
             'current_site' => new SiteResource($this->whenLoaded('site')),
             
             'driver' => new EmployeeResource($this->whenLoaded('driver')),
+            'department' => new DepartmentResource($this->whenLoaded('department')),
 
             'current_holder' => $this->whenLoaded('currentHolder', function () {
                 return [

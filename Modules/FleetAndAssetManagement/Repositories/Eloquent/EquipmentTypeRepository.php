@@ -16,7 +16,7 @@ class EquipmentTypeRepository implements EquipmentTypeRepositoryInterface
 
    public function all(Request $request): AnonymousResourceCollection
     {
-        $query = EquipmentType::with(['equipments','creator','editor']);
+        $query = EquipmentType::with(['equipments','creator','editor', 'propertiesCategory']);
 
         $searchable = ['name', 'description','characteristic','is_active'];
 
@@ -31,8 +31,8 @@ class EquipmentTypeRepository implements EquipmentTypeRepositoryInterface
 
     public function findById(int $id): ?EquipmentType
     {
-        $equipmentType = EquipmentType::with(['equipments','creator','editor'])->find($id);
-        if(!$equipmentType){
+            $equipmentType = EquipmentType::with(['equipments','creator','editor', 'propertiesCategory'])->find($id);
+            if(!$equipmentType){
             throw new ModelNotFoundException('Type d\'équipement non trouvé');
         }
         return $equipmentType;
@@ -40,7 +40,7 @@ class EquipmentTypeRepository implements EquipmentTypeRepositoryInterface
 
     public function findByUuid(string $uuid): ?EquipmentType
     {
-        $equipmentType = EquipmentType::with(['equipments','creator','editor'])->where('uuid',$uuid)->first();
+        $equipmentType = EquipmentType::with(['equipments','creator','editor', 'propertiesCategory'])->where('uuid',$uuid)->first();
         if(!$equipmentType){
             throw new ModelNotFoundException('Type d\'équipement non trouvé');
         }

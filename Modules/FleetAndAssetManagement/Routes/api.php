@@ -13,6 +13,7 @@ use Modules\FleetAndAssetManagement\Http\Controllers\MaintenanceJobController;
 use Modules\FleetAndAssetManagement\Http\Controllers\MaintenancePlanController;
 use Modules\FleetAndAssetManagement\Http\Controllers\EquipmentDocumentController;
 use Modules\FleetAndAssetManagement\Http\Controllers\EquipmentMovementController;
+use Modules\FleetAndAssetManagement\Http\Controllers\PropertiesCategoryController;
 use Modules\FleetAndAssetManagement\Http\Controllers\EquipmentAssignmentController;
 use Modules\FleetAndAssetManagement\Http\Controllers\MaintenanceJobSparePartController;
 
@@ -30,6 +31,7 @@ use Modules\FleetAndAssetManagement\Http\Controllers\MaintenanceJobSparePartCont
 Route::prefix('v1')->middleware('auth:api')->group(function () {
     //sites
     Route::apiResource('sites', SiteController::class); 
+    Route::apiResource('properties-categories', PropertiesCategoryController::class); 
     //les équipements
     Route::apiResource('equipments', EquipmentController::class); 
     //les types d'équipements

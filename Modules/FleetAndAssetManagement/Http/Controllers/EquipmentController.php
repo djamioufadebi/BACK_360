@@ -74,6 +74,7 @@ class EquipmentController extends Controller
     * @bodyParam location_uuid string nullable Le UUID de la localisation.
     * @bodyParam current_holder_uuid string nullable Le UUID du détenteur actuel.
     * @bodyParam driver_uuid string nullable Le UUID du conducteur.
+    * @bodyParam department_uuid string nullable Le UUID du service/direction.
     * @bodyParam name string required Le nom de l'équipement.
     * @bodyParam brand string nullable La marque de l'équipement.
     * @bodyParam model string nullable Le modèle de l'équipement.
@@ -119,6 +120,7 @@ class EquipmentController extends Controller
     * @bodyParam location_uuid string nullable Le UUID de la localisation.
     * @bodyParam current_holder_uuid string nullable Le UUID du détenteur actuel.
     * @bodyParam driver_uuid string nullable Le UUID du conducteur.
+    * @bodyParam department_uuid string nullable Le UUID du service/direction.
     * @bodyParam name string required Le nom de l'équipement.
     * @bodyParam brand string nullable La marque de l'équipement.
     * @bodyParam model string nullable Le modèle de l'équipement.

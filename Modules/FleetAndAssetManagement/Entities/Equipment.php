@@ -9,6 +9,7 @@ use Illuminate\Database\Eloquent\Model;
 use Mpociot\Reflection\DocBlock\Location;
 use Modules\HRManagement\Entities\Employee;
 use Modules\FileManagement\Entities\Document;
+use Modules\HRManagement\Entities\Department;
 use Modules\FleetAndAssetManagement\Entities\Site;
 use Illuminate\Database\Eloquent\Relations\MorphMany;
 use Modules\FleetAndAssetManagement\Entities\Anomaly;
@@ -24,9 +25,11 @@ class Equipment extends Model
     protected $table = 'equipments';
 
     protected $fillable = [
+        'code',
         'equipment_type_id',
         'current_site_id',
         'current_holder_id',
+        'department_id',
         'driver_id',
         'name',
         'brand',
@@ -86,6 +89,11 @@ class Equipment extends Model
     public function driver()
     { 
         return $this->belongsTo(Employee::class,'driver_id');
+    }
+
+    public function department()
+    { 
+        return $this->belongsTo(Department::class,'department_id');
     }
 
     public function assignments()

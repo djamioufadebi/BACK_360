@@ -5,6 +5,7 @@ namespace Modules\FleetAndAssetManagement\Transformers;
 use Illuminate\Http\Resources\Json\JsonResource;
 use Modules\FleetAndAssetManagement\Enums\EquipmentStatus;
 use Modules\FleetAndAssetManagement\Transformers\SiteResource;
+use Modules\HRManagement\Transformers\Department\DepartmentResource;
 
 class EquipmentListResource extends JsonResource
 {
@@ -18,6 +19,7 @@ class EquipmentListResource extends JsonResource
     {
         return [
             'uuid' => $this->uuid,
+            'code' => $this->code,
             'name' => $this->name,
             'brand' => $this->brand,
             'model' => $this->model,
@@ -25,6 +27,7 @@ class EquipmentListResource extends JsonResource
             'characteristic' => $this->characteristic,
             'status' => $this->status,
             'status_label' => EquipmentStatus::getLabel($this->status),
+            'department' => new DepartmentResource($this->whenLoaded('department')),
             'is_active' => $this->is_active,
             //aficher juste le uuid et le nom du site
             'current_site' => new SiteResource($this->whenLoaded('site')),

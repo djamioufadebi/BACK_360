@@ -1,16 +1,19 @@
 <?php
 
 use Illuminate\Support\Str;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Config;
 use Modules\HRManagement\Entities\Employee;
 use Modules\MailManagement\Entities\MailItem;
 use Modules\InvoiceManagement\Entities\CashBox;
-use Illuminate\Contracts\Database\Eloquent\Builder;
 
+use Illuminate\Contracts\Database\Eloquent\Builder;
 use function App\Helpers\generate_document_notation;
+use Modules\FleetAndAssetManagement\Entities\Equipment;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
+use Modules\FleetAndAssetManagement\Entities\PropertiesCategory;
 
 // Gération d'une chaine de carctères aléatoire de 10 carctères
 if (! function_exists('generateRandomString')) {
@@ -160,6 +163,77 @@ if (!function_exists('getNextModelIDForCashBox')) {
                                   ->lockForUpdate()
                                   ->first();
             return ($lastCashBox ? $lastCashBox->id : 0) + 1;
+        });
+    }
+}
+
+// Génère un code pour un bien immobilisé
+if (! function_exists('generateAssetReference')) {
+    /**
+     * Génère automatiquement le code unique d'un équipement (bien immobilisé)
+     * Format : CODE_CATÉGORIE/NUMÉRO/CODE_DIRECTION/MOIS-ANNÉE
+     * Exemple : MAB/001/DPR/06-25
+     *
+     * Utilise le modèle Equipment pour la recherche du dernier code
+     * et properties_categories pour le préfixe (code court).
+     *
+     * @param  int                                           $categoryId        ID de la properties_category
+     * @param  string                                        $directionCode     Code direction (ex: DPR)
+     * @param  \Carbon\Carbon|null                           $acquisitionDate   Date d'acquisition
+     * @param  \Modules\FleetAndAssetManagement\Entities\Equipment|null  $equipment Instance existante (optionnel, pour observer)
+     * @return string
+     *
+     * @throws \InvalidArgumentException
+     */
+    function generateAssetReference(
+        int $categoryId,
+        string $directionCode,
+        ?Carbon $acquisitionDate = null,
+        ?Equipment $equipment = null
+    ): string {
+        $directionCode = strtoupper(trim($directionCode));
+        $acquisitionDate = $acquisitionDate ?? now();
+
+        if (empty($directionCode)) {
+            throw new \InvalidArgumentException('Le code direction/service est obligatoire');
+        }
+
+        // Récupération du code court de la catégorie
+        $category = PropertiesCategory::where('id', $categoryId)
+            ->where('is_active', true)
+            ->value('code');
+
+        if (!$category) {
+            throw new \InvalidArgumentException("Catégorie invalide, inactive ou sans code : ID {$categoryId}");
+        }
+
+        $typeCode = strtoupper($category);
+        $monthYear = $acquisitionDate->format('m-y'); // 06-25
+
+        $pattern = "{$typeCode}/%/{$directionCode}/{$monthYear}";
+
+        return DB::transaction(function () use ($pattern, $typeCode, $directionCode, $monthYear, $equipment) {
+            // Utilisation du modèle Equipment avec lockForUpdate
+            $query = Equipment::where('reference', 'LIKE', $pattern)
+                ->lockForUpdate()
+                ->orderByDesc('reference');
+
+            // Si on a une instance (ex: dans un observer updating), on exclut l'équipement courant
+            if ($equipment && $equipment->exists) {
+                $query->where('id', '!=', $equipment->id);
+            }
+
+            $last = $query->first(['reference']);
+
+            $nextNumber = 1;
+
+            if ($last && preg_match('/\/(\d+)\//', $last->reference, $matches)) {
+                $nextNumber = (int) $matches[1] + 1;
+            }
+
+            $formattedNumber = str_pad($nextNumber, 3, '0', STR_PAD_LEFT);
+
+            return "{$typeCode}/{$formattedNumber}/{$directionCode}/{$monthYear}";
         });
     }
 }

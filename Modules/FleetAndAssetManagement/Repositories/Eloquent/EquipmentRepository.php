@@ -65,7 +65,8 @@ class EquipmentRepository implements EquipmentRepositoryInterface
             'driver',
             'logbookEntries',
             'anomalies',
-            'maintenanceJobs'
+            'maintenanceJobs',
+            'department'
         ]);
 
         $query = $this->applyRoleBasedVisibility($query, $user);
@@ -97,6 +98,7 @@ class EquipmentRepository implements EquipmentRepositoryInterface
             'logbookEntries',
             'anomalies',
             'currentHolder',
+            'department',
             'maintenanceJobs',
             'maintenancePlans',
             'creator',
@@ -121,6 +123,7 @@ class EquipmentRepository implements EquipmentRepositoryInterface
             'logbookEntries',
             'anomalies',
             'currentHolder',
+            'department',
             'maintenanceJobs',
             'maintenancePlans',
             'creator',

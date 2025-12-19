@@ -4,6 +4,7 @@ namespace Modules\FleetAndAssetManagement\Http\Requests;
 
 use Illuminate\Foundation\Http\FormRequest;
 use Modules\HRManagement\Entities\Employee;
+use Modules\HRManagement\Entities\Department;
 use Modules\FleetAndAssetManagement\Entities\Site;
 use Modules\FleetAndAssetManagement\Entities\EquipmentType;
 
@@ -35,6 +36,11 @@ class StoreEquipmentRequest extends FormRequest
             $driver = Employee::where('uuid', $this->input('driver_uuid'))->first();
             $this->merge(['driver_id' => $driver?->id]);
         }
+
+        if ($this->filled('department_uuid')) {
+            $department = Department::where('uuid', $this->input('department_uuid'))->first();
+            $this->merge(['department_id' => $department?->id]);
+        }
     }
     public function rules(): array
     {
@@ -43,6 +49,7 @@ class StoreEquipmentRequest extends FormRequest
             'current_site_id' => 'required|exists:sites,id',
             'current_holder_id' => 'nullable|exists:employees,id',
             'driver_id' => 'nullable|exists:employees,id',
+            'department_id' => 'nullable|exists:departments,id',
             'name' => 'required|unique:equipments,name|max:255',
             'brand' => 'nullable',
             'model' => 'nullable',
@@ -59,6 +66,7 @@ class StoreEquipmentRequest extends FormRequest
         return [
             'equipment_type_id.required' => 'Le type d’équipement est obligatoire.',
             'current_site_id.required' => 'Le site actuel de l’équipement est obligatoire.',
+            'department_id.required' => 'Le service est obligatoire.',
             'name.required' => 'Le nom est obligatoire.',
             'name.unique' => 'Un équipement avec ce nom existe déjà.',
             'serial_number.unique' => 'Un équipement avec ce numéro de série existe déjà.',
