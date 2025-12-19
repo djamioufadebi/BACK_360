@@ -316,11 +316,8 @@ class BasketRepository implements BasketRepositoryInterface
     // Arrivé indexé
     public function getMailItemsByIncomingIndexed(Basket $basket, Request $request): AnonymousResourceCollection
     {
-        $employeeId = getConnectedEmployeeId();
 
-        $basketCode = $basket->code;
-
-        $basketStatus = $basketCode;
+        $basketStatus = "indexed";
 
         $basketMailType = 'incoming';
 
@@ -356,7 +353,7 @@ class BasketRepository implements BasketRepositoryInterface
 
         // retourner les courriers et le count
 
-        return MailItemResource::collection($mailItems);
+        return $mailItems;
 
     }
 
@@ -370,9 +367,7 @@ class BasketRepository implements BasketRepositoryInterface
     public function getMailItemsByOutgoingIndexed(Basket $basket, Request $request): AnonymousResourceCollection
     {
 
-        $basketCode = $basket->code;
-
-        $basketStatus = $basketCode;
+       $basketStatus = "indexed";
 
         $basketMailType = 'outgoing';
 
