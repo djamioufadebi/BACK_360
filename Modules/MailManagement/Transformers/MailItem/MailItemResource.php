@@ -30,9 +30,9 @@ class MailItemResource extends JsonResource
     {
 
         $user = auth()->user();
-        $can_treat = $this->canBeTreatedBy($user);
-        $can_return = $this->canReturnForCorrection($user);
-        $can_close = $this->canBeClosedBy($user);
+        // $can_treat = $this->canBeTreatedBy($user);
+        // $can_return = $this->canReturnForCorrection($user);
+        // $can_close = $this->canBeClosedBy($user);
 
         $metricsSrv = app(MailProcessingMetricsService::class);
         $metrics = $metricsSrv->compute($this->resource, $this->whenLoaded('historyLogs') ? $this->historyLogs : null);
@@ -76,9 +76,9 @@ class MailItemResource extends JsonResource
             'in_response_to_uuid' => $this->in_response_to_uuid,
             'content' => $this->content,
             'decision' => $this->decision,
-            'can_treat' => $can_treat,
-            'can_return' => $can_return,
-            'can_close' => $can_close,
+            // 'can_treat' => $can_treat,
+                // 'can_return' => $can_return,
+                // 'can_close' => $can_close,
             'is_archived' => $this->is_archived,
             'is_submitted' => $this->is_submitted,
             'submission_deadline' => $this->submission_deadline,
