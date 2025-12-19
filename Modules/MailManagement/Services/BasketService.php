@@ -515,6 +515,12 @@ class BasketService
         return $mails;
     }
 
+    public function getInProgress(Basket $basket, Request $request): AnonymousResourceCollection
+    {
+        $mails = $this->basketRepository->getInProgress($basket, $request);
+        return $mails;
+    }
+
     //getCompleted
     public function getCompleted(Basket $basket, Request $request) :AnonymousResourceCollection
     {

@@ -999,6 +999,97 @@ class BasketRepository implements BasketRepositoryInterface
 
     }
 
+    public function getInProgress(Basket $basket, Request $request): AnonymousResourceCollection
+    {
+        return $this->getMailItemsByInProgress($basket, $request);
+    }
+
+    public function getMailItemsByInProgress(Basket $basket, Request $request): AnonymousResourceCollection
+    {
+        $employee = getConnectedEmployee();
+        $user     = auth()->user();
+
+
+        $employeeId     = $employee->id;
+        $departmentId   = $employee->department_id;
+        $employeeGroups = $employee->groups ?? collect();
+
+        $isResponsible = $employee->is_responsible ?? false;
+        $isOnlyInDept  = $departmentId && getEmployeesCountOfDepartment($departmentId) === 1;
+
+        // Tous les courriers en cours de traitement
+        $mailItems = MailItem::query()->where('status', 'in_progress')->with('sender', 'recipient', 'creator', 'editor');
+
+        $itemsByEmployee    = collect();
+        $itemsByDepartment  = collect();
+        $itemsByGroup       = collect();
+
+        // 1. Affectation directe à l'employé + il a déjà traité
+        if ($employeeId) {
+            $assignmentIds = Assignable::where('assignable_type', Employee::class)
+                ->where('assignable_id', $employeeId)
+                ->pluck('mail_assignment_id');
+
+            if ($assignmentIds->isNotEmpty()) {
+                $itemsByEmployee = $mailItems->clone()
+                    ->whereHas('assignments', function($query) use ($assignmentIds) {
+                        $query->whereIn('id', $assignmentIds);
+                    })
+                    ->whereHas('treatments', function($query) use ($user) {
+                        $query->where('created_by', $user->id);
+                    })
+                    ->get();
+            }
+        }
+
+        // 2. Affectation au département (responsable ou seul employé) + il a déjà traité
+        if ($departmentId && ($isResponsible || $isOnlyInDept)) {
+            $assignmentIds = Assignable::where('assignable_type', Department::class)
+                ->where('assignable_id', $departmentId)
+                ->pluck('mail_assignment_id');
+
+            if ($assignmentIds->isNotEmpty()) {
+                $itemsByDepartment = $mailItems->clone()
+                    ->whereHas('assignments', function($query) use ($assignmentIds) {
+                        $query->whereIn('id', $assignmentIds);
+                    })
+                    ->whereHas('treatments', function($query) use ($user) {
+                        $query->where('created_by', $user->id);
+                    })
+                    ->get();
+            }
+        }
+
+        // 3. Affectation via un groupe dont il fait partie + il a déjà traité
+        if ($employeeGroups->isNotEmpty()) {
+            $groupIds = $employeeGroups->pluck('id');
+
+            $assignmentIds = Assignable::where('assignable_type', Group::class)
+                ->whereIn('assignable_id', $groupIds)
+                ->pluck('mail_assignment_id');
+
+            if ($assignmentIds->isNotEmpty()) {
+                $itemsByGroup = $mailItems->clone()
+                    ->whereHas('assignments', function($query) use ($assignmentIds) {
+                        $query->whereIn('id', $assignmentIds);
+                    })
+                    ->whereHas('treatments', function($query) use ($user) {
+                        $query->where('created_by', $user->id);
+                    })
+                    ->get();
+            }
+        }
+
+        // Fusion et suppression des doublons
+        $allItems = $itemsByEmployee
+            ->merge($itemsByDepartment)
+            ->merge($itemsByGroup)
+            ->unique('id');
+
+        return MailItemResource::collection($allItems);
+    }
+
+
     public function getDraft(Basket $basket, Request $request)
     {
         return $this->getMailItemsByDraft($basket, $request);

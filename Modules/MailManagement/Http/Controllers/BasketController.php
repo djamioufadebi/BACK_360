@@ -153,6 +153,12 @@ class BasketController extends Controller
         $mails = $this->basket_service->getSubmitted($basket, $request);
         return successResponse('Courriers soumis', MailItemResource::collection($mails));
     }
+
+    public function inProgress(Basket $basket, Request $request)
+    {
+        $mails = $this->basket_service->getInProgress($basket, $request);
+        return successResponse('Courriers en cours', MailItemResource::collection($mails));
+    }
     
     public function completed(Basket $basket, Request $request)
     {
