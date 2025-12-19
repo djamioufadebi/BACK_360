@@ -1005,6 +1005,10 @@ class BasketRepository implements BasketRepositoryInterface
         $employee = getConnectedEmployee();
         $user     = auth()->user();
         $canSeeAllInProgress = $user->hasPermissionTo('view_all_in_progress_mailitems');
+        if ($canSeeAllInProgress) {
+            $mailItems = MailItem::query()->where('status', 'in_progress')->with('sender', 'recipient', 'creator', 'editor')->get();
+            return MailItemResource::collection($mailItems);
+        }
 
         $employeeId     = $employee->id;
         $departmentId   = $employee->department_id;
@@ -1081,12 +1085,6 @@ class BasketRepository implements BasketRepositoryInterface
             ->merge($itemsByDepartment)
             ->merge($itemsByGroup)
             ->unique('id');
-        // 3. Si permission spéciale ou superviseur : TOUT voir
- 
-
-        if ($canSeeAllInProgress) {
-            $allItems = $mailItems->clone()->get();
-        }
 
         return MailItemResource::collection($allItems);
     }
