@@ -4,27 +4,28 @@ namespace Modules\MailManagement\Repositories\Eloquent;
 
 use App\Models\User;
 use App\Traits\DynamicQueryTrait;
+use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\DB;
+use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Cache;
-use Modules\HRManagement\Entities\Group;
-use Modules\HRManagement\Entities\Employee;
-use Modules\MailManagement\Entities\Basket;
+use Illuminate\Support\Facades\DB;
 use Modules\HRManagement\Entities\Department;
-use Modules\MailManagement\Entities\MailItem;
+use Modules\HRManagement\Entities\Employee;
+use Modules\HRManagement\Entities\Group;
 use Modules\MailManagement\Entities\Assignable;
+use Modules\MailManagement\Entities\Basket;
 use Modules\MailManagement\Entities\BasketFavorite;
-use Modules\MailManagement\Services\BasketQueryService;
-use Illuminate\Database\Eloquent\ModelNotFoundException;
-use Modules\MailManagement\Transformers\Basket\BasketResource;
-use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
-use Modules\MailManagement\Transformers\MailItem\MailItemResource;
+use Modules\MailManagement\Entities\MailItem;
 use Modules\MailManagement\Repositories\Contracts\BasketRepositoryInterface;
+use Modules\MailManagement\Services\BasketQueryService;
+use Modules\MailManagement\Transformers\Basket\BasketResource;
+use Modules\MailManagement\Transformers\MailItem\MailItemResource;
 
 class BasketRepository implements BasketRepositoryInterface
 {
     use DynamicQueryTrait;
+
     public function __construct(protected BasketQueryService $queryService) {}
 
     public function all(Request $request): AnonymousResourceCollection
@@ -306,16 +307,14 @@ class BasketRepository implements BasketRepositoryInterface
         return BasketResource::collection($baskets);
     }
 
-
-    //getIndexedIncoming
-    public function getIndexedIncoming(Basket $basket)
+    // getIndexedIncoming
+    public function getIndexedIncoming(Basket $basket, Request $request)
     {
-        return $this->getMailItemsByIncomingIndexed($basket);
+        return $this->getMailItemsByIncomingIndexed($basket, $request);
     }
 
-
-        // Arrivé indexé
-    public function getMailItemsByIncomingIndexed(Basket $basket): AnonymousResourceCollection
+    // Arrivé indexé
+    public function getMailItemsByIncomingIndexed(Basket $basket, Request $request): AnonymousResourceCollection
     {
         $employeeId = getConnectedEmployeeId();
 
@@ -326,8 +325,34 @@ class BasketRepository implements BasketRepositoryInterface
         $basketMailType = 'incoming';
 
         // Récupérer les courriers
-        $mailItems = MailItem::where('status', $basketStatus)->where('mail_type', $basketMailType)->with('assignments.employees','assignments.departments',
+        $mailItems = MailItem::where('status', $basketStatus)->where('mail_type', $basketMailType)->with('assignments.employees', 'assignments.departments',
             'assignments.groups', 'attachments', 'document', 'mailNature')->get();
+
+        // $searchableColumns = [
+        //     'subject',
+        //     'reference_code',
+        //     'mail_type',
+        //     'priority',
+        //     'confidentiality',
+        //     'sender_id',
+        //     'recipient_id',
+        //     'date_sent',
+        //     'date_received',
+        //     'content',
+        //     'created_by',
+        //     'updated_by',
+        //     'status',
+        //     'is_started',
+        //     'is_published',
+        //     'is_active',
+        //     'is_archived',
+        //     'archived_by',
+        //     'archived_at',
+        // ];
+
+        // $query = $this->applyDynamicSearch($mailItems, $request, $searchableColumns);
+
+        // $mails = $this->applyDynamicPagination($query, $request, $searchableColumns);
 
         // retourner les courriers et le count
 
@@ -335,16 +360,15 @@ class BasketRepository implements BasketRepositoryInterface
 
     }
 
-    //getIndexedOutgoing
-    public function getIndexedOutgoing(Basket $basket)
+    // getIndexedOutgoing
+    public function getIndexedOutgoing(Basket $basket, Request $request)
     {
-        return $this->getMailItemsByOutgoingIndexed($basket);
+        return $this->getMailItemsByOutgoingIndexed($basket, $request);
     }
-    
+
     // Départ indexé
-    public function getMailItemsByOutgoingIndexed(Basket $basket): AnonymousResourceCollection
+    public function getMailItemsByOutgoingIndexed(Basket $basket, Request $request): AnonymousResourceCollection
     {
-        $employeeId = getConnectedEmployeeId();
 
         $basketCode = $basket->code;
 
@@ -353,23 +377,48 @@ class BasketRepository implements BasketRepositoryInterface
         $basketMailType = 'outgoing';
 
         // Récupérer les courriers
-        $mailItems = MailItem::where('status', $basketStatus)->where('mail_type', $basketMailType)->with('assignments.employees','assignments.departments',
+        $mailItems = MailItem::where('status', $basketStatus)->where('mail_type', $basketMailType)->with('assignments.employees', 'assignments.departments',
             'assignments.groups', 'attachments', 'document', 'mailNature')->get();
 
-        return MailItemResource::collection($mailItems);
+        $searchableColumns = [
+            'subject',
+            'reference_code',
+            'mail_type',
+            'priority',
+            'confidentiality',
+            'sender_id',
+            'recipient_id',
+            'date_sent',
+            'date_received',
+            'content',
+            'created_by',
+            'updated_by',
+            'status',
+            'is_started',
+            'is_published',
+            'is_active',
+            'is_archived',
+            'archived_by',
+            'archived_at',
+        ];
+
+        $query = $this->applyDynamicSearch($mailItems, $request, $searchableColumns);
+
+        $mails = $this->applyDynamicPagination($query, $request, $searchableColumns);
+
+        return MailItemResource::collection($mails);
 
     }
-
 
     /**
      * recuperer les mail items assignés de la bannette en fonction de l'utilisateur : l'employé affecté au courrier
      */
-    public function getAssigned(Basket $basket)
+    public function getAssigned(Basket $basket, Request $request)
     {
-        return $this->getMailItemsByAssigned($basket);
+        return $this->getMailItemsByAssigned($basket, $request);
     }
 
-    public function getMailItemsByAssigned(Basket $basket): AnonymousResourceCollection
+    public function getMailItemsByAssigned(Basket $basket, Request $request): AnonymousResourceCollection
     {
         $basketCode = $basket->code;
 
@@ -378,7 +427,7 @@ class BasketRepository implements BasketRepositoryInterface
         $employee = getConnectedEmployee();
         $user = getConnectedUser();
 
-        if (!$employee || !$user) {
+        if (! $employee || ! $user) {
             return MailItemResource::collection(collect());
         }
 
@@ -390,7 +439,7 @@ class BasketRepository implements BasketRepositoryInterface
         $isOnlyEmployeeInDept = getEmployeesCountOfDepartment($departmentId) === 1;
 
         // On part d'un Builder propre
-        $query = MailItem::query()->where('status', $basketStatus)->with('assignments.employees','assignments.departments',
+        $query = MailItem::query()->where('status', $basketStatus)->with('assignments.employees', 'assignments.departments',
             'assignments.groups', 'attachments', 'document', 'mailNature');
 
         $items = collect();
@@ -439,33 +488,66 @@ class BasketRepository implements BasketRepositoryInterface
         // Suppression des doublons (un courrier peut être affecté à plusieurs niveaux)
         $uniqueItems = $items->unique('id');
 
-        return MailItemResource::collection($uniqueItems);
+        $searchableColumns = [
+            'subject',
+            'reference_code',
+            'mail_type',
+            'priority',
+            'confidentiality',
+            'sender_id',
+            'recipient_id',
+            'date_sent',
+            'date_received',
+            'content',
+            'created_by',
+            'updated_by',
+            'status',
+            'is_started',
+            'is_published',
+            'is_active',
+            'is_archived',
+            'archived_by',
+            'archived_at',
+        ];
+
+        // Construire un Builder à partir des IDs uniques pour respecter la signature attendue
+        $ids = $uniqueItems->pluck('id')->all();
+        $baseQuery = MailItem::query()
+            ->with('assignments.employees', 'assignments.departments',
+                'assignments.groups', 'attachments', 'document', 'mailNature')
+            ->whereIn('id', $ids);
+
+        $query = $this->applyDynamicSearch($baseQuery, $request, $searchableColumns);
+
+        $mails = $this->applyDynamicPagination($query, $request, $searchableColumns);
+
+        return MailItemResource::collection($mails);
     }
 
-    public function getCompleted(Basket $basket)
+    public function getCompleted(Basket $basket, Request $request)
     {
-        return $this->getMailItemsByCompleted($basket);
+        return $this->getMailItemsByCompleted($basket, $request);
     }
 
-        // Terminé
-    public function getMailItemsByCompleted(Basket $basket): AnonymousResourceCollection
+    // Terminé
+    public function getMailItemsByCompleted(Basket $basket, Request $request): AnonymousResourceCollection
     {
         $basketCode = $basket->code;
 
         $basketStatus = $basketCode;
 
         $employee = getConnectedEmployee();
-        $user     = auth()->user();
+        $user = auth()->user();
 
-        $employeeId     = $employee->id;
-        $departmentId   = $employee->department_id;
+        $employeeId = $employee->id;
+        $departmentId = $employee->department_id;
         $employeeGroups = $employee->groups ?? collect();
 
         $isResponsible = $employee->is_responsible ?? false;
-        $isOnlyInDept  = $departmentId && getEmployeesCountOfDepartment($departmentId) === 1;
+        $isOnlyInDept = $departmentId && getEmployeesCountOfDepartment($departmentId) === 1;
 
         // Base : courriers terminés
-        $mailItems = MailItem::query()->where('status', $basketStatus)->with('assignments.employees','assignments.departments',
+        $mailItems = MailItem::query()->where('status', $basketStatus)->with('assignments.employees', 'assignments.departments',
             'assignments.groups', 'attachments', 'document', 'mailNature');
 
         $items = collect();
@@ -473,7 +555,7 @@ class BasketRepository implements BasketRepositoryInterface
         // 1. Courriers que l'employé a personnellement traités
         $items = $items->merge(
             $mailItems->clone()
-                ->whereHas('treatments', function($q) use ($user) {
+                ->whereHas('treatments', function ($q) use ($user) {
                     $q->where('created_by', $user->id);
                 })
                 ->get()
@@ -488,7 +570,7 @@ class BasketRepository implements BasketRepositoryInterface
             if ($assignmentIds->isNotEmpty()) {
                 $items = $items->merge(
                     $mailItems->clone()
-                        ->whereHas('assignments', function($q) use ($assignmentIds) {
+                        ->whereHas('assignments', function ($q) use ($assignmentIds) {
                             $q->whereIn('id', $assignmentIds);
                         })
                         ->get()
@@ -505,7 +587,7 @@ class BasketRepository implements BasketRepositoryInterface
             if ($assignmentIds->isNotEmpty()) {
                 $items = $items->merge(
                     $mailItems->clone()
-                        ->whereHas('assignments', function($q) use ($assignmentIds) {
+                        ->whereHas('assignments', function ($q) use ($assignmentIds) {
                             $q->whereIn('id', $assignmentIds);
                         })
                         ->get()
@@ -524,7 +606,7 @@ class BasketRepository implements BasketRepositoryInterface
             if ($assignmentIds->isNotEmpty()) {
                 $items = $items->merge(
                     $mailItems->clone()
-                        ->whereHas('assignments', function($q) use ($assignmentIds) {
+                        ->whereHas('assignments', function ($q) use ($assignmentIds) {
                             $q->whereIn('id', $assignmentIds);
                         })
                         ->get()
@@ -539,16 +621,49 @@ class BasketRepository implements BasketRepositoryInterface
 
         $uniqueItems = $items->unique('id');
 
-        return MailItemResource::collection($uniqueItems);
+        $searchableColumns = [
+            'subject',
+            'reference_code',
+            'mail_type',
+            'priority',
+            'confidentiality',
+            'sender_id',
+            'recipient_id',
+            'date_sent',
+            'date_received',
+            'content',
+            'created_by',
+            'updated_by',
+            'status',
+            'is_started',
+            'is_published',
+            'is_active',
+            'is_archived',
+            'archived_by',
+            'archived_at',
+        ];
+
+        // Construire un Builder à partir des IDs uniques pour respecter la signature attendue
+        $ids = $uniqueItems->pluck('id')->all();
+        $baseQuery = MailItem::query()
+            ->with('assignments.employees', 'assignments.departments',
+                'assignments.groups', 'attachments', 'document', 'mailNature')
+            ->whereIn('id', $ids);
+
+        $query = $this->applyDynamicSearch($baseQuery, $request, $searchableColumns);
+
+        $mails = $this->applyDynamicPagination($query, $request, $searchableColumns);
+
+        return MailItemResource::collection($mails);
     }
 
-    public function getSent(Basket $basket)
+    public function getSent(Basket $basket, Request $request)
     {
-        return $this->getMailItemsBySent($basket);
+        return $this->getMailItemsBySent($basket, $request);
     }
 
-        // Envoyé
-    public function getMailItemsBySent(Basket $basket): AnonymousResourceCollection
+    // Envoyé
+    public function getMailItemsBySent(Basket $basket, Request $request): AnonymousResourceCollection
     {
         $basketCode = $basket->code;
 
@@ -558,23 +673,23 @@ class BasketRepository implements BasketRepositoryInterface
 
         $employee = getConnectedEmployee();
 
-        $employeeId     = $employee->id;
-        $departmentId   = $employee->department_id;
-        // Récupération de tous les départements fils 
+        $employeeId = $employee->id;
+        $departmentId = $employee->department_id;
+        // Récupération de tous les départements fils
         $departmentIds = $this->getDepartmentTreeIds($departmentId);
         // Récupération de tous les employés de ces départements
         $employeeIds = Employee::whereIn('department_id', $departmentIds)->pluck('id')->toArray();
 
-        //les user_ids de ces employees
+        // les user_ids de ces employees
         $userOfEmployeeOfDepartmentIds = User::whereIn('target_id', $employeeIds)->pluck('id')->toArray();
-        $isResponsible  = $employee->is_responsible ?? false;
-        $isOnlyInDept   = $departmentId && getEmployeesCountOfDepartment($departmentId) === 1;
+        $isResponsible = $employee->is_responsible ?? false;
+        $isOnlyInDept = $departmentId && getEmployeesCountOfDepartment($departmentId) === 1;
 
         $canSeeAllSent = $user->hasPermissionTo('view_all_sent_mailitems');
-        $isSupervisor  = $user->hasAnyRole(['president', 'interim-president', 'admin', 'super-admin']);
+        $isSupervisor = $user->hasAnyRole(['president', 'interim-president', 'admin', 'super-admin']);
 
         // Base : tous les courriers envoyés
-        $mailItems = MailItem::query()->where('status', $basketStatus)->with('assignments.employees','assignments.departments',
+        $mailItems = MailItem::query()->where('status', $basketStatus)->with('assignments.employees', 'assignments.departments',
             'assignments.groups', 'attachments', 'document', 'mailNature');
 
         $items = collect();
@@ -584,9 +699,9 @@ class BasketRepository implements BasketRepositoryInterface
             $mailItems->clone()
                 ->where(function ($q) use ($user) {
                     $q->where('created_by', $user->id)
-                    ->orWhereHas('treatments', function($t) use ($user) {
-                        $t->where('created_by', $user->id);
-                    });
+                        ->orWhereHas('treatments', function ($t) use ($user) {
+                            $t->where('created_by', $user->id);
+                        });
                 })
                 ->get()
         );
@@ -607,16 +722,48 @@ class BasketRepository implements BasketRepositoryInterface
 
         $uniqueItems = $items->unique('id');
 
-        return MailItemResource::collection($uniqueItems);
+        $searchableColumns = [
+            'subject',
+            'reference_code',
+            'mail_type',
+            'priority',
+            'confidentiality',
+            'sender_id',
+            'recipient_id',
+            'date_sent',
+            'date_received',
+            'content',
+            'created_by',
+            'updated_by',
+            'status',
+            'is_started',
+            'is_published',
+            'is_active',
+            'is_archived',
+            'archived_by',
+            'archived_at',
+        ];
+
+        // Construire un Builder à partir des IDs uniques pour respecter la signature attendue
+        $ids = $uniqueItems->pluck('id')->all();
+        $baseQuery = MailItem::query()
+            ->with('assignments.employees', 'assignments.departments',
+                'assignments.groups', 'attachments', 'document', 'mailNature')
+            ->whereIn('id', $ids);
+
+        $query = $this->applyDynamicSearch($baseQuery, $request, $searchableColumns);
+
+        $mails = $this->applyDynamicPagination($query, $request, $searchableColumns);
+
+        return MailItemResource::collection($mails);
     }
 
-
-    public function getReturned(Basket $basket) :AnonymousResourceCollection
+    public function getReturned(Basket $basket, Request $request): AnonymousResourceCollection
     {
-        return $this->getMailItemsByReturned($basket);
+        return $this->getMailItemsByReturned($basket, $request);
     }
 
-    public function getMailItemsByReturned(Basket $basket): AnonymousResourceCollection
+    public function getMailItemsByReturned(Basket $basket, Request $request): AnonymousResourceCollection
     {
         $basketCode = $basket->code;
 
@@ -626,23 +773,23 @@ class BasketRepository implements BasketRepositoryInterface
 
         $employee = getConnectedEmployee();
 
-        $employeeId     = $employee->id;
-        $departmentId   = $employee->department_id;
-        // Récupération de tous les départements fils 
+        $employeeId = $employee->id;
+        $departmentId = $employee->department_id;
+        // Récupération de tous les départements fils
         $departmentIds = $this->getDepartmentTreeIds($departmentId);
         // Récupération de tous les employés de ces départements
         $employeeIds = Employee::whereIn('department_id', $departmentIds)->pluck('id')->toArray();
 
-        //les user_ids de ces employees
+        // les user_ids de ces employees
         $userOfEmployeeOfDepartmentIds = User::whereIn('target_id', $employeeIds)->pluck('id')->toArray();
-        $isResponsible  = $employee->is_responsible ?? false;
-        $isOnlyInDept   = $departmentId && getEmployeesCountOfDepartment($departmentId) === 1;
+        $isResponsible = $employee->is_responsible ?? false;
+        $isOnlyInDept = $departmentId && getEmployeesCountOfDepartment($departmentId) === 1;
 
         $canSeeAllSent = $user->hasPermissionTo('view_all_sent_mailitems');
-        $isSupervisor  = $user->hasAnyRole(['president', 'interim-president', 'admin', 'super-admin']);
+        $isSupervisor = $user->hasAnyRole(['president', 'interim-president', 'admin', 'super-admin']);
 
         // Base : tous les courriers envoyés
-        $mailItems = MailItem::query()->where('status', $basketStatus)->with('assignments.employees','assignments.departments',
+        $mailItems = MailItem::query()->where('status', $basketStatus)->with('assignments.employees', 'assignments.departments',
             'assignments.groups', 'attachments', 'document', 'mailNature');
 
         $items = collect();
@@ -652,9 +799,9 @@ class BasketRepository implements BasketRepositoryInterface
             $mailItems->clone()
                 ->where(function ($q) use ($user) {
                     $q->where('created_by', $user->id)
-                    ->orWhereHas('treatments', function($t) use ($user) {
-                        $t->where('created_by', $user->id);
-                    });
+                        ->orWhereHas('treatments', function ($t) use ($user) {
+                            $t->where('created_by', $user->id);
+                        });
                 })
                 ->get()
         );
@@ -675,17 +822,49 @@ class BasketRepository implements BasketRepositoryInterface
 
         $uniqueItems = $items->unique('id');
 
-        return MailItemResource::collection($uniqueItems);
+        $searchableColumns = [
+            'subject',
+            'reference_code',
+            'mail_type',
+            'priority',
+            'confidentiality',
+            'sender_id',
+            'recipient_id',
+            'date_sent',
+            'date_received',
+            'content',
+            'created_by',
+            'updated_by',
+            'status',
+            'is_started',
+            'is_published',
+            'is_active',
+            'is_archived',
+            'archived_by',
+            'archived_at',
+        ];
+
+        // Construire un Builder à partir des IDs uniques pour respecter la signature attendue
+        $ids = $uniqueItems->pluck('id')->all();
+        $baseQuery = MailItem::query()
+            ->with('assignments.employees', 'assignments.departments',
+                'assignments.groups', 'attachments', 'document', 'mailNature')
+            ->whereIn('id', $ids);
+
+        $query = $this->applyDynamicSearch($baseQuery, $request, $searchableColumns);
+
+        $mails = $this->applyDynamicPagination($query, $request, $searchableColumns);
+
+        return MailItemResource::collection($mails);
     }
 
-
-    //getFinalised
-    public function getFinalised(Basket $basket) :AnonymousResourceCollection
+    // getFinalised
+    public function getFinalised(Basket $basket, Request $request): AnonymousResourceCollection
     {
-        return $this->getMailItemsByFinalised($basket);
+        return $this->getMailItemsByFinalised($basket, $request);
     }
 
-    public function getMailItemsByFinalised(Basket $basket): AnonymousResourceCollection
+    public function getMailItemsByFinalised(Basket $basket, Request $request): AnonymousResourceCollection
     {
         $basketCode = $basket->code;
 
@@ -695,23 +874,23 @@ class BasketRepository implements BasketRepositoryInterface
 
         $employee = getConnectedEmployee();
 
-        $employeeId     = $employee->id;
-        $departmentId   = $employee->department_id;
-        // Récupération de tous les départements fils 
+        $employeeId = $employee->id;
+        $departmentId = $employee->department_id;
+        // Récupération de tous les départements fils
         $departmentIds = $this->getDepartmentTreeIds($departmentId);
         // Récupération de tous les employés de ces départements
         $employeeIds = Employee::whereIn('department_id', $departmentIds)->pluck('id')->toArray();
 
-        //les user_ids de ces employees
+        // les user_ids de ces employees
         $userOfEmployeeOfDepartmentIds = User::whereIn('target_id', $employeeIds)->pluck('id')->toArray();
-        $isResponsible  = $employee->is_responsible ?? false;
-        $isOnlyInDept   = $departmentId && getEmployeesCountOfDepartment($departmentId) === 1;
+        $isResponsible = $employee->is_responsible ?? false;
+        $isOnlyInDept = $departmentId && getEmployeesCountOfDepartment($departmentId) === 1;
 
         $canSeeAllSent = $user->hasPermissionTo('view_all_sent_mailitems');
-        $isSupervisor  = $user->hasAnyRole(['president', 'interim-president', 'admin', 'super-admin']);
+        $isSupervisor = $user->hasAnyRole(['president', 'interim-president', 'admin', 'super-admin']);
 
         // Base : tous les courriers envoyés
-        $mailItems = MailItem::query()->where('status', $basketStatus)->with('assignments.employees','assignments.departments',
+        $mailItems = MailItem::query()->where('status', $basketStatus)->with('assignments.employees', 'assignments.departments',
             'assignments.groups', 'attachments', 'document', 'mailNature');
 
         $items = collect();
@@ -721,9 +900,9 @@ class BasketRepository implements BasketRepositoryInterface
             $mailItems->clone()
                 ->where(function ($q) use ($user) {
                     $q->where('created_by', $user->id)
-                    ->orWhereHas('treatments', function($t) use ($user) {
-                        $t->where('created_by', $user->id);
-                    });
+                        ->orWhereHas('treatments', function ($t) use ($user) {
+                            $t->where('created_by', $user->id);
+                        });
                 })
                 ->get()
         );
@@ -744,49 +923,131 @@ class BasketRepository implements BasketRepositoryInterface
 
         $uniqueItems = $items->unique('id');
 
-        return MailItemResource::collection($uniqueItems);
+        $searchableColumns = [
+            'subject',
+            'reference_code',
+            'mail_type',
+            'priority',
+            'confidentiality',
+            'sender_id',
+            'recipient_id',
+            'date_sent',
+            'date_received',
+            'content',
+            'created_by',
+            'updated_by',
+            'status',
+            'is_started',
+            'is_published',
+            'is_active',
+            'is_archived',
+            'archived_by',
+            'archived_at',
+        ];
+
+        // Construire un Builder à partir des IDs uniques pour respecter la signature attendue
+        $ids = $uniqueItems->pluck('id')->all();
+        $baseQuery = MailItem::query()
+            ->with('assignments.employees', 'assignments.departments',
+                'assignments.groups', 'attachments', 'document', 'mailNature')
+            ->whereIn('id', $ids);
+
+        $query = $this->applyDynamicSearch($baseQuery, $request, $searchableColumns);
+
+        $mails = $this->applyDynamicPagination($query, $request, $searchableColumns);
+
+        return MailItemResource::collection($mails);
     }
 
-
-    public function getSubmitted(Basket $basket)
+    public function getSubmitted(Basket $basket, Request $request)
     {
-        return $this->getMailItemsBySubmitted($basket);
+        return $this->getMailItemsBySubmitted($basket, $request);
     }
 
-    public function getMailItemsBySubmitted(Basket $basket) :AnonymousResourceCollection
+    public function getMailItemsBySubmitted(Basket $basket, Request $request): AnonymousResourceCollection
     {
         $basketCode = $basket->code;
 
         $basketStatus = $basketCode;
 
         // Récupérer les courriers
-        $mailItems = MailItem::where('status', $basketStatus)->with('assignments.employees','assignments.departments',
+        $mailItems = MailItem::where('status', $basketStatus)->with('assignments.employees', 'assignments.departments',
             'assignments.groups', 'attachments', 'document', 'mailNature')->get();
+
+        // $searchableColumns = [
+        //     'subject',
+        //     'reference_code',
+        //     'mail_type',
+        //     'priority',
+        //     'confidentiality',
+        //     'sender_id',
+        //     'recipient_id',
+        //     'date_sent',
+        //     'date_received',
+        //     'content',
+        //     'created_by',
+        //     'updated_by',
+        //     'status',
+        //     'is_started',
+        //     'is_published',
+        //     'is_active',
+        //     'is_archived',
+        //     'archived_by',
+        //     'archived_at',
+        // ];
+
+        // $query = $this->applyDynamicSearch($mailItems, $request, $searchableColumns);
+
+        // $mails = $this->applyDynamicPagination($query, $request, $searchableColumns);
 
         return MailItemResource::collection($mailItems);
 
     }
 
-
-    public function getDraft(Basket $basket)
+    public function getDraft(Basket $basket, Request $request)
     {
-        return $this->getMailItemsByDraft($basket);
+        return $this->getMailItemsByDraft($basket, $request);
     }
 
-    public function getMailItemsByDraft(Basket $basket) :AnonymousResourceCollection
+    public function getMailItemsByDraft(Basket $basket, Request $request): AnonymousResourceCollection
     {
         $basketCode = $basket->code;
         $user = getConnectedUser();
         $basketStatus = $basketCode;
         // Récupérer les courriers
-        $mailItems = MailItem::where('status', $basketStatus)->where('created_by', $user->id)->with('assignments.employees','assignments.departments',
+        $mailItems = MailItem::where('status', $basketStatus)->where('created_by', $user->id)->with('assignments.employees', 'assignments.departments',
             'assignments.groups', 'attachments', 'document', 'mailNature')->get();
+
+        // $searchableColumns = [
+        //     'subject',
+        //     'reference_code',
+        //     'mail_type',
+        //     'priority',
+        //     'confidentiality',
+        //     'sender_id',
+        //     'recipient_id',
+        //     'date_sent',
+        //     'date_received',
+        //     'content',
+        //     'created_by',
+        //     'updated_by',
+        //     'status',
+        //     'is_started',
+        //     'is_published',
+        //     'is_active',
+        //     'is_archived',
+        //     'archived_by',
+        //     'archived_at',
+        // ];
+
+        // $query = $this->applyDynamicSearch($mailItems, $request, $searchableColumns);
+
+        // $mails = $this->applyDynamicPagination($query, $request, $searchableColumns);
 
         return MailItemResource::collection($mailItems);
 
     }
 
-    
     private function getDepartmentTreeIds(int $departmentId): array
     {
         $ids = [$departmentId];
@@ -795,8 +1056,7 @@ class BasketRepository implements BasketRepositoryInterface
         foreach ($children as $childId) {
             $ids = array_merge($ids, $this->getDepartmentTreeIds($childId));
         }
+
         return array_unique($ids);
     }
-
-
 }

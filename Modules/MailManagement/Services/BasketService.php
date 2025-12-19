@@ -502,65 +502,65 @@ class BasketService
 
 
     //getAssigned
-    public function getAssigned(Basket $basket): AnonymousResourceCollection
+    public function getAssigned(Basket $basket, Request $request): AnonymousResourceCollection
     {
-        return $this->basketRepository->getAssigned($basket);
+        return $this->basketRepository->getAssigned($basket, $request);
     }
     
     //getSubmitted
-    public function getSubmitted(Basket $basket): AnonymousResourceCollection
+    public function getSubmitted(Basket $basket, Request $request): AnonymousResourceCollection
     {
-        $mails = $this->basketRepository->getSubmitted($basket);
+        $mails = $this->basketRepository->getSubmitted($basket, $request);
 
         return $mails;
     }
 
     //getCompleted
-    public function getCompleted(Basket $basket) :AnonymousResourceCollection
+    public function getCompleted(Basket $basket, Request $request) :AnonymousResourceCollection
     {
-        $mails = $this->basketRepository->getCompleted($basket);
+        $mails = $this->basketRepository->getCompleted($basket, $request);
         return $mails;
     }
 
     //getSent
-    public function getSent(Basket $basket) :AnonymousResourceCollection
+    public function getSent(Basket $basket, Request $request) :AnonymousResourceCollection
     {
-        $mails = $this->basketRepository->getSent($basket);
+        $mails = $this->basketRepository->getSent($basket, $request);
         return $mails;
     }
 
     //getReturned
-    public function getReturned(Basket $basket) :AnonymousResourceCollection
+    public function getReturned(Basket $basket, Request $request) :AnonymousResourceCollection
     {
-        $mails = $this->basketRepository->getReturned($basket);
+        $mails = $this->basketRepository->getReturned($basket, $request);
         return $mails;
     }
 
     //getDraft
-    public function getDraft(Basket $basket) :AnonymousResourceCollection
+    public function getDraft(Basket $basket, Request $request) :AnonymousResourceCollection
     {
-        $mails = $this->basketRepository->getDraft($basket);
+        $mails = $this->basketRepository->getDraft($basket, $request);
         return $mails;
     }
     
     //getFinalised
-    public function getFinalised(Basket $basket) :AnonymousResourceCollection
+    public function getFinalised(Basket $basket, Request $request) :AnonymousResourceCollection
     {
-        $mails = $this->basketRepository->getFinalised($basket);
+        $mails = $this->basketRepository->getFinalised($basket, $request);
         return $mails;
     }
     
     //getIndexedIncoming
-    public function getIndexedIncoming(Basket $basket) :AnonymousResourceCollection
+    public function getIndexedIncoming(Basket $basket, Request $request) :AnonymousResourceCollection
     {
-        $mails = $this->basketRepository->getIndexedIncoming($basket);
+        $mails = $this->basketRepository->getIndexedIncoming($basket, $request);
         return $mails;
     }
 
     //getIndexedOutgoing
-    public function getIndexedOutgoing(Basket $basket) :AnonymousResourceCollection
+    public function getIndexedOutgoing(Basket $basket, Request $request) :AnonymousResourceCollection
     {
-        $mails = $this->basketRepository->getIndexedOutgoing($basket);
+        $mails = $this->basketRepository->getIndexedOutgoing($basket, $request);
         return $mails;
     }
 
