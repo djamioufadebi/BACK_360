@@ -536,7 +536,8 @@ class BasketRepository implements BasketRepositoryInterface
         $user = auth()->user();
         $canSeeAllCompleted = $user->hasPermissionTo('view_all_completed_mailitems');
         if ($canSeeAllCompleted) {
-            $mailItems = MailItem::query()->where('status', 'completed')->with('sender', 'recipient', 'creator', 'editor')->orderBy('id', 'desc')->get();
+            $mailItems = MailItem::query()->where('status', 'completed')->with('sender', 'recipient', 'assignments.employees', 'assignments.departments',
+            'assignments.groups', 'attachments', 'document', 'mailNature', 'creator', 'editor')->orderBy('id', 'desc')->get();
             return MailItemResource::collection($mailItems);
         }
 
@@ -617,11 +618,6 @@ class BasketRepository implements BasketRepositoryInterface
             }
         }
 
-        // Optionnel : président voit TOUT
-        if ($user->hasAnyRole(['president', 'interim-president', 'admin'])) {
-            $items = $mailItems->clone()->get();
-        }
-
         $uniqueItems = $items->unique('id');
 
         $searchableColumns = [
@@ -676,7 +672,8 @@ class BasketRepository implements BasketRepositoryInterface
 
         $canSeeAllSent = $user->hasPermissionTo('view_all_sent_mailitems');
         if ($canSeeAllSent) {
-            $mailItems = MailItem::query()->where('status', 'sent')->with('sender', 'recipient', 'creator', 'editor')->orderBy('id', 'desc')->get();
+            $mailItems = MailItem::query()->where('status', 'sent')->with('sender', 'recipient', 'assignments.employees', 'assignments.departments',
+            'assignments.groups', 'attachments', 'document', 'mailNature', 'creator', 'editor')->orderBy('id', 'desc')->get();
             return MailItemResource::collection($mailItems);
         }
 
@@ -720,11 +717,6 @@ class BasketRepository implements BasketRepositoryInterface
                     ->whereIn('created_by', $userOfEmployeeOfDepartmentIds)
                     ->get()
             );
-        }
-
-        // 3. Si permission spéciale ou superviseur : TOUT voir
-        if ($canSeeAllSent) {
-            $items = $mailItems->clone()->get();
         }
 
         $uniqueItems = $items->unique('id');
@@ -881,7 +873,8 @@ class BasketRepository implements BasketRepositoryInterface
         //view_all_finalised_mailitems
         $canSeeAllFinalised = $user->hasPermissionTo('view_all_finalised_mailitems');
         if ($canSeeAllFinalised) {
-            $mailItems = MailItem::query()->where('status', 'finalised')->with('sender', 'recipient', 'creator', 'editor')->orderBy('id', 'desc')->get();
+            $mailItems = MailItem::query()->where('status', 'finalised')->with('sender', 'recipient', 'assignments.employees', 'assignments.departments',
+            'assignments.groups', 'attachments', 'document', 'mailNature', 'creator', 'editor')->orderBy('id', 'desc')->get();
             return MailItemResource::collection($mailItems);
         }
 
@@ -926,11 +919,6 @@ class BasketRepository implements BasketRepositoryInterface
                     ->whereIn('created_by', $userOfEmployeeOfDepartmentIds)
                     ->get()
             );
-        }
-
-        // 3. Si permission spéciale ou superviseur : TOUT voir
-        if ($canSeeAllFinalised) {
-            $items = $mailItems->clone()->get();
         }
 
         $uniqueItems = $items->unique('id');
@@ -1027,7 +1015,8 @@ class BasketRepository implements BasketRepositoryInterface
         $user     = auth()->user();
         $canSeeAllInProgress = $user->hasPermissionTo('view_all_in_progress_mailitems');
         if ($canSeeAllInProgress) {
-            $mailItems = MailItem::query()->where('status', 'in_progress')->with('sender', 'recipient', 'creator', 'editor')->orderBy('id', 'desc')->get();
+            $mailItems = MailItem::query()->where('status', 'in_progress')->with('sender', 'recipient', 'assignments.employees', 'assignments.departments',
+            'assignments.groups', 'attachments', 'document', 'mailNature', 'creator', 'editor')->orderBy('id', 'desc')->get();
             return MailItemResource::collection($mailItems);
         }
 
@@ -1039,7 +1028,8 @@ class BasketRepository implements BasketRepositoryInterface
         $isOnlyInDept  = $departmentId && getEmployeesCountOfDepartment($departmentId) === 1;
 
         // Tous les courriers en cours de traitement
-        $mailItems = MailItem::query()->where('status', 'in_progress')->with('sender', 'recipient', 'creator', 'editor')->orderBy('id', 'desc');
+        $mailItems = MailItem::query()->where('status', 'in_progress')->with('sender', 'recipient', 'assignments.employees', 'assignments.departments',
+        'assignments.groups', 'attachments', 'document', 'mailNature', 'creator', 'editor')->orderBy('id', 'desc');
 
         $itemsByEmployee    = collect();
         $itemsByDepartment  = collect();
