@@ -10,6 +10,7 @@ use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Schema;
 use Modules\HRManagement\Entities\Employee;
 use Modules\MailManagement\Entities\Basket;
+use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Modules\MailManagement\Repositories\Eloquent\BasketRepository;
 
 class BasketService
@@ -500,7 +501,67 @@ class BasketService
     }
 
 
+    //getAssigned
+    public function getAssigned(Basket $basket): AnonymousResourceCollection
+    {
+        return $this->basketRepository->getAssigned($basket);
+    }
     
+    //getSubmitted
+    public function getSubmitted(Basket $basket): AnonymousResourceCollection
+    {
+        $mails = $this->basketRepository->getSubmitted($basket);
 
+        return $mails;
+    }
+
+    //getCompleted
+    public function getCompleted(Basket $basket) :AnonymousResourceCollection
+    {
+        $mails = $this->basketRepository->getCompleted($basket);
+        return $mails;
+    }
+
+    //getSent
+    public function getSent(Basket $basket) :AnonymousResourceCollection
+    {
+        $mails = $this->basketRepository->getSent($basket);
+        return $mails;
+    }
+
+    //getReturned
+    public function getReturned(Basket $basket) :AnonymousResourceCollection
+    {
+        $mails = $this->basketRepository->getReturned($basket);
+        return $mails;
+    }
+
+    //getDraft
+    public function getDraft(Basket $basket) :AnonymousResourceCollection
+    {
+        $mails = $this->basketRepository->getDraft($basket);
+        return $mails;
+    }
+    
+    //getFinalised
+    public function getFinalised(Basket $basket) :AnonymousResourceCollection
+    {
+        $mails = $this->basketRepository->getFinalised($basket);
+        return $mails;
+    }
+    
+    //getIndexedIncoming
+    public function getIndexedIncoming(Basket $basket) :AnonymousResourceCollection
+    {
+        $mails = $this->basketRepository->getIndexedIncoming($basket);
+        return $mails;
+    }
+
+    //getIndexedOutgoing
+    public function getIndexedOutgoing(Basket $basket) :AnonymousResourceCollection
+    {
+        $mails = $this->basketRepository->getIndexedOutgoing($basket);
+        return $mails;
+    }
 
 }

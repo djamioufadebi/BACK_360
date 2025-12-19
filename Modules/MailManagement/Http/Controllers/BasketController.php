@@ -11,6 +11,7 @@ use Modules\MailManagement\Services\BasketService;
 use Modules\MailManagement\Http\Requests\StoreBasketRequest;
 use Modules\MailManagement\Http\Requests\UpdateBasketRequest;
 use Modules\MailManagement\Transformers\Basket\BasketResource;
+use Modules\MailManagement\Transformers\MailItem\MailItemResource;
 use Modules\MailManagement\Http\Requests\Basket\BasketItemsRequest;
 
 /**
@@ -139,6 +140,60 @@ class BasketController extends Controller
     {
         $baskets = $this->basket_service->getFavorites($request);
         return successResponse('Bannettes favorites', BasketResource::collection($baskets));
+    }
+    
+    public function assigned(Basket $basket)
+    {
+        $mails = $this->basket_service->getAssigned($basket);
+        return successResponse('Courriers assignés', MailItemResource::collection($mails));
+    }
+    
+    public function submitted(Basket $basket)
+    {
+        $mails = $this->basket_service->getSubmitted($basket);
+        return successResponse('Courriers soumis', MailItemResource::collection($mails));
+    }
+    
+    public function completed(Basket $basket)
+    {
+        $mails = $this->basket_service->getCompleted($basket);
+        return successResponse('Courriers terminés', MailItemResource::collection($mails));
+    }
+
+    public function sent(Basket $basket)
+    {
+        $mails = $this->basket_service->getSent($basket);
+        return successResponse('Courriers envoyés', MailItemResource::collection($mails));
+    }   
+
+    public function returned(Basket $basket)
+    {
+        $mails = $this->basket_service->getReturned($basket);
+        return successResponse('Courriers retournés', MailItemResource::collection($mails));
+    }
+
+    public function draft(Basket $basket)
+    {
+        $mails = $this->basket_service->getDraft($basket);
+        return successResponse('Courriers brouillon', MailItemResource::collection($mails));
+    }
+
+    public function finalised(Basket $basket)
+    {
+        $mails = $this->basket_service->getFinalised($basket);
+        return successResponse('Courriers finalisés', MailItemResource::collection($mails));
+    } 
+    
+    public function indexedIncoming(Basket $basket)
+    {
+        $mails = $this->basket_service->getIndexedIncoming($basket);
+        return successResponse('Courriers arrivés indexés', MailItemResource::collection($mails));
+    }
+
+    public function indexedOutgoing(Basket $basket)
+    {
+        $mails = $this->basket_service->getIndexedOutgoing($basket);
+        return successResponse('Courriers Départ indexés', MailItemResource::collection($mails));
     }
 
 }

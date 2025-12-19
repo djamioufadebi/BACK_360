@@ -2,22 +2,29 @@
 
 namespace Modules\MailManagement\Repositories\Eloquent;
 
-use Illuminate\Database\Eloquent\ModelNotFoundException;
+use App\Models\User;
+use App\Traits\DynamicQueryTrait;
 use Illuminate\Http\Request;
-use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Cache;
-use Illuminate\Support\Facades\DB;
-use Modules\HRManagement\Entities\Department;
+use Modules\HRManagement\Entities\Group;
+use Modules\HRManagement\Entities\Employee;
 use Modules\MailManagement\Entities\Basket;
+use Modules\HRManagement\Entities\Department;
+use Modules\MailManagement\Entities\MailItem;
+use Modules\MailManagement\Entities\Assignable;
 use Modules\MailManagement\Entities\BasketFavorite;
-use Modules\MailManagement\Repositories\Contracts\BasketRepositoryInterface;
 use Modules\MailManagement\Services\BasketQueryService;
+use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Modules\MailManagement\Transformers\Basket\BasketResource;
+use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Modules\MailManagement\Transformers\MailItem\MailItemResource;
+use Modules\MailManagement\Repositories\Contracts\BasketRepositoryInterface;
 
 class BasketRepository implements BasketRepositoryInterface
 {
+    use DynamicQueryTrait;
     public function __construct(protected BasketQueryService $queryService) {}
 
     public function all(Request $request): AnonymousResourceCollection
@@ -298,4 +305,498 @@ class BasketRepository implements BasketRepositoryInterface
 
         return BasketResource::collection($baskets);
     }
+
+
+    //getIndexedIncoming
+    public function getIndexedIncoming(Basket $basket)
+    {
+        return $this->getMailItemsByIncomingIndexed($basket);
+    }
+
+
+        // Arrivé indexé
+    public function getMailItemsByIncomingIndexed(Basket $basket): AnonymousResourceCollection
+    {
+        $employeeId = getConnectedEmployeeId();
+
+        $basketCode = $basket->code;
+
+        $basketStatus = $basketCode;
+
+        $basketMailType = 'incoming';
+
+        // Récupérer les courriers
+        $mailItems = MailItem::where('status', $basketStatus)->where('mail_type', $basketMailType)->with('assignments.employees','assignments.departments',
+            'assignments.groups', 'attachments', 'document', 'mailNature')->get();
+
+        // retourner les courriers et le count
+
+        return MailItemResource::collection($mailItems);
+
+    }
+
+    //getIndexedOutgoing
+    public function getIndexedOutgoing(Basket $basket)
+    {
+        return $this->getMailItemsByOutgoingIndexed($basket);
+    }
+    
+    // Départ indexé
+    public function getMailItemsByOutgoingIndexed(Basket $basket): AnonymousResourceCollection
+    {
+        $employeeId = getConnectedEmployeeId();
+
+        $basketCode = $basket->code;
+
+        $basketStatus = $basketCode;
+
+        $basketMailType = 'outgoing';
+
+        // Récupérer les courriers
+        $mailItems = MailItem::where('status', $basketStatus)->where('mail_type', $basketMailType)->with('assignments.employees','assignments.departments',
+            'assignments.groups', 'attachments', 'document', 'mailNature')->get();
+
+        return MailItemResource::collection($mailItems);
+
+    }
+
+
+    /**
+     * recuperer les mail items assignés de la bannette en fonction de l'utilisateur : l'employé affecté au courrier
+     */
+    public function getAssigned(Basket $basket)
+    {
+        return $this->getMailItemsByAssigned($basket);
+    }
+
+    public function getMailItemsByAssigned(Basket $basket): AnonymousResourceCollection
+    {
+        $basketCode = $basket->code;
+
+        $basketStatus = $basketCode;
+
+        $employee = getConnectedEmployee();
+        $user = getConnectedUser();
+
+        if (!$employee || !$user) {
+            return MailItemResource::collection(collect());
+        }
+
+        $employeeId = $employee->id;
+        $departmentId = $employee->department_id;
+        $employeeGroups = $employee->groups ?? collect();
+
+        $isResponsible = $employee->is_responsible ?? false;
+        $isOnlyEmployeeInDept = getEmployeesCountOfDepartment($departmentId) === 1;
+
+        // On part d'un Builder propre
+        $query = MailItem::query()->where('status', $basketStatus)->with('assignments.employees','assignments.departments',
+            'assignments.groups', 'attachments', 'document', 'mailNature');
+
+        $items = collect();
+
+        // 1. Affectations directes à l'employé
+        if ($employeeId) {
+            $assignmentIds = Assignable::where('assignable_type', Employee::class)
+                ->where('assignable_id', $employeeId)
+                ->pluck('mail_assignment_id');
+
+            if ($assignmentIds->isNotEmpty()) {
+                $items = $items->merge(
+                    $query->clone()->whereHas('assignments', fn ($q) => $q->whereIn('id', $assignmentIds))->get()
+                );
+            }
+        }
+
+        // 2. Affectations au département (si responsable ou seul employé)
+        if ($departmentId && ($isResponsible || $isOnlyEmployeeInDept)) {
+            $assignmentIds = Assignable::where('assignable_type', Department::class)
+                ->where('assignable_id', $departmentId)
+                ->pluck('mail_assignment_id');
+
+            if ($assignmentIds->isNotEmpty()) {
+                $items = $items->merge(
+                    $query->clone()->whereHas('assignments', fn ($q) => $q->whereIn('id', $assignmentIds))->get()
+                );
+            }
+        }
+
+        // 3. Affectations aux groupes de l'employé
+        if ($employeeGroups->isNotEmpty()) {
+            $groupIds = $employeeGroups->pluck('id');
+
+            $assignmentIds = Assignable::where('assignable_type', Group::class)
+                ->whereIn('assignable_id', $groupIds)
+                ->pluck('mail_assignment_id');
+
+            if ($assignmentIds->isNotEmpty()) {
+                $items = $items->merge(
+                    $query->clone()->whereHas('assignments', fn ($q) => $q->whereIn('id', $assignmentIds))->get()
+                );
+            }
+        }
+
+        // Suppression des doublons (un courrier peut être affecté à plusieurs niveaux)
+        $uniqueItems = $items->unique('id');
+
+        return MailItemResource::collection($uniqueItems);
+    }
+
+    public function getCompleted(Basket $basket)
+    {
+        return $this->getMailItemsByCompleted($basket);
+    }
+
+        // Terminé
+    public function getMailItemsByCompleted(Basket $basket): AnonymousResourceCollection
+    {
+        $basketCode = $basket->code;
+
+        $basketStatus = $basketCode;
+
+        $employee = getConnectedEmployee();
+        $user     = auth()->user();
+
+        $employeeId     = $employee->id;
+        $departmentId   = $employee->department_id;
+        $employeeGroups = $employee->groups ?? collect();
+
+        $isResponsible = $employee->is_responsible ?? false;
+        $isOnlyInDept  = $departmentId && getEmployeesCountOfDepartment($departmentId) === 1;
+
+        // Base : courriers terminés
+        $mailItems = MailItem::query()->where('status', $basketStatus)->with('assignments.employees','assignments.departments',
+            'assignments.groups', 'attachments', 'document', 'mailNature');
+
+        $items = collect();
+
+        // 1. Courriers que l'employé a personnellement traités
+        $items = $items->merge(
+            $mailItems->clone()
+                ->whereHas('treatments', function($q) use ($user) {
+                    $q->where('created_by', $user->id);
+                })
+                ->get()
+        );
+
+        // 2. Courriers assignés directement à l'employé (même s'il n'a pas traité)
+        if ($employeeId) {
+            $assignmentIds = Assignable::where('assignable_type', Employee::class)
+                ->where('assignable_id', $employeeId)
+                ->pluck('mail_assignment_id');
+
+            if ($assignmentIds->isNotEmpty()) {
+                $items = $items->merge(
+                    $mailItems->clone()
+                        ->whereHas('assignments', function($q) use ($assignmentIds) {
+                            $q->whereIn('id', $assignmentIds);
+                        })
+                        ->get()
+                );
+            }
+        }
+
+        // 3. Courriers assignés au département (si responsable ou seul)
+        if ($departmentId && ($isResponsible || $isOnlyInDept)) {
+            $assignmentIds = Assignable::where('assignable_type', Department::class)
+                ->where('assignable_id', $departmentId)
+                ->pluck('mail_assignment_id');
+
+            if ($assignmentIds->isNotEmpty()) {
+                $items = $items->merge(
+                    $mailItems->clone()
+                        ->whereHas('assignments', function($q) use ($assignmentIds) {
+                            $q->whereIn('id', $assignmentIds);
+                        })
+                        ->get()
+                );
+            }
+        }
+
+        // 4. Courriers assignés à un groupe dont il fait partie
+        if ($employeeGroups->isNotEmpty()) {
+            $groupIds = $employeeGroups->pluck('id');
+
+            $assignmentIds = Assignable::where('assignable_type', Group::class)
+                ->whereIn('assignable_id', $groupIds)
+                ->pluck('mail_assignment_id');
+
+            if ($assignmentIds->isNotEmpty()) {
+                $items = $items->merge(
+                    $mailItems->clone()
+                        ->whereHas('assignments', function($q) use ($assignmentIds) {
+                            $q->whereIn('id', $assignmentIds);
+                        })
+                        ->get()
+                );
+            }
+        }
+
+        // Optionnel : président voit TOUT
+        if ($user->hasAnyRole(['president', 'interim-president', 'admin'])) {
+            $items = $mailItems->clone()->get();
+        }
+
+        $uniqueItems = $items->unique('id');
+
+        return MailItemResource::collection($uniqueItems);
+    }
+
+    public function getSent(Basket $basket)
+    {
+        return $this->getMailItemsBySent($basket);
+    }
+
+        // Envoyé
+    public function getMailItemsBySent(Basket $basket): AnonymousResourceCollection
+    {
+        $basketCode = $basket->code;
+
+        $basketStatus = $basketCode;
+
+        $user = Auth::user();
+
+        $employee = getConnectedEmployee();
+
+        $employeeId     = $employee->id;
+        $departmentId   = $employee->department_id;
+        // Récupération de tous les départements fils 
+        $departmentIds = $this->getDepartmentTreeIds($departmentId);
+        // Récupération de tous les employés de ces départements
+        $employeeIds = Employee::whereIn('department_id', $departmentIds)->pluck('id')->toArray();
+
+        //les user_ids de ces employees
+        $userOfEmployeeOfDepartmentIds = User::whereIn('target_id', $employeeIds)->pluck('id')->toArray();
+        $isResponsible  = $employee->is_responsible ?? false;
+        $isOnlyInDept   = $departmentId && getEmployeesCountOfDepartment($departmentId) === 1;
+
+        $canSeeAllSent = $user->hasPermissionTo('view_all_sent_mailitems');
+        $isSupervisor  = $user->hasAnyRole(['president', 'interim-president', 'admin', 'super-admin']);
+
+        // Base : tous les courriers envoyés
+        $mailItems = MailItem::query()->where('status', $basketStatus)->with('assignments.employees','assignments.departments',
+            'assignments.groups', 'attachments', 'document', 'mailNature');
+
+        $items = collect();
+
+        // 1. Toujours : les courriers que l'utilisateur a créés ou traités
+        $items = $items->merge(
+            $mailItems->clone()
+                ->where(function ($q) use ($user) {
+                    $q->where('created_by', $user->id)
+                    ->orWhereHas('treatments', function($t) use ($user) {
+                        $t->where('created_by', $user->id);
+                    });
+                })
+                ->get()
+        );
+
+        // 2. Si responsable de département : courriers créés par les membres du département
+        if ($departmentId && ($isResponsible || $isOnlyInDept)) {
+            $items = $items->merge(
+                $mailItems->clone()
+                    ->whereIn('created_by', $userOfEmployeeOfDepartmentIds)
+                    ->get()
+            );
+        }
+
+        // 3. Si permission spéciale ou superviseur : TOUT voir
+        if ($canSeeAllSent || $isSupervisor) {
+            $items = $mailItems->clone()->get();
+        }
+
+        $uniqueItems = $items->unique('id');
+
+        return MailItemResource::collection($uniqueItems);
+    }
+
+
+    public function getReturned(Basket $basket) :AnonymousResourceCollection
+    {
+        return $this->getMailItemsByReturned($basket);
+    }
+
+    public function getMailItemsByReturned(Basket $basket): AnonymousResourceCollection
+    {
+        $basketCode = $basket->code;
+
+        $basketStatus = $basketCode;
+
+        $user = Auth::user();
+
+        $employee = getConnectedEmployee();
+
+        $employeeId     = $employee->id;
+        $departmentId   = $employee->department_id;
+        // Récupération de tous les départements fils 
+        $departmentIds = $this->getDepartmentTreeIds($departmentId);
+        // Récupération de tous les employés de ces départements
+        $employeeIds = Employee::whereIn('department_id', $departmentIds)->pluck('id')->toArray();
+
+        //les user_ids de ces employees
+        $userOfEmployeeOfDepartmentIds = User::whereIn('target_id', $employeeIds)->pluck('id')->toArray();
+        $isResponsible  = $employee->is_responsible ?? false;
+        $isOnlyInDept   = $departmentId && getEmployeesCountOfDepartment($departmentId) === 1;
+
+        $canSeeAllSent = $user->hasPermissionTo('view_all_sent_mailitems');
+        $isSupervisor  = $user->hasAnyRole(['president', 'interim-president', 'admin', 'super-admin']);
+
+        // Base : tous les courriers envoyés
+        $mailItems = MailItem::query()->where('status', $basketStatus)->with('assignments.employees','assignments.departments',
+            'assignments.groups', 'attachments', 'document', 'mailNature');
+
+        $items = collect();
+
+        // 1. Toujours : les courriers que l'utilisateur a créés ou traités
+        $items = $items->merge(
+            $mailItems->clone()
+                ->where(function ($q) use ($user) {
+                    $q->where('created_by', $user->id)
+                    ->orWhereHas('treatments', function($t) use ($user) {
+                        $t->where('created_by', $user->id);
+                    });
+                })
+                ->get()
+        );
+
+        // 2. Si responsable de département : courriers créés par les membres du département
+        if ($departmentId && ($isResponsible || $isOnlyInDept)) {
+            $items = $items->merge(
+                $mailItems->clone()
+                    ->whereIn('created_by', $userOfEmployeeOfDepartmentIds)
+                    ->get()
+            );
+        }
+
+        // 3. Si permission spéciale ou superviseur : TOUT voir
+        if ($canSeeAllSent || $isSupervisor) {
+            $items = $mailItems->clone()->get();
+        }
+
+        $uniqueItems = $items->unique('id');
+
+        return MailItemResource::collection($uniqueItems);
+    }
+
+
+    //getFinalised
+    public function getFinalised(Basket $basket) :AnonymousResourceCollection
+    {
+        return $this->getMailItemsByFinalised($basket);
+    }
+
+    public function getMailItemsByFinalised(Basket $basket): AnonymousResourceCollection
+    {
+        $basketCode = $basket->code;
+
+        $basketStatus = $basketCode;
+
+        $user = Auth::user();
+
+        $employee = getConnectedEmployee();
+
+        $employeeId     = $employee->id;
+        $departmentId   = $employee->department_id;
+        // Récupération de tous les départements fils 
+        $departmentIds = $this->getDepartmentTreeIds($departmentId);
+        // Récupération de tous les employés de ces départements
+        $employeeIds = Employee::whereIn('department_id', $departmentIds)->pluck('id')->toArray();
+
+        //les user_ids de ces employees
+        $userOfEmployeeOfDepartmentIds = User::whereIn('target_id', $employeeIds)->pluck('id')->toArray();
+        $isResponsible  = $employee->is_responsible ?? false;
+        $isOnlyInDept   = $departmentId && getEmployeesCountOfDepartment($departmentId) === 1;
+
+        $canSeeAllSent = $user->hasPermissionTo('view_all_sent_mailitems');
+        $isSupervisor  = $user->hasAnyRole(['president', 'interim-president', 'admin', 'super-admin']);
+
+        // Base : tous les courriers envoyés
+        $mailItems = MailItem::query()->where('status', $basketStatus)->with('assignments.employees','assignments.departments',
+            'assignments.groups', 'attachments', 'document', 'mailNature');
+
+        $items = collect();
+
+        // 1. Toujours : les courriers que l'utilisateur a créés ou traités
+        $items = $items->merge(
+            $mailItems->clone()
+                ->where(function ($q) use ($user) {
+                    $q->where('created_by', $user->id)
+                    ->orWhereHas('treatments', function($t) use ($user) {
+                        $t->where('created_by', $user->id);
+                    });
+                })
+                ->get()
+        );
+
+        // 2. Si responsable de département : courriers créés par les membres du département
+        if ($departmentId && ($isResponsible || $isOnlyInDept)) {
+            $items = $items->merge(
+                $mailItems->clone()
+                    ->whereIn('created_by', $userOfEmployeeOfDepartmentIds)
+                    ->get()
+            );
+        }
+
+        // 3. Si permission spéciale ou superviseur : TOUT voir
+        if ($canSeeAllSent || $isSupervisor) {
+            $items = $mailItems->clone()->get();
+        }
+
+        $uniqueItems = $items->unique('id');
+
+        return MailItemResource::collection($uniqueItems);
+    }
+
+
+    public function getSubmitted(Basket $basket)
+    {
+        return $this->getMailItemsBySubmitted($basket);
+    }
+
+    public function getMailItemsBySubmitted(Basket $basket) :AnonymousResourceCollection
+    {
+        $basketCode = $basket->code;
+
+        $basketStatus = $basketCode;
+
+        // Récupérer les courriers
+        $mailItems = MailItem::where('status', $basketStatus)->with('assignments.employees','assignments.departments',
+            'assignments.groups', 'attachments', 'document', 'mailNature')->get();
+
+        return MailItemResource::collection($mailItems);
+
+    }
+
+
+    public function getDraft(Basket $basket)
+    {
+        return $this->getMailItemsByDraft($basket);
+    }
+
+    public function getMailItemsByDraft(Basket $basket) :AnonymousResourceCollection
+    {
+        $basketCode = $basket->code;
+        $user = getConnectedUser();
+        $basketStatus = $basketCode;
+        // Récupérer les courriers
+        $mailItems = MailItem::where('status', $basketStatus)->where('created_by', $user->id)->with('assignments.employees','assignments.departments',
+            'assignments.groups', 'attachments', 'document', 'mailNature')->get();
+
+        return MailItemResource::collection($mailItems);
+
+    }
+
+    
+    private function getDepartmentTreeIds(int $departmentId): array
+    {
+        $ids = [$departmentId];
+        $children = Department::where('parent_id', $departmentId)->pluck('id')->toArray();
+
+        foreach ($children as $childId) {
+            $ids = array_merge($ids, $this->getDepartmentTreeIds($childId));
+        }
+        return array_unique($ids);
+    }
+
+
 }

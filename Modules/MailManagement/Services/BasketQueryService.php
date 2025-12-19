@@ -4,6 +4,7 @@ namespace Modules\MailManagement\Services;
 
 use App\Models\User;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Auth;
 use Modules\HRManagement\Entities\Group;
 use Illuminate\Database\Eloquent\Builder;
@@ -346,6 +347,11 @@ class BasketQueryService
     public function countMailItemsByAssigned(): array
     {
         $employee = getConnectedEmployee();
+        $user = getConnectedUser();
+
+        if (!$employee || !$user) {
+            return ['count' => 0, 'items' => collect()];
+        }
 
         $employeeId = $employee->id;
         $departmentId = $employee->department_id;

@@ -82,4 +82,26 @@ Route::prefix('v1')->middleware('auth:api')->group(function () {
 
     Route::apiResource('baskets', BasketController::class);
     Route::get('baskets-favorites', [BasketController::class, 'favorites']);
+    Route::prefix('baskets/{basket}')->group(function () {
+        //GET api/v1/baskets/{basket}/assigned
+        Route::get('/assigned', [BasketController::class, 'assigned']);
+        //GET api/v1/baskets/{basket}/submitted
+        Route::get('/submitted', [BasketController::class, 'submitted']);
+        //GET api/v1/baskets/{basket}/in-progress
+        Route::get('/in-progress', [BasketController::class, 'inProgress']);
+        //GET api/v1/baskets/{basket}/completed
+        Route::get('/completed', [BasketController::class, 'completed']);
+        //GET api/v1/baskets/{basket}/sent
+        Route::get('/sent', [BasketController::class, 'sent']);
+        //GET api/v1/baskets/{basket}/returned
+        Route::get('/returned', [BasketController::class, 'returned']);
+        //GET api/v1/baskets/{basket}/draft
+        Route::get('/draft', [BasketController::class, 'draft']);
+        //GET api/v1/baskets/{basket}/finalised
+        Route::get('/finalised', [BasketController::class, 'finalised']);
+        //GET api/v1/baskets/{basket}/indexed-incoming
+        Route::get('/indexed-incoming', [BasketController::class, 'indexedIncoming']);
+        //GET api/v1/baskets/{basket}/indexed-outgoing
+        Route::get('/indexed-outgoing', [BasketController::class, 'indexedOutgoing']);
+    });
 });
