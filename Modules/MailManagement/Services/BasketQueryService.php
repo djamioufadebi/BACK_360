@@ -33,7 +33,6 @@ class BasketQueryService
         $mailItems = MailItem::with('sender', 'recipient', 'creator', 'editor')->where('status', $basketStatus['value'])->where('mail_type', $basketMailType);
 
         // retourner les courriers et le count
-
         return [
             'count' => $mailItems->count(),
             'items' => $mailItems->get(),
