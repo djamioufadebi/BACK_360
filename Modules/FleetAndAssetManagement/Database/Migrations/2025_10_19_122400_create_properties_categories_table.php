@@ -20,7 +20,7 @@ return new class extends Migration
             $table->string('code')->unique();
             $table->string('description')->nullable();
             $table->string('type')->nullable();
-            $table->string('parent_id')->nullable();
+            $table->unsignedBigInteger('parent_id')->nullable();
             $table->string('status')->default('active');
             $table->boolean('is_active')->default(true);
             $table->unsignedBigInteger('created_by')->nullable();
