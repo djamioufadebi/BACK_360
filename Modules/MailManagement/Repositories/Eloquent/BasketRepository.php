@@ -447,7 +447,9 @@ class BasketRepository implements BasketRepositoryInterface
 
             if ($assignmentIds->isNotEmpty()) {
                 $items = $items->merge(
-                    $query->clone()->whereHas('assignments', fn ($q) => $q->whereIn('id', $assignmentIds))->get()
+                    $query->clone()->whereHas('assignments', function ($q) use ($assignmentIds) {
+                        $q->whereIn('id', $assignmentIds);
+                    })->get()
                 );
             }
         }

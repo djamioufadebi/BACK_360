@@ -110,12 +110,6 @@ class MailItemService
 
     public function createMail(array $data): MailItem
     {
-        // verifier s'il a la permission "create_mailitems"
-        $user = Auth::user();
-        $has = $user?->hasPermissionTo('create_mailitems') ?? false;
-        if (! $has) {
-            throw new BusinessRuleException("Vous n'avez pas la permission de créer un courrier.");
-        }
 
         $generatedData = generateInternalReference($data['mail_type']);
 
