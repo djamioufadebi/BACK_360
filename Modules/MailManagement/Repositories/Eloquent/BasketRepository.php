@@ -668,7 +668,6 @@ class BasketRepository implements BasketRepositoryInterface
 
         $employee = getConnectedEmployee();
 
-        $employeeId = $employee->id;
         $departmentId = $employee->department_id;
         // Récupération de tous les départements fils
         $departmentIds = $this->getDepartmentTreeIds($departmentId);
@@ -681,7 +680,6 @@ class BasketRepository implements BasketRepositoryInterface
         $isOnlyInDept = $departmentId && getEmployeesCountOfDepartment($departmentId) === 1;
 
         $canSeeAllSent = $user->hasPermissionTo('view_all_sent_mailitems');
-        $isSupervisor = $user->hasAnyRole(['president', 'interim-president', 'admin', 'super-admin']);
 
         // Base : tous les courriers envoyés
         $mailItems = MailItem::query()->where('status', $basketStatus)->with('sender', 'recipient', 'assignments.employees', 'assignments.departments',
@@ -711,7 +709,7 @@ class BasketRepository implements BasketRepositoryInterface
         }
 
         // 3. Si permission spéciale ou superviseur : TOUT voir
-        if ($canSeeAllSent || $isSupervisor) {
+        if ($canSeeAllSent) {
             $items = $mailItems->clone()->get();
         }
 
@@ -780,8 +778,7 @@ class BasketRepository implements BasketRepositoryInterface
         $isResponsible = $employee->is_responsible ?? false;
         $isOnlyInDept = $departmentId && getEmployeesCountOfDepartment($departmentId) === 1;
 
-        $canSeeAllSent = $user->hasPermissionTo('view_all_sent_mailitems');
-        $isSupervisor = $user->hasAnyRole(['president', 'interim-president', 'admin', 'super-admin']);
+        $canSeeAllReturned = $user->hasPermissionTo('view_all_returned_mailitems');
 
         // Base : tous les courriers envoyés
         $mailItems = MailItem::query()->where('status', $basketStatus)->with('sender', 'recipient', 'assignments.employees', 'assignments.departments',
@@ -811,7 +808,7 @@ class BasketRepository implements BasketRepositoryInterface
         }
 
         // 3. Si permission spéciale ou superviseur : TOUT voir
-        if ($canSeeAllSent || $isSupervisor) {
+        if ($canSeeAllReturned) {
             $items = $mailItems->clone()->get();
         }
 
@@ -881,8 +878,7 @@ class BasketRepository implements BasketRepositoryInterface
         $isResponsible = $employee->is_responsible ?? false;
         $isOnlyInDept = $departmentId && getEmployeesCountOfDepartment($departmentId) === 1;
 
-        $canSeeAllSent = $user->hasPermissionTo('view_all_sent_mailitems');
-        $isSupervisor = $user->hasAnyRole(['president', 'interim-president', 'admin', 'super-admin']);
+        $canSeeAllFinalised = $user->hasPermissionTo('view_all_finalised_mailitems');
 
         // Base : tous les courriers envoyés
         $mailItems = MailItem::query()->where('status', $basketStatus)->with('sender', 'recipient', 'assignments.employees', 'assignments.departments',
@@ -912,7 +908,7 @@ class BasketRepository implements BasketRepositoryInterface
         }
 
         // 3. Si permission spéciale ou superviseur : TOUT voir
-        if ($canSeeAllSent || $isSupervisor) {
+        if ($canSeeAllFinalised) {
             $items = $mailItems->clone()->get();
         }
 
@@ -1008,7 +1004,7 @@ class BasketRepository implements BasketRepositoryInterface
     {
         $employee = getConnectedEmployee();
         $user     = auth()->user();
-
+        $canSeeAllInProgress = $user->hasPermissionTo('view_all_in_progress_mailitems');
 
         $employeeId     = $employee->id;
         $departmentId   = $employee->department_id;
@@ -1085,6 +1081,12 @@ class BasketRepository implements BasketRepositoryInterface
             ->merge($itemsByDepartment)
             ->merge($itemsByGroup)
             ->unique('id');
+        // 3. Si permission spéciale ou superviseur : TOUT voir
+ 
+
+        if ($canSeeAllInProgress) {
+            $allItems = $mailItems->clone()->get();
+        }
 
         return MailItemResource::collection($allItems);
     }
