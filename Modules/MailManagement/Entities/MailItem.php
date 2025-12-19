@@ -150,90 +150,90 @@ class MailItem extends Model
         })->exists(); 
     }
 
-    public function canBeTreatedBy(?User $user): bool
-    {
+    // public function canBeTreatedBy(?User $user): bool
+    // {
 
-        $employee = $user->target;
+    //     $employee = $user->target;
 
 
-        // Si aucun utilisateur n'est connecté, il ne peut rien faire.
-        if (is_null($user) || is_null($employee)) {
-            return false;
-        }
+    //     // Si aucun utilisateur n'est connecté, il ne peut rien faire.
+    //     if (is_null($user) || is_null($employee)) {
+    //         return false;
+    //     }
 
-        // Le statut du courrier doit être "traitable".
-        if (!in_array($this->status, ['assigned', 'in_progress'])) {
-            return false;
-        }
+    //     // Le statut du courrier doit être "traitable".
+    //     if (!in_array($this->status, ['assigned', 'in_progress'])) {
+    //         return false;
+    //     }
 
-        // On récupère la dernière affectation active pour ce courrier.
-        $activeAssignment = $this->assignments()->where('status', '!=', 'completed')->latest()->first();
+    //     // On récupère la dernière affectation active pour ce courrier.
+    //     $activeAssignment = $this->assignments()->where('status', '!=', 'completed')->latest()->first();
 
-        // S'il n'y a pas d'affectation active, personne ne peut le traiter.
-        if (!$activeAssignment) {
-            return false;
-        }
+    //     // S'il n'y a pas d'affectation active, personne ne peut le traiter.
+    //     if (!$activeAssignment) {
+    //         return false;
+    //     }
         
-        // L'utilisateur est-il directement assigné à cette affectation ?
-        $isAssignedAsEmployee = $activeAssignment->employees()
-                                ->where('employees.id', $user->target->id)
-                                ->exists();
+    //     // L'utilisateur est-il directement assigné à cette affectation ?
+    //     $isAssignedAsEmployee = $activeAssignment->employees()
+    //                             ->where('employees.id', $user->target->id)
+    //                             ->exists();
 
-        if ($isAssignedAsEmployee) {
-            return true; // L'utilisateur est assigné, il a le droit.
-        }
+    //     if ($isAssignedAsEmployee) {
+    //         return true; // L'utilisateur est assigné, il a le droit.
+    //     }
 
-        // L'utilisateur est-il le responsable d'un département assigné ?
-        $isResponsibleForDepartment = $activeAssignment->departments()
-                                ->where('responsible_id', $user->target->id)
-                                ->exists();
+    //     // L'utilisateur est-il le responsable d'un département assigné ?
+    //     $isResponsibleForDepartment = $activeAssignment->departments()
+    //                             ->where('responsible_id', $user->target->id)
+    //                             ->exists();
         
-        if ($isResponsibleForDepartment) {
-            return true; // L'utilisateur est responsable, il a le droit.
-        }
+    //     if ($isResponsibleForDepartment) {
+    //         return true; // L'utilisateur est responsable, il a le droit.
+    //     }
         
-        // Si aucune des conditions n'est remplie, l'utilisateur n'a pas le droit.
-        return false;
-    }
+    //     // Si aucune des conditions n'est remplie, l'utilisateur n'a pas le droit.
+    //     return false;
+    // }
 
-    public function canReturnForCorrection(?User $user): bool
-    {
-        if ((!$user)) {
-            return false;
-        }
+    // public function canReturnForCorrection(?User $user): bool
+    // {
+    //     if ((!$user)) {
+    //         return false;
+    //     }
 
-        // Règle 1 : Le statut doit être en cours de traitement.
-        if (!in_array($this->status, ['in_progress', 'assigned'])) {
-            return false;
-        }
+    //     // Règle 1 : Le statut doit être en cours de traitement.
+    //     if (!in_array($this->status, ['in_progress', 'assigned'])) {
+    //         return false;
+    //     }
 
-        // Règle 2 : L'utilisateur doit être le créateur du courrier (le supérieur) ou l'auteur du dernier traitement.
-        $lastTreatmentAuthorId = $this->treatments()->latest()->value('created_by');
+    //     // Règle 2 : L'utilisateur doit être le créateur du courrier (le supérieur) ou l'auteur du dernier traitement.
+    //     $lastTreatmentAuthorId = $this->treatments()->latest()->value('created_by');
 
-        // Règle 3 : Le créateur du courrier (le supérieur) ou l'auteur du dernier traitement peuvent le retourner.
-        return $user->id === $this->created_by || $user->id === $lastTreatmentAuthorId;
-    }
+    //     // Règle 3 : Le créateur du courrier (le supérieur) ou l'auteur du dernier traitement peuvent le retourner.
+    //     return $user->id === $this->created_by || $user->id === $lastTreatmentAuthorId;
+    // }
 
    
-    public function canBeClosedBy(?User $user): bool
-    {
-        if (is_null($user)) {
-            return false;
-        }
+    // public function canBeClosedBy(?User $user): bool
+    // {
+    //     if (is_null($user)) {
+    //         return false;
+    //     }
 
-        // Règle 1 : Le courrier ne doit pas déjà être terminé.
-        if ($this->status === 'completed') {
-            return false;
-        }
+    //     // Règle 1 : Le courrier ne doit pas déjà être terminé.
+    //     if ($this->status === 'completed') {
+    //         return false;
+    //     }
 
-        // Règle 2 : L'utilisateur doit avoir un rôle d'autorité (Président ou Assistante).
-        if (!$user->hasRole(['president', 'director-assistant', 'interim-president'])) {
-            return false;
-        }
+    //     // Règle 2 : L'utilisateur doit avoir un rôle d'autorité (Président ou Assistante).
+    //     if (!$user->hasRole(['president', 'director-assistant', 'interim-president'])) {
+    //         return false;
+    //     }
 
-        // Règle 3 : Il doit y avoir au moins un traitement qui a été validé.
-        return $this->treatments()->where('status', 'validated')->exists();
-    }
+    //     // Règle 3 : Il doit y avoir au moins un traitement qui a été validé.
+    //     return $this->treatments()->where('status', 'validated')->exists();
+    // }
 
     public function sender(): BelongsTo
     {
