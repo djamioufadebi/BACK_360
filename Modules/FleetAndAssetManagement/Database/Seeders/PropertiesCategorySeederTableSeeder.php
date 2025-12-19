@@ -102,21 +102,21 @@ class PropertiesCategorySeederTableSeeder extends Seeder
                 ],
 
                 // FOURNITURES CONSOMMABLES
-                [
-                    'name' => 'Papier',
-                    'code' => 'PAPIER',
-                    'parent' => 'FOURNITURES_CONSOMMABLES',
-                ],
-                [
-                    'name' => 'Encres',
-                    'code' => 'ENCRES',
-                    'parent' => 'FOURNITURES_CONSOMMABLES',
-                ],
-                [
-                    'name' => 'Stylos et blocs-notes',
-                    'code' => 'STYLOS_BLOCS_NOTES',
-                    'parent' => 'FOURNITURES_CONSOMMABLES',
-                ],
+                // [
+                //     'name' => 'Papier',
+                //     'code' => 'PAPIER',
+                //     'parent' => 'FOURNITURES_CONSOMMABLES',
+                // ],
+                // [
+                //     'name' => 'Encres',
+                //     'code' => 'ENCRES',
+                //     'parent' => 'FOURNITURES_CONSOMMABLES',
+                // ],
+                // [
+                //     'name' => 'Stylos et blocs-notes',
+                //     'code' => 'STYLOS_BLOCS_NOTES',
+                //     'parent' => 'FOURNITURES_CONSOMMABLES',
+                // ],
                 [
                     'name' => 'Matériel de transport',
                     'code' => 'MATR',
