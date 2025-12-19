@@ -314,7 +314,7 @@ class BasketRepository implements BasketRepositoryInterface
     }
 
     // Arrivé indexé
-    public function getMailItemsByIncomingIndexed(Basket $basket, Request $request)
+    public function getMailItemsByIncomingIndexed(Basket $basket, Request $request): AnonymousResourceCollection
     {
 
         $basketStatus = "indexed";
@@ -353,7 +353,7 @@ class BasketRepository implements BasketRepositoryInterface
 
         // retourner les courriers et le count
 
-        return $mailItems;
+        return MailItemResource::collection($mailItems);
 
     }
 
@@ -364,7 +364,7 @@ class BasketRepository implements BasketRepositoryInterface
     }
 
     // Départ indexé
-    public function getMailItemsByOutgoingIndexed(Basket $basket, Request $request)
+    public function getMailItemsByOutgoingIndexed(Basket $basket, Request $request): AnonymousResourceCollection
     {
 
        $basketStatus = "indexed";
@@ -401,7 +401,7 @@ class BasketRepository implements BasketRepositoryInterface
 
         // $mails = $this->applyDynamicPagination($query, $request, $searchableColumns);
 
-        return $mailItems;
+        return MailItemResource::collection($mailItems);
 
     }
 
