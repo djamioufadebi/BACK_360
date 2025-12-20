@@ -193,8 +193,8 @@ class TaskController extends Controller
      */
     public function complete(Section $section, Task $task)
     {
-        $this->taskService->completeTask($task, $section);
-        return successResponse('Tâche marquée comme terminée avec succès');
+        $task = $this->taskService->completeTask($task, $section);
+        return successResponse('Tâche marquée comme terminée avec succès', new TaskResource($task));
     }
 
     /**

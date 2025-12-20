@@ -207,7 +207,7 @@ class TaskRepository implements TaskRepositoryInterface
                 }
             }
         }
-        return $task;
+        return $task->fresh(['assignees', 'creator', 'section', 'parent', 'subtasks', 'blockingTasks', 'blockedTasks', 'comments', 'taskTags', 'section.planning']);
     }
 
     public function archiveTask(Task $task): Task

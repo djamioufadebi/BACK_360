@@ -71,7 +71,8 @@ class TaskService
 
     public function completeTask(Task $task): Task
     {
-        return $this->taskRepository->completeTask($task);
+        $task = $this->taskRepository->completeTask($task);
+        return $task;
     }
 
     public function archiveTask(Task $task): Task
