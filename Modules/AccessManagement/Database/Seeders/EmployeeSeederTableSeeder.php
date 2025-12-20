@@ -352,7 +352,7 @@ class EmployeeSeederTableSeeder extends Seeder
                 'department_id' => $deptAssistant?->id,
                 'matricule' => '12349988775567',
                 'cnss_number' => '308994975900',
-                'ifu' => '98765036747',
+                'ifu' => '987612222227',
                 'marital_status' => 'Single',
                 'sex' => 'F',
                 'address' => 'Cotonou Bénin',
