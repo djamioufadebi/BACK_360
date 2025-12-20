@@ -24,9 +24,6 @@ class EmployeeSeederTableSeeder extends Seeder
     {
         Model::unguard();
 
-        // --- CORRECTION DU BUG ---
-        // On récupère le premier utilisateur (Admin) pour l'attribuer à "created_by".
-        // Si aucun user n'existe, on met null pour éviter le crash.
         $systemUser = User::first(); 
         $creatorId = $systemUser ? $systemUser->id : null;
 
@@ -211,7 +208,7 @@ class EmployeeSeederTableSeeder extends Seeder
                 'last_name' => 'BANI',
                 'first_name' => 'Manihou',
                 'phone' => '019187955655',
-                'birthday' => Carbon::now(),
+                'birthday' => '2000-01-01',
                 'department_id' => $deptPRSP?->id,
                 'matricule' => 'MAT9369874997',
                 'ifu' => '1234597830259',
@@ -257,7 +254,7 @@ class EmployeeSeederTableSeeder extends Seeder
                 'last_name' => 'GANDOHOUNTO',
                 'first_name' => 'Paul',
                 'phone' => '0655555555',
-                'birthday' => Carbon::now(),
+                'birthday' => '2000-01-01',
                 'department_id' => $deptPEI?->id,
                 'matricule' => '12349988775566P',
                 'cnss_number' => '308994975985LP',
@@ -304,7 +301,7 @@ class EmployeeSeederTableSeeder extends Seeder
                 'last_name' => 'DJISSOU',
                 'first_name' => 'Alexis',
                 'phone' => '0655555555',
-                'birthday' => Carbon::now(),
+                'birthday' => '2000-01-01',
                 'department_id' => $deptPRSI?->id,
                 'matricule' => '9734999007',
                 'cnss_number' => '3089980054',
@@ -339,5 +336,53 @@ class EmployeeSeederTableSeeder extends Seeder
             $userAlexis->assignRole($roleAgentPRSI);
         }
         Log::info('Alexis agent prsi traité : ' . $alexisEmail);
+
+
+        // B. Aurelle
+        $aurelleEmail = 'aurelle.h@inov2b.com';
+        
+        $aurelleEmployee = Employee::firstOrCreate(
+            ['email' => $aurelleEmail],
+            [
+                'uuid' => Str::uuid()->toString(),
+                'last_name' => 'H.',
+                'first_name' => 'Aurelle',
+                'phone' => '0655555555',
+                'birthday' => '2000-01-01',
+                'department_id' => $deptAssistant?->id,
+                'matricule' => '12349988775567',
+                'cnss_number' => '308994975900',
+                'ifu' => '98765036747',
+                'marital_status' => 'Single',
+                'sex' => 'F',
+                'address' => 'Cotonou Bénin',
+                'seniority' => Carbon::now()->format('Y-m-d'),
+                'picture_path' => 'https://via.placeholder.com/150',
+                'nationality' => 'Béninois',
+                'active' => true,
+                'system_access' => true,
+                'created_by' => $creatorId,
+            ]
+        );
+        
+        $userAurelle = User::firstOrCreate(
+            ['email' => $aurelleEmail],
+            [
+                'uuid' => Str::uuid()->toString(),
+                'last_name' => 'H.',
+                'first_name' => 'Aurelle',
+                'password' => Hash::make('C8ZYYMOp'),
+                'is_true_password' => true,
+                'email_verified_at' => Carbon::now(),
+                'target_id' => $aurelleEmployee->id,
+                'target_type' => get_class($aurelleEmployee),
+            ]
+        );
+        
+        if ($userAurelle && $roleAssistant && !$userAurelle->hasRole('direction-assistant')) {
+            $userAurelle->assignRole($roleAssistant);
+        }
+        Log::info('Aurelle direction assistant traité : ' . $aurelleEmail);
+
     }
 }
