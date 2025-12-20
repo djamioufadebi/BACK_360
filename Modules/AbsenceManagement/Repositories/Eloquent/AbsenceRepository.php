@@ -63,10 +63,10 @@ class AbsenceRepository implements AbsenceInterface
 
     public function myAbsence(Request $request): AnonymousResourceCollection
     {
-        $empId = Auth::user()?->target?->id;
+        $employeeId = getConnectedEmployeeId();
         $rows = Absence::with(['type', 'attachments', 'replacement', 'manager', 'hr'])
             ->whereIn('status', ['approved_manager', 'approved_hr'])
-            ->where('employee_id', $empId)
+            ->where('employee_id', $employeeId)
                 ->orderByDesc('start_date');
 
         $searchable = [
@@ -103,12 +103,11 @@ class AbsenceRepository implements AbsenceInterface
         return AbsenceListResource::collection($rows);
     }
 
-
     public function myRequest(Request $request): AnonymousResourceCollection
     {
-        $empId = Auth::user()?->target?->id;
-        $rows = Absence::with(['type', 'attachments', 'replacement', 'manager', 'hr'])
-            ->where('employee_id', $empId)
+        $employeeId = getConnectedEmployeeId();
+        $myrequests = Absence::with(['type', 'attachments', 'replacement', 'manager', 'hr'])
+            ->where('employee_id', $employeeId)->whereIn('status', ['draft', 'pending'])
                 ->orderByDesc('start_date');
 
         $searchable = [
@@ -139,7 +138,7 @@ class AbsenceRepository implements AbsenceInterface
             'canceled_at',
         ];
 
-        $query = $this->applyDynamicSearch($rows, $request, $searchable);
+        $query = $this->applyDynamicSearch($myrequests, $request, $searchable);
         $rows  = $this->applyDynamicPagination($query, $request, $searchable);
 
         return AbsenceListResource::collection($rows);

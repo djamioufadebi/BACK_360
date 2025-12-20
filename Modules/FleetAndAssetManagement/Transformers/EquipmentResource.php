@@ -10,6 +10,7 @@ use Modules\FleetAndAssetManagement\Enums\EquipmentStatus;
 use Modules\FleetAndAssetManagement\Transformers\SiteResource;
 use Modules\HRManagement\Transformers\Employee\EmployeeResource;
 use Modules\HRManagement\Transformers\Department\DepartmentResource;
+use Modules\FleetAndAssetManagement\Transformers\EquipmentStockResource;
 use Modules\FleetAndAssetManagement\Transformers\EquipmentMovementResource;
 
 class EquipmentResource extends JsonResource
@@ -56,6 +57,7 @@ class EquipmentResource extends JsonResource
                     'last_name' => $this->currentHolder->last_name ?? null,
                 ];
             }),
+            'stock' => new EquipmentStockResource($this->whenLoaded('stock')),
             'logbook_entries' => LogbookEntryResource::collection($this->whenLoaded('logbookEntries')),
             'anomalies' => AnomalyResource::collection($this->whenLoaded('anomalies')),
             'assignments' => EquipmentAssignmentResource::collection($this->whenLoaded('assignments')),

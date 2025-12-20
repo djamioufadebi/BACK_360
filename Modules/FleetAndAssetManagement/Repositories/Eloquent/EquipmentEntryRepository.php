@@ -86,47 +86,6 @@ class EquipmentEntryRepository implements EquipmentEntryInterface
         });
     }
 
-    // public function validateEquipmentEntry(EquipmentEntry $equipment_entry, array $data): EquipmentEntry
-    // {
-    //     if ($data['status'] == 'approved') {
-    //         $equipment_entry->update([
-    //             'decision' => $data['decision'] ?? null,
-    //             'status' => $data['status'] ?? 'approved',
-    //             'approved_at'  => now(),
-    //             'approved_by'=> auth()->user()->id,
-    //             'rejected_by'=> null,
-    //             'rejected_at'  => null,
-    //             'rejection_reason' => null,
-    //         ]);
-    //     } elseif ($data['status'] == 'rejected' && !empty($data['rejection_reason'])) {
-
-    //         $equipment_entry->update([
-    //             'decision' => $data['decision'] ?? null,
-    //             'status' => 'rejected',
-    //             'rejected_at' => now(),
-    //             'rejected_by'=> auth()->user()->id,
-    //             'approved_by'=> null,
-    //             'validated_at' => null,
-    //             'rejection_reason' => $data['rejection_reason'] ,
-    //         ]);
-    //     }
-
-    //     return $equipment_entry->refresh();
-    // }
-
-    // public function rejectEquipmentEntry(EquipmentEntry $equipment_entry, array $data): EquipmentEntry
-    // {
-    //     $equipment_entry->update([
-    //         'decision' => $data['decision'] ?? null,
-    //         'status' => 'rejected',
-    //         'rejected_at'  => now(),
-    //         'rejection_reason' => $data['rejection_reason'] ?? null,
-    //     ]);
-
-    //     return $equipment_entry->refresh();
-    // }
-
-
     public function validateEquipmentEntry(EquipmentEntry $equipment_entry, array $data): EquipmentEntry
     {
         if ($data['status'] == 'approved') {

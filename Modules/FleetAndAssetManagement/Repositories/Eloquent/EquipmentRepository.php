@@ -95,6 +95,7 @@ class EquipmentRepository implements EquipmentRepositoryInterface
             'assignments',
             'movements',
             'documents',
+            'stock',
             'logbookEntries',
             'anomalies',
             'currentHolder',
