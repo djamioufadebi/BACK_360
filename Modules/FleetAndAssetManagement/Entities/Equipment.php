@@ -18,6 +18,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\HasManyThrough;
 use Modules\FleetAndAssetManagement\Entities\LogbookEntry;
 use Modules\FleetAndAssetManagement\Entities\EquipmentType;
+use Modules\FleetAndAssetManagement\Entities\EquipmentStock;
 use Modules\FleetAndAssetManagement\Entities\EquipmentMovement;
 
 class Equipment extends Model
@@ -123,16 +124,15 @@ class Equipment extends Model
         return $this->morphMany(Document::class, 'target');
     }
 
-    // 
-    // public function stock(): HasOne
-    // {
-    //     return $this->hasOne(EquipmentStock::class);
-    // }
+    public function stock(): HasOne
+    {
+        return $this->hasOne(EquipmentStock::class);
+    }
 
-    // public function entries(): HasManyThrough
-    // {
-    //     return $this->hasManyThrough(EquipmentEntryLine::class, EquipmentEntry::class);
-    // }
+    public function currentStock(): HasOne
+    {
+        return $this->hasOne(EquipmentStock::class)->latestOfMany();
+    }
 
     //creator
     public function creator()

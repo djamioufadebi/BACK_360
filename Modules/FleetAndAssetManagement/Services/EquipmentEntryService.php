@@ -2,15 +2,16 @@
 
 namespace Modules\FleetAndAssetManagement\Services;
 
+use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Http\Request;
+use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
-use Illuminate\Database\Eloquent\Collection;
-use Modules\ProductManagement\Entities\ProductStore;
-use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Modules\FleetAndAssetManagement\Entities\EquipmentEntry;
-use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
+use Modules\FleetAndAssetManagement\Entities\EquipmentStock;
 use Modules\FleetAndAssetManagement\Repositories\Eloquent\EquipmentEntryRepository;
+use Modules\ProductManagement\Entities\ProductStore;
 
 class EquipmentEntryService
 {
@@ -68,34 +69,19 @@ class EquipmentEntryService
     public function updateStock(EquipmentEntry $equipment_entry): void
     {
         foreach ($equipment_entry->lines as $line) {
-            $equipmentId = $line->equipment_id ?? null;
+            $equipmentId = $line->equipment_id;
 
-            if (! $equipmentId || $line->quantity <= 0) {
-                Log::warning('Ligne ignorée pour mise à jour stock', [
-                    'line_id' => $line->id,
-                    'equipment_id' => $equipmentId,
-                    'quantity' => $line->quantity,
-                ]);
-
+            if (!$equipmentId || $line->quantity <= 0) {
                 continue;
             }
 
-            // Récupérer le stock actuel (ou 0)
-            $currentStock = ProductStore::where([
-                'product_id' => $equipmentId,
-                'store_id' => $equipment_entry->store_id,
-            ])->value('stock') ?? 0;
-
-            $newStock = $currentStock + $line->quantity;
-
-            // Mise à jour ou création
-            ProductStore::updateOrCreate(
+            EquipmentStock::updateOrCreate(
                 [
-                    'product_id' => $equipmentId,
-                    'store_id' => $equipment_entry->store_id,
+                    'equipment_id' => $equipmentId,
+                    'store_id' => $equipment_entry->store_id
                 ],
                 [
-                    'stock' => $newStock,
+                    'quantity' => DB::raw("quantity + {$line->quantity}")
                 ]
             );
         }

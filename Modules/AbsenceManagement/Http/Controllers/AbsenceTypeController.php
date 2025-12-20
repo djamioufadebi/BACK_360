@@ -35,7 +35,7 @@ class AbsenceTypeController extends Controller
     public function index(Request $request)
     {
         $rows = $this->absence_type_service->getAll($request);
-        return successResponse('Types des absences récupérés', AbsenceTypeListResource::collection($rows));
+        return successResponse('Types des absences récupérés', AbsenceTypeResource::collection($rows));
     }
 
     /**

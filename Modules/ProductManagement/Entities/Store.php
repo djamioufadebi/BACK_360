@@ -5,9 +5,11 @@ namespace Modules\ProductManagement\Entities;
 use App\Traits\HasUuid;
 use Illuminate\Database\Eloquent\Model;
 use Modules\ProductManagement\Entities\Supply;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Modules\ProductManagement\Entities\StockRemoval;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Modules\ProductManagement\Entities\StockAdjustment;
+use Modules\FleetAndAssetManagement\Entities\EquipmentStock;
 
 class Store extends Model
 {
@@ -60,6 +62,11 @@ class Store extends Model
     public function supplies()
     {
         return $this->hasMany(Supply::class);
+    }
+
+    public function equipmentStocks(): HasMany
+    {
+        return $this->hasMany(EquipmentStock::class);
     }
 
     public function stockRemovals()

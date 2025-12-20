@@ -26,20 +26,20 @@ class AbsenceTypeRepository implements AbsenceTypeInterface
 
     public function findByUuid(string $uuid): AbsenceType
     {
-        $type = AbsenceType::where('uuid',$uuid)->first();
+        $type = AbsenceType::with(['absences', 'creator', 'editor'])->where('uuid',$uuid)->first();
        if (!$type) {
            throw new ModelNotFoundException("Type d'absence non trouvé");
        }
-        return $type->fresh(['absences']);
+        return $type->fresh(['absences', 'creator', 'editor']);
     }
 
     public function findById(int $id): AbsenceType
     {
-        $type = AbsenceType::where('id',$id)->first();
+        $type = AbsenceType::with(['absences',  'creator', 'editor'])->where('id',$id)->first();
        if (!$type) {
            throw new ModelNotFoundException("Type d'absence non trouvé");
        }
-        return $type->fresh(['absences']);
+        return $type->fresh(['absences', 'creator', 'editor']);
     }
 
     public function create(array $data): AbsenceType
