@@ -339,7 +339,7 @@ class EmployeeSeederTableSeeder extends Seeder
 
 
         // B. Aurelle
-        $aurelleEmail = 'aurelle.h@inov2b.com';
+        $aurelleEmail = 'assistant@inov2b.com';
         
         $aurelleEmployee = Employee::firstOrCreate(
             ['email' => $aurelleEmail],
