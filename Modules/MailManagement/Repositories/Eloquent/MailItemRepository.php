@@ -37,14 +37,10 @@ class MailItemRepository implements MailItemInterface
             'assignments.groups', 'attachments', 'document', 'mailNature'])->orderBy('created_at', 'desc');
 
         // all
-        if ($request->has('status') && $request->status == 'all') {
-            $mails = $query->paginate($request->input('per_page', 15));
-            return MailListResource::collection($mails);
-        }
-        //mail_type
-        if ($request->has('mail_type')) {
-             $query->where('mail_type', $request->mail_type);
-        }
+        // if ($request->has('status') && $request->status == 'all') {
+        //     $mails = $query->paginate($request->input('per_page', 15));
+        //     return MailListResource::collection($mails);
+        // }
 
         $searchableColumns = [
             'subject',
