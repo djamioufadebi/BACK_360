@@ -10,10 +10,12 @@ use Mpociot\Reflection\DocBlock\Location;
 use Modules\HRManagement\Entities\Employee;
 use Modules\FileManagement\Entities\Document;
 use Modules\HRManagement\Entities\Department;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 use Modules\FleetAndAssetManagement\Entities\Site;
 use Illuminate\Database\Eloquent\Relations\MorphMany;
 use Modules\FleetAndAssetManagement\Entities\Anomaly;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Relations\HasManyThrough;
 use Modules\FleetAndAssetManagement\Entities\LogbookEntry;
 use Modules\FleetAndAssetManagement\Entities\EquipmentType;
 use Modules\FleetAndAssetManagement\Entities\EquipmentMovement;
@@ -120,6 +122,17 @@ class Equipment extends Model
     {
         return $this->morphMany(Document::class, 'target');
     }
+
+    // 
+    // public function stock(): HasOne
+    // {
+    //     return $this->hasOne(EquipmentStock::class);
+    // }
+
+    // public function entries(): HasManyThrough
+    // {
+    //     return $this->hasManyThrough(EquipmentEntryLine::class, EquipmentEntry::class);
+    // }
 
     //creator
     public function creator()

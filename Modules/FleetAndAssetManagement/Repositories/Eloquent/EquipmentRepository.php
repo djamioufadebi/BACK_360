@@ -28,7 +28,7 @@ class EquipmentRepository implements EquipmentRepositoryInterface
         }
 
         //s'il a la permission de faire un mouvement
-        if ($user->hasPermission('make_movement', )) {
+        if ($user->hasPermissionTo('make_movement')) {
             return $query;
         }
 

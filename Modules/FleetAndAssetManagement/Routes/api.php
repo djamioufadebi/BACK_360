@@ -9,10 +9,12 @@ use Modules\FleetAndAssetManagement\Http\Controllers\SparePartController;
 use Modules\FleetAndAssetManagement\Http\Controllers\FuelRefillController;
 use Modules\FleetAndAssetManagement\Http\Controllers\LogbookEntryController;
 use Modules\FleetAndAssetManagement\Http\Controllers\EquipmentTypeController;
+use Modules\FleetAndAssetManagement\Http\Controllers\EquipmentEntryController;
 use Modules\FleetAndAssetManagement\Http\Controllers\MaintenanceJobController;
 use Modules\FleetAndAssetManagement\Http\Controllers\MaintenancePlanController;
 use Modules\FleetAndAssetManagement\Http\Controllers\EquipmentDocumentController;
 use Modules\FleetAndAssetManagement\Http\Controllers\EquipmentMovementController;
+use Modules\FleetAndAssetManagement\Http\Controllers\EquipmentEntryLineController;
 use Modules\FleetAndAssetManagement\Http\Controllers\PropertiesCategoryController;
 use Modules\FleetAndAssetManagement\Http\Controllers\EquipmentAssignmentController;
 use Modules\FleetAndAssetManagement\Http\Controllers\MaintenanceJobSparePartController;
@@ -55,6 +57,12 @@ Route::prefix('v1')->middleware('auth:api')->group(function () {
     // equipment movements
     Route::apiResource('equipment-movements', EquipmentMovementController::class);
     Route::apiResource('equipment-assignments', EquipmentAssignmentController::class);
+
+    Route::apiResource('equipment-entries', EquipmentEntryController::class);
+    Route::apiResource('equipment-entries-lines', EquipmentEntryLineController::class);
+
+    Route::post('equipment-entries/{entry}/validate', [EquipmentEntryController::class, 'validate']);
+    Route::post('equipment-entries/{entry}/reject', [EquipmentEntryController::class, 'reject']);
 
     // custom action to return equipment
     Route::post('equipment-assignments/{equipmentAssignment}/return', [EquipmentAssignmentController::class,'return']);
