@@ -62,9 +62,8 @@ class EquipmentEntryService
         });
     }
 
-    // updateStock
     /**
-     * Met à jour le stock pour chaque ligne d'une entrée validée
+     * Met à jour le stock pour chaque ligne d'une entrée
      */
     public function updateStock(EquipmentEntry $equipment_entry): void
     {
@@ -72,18 +71,34 @@ class EquipmentEntryService
             $equipmentId = $line->equipment_id;
 
             if (!$equipmentId || $line->quantity <= 0) {
+                Log::warning('Ligne ignorée lors de la mise à jour du stock', [
+                    'equipment_entry_id' => $equipment_entry->id,
+                    'line_id' => $line->id ?? null,
+                    'equipment_id' => $equipmentId,
+                    'quantity' => $line->quantity,
+                ]);
+
                 continue;
             }
 
-            EquipmentStock::updateOrCreate(
+            // 1. Récupérer le stock actuel
+            $stockRecord = EquipmentStock::firstOrCreate(
                 [
                     'equipment_id' => $equipmentId,
-                    'store_id' => $equipment_entry->store_id
+                    'store_id' => $equipment_entry->store_id,
                 ],
                 [
-                    'quantity' => DB::raw("quantity + {$line->quantity}")
+                    'quantity' => 0
                 ]
             );
+
+            // 2. Incrémenter en PHP (sécurisé)
+            $newQuantity = $stockRecord->quantity + $line->quantity;
+
+            // 3. Sauvegarder
+            $stockRecord->update([
+                'quantity' => $newQuantity,
+            ]);
         }
     }
 

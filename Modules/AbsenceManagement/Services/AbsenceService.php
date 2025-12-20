@@ -46,7 +46,6 @@ class AbsenceService
         return $this->absence_repository->teamAbsences($request);
     }
 
-
     public function show(string $uuid)
     {
         return $this->absence_repository->findByUuid($uuid);

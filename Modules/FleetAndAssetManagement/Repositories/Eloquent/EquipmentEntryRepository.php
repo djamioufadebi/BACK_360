@@ -37,28 +37,28 @@ class EquipmentEntryRepository implements EquipmentEntryInterface
 
     public function findById(int $id): ?EquipmentEntry
     {
-        $stock_exit_request = EquipmentEntry::with(['store', 'lines.equipment', 'approver', 'rejectedBy', 'creator', 'editor'])->find($id);
-        if (! $stock_exit_request) {
+        $equipment_entry = EquipmentEntry::with(['store', 'lines.equipment.stock', 'approver', 'rejectedBy', 'creator', 'editor'])->find($id);
+        if (! $equipment_entry) {
             throw new ModelNotFoundException('Demande de sortie de stock non trouvée');
         }
-        return $stock_exit_request;
+        return $equipment_entry;
     }
 
     public function findByUuid(string $uuid): ?EquipmentEntry
     {
-        $stock_exit_request = EquipmentEntry::with([
-            'lines.equipment',
+        $equipment_entry = EquipmentEntry::with([
+            'lines.equipment.stock',
             'approver',
             'rejectedBy',
             'store',
             'creator',
             'editor',
         ])->where('uuid', $uuid)->firstOrFail();
-        if (!$stock_exit_request) {
+        if (!$equipment_entry) {
             throw new ModelNotFoundException('Demande de sortie de stock non trouvée');
         }
 
-        return $stock_exit_request;
+        return $equipment_entry;
     }
 
     public function create(array $data): EquipmentEntry
@@ -78,7 +78,7 @@ class EquipmentEntryRepository implements EquipmentEntryInterface
         return DB::transaction(function () use ($equipment_entry) {
 
             // supprimer les items
-            $equipment_entry->items()->delete();
+            $equipment_entry->lines()->delete();
 
             $equipment_entry->delete();
 

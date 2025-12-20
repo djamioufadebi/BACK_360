@@ -61,6 +61,7 @@ class EquipmentRepository implements EquipmentRepositoryInterface
         $query = Equipment::with([
             'equipmentType',
             'site',
+            'stock',
             'currentHolder',
             'driver',
             'logbookEntries',
