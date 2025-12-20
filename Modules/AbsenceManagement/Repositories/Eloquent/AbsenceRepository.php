@@ -60,7 +60,6 @@ class AbsenceRepository implements AbsenceInterface
         return AbsenceListResource::collection($rows);
     }
 
-
     public function myAbsence(Request $request): AnonymousResourceCollection
     {
         $employeeId = getConnectedEmployeeId();
@@ -147,9 +146,9 @@ class AbsenceRepository implements AbsenceInterface
     public function teamAbsences(Request $request): AnonymousResourceCollection
     {
         $user = Auth::user();
-        $employee = Auth::user()?->target;
+        $employeeId = getConnectedEmployeeId();
 
-        $departmentId = $employee?->department_id;
+        $departmentId = getConnectedEmployeeDepartmentId();
         $departementFilsIds = $this->getDepartmentTreeIds($departmentId);
         //recuperer tous les user_id des employés de ces departementsFilsIds
         $employeeIds = Employee::whereIn('department_id', $departementFilsIds)->pluck('id')->toArray();
@@ -204,7 +203,6 @@ class AbsenceRepository implements AbsenceInterface
         return AbsenceListResource::collection($rows);
     }
 
-
     private function getCurrentUserDepartmentTreeIds(): array
     {
         $user = Auth::user();
@@ -230,12 +228,10 @@ class AbsenceRepository implements AbsenceInterface
         return Absence::with(['employee', 'type', 'attachments', 'document', 'manager', 'hr'])->where('uuid', $uuid)->firstOrFail();
     }
 
-
     public function findById(int $id): ?Absence
     {
         return Absence::with(['employee', 'type', 'attachments', 'document', 'manager', 'hr'])->find($id);
     }
-
 
     public function create(array $data): Absence
     {
@@ -255,7 +251,6 @@ class AbsenceRepository implements AbsenceInterface
         }
         return $absence->fresh(['employee', 'type', 'attachments', 'document', 'manager', 'hr']);
     }
-
 
     public function update(Absence $absence, array $data): Absence
     {
@@ -286,7 +281,6 @@ class AbsenceRepository implements AbsenceInterface
 
         return $absence->fresh(['employee', 'type', 'attachments']);
     }
-
 
     public function delete(Absence $absence): bool
     {

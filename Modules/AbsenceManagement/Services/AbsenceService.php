@@ -55,7 +55,9 @@ class AbsenceService
     public function createAbsence(array $payload): Absence
     {
         return DB::transaction(function () use ($payload) {
-            $payload['employee_id'] = $payload['employee_id'] ?? Auth::user()?->target?->id;
+            $employeeId = getConnectedEmployeeId();
+            $payload['employee_id'] = $employeeId;
+            //$payload['employee_id'] = $payload['employee_id'] ?? $employeeId;
 
             //remplacement
             if (isset($payload['replacement_id'])) {
@@ -190,12 +192,6 @@ class AbsenceService
 
     public function rejectAbsence(Absence $absence, $data): Absence
     {
-        //donne un message d'erreur si le statut n'est pas submit ou approved_manager
-        // if (!in_array($absence->status, ['pending', 'approved_manager'])) {
-        //     throw ValidationException::withMessages([
-        //         "La demande est déjà traitée. Elle est actuellement : " . AbsenceStatus::getLabel($absence->status),
-        //     ]);
-        // }
         return $this->absence_repository->update($absence, [
             'status'          => 'rejected',
             'rejected_by'     => Auth::id(),
