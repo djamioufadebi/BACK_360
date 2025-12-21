@@ -2,8 +2,9 @@
 
 namespace Modules\MailManagement\Services;
 
-use Carbon\Carbon;
+use Cmixin\BusinessTime;
 use Illuminate\Http\Request;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
@@ -14,12 +15,9 @@ use Modules\HRManagement\Entities\Employee;
 use Modules\HRManagement\Entities\Department;
 use Modules\MailManagement\Entities\MailItem;
 use Modules\MailManagement\Enums\MailActionType;
-use Modules\MailManagement\Support\DocumentTypes;
 use Modules\MailManagement\Entities\MailAssignment;
-use Illuminate\Http\Exceptions\HttpResponseException;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Modules\MailManagement\Jobs\SendDeadlineReminderJob;
-use Modules\MailManagement\Services\MailHistoryLogService;
 use Modules\MailManagement\Emails\MailAssignedNotification;
 use Modules\HRManagement\Repositories\Eloquent\DepartmentRepository;
 use Modules\MailManagement\Repositories\Eloquent\MailAssignmentRepository;
@@ -33,71 +31,127 @@ class MailAssignmentService
         return Employee::pluck('id')->toArray();
     }
 
+    // private function addBusinessHours(int $hours, ?Carbon $base = null): Carbon
+    // {
+    //     if($base) {
+    //         $base = $base->copy();
+    //     }
+    //     else {
+    //         $base = now()->copy();
+    //     }
+
+    //     // Si on est hors heures ouvrées, la librairie avance automatiquement au prochain slot ouvré
+    //     return $base->addBusinessHours($hours);
+    // }
+
+    // private function computeAssignmentDeadlineFromNature(MailItem $mail, ?int $overrideSlaHours = null, ?Carbon $base = null): Carbon
+    // {
+    //     if (!empty($overrideSlaHours) && $overrideSlaHours > 0) {
+    //         $hours = $overrideSlaHours;
+    //     }
+    //     else {
+    //         $hours = $mail->mailNature->default_sla_hours ?? 24;
+    //     }
+
+    //     return $this->addBusinessHours((int) $hours, $base);
+    // }
+
+    // // Méthode principale pour déterminer la deadline
+    // private function determineDeadline(?int $delayHours, MailItem $mail): Carbon
+    // {
+    //     if (!empty($delayHours) && $delayHours > 0) {
+    //         return $this->addBusinessHours($delayHours);
+    //     }
+    //     // Fallback sur le SLA du type de courrier
+    //     return $this->computeAssignmentDeadlineFromNature($mail, $delayHours);
+    // }
+
+    
+    // /**
+    //  * Calcule une deadline en ajoutant X heures à maintenant.
+    //  * Version simple (heures brutes) (à modifier plus tard vers heures ouvrées si besoin).
+    //  */
+    private function calculateDeadlineFromHours(int $hours): Carbon
+    {
+        return now()->copy()->addHours($hours);
+    }
+
     private function computeAssignmentDeadlineFromNature(MailItem $mail, ?int $overrideSlaHours = null, ?Carbon $base = null): Carbon
     {
-        $base = $base ?: now();
-        $hours = $overrideSlaHours
-            ?? optional($mail->mailNature)->default_sla_hours
-            ?? 24;
+        
+        if ($overrideSlaHours !== null) {
+            $hours = $overrideSlaHours;
+        } elseif ($mail->mailNature) {
+            $hours = $mail->mailNature->default_sla_hours;
+        } else {
+            $hours = 24;
+        }
+
         return $base->copy()->addHours((int) $hours);
     }
 
     private function calculateDeadline(int $delayHours): Carbon
     {
-        //calcule le delai de traitement en fonction de la valeur de delay_hours : deadline = delay_hours + now()
-       $deadline = now()->copy()->addHours((int) $delayHours);
-       return $deadline;
+        // calcule le delai de traitement en fonction de la valeur de delay_hours : deadline = delay_hours + now()
+        $deadline = now()->copy()->addHours((int) $delayHours);
+
+        return $deadline;
+    }
+
+    private function determineDeadline(?int $delayHours): Carbon
+    {
+        // délai manuel saisi par l'utilisateur
+        if (!empty($delayHours) && $delayHours > 0) {
+            return $this->calculateDeadline($delayHours);
+        }
+
+        //par defaut
+        return $this->calculateDeadline(24);
     }
 
     public function createAssignment(array $data, MailItem $mail): MailAssignment
     {
         return DB::transaction(function () use ($data, $mail) {
-            //Caluculer le delai de traitement en fonction de la valeur de delay_hours
-            $data['delay_hours'] = $data['delay_hours'] ?? null;
-            if (empty($data['delay_hours'])) {
-                $data['deadline'] = $this->calculateDeadline($data['delay_hours']);
-            }
 
-            // Si pas de deadline fourni, on le calcule depuis le type (ou sla_hours du payload)
-            if (empty($data['deadline'])) {
-                $data['deadline'] = $this->computeAssignmentDeadlineFromNature(
-                    $mail,
-                    $data['sla_hours'] ?? null
-                );
+            // validation basique des données
+            $data['delay_hours'] = $data['delay_hours'] ?? null;
+            $data['sla_hours'] = $data['sla_hours'] ?? null;
+
+            // Calcul de la deadline
+            if (!empty($data['delay_hours'])) {
+                $data['deadline'] = $this->determineDeadline($data['delay_hours']);
             }
 
             $assignment = $this->assignment_repository->create($data, $mail);
 
-
-            // 2. Le cas des employés
-            if (isset($data['employees']) && !empty($data['employees'])) {
+            // Le cas des employés
+            if (isset($data['employees']) && ! empty($data['employees'])) {
                 $assignment->employees()->attach($data['employees']);
             }
-            //Le cas des départements
-            if (isset($data['departments']) && !empty($data['departments'])) {
-                //verifier si les departements ont des responsables avant de les attacher
+            // Le cas des départements
+            if (isset($data['departments']) && ! empty($data['departments'])) {
+                // verifier si les departements ont des responsables avant de les attacher
                 foreach ($data['departments'] as $department_id) {
                     $department = $this->department_repository->findById($department_id);
-                    if (!$department->responsible) {
-                        throw new BusinessRuleException('Le département ' . $department->name . ' n\'a pas de responsable');
+                    if (! $department->responsible) {
+                        throw new BusinessRuleException('Le département '.$department->name.' n\'a pas de responsable');
                     }
                 }
                 $assignment->departments()->attach($data['departments']);
             }
-            //Le cas des groupes
-            if (isset($data['groups']) && !empty($data['groups'])) {
+            // Le cas des groupes
+            if (isset($data['groups']) && ! empty($data['groups'])) {
                 $assignment->groups()->attach($data['groups']);
             }
-            //reference_code et/ou mail_date
+            // reference_code et/ou mail_date
             if (isset($data['reference_code']) || isset($data['mail_date'])) {
                 $mail->update(array_filter([
                     'reference_code' => $data['reference_code'] ?? null,
-                    'mail_date' => $data['mail_date'] ?? null
+                    'mail_date' => $data['mail_date'] ?? null,
                 ]));
             }
 
             $mail->update(['status' => 'assigned']);
-
 
             // Envoi de la notification de l'affectation
             $this->sendAssignmentNotifications($assignment);
@@ -105,11 +159,8 @@ class MailAssignmentService
             // Log the assignment action
             $this->logAssignmentCreation($assignment);
 
-            // 5. Envoyer les notifications, planifier les rappels et logger l'action
-
+            // Envoyer les notifications, planifier les rappels et logger l'action
             $this->scheduleDeadlineReminders($assignment);
-
-
 
             return $assignment->load(['employees', 'departments', 'mailItem']);
         });
@@ -118,26 +169,26 @@ class MailAssignmentService
     public function forwardAssignment(MailAssignment $parentAssignment, array $data): MailAssignment
     {
         return DB::transaction(function () use ($parentAssignment, $data) {
-            //recuperer l'affectation parente
-            //Recalculer le deadline en fonction de la valeur de delay_hours
+            // recuperer l'affectation parente
+            // Recalculer le deadline en fonction de la valeur de delay_hours
             $childAssignmentData = [
-                'mail_id'    => $parentAssignment->mail_id,
-                'parent_id'       => $parentAssignment->id,
-                'instructions'    => $data['instructions'] ?? $parentAssignment->instructions,
-                'deadline'        => $data['deadline'] ?? $this->calculateDeadline($data['delay_hours']),
-                'priority'        => $data['priority'] ?? $parentAssignment->priority,
+                'mail_id' => $parentAssignment->mail_id,
+                'parent_id' => $parentAssignment->id,
+                'instructions' => $data['instructions'] ?? $parentAssignment->instructions,
+                'deadline' => $data['deadline'] ?? $this->calculateDeadlineFromHours($data['delay_hours']),
+                'priority' => $data['priority'] ?? $parentAssignment->priority,
             ];
 
             $childAssignment = $this->assignment_repository->forwardAssignment($childAssignmentData, $parentAssignment);
 
             // Assigner les nouveaux employés/départements à l'affectation enfant
-            if (!empty($data['employees'])) {
+            if (! empty($data['employees'])) {
                 $childAssignment->employees()->attach($data['employees']);
             }
-            if (!empty($data['departments'])) {
+            if (! empty($data['departments'])) {
                 $childAssignment->departments()->attach($data['departments']);
             }
-            if (!empty($data['groups'])) {
+            if (! empty($data['groups'])) {
                 $childAssignment->groups()->attach($data['groups']);
             }
             // Mettre à jour les statuts
@@ -155,6 +206,7 @@ class MailAssignmentService
             // Charger les relations pour la notification et le log
             $childAssignment->load(['employees', 'departments', 'mailItem', 'parent']);
             $this->sendAssignmentNotifications($childAssignment);
+
             return $childAssignment->fresh();
         });
     }
@@ -164,13 +216,13 @@ class MailAssignmentService
 
         return DB::transaction(function () use ($mail, $assignment, $data) {
             $assignment = $this->assignment_repository->update($mail, $assignment, $data);
-            if (isset($data['employees']) && !empty($data['employees'])) {
+            if (isset($data['employees']) && ! empty($data['employees'])) {
                 $assignment->employees()->sync($data['employees']);
             }
-            if (isset($data['departments']) && !empty($data['departments'])) {
+            if (isset($data['departments']) && ! empty($data['departments'])) {
                 $assignment->departments()->sync($data['departments']);
             }
-            if (isset($data['groups']) && !empty($data['groups'])) {
+            if (isset($data['groups']) && ! empty($data['groups'])) {
                 $assignment->groups()->sync($data['groups']);
             }
             // Log the reassignment action
@@ -231,11 +283,10 @@ class MailAssignmentService
         }
 
         return $recipients
-            ->filter(fn($e) => $e && filled($e->email))
+            ->filter(fn ($e) => $e && filled($e->email))
             ->unique('id')
             ->values();
     }
-
 
     private function findPersonToNotifyForDepartment(Department $department)
     {
@@ -256,7 +307,6 @@ class MailAssignmentService
         return $group->employees;
     }
 
-
     /**
      * Envoie une notification par email à l'employé concerné.
      * La mise en file d'attente (queue) est gérée par le Mailable.
@@ -268,8 +318,7 @@ class MailAssignmentService
         } elseif ($assignment->processing_group_id) {
             $group = $this->findPersonToNotifyForGroup($assignment->processing_group_id);
             $employeesData = $group;
-        }
-        elseif ($assignment->processing_department_id) {
+        } elseif ($assignment->processing_department_id) {
             $employeeDepartment = $this->findPersonToNotifyForDepartment($assignment->processing_department_id);
 
             $employeesData = $employeeDepartment;
@@ -281,7 +330,6 @@ class MailAssignmentService
             }
         }
     }
-
 
     private function cancelDeadlineReminders(MailAssignment $assignment): void
     {
@@ -300,7 +348,7 @@ class MailAssignmentService
         $deadline = $assignment->deadline;
         $jobIds = [];
 
-        if (!$deadline || $deadline->isPast()) {
+        if (! $deadline || $deadline->isPast()) {
             return;
         }
         // 24 heures avant la deadline
@@ -330,9 +378,10 @@ class MailAssignmentService
     public function getAssignmentById(MailAssignment $assignment): MailAssignment
     {
         $assignment = $this->assignment_repository->findById($assignment->id);
-        if (!$assignment) {
+        if (! $assignment) {
             throw new ModelNotFoundException('Affectation non trouvée');
         }
+
         return $assignment;
     }
 
@@ -366,6 +415,7 @@ class MailAssignmentService
     public function getAssignmentByMailId(int $mailId): ?MailAssignment
     {
         $assignment = $this->assignment_repository->findByMailId($mailId);
+
         return $assignment;
     }
 
@@ -376,9 +426,9 @@ class MailAssignmentService
         $groups = $assignment->groups()->get()->pluck('name')->all();
 
         $toStr = collect([
-            count($employees) ? 'Employés: ' . implode(', ', $employees) : null,
-            count($departments) ? 'Départements: ' . implode(', ', $departments) : null,
-            count($groups) ? 'Groupes: ' . implode(', ', $groups) : null,
+            count($employees) ? 'Employés: '.implode(', ', $employees) : null,
+            count($departments) ? 'Départements: '.implode(', ', $departments) : null,
+            count($groups) ? 'Groupes: '.implode(', ', $groups) : null,
         ])->filter()->implode(' | ');
 
         $this->history_log_service->logAction(
@@ -386,7 +436,7 @@ class MailAssignmentService
             MailActionType::ASSIGNED->value,
             [
                 'assignment_id' => $assignment->id,
-                'instructions'  => $assignment->instructions,
+                'instructions' => $assignment->instructions,
             ],
             "Courrier affecté. {$toStr}"
         );
@@ -399,9 +449,9 @@ class MailAssignmentService
         $groups = $assignment->groups()->get()->pluck('name')->all();
 
         $toStr = collect([
-            count($employees) ? 'Employés: ' . implode(', ', $employees) : null,
-            count($departments) ? 'Départements: ' . implode(', ', $departments) : null,
-            count($groups) ? 'Groupes: ' . implode(', ', $groups) : null,
+            count($employees) ? 'Employés: '.implode(', ', $employees) : null,
+            count($departments) ? 'Départements: '.implode(', ', $departments) : null,
+            count($groups) ? 'Groupes: '.implode(', ', $groups) : null,
         ])->filter()->implode(' | ');
 
         $this->history_log_service->logAction(
@@ -416,5 +466,4 @@ class MailAssignmentService
     {
         return $this->updateAssignment($mail, $assignment, $data);
     }
-
 }

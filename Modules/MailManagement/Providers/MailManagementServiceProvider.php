@@ -2,8 +2,11 @@
 
 namespace Modules\MailManagement\Providers;
 
+use Carbon\Carbon;
+use Cmixin\BusinessTime;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Database\Eloquent\Factory;
+use Modules\MailManagement\Providers\BusinessTimeServiceProvider;
 
 class MailManagementServiceProvider extends ServiceProvider
 {
@@ -52,6 +55,11 @@ class MailManagementServiceProvider extends ServiceProvider
         ], 'config');
         $this->mergeConfigFrom(
             module_path($this->moduleName, 'Config/config.php'), $this->moduleNameLower
+        );
+
+        $this->mergeConfigFrom(
+            module_path($this->moduleName, 'Config/business-time.php'),
+            'mailmanagement.business-time'
         );
     }
 

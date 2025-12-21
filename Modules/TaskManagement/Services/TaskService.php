@@ -27,7 +27,7 @@ class TaskService
 
     public function getAllTask(Request $request, Section $section): AnonymousResourceCollection
     {
-        return $this->taskRepository->getAll($request, $section);
+        return $this->taskRepository->getAll($section, $request);
     }
 
     public function getAllTasksForGeneralPlanning(Request $request): AnonymousResourceCollection
@@ -35,19 +35,19 @@ class TaskService
         return $this->taskRepository->getAllTasksForGeneralPlanning($request);
     }
 
-    public function createTask(array $data, Section $section): Task
+    public function createTask(Section $section, array $data): Task
     {
-        return $this->taskRepository->create($data, $section);
+        return $this->taskRepository->create($section, $data);
     }
 
-    public function updateTask(Task $task, array $data, Section $section): Task
+    public function updateTask(Section $section, Task $task, array $data): Task
     {
-        return $this->taskRepository->update($task, $data, $section);
+        return $this->taskRepository->update($section, $task, $data);
     }
 
-    public function deleteTask(Task $task, Section $section): bool
+    public function deleteTask(Section $section, Task $task): bool
     {
-        return $this->taskRepository->delete($task, $section);
+        return $this->taskRepository->delete($section, $task);
     }
 
     public function getTaskById(Section $section, int $id): Task
@@ -145,7 +145,7 @@ class TaskService
                 if (isset($sectionData['tasks']) && is_array($sectionData['tasks'])) {
                     foreach ($sectionData['tasks'] as $taskData) {
                         $taskDataForCreation = Arr::except($taskData, ['assignee_ids']);
-                        $task = $this->createTask($taskDataForCreation, $section);
+                        $task = $this->createTask($section, $taskDataForCreation);
 
                         $assigneeUserIds = $taskData['assignee_ids'] ?? [];
                         if (!empty($assigneeUserIds)) {
@@ -197,7 +197,7 @@ class TaskService
                 if (isset($sectionData['tasks']) && is_array($sectionData['tasks'])) {
                     foreach ($sectionData['tasks'] as $taskData) {
                         $taskDataForUpdate = Arr::except($taskData, ['assignee_ids']);
-                        $task = $this->updateTask($sectionData['id'], $taskDataForUpdate, $section);
+                        $task = $this->updateTask($section, $sectionData['id'], $taskDataForUpdate);
 
                         $assigneeUserIds = $taskData['assignee_ids'] ?? [];
                         if (!empty($assigneeUserIds)) {

@@ -238,3 +238,4 @@ if (! function_exists('generateAssetReference')) {
         });
     }
 }
+

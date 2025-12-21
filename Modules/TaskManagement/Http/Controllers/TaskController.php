@@ -95,7 +95,7 @@ class TaskController extends Controller
      */
     public function store(Section $section, StoreTaskRequest $request)
     {
-        $task = $this->taskService->createTask($request->validated(), $section);
+        $task = $this->taskService->createTask($section, $request->validated());
         return createdResponse('Tâche créée avec succès', new TaskResource($task));
     }
 
@@ -142,9 +142,9 @@ class TaskController extends Controller
      *     }
      * }
      */
-    public function update(Section $section, UpdateTaskRequest $request, Task $task)
+    public function update(Section $section,Task $task, UpdateTaskRequest $request)
     {
-        $task = $this->taskService->updateTask($task, $request->validated(), $section);
+        $task = $this->taskService->updateTask($section, $task, $request->validated());
         return successResponse('Tâche mise à jour avec succès', new TaskResource($task));
     }
 
@@ -168,7 +168,7 @@ class TaskController extends Controller
      */
     public function destroy(Section $section, Task $task)
     {
-        $this->taskService->deleteTask($task, $section);
+        $this->taskService->deleteTask($section, $task);
         return successResponse('Tâche supprimée avec succès');
     }
 

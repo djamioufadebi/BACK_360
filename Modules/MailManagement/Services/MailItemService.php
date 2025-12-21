@@ -84,7 +84,6 @@ class MailItemService
             'inResponseTo.sender',
             'inResponseTo.recipient',
             'deliveryDocumentAttachment',
-            ''
         ]);
     }
 

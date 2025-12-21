@@ -44,14 +44,11 @@ class TaskPlanningRepository implements TaskPlanningInterface
 
     public function getAllPlannings(Request $request): AnonymousResourceCollection
     {
-        $user = Auth::user();
-        $loggedInUserId = $user->id;
-
         //tous les plannings et leurs sections et leurs tâches
         $query = TaskPlanning::with([
             'sections',
             //uniquement les tâches assignées au user connecté et uniquement les taches parentes parent_id = null
-            'sections.tasks' => function ($query) use ($user) {
+            'sections.tasks' => function ($query) {
                 $query->whereNull('parent_id');
             },
             'sections.tasks.assignees',
@@ -75,9 +72,8 @@ class TaskPlanningRepository implements TaskPlanningInterface
     public function all(Request $request): AnonymousResourceCollection
     {
         $user = Auth::user();
-        $employee = $user->target()->withTrashed()->first();
-        $employeeId = $employee?->id;
-        $departmentId = $employee?->department_id;
+        $employeeId = getConnectedEmployeeId();
+        $departmentId = $employeeId?->department_id;
         $departementFilsIds = $this->getDepartmentTreeIds($departmentId);
         //recuperer tous les user_id des employés de ces departementsFilsIds
         $employeeIds = Employee::whereIn('department_id', $departementFilsIds)->pluck('id')->toArray();

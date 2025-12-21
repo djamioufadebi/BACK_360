@@ -175,6 +175,7 @@ return [
         Laravel\Passport\PassportServiceProvider::class,
         Spatie\Permission\PermissionServiceProvider::class,
         App\Providers\ElasticsearchServiceProvider::class,
+        App\Providers\BusinessTimeServiceProvider::class,
     ])->toArray(),
 
     /*

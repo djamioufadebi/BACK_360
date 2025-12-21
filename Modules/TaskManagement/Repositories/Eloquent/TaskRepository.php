@@ -60,9 +60,9 @@ class TaskRepository implements TaskRepositoryInterface
         return TaskResource::collection($query);
     }
 
-    public function create(array $data, Section $section): Task
+    public function create(Section $section, array $data): Task
     {
-        return DB::transaction(function () use ($data, $section) {
+        return DB::transaction(function () use ($section, $data) {
 
             $data['section_id'] = $section->id;
 
@@ -82,7 +82,7 @@ class TaskRepository implements TaskRepositoryInterface
         });
     }
 
-    public function update(Task $task, array $data, Section $section): Task
+    public function update(Section $section, Task $task, array $data): Task
     {
         $data['section_id'] = $section->id;
         $task->update($data);
@@ -96,7 +96,7 @@ class TaskRepository implements TaskRepositoryInterface
         return $task;
     }
 
-    public function delete(Task $task, Section $section): bool
+    public function delete(Section $section, Task $task): bool
     {
         return $task->delete();
     }
@@ -119,7 +119,7 @@ class TaskRepository implements TaskRepositoryInterface
         return $task;
     }
 
-    public function getAll(Request $request, Section $section): AnonymousResourceCollection
+    public function getAll(Section $section, Request $request): AnonymousResourceCollection
     {
         $user = Auth::user();
 

@@ -2,10 +2,11 @@
 
 namespace Modules\TaskManagement\Http\Requests;
 
-use Illuminate\Foundation\Http\FormRequest;
-use Modules\TaskManagement\Entities\Section;
-use Modules\TaskManagement\Entities\Task;
 use App\Models\User;
+use Modules\TaskManagement\Entities\Task;
+use Illuminate\Foundation\Http\FormRequest;
+use Modules\HRManagement\Entities\Employee;
+use Modules\TaskManagement\Entities\Section;
 
 class UpdateTaskRequest extends FormRequest
 {
@@ -40,7 +41,7 @@ class UpdateTaskRequest extends FormRequest
 
         if ($this->has('assignee_uuids') && is_array($this->assignee_uuids)) {
 
-            $assignee = User::whereIn('uuid', $this->assignee_uuids)->pluck('id')->toArray();
+            $assignee = Employee::whereIn('uuid', $this->assignee_uuids)->pluck('id')->toArray();
             
             $this->merge([
                 'assignee_id' => $assignee,
@@ -74,7 +75,7 @@ class UpdateTaskRequest extends FormRequest
             'due_on' => 'nullable',
             'due_date' => 'nullable',
             'assignee_id' => 'nullable|array',
-            'assignee_id.*' => 'exists:users,id',
+            'assignee_id.*' => 'exists:employees,id',
             'parent_id' => 'nullable|exists:tasks,id',
             'section_id' => 'nullable|exists:sections,id',
             'is_completed' => 'nullable|boolean',
