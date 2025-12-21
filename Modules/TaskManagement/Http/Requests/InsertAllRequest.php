@@ -142,7 +142,7 @@ class InsertAllRequest extends FormRequest
              // Validation personnalisée de la période: message avec le nom de la tâche/section
             'sections.*.tasks.*.due_on' => [
                 'nullable',
-                'date',
+                'datetime',
                 function (string $attribute, $value, \Closure $fail) {
                     if (!$value) return;
 
@@ -172,7 +172,7 @@ class InsertAllRequest extends FormRequest
             'sections.*.tasks.*.completed_at' => 'nullable',
             'sections.*.tasks.*.priority' => 'nullable|in:low,medium,high,urgent',
             'sections.*.tasks.*.order' => 'nullable|integer',
-            'sections.*.tasks.*.weight' => 'nullable',
+            'sections.*.tasks.*.weight' => 'required',
 
             // Règles pour les assignés de la tâche
             'sections.*.tasks.*.assignee_ids' => 'nullable|array',
@@ -199,7 +199,8 @@ class InsertAllRequest extends FormRequest
             'planning.is_private.boolean' => 'Le statut privé du planning doit être un booléen.',
             'planning.is_active.boolean' => 'Le statut actif du planning doit être un booléen.',
             'planning.is_completed.boolean' => 'Le statut terminé du planning doit être un booléen.',
-
+            'planning.weight_total' => 'La somme totale des poids des tâches du planning est de :value%. Elle ne doit pas dépasser 100%.',
+            
             'sections.required' => 'Au moins une section est requise pour le planning.',
             'sections.array' => 'Les sections doivent être fournies sous forme de tableau.',
             'sections.min' => 'Le planning doit contenir au moins :min section(s).',
@@ -211,13 +212,13 @@ class InsertAllRequest extends FormRequest
 
             'sections.*.tasks.array' => 'Les tâches de la section doivent être un tableau.',
             'sections.*.tasks.*.name.required' => 'Le nom de chaque tâche est obligatoire.',
-            'sections.*.tasks.*.due_on.date' => 'La date d\'échéance de la tâche doit être une date valide.',
+            'sections.*.tasks.*.due_on.datetime' => 'La date d\'échéance de la tâche doit être une date valide.',
             'sections.*.tasks.*.parent_id.exists' => 'La tâche parente spécifiée n\'existe pas.',
             'sections.*.tasks.*.is_completed.boolean' => 'Le statut de complétion de la tâche doit être un booléen.',
             'sections.*.tasks.*.completed_at.date' => 'La date de complétion de la tâche doit être une date valide.',
             'sections.*.tasks.*.priority.in' => 'La priorité de la tâche doit être "low", "medium", "high" ou "urgent".',
             'sections.*.tasks.*.order.integer' => 'L\'ordre de la tâche doit être un entier.',
-
+            'planning.weight.required' => 'Le poids de la tâche est obligatoire.',
             'sections.*.tasks.*.assignee_ids.array' => 'Les assignés de la tâche doivent être fournis sous forme de tableau.',
             'sections.*.tasks.*.assignee_ids.*.exists' => 'Un ou plusieurs IDs d\'utilisateur assignés n\'existent pas.',
 

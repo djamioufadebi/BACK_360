@@ -14,10 +14,8 @@ return new class extends Migration
     public function up()
     {
         Schema::table('tasks', function (Blueprint $table) {
-            $table->dropColumn('due_on');
-            $table->dropColumn('due_date');
-            $table->dateTime('due_on')->nullable();
-            $table->dateTime('due_date')->nullable();
+            $table->dateTime('due_on')->nullable()->change();
+            $table->dateTime('due_date')->nullable()->change();
         });
     }
 
@@ -29,10 +27,8 @@ return new class extends Migration
     public function down()
     {
         Schema::table('tasks', function (Blueprint $table) {
-            $table->dropColumn('due_on');
-            $table->dropColumn('due_date');
-            $table->date('due_on')->nullable();
-            $table->date('due_date')->nullable();
+            $table->date('due_on')->nullable()->change();
+            $table->date('due_date')->nullable()->change();
         });
     }
 };
