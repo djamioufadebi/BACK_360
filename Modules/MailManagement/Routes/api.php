@@ -38,6 +38,7 @@ Route::prefix('v1')->middleware('auth:api')->group(function () {
         Route::match(['POST', 'PUT'], 'finalise', [MailItemController::class, 'finalise']);
 
         //endpoints pour retourner le courrier depart soumis à celui qui l'a créé et soumis pour correction eventuelles par l'assistant de direction
+        //PUT api/v1/mail-items/{mail_item}/return-for-correction
         Route::put('return-for-correction', [MailItemController::class, 'returnForCorrection']);
 
         // Soumettre un courrier
