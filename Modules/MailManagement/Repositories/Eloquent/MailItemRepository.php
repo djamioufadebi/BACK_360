@@ -36,12 +36,6 @@ class MailItemRepository implements MailItemInterface
         $query = MailItem::with(['sender', 'recipient', 'assignments.employees','assignments.departments',
             'assignments.groups', 'attachments', 'document', 'mailNature'])->orderBy('created_at', 'desc');
 
-        // all
-        // if ($request->has('status') && $request->status == 'all') {
-        //     $mails = $query->paginate($request->input('per_page', 15));
-        //     return MailListResource::collection($mails);
-        // }
-
         $searchableColumns = [
             'subject',
             'reference_code',
@@ -66,9 +60,9 @@ class MailItemRepository implements MailItemInterface
 
         $query = $this->applyDynamicSearch($query, $request, $searchableColumns);
 
-        $mails = $this->applyDynamicPagination($query, $request, $searchableColumns);
+        $mail_items = $this->applyDynamicPagination($query, $request, $searchableColumns);
 
-        return MailListResource::collection($mails);
+        return MailListResource::collection($mail_items);
     }
 
     public function getAssignedToMeMailItems(Request $request): AnonymousResourceCollection
@@ -452,4 +446,15 @@ class MailItemRepository implements MailItemInterface
             }
         });
     }
+
+    public function returnMailForCorrection(MailItem $mailItem, array $data): MailItem
+    {
+        $data['status'] = 'draft';
+        $data['return_reason'] = $data['return_reason'] ?? null;
+        $data['returned_by'] = auth()->user()->id;
+        $data['returned_at'] = now();
+        $mailItem->update($data);
+        return $mailItem->fresh(['attachments', 'historyLogs', 'sender', 'recipient', 'document', 'assignee', 'assignments.employees', 'assignments.departments', 'assignments.groups', 'creator', 'editor', 'mailNature']);
+    }   
+
 }

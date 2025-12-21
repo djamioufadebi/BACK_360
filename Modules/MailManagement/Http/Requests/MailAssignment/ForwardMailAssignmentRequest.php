@@ -59,6 +59,7 @@ class ForwardMailAssignmentRequest extends FormRequest
             'parent_id' => 'nullable|exists:mail_assignments,id',
             'instructions' => 'nullable|string',
             'priority' => 'nullable|string',
+            'delay_hours' => 'nullable',
             'deadline' => [
                 'nullable',
                 'date',

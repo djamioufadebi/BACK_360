@@ -9,6 +9,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Mail;
 use Modules\HRManagement\Entities\Group;
+use App\Exceptions\BusinessRuleException;
 use Modules\HRManagement\Entities\Employee;
 use Modules\HRManagement\Entities\Department;
 use Modules\MailManagement\Entities\MailItem;
@@ -41,10 +42,21 @@ class MailAssignmentService
         return $base->copy()->addHours((int) $hours);
     }
 
+    private function calculateDeadline(int $delayHours): Carbon
+    {
+        //calcule le delai de traitement en fonction de la valeur de delay_hours : deadline = delay_hours + now()
+       $deadline = now()->copy()->addHours((int) $delayHours);
+       return $deadline;
+    }
+
     public function createAssignment(array $data, MailItem $mail): MailAssignment
     {
         return DB::transaction(function () use ($data, $mail) {
-
+            //Caluculer le delai de traitement en fonction de la valeur de delay_hours
+            $data['delay_hours'] = $data['delay_hours'] ?? null;
+            if (empty($data['delay_hours'])) {
+                $data['deadline'] = $this->calculateDeadline($data['delay_hours']);
+            }
 
             // Si pas de deadline fourni, on le calcule depuis le type (ou sla_hours du payload)
             if (empty($data['deadline'])) {
@@ -67,10 +79,7 @@ class MailAssignmentService
                 foreach ($data['departments'] as $department_id) {
                     $department = $this->department_repository->findById($department_id);
                     if (!$department->responsible) {
-                        throw new HttpResponseException(response()->json([
-                            'success' => false,
-                            'message' => 'Le département ' . $department->name . ' n\'a pas de responsable',
-                        ], 422));
+                        throw new BusinessRuleException('Le département ' . $department->name . ' n\'a pas de responsable');
                     }
                 }
                 $assignment->departments()->attach($data['departments']);
@@ -110,11 +119,12 @@ class MailAssignmentService
     {
         return DB::transaction(function () use ($parentAssignment, $data) {
             //recuperer l'affectation parente
+            //Recalculer le deadline en fonction de la valeur de delay_hours
             $childAssignmentData = [
                 'mail_id'    => $parentAssignment->mail_id,
                 'parent_id'       => $parentAssignment->id,
                 'instructions'    => $data['instructions'] ?? $parentAssignment->instructions,
-                'deadline'        => $data['deadline'] ?? $parentAssignment->deadline,
+                'deadline'        => $data['deadline'] ?? $this->calculateDeadline($data['delay_hours']),
                 'priority'        => $data['priority'] ?? $parentAssignment->priority,
             ];
 
@@ -142,13 +152,9 @@ class MailAssignmentService
                     $data['sla_hours'] ?? null
                 );
             }
-
             // Charger les relations pour la notification et le log
             $childAssignment->load(['employees', 'departments', 'mailItem', 'parent']);
-
             $this->sendAssignmentNotifications($childAssignment);
-
-
             return $childAssignment->fresh();
         });
     }

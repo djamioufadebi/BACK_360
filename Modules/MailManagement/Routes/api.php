@@ -37,6 +37,9 @@ Route::prefix('v1')->middleware('auth:api')->group(function () {
         //endpoint pour finaliser le courrier sortant et ajouter la décharge après l'envoi au destinataire
         Route::match(['POST', 'PUT'], 'finalise', [MailItemController::class, 'finalise']);
 
+        //endpoints pour retourner le courrier depart soumis à celui qui l'a créé et soumis pour correction eventuelles par l'assistant de direction
+        Route::put('return-for-correction', [MailItemController::class, 'returnForCorrection']);
+
         // Soumettre un courrier
         Route::put('submit', [MailItemController::class, 'submit'])->name('submit');
 
@@ -46,7 +49,7 @@ Route::prefix('v1')->middleware('auth:api')->group(function () {
         //marquer comme envoyé
         Route::put('send', [MailItemController::class, 'send']);
 
-        Route::put('return', [MailItemController::class, 'return']);
+        //Route::put('return', [MailItemController::class, 'return']);
 
         // Transmettre un courrier sortant à l’assistant(e) de direction
         Route::put('transmit-to-assistant', [MailItemController::class, 'transmitToAssistant']);
@@ -101,7 +104,9 @@ Route::prefix('v1')->middleware('auth:api')->group(function () {
         Route::get('/finalised', [BasketController::class, 'finalised']);
         //GET api/v1/baskets/{basket}/indexed-incoming
         Route::get('/indexed-incoming', [BasketController::class, 'indexedIncoming']);
-        
+        //GET api/v1/baskets/{basket}/indexed-outgoing
         Route::get('/indexed-outgoing', [BasketController::class, 'indexedOutgoing']);
+        //GET api/v1/baskets/{basket}/overdue
+        //Route::get('/overdue', [BasketController::class, 'overdue']);
     });
 });

@@ -32,6 +32,7 @@ class MailItem extends Model
         'reference_code',
         'mail_type',
         'priority',
+        'return_reason',
         'confidentiality',
         'sender_id',
         'is_submitted',

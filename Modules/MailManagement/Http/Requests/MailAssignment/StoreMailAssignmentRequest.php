@@ -56,6 +56,7 @@ class StoreMailAssignmentRequest extends FormRequest
             'action' => 'nullable|string',
             'status' => 'nullable|string',
             'deadline' => 'nullable',
+            'delay_hours' => 'nullable',
             'sla_hours' => 'nullable|integer|min:1|max:2160', 
             'remarks' => 'nullable|string',
             'reference_code' => 'nullable|string',

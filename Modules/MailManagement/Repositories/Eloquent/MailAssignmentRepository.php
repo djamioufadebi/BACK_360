@@ -79,9 +79,6 @@ class MailAssignmentRepository implements MailAssignmentInterface
         return $assignment->refresh();
     }
 
-   
-
-
     public function delete(MailItem $mail, MailAssignment $assignment): bool
     {
         return $assignment->delete();
@@ -91,6 +88,5 @@ class MailAssignmentRepository implements MailAssignmentInterface
     {
         return MailAssignment::with(['mailItem', 'employees', 'departments', 'groups'])->where('mail_id', $mailId)->first();
     }
-
     
 }

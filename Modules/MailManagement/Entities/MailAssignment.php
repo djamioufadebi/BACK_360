@@ -18,7 +18,7 @@ class MailAssignment extends Model
 {
     use HasFactory, HasUuid, TrackUser;
 
-    protected $fillable = ['mail_id', 'instructions', 'priority', 'parent_id', 'status', 'deadline', 'scheduled_reminder_ids', 'action'];
+    protected $fillable = ['mail_id', 'instructions', 'delay_hours', 'priority', 'parent_id', 'status', 'deadline', 'scheduled_reminder_ids', 'action'];
 
     protected $casts = [
         'deadline' => 'datetime',

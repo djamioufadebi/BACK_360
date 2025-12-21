@@ -35,6 +35,7 @@ class MailReAssignmentRequest extends FormRequest
             'action' => 'nullable|string',
             'status' => 'nullable|string',
             'deadline' => 'nullable',
+            'delay_hours' => 'nullable',
             'remarks' => 'nullable|string',
             'reference_code' => 'nullable|string',
             'mail_date' => 'nullable',

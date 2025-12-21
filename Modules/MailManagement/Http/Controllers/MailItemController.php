@@ -18,6 +18,7 @@ use Modules\MailManagement\Http\Requests\MailItem\StoreMailRequest;
 use Modules\MailManagement\Http\Requests\MailItem\UpdateMailRequest;
 use Modules\MailManagement\Http\Requests\TransmitToAssistantRequest;
 use Modules\MailManagement\Repositories\Eloquent\MailItemRepository;
+use Modules\MailManagement\Http\Requests\ReturnMailForCorrectionRequest;
 
 /**
  * @group Administrative Management - Mail Items
@@ -325,7 +326,6 @@ class MailItemController extends Controller
         return successResponse("Courrier finalisé avec succès", new MailItemResource($updated));
     }
 
-
     /**
      * Ajouter des pièces jointes au courrier comme projet de réponse
      * @authenticated
@@ -350,4 +350,36 @@ class MailItemController extends Controller
             new MailItemResource($updated)
         );
     }
+
+    /**
+     * Retourner un courrier pour correction
+     * @authenticated
+     * @urlParam mail_item string required UUID du courrier. Exemple: 550e8400-e29b-41d4-a716-446655440000
+     * @bodyParam decision string required L'information sur les améliorations à apporter. Exemple: "Le document a été validé et envoyé au service comptabilité pour archivage."
+     * @response 200 {"success":true,"message":"Courrier retourné pour correction","data":{...}}
+     * @response 404 {"success":false,"message":"Courriel non trouvé."}
+     */
+    public function returnForCorrection(ReturnMailForCorrectionRequest $request, MailItem $mail_item)
+    {
+        $validated = $request->validated();
+        $updated = $this->mail_service->returnForCorrection($mail_item, $validated);
+        $updated->loadMissing(
+            'document',
+            'attachments',
+            'sender',
+            'recipient',
+            'historyLogs',
+            'submittedBy',
+            'assignments',
+            'assignments.employees',
+            'assignments.departments',
+            'assignments.treatments',
+            'deliveryDocumentAttachment',
+            'creator',
+            'editor'
+        );
+        return successResponse("Courrier retourné pour correction", new MailItemResource($updated));
+    }
+
+
 }

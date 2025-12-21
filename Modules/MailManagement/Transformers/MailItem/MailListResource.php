@@ -6,6 +6,7 @@ use Modules\MailManagement\Enums\MailStatus;
 use Modules\MailManagement\Enums\MailItemType;
 use Illuminate\Http\Resources\Json\JsonResource;
 use Modules\MailManagement\Enums\MailItemPriority;
+use Modules\AccessManagement\Transformers\UserResource;
 use Modules\MailManagement\Enums\MailItemConfidentiality;
 use Modules\MailManagement\Transformers\MailNatureResource;
 use Modules\MailManagement\Transformers\Contact\ContactResource;
@@ -48,6 +49,9 @@ class MailListResource extends JsonResource
             'recipient_id' => $this->recipient_id,
             'in_response_to_uuid' => $this->in_response_to_uuid,
             'recipient'  => ContactResource::make($this->whenLoaded('recipient')),
+            'return_reason' => $this->return_reason,
+            'returned_at' => $this->returned_at?->format('Y-m-d H:i:s'),
+            'returned_by' => UserResource::make($this->whenLoaded('returnedBy')),
             'created_at' => $this->created_at?->format('Y-m-d H:i:s'),
             'updated_at' => $this->updated_at?->format('Y-m-d H:i:s')
         ];
