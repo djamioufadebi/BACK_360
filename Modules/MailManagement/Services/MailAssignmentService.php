@@ -89,6 +89,8 @@ class MailAssignmentService
                 $data['deadline'] = $this->determineDeadline($data['delay_hours']);
             }
 
+            dd($data);
+
             $assignment = $this->assignment_repository->create($data, $mail);
 
             // Le cas des employés
