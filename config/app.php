@@ -2,6 +2,8 @@
 
 use Illuminate\Support\Facades\Facade;
 use Illuminate\Support\ServiceProvider;
+
+use App\Providers\CarbonBusinessTimeServiceProvider;
 use Modules\DashboardManagement\Providers\DashboardManagementServiceProvider;
 
 return [
@@ -167,6 +169,7 @@ return [
         /*
          * Application Service Providers...
          */
+        CarbonBusinessTimeServiceProvider::class,
         App\Providers\AppServiceProvider::class,
         App\Providers\AuthServiceProvider::class,
         App\Providers\BroadcastServiceProvider::class,
@@ -175,7 +178,7 @@ return [
         Laravel\Passport\PassportServiceProvider::class,
         Spatie\Permission\PermissionServiceProvider::class,
         App\Providers\ElasticsearchServiceProvider::class,
-        App\Providers\BusinessTimeServiceProvider::class,
+
     ])->toArray(),
 
     /*

@@ -30,7 +30,6 @@ class MailAssignmentService
     {
         return Employee::pluck('id')->toArray();
     }
-
    
     
     // /**

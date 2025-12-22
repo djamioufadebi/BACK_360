@@ -57,10 +57,10 @@ class MailManagementServiceProvider extends ServiceProvider
             module_path($this->moduleName, 'Config/config.php'), $this->moduleNameLower
         );
 
-        $this->mergeConfigFrom(
-            module_path($this->moduleName, 'Config/business-time.php'),
-            'mailmanagement.business-time'
-        );
+        // $this->mergeConfigFrom(
+        //     module_path($this->moduleName, 'Config/business-time.php'),
+        //     'mailmanagement.business-time'
+        // );
     }
 
     /**
