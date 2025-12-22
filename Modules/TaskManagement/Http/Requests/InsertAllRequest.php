@@ -142,7 +142,7 @@ class InsertAllRequest extends FormRequest
              // Validation personnalisée de la période: message avec le nom de la tâche/section
             'sections.*.tasks.*.due_on' => [
                 'nullable',
-                'datetime',
+                'date',
                 function (string $attribute, $value, \Closure $fail) {
                     if (!$value) return;
 
@@ -212,7 +212,7 @@ class InsertAllRequest extends FormRequest
 
             'sections.*.tasks.array' => 'Les tâches de la section doivent être un tableau.',
             'sections.*.tasks.*.name.required' => 'Le nom de chaque tâche est obligatoire.',
-            'sections.*.tasks.*.due_on.datetime' => 'La date d\'échéance de la tâche doit être une date valide.',
+            'sections.*.tasks.*.due_on.date' => 'La date d\'échéance de la tâche doit être une date valide.',
             'sections.*.tasks.*.parent_id.exists' => 'La tâche parente spécifiée n\'existe pas.',
             'sections.*.tasks.*.is_completed.boolean' => 'Le statut de complétion de la tâche doit être un booléen.',
             'sections.*.tasks.*.completed_at.date' => 'La date de complétion de la tâche doit être une date valide.',
