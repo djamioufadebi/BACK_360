@@ -31,41 +31,7 @@ class MailAssignmentService
         return Employee::pluck('id')->toArray();
     }
 
-    // private function addBusinessHours(int $hours, ?Carbon $base = null): Carbon
-    // {
-    //     if($base) {
-    //         $base = $base->copy();
-    //     }
-    //     else {
-    //         $base = now()->copy();
-    //     }
-
-    //     // Si on est hors heures ouvrées, la librairie avance automatiquement au prochain slot ouvré
-    //     return $base->addBusinessHours($hours);
-    // }
-
-    // private function computeAssignmentDeadlineFromNature(MailItem $mail, ?int $overrideSlaHours = null, ?Carbon $base = null): Carbon
-    // {
-    //     if (!empty($overrideSlaHours) && $overrideSlaHours > 0) {
-    //         $hours = $overrideSlaHours;
-    //     }
-    //     else {
-    //         $hours = $mail->mailNature->default_sla_hours ?? 24;
-    //     }
-
-    //     return $this->addBusinessHours((int) $hours, $base);
-    // }
-
-    // // Méthode principale pour déterminer la deadline
-    // private function determineDeadline(?int $delayHours, MailItem $mail): Carbon
-    // {
-    //     if (!empty($delayHours) && $delayHours > 0) {
-    //         return $this->addBusinessHours($delayHours);
-    //     }
-    //     // Fallback sur le SLA du type de courrier
-    //     return $this->computeAssignmentDeadlineFromNature($mail, $delayHours);
-    // }
-
+   
     
     // /**
     //  * Calcule une deadline en ajoutant X heures à maintenant.
@@ -73,7 +39,7 @@ class MailAssignmentService
     //  */
     private function calculateDeadlineFromHours(int $hours): Carbon
     {
-        return now()->copy()->addHours($hours);
+        return now()->addBusinessHours($hours);
     }
 
     private function computeAssignmentDeadlineFromNature(MailItem $mail, ?int $overrideSlaHours = null, ?Carbon $base = null): Carbon
@@ -87,15 +53,17 @@ class MailAssignmentService
             $hours = 24;
         }
 
-        return $base->copy()->addHours((int) $hours);
+        // Si $base est null, on prend maintenant, sinon on copie la base
+        $startDate = $base ? $base->copy() : now();
+
+        // MODIFICATION ICI : On utilise addBusinessHours
+        return $startDate->addBusinessHours((int) $hours);
     }
 
     private function calculateDeadline(int $delayHours): Carbon
     {
-        // calcule le delai de traitement en fonction de la valeur de delay_hours : deadline = delay_hours + now()
-        $deadline = now()->copy()->addHours((int) $delayHours);
-
-        return $deadline;
+        // Si on est vendredi 17h et qu'on ajoute 2h, la deadline tombera Lundi matin (selon tes horaires)
+        return now()->addBusinessHours((int) $delayHours);
     }
 
     private function determineDeadline(?int $delayHours): Carbon

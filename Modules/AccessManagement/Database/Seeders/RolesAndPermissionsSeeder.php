@@ -528,7 +528,7 @@ class RolesAndPermissionsSeeder extends Seeder
                 'view_module_mailitems', 'view_module_administrative', 'view_module_tasks', 
                 'view_module_stocks', 'view_module_parc', 
                 'view_module_archive', 'view_module_invoice', 
-                'view_module_clients', 'view_module_contracts',
+                'view_module_clients', 'view_module_contracts',PLA
                 'view_module_employees', 'view_module_careers', 
                 'view_module_absences', 'view_module_payrolls', 
                 'view_module_visitors', 'view_module_projects', 
