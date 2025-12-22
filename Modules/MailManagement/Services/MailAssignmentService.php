@@ -19,63 +19,63 @@ use Modules\MailManagement\Entities\MailAssignment;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Modules\MailManagement\Jobs\SendDeadlineReminderJob;
 use Modules\MailManagement\Emails\MailAssignedNotification;
+use Modules\MailManagement\Services\BusinessCalendarService;
 use Modules\HRManagement\Repositories\Eloquent\DepartmentRepository;
 use Modules\MailManagement\Repositories\Eloquent\MailAssignmentRepository;
 
 class MailAssignmentService
 {
-    public function __construct(protected MailAssignmentRepository $assignment_repository, protected MailHistoryLogService $history_log_service, protected DepartmentRepository $department_repository) {}
+    public function __construct(protected MailAssignmentRepository $assignment_repository, protected MailHistoryLogService $history_log_service,
+     protected DepartmentRepository $department_repository, protected BusinessCalendarService $calendar_service) {}
 
     public function getAllEmployeeIds(): array
     {
         return Employee::pluck('id')->toArray();
     }
    
-    
-    // /**
-    //  * Calcule une deadline en ajoutant X heures à maintenant.
-    //  * Version simple (heures brutes) (à modifier plus tard vers heures ouvrées si besoin).
-    //  */
+
+    /**
+     * Calcule une deadline en ajoutant X heures à maintenant.
+     */
     private function calculateDeadlineFromHours(int $hours): Carbon
     {
-        return now()->addBusinessHours($hours);
+        return $this->calendar_service->addBusinessHours(now(), $hours);
     }
 
-    private function computeAssignmentDeadlineFromNature(MailItem $mail, ?int $overrideSlaHours = null, ?Carbon $base = null): Carbon
-    {
-        
-        if ($overrideSlaHours !== null) {
-            $hours = $overrideSlaHours;
-        } elseif ($mail->mailNature) {
-            $hours = $mail->mailNature->default_sla_hours;
-        } else {
-            $hours = 24;
-        }
-
-        // Si $base est null, on prend maintenant, sinon on copie la base
-        $startDate = $base ? $base->copy() : now();
-
-        // MODIFICATION ICI : On utilise addBusinessHours
-        return $startDate->addBusinessHours((int) $hours);
-    }
-
+    /**
+     * Calcule une deadline en ajoutant X heures à maintenant.
+     */
     private function calculateDeadline(int $delayHours): Carbon
     {
-        // Si on est vendredi 17h et qu'on ajoute 2h, la deadline tombera Lundi matin (selon tes horaires)
-        return now()->addBusinessHours((int) $delayHours);
+        return $this->calendar_service->addBusinessHours(now(), $delayHours);
     }
 
+    /**
+     * calcule une deadline en fonction de la nature du mail.
+     */
+    private function computeAssignmentDeadlineFromNature(MailItem $mail, ?int $overrideSlaHours = null, ?Carbon $base = null): Carbon
+    {
+        $hours = $overrideSlaHours ?? ($mail->mailNature->default_sla_hours ?? 24);
+        $startDate = $base ? $base->copy() : now();
+
+        return $this->calendar_service->addBusinessHours($startDate, (int) $hours);
+    }
+
+    /**
+     * Détermine la deadline en fonction de la valeur de delay_hours .
+     */
     private function determineDeadline(?int $delayHours): Carbon
     {
-        // délai manuel saisi par l'utilisateur
         if (!empty($delayHours) && $delayHours > 0) {
             return $this->calculateDeadline($delayHours);
         }
 
-        //par defaut
         return $this->calculateDeadline(24);
     }
 
+    /**
+     * Crée une affectation.
+     */
     public function createAssignment(array $data, MailItem $mail): MailAssignment
     {
         return DB::transaction(function () use ($data, $mail) {
@@ -88,8 +88,6 @@ class MailAssignmentService
             if (!empty($data['delay_hours'])) {
                 $data['deadline'] = $this->determineDeadline($data['delay_hours']);
             }
-
-            dd($data);
 
             $assignment = $this->assignment_repository->create($data, $mail);
 

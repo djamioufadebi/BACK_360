@@ -3,8 +3,9 @@
 namespace Modules\MailManagement\Providers;
 
 use Cmixin\BusinessTime;
-use Illuminate\Support\Carbon;
 use Illuminate\Support\ServiceProvider;
+use Illuminate\Support\Carbon as LaravelCarbon;
+use Carbon\Carbon as BaseCarbon;
 
 class MailManagementServiceProvider extends ServiceProvider
 {
@@ -40,8 +41,6 @@ class MailManagementServiceProvider extends ServiceProvider
     {
         $this->registerConfig();
 
-        $this->bootBusinessTime();
-
         $this->app->register(RouteServiceProvider::class);
     }
 
@@ -61,31 +60,8 @@ class MailManagementServiceProvider extends ServiceProvider
 
         $this->mergeConfigFrom(
             module_path($this->moduleName, 'Config/business-time.php'),
-            'mailmanagement-business'
+            'mailmanagement.business-time'
         );
-    }
-
-    protected function bootBusinessTime()
-    {
-        $carbonClass = Carbon::class;
-
-        $config = config("mailmanagement.business-time");
-
-        // Si la config est absente (ex: cache config), on met un fallback
-        if (!$config || !isset($config['monday'])) {
-            $config = [
-                'monday'    => ['08:00-13:00', '15:00-18:00'],
-                'tuesday'   => ['08:00-13:00', '15:00-18:00'],
-                'wednesday' => ['08:00-13:00', '15:00-18:00'],
-                'thursday'  => ['08:00-13:00', '15:00-18:00'],
-                'friday'    => ['08:00-13:00', '15:00-18:00'],
-                'saturday'  => ['09:00-13:00'],
-                'sunday'    => [],
-                'holidays'  => ['region' => 'benin', 'with-weekend' => true],
-            ];
-        }
-
-        BusinessTime::enable($carbonClass, $config);
     }
 
     /**
