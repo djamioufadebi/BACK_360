@@ -35,7 +35,7 @@ class BasketQueryService
         // retourner les courriers et le count
         return [
             'count' => $mailItems->count(),
-            'items' => $mailItems->get(),
+            'items' => $mailItems->take(5)->get(),
         ];
 
     }
@@ -58,7 +58,7 @@ class BasketQueryService
 
         return [
             'count' => $mailItems->count(),
-            'items' => $mailItems->get(),
+            'items' => $mailItems->take(5)->get(),
         ];
 
     }
@@ -75,7 +75,7 @@ class BasketQueryService
 
         return [
             'count' => $mailItems->count(),
-            'items' => $mailItems->get(),
+            'items' => $mailItems->take(5)->get(),
         ];
 
     }
@@ -422,7 +422,7 @@ class BasketQueryService
 
         return [
             'count' => $mailItems->count(),
-            'items' => $mailItems->get(),
+            'items' => $mailItems->take(5)->get(),
         ];
 
     }
