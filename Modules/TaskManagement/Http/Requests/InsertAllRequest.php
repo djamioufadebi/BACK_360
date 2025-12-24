@@ -176,7 +176,7 @@ class InsertAllRequest extends FormRequest
 
             // Règles pour les assignés de la tâche
             'sections.*.tasks.*.assignee_ids' => 'nullable|array',
-            'sections.*.tasks.*.assignee_ids.*' => 'exists:users,id',
+            'sections.*.tasks.*.assignee_ids.*' => 'exists:employees,id',
         ];
     }
 
