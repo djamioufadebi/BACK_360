@@ -72,8 +72,8 @@ class TaskPlanningRepository implements TaskPlanningInterface
     public function all(Request $request): AnonymousResourceCollection
     {
         $user = Auth::user();
-        $employeeId = getConnectedEmployeeId();
-        $departmentId = $employeeId?->department_id;
+        $employee = getConnectedEmployee();
+        $departmentId = $employee?->department_id;
         $departementFilsIds = $this->getDepartmentTreeIds($departmentId);
         //recuperer tous les user_id des employés de ces departementsFilsIds
         $employeeIds = Employee::whereIn('department_id', $departementFilsIds)->pluck('id')->toArray();
