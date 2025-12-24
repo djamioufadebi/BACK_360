@@ -6,6 +6,7 @@ use App\Exceptions\BusinessRuleException;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 use App\Traits\DynamicQueryTrait;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Database\Eloquent\Builder;
@@ -62,6 +63,7 @@ class TaskRepository implements TaskRepositoryInterface
 
     public function create(Section $section, array $data): Task
     {
+        Log::info($data);
         return DB::transaction(function () use ($section, $data) {
 
             $data['section_id'] = $section->id;
