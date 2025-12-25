@@ -417,7 +417,7 @@ class RolesAndPermissionsSeeder extends Seeder
                 'create_absences','edit_absences','delete_absences','view_absences',
                 'approve_hr_absences','approve_manager_absences','reject_absences','cancel_absences',
                 'view_entity_plannings', 'create_plannings', 'edit_plannings', 'delete_plannings', 'view_plannings',
-                'assign_plannings', 'view_all_plannings', 'view_module_plannings',
+                'assign_plannings', 'view_all_plannings', 'view_module_tasks',
             ]);
 
             // // DIRECTION ASSISTANT
@@ -444,7 +444,7 @@ class RolesAndPermissionsSeeder extends Seeder
                 'view_module_studies', 
                 'view_module_dao',
                 'create_plannings', 'edit_plannings', 'delete_plannings', 'view_plannings',
-                'assign_plannings', 'view_all_plannings', 'view_module_plannings',
+                'assign_plannings', 'view_all_plannings', 'view_module_tasks',
             ]);
 
 
@@ -471,7 +471,7 @@ class RolesAndPermissionsSeeder extends Seeder
                 'view_module_studies', 
                 'view_module_dao',
                 'view_entity_plannings', 'create_plannings', 'edit_plannings', 'delete_plannings', 'view_plannings',
-                'assign_plannings', 'view_all_plannings', 'view_module_plannings',
+                'assign_plannings', 'view_all_plannings', 'view_module_tasks',
 
             ]);
 
@@ -498,7 +498,7 @@ class RolesAndPermissionsSeeder extends Seeder
                 'view_module_studies', 
                 'view_module_dao',
                 'view_entity_plannings', 'create_plannings', 'edit_plannings', 'delete_plannings', 'view_plannings',
-                'assign_plannings', 'view_all_plannings', 'view_module_plannings',
+                'assign_plannings', 'view_all_plannings', 'view_module_tasks',
 
             ]);
 
@@ -525,7 +525,7 @@ class RolesAndPermissionsSeeder extends Seeder
                 'view_module_studies', 
                 'view_module_dao',
                 'view_entity_plannings', 'create_plannings', 'edit_plannings', 'delete_plannings', 'view_plannings',
-                'assign_plannings', 'view_all_plannings', 'view_module_plannings',
+                'assign_plannings', 'view_all_plannings', 'view_module_tasks',
 
             ]);
 
@@ -553,7 +553,7 @@ class RolesAndPermissionsSeeder extends Seeder
                 'view_module_studies', 
                 'view_module_dao',
                 'view_entity_plannings', 'create_plannings', 'edit_plannings', 'delete_plannings', 'view_plannings',
-                'assign_plannings', 'view_all_plannings', 'view_module_plannings',
+                'assign_plannings', 'view_all_plannings', 'view_module_tasks',
 
             ]);
 
