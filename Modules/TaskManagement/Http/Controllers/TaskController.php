@@ -7,8 +7,8 @@ use Illuminate\Routing\Controller;
 use Modules\TaskManagement\Entities\Task;
 use Illuminate\Contracts\Support\Renderable;
 use Modules\TaskManagement\Entities\Section;
-use Modules\TaskManagement\Entities\TaskPlanning;
 use Modules\TaskManagement\Services\TaskService;
+use Modules\TaskManagement\Entities\TaskPlanning;
 use Modules\TaskManagement\Transformers\TaskResource;
 use Modules\TaskManagement\Transformers\TaskListResource;
 use Modules\TaskManagement\Http\Requests\InsertAllRequest;
@@ -17,6 +17,7 @@ use Modules\TaskManagement\Http\Requests\UpdateAllRequest;
 use Modules\TaskManagement\Http\Requests\UpdateTaskRequest;
 use Modules\TaskManagement\Http\Requests\AssigneeTaskRequest;
 use Modules\TaskManagement\Transformers\TaskPlanningResource;
+use Modules\TaskManagement\Http\Requests\InsertMultipleTaskRequest;
 
 class TaskController extends Controller
 {
@@ -276,7 +277,7 @@ class TaskController extends Controller
      * "message": "Une erreur est survenue lors de l'insertion."
      * }
      */
-    public function insertAll(InsertAllRequest $request)
+    public function insertAll(InsertMultipleTaskRequest $request)
     {
         $planning = $this->taskService->insertAll($request->validated());
         return createdResponse('Planning, sections et tâches insérés avec succès', new TaskPlanningResource($planning));

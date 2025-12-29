@@ -108,16 +108,6 @@ class TaskService
         }
     }
 
-    // public function sendAssignmentNotifications(Task $task): void
-    // {
-    //     foreach ($task->assignees as $employee) {
-    //         if ($employee->user->email) {
-    //             Mail::to($employee->user->email)->send(new TaskAssignedNotification($task, $employee));
-    //         }
-    //     }
-    // }
-
-
     public function insertAll(array $data)
     {
         return DB::transaction(function () use ($data) {
@@ -241,4 +231,5 @@ class TaskService
     {
         return $this->taskRepository->getTasksStatisticsAndLatest($filters);
     }
+
 }

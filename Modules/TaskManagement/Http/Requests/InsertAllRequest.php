@@ -140,6 +140,8 @@ class InsertAllRequest extends FormRequest
             'sections.*.tasks' => 'nullable|array',
             'sections.*.tasks.*.name' => 'required|string',
             'sections.*.tasks.*.description' => 'nullable|string',
+            //ne peut pas etre superieur à la date de fin de la tâche ou inferieur à la date de debut de la planning
+            'sections.*.tasks.*.start_on' => ['nullable', 'datetime', 'before_or_equal:sections.*.due_on'],
             //verifier que la date due est superieur ou egale a la date de debut du planning et inferieur ou egale a la date de fin du planning
              // Validation personnalisée de la période: message avec le nom de la tâche/section
             'sections.*.tasks.*.due_on' => [

@@ -2,15 +2,16 @@
 
 namespace Modules\TaskManagement\Repositories\Eloquent;
 
-use App\Exceptions\BusinessRuleException;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 use App\Traits\DynamicQueryTrait;
-use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Auth;
+use App\Exceptions\BusinessRuleException;
 use Illuminate\Database\Eloquent\Builder;
 use Modules\TaskManagement\Entities\Task;
+use Modules\HRManagement\Entities\Employee;
 use Modules\TaskManagement\Entities\Section;
 use Modules\HRManagement\Entities\Department;
 use Modules\TaskManagement\Entities\TaskPlanning;
@@ -19,12 +20,16 @@ use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Modules\TaskManagement\Transformers\TaskListResource;
 use Modules\TaskManagement\Transformers\TaskPlanningResource;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
+use Modules\HRManagement\Repositories\Eloquent\EmployeeRepository;
 use Modules\TaskManagement\Repositories\Contracts\TaskRepositoryInterface;
 
 class TaskRepository implements TaskRepositoryInterface
 {
 
     use DynamicQueryTrait;
+    public function __construct(
+        private EmployeeRepository $employeeRepository,
+    ) {}
 
     public function getAllTasksForGeneralPlanning(Request $request): AnonymousResourceCollection
     {
@@ -143,16 +148,53 @@ class TaskRepository implements TaskRepositoryInterface
 
     public function assigneeTask(Task $task, array $data): Task
     {
-        if (isset($data['assignee_id']) && !empty($data['assignee_id'])) {
-            $task->assignees()->sync($data['assignee_id']);
-        }
+        return DB::transaction(function () use ($task, $data) {
+            $assigneeIds = $data['assignee_id'] ?? [];
 
-        $task->update([
-            'status' => 'pending',
-        ]);
+            foreach ($assigneeIds as $employeeId) {
+                //$employee = Employee::find($employeeId);
+                $employee = $this->employeeRepository->findById($employeeId);
+                // Vérifier les chevauchements
+                $existingTaskForEmployee = Task::whereHas('assignees', function($query) use ($employeeId) {
+                    $query->where('employee_id', $employeeId);
+                })
+                    ->where('id', '!=', $task->id)
+                    ->whereNotNull('start_on')
+                    ->whereNotNull('due_on')
+                    ->where(function ($query) use ($task) {
+                        $query->where('start_on', '<=', $task->due_on)
+                        ->where('due_on', '>=', $task->start_on);
+                    })
+                    ->exists();
 
-        return $task->load('assignees');
+                if ($existingTaskForEmployee) {
+                    throw new BusinessRuleException(
+                        "L'employé {$employee->full_name} est déjà assigné à une tâche qui chevauche la période de cette tâche."
+                    );
+                }
+            }
+
+            $task->assignees()->sync($assigneeIds);
+            $task->update(['status' => 'pending']);
+
+            return $task->load('assignees');
+        });
     }
+
+    // public function assigneeTask(Task $task, array $data): Task
+    // {
+    //     if (isset($data['assignee_id']) && !empty($data['assignee_id'])) {
+
+    //         //on faire les conditions pour vérifier si l'assigné n'est pas déjà assigné à une tâche dans la même période 
+    //         $task->assignees()->sync($data['assignee_id']);
+    //     }
+
+    //     $task->update([
+    //         'status' => 'pending',
+    //     ]);
+
+    //     return $task->load('assignees');
+    // }
 
     public function completeTask(Task $task): Task
     {
