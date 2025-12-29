@@ -34,7 +34,7 @@ class EmployeeSeederTableSeeder extends Seeder
         //PRSI
         $deptPRSI = Department::where('code', 'PRSI')->first();
         //PRSP
-        $deptPRSP = Department::where('code', 'PRSP')->first();
+        $deptPMSO = Department::where('code', 'PMSO')->first();
         //PPF
         $deptPPF = Department::where('code', 'PPF')->first();
         //PEI
@@ -42,20 +42,17 @@ class EmployeeSeederTableSeeder extends Seeder
 
         // Rôles
         $rolePresident = Role::where('name', 'president')->first();
-        $roleInterim = Role::where('name', 'interim-president')->first();
         $roleAssistant = Role::firstOrCreate(['name' => 'direction-assistant', 'guard_name' => 'api'], ['label' => 'Direction Assistant']);
-        $roleEmployee = Role::firstOrCreate(['name' => 'employee', 'guard_name' => 'api'], ['label' => 'Employé']);
 
         $roleAgentPRSI = Role::where('name', 'agent-prsi')->first();
-        $roleAgentPRSP = Role::where('name', 'agent-prsp')->first();
+        $roleAgentPMSO = Role::where('name', 'agent-pmso')->first();
         $roleAgentPPFP = Role::where('name', 'agent-ppfp')->first();
         $roleAgentPID = Role::where('name', 'agent-pid')->first();
-        $roleAgentPMSO = Role::where('name', 'agent-pmso')->first();
         $roleAgentPEI = Role::where('name', 'agent-pei')->first();
         $roleAgentPMSI = Role::where('name', 'agent-pmsi')->first();
         
         $ResponsablePRSI = Role::where('name', 'responsable-prsi')->first();
-        $ResponsablePRSP = Role::where('name', 'responsable-prsp')->first();
+        $ResponsablePMSO = Role::where('name', 'responsable-pmso')->first();
         $ResponsablePPFP = Role::where('name', 'responsable-ppfp')->first();
         $ResponsablePEI = Role::where('name', 'responsable-pei')->first();
 
@@ -209,7 +206,7 @@ class EmployeeSeederTableSeeder extends Seeder
                 'first_name' => 'Manihou',
                 'phone' => '019187955655',
                 'birthday' => '2000-01-01',
-                'department_id' => $deptPRSP?->id,
+                'department_id' => $deptPMSO?->id,
                 'matricule' => 'MAT9369874997',
                 'ifu' => '1234597830259',
                 'marital_status' => 'Single',
@@ -238,10 +235,10 @@ class EmployeeSeederTableSeeder extends Seeder
             ]
         );
         
-        if ($userManihou && $ResponsablePRSP && !$userManihou->hasRole('responsable-prsp')) {
-            $userManihou->assignRole($ResponsablePRSP);
+        if ($userManihou && $ResponsablePMSO && !$userManihou->hasRole('responsable-pmso')) {
+            $userManihou->assignRole($ResponsablePMSO);
         }
-        Log::info('Manihou responsable prsp traité : ' . $manihouEmail);
+        Log::info('Manihou responsable pmso traité : ' . $manihouEmail);
 
 
         // GANDOHOUNTO Paul

@@ -87,19 +87,11 @@ class UserRepository implements UserRepositoryInterface
         return $user;
     }
 
-    // public function getAuthenticatedUser(): ?User
-    // {
-    //     $user = Auth::guard('api')->user();
-    //     return $user;
-    // }
 
     public function updateUser($uuid, $user_data): User
     {
         $user = $this->getUserByUuid($uuid);
-        // if (isset($user_data['roles']) && is_array($user_data['roles'])) {
-        //     // $user->syncRoles($user_data['roles'], 'api');
-        //     $user->syncRoles($user_data['roles'], 'api');
-        // }
+
         $user->update($user_data);
         $user->syncRoles($user_data['roles']);
         return $user;

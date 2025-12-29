@@ -68,7 +68,7 @@ class InsertAllRequest extends FormRequest
         $validator->after(function ($validator) {
             $sections = $this->input('sections', []);
             $totalWeight = 0.0;
-            $epsilon = 1e-6;
+            //$epsilon = 1e-6;
 
             // Parcourir toutes les tâches de toutes les sections
             foreach ($sections as $sectionIndex => $section) {
@@ -99,8 +99,10 @@ class InsertAllRequest extends FormRequest
                 }
             }
 
+            $totalWeight = round($totalWeight, 2);
+
             // Validation globale du planning
-            if ($totalWeight > 100 + $epsilon) {
+            if ($totalWeight > 100) {
                 $planningName = $this->input('planning.name', 'Planning sans nom');
                 $validator->errors()->add(
                     'planning.weight_total',
@@ -176,7 +178,7 @@ class InsertAllRequest extends FormRequest
 
             // Règles pour les assignés de la tâche
             'sections.*.tasks.*.assignee_ids' => 'nullable|array',
-            'sections.*.tasks.*.assignee_ids.*' => 'exists:users,id',
+            'sections.*.tasks.*.assignee_ids.*' => 'exists:employees,id',
         ];
     }
 
