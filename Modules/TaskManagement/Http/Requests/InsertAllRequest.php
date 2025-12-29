@@ -2,19 +2,28 @@
 
 namespace Modules\TaskManagement\Http\Requests;
 
+use Closure;
+use Carbon\Carbon;
+use Modules\TaskManagement\Entities\Task;
 use Illuminate\Foundation\Http\FormRequest;
 use Modules\HRManagement\Entities\Employee;
 use Modules\HRManagement\Entities\Department;
-use Modules\TaskManagement\Entities\Task;
-use Carbon\Carbon;
 
 class InsertAllRequest extends FormRequest
 {
+    /**
+     * Détermine si l'utilisateur est autorisé à faire cette requête.
+     *
+     * @return bool
+     */
     public function authorize(): bool
     {
         return true;
     }
 
+    /**
+     * Prépare les données pour la validation en convertissant les UUID en ID.
+     */
     protected function prepareForValidation()
     {
         $planningData = $this->input('planning', []);
@@ -28,29 +37,22 @@ class InsertAllRequest extends FormRequest
         if (isset($planningData['owner_uuid'])) {
             $owner = Employee::where('uuid', $planningData['owner_uuid'])->first();
             $planningData['owner_id'] = $owner ? $owner->id : null;
-            unset($planningData['owner_uuid']); // Supprimer l'UUID
+            unset($planningData['owner_uuid']);
         }
-        // Fusionner les données du planning mises à jour dans la requête
+
         $this->merge(['planning' => $planningData]);
 
-
-        // 2. Traitement pour chaque tâche dans chaque section
-        // Les sections sont attendues sous la clé 'sections' de la requête, et c'est un tableau.
         $sections = $this->input('sections', []);
 
         foreach ($sections as $sectionIndex => $sectionData) {
-            // Vérifier si la section contient des tâches
             if (isset($sectionData['tasks']) && is_array($sectionData['tasks'])) {
                 foreach ($sectionData['tasks'] as $taskIndex => $taskData) {
-
-                    // 2.1. Conversion parent_uuid en parent_id (pour les tâches parentes)
                     if (isset($taskData['parent_uuid'])) {
                         $parentTask = Task::where('uuid', $taskData['parent_uuid'])->first();
                         $sections[$sectionIndex]['tasks'][$taskIndex]['parent_id'] = $parentTask ? $parentTask->id : null;
                         unset($sections[$sectionIndex]['tasks'][$taskIndex]['parent_uuid']);
                     }
 
-                    // 2.2. Conversion assignee_uuids en assignee_ids
                     if (isset($taskData['assignee_uuids']) && is_array($taskData['assignee_uuids'])) {
                         $assigneeUserIds = Employee::whereIn('uuid', $taskData['assignee_uuids'])->pluck('id')->toArray();
                         $sections[$sectionIndex]['tasks'][$taskIndex]['assignee_ids'] = $assigneeUserIds;
@@ -59,25 +61,25 @@ class InsertAllRequest extends FormRequest
                 }
             }
         }
-        // Fusionner les sections mises à jour dans la requête
+
         $this->merge(['sections' => $sections]);
     }
 
+    /**
+     * Validation supplémentaire après les règles standards (poids total ≤ 100%).
+     */
     public function withValidator($validator)
     {
         $validator->after(function ($validator) {
             $sections = $this->input('sections', []);
             $totalWeight = 0.0;
-            //$epsilon = 1e-6;
 
-            // Parcourir toutes les tâches de toutes les sections
             foreach ($sections as $sectionIndex => $section) {
                 $tasks = $section['tasks'] ?? [];
 
                 foreach ($tasks as $taskIndex => $task) {
                     $weight = $task['weight'] ?? 0;
 
-                    // Nettoyage robuste des valeurs (ex: " 15,5 % " → 15.5)
                     if (is_string($weight)) {
                         $weight = trim($weight);
                         $weight = str_replace(['%', ' '], '', $weight);
@@ -87,7 +89,6 @@ class InsertAllRequest extends FormRequest
                     $weightValue = is_numeric($weight) ? (float) $weight : 0.0;
                     $totalWeight += $weightValue;
 
-                    // Optionnel : valider chaque poids individuel
                     if ($weightValue < 0) {
                         $taskName = $task['name'] ?? "Tâche #{$taskIndex}";
                         $sectionName = $section['name'] ?? "Section #" . ($sectionIndex + 1);
@@ -101,7 +102,6 @@ class InsertAllRequest extends FormRequest
 
             $totalWeight = round($totalWeight, 2);
 
-            // Validation globale du planning
             if ($totalWeight > 100) {
                 $planningName = $this->input('planning.name', 'Planning sans nom');
                 $validator->errors()->add(
@@ -112,6 +112,11 @@ class InsertAllRequest extends FormRequest
         });
     }
 
+    /**
+     * Règles de validation.
+     *
+     * @return array
+     */
     public function rules(): array
     {
         return [
@@ -136,41 +141,88 @@ class InsertAllRequest extends FormRequest
             'sections.*.status' => 'nullable|string',
             'sections.*.is_active' => 'nullable|boolean',
 
-            // Règles pour les tâches au sein de chaque section
             'sections.*.tasks' => 'nullable|array',
             'sections.*.tasks.*.name' => 'required|string',
             'sections.*.tasks.*.description' => 'nullable|string',
-            //ne peut pas etre superieur à la date de fin de la tâche ou inferieur à la date de debut de la planning
-            'sections.*.tasks.*.start_on' => ['nullable', 'datetime', 'before_or_equal:sections.*.due_on'],
-            //verifier que la date due est superieur ou egale a la date de debut du planning et inferieur ou egale a la date de fin du planning
-             // Validation personnalisée de la période: message avec le nom de la tâche/section
+
+            // Validation complète pour start_on
+            'sections.*.tasks.*.start_on' => [
+                'nullable',
+                'date',
+                'after_or_equal:planning.start_date',
+                function (string $attribute, $value, Closure $fail) {
+                    if (!$value) {
+                        return;
+                    }
+
+                    try {
+                        $start = Carbon::parse($value);
+                    } catch (\Throwable $e) {
+                        return;
+                    }
+
+                    // start_on ≤ due_on (même tâche)
+                    $dueOnAttribute = str_replace('start_on', 'due_on', $attribute);
+                    $dueOn = $this->input($dueOnAttribute);
+
+                    if ($dueOn) {
+                        try {
+                            $due = Carbon::parse($dueOn);
+                            if ($start->gt($due)) {
+                                [$taskName, $sectionName] = $this->extractNamesFromAttribute($attribute);
+                                $fail("La date de début de la tâche « {$taskName} » (section « {$sectionName} ») ne peut pas être postérieure à sa date d’échéance.");
+                            }
+                        } catch (\Throwable $e) {
+                            // due_on invalide → géré par sa propre règle
+                        }
+                    }
+
+                    // start_on ≤ planning.due_date
+                    $planningEnd = $this->input('planning.due_date');
+                    if ($planningEnd) {
+                        try {
+                            $planningDue = Carbon::parse($planningEnd);
+                            if ($start->gt($planningDue)) {
+                                [$taskName, $sectionName] = $this->extractNamesFromAttribute($attribute);
+                                $fail("La date de début de la tâche « {$taskName} » (section « {$sectionName} ») ne peut pas être postérieure à la date de fin du planning.");
+                            }
+                        } catch (\Throwable $e) {
+                            // planning.due_date invalide → déjà géré
+                        }
+                    }
+                },
+            ],
+
+            // Validation pour due_on (inchangée mais conservée pour cohérence)
             'sections.*.tasks.*.due_on' => [
                 'nullable',
                 'date',
-                function (string $attribute, $value, \Closure $fail) {
-                    if (!$value) return;
+                function (string $attribute, $value, Closure $fail) {
+                    if (!$value) {
+                        return;
+                    }
 
                     try {
                         $due = Carbon::parse($value);
                     } catch (\Throwable $e) {
-                        return; // la règle 'date' s'en chargera
+                        return;
                     }
 
-                    $start = $this->input('planning.start_date') ? Carbon::parse($this->input('planning.start_date')) : null;
-                    $end   = $this->input('planning.due_date')   ? Carbon::parse($this->input('planning.due_date'))   : null;
+                    $planningStart = $this->input('planning.start_date') ? Carbon::parse($this->input('planning.start_date')) : null;
+                    $planningEnd   = $this->input('planning.due_date')   ? Carbon::parse($this->input('planning.due_date'))   : null;
 
                     [$taskName, $sectionName] = $this->extractNamesFromAttribute($attribute);
 
-                    if ($start && $due->lt($start)) {
+                    if ($planningStart && $due->lt($planningStart)) {
                         $fail("La date d’échéance de la tâche « {$taskName} » (section « {$sectionName} ») ne peut pas être antérieure à la date de début du planning.");
                     }
 
-                    if ($end && $due->gt($end)) {
-                        // Cas "dépassé" (postérieure à la fin)
+                    if ($planningEnd && $due->gt($planningEnd)) {
                         $fail("La date d’échéance de la tâche « {$taskName} » (section « {$sectionName} ») ne peut pas être postérieure à la date de fin du planning.");
                     }
                 },
             ],
+
             'sections.*.tasks.*.parent_id' => 'nullable|exists:tasks,id',
             'sections.*.tasks.*.is_completed' => 'nullable|boolean',
             'sections.*.tasks.*.completed_at' => 'nullable',
@@ -178,14 +230,15 @@ class InsertAllRequest extends FormRequest
             'sections.*.tasks.*.order' => 'nullable|integer',
             'sections.*.tasks.*.weight' => 'required',
 
-            // Règles pour les assignés de la tâche
             'sections.*.tasks.*.assignee_ids' => 'nullable|array',
             'sections.*.tasks.*.assignee_ids.*' => 'exists:employees,id',
         ];
     }
 
     /**
-     * Définit les messages d'erreur personnalisés pour les règles de validation.
+     * Messages d'erreur personnalisés.
+     *
+     * @return array
      */
     public function messages(): array
     {
@@ -217,25 +270,32 @@ class InsertAllRequest extends FormRequest
             'sections.*.tasks.array' => 'Les tâches de la section doivent être un tableau.',
             'sections.*.tasks.*.name.required' => 'Le nom de chaque tâche est obligatoire.',
             'sections.*.tasks.*.due_on.date' => 'La date d\'échéance de la tâche doit être une date valide.',
+            'sections.*.tasks.*.start_on.date' => 'La date de début de la tâche doit être une date valide.',
+            'sections.*.tasks.*.start_on.after_or_equal' => 'La date de début de la tâche ne peut pas être antérieure à la date de début du planning.',
             'sections.*.tasks.*.parent_id.exists' => 'La tâche parente spécifiée n\'existe pas.',
             'sections.*.tasks.*.is_completed.boolean' => 'Le statut de complétion de la tâche doit être un booléen.',
             'sections.*.tasks.*.completed_at.date' => 'La date de complétion de la tâche doit être une date valide.',
             'sections.*.tasks.*.priority.in' => 'La priorité de la tâche doit être "low", "medium", "high" ou "urgent".',
             'sections.*.tasks.*.order.integer' => 'L\'ordre de la tâche doit être un entier.',
-            'planning.weight.required' => 'Le poids de la tâche est obligatoire.',
+            'sections.*.tasks.*.weight.required' => 'Le poids de la tâche est obligatoire.',
             'sections.*.tasks.*.assignee_ids.array' => 'Les assignés de la tâche doivent être fournis sous forme de tableau.',
             'sections.*.tasks.*.assignee_ids.*.exists' => 'Un ou plusieurs IDs d\'utilisateur assignés n\'existent pas.',
-
         ];
     }
 
+    /**
+     * Extrait le nom de la tâche et de la section à partir de l'attribut pour les messages d'erreur.
+     *
+     * @param string $attribute
+     * @return array
+     */
     private function extractNamesFromAttribute(string $attribute): array
     {
         $sections = $this->input('sections', []);
         $sectionName = 'Section';
         $taskName = 'Tâche';
 
-        if (preg_match('/sections\.(\d+)\.tasks\.(\d+)\.due_on$/', $attribute, $m)) {
+        if (preg_match('/sections\.(\d+)\.tasks\.(\d+)\.(start_on|due_on)$/', $attribute, $m)) {
             $si = (int) $m[1];
             $ti = (int) $m[2];
 

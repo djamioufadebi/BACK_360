@@ -146,16 +146,54 @@ class TaskRepository implements TaskRepositoryInterface
         return TaskListResource::collection($tasks);
     }
 
+    // public function assigneeTask(Task $task, array $data): Task
+    // {
+    //     return DB::transaction(function () use ($task, $data) {
+    //         $assigneeIds = $data['assignee_id'] ?? [];
+
+    //         foreach ($assigneeIds as $employeeId) {
+    //             //$employee = Employee::find($employeeId);
+    //             $employee = $this->employeeRepository->findById($employeeId);
+    //             // Vérifier les chevauchements
+    //             $existingTaskForEmployee = Task::whereHas('assignees', function($query) use ($employeeId) {
+    //                 $query->where('employee_id', $employeeId);
+    //             })
+    //                 ->where('id', '!=', $task->id)
+    //                 ->whereNotNull('start_on')
+    //                 ->whereNotNull('due_on')
+    //                 ->where(function ($query) use ($task) {
+    //                     $query->where('start_on', '<=', $task->due_on)
+    //                     ->where('due_on', '>=', $task->start_on);
+    //                 })
+    //                 ->exists();
+
+    //             if ($existingTaskForEmployee) {
+    //                 throw new BusinessRuleException(
+    //                     "L'employé {$employee->full_name} est déjà assigné à une tâche qui chevauche la période de cette tâche."
+    //                 );
+    //             }
+    //         }
+
+    //         $task->assignees()->sync($assigneeIds);
+    //         $task->update(['status' => 'pending']);
+
+    //         return $task->load('assignees');
+    //     });
+    // }
+
     public function assigneeTask(Task $task, array $data): Task
     {
         return DB::transaction(function () use ($task, $data) {
             $assigneeIds = $data['assignee_id'] ?? [];
 
             foreach ($assigneeIds as $employeeId) {
-                //$employee = Employee::find($employeeId);
+                // Récupérer l'employé avec son nom complet
                 $employee = $this->employeeRepository->findById($employeeId);
-                // Vérifier les chevauchements
-                $existingTaskForEmployee = Task::whereHas('assignees', function($query) use ($employeeId) {
+
+                $employeeName = $employee->first_name . ' ' . $employee->last_name;
+
+                // Rechercher s'il y a une tâche en conflit
+                $conflictingTask = Task::whereHas('assignees', function ($query) use ($employeeId) {
                     $query->where('employee_id', $employeeId);
                 })
                     ->where('id', '!=', $task->id)
@@ -163,17 +201,25 @@ class TaskRepository implements TaskRepositoryInterface
                     ->whereNotNull('due_on')
                     ->where(function ($query) use ($task) {
                         $query->where('start_on', '<=', $task->due_on)
-                        ->where('due_on', '>=', $task->start_on);
+                            ->where('due_on', '>=', $task->start_on);
                     })
-                    ->exists();
+                    ->select('id', 'name', 'start_on', 'due_on')
+                    ->first();
 
-                if ($existingTaskForEmployee) {
+                if ($conflictingTask) {
+                    // Calculer la période de chevauchement réelle 
+                    $overlapStart = max($task->start_on, $conflictingTask->start_on);
+                    $overlapEnd   = min($task->due_on,   $conflictingTask->due_on);
+
+                    $period = $overlapStart->format('d/m/Y') . ' - ' . $overlapEnd->format('d/m/Y');
+
                     throw new BusinessRuleException(
-                        "L'employé {$employee->full_name} est déjà assigné à une tâche qui chevauche la période de cette tâche."
+                        "L'employé **{$employeeName}** est déjà assigné à la tâche « {$conflictingTask->name} » pendant la période chevauchante du **{$period}**."
                     );
                 }
             }
 
+            // Pas de conflit → on assigne
             $task->assignees()->sync($assigneeIds);
             $task->update(['status' => 'pending']);
 
@@ -181,20 +227,6 @@ class TaskRepository implements TaskRepositoryInterface
         });
     }
 
-    // public function assigneeTask(Task $task, array $data): Task
-    // {
-    //     if (isset($data['assignee_id']) && !empty($data['assignee_id'])) {
-
-    //         //on faire les conditions pour vérifier si l'assigné n'est pas déjà assigné à une tâche dans la même période 
-    //         $task->assignees()->sync($data['assignee_id']);
-    //     }
-
-    //     $task->update([
-    //         'status' => 'pending',
-    //     ]);
-
-    //     return $task->load('assignees');
-    // }
 
     public function completeTask(Task $task): Task
     {
