@@ -38,7 +38,7 @@ class AuthService
         $clientSecret = $request->client_secret;
         // Vérifier si l'utilisateur existe
         $user = User::where('email', $email)->first();
-        if (! $user) {
+        if (!$user) {
             Log::warning("Tentative de connexion échouée : utilisateur non trouvé pour {$email}");
             throw new \Exception('Identifiants invalides.', Response::HTTP_UNAUTHORIZED);
         }
