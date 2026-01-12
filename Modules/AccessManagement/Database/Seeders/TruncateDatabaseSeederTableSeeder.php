@@ -40,6 +40,23 @@ class TruncateDatabaseSeederTableSeeder extends Seeder
             'event_reports',
             'event_recipient',
             'events',
+
+            // AbsenceManagement
+            'absence_types',
+            'absence_attachments',
+            'absences',
+
+            // TaskManagement
+            'employee_task',
+   
+            'comments',
+            'task_tags',
+            'task_dependencies',
+            'tasks',
+            'sections',
+            'task_plannings',
+            'taggables',
+
         ];
         // Désactiver les clés étrangères pour éviter les erreurs de contrainte
         Schema::disableForeignKeyConstraints();
