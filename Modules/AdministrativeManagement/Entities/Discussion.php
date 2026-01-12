@@ -5,12 +5,11 @@ namespace Modules\AdministrativeManagement\Entities;
 use App\Models\User;
 use App\Traits\HasUuid;
 use App\Traits\TrackUser;
-use Illuminate\Database\Eloquent\Model;
-use Modules\HRManagement\Entities\Employee;
-use Modules\FileManagement\Entities\Document;
-use Illuminate\Database\Eloquent\Relations\MorphMany;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
-use Modules\AdministrativeManagement\Entities\Message;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\MorphMany;
+use Modules\FileManagement\Entities\Document;
+use Modules\HRManagement\Entities\Employee;
 
 class Discussion extends Model
 {

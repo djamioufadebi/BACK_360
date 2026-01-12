@@ -2,12 +2,12 @@
 
 namespace Modules\AccessManagement\Database\Seeders;
 
-use Carbon\Carbon;
 use App\Models\User;
-use Illuminate\Support\Str;
+use Carbon\Carbon;
 use Illuminate\Database\Seeder;
-use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Str;
 use Modules\AccessManagement\Entities\Role;
 use Spatie\Permission\Models\Permission;
 
@@ -37,13 +37,13 @@ class AdminSeeder extends Seeder
         );
 
         // 3Assigner le rôle à l’utilisateur (si pas déjà fait)
-        if (!$userAdmin->hasRole($roleAdmin->name)) {
+        if (! $userAdmin->hasRole($roleAdmin->name)) {
             $userAdmin->assignRole($roleAdmin);
         }
 
         $allPermissions = Permission::where('guard_name', 'api')->pluck('name')->toArray();
         $roleAdmin->syncPermissions($allPermissions);
-        
+
         Log::info('Administrateur et rôle admin synchronisés avec toutes les permissions.');
     }
 }

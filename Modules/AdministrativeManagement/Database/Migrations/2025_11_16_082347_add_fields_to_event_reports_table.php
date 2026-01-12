@@ -1,8 +1,8 @@
 <?php
 
-use Illuminate\Support\Facades\Schema;
-use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Database\Migrations\Migration;
+use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\Schema;
 
 return new class extends Migration
 {
@@ -31,7 +31,7 @@ return new class extends Migration
     public function down()
     {
         Schema::table('event_reports', function (Blueprint $table) {
-            
+
             if (Schema::hasColumn('event_reports', 'objective')) {
                 $table->dropColumn('objective');
             }

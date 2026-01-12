@@ -7,7 +7,6 @@ use Illuminate\Routing\Controller;
 use Modules\AccessManagement\Http\Requests\Role\StoreRoleRequest;
 use Modules\AccessManagement\Http\Requests\Role\UpdateRoleRequest;
 use Modules\AccessManagement\Services\RoleService;
-use Symfony\Component\HttpFoundation\Response;
 
 /**
  * @group Roles and Permissions
@@ -23,12 +22,13 @@ class RoleController extends Controller
      *
      * Ce point de terminaison permet d'accéder à la liste des roles
      *
-     * @param  mixed $request
+     * @param  mixed  $request
      * @return void
      */
     public function index(Request $request)
     {
         $roles = $this->role_service->getAllRoles($request);
+
         return successResponse('Liste des rôles', $roles);
     }
 
@@ -45,6 +45,7 @@ class RoleController extends Controller
         $permissions = $request->input('permissions', []);
 
         $role = $this->role_service->createRole($role, $permissions);
+
         return createdResponse('Rôle créé avec succès', $role);
     }
 
@@ -58,6 +59,7 @@ class RoleController extends Controller
     public function show($id)
     {
         $role = $this->role_service->findRoleById($id);
+
         return successResponse($role);
     }
 
@@ -74,6 +76,7 @@ class RoleController extends Controller
         $permissions = $request->input('permissions', []);
 
         $role = $this->role_service->updateRole($role_id, $role, $permissions);
+
         return successResponse($role);
     }
 
@@ -87,6 +90,7 @@ class RoleController extends Controller
     public function destroy($id)
     {
         $this->role_service->deleteRole($id);
+
         return successResponse('Rôle supprimé avec succès');
     }
 }

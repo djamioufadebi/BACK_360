@@ -5,17 +5,17 @@ namespace App\Models;
 // use Illuminate\Contracts\Auth\MustVerifyEmail;
 
 use App\Traits\HasUuid;
-use Laravel\Sanctum\HasApiTokens;
-use Spatie\Permission\Traits\HasRoles;
-use Illuminate\Notifications\Notifiable;
-use Modules\TaskManagement\Entities\Task;
-use Modules\ProductManagement\Entities\Tag;
 use Illuminate\Contracts\Auth\MustVerifyEmail;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\MorphTo;
-use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Foundation\Auth\User as Authenticatable;
-use Illuminate\Database\Eloquent\Relations\BelongsToMany;
+use Illuminate\Notifications\Notifiable;
+use Laravel\Sanctum\HasApiTokens;
+use Modules\ProductManagement\Entities\Tag;
+use Modules\TaskManagement\Entities\Task;
+use Spatie\Permission\Traits\HasRoles;
 
 class User extends Authenticatable implements MustVerifyEmail
 {
@@ -81,8 +81,6 @@ class User extends Authenticatable implements MustVerifyEmail
     /**
      * Obtenir le nom de la colonne pour la résolution implicite du modèle de route.
      * C'est la méthode clé pour le Route Model Binding par UUID.
-     *
-     * @return string
      */
     public function getRouteKeyName(): string
     {
@@ -109,8 +107,6 @@ class User extends Authenticatable implements MustVerifyEmail
 
     /**
      * Récupère le modèle parent (client ou employé)
-     *
-     * @return MorphTo
      */
     public function target(): MorphTo
     {

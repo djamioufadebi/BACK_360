@@ -17,13 +17,14 @@ class PermissionController extends Controller
     /**
      * __construct
      *
-     * @param  mixed $permission_service
+     * @param  mixed  $permission_service
      * @return void
      */
     public function __construct(protected PermissionService $permission_service) {}
 
     /**
      * @group Administration - Permissions
+     *
      * @subgroup Gestion des permissions
      *
      * Obtenir toutes les permissions
@@ -31,6 +32,7 @@ class PermissionController extends Controller
      * Ce point de terminaison permet d'accéder à la liste paginée des permissions disponibles.
      *
      * @authenticated
+     *
      * @queryParam per_page int Nombre d'éléments par page. Exemple: 10
      * @queryParam search string Recherche par nom de permission. Exemple: create_user
      *
@@ -59,11 +61,13 @@ class PermissionController extends Controller
     public function index()
     {
         $permissions = $this->permission_service->getAllPermissions();
+
         return successResponse('Liste des permissions', $permissions);
     }
 
     /**
      * @group Administration - Permissions
+     *
      * @subgroup Gestion des permissions
      *
      * Ajouter une permission
@@ -71,6 +75,7 @@ class PermissionController extends Controller
      * Ce point de terminaison permet d'ajouter une nouvelle permission.
      *
      * @authenticated
+     *
      * @bodyParam name string required Le nom de la permission. Exemple: create_user
      * @bodyParam guard_name string required Le garde de la permission (ex. api). Exemple: api
      * @bodyParam description string nullable Description de la permission. Exemple: Permet de créer un utilisateur
@@ -95,11 +100,13 @@ class PermissionController extends Controller
     public function store(StorePermissionRequest $request)
     {
         $permission = $this->permission_service->createPermission($request->validated());
+
         return successResponse('Permission créée avec succès', $permission);
     }
 
     /**
      * @group Administration - Permissions
+     *
      * @subgroup Gestion des permissions
      *
      * Obtenir le détail d'une permission
@@ -107,6 +114,7 @@ class PermissionController extends Controller
      * Ce point de terminaison permet d'avoir le détail d'une permission spécifique par son ID.
      *
      * @authenticated
+     *
      * @urlParam id int required L'ID de la permission. Exemple: 1
      *
      * @response 200 {
@@ -129,11 +137,13 @@ class PermissionController extends Controller
     public function show($id)
     {
         $permission = $this->permission_service->findPermissionById($id);
+
         return successResponse('', $permission);
     }
 
     /**
      * @group Administration - Permissions
+     *
      * @subgroup Gestion des permissions
      *
      * Mettre à jour une permission
@@ -141,7 +151,9 @@ class PermissionController extends Controller
      * Ce point de terminaison permet de mettre à jour les informations d'une permission existante.
      *
      * @authenticated
+     *
      * @urlParam permission_id int required L'ID de la permission à mettre à jour. Exemple: 1
+     *
      * @bodyParam name string nullable Le nouveau nom de la permission. Exemple: update_user
      * @bodyParam guard_name string nullable Le nouveau garde de la permission. Exemple: api
      * @bodyParam description string nullable Nouvelle description de la permission. Exemple: Permet de mettre à jour un utilisateur
@@ -170,11 +182,13 @@ class PermissionController extends Controller
     public function update(UpdatePermissionRequest $request, $permission_id)
     {
         $permission = $this->permission_service->updatePermission($permission_id, $request->validated());
+
         return successResponse('Permission mise à jour avec succès', $permission);
     }
 
     /**
      * @group Administration - Permissions
+     *
      * @subgroup Gestion des permissions
      *
      * Supprimer une permission
@@ -182,6 +196,7 @@ class PermissionController extends Controller
      * Ce point de terminaison permet de supprimer une permission spécifique par son ID.
      *
      * @authenticated
+     *
      * @urlParam id int required L'ID de la permission à supprimer. Exemple: 1
      *
      * @response 200 {
@@ -196,7 +211,7 @@ class PermissionController extends Controller
     public function destroy($id)
     {
         $this->permission_service->deletePermission($id);
+
         return successResponse('Permission supprimée avec succès');
     }
-
 }
