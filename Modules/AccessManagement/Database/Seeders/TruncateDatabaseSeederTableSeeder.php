@@ -20,7 +20,7 @@ class TruncateDatabaseSeederTableSeeder extends Seeder
         // Liste des tables par module (plus facile à maintenir)
         $tables = [
             // Mail Management
-            'mail_natures',
+
             'mail_actions',
             'mail_attachments',
             'assignables',
@@ -29,10 +29,12 @@ class TruncateDatabaseSeederTableSeeder extends Seeder
             'mail_assignments',
             'mail_history_logs',
             'mail_items',
+            'mail_natures',
             'contacts',
 
             // Administration
             'message_attachments',
+            'service_note_recipient',
             'service_notes',
             'messages',
             'employee_discussion',
@@ -43,13 +45,12 @@ class TruncateDatabaseSeederTableSeeder extends Seeder
             'events',
 
             // AbsenceManagement
-            'absence_types',
             'absence_attachments',
             'absences',
+            'absence_types',
 
             // TaskManagement
             'employee_task',
-   
             'comments',
             'task_tags',
             'task_dependencies',
@@ -66,12 +67,14 @@ class TruncateDatabaseSeederTableSeeder extends Seeder
             Schema::disableForeignKeyConstraints();
 
             foreach ($tables as $table) {
-                if (!Schema::hasTable($table)) {
-                    throw new \Exception("La table {$table} n'existe pas.");
+                // Vérifie si la table existe avant de faire quoi que ce soit
+                if (Schema::hasTable($table)) {
+                    DB::table($table)->truncate();
+                    $this->command->info("Table [{$table}] tronquée avec succès.");
+                } else {
+                    // Affiche un avertissement plutôt que de bloquer tout le processus
+                    $this->command->warn("Table [{$table}] ignorée : elle n'existe pas dans la base de données.");
                 }
-
-                DB::table($table)->delete(); 
-                $this->command->info("Table {$table} nettoyée.");
             }
 
             Schema::enableForeignKeyConstraints();
@@ -86,27 +89,19 @@ class TruncateDatabaseSeederTableSeeder extends Seeder
             $this->command->error('Erreur détectée. Aucune table n’a été nettoyée.');
             $this->command->error($e->getMessage());
 
-            throw $e; 
+            throw $e;
         }
-    
-        // // Désactiver les clés étrangères pour éviter les erreurs de contrainte
-        // Schema::disableForeignKeyConstraints();
 
+        // pour Florent : debut
         // foreach ($tables as $table) {
-        //     // Vérifie si la table existe avant de faire quoi que ce soit
-        //     if (Schema::hasTable($table)) {
-        //         DB::table($table)->truncate();
-        //         $this->command->info("Table [{$table}] tronquée avec succès.");
-        //     } else {
-        //         // Affiche un avertissement plutôt que de bloquer tout le processus
-        //         $this->command->warn("Table [{$table}] ignorée : elle n'existe pas dans la base de données.");
+        //     if (! Schema::hasTable($table)) {
+        //         throw new \Exception("La table {$table} n'existe pas.");
         //     }
+
+        //     DB::table($table)->delete();
+        //     $this->command->info("Table {$table} nettoyée.");
         // }
-
-        // // Réactiver les clés étrangères
-        // Schema::enableForeignKeyConstraints();
-
-        // $this->command->info('Nettoyage terminé.');
+        // Fin pour Florent
 
     }
 }
