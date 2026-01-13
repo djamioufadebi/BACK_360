@@ -2,37 +2,34 @@
 
 namespace Modules\MailManagement\Services;
 
-use Cmixin\BusinessTime;
+use App\Exceptions\BusinessRuleException;
+use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Mail;
-use Modules\HRManagement\Entities\Group;
-use App\Exceptions\BusinessRuleException;
-use Modules\HRManagement\Entities\Employee;
 use Modules\HRManagement\Entities\Department;
+use Modules\HRManagement\Entities\Employee;
+use Modules\HRManagement\Entities\Group;
+use Modules\HRManagement\Repositories\Eloquent\DepartmentRepository;
+use Modules\MailManagement\Emails\MailAssignedNotification;
+use Modules\MailManagement\Entities\MailAssignment;
 use Modules\MailManagement\Entities\MailItem;
 use Modules\MailManagement\Enums\MailActionType;
-use Modules\MailManagement\Entities\MailAssignment;
-use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Modules\MailManagement\Jobs\SendDeadlineReminderJob;
-use Modules\MailManagement\Emails\MailAssignedNotification;
-use Modules\MailManagement\Services\BusinessCalendarService;
-use Modules\HRManagement\Repositories\Eloquent\DepartmentRepository;
 use Modules\MailManagement\Repositories\Eloquent\MailAssignmentRepository;
 
 class MailAssignmentService
 {
     public function __construct(protected MailAssignmentRepository $assignment_repository, protected MailHistoryLogService $history_log_service,
-     protected DepartmentRepository $department_repository, protected BusinessCalendarService $calendar_service) {}
+        protected DepartmentRepository $department_repository, protected BusinessCalendarService $calendar_service) {}
 
     public function getAllEmployeeIds(): array
     {
         return Employee::pluck('id')->toArray();
     }
-   
 
     /**
      * Calcule une deadline en ajoutant X heures à maintenant.
@@ -66,7 +63,7 @@ class MailAssignmentService
      */
     private function determineDeadline(?int $delayHours): Carbon
     {
-        if (!empty($delayHours) && $delayHours > 0) {
+        if (! empty($delayHours) && $delayHours > 0) {
             return $this->calculateDeadline($delayHours);
         }
 
@@ -85,7 +82,7 @@ class MailAssignmentService
             $data['sla_hours'] = $data['sla_hours'] ?? null;
 
             // Calcul de la deadline
-            if (!empty($data['delay_hours'])) {
+            if (! empty($data['delay_hours'])) {
                 $data['deadline'] = $this->determineDeadline($data['delay_hours']);
             }
 
@@ -218,7 +215,7 @@ class MailAssignmentService
 
         // envoi en file (recommandé). Si tu veux du synchrone, remplace ->queue par ->send
         foreach ($uniqueRecipients as $employee) {
-            Mail::to($employee->email)->send(new MailAssignedNotification($assignment, $employee));
+            // Mail::to($employee->email)->send(new MailAssignedNotification($assignment, $employee));
         }
     }
 
@@ -293,7 +290,7 @@ class MailAssignmentService
 
         foreach ($employeesData as $employee) {
             if ($employee->email) {
-                Mail::to($employee->email)->send(new MailAssignedNotification($assignment, $employee));
+                // Mail::to($employee->email)->send(new MailAssignedNotification($assignment, $employee));
             }
         }
     }

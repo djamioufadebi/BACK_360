@@ -2,7 +2,6 @@
 
 namespace Modules\MailManagement\Services;
 
-use App\Exceptions\BusinessRuleException;
 use App\Models\User;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
@@ -54,7 +53,7 @@ class MailItemService
 
         foreach ($usersData as $user) {
             if ($user->email) {
-                Mail::to($user->email)->send(new MailSubmittedNotification($mail_item, $user));
+                // Mail::to($user->email)->send(new MailSubmittedNotification($mail_item, $user));
             }
         }
     }
@@ -96,8 +95,7 @@ class MailItemService
     {
         if ($mailType === 'outgoing') {
             return 'draft';
-        }
-        else {
+        } else {
             return 'indexed';
         }
     }
@@ -114,25 +112,25 @@ class MailItemService
             $data['internal_reference'] = $generatedData['reference'];
             $data['number'] = $generatedData['number'];
 
-            if (isset($data['sender_uuid']) && !empty($data['sender_uuid'])) {
+            if (isset($data['sender_uuid']) && ! empty($data['sender_uuid'])) {
                 $data['sender_id'] = $this->mail_repository->findContactByUuid($data['sender_uuid'])->id;
             }
 
-            if (isset($data['recipient_uuid']) && !empty($data['recipient_uuid'])) {
+            if (isset($data['recipient_uuid']) && ! empty($data['recipient_uuid'])) {
                 $data['recipient_id'] = $this->mail_repository->findContactByUuid($data['recipient_uuid'])->id;
             }
 
-            if (isset($data['assigne_to_id']) && !empty($data['assigne_to_id'])) {
+            if (isset($data['assigne_to_id']) && ! empty($data['assigne_to_id'])) {
                 $data['assigne_to_id'] = $this->mail_repository->findEmployeeById($data['assigne_to_id'])->id;
             }
 
             // Déterminer le statut par défaut si non fourni : mettre le status en draft, si l'utilisateur n'a pas la permission "create_mailitems"
-            if (isset($data['mail_type']) && !empty($data['mail_type'])) {
+            if (isset($data['mail_type']) && ! empty($data['mail_type'])) {
                 $data['status'] = $this->defaultStatusForCreate($data['mail_type']);
             }
 
             // Résoudre l’entrant auquel on répond (si présent)
-            if (!empty($data['in_response_to_uuid'])) {
+            if (! empty($data['in_response_to_uuid'])) {
                 $parent = $this->mail_repository->findByUuid($data['in_response_to_uuid']);
                 $data['in_response_to_mail_id'] = $parent->id;
 
@@ -154,7 +152,7 @@ class MailItemService
                 'Courrier créé avec le statut initial: '.$data['status'].'.'
             );
             // Traçabilité de la réponse (si applicable)
-            if (!empty($data['in_response_to_mail_id'])) {
+            if (! empty($data['in_response_to_mail_id'])) {
                 if (defined(MailActionType::class.'::REPLY_LINKED')) {
                     $this->history_log_service->logAction(
                         $mail,
@@ -395,21 +393,22 @@ class MailItemService
         return $mail_item;
     }
 
-    //returnToCorrector
+    // returnToCorrector
     public function returnForCorrection(MailItem $mail_item, array $data): MailItem
     {
         $mailitem = $this->mail_repository->returnMailForCorrection($mail_item, $data);
 
         $this->history_log_service->logAction(
-                $mail_item,
-                MailActionType::RETURNED_FOR_CORRECTION->value,
-                [
-                    'return_reason' => $data['return_reason'],
-                    'returned_by' => auth()->user()->first_name.' '.auth()->user()->last_name,
-                    'returned_at' => now()->format('Y-m-d H:i:s'),
-                ],
-                'Le courriel a été retourné pour correction au créateur.'
+            $mail_item,
+            MailActionType::RETURNED_FOR_CORRECTION->value,
+            [
+                'return_reason' => $data['return_reason'],
+                'returned_by' => auth()->user()->first_name.' '.auth()->user()->last_name,
+                'returned_at' => now()->format('Y-m-d H:i:s'),
+            ],
+            'Le courriel a été retourné pour correction au créateur.'
         );
+
         return $mailitem;
     }
 
@@ -735,7 +734,7 @@ class MailItemService
 
         foreach ($usersData as $user) {
             if ($user->email) {
-                Mail::to($user->email)->send(new MailTransmittedToAssistantNotification($mail_item, $user));
+                // Mail::to($user->email)->send(new MailTransmittedToAssistantNotification($mail_item, $user));
             }
         }
     }
@@ -773,4 +772,3 @@ class MailItemService
         });
     }
 }
-

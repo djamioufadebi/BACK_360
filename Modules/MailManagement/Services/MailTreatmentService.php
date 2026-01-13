@@ -2,30 +2,25 @@
 
 namespace Modules\MailManagement\Services;
 
-use Illuminate\Http\Request;
 use App\Traits\DynamicQueryTrait;
-use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Log;
-use Modules\MailManagement\Entities\MailItem;
-use Modules\MailManagement\Enums\MailActionType;
-use Modules\MailManagement\Entities\MailTreatment;
-use Modules\MailManagement\Entities\MailAssignment;
-use Modules\FileManagement\Services\DocumentService;
-use Modules\MailManagement\Services\MailHistoryLogService;
-use Modules\MailManagement\Entities\MailTreatmentAttachment;
+use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
+use Illuminate\Support\Facades\DB;
+use Modules\FileManagement\Services\DocumentService;
+use Modules\MailManagement\Entities\MailItem;
+use Modules\MailManagement\Entities\MailTreatment;
+use Modules\MailManagement\Entities\MailTreatmentAttachment;
+use Modules\MailManagement\Enums\MailActionType;
 use Modules\MailManagement\Repositories\Eloquent\MailTreatmentRepository;
 
 class MailTreatmentService
 {
     use DynamicQueryTrait;
+
     public function __construct(protected MailTreatmentRepository $mail_treatment_repository, protected MailHistoryLogService $history_log_service, protected DocumentService $document_service) {}
 
     /**
      * Récupère tous les traitements d'un courrier
-     *
-     * @param MailItem $mail_item
-     * @return AnonymousResourceCollection
      */
     public function getAllMailTreatment(Request $request, MailItem $mail_item): AnonymousResourceCollection
     {
@@ -37,22 +32,22 @@ class MailTreatmentService
         return DB::transaction(function () use ($mail_item, $data) {
             $mail = MailItem::whereKey($mail_item->id)->lockForUpdate()->firstOrFail();
 
-            $isFirstTreatment = !$mail->treatments()->exists();
+            $isFirstTreatment = ! $mail->treatments()->exists();
 
             $data['mail_item_id'] = $mail->id;
             $treatment = $this->mail_treatment_repository->create($data);
 
             $attachmentCount = 0;
-            if (!empty($data['attachments'])) {
+            if (! empty($data['attachments'])) {
                 foreach ($data['attachments'] as $file) {
                     $document = $this->document_service->createDocument($treatment, $file, 'mail_treatment_attachments');
                     if ($document) {
                         MailTreatmentAttachment::create([
                             'mail_treatment_id' => $treatment->id,
-                            'file_path'  => $document->document_path,
-                            'file_name'  => $document->document_title,
-                            'file_size'  => $document->document_size,
-                            'file_type'  => $document->document_type,
+                            'file_path' => $document->document_path,
+                            'file_name' => $document->document_title,
+                            'file_size' => $document->document_size,
+                            'file_type' => $document->document_type,
                         ]);
                     }
                     $attachmentCount++;
@@ -70,18 +65,17 @@ class MailTreatmentService
                 $mail,
                 MailActionType::TREATMENT_STORED->value,
                 [
-                    'treatment_id'       => $treatment->id,
-                    'mail_item_id'       => $mail->id,
-                    'attachments_added'  => $attachmentCount,
+                    'treatment_id' => $treatment->id,
+                    'mail_item_id' => $mail->id,
+                    'attachments_added' => $attachmentCount,
                     'is_first_treatment' => $isFirstTreatment,
                 ],
-                "Nouveau traitement ajouté par " . auth()->user()->first_name . " avec {$attachmentCount} pièce(s) jointe(s)."
+                'Nouveau traitement ajouté par '.auth()->user()->first_name." avec {$attachmentCount} pièce(s) jointe(s)."
             );
 
             return $treatment->load('assignment', 'attachments', 'creator');
         });
     }
-
 
     public function updateTreatment(MailTreatment $treatment, array $data): MailTreatment
     {
@@ -124,10 +118,11 @@ class MailTreatmentService
                 MailActionType::COMMENT_ADDED->value,
                 [
                     'assignment_id' => $treatment->id,
-                    'comment' => $data['comment']
+                    'comment' => $data['comment'],
                 ],
                 "Nouveau commentaire de {$treatment->user->first_name} {$treatment->user->last_name}."
             );
+
             return $treatment->load('document', 'assignment');
         });
     }
@@ -164,10 +159,10 @@ class MailTreatmentService
                 ],
                 "Commentaire supprimé par {$treatment->user->first_name} {$treatment->user->last_name}."
             );
+
             return true;
         });
     }
-
 
     public function submitTreatmentForValidation(MailTreatment $treatment): MailTreatment
     {
@@ -185,7 +180,7 @@ class MailTreatmentService
             $treatment->mailItem,
             MailActionType::TREATMENT_FORWARDED->value,
             ['treatment_id' => $treatment->id],
-            "Le traitement a été transmis pour validation."
+            'Le traitement a été transmis pour validation.'
         );
 
         return $treatment;
@@ -214,7 +209,7 @@ class MailTreatmentService
                 $treatment->mailItem,
                 MailActionType::TREATMENT_VALIDATED->value,
                 ['treatment_id' => $treatment->id, 'validation_comment' => $validation_comment],
-                "Le traitement a été validé."
+                'Le traitement a été validé.'
             );
 
             return $treatment->load('attachments', 'assignment', 'mailItem');
@@ -245,7 +240,7 @@ class MailTreatmentService
                 $treatment->mailItem,
                 MailActionType::TREATMENT_RETURNED->value,
                 ['treatment_id' => $treatment->id],
-                "Le traitement a été retourné."
+                'Le traitement a été retourné.'
             );
 
             return $treatment->load('assignment', 'mailItem');
