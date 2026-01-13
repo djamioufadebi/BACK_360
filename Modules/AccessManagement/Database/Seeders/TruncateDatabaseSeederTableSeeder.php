@@ -77,7 +77,6 @@ class TruncateDatabaseSeederTableSeeder extends Seeder
             'product_store',
 
             'stock_removal_details',
-            'stock_exit_request_id',
             'products',
             'categories',
 
@@ -138,7 +137,7 @@ class TruncateDatabaseSeederTableSeeder extends Seeder
             // Tables partagées par les modules
             'stores',
             'sites',
-            // 'contacts',
+            'contacts',
 
         ];
 
