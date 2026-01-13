@@ -2,8 +2,8 @@
 
 namespace Modules\MailManagement\Services;
 
-use Illuminate\Support\Carbon;
-use BusinessTime\Schedule; // <-- UTILISER CETTE CLASSE
+use BusinessTime\Schedule;
+use Illuminate\Support\Carbon; // <-- UTILISER CETTE CLASSE
 
 class BusinessCalendarService
 {
@@ -15,9 +15,13 @@ class BusinessCalendarService
 
         if (empty($config)) {
             $config = [
-                'monday' => ['08:00-18:00'], 'tuesday' => ['08:00-18:00'],
-                'wednesday' => ['08:00-18:00'], 'thursday' => ['08:00-18:00'],
-                'friday' => ['08:00-18:00'], 'saturday' => [], 'sunday' => []
+                'monday' => ['08:00-18:00'],
+                'tuesday' => ['08:00-18:00'],
+                'wednesday' => ['08:00-18:00'],
+                'thursday' => ['08:00-18:00'],
+                'friday' => ['08:00-18:00'],
+                'saturday' => [],
+                'sunday' => [],
             ];
         }
 

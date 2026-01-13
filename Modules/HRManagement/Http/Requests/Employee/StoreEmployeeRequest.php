@@ -70,12 +70,15 @@ class StoreEmployeeRequest extends FormRequest
             'department_uuid.required' => 'Le département est obligatoire.',
             'department_uuid.exists' => 'Le département sélectionné n\'existe pas.',
             'phone.required' => 'Le numéro de téléphone est obligatoire.',
+
             'matricule.required' => 'Le matricule est obligatoire.',
             'matricule.string' => 'Le matricule doit être une chaîne de caractères.',
             'matricule.max' => 'Le matricule ne doit pas dépasser 100 caractères.',
+
             'matricule.unique' => 'Ce matricule est déjà utilisé.',
             'picture_path.required' => 'La photo est obligatoire.',
             'picture_path.mimes' => 'La photo doit être une image.',
+
             'picture_path.max' => 'La photo ne doit pas dépasser 2048 kilo-octets.',
             'picture_path.file' => 'La photo doit être un fichier.',
             'picture_path.max' => 'La photo ne doit pas dépasser 2048 kilo-octets.',
@@ -83,8 +86,8 @@ class StoreEmployeeRequest extends FormRequest
 
             'roles.required' => 'Le rôle est obligatoire si l\'accès au système est activé.',
             'roles.*.exists' => 'Le rôle n\'existe pas.',
-
             'cnss_number.required' => 'Le numéro CNSS est obligatoire.',
+
             'cnss_number.string' => 'Le numéro CNSS doit être une chaîne de caractères.',
             'cnss_number.max' => 'Le numéro CNSS ne doit pas dépasser 100 caractères.',
             'cnss_number.unique' => 'Ce numéro CNSS est déjà utilisé.',
@@ -97,17 +100,19 @@ class StoreEmployeeRequest extends FormRequest
             'first_name.required' => 'Le prénom est obligatoire.',
             'first_name.string' => 'Le prénom doit être une chaîne de caractères.',
             'first_name.max' => 'Le prénom ne doit pas dépasser 50 caractères',
+
             'email.required' => 'L\'email est obligatoire.',
             'email.email' => 'L\'email doit être une adresse valide.',
             'email.max' => 'L\'email ne doit pas dépasser 100 caractères.',
-            'email.unique' => 'Cet email est déjà utilisé',
 
+            'email.unique' => 'Cet email est déjà utilisé',
             'phone.required' => 'Le numéro de téléphone est obligatoire.',
             'phone.string' => 'Le numéro de téléphone doit être une chaîne de caractères.',
-            'phone.max' => 'Le numéro de téléphone ne doit pas dépasser 30 caractères.',
 
+            'phone.max' => 'Le numéro de téléphone ne doit pas dépasser 30 caractères.',
             'ifu.required' => 'Le numéro IFU est obligatoire.',
             'ifu.string' => 'Le numéro IFU doit être une chaîne de caractères.',
+            
             'ifu.max' => 'Le numéro IFU ne doit pas dépasser 50 caractères.',
             'ifu.unique' => 'Ce numéro IFU est déjà utilisé.',
             'marital_status.in' => 'Le statut marital doit être : single, married, divorced, ou widowed.',
