@@ -1,8 +1,8 @@
 <?php
 
-use Illuminate\Support\Facades\Schema;
-use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Database\Migrations\Migration;
+use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\Schema;
 
 return new class extends Migration
 {
@@ -28,7 +28,7 @@ return new class extends Migration
             $table->unsignedBigInteger('updated_by')->nullable()->comment('ID de l’auteur ou créateur');
             $table->unsignedBigInteger('views_count')->default(0)->comment('Nombre de vues');
             $table->timestamp('published_at')->nullable()->comment('Date de publication pour les news, optionnel pour FAQ');
-            $table->timestamps(); 
+            $table->timestamps();
 
             $table->foreign('created_by')->references('id')->on('users');
             $table->foreign('updated_by')->references('id')->on('users');

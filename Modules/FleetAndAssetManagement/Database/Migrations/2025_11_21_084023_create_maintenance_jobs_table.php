@@ -1,8 +1,8 @@
 <?php
 
-use Illuminate\Support\Facades\Schema;
-use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Database\Migrations\Migration;
+use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\Schema;
 
 return new class extends Migration
 {
@@ -24,13 +24,13 @@ return new class extends Migration
             $table->foreign('maintenance_plan_id')->references('id')->on('maintenance_plans');
 
             $table->string('title');
-            //['preventive','corrective']
+            // ['preventive','corrective']
             $table->string('type')->default('corrective');
 
             $table->date('started_at')->nullable();
             $table->date('ended_at')->nullable();
 
-            //['internal','external']
+            // ['internal','external']
             $table->string('workshop')->default('internal');
 
             $table->unsignedBigInteger('technician_id')->nullable();
@@ -41,7 +41,7 @@ return new class extends Migration
 
             $table->text('description')->nullable();
 
-            //['planned','in_progress','completed','cancelled']
+            // ['planned','in_progress','completed','cancelled']
             $table->string('status')->default('planned');
 
             $table->unsignedBigInteger('created_by')->nullable();

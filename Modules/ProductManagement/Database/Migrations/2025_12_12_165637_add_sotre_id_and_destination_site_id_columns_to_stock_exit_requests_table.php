@@ -1,8 +1,8 @@
 <?php
 
-use Illuminate\Support\Facades\Schema;
-use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Database\Migrations\Migration;
+use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\Schema;
 
 return new class extends Migration
 {
@@ -14,7 +14,7 @@ return new class extends Migration
     public function up()
     {
         Schema::table('stock_exit_requests', function (Blueprint $table) {
-            //,'store_id', 'destination_site_id',
+            // ,'store_id', 'destination_site_id',
             $table->unsignedBigInteger('store_id')->nullable();
             $table->unsignedBigInteger('destination_site_id')->nullable();
             $table->foreign('store_id')->references('id')->on('stores');
@@ -29,8 +29,6 @@ return new class extends Migration
      */
     public function down()
     {
-        Schema::table('stock_exit_requests', function (Blueprint $table) {
-
-        });
+        Schema::table('stock_exit_requests', function (Blueprint $table) {});
     }
 };

@@ -1,8 +1,8 @@
 <?php
 
-use Illuminate\Support\Facades\Schema;
-use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Database\Migrations\Migration;
+use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\Schema;
 
 return new class extends Migration
 {
@@ -23,7 +23,7 @@ return new class extends Migration
             $table->foreign('equipment_type_id')->references('id')->on('equipment_types');
 
             $table->string('name');
-            //['kilometric','hourly','calendar']
+            // ['kilometric','hourly','calendar']
             $table->string('type');
 
             $table->integer('every_value')->nullable();

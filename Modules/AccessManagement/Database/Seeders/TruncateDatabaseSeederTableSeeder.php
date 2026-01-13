@@ -20,7 +20,6 @@ class TruncateDatabaseSeederTableSeeder extends Seeder
         // Liste des tables par module (plus facile à maintenir)
         $tables = [
             // Mail Management
-
             'mail_actions',
             'mail_attachments',
             'assignables',
@@ -30,9 +29,9 @@ class TruncateDatabaseSeederTableSeeder extends Seeder
             'mail_history_logs',
             'mail_items',
             'mail_natures',
-            'contacts',
+            // 'contacts',
 
-            // Administration
+            // AdministrationManagement
             'message_attachments',
             'service_note_recipient',
             'service_notes',
@@ -58,6 +57,88 @@ class TruncateDatabaseSeederTableSeeder extends Seeder
             'sections',
             'task_plannings',
             'taggables',
+
+            // VisitorManagement
+            'access_logs',
+            'access_zones',
+            'visits',
+            'badges',
+            'visitors',
+
+            // ProductManagement
+            'product_tag',
+            'tags',
+
+            'supply_requests',
+            'supply_allocations',
+            'supply_details',
+            'supplies',
+            'other_caracteristics',
+            'product_store',
+
+            'stock_removal_details',
+            'stock_exit_request_id',
+            'products',
+            'categories',
+
+            'stock_removals',
+            'stock_adjustments',
+            'stock_exit_requests',
+            'inventory_lines',
+            'inventories',
+
+            // invoiceManagement
+            'proformas',
+            'cash_box_operations',
+            'operation_categories',
+            'payments',
+            'invoices_mecefs',
+            'invoices',
+            'cash_boxes',
+            'delivery_notes',
+
+            // ClientManagement
+            'testimonials',
+            'banners',
+            'config_wallet',
+            'configs',
+            'wallet_movements',
+            'wallets',
+            'client_messages',
+            'segments',
+            'contents',
+
+            'tickets',
+            'clients',
+            'appointments',
+            'prospectings',
+
+            // ArchivingManagement
+            'files',
+            'folders',
+
+            // FleetAndAssetManagement
+            'equipment_entry_lines',
+            'equipment_entries',
+            'equipment_documents',
+            'fuel_refills',
+            'maintenance_job_spare_parts',
+            'spare_parts',
+            'maintenance_jobs',
+            'maintenance_plans',
+            'anomalies',
+            'logbook_entries',
+            'equipment_movements',
+            'equipment_assignments',
+            'equipment_stocks',
+            'equipments',
+            'equipment_types',
+            'properties_categories',
+
+            // Tables partagées par les modules
+            'stores',
+            'sites',
+            // 'contacts',
 
         ];
 
@@ -97,7 +178,6 @@ class TruncateDatabaseSeederTableSeeder extends Seeder
         //     if (! Schema::hasTable($table)) {
         //         throw new \Exception("La table {$table} n'existe pas.");
         //     }
-
         //     DB::table($table)->delete();
         //     $this->command->info("Table {$table} nettoyée.");
         // }

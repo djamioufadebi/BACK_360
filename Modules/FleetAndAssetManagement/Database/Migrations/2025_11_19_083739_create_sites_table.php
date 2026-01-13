@@ -1,8 +1,8 @@
 <?php
 
-use Illuminate\Support\Facades\Schema;
-use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Database\Migrations\Migration;
+use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\Schema;
 
 return new class extends Migration
 {
@@ -19,14 +19,14 @@ return new class extends Migration
             $table->string('code')->nullable()->index();
             $table->string('name');
             // site/warehouse/workshop
-            $table->string('type')->default('site'); 
-            //state
+            $table->string('type')->default('site');
+            // state
             $table->string('state')->nullable();
-            //zip code
+            // zip code
             $table->string('zip_code')->nullable();
-            //country
+            // country
             $table->string('country')->nullable();
-            
+
             $table->text('address')->nullable();
             $table->string('city')->nullable();
             $table->decimal('latitude', 10, 7)->nullable();
