@@ -2,17 +2,13 @@
 
 namespace Modules\MailManagement\Http\Requests\MailItem;
 
-use Illuminate\Validation\Rule;
-
 use Illuminate\Foundation\Http\FormRequest;
 use Modules\MailManagement\Entities\Contact;
 use Modules\MailManagement\Entities\MailItem;
 use Modules\MailManagement\Entities\MailNature;
-use Modules\MailManagement\Support\DocumentTypes;
 
 class StoreMailRequest extends FormRequest
 {
-    
     public function authorize(): bool
     {
         return true;
@@ -22,22 +18,22 @@ class StoreMailRequest extends FormRequest
     {
         // On vérifie si au moins un des UUIDs est présent
         if ($this->has('sender_uuid') || $this->has('recipient_uuid')) {
-            
+
             // Pour l'expéditeur (sender)
             $senderModel = $this->has('sender_uuid') ? Contact::where('uuid', $this->sender_uuid)->first() : null;
-            
+
             // Pour le destinataire (recipient)
             $recipientModel = $this->has('recipient_uuid') ? Contact::where('uuid', $this->recipient_uuid)->first() : null;
 
             // On fusionne les IDs seulement si les modèles ont été trouvés
             $this->merge([
                 'sender_id' => $senderModel ? $senderModel->id : null,
-                'recipient_id' => $recipientModel ? $recipientModel->id : null,  
+                'recipient_id' => $recipientModel ? $recipientModel->id : null,
             ]);
         }
 
-        if ($this->has('mail_nature_uuid') ) {
-            
+        if ($this->has('mail_nature_uuid')) {
+
             // On récupère le modèle
             $mailNatureModel = MailNature::where('uuid', $this->mail_nature_uuid)->first();
 
@@ -47,9 +43,9 @@ class StoreMailRequest extends FormRequest
             ]);
         }
 
-        //in_response_to_uuid
+        // in_response_to_uuid
         if ($this->has('in_response_to_uuid')) {
-            
+
             // On récupère le modèle
             $inResponseToModel = MailItem::where('uuid', $this->in_response_to_uuid)->first();
 
@@ -94,9 +90,9 @@ class StoreMailRequest extends FormRequest
             'sender_id.exists' => 'L\'expéditeur est obligatoire.',
             'recipient_id.exists' => 'Le destinataire est obligatoire.',
             'mail_nature_id.exists' => 'La Nature du Courriel est obligatoire.',
+            'mail_nature_id.required' => 'La Nature du Courriel est obligatoire.',
             'in_response_to_mail_id.exists' => 'Le Courriel auquel on répond est obligatoire.',
             'attachments.required' => 'Un fichier est obligatoire.',
         ];
     }
-
 }
