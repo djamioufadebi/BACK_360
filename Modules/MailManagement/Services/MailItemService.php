@@ -53,7 +53,7 @@ class MailItemService
 
         foreach ($usersData as $user) {
             if ($user->email) {
-                // Mail::to($user->email)->send(new MailSubmittedNotification($mail_item, $user));
+                Mail::to($user->email)->send(new MailSubmittedNotification($mail_item, $user));
             }
         }
     }
@@ -734,7 +734,7 @@ class MailItemService
 
         foreach ($usersData as $user) {
             if ($user->email) {
-                // Mail::to($user->email)->send(new MailTransmittedToAssistantNotification($mail_item, $user));
+                Mail::to($user->email)->send(new MailTransmittedToAssistantNotification($mail_item, $user));
             }
         }
     }

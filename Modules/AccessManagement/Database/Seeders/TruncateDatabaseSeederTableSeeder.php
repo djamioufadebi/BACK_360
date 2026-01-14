@@ -28,7 +28,7 @@ class TruncateDatabaseSeederTableSeeder extends Seeder
             'mail_assignments',
             'mail_history_logs',
             'mail_items',
-            'mail_natures',
+            //'mail_natures',
             // 'contacts',
 
             // AdministrationManagement
