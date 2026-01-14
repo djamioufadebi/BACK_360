@@ -2,21 +2,19 @@
 
 namespace Modules\MailManagement\Transformers\MailItem;
 
-use Modules\MailManagement\Enums\MailStatus;
-use Modules\MailManagement\Enums\MailItemType;
 use Illuminate\Http\Resources\Json\JsonResource;
-use Modules\MailManagement\Enums\MailItemPriority;
 use Modules\AccessManagement\Transformers\UserResource;
-use Modules\FileManagement\Transformers\DocumentResource;
 use Modules\MailManagement\Enums\MailItemConfidentiality;
-use Modules\MailManagement\Transformers\MailNatureResource;
-use Modules\MailManagement\Transformers\MailTreatmentResource;
-use Modules\HRManagement\Transformers\Employee\EmployeeResource;
-use Modules\MailManagement\Transformers\Contact\ContactResource;
+use Modules\MailManagement\Enums\MailItemPriority;
+use Modules\MailManagement\Enums\MailItemType;
+use Modules\MailManagement\Enums\MailStatus;
 use Modules\MailManagement\Services\MailProcessingMetricsService;
+use Modules\MailManagement\Transformers\Contact\ContactResource;
 use Modules\MailManagement\Transformers\MailAssignment\MailAssignmentResource;
 use Modules\MailManagement\Transformers\MailAttachment\MailAttachmentResource;
 use Modules\MailManagement\Transformers\MailHistoryLog\MailHistoryLogResource;
+use Modules\MailManagement\Transformers\MailNatureResource;
+use Modules\MailManagement\Transformers\MailTreatmentResource;
 
 class MailItemResource extends JsonResource
 {
@@ -36,6 +34,7 @@ class MailItemResource extends JsonResource
 
         $metricsSrv = app(MailProcessingMetricsService::class);
         $metrics = $metricsSrv->compute($this->resource, $this->whenLoaded('historyLogs') ? $this->historyLogs : null);
+
         return [
             'uuid' => $this->uuid,
             'subject' => $this->subject,
@@ -48,8 +47,8 @@ class MailItemResource extends JsonResource
             'in_response_to_mail_id' => $this->in_response_to_mail_id,
             'in_response_to' => $this->whenLoaded('inResponseTo', function () {
                 return [
-                    'uuid'      => $this->inResponseTo?->uuid,
-                    'subject'   => $this->inResponseTo?->subject,
+                    'uuid' => $this->inResponseTo?->uuid,
+                    'subject' => $this->inResponseTo?->subject,
                     'mail_type' => $this->inResponseTo?->mail_type,
                     'mail_type_label' => MailItemType::getLabel($this->inResponseTo?->mail_type),
                     'reference_code' => $this->inResponseTo?->reference_code,
@@ -60,15 +59,15 @@ class MailItemResource extends JsonResource
                     'confidentiality_label' => MailItemConfidentiality::getLabel($this->inResponseTo?->confidentiality),
                     'sender' => ContactResource::make($this->inResponseTo?->sender),
                     'recipient' => ContactResource::make($this->inResponseTo?->recipient),
-                    'mail_date' => $this->inResponseTo?->mail_date
+                    'mail_date' => $this->inResponseTo?->mail_date,
                 ];
             }),
             'priority' => $this->priority,
             'priority_label' => MailItemPriority::getLabel($this->priority),
             'confidentiality' => $this->confidentiality,
             'confidentiality_label' => MailItemConfidentiality::getLabel($this->confidentiality),
-            'sender'  => ContactResource::make($this->whenLoaded('sender')),
-            'recipient'  => ContactResource::make($this->whenLoaded('recipient')),
+            'sender' => ContactResource::make($this->whenLoaded('sender')),
+            'recipient' => ContactResource::make($this->whenLoaded('recipient')),
             'mail_date' => $this->mail_date,
             'date_sent' => $this->date_sent,
             'date_received' => $this->date_received,
@@ -80,29 +79,29 @@ class MailItemResource extends JsonResource
             'returned_at' => $this->returned_at?->format('Y-m-d H:i:s'),
             'returned_by' => UserResource::make($this->whenLoaded('returnedBy')),
             // 'can_treat' => $can_treat,
-                // 'can_return' => $can_return,
-                // 'can_close' => $can_close,
+            // 'can_return' => $can_return,
+            // 'can_close' => $can_close,
             'is_archived' => $this->is_archived,
             'is_submitted' => $this->is_submitted,
             'submission_deadline' => $this->submission_deadline,
             'submit_date' => $this->submit_date,
-            'mail_nature' => $this->whenLoaded('mailNature', fn() => MailNatureResource::make($this->whenLoaded('mailNature'))),
+            'mail_nature' => $this->whenLoaded('mailNature', fn () => MailNatureResource::make($this->whenLoaded('mailNature'))),
             'submitted_by' => UserResource::make($this->whenLoaded('submittedBy')),
-            'attachments' => $this->whenLoaded('attachments', fn() => MailAttachmentResource::collection($this->attachments)),
-            'history_logs' => $this->whenLoaded('historyLogs', fn() => MailHistoryLogResource::collection($this->historyLogs)),
-            'assignments' => $this->whenLoaded('assignments', fn() => MailAssignmentResource::collection($this->assignments)),
-            'treatments' => $this->whenLoaded('treatments', fn() => MailTreatmentResource::collection($this->treatments)),
+            'attachments' => $this->whenLoaded('attachments', fn () => MailAttachmentResource::collection($this->attachments)),
+            'history_logs' => $this->whenLoaded('historyLogs', fn () => MailHistoryLogResource::collection($this->historyLogs)),
+            'assignments' => $this->whenLoaded('assignments', fn () => MailAssignmentResource::collection($this->assignments)),
+            'treatments' => $this->whenLoaded('treatments', fn () => MailTreatmentResource::collection($this->treatments)),
             // --- NEW: fenêtre & durée de traitement calculées depuis l’historique
-            'processing_started_at'       => $metrics['processing_started_at'],
-            'processing_completed_at'     => $metrics['processing_completed_at'],
+            'processing_started_at' => $metrics['processing_started_at'],
+            'processing_completed_at' => $metrics['processing_completed_at'],
             'processing_duration_seconds' => $metrics['processing_duration_seconds'],
-            'processing_duration_human'   => $metrics['processing_duration_human'],
+            'processing_duration_human' => $metrics['processing_duration_human'],
 
-            'is_finalized'  => (bool) $this->is_finalized,
-            'finalized_by'  => $this->finalized_by,
-            'finalized_at'  => optional($this->finalized_at)?->format('Y-m-d H:i:s'),
+            'is_finalized' => (bool) $this->is_finalized,
+            'finalized_by' => $this->finalized_by,
+            'finalized_at' => optional($this->finalized_at)?->format('Y-m-d H:i:s'),
 
-            'delivery_document_ref'  => $this->delivery_document_ref,
+            'delivery_document_ref' => $this->delivery_document_ref,
             'delivery_document_date' => optional($this->delivery_document_date)?->format('Y-m-d H:i:s'),
             'delivery_document_note' => $this->delivery_document_note,
 
@@ -113,17 +112,17 @@ class MailItemResource extends JsonResource
                 ];
             }),
 
-
             'response_attachments' => $this->whenLoaded('attachments', function () {
                 return $this->attachments
-                    ->filter(fn($att) => filled($att->attachment_type_name)) 
-                    ->groupBy('attachment_type_name') 
+                    ->filter(fn ($att) => filled($att->attachment_type_name))
+                    ->groupBy('attachment_type_name')
                     ->map(function ($items) {
                         $first = $items->first();
+
                         return [
-                            'type'      => $first->attachment_type,      
+                            'type' => $first->attachment_type,
                             'type_name' => $first->attachment_type_name,
-                            'files'     => MailAttachmentResource::collection($items),
+                            'files' => MailAttachmentResource::collection($items),
                         ];
                     })->values();
             }),

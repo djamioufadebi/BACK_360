@@ -55,7 +55,7 @@ class CarbonBusinessTimeServiceProvider extends ServiceProvider
         //         'exceptions' => [
         //             '01-01' => [], // Nouvel An
         //             '01-10' => [], // Vodoun
-        //             '05-01' => [], // Tabaski (approximatif)
+        //             '05-01' => [], // Tabaski 
         //             '08-01' => [], // Indépendance
         //             '08-15' => [], // Assomption
         //             '11-01' => [], // Toussaint

@@ -2,31 +2,31 @@
 
 namespace Modules\TaskManagement\Repositories\Eloquent;
 
-use Carbon\Carbon;
-use Illuminate\Http\Request;
+use App\Exceptions\BusinessRuleException;
 use App\Traits\DynamicQueryTrait;
+use Carbon\Carbon;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\ModelNotFoundException;
+use Illuminate\Http\Request;
+use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
-use Illuminate\Support\Facades\Auth;
-use App\Exceptions\BusinessRuleException;
-use Illuminate\Database\Eloquent\Builder;
-use Modules\TaskManagement\Entities\Task;
-use Modules\HRManagement\Entities\Employee;
-use Modules\TaskManagement\Entities\Section;
 use Modules\HRManagement\Entities\Department;
+use Modules\HRManagement\Entities\Employee;
+use Modules\HRManagement\Repositories\Eloquent\EmployeeRepository;
+use Modules\TaskManagement\Entities\Section;
+use Modules\TaskManagement\Entities\Task;
 use Modules\TaskManagement\Entities\TaskPlanning;
-use Modules\TaskManagement\Transformers\TaskResource;
-use Illuminate\Database\Eloquent\ModelNotFoundException;
+use Modules\TaskManagement\Repositories\Contracts\TaskRepositoryInterface;
 use Modules\TaskManagement\Transformers\TaskListResource;
 use Modules\TaskManagement\Transformers\TaskPlanningResource;
-use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
-use Modules\HRManagement\Repositories\Eloquent\EmployeeRepository;
-use Modules\TaskManagement\Repositories\Contracts\TaskRepositoryInterface;
+use Modules\TaskManagement\Transformers\TaskResource;
 
 class TaskRepository implements TaskRepositoryInterface
 {
-
     use DynamicQueryTrait;
+
     public function __construct(
         private EmployeeRepository $employeeRepository,
     ) {}
@@ -69,6 +69,7 @@ class TaskRepository implements TaskRepositoryInterface
     public function create(Section $section, array $data): Task
     {
         Log::info($data);
+
         return DB::transaction(function () use ($section, $data) {
 
             $data['section_id'] = $section->id;
@@ -77,14 +78,14 @@ class TaskRepository implements TaskRepositoryInterface
 
             $task = Task::create($data);
 
-            if (isset($data['assignee_id']) && !empty($data['assignee_id'])) {
+            if (isset($data['assignee_id']) && ! empty($data['assignee_id'])) {
                 $task->assignees()->sync($data['assignee_id']);
             }
-
 
             $task->update([
                 'status' => 'pending',
             ]);
+
             return $task;
         });
     }
@@ -94,12 +95,13 @@ class TaskRepository implements TaskRepositoryInterface
         $data['section_id'] = $section->id;
         $task->update($data);
 
-        if (isset($data['assignee_id']) && is_array($data['assignee_id']) && !empty($data['assignee_id'])) {
+        if (isset($data['assignee_id']) && is_array($data['assignee_id']) && ! empty($data['assignee_id'])) {
             $task->assignees()->sync($data['assignee_id']);
         }
         $task->update([
             'status' => 'pending',
         ]);
+
         return $task;
     }
 
@@ -111,18 +113,20 @@ class TaskRepository implements TaskRepositoryInterface
     public function findByUuid(Section $section, string $uuid): Task
     {
         $task = Task::with(['creator', 'editor', 'section', 'assignees', 'parent', 'subtasks', 'blockingTasks', 'blockedTasks', 'comments', 'taskTags'])->whereUuid($uuid)->first();
-        if (!$task) {
+        if (! $task) {
             throw new ModelNotFoundException('Tâche non trouvée');
         }
+
         return $task;
     }
 
     public function findById(Section $section, int $id): Task
     {
         $task = Task::with(['creator', 'editor', 'section', 'assignees', 'parent', 'subtasks', 'blockingTasks', 'blockedTasks', 'comments', 'taskTags'])->whereId($id)->first();
-        if (!$task) {
+        if (! $task) {
             throw new ModelNotFoundException('Tâche non trouvée');
         }
+
         return $task;
     }
 
@@ -190,7 +194,7 @@ class TaskRepository implements TaskRepositoryInterface
                 // Récupérer l'employé avec son nom complet
                 $employee = $this->employeeRepository->findById($employeeId);
 
-                $employeeName = $employee->first_name . ' ' . $employee->last_name;
+                $employeeName = $employee->first_name.' '.$employee->last_name;
 
                 // Rechercher s'il y a une tâche en conflit
                 $conflictingTask = Task::whereHas('assignees', function ($query) use ($employeeId) {
@@ -202,16 +206,14 @@ class TaskRepository implements TaskRepositoryInterface
                     ->where(function ($query) use ($task) {
                         $query->where('start_on', '<=', $task->due_on)
                             ->where('due_on', '>=', $task->start_on);
-                    })
-                    ->select('id', 'name', 'start_on', 'due_on')
-                    ->first();
+                    })->select('id', 'name', 'start_on', 'due_on')->first();
 
                 if ($conflictingTask) {
-                    // Calculer la période de chevauchement réelle 
+                    // Calculer la période de chevauchement réelle
                     $overlapStart = max($task->start_on, $conflictingTask->start_on);
-                    $overlapEnd   = min($task->due_on,   $conflictingTask->due_on);
+                    $overlapEnd = min($task->due_on, $conflictingTask->due_on);
 
-                    $period = $overlapStart->format('d/m/Y') . ' - ' . $overlapEnd->format('d/m/Y');
+                    $period = $overlapStart->format('d/m/Y').' - '.$overlapEnd->format('d/m/Y');
 
                     throw new BusinessRuleException(
                         "L'employé **{$employeeName}** est déjà assigné à la tâche « {$conflictingTask->name} » pendant la période chevauchante du **{$period}**."
@@ -227,19 +229,18 @@ class TaskRepository implements TaskRepositoryInterface
         });
     }
 
-
     public function completeTask(Task $task): Task
     {
 
         $completed = $task->is_completed;
-        if (!$completed) {
+        if (! $completed) {
             $task->update([
                 'is_completed' => true,
                 'completed_at' => now(),
                 'status' => 'completed',
             ]);
 
-            //  Mettre à jour le planning 
+            //  Mettre à jour le planning
             $planning = $task->section->planning()->first();
             if ($planning) {
                 $rate = $planning->execution_rate; // déclenche l'accessor
@@ -264,7 +265,7 @@ class TaskRepository implements TaskRepositoryInterface
                 'status' => 'pending',
             ]);
 
-            //  Mettre à jour le planning 
+            //  Mettre à jour le planning
             $planning = $task->section->planning()->first();
             if ($planning) {
                 $rate = $planning->execution_rate; // déclenche l'accessor
@@ -283,13 +284,14 @@ class TaskRepository implements TaskRepositoryInterface
                 }
             }
         }
+
         return $task->fresh(['assignees', 'creator', 'section', 'parent', 'subtasks', 'blockingTasks', 'blockedTasks', 'comments', 'taskTags', 'section.planning']);
     }
 
     public function archiveTask(Task $task): Task
     {
         $archived = $task->is_archived;
-        if (!$archived) {
+        if (! $archived) {
             $task->update([
                 'is_archived' => true,
                 'archived_at' => now(),
@@ -300,6 +302,7 @@ class TaskRepository implements TaskRepositoryInterface
                 'archived_at' => null,
             ]);
         }
+
         return $task;
     }
 
@@ -315,7 +318,7 @@ class TaskRepository implements TaskRepositoryInterface
             ->whereNull('parent_id')
             ->whereHas('assignees', function ($subQuery) use ($employeeId) {
                 $subQuery->where('employees.id', $employeeId);
-            })->with(['assignees', 'creator', 'section', 'parent', 'subtasks', 'blockingTasks', 'blockedTasks', 'comments', 'taskTags', 'section.planning',])->orderBy('created_at', 'desc')->paginate($request->input('per_page', 15));
+            })->with(['assignees', 'creator', 'section', 'parent', 'subtasks', 'blockingTasks', 'blockedTasks', 'comments', 'taskTags', 'section.planning'])->orderBy('created_at', 'desc')->paginate($request->input('per_page', 15));
 
         return TaskListResource::collection($tasks);
     }
@@ -337,9 +340,9 @@ class TaskRepository implements TaskRepositoryInterface
                 'creator',
                 'editor',
                 'department',
-                'sections' => fn($q) => $q->withCount('tasks'),
+                'sections' => fn ($q) => $q->withCount('tasks'),
                 'sections.tasks' => function ($taskQuery) use ($employeeId) {
-                    $taskQuery->whereHas('assignees', fn($q) => $q->where('employee_id', $employeeId))
+                    $taskQuery->whereHas('assignees', fn ($q) => $q->where('employee_id', $employeeId))
                         ->with([
                             'assignees.user',
                             'parent',
@@ -347,7 +350,7 @@ class TaskRepository implements TaskRepositoryInterface
                             'comments',
                             'blockingTasks',
                             'blockedTasks',
-                            'taskTags'
+                            'taskTags',
                         ])
                         ->orderBy('due_on', 'desc');
                 },
@@ -362,13 +365,13 @@ class TaskRepository implements TaskRepositoryInterface
     {
         $user = Auth::user()->loadMissing('target');
 
-        if (!$user->hasPermissionTo('view_entity_plannings')) {
+        if (! $user->hasPermissionTo('view_entity_plannings')) {
             throw new BusinessRuleException('Vous n\'avez pas la permission de voir les plannings d\'entité.');
         }
 
         $employee = $user->target;
 
-        if (!$employee?->department_id) {
+        if (! $employee?->department_id) {
             throw new BusinessRuleException('Vous n\'avez pas le département.');
         }
 
@@ -379,25 +382,23 @@ class TaskRepository implements TaskRepositoryInterface
             'creator',
             'editor',
             'department',
-            'sections.tasks' => fn($q) => $q
-                ->whereHas('assignees', fn($sub) => $sub->whereIn('employees.department_id', $allowedDepartmentIds))
+            'sections.tasks' => fn ($q) => $q
+                ->whereHas('assignees', fn ($sub) => $sub->whereIn('employees.department_id', $allowedDepartmentIds))
                 ->with(['assignees.user', 'parent', 'subtasks', 'comments'])
                 ->orderBy('due_on', 'desc'),
-            'sections' => fn($q) => $q->withCount('tasks')
+            'sections' => fn ($q) => $q->withCount('tasks'),
         ])
             ->where(function ($q) use ($allowedDepartmentIds) {
                 $q->whereIn('department_id', $allowedDepartmentIds)
                     ->orWhereHas(
                         'sections.tasks.assignees',
-                        fn($sub) =>
-                        $sub->whereIn('employees.department_id', $allowedDepartmentIds)
+                        fn ($sub) => $sub->whereIn('employees.department_id', $allowedDepartmentIds)
                     );
             })
             ->orderBy('created_at', 'desc')
             ->get();
 
-        
-            return TaskPlanningResource::collection($plannings);
+        return TaskPlanningResource::collection($plannings);
     }
 
     private function getDepartmentTreeIds(int $departmentId): array
@@ -417,7 +418,6 @@ class TaskRepository implements TaskRepositoryInterface
 
     // Définir tous les statuts possibles pour les tâches
     protected array $allTaskStatuses = ['assigned', 'pending', 'in_progress', 'completed', 'overdue', 'archived', 'cancelled'];
-
 
     public function getTasksStatisticsAndLatest(array $filters = []): array
     {
@@ -439,7 +439,7 @@ class TaskRepository implements TaskRepositoryInterface
             // à partir de cette baseQuery.
         }
         // Le responsable d'un département
-        else if ($user->target->is_responsible) {
+        elseif ($user->target->is_responsible) {
             $departmentId = $user->target->department_id;
 
             // La requête de base pour un responsable de département inclut :
@@ -516,7 +516,6 @@ class TaskRepository implements TaskRepositoryInterface
             // (La baseQuery a déjà été filtrée pour ne montrer que les siennes)
         }
 
-
         // ------------------------------------------------------------------------------------------------
         // Fonctions utilitaires pour calculer les stats
         // ------------------------------------------------------------------------------------------------
@@ -577,7 +576,7 @@ class TaskRepository implements TaskRepositoryInterface
         }
 
         // Pour compatibilité et si un seul bloc de stats est nécessaire pour l'utilisateur simple
-        if (!$otherTasksQuery) {
+        if (! $otherTasksQuery) {
             $response['total_tasks'] = $response['my_tasks_stats']['total_tasks'];
             $response['tasks_by_status'] = $response['my_tasks_stats']['tasks_by_status'];
             $response['latest_tasks'] = $response['my_tasks_stats']['latest_tasks'];
@@ -585,5 +584,4 @@ class TaskRepository implements TaskRepositoryInterface
 
         return $response;
     }
-    
 }
