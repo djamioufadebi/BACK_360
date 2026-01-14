@@ -3,13 +3,11 @@
 namespace Modules\ClientManagement\Repositories\Eloquent;
 
 use App\Exceptions\BusinessRuleException;
-use App\Traits\DynamicFilterable;
 use App\Traits\DynamicQueryTrait;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
-use Illuminate\Support\Facades\Log;
 use Modules\ClientManagement\Entities\Client;
 use Modules\ClientManagement\Repositories\Contracts\ClientRepositoryInterface;
 use Modules\ClientManagement\Transformers\ClientListResource;
@@ -71,15 +69,13 @@ class ClientRepository implements ClientRepositoryInterface
             'status',
             'type_client',
             'balance',
-            'num_account'
+            'num_account',
         ];
         $query = $this->applyDynamicSearch($query, $request, $searchable);
-        $clients  = $this->applyDynamicPagination($query, $request, $searchable);
-
+        $clients = $this->applyDynamicPagination($query, $request, $searchable);
 
         return ClientListResource::collection($clients);
     }
-
 
     public function createClient($data): Client
     {
@@ -128,10 +124,11 @@ class ClientRepository implements ClientRepositoryInterface
     {
         $allowed_types = ['STANDARD', 'PARTNER'];
 
-        if (!in_array($type, $allowed_types)) {
+        if (! in_array($type, $allowed_types)) {
             return false;
         }
         $client->type_client = $type;
+
         return $client->save();
     }
 
@@ -139,16 +136,17 @@ class ClientRepository implements ClientRepositoryInterface
     {
         $allowed_categories = ['PERSON', 'ENTERPRISE'];
 
-        if (!in_array($category, $allowed_categories)) {
+        if (! in_array($category, $allowed_categories)) {
             return false;
         }
         $client->category = $category;
+
         return $client->save();
     }
 
     public function getClientsBySegment($segment): Collection
     {
-        if (!isset($segment->clients_concerned) || empty($segment->clients_concerned)) {
+        if (! isset($segment->clients_concerned) || empty($segment->clients_concerned)) {
             throw new BusinessRuleException('Le segment doit contenir au moins un client');
         }
 

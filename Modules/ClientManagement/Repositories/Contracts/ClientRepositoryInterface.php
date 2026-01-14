@@ -28,5 +28,4 @@ interface ClientRepositoryInterface
     public function updateType(Client $client, $type): bool;
 
     public function getClientsBySegment($segment): Collection;
-
 }
