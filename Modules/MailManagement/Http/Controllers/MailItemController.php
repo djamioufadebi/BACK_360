@@ -4,6 +4,7 @@ namespace Modules\MailManagement\Http\Controllers;
 
 use Illuminate\Http\Request;
 use Illuminate\Routing\Controller;
+use Illuminate\Support\Facades\Log;
 use Modules\MailManagement\Entities\MailItem;
 use Symfony\Component\HttpFoundation\Response;
 use Modules\MailManagement\Services\MailItemService;
@@ -108,6 +109,7 @@ class MailItemController extends Controller
      */
     public function show(MailItem $mail_item)
     {
+        Log::info($mail_item);
         $mail_item = $this->mail_service->getById($mail_item->id);
         $mail_item->loadMissing(
             'document',
