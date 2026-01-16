@@ -57,14 +57,14 @@ class EmployeeSeederTableSeeder extends Seeder
         $ResponsablePEI = Role::where('name', 'responsable-pei')->first();
 
         // 1- President (sedjro.yehounme@inov2b.com)
-        $sedjroEmail = 'sedjro.yehounme@inov2b.com';
+        $sedjroEmail = 'adjissou@yahoo.fr';
 
         $sedjroEmployee = Employee::updateOrCreate(
             ['email' => $sedjroEmail],
             [
                 'uuid' => Str::uuid()->toString(),
-                'last_name' => 'Yehounme',
-                'first_name' => 'Sedjro',
+                'last_name' => 'DJISSOU',
+                'first_name' => 'Alexis',
                 'phone' => '019155955655',
                 'birthday' => Carbon::now(),
                 'department_id' => $deptAssistant?->id,
@@ -102,14 +102,14 @@ class EmployeeSeederTableSeeder extends Seeder
         Log::info('President traité : '.$sedjroEmail);
 
         // 2 Responsable PPFP (clarita.hounsinou)
-        $claritaEmail = 'clarita.hounsinou@inov2b.com';
+        $claritaEmail = 'florentganiero1@gmail.com';
 
         $claritaEmployee = Employee::updateOrCreate(
             ['email' => $claritaEmail],
             [
                 'uuid' => Str::uuid()->toString(),
-                'last_name' => 'Hounsinou',
-                'first_name' => 'Clarita',
+                'last_name' => 'GANIERO',
+                'first_name' => 'Florent',
                 'phone' => '01955555655',
                 'birthday' => Carbon::now(),
                 'department_id' => $deptPPF?->id,
@@ -148,14 +148,14 @@ class EmployeeSeederTableSeeder extends Seeder
         Log::info('Clarita responsable ppfp traité : '.$claritaEmail);
 
         // HOUNYE Maurice
-        $mauriceEmail = 'prsi@inov2b.com';
+        $mauriceEmail = 'djamioufadebi1@gmail.com';
 
         $mauriceEmployee = Employee::updateOrCreate(
             ['email' => $mauriceEmail],
             [
                 'uuid' => Str::uuid()->toString(),
-                'last_name' => 'HOUNYE',
-                'first_name' => 'Maurice',
+                'last_name' => 'AFOLABI',
+                'first_name' => 'Djamiou',
                 'phone' => '019187955655',
                 'birthday' => Carbon::now(),
                 'department_id' => $deptPRSI?->id,
@@ -193,14 +193,14 @@ class EmployeeSeederTableSeeder extends Seeder
         Log::info('Maurice responsable prsi traité : '.$mauriceEmail);
 
         // BANI Manihou
-        $manihouEmail = 'manihou.bani@inov2b.com';
+        $manihouEmail = 'afolabitechnology1@gmail.com';
 
         $manihouEmployee = Employee::updateOrCreate(
             ['email' => $manihouEmail],
             [
                 'uuid' => Str::uuid()->toString(),
-                'last_name' => 'BANI',
-                'first_name' => 'Manihou',
+                'last_name' => 'AFOLABI',
+                'first_name' => 'Tech',
                 'phone' => '019187955655',
                 'birthday' => '2000-01-01',
                 'department_id' => $deptPMSO?->id,
@@ -238,14 +238,14 @@ class EmployeeSeederTableSeeder extends Seeder
         Log::info('Manihou responsable pmso traité : '.$manihouEmail);
 
         // GANDOHOUNTO Paul
-        $paulEmail = 'paul.gandohounto@inov2b.com';
+        $paulEmail = 'ilevyganiero@gmail.com';
 
         $paulGandoEmployee = Employee::firstOrCreate(
             ['email' => $paulEmail],
             [
                 'uuid' => Str::uuid()->toString(),
-                'last_name' => 'GANDOHOUNTO',
-                'first_name' => 'Paul',
+                'last_name' => 'GANIERO',
+                'first_name' => 'Levy',
                 'phone' => '0655555555',
                 'birthday' => '2000-01-01',
                 'department_id' => $deptPEI?->id,
@@ -330,14 +330,14 @@ class EmployeeSeederTableSeeder extends Seeder
         Log::info('Alexis agent prsi traité : '.$alexisEmail);
 
         // B. Aurelle
-        $aurelleEmail = 'assistant@inov2b.com';
+        $aurelleEmail = 'adechinaganiero1@gmail.com';
 
         $aurelleEmployee = Employee::firstOrCreate(
             ['email' => $aurelleEmail],
             [
                 'uuid' => Str::uuid()->toString(),
-                'last_name' => 'H.',
-                'first_name' => 'Aurelle',
+                'last_name' => 'GANIERO',
+                'first_name' => 'Adéchina',
                 'phone' => '0655555555',
                 'birthday' => '2000-01-01',
                 'department_id' => $deptAssistant?->id,
