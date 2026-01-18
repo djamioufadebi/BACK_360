@@ -5,10 +5,10 @@ namespace Modules\AdministrativeManagement\Entities;
 use App\Models\User;
 use App\Traits\HasUuid;
 use App\Traits\TrackUser;
-use Illuminate\Database\Eloquent\Model;
-use Modules\FileManagement\Entities\Document;
-use Illuminate\Database\Eloquent\Relations\MorphMany;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\MorphMany;
+use Modules\FileManagement\Entities\Document;
 
 class Announce extends Model
 {
@@ -34,7 +34,7 @@ class Announce extends Model
         'status',
         'is_published',
         'is_active',
-        'is_archived'
+        'is_archived',
     ];
 
     protected $casts = [
@@ -46,7 +46,7 @@ class Announce extends Model
         'is_cancelled' => 'boolean',
         'is_archived' => 'boolean',
         'created_at' => 'datetime',
-        'updated_at' => 'datetime'
+        'updated_at' => 'datetime',
     ];
 
     public function publishedBy()
@@ -69,12 +69,6 @@ class Announce extends Model
         return $this->morphMany(Document::class, 'target');
     }
 
-    /**
-     * Obtenir le nom de la colonne pour la résolution implicite du modèle de route.
-     * C'est la méthode clé pour le Route Model Binding par UUID.
-     *
-     * @return string
-     */
     public function getRouteKeyName(): string
     {
         return 'uuid';
