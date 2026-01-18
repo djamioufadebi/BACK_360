@@ -133,7 +133,7 @@ class MailItemController extends Controller
             'inResponseTo.recipient',
             'deliveryDocumentAttachment'
         );
-        return successResponse('Courriel récupéré avec succès', new MailItemResource($mail_item));
+        return successResponse('Courriel récupéré avec succès', $mail_item);
     }
 
 
