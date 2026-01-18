@@ -109,29 +109,30 @@ class MailItemController extends Controller
      */
     public function show(MailItem $mail_item)
     {
-        $mail_item->loadMissing(
-            'document',
-            'attachments',
-            'sender',
-            'recipient',
-            'historyLogs',
-            'submittedBy',
-            'assignments',
-            'assignments.creator',
-            'assignments.editor',
-            'treatments.creator',
-            'treatments.editor',
-            'assignments.employees',
-            'assignments.departments',
-            'assignments.groups',
-            'mailNature',
-            'creator',
-            'editor',
-            'inResponseTo',
-            'inResponseTo.sender',
-            'inResponseTo.recipient',
-            'deliveryDocumentAttachment'
-        );
+        Log::info($mail_item);
+        // $mail_item->loadMissing(
+        //     'document',
+        //     'attachments',
+        //     'sender',
+        //     'recipient',
+        //     'historyLogs',
+        //     'submittedBy',
+        //     'assignments',
+        //     'assignments.creator',
+        //     'assignments.editor',
+        //     'treatments.creator',
+        //     'treatments.editor',
+        //     'assignments.employees',
+        //     'assignments.departments',
+        //     'assignments.groups',
+        //     'mailNature',
+        //     'creator',
+        //     'editor',
+        //     'inResponseTo',
+        //     'inResponseTo.sender',
+        //     'inResponseTo.recipient',
+        //     'deliveryDocumentAttachment'
+        // );
         return successResponse('Courriel récupéré avec succès', new MailItemResource($mail_item));
     }
 
