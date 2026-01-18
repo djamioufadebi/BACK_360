@@ -15,17 +15,17 @@ use Modules\AccessManagement\Database\Seeders\BasketSeederTableSeederTableSeeder
 
 class AccessManagementDatabaseSeeder extends Seeder
 {
-    
+
     public function run()
     {
-         Model::unguard();
+        Model::unguard();
 
         $this->call([
             RolesAndPermissionsSeeder::class,
             AuditPermissionTableSeeder::class,
             AdminSeeder::class,
             DepartmentSeedeerTableSeeder::class,
-            Employee2SeederTableSeeder::class,
+            EmployeeSeederTableSeeder::class,
         ]);
     }
 }

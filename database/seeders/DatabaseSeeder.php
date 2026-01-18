@@ -22,7 +22,6 @@ class DatabaseSeeder extends Seeder
            AccessManagementDatabaseSeeder::class,
            MailManagementDatabaseSeeder::class,
            HRManagementDatabaseSeeder::class,
-           EmployeeSeederTableSeeder::class,
             //taskManagement
             TaskManagementDatabaseSeeder::class,
 
