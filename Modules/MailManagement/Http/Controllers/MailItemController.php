@@ -109,8 +109,6 @@ class MailItemController extends Controller
      */
     public function show(MailItem $mail_item)
     {
-        Log::info($mail_item);
-        $mail_item = $this->mail_service->getById($mail_item->id);
         $mail_item->loadMissing(
             'document',
             'attachments',
