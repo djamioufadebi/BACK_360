@@ -27,11 +27,6 @@ class MailItemResource extends JsonResource
     public function toArray($request)
     {
 
-        $user = auth()->user();
-        // $can_treat = $this->canBeTreatedBy($user);
-        // $can_return = $this->canReturnForCorrection($user);
-        // $can_close = $this->canBeClosedBy($user);
-
         $metricsSrv = app(MailProcessingMetricsService::class);
         $metrics = $metricsSrv->compute($this->resource, $this->whenLoaded('historyLogs') ? $this->historyLogs : null);
 
@@ -77,16 +72,13 @@ class MailItemResource extends JsonResource
             'decision' => $this->decision,
             'return_reason' => $this->return_reason,
             'returned_at' => $this->returned_at?->format('Y-m-d H:i:s'),
-            'returned_by' => UserResource::make($this->whenLoaded('returnedBy')),
-            // 'can_treat' => $can_treat,
-            // 'can_return' => $can_return,
-            // 'can_close' => $can_close,
+            //'returned_by' => UserResource::make($this->whenLoaded('returnedBy')),
             'is_archived' => $this->is_archived,
             'is_submitted' => $this->is_submitted,
             'submission_deadline' => $this->submission_deadline,
             'submit_date' => $this->submit_date,
             'mail_nature' => $this->whenLoaded('mailNature', fn () => MailNatureResource::make($this->whenLoaded('mailNature'))),
-            'submitted_by' => UserResource::make($this->whenLoaded('submittedBy')),
+            //'submitted_by' => UserResource::make($this->whenLoaded('submittedBy')),
             'attachments' => $this->whenLoaded('attachments', fn () => MailAttachmentResource::collection($this->attachments)),
             'history_logs' => $this->whenLoaded('historyLogs', fn () => MailHistoryLogResource::collection($this->historyLogs)),
             'assignments' => $this->whenLoaded('assignments', fn () => MailAssignmentResource::collection($this->assignments)),
