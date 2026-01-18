@@ -8,6 +8,7 @@ use Modules\HRManagement\Database\Seeders\HRManagementDatabaseSeeder;
 use Modules\MailManagement\Database\Seeders\MailManagementDatabaseSeeder;
 use Modules\TaskManagement\Database\Seeders\TaskManagementDatabaseSeeder;
 use Modules\AccessManagement\Database\Seeders\AccessManagementDatabaseSeeder;
+use Modules\AccessManagement\Database\Seeders\EmployeeSeederTableSeeder;
 
 class DatabaseSeeder extends Seeder
 {
@@ -21,6 +22,7 @@ class DatabaseSeeder extends Seeder
            AccessManagementDatabaseSeeder::class,
            MailManagementDatabaseSeeder::class,
            HRManagementDatabaseSeeder::class,
+           EmployeeSeederTableSeeder::class,
             //taskManagement
             TaskManagementDatabaseSeeder::class,
 
