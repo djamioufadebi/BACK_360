@@ -102,6 +102,8 @@ class UpdateMailRequest extends FormRequest
             'sender_id.required' => 'Le expéditeur est obligatoire.',
             'recipient_id.required' => 'Le destinataire est obligatoire.',
             'mail_nature_id.required' => 'La Nature du Courriel est obligatoire.',
+            'sender_id.required_if'  => 'L\'expéditeur est obligatoire si c\'est courrier arrivé',
+            'recipient_id.required_if'  => 'Le destinateur est obligatoire si c\'est courrier départ',
             'date_sent.required' => 'Le Date d\'envoi est obligatoire.',
             'date_received.required' => 'Le Date de réception est obligatoire.',
             'priority.in' => 'La Priorité doit être normal, urgent, important, très important ou urgent et important.',
