@@ -586,7 +586,7 @@ class BasketQueryService
     protected function applyOptions(Builder $queryBuilder, Basket $basket): void
     {
         $options = $basket->options ?? [];
-        if (! empty($options['sort'])) {
+        if (!empty($options['sort'])) {
             foreach ($options['sort'] as $s) {
                 $queryBuilder->orderBy($s['field'], $s['dir'] ?? 'asc');
             }
@@ -594,18 +594,5 @@ class BasketQueryService
             $queryBuilder->latest('id');
         }
     }
-
-    /** Mode SQL avancé. $basket->filter_sql doit retourner des "id" de mail_items. */
-    public function runSql(Basket $basket)
-    {
-        $bindings = [
-            'basket_id' => $basket->id,
-            'current_user_id' => auth()->user()->id,
-            'current_employee_id' => (auth()->user()->target?->id ?? null),
-            'current_department_id' => (auth()->user()->target?->department?->id ?? null),
-        ];
-        $ids = collect(DB::select($basket->filter_sql, $bindings))->pluck('id')->take(2000);
-
-        return MailItem::query()->whereIn('id', $ids)->with(['assignments.employees', 'assignments.departments', 'assignments.groups','sender', 'recipient', 'assignments', 'historyLogs']);
-    }
+    
 }

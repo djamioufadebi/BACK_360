@@ -970,35 +970,8 @@ class BasketRepository implements BasketRepositoryInterface
 
         $basketStatus = $basketCode;
 
-        // Récupérer les courriers
         $mailItems = MailItem::where('status', $basketStatus)->with('sender', 'recipient', 'assignments.employees', 'assignments.departments',
             'assignments.groups', 'attachments', 'document', 'mailNature', 'creator', 'editor')->orderBy('id', 'desc')->get();
-
-        // $searchableColumns = [
-        //     'subject',
-        //     'reference_code',
-        //     'mail_type',
-        //     'priority',
-        //     'confidentiality',
-        //     'sender_id',
-        //     'recipient_id',
-        //     'date_sent',
-        //     'date_received',
-        //     'content',
-        //     'created_by',
-        //     'updated_by',
-        //     'status',
-        //     'is_started',
-        //     'is_published',
-        //     'is_active',
-        //     'is_archived',
-        //     'archived_by',
-        //     'archived_at',
-        // ];
-
-        // $query = $this->applyDynamicSearch($mailItems, $request, $searchableColumns);
-
-        // $mails = $this->applyDynamicPagination($query, $request, $searchableColumns);
 
         return MailItemResource::collection($mailItems);
 
@@ -1100,7 +1073,6 @@ class BasketRepository implements BasketRepositoryInterface
         return MailItemResource::collection($allItems);
     }
 
-
     public function getDraft(Basket $basket, Request $request)
     {
         return $this->getMailItemsByDraft($basket, $request);
@@ -1114,32 +1086,6 @@ class BasketRepository implements BasketRepositoryInterface
         // Récupérer les courriers
         $mailItems = MailItem::where('status', $basketStatus)->where('created_by', $user->id)->with('sender', 'recipient', 'assignments.employees', 'assignments.departments',
             'assignments.groups', 'attachments', 'document', 'mailNature', 'creator', 'editor')->orderBy('id', 'desc')->get();
-
-        // $searchableColumns = [
-        //     'subject',
-        //     'reference_code',
-        //     'mail_type',
-        //     'priority',
-        //     'confidentiality',
-        //     'sender_id',
-        //     'recipient_id',
-        //     'date_sent',
-        //     'date_received',
-        //     'content',
-        //     'created_by',
-        //     'updated_by',
-        //     'status',
-        //     'is_started',
-        //     'is_published',
-        //     'is_active',
-        //     'is_archived',
-        //     'archived_by',
-        //     'archived_at',
-        // ];
-
-        // $query = $this->applyDynamicSearch($mailItems, $request, $searchableColumns);
-
-        // $mails = $this->applyDynamicPagination($query, $request, $searchableColumns);
 
         return MailItemResource::collection($mailItems);
 
@@ -1156,4 +1102,5 @@ class BasketRepository implements BasketRepositoryInterface
 
         return array_unique($ids);
     }
+    
 }

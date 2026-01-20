@@ -213,9 +213,8 @@ class MailAssignmentService
     {
         $uniqueRecipients = $this->collectRecipients($assignment);
 
-        // envoi en file (recommandé). Si tu veux du synchrone, remplace ->queue par ->send
         foreach ($uniqueRecipients as $employee) {
-            // Mail::to($employee->email)->send(new MailAssignedNotification($assignment, $employee));
+            Mail::to($employee->email)->send(new MailAssignedNotification($assignment, $employee));
         }
     }
 
@@ -290,7 +289,7 @@ class MailAssignmentService
 
         foreach ($employeesData as $employee) {
             if ($employee->email) {
-                // Mail::to($employee->email)->send(new MailAssignedNotification($assignment, $employee));
+                Mail::to($employee->email)->send(new MailAssignedNotification($assignment, $employee));
             }
         }
     }
