@@ -196,7 +196,7 @@ class InsertMultipleTaskRequest extends FormRequest
             'sections.*.tasks.*.order' => 'nullable|integer',
             'sections.*.tasks.*.weight' => 'required|numeric|min:0',
 
-            'sections.*.tasks.*.assignee_ids' => 'nullable|array',
+            'sections.*.tasks.*.assignee_ids' => 'required|array',
             'sections.*.tasks.*.assignee_ids.*' => 'exists:employees,id',
         ];
     }
@@ -243,6 +243,7 @@ class InsertMultipleTaskRequest extends FormRequest
             'sections.*.tasks.*.weight.required' => 'Le poids de chaque tâche est obligatoire.',
             'sections.*.tasks.*.weight.numeric' => 'Le poids doit être un nombre.',
             'sections.*.tasks.*.weight.min' => 'Le poids ne peut pas être négatif.',
+            'sections.*.tasks.*.assignee_ids.required' => 'Les assignés sont obligatoires.',
             'sections.*.tasks.*.assignee_ids.array' => 'Les assignés doivent être un tableau.',
             'sections.*.tasks.*.assignee_ids.*.exists' => 'Un des employés assignés n\'existe pas.',
         ];
