@@ -150,7 +150,7 @@ class NormalizationService
             "items" => $items,
             "client" => [
                 "ifu" => $invoice->client?->ifu,
-                "name" => $invoice->client?->last_name . ' ' . $invoice->client?->first_name,
+                "name" => $invoice->client?->social_reason ? $invoice->client?->social_reason : $invoice->client?->last_name . ' ' . $invoice->client?->first_name,
                 "contact" => $invoice->client?->email,
                 "address" => $invoice->client?->address,
             ],
