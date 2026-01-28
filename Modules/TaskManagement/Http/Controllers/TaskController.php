@@ -240,9 +240,9 @@ class TaskController extends Controller
      *     }
      * }
      */
-    public function archive(Section $section, Task $task)
+    public function archive(Task $task)
     {
-        $this->taskService->archiveTask($task, $section);
+        $this->taskService->archiveTask($task);
         return successResponse('Tâche archivée avec succès');
     }
 
