@@ -73,10 +73,15 @@ class TaskPlanningRepository implements TaskPlanningInterface
     {
         $user = Auth::user();
         $employee = getConnectedEmployee();
-        $departmentId = $employee?->department_id;
+
+        $departmentId = $employee->department_id ?? 0;
         $departementFilsIds = $this->getDepartmentTreeIds($departmentId);
+
+
+        // dd($userIds);
         //recuperer tous les user_id des employés de ces departementsFilsIds
         $employeeIds = Employee::whereIn('department_id', $departementFilsIds)->pluck('id')->toArray();
+
         //les user_ids de ces employees
         $userIds = User::whereIn('target_id', $employeeIds)->pluck('id')->toArray();
 
@@ -87,8 +92,9 @@ class TaskPlanningRepository implements TaskPlanningInterface
         // Utilisateur avec permission "voir tout l'entité" → voit tout l'arbre départemental
         // $canViewEntityPlannings = $user->hasPermissionTo('view_entity_plannings');
         // if ($canViewEntityPlannings) {
-            $plannings2 = TaskPlanning::query()->with(['creator', 'department']);
-            //$plannings2->whereIn('created_by', $userIds);
+            $plannings2 = TaskPlanning::with(['creator'])->whereIn('created_by', $userIds)->get();
+
+
 
             $searchableColumns = ['name'];
             $plannings2 = $this->applyDynamicSearch($plannings2, $request, $searchableColumns);
