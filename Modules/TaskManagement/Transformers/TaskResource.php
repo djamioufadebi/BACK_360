@@ -24,6 +24,7 @@ class TaskResource extends JsonResource
             'uuid' => $this->uuid,
             'name' => $this->name,
             'description' => $this->description,
+            'start_on' => $this->start_on?->format('Y-m-d H:i:s'),
             'due_on' => $this->due_on?->format('Y-m-d H:i:s'),
             'due_date' => $this->due_date?->format('Y-m-d H:i:s'),
             'is_completed' => $this->is_completed,
@@ -32,7 +33,7 @@ class TaskResource extends JsonResource
             'priority_label'  => isset($this->priority) ? TaskPriority::getLabel($this->priority) : null,
             'priority_color'  => isset($this->priority) ? TaskPriority::getColor($this->priority) : null,
             'priority_value'  => isset($this->priority) ? TaskPriority::getValue($this->priority) : null,
-            'start_on' => $this->start_on?->format('Y-m-d H:i:s'),
+
             'estimated_hours' => $this->estimated_hours,
             'order' => $this->order,
             'weight' => (double)$this->weight,

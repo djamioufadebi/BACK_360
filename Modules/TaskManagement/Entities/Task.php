@@ -36,8 +36,8 @@ class Task extends Model
         'is_completed',
         'completed_at',
         'priority',
-        'order', 
-        'start_on', 
+        'order',
+        'start_on',
         'estimated_hours'
     ];
 
@@ -61,12 +61,12 @@ class Task extends Model
         return $this->belongsTo(Section::class);
     }
 
-  
+
     public function assignees(): BelongsToMany
     {
         return $this->belongsToMany(Employee::class, 'employee_task', 'task_id', 'employee_id');
     }
-    
+
     /**
      * Get the parent task.
      */
@@ -98,7 +98,7 @@ class Task extends Model
     {
         return $this->belongsToMany(Task::class, 'task_dependencies', 'blocked_task_id', 'blocking_task_id');
     }
-    
+
     /**
      * Get all of the task's comments.
      */

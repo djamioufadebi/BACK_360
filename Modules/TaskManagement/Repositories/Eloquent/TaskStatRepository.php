@@ -118,7 +118,7 @@ class TaskStatRepository
         $latest = (clone $query)
             ->orderBy('created_at', 'desc')
             ->take($limit)
-            ->get(['uuid', 'name', 'status', 'due_on', 'is_completed', 'created_at']);
+            ->get(['uuid', 'name', 'status', 'start_on', 'due_on', 'is_completed', 'created_at']);
 
         return compact('total', 'completed', 'pending', 'overdue', 'latest');
     }

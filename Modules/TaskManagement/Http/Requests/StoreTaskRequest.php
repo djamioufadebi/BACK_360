@@ -28,7 +28,7 @@ class StoreTaskRequest extends FormRequest
                 $this->merge([
                     'parent_id' => $task->id ?? null,
                 ]);
-            
+
         }
 
         if ($this->has('assignee_uuids') && is_array($this->assignee_uuids)) {
@@ -38,15 +38,15 @@ class StoreTaskRequest extends FormRequest
             $assignee_id = [];
             //foreach
             foreach ($employees as $employee) {
-                
+
                 $assignee_id[] = $employee->user->id;
             }
 
             $this->merge([
                 'assignee_id' => $assignee_id,
             ]);
-            
-        }   
+
+        }
     }
 
     public function rules(): array
@@ -57,14 +57,13 @@ class StoreTaskRequest extends FormRequest
             'due_on' => 'nullable',
             'due_date' => 'nullable',
             'weight' => 'nullable',
-            'assignee_id' => 'nullable',
+            'assignee_id' => 'required',
             'assignee_id.*' => 'exists:users,id',
             'parent_id' => 'nullable|exists:tasks,id',
             'is_completed' => 'nullable|boolean',
             'completed_at' => 'nullable',
             'priority' => 'nullable|in:low,medium,high,urgent',
             'order' => 'nullable|integer',
-            'weight' => 'nullable',
         ];
     }
 

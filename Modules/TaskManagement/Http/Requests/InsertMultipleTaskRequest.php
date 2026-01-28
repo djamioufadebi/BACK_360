@@ -218,7 +218,7 @@ class InsertMultipleTaskRequest extends FormRequest
             'planning.is_active.boolean' => 'Le statut actif du planning doit être un booléen.',
             'planning.is_completed.boolean' => 'Le statut terminé du planning doit être un booléen.',
             'planning.weight_total' => 'La somme totale des poids des tâches du planning est de :value%. Elle ne doit pas dépasser 100%.',
-            
+
             'sections.required' => 'Au moins une section est requise pour le planning.',
             'sections.array' => 'Les sections doivent être fournies sous forme de tableau.',
             'sections.min' => 'Le planning doit contenir au moins :min section(s).',
