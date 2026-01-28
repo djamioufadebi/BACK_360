@@ -90,21 +90,21 @@ class TaskPlanningRepository implements TaskPlanningInterface
         $plannings->where('created_by', $user->id);
 
         // Utilisateur avec permission "voir tout l'entité" → voit tout l'arbre départemental
-        // $canViewEntityPlannings = $user->hasPermissionTo('view_entity_plannings');
-        // if ($canViewEntityPlannings) {
+        $canViewEntityPlannings = $user->hasPermissionTo('view_entity_plannings');
+        if ($canViewEntityPlannings) {
             $plannings2 = TaskPlanning::with(['creator'])->whereIn('created_by', $userIds);
 
             $searchableColumns = ['name'];
             $plannings2 = $this->applyDynamicSearch($plannings2, $request, $searchableColumns);
             $plannings2 = $this->applyDynamicPagination($plannings2, $request);
-        return TaskPlanningListResource::collection($plannings2);
-        //}
+            return TaskPlanningListResource::collection($plannings2);
+        }
 
-        // $searchableColumns = ['name'];
-        // $plannings = $this->applyDynamicSearch($plannings, $request, $searchableColumns);
-        // $plannings = $this->applyDynamicPagination($plannings, $request);
+        $searchableColumns = ['name'];
+        $plannings = $this->applyDynamicSearch($plannings, $request, $searchableColumns);
+        $plannings = $this->applyDynamicPagination($plannings, $request);
 
-        // return TaskPlanningListResource::collection($plannings);
+        return TaskPlanningListResource::collection($plannings);
     }
 
     public function findByUuid(string $uuid): ?TaskPlanning

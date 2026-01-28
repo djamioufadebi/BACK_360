@@ -67,7 +67,7 @@ class EmployeeSeederTableSeeder extends Seeder
                 'first_name' => 'Alexis',
                 'phone' => '019155955655',
                 'birthday' => Carbon::now(),
-                'department_id' => $deptAssistant?->id,
+                'department_id' => $deptPresident?->id,
                 'matricule' => 'MAT034997WS',
                 'ifu' => '80259875446',
                 'marital_status' => 'Single',
