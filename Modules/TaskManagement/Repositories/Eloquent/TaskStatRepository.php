@@ -37,7 +37,7 @@ class TaskStatRepository
         $canViewEntity = $user->hasPermissionTo('view_entity_plannings');
 
        // Stats des tâches personnelles
-        $personalTasks = Task::query()
+        $personalTasks = Task::query()->where('is_archived', false)
             ->whereHas('assignees', function ($q) use ($employeeId) {
                 $q->where('employee_id', $employeeId);
             });
@@ -49,7 +49,7 @@ class TaskStatRepository
         if ($canViewEntity) {
 
             // Tâches de tous les employés du département
-            $departmentTasks = Task::query()->with(['section.planning'])
+            $departmentTasks = Task::query()->with(['section.planning'])->where('is_archived', false)
                 ->whereHas('assignees', function ($q) use ($employeeIds) {
                     $q->whereIn('employee_id', $employeeIds);
                 })
@@ -61,7 +61,7 @@ class TaskStatRepository
             $departmentStats = $this->simpleStats($departmentTasks, $limit);
 
             // Stats globales = tâches perso + tâches département
-            $globalTasks = Task::query()
+            $globalTasks = Task::query()->where('is_archived', false)
                 ->where(function ($q) use ($employeeId, $employeeIds) {
                     $q->whereHas('assignees', function ($q2) use ($employeeId) {
                         $q2->where('employee_id', $employeeId);
@@ -114,6 +114,11 @@ class TaskStatRepository
             ->where('due_on', '<', today())
             ->count();
 
+        //Archiver
+        // $archived_tasks = (clone $query)
+        //     ->where('is_archived', true)
+        //     ->count();
+
         // Dernières tâches
         $latest = (clone $query)
             ->orderBy('created_at', 'desc')
@@ -130,6 +135,7 @@ class TaskStatRepository
             'completed' => 0,
             'pending'   => 0,
             'overdue'   => 0,
+            'archived_tasks' => 0,
             // 'pending_overdue' => 0,
             // 'completed_overdue' => 0,
             'latest'    => [],

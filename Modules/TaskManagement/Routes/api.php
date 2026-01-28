@@ -47,6 +47,9 @@ Route::prefix('v1')->middleware('auth:api')->group(function () {
         Route::put('{task}/archive', [TaskController::class, 'archive']);
     });
 
+    //recupérer les taches archivées
+    Route::get('archived-tasks', [TaskController::class, 'getArchivedTasks']);
+
     //mes tâches qui me sont assignées
     Route::get('my-tasks', [TaskController::class, 'myTasks']);
 

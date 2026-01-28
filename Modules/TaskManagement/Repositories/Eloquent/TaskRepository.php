@@ -34,7 +34,7 @@ class TaskRepository implements TaskRepositoryInterface
     public function getAllTasksForGeneralPlanning(Request $request): AnonymousResourceCollection
     {
 
-        $query = Task::query()->whereNull('parent_id')->with([
+        $query = Task::query()->whereNull('parent_id')->where('is_archived', false)->with([
             'creator',
             'section',
             'assignees',
@@ -140,6 +140,7 @@ class TaskRepository implements TaskRepositoryInterface
 
         $tasks = Task::query()
             ->whereNull('parent_id')
+            ->where('is_archived', false)
             ->where(function ($query) use ($employeeId, $user_id) {
                 $query->where('created_by', $user_id)
                     ->orWhereHas('assignees', function ($subQuery) use ($employeeId) {
@@ -149,41 +150,6 @@ class TaskRepository implements TaskRepositoryInterface
 
         return TaskListResource::collection($tasks);
     }
-
-    // public function assigneeTask(Task $task, array $data): Task
-    // {
-    //     return DB::transaction(function () use ($task, $data) {
-    //         $assigneeIds = $data['assignee_id'] ?? [];
-
-    //         foreach ($assigneeIds as $employeeId) {
-    //             //$employee = Employee::find($employeeId);
-    //             $employee = $this->employeeRepository->findById($employeeId);
-    //             // Vérifier les chevauchements
-    //             $existingTaskForEmployee = Task::whereHas('assignees', function($query) use ($employeeId) {
-    //                 $query->where('employee_id', $employeeId);
-    //             })
-    //                 ->where('id', '!=', $task->id)
-    //                 ->whereNotNull('start_on')
-    //                 ->whereNotNull('due_on')
-    //                 ->where(function ($query) use ($task) {
-    //                     $query->where('start_on', '<=', $task->due_on)
-    //                     ->where('due_on', '>=', $task->start_on);
-    //                 })
-    //                 ->exists();
-
-    //             if ($existingTaskForEmployee) {
-    //                 throw new BusinessRuleException(
-    //                     "L'employé {$employee->full_name} est déjà assigné à une tâche qui chevauche la période de cette tâche."
-    //                 );
-    //             }
-    //         }
-
-    //         $task->assignees()->sync($assigneeIds);
-    //         $task->update(['status' => 'pending']);
-
-    //         return $task->load('assignees');
-    //     });
-    // }
 
     public function assigneeTask(Task $task, array $data): Task
     {
@@ -316,6 +282,7 @@ class TaskRepository implements TaskRepositoryInterface
 
         $tasks = Task::query()
             ->whereNull('parent_id')
+            ->where('is_archived', false)
             ->whereHas('assignees', function ($subQuery) use ($employeeId) {
                 $subQuery->where('employees.id', $employeeId);
             })->with(['assignees', 'creator', 'section', 'parent', 'subtasks', 'blockingTasks', 'blockedTasks', 'comments', 'taskTags', 'section.planning'])->orderBy('created_at', 'desc')->paginate($request->input('per_page', 15));
@@ -428,7 +395,7 @@ class TaskRepository implements TaskRepositoryInterface
         $loggedInUserId = $user->id;
 
         // Requête de base pour les tâches visibles par l'utilisateur connecté
-        $baseQuery = Task::query();
+        $baseQuery = Task::query()->where('is_archived', false);
 
         // --- PARTIE 1: Appliquer les filtres de visibilité basés sur les rôles et le département ---
 
@@ -584,4 +551,42 @@ class TaskRepository implements TaskRepositoryInterface
 
         return $response;
     }
+
+
+    public function getArchivedTasks(Request $request): AnonymousResourceCollection
+    {
+
+       $query = Task::query()->where('is_archived', true)->with([
+            'creator',
+            'section',
+            'assignees',
+            'parent',
+            'subtasks',
+            'blockingTasks',
+            'blockedTasks',
+            'comments',
+            'taskTags',
+            'section.planning',
+
+        ])->orderBy('due_on', 'desc');
+        $searchableColumns = [
+            'description',
+            'name',
+            'weight',
+            'status',
+            'due_on',
+            'due_date',
+            'is_completed',
+            'completed_at',
+            'priority',
+            'order',
+        ];
+
+        $query = $this->applyDynamicSearch($query, $request, $searchableColumns);
+        $query = $this->applyDynamicPagination($query, $request);
+
+        return TaskResource::collection($query);
+
+    }
+
 }

@@ -49,7 +49,8 @@ class TaskPlanningRepository implements TaskPlanningInterface
             'sections',
             //uniquement les tâches assignées au user connecté et uniquement les taches parentes parent_id = null
             'sections.tasks' => function ($query) {
-                $query->whereNull('parent_id');
+                $query->whereNull('parent_id')->where('is_archived', false);
+
             },
             'sections.tasks.assignees',
             'sections.tasks.comments'

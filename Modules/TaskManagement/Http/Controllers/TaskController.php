@@ -482,5 +482,37 @@ class TaskController extends Controller
     }
 
 
+     /**
+    * @group Tâches - Utilisateur
+    *
+    * Obtenir les tâches  archivées
+    *
+    * @authenticated
+    * @response 200 scenario="success" {
+    * "message": "Les tâches archivées récupérées avec succès",
+    * "data": [
+    * {
+    * "id": 1,
+    * "uuid": "...",
+    * "name": "Tâche archivées",
+    * "description": "...",
+    * "section": { ... },
+    * "assignees": [ { "id": 7, "name": "User 7", ... } ],
+    * "parent": { ... },
+    * "subtasks": [ ... ],
+    * "comments": [ ... ],
+    * // ... toutes les autres relations chargées
+    * }
+    * ]
+    * }
+    * @response 401 scenario="Unauthenticated" {
+    * "message": "Unauthenticated."
+    * }
+    */
+    public function getArchivedTasks(Request $request){
+         $tasks = $this->taskService->getArchivedTasks($request);
+        return successResponse('Tâches récupérées avec succès', TaskResource::collection($tasks));
+    }
+
 
 }

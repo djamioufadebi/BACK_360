@@ -10,7 +10,7 @@ use Modules\TaskManagement\Transformers\SectionResource;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Modules\TaskManagement\Repositories\Contracts\SectionInterface;
 
-class SectionRepository implements SectionInterface 
+class SectionRepository implements SectionInterface
 {
     public function getAllSection(TaskPlanning $planning, Request $request): AnonymousResourceCollection
     {

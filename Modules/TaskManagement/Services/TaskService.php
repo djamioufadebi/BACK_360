@@ -232,4 +232,9 @@ class TaskService
         return $this->taskRepository->getTasksStatisticsAndLatest($filters);
     }
 
+    public function getArchivedTasks(Request $request): AnonymousResourceCollection
+    {
+        return $this->taskRepository->getArchivedTasks($request);
+    }
+
 }
