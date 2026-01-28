@@ -54,8 +54,9 @@ class StoreTaskRequest extends FormRequest
         return [
             'name' => 'required|string',
             'description' => 'nullable|string',
+            'start_on' => 'nullable',
             'due_on' => 'nullable',
-            'due_date' => 'nullable',
+            'due_date' => 'required',
             'weight' => 'nullable',
             'assignee_id' => 'required',
             'assignee_id.*' => 'exists:users,id',
@@ -77,6 +78,7 @@ class StoreTaskRequest extends FormRequest
             'is_completed.boolean' => 'Le statut doit être un booléen.',
             'priority.in' => 'La priorité doit être une valeur parmi : low, medium, high, urgent.',
             'order.integer' => 'L\'ordre doit être un entier.',
+            'due_date.required' => 'La date d\'échéance est obligatoire.',
         ];
     }
 

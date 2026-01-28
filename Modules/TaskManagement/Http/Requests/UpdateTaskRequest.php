@@ -25,7 +25,7 @@ class UpdateTaskRequest extends FormRequest
         if ($parent_uuid_from_request !== null && is_string($parent_uuid_from_request)) {
 
             $task = Task::where('uuid', $parent_uuid_from_request)->first();
-            
+
             if ($task) {
                 // Si le département est trouvée
                 $this->merge([
@@ -42,17 +42,17 @@ class UpdateTaskRequest extends FormRequest
         if ($this->has('assignee_uuids') && is_array($this->assignee_uuids)) {
 
             $assignee = Employee::whereIn('uuid', $this->assignee_uuids)->pluck('id')->toArray();
-            
+
             $this->merge([
                 'assignee_id' => $assignee,
             ]);
-          
+
         }
         // Seulement si section_id est fourni et est une chaîne (potentiellement un UUID)
         if ($section_uuid_from_request !== null && is_string($section_uuid_from_request)) {
 
             $section = Section::where('uuid', $section_uuid_from_request)->first();
-            
+
             if ($section) {
                 // Si le département est trouvée
                 $this->merge([
@@ -64,16 +64,17 @@ class UpdateTaskRequest extends FormRequest
                     'section_id' => 0,
                 ]);
             }
-        }      
-    }   
+        }
+    }
 
     public function rules(): array
     {
         return [
             'name' => 'required|string',
             'description' => 'nullable|string',
+            'start_on' => 'nullable',
             'due_on' => 'nullable',
-            'due_date' => 'nullable',
+            'due_date' => 'required',
             'assignee_id' => 'nullable|array',
             'assignee_id.*' => 'exists:employees,id',
             'parent_id' => 'nullable|exists:tasks,id',
@@ -96,6 +97,7 @@ class UpdateTaskRequest extends FormRequest
             'is_completed.boolean' => 'Le statut doit être un booléen.',
             'priority.in' => 'La priorité doit être une valeur parmi : low, medium, high, urgent.',
             'order.integer' => 'L\'ordre doit être un entier.',
+            'due_date.required' => 'La date d\'échéance est obligatoire.',
         ];
     }
 }
