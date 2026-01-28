@@ -92,9 +92,7 @@ class TaskPlanningRepository implements TaskPlanningInterface
         // Utilisateur avec permission "voir tout l'entité" → voit tout l'arbre départemental
         // $canViewEntityPlannings = $user->hasPermissionTo('view_entity_plannings');
         // if ($canViewEntityPlannings) {
-            $plannings2 = TaskPlanning::with(['creator'])->whereIn('created_by', $userIds)->get();
-
-
+            $plannings2 = TaskPlanning::with(['creator'])->whereIn('created_by', $userIds);
 
             $searchableColumns = ['name'];
             $plannings2 = $this->applyDynamicSearch($plannings2, $request, $searchableColumns);
