@@ -243,7 +243,7 @@ class TaskController extends Controller
     public function archive(Task $task)
     {
         $this->taskService->archiveTask($task);
-        return successResponse('Tâche archivée avec succès');
+        return successResponse('Tâche archivée avec succès', new TaskResource($task));
     }
 
 

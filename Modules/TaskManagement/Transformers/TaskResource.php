@@ -27,6 +27,8 @@ class TaskResource extends JsonResource
             'start_on' => $this->start_on?->format('Y-m-d H:i:s'),
             'due_on' => $this->due_on?->format('Y-m-d H:i:s'),
             'due_date' => $this->due_date?->format('Y-m-d H:i:s'),
+            'is_archived' => $this->is_archived,
+            'archived_at' => $this->archived_at?->format('Y-m-d H:i:s'),
             'is_completed' => $this->is_completed,
             'completed_at' => $this->completed_at?->format('Y-m-d H:i:s'),
             'priority' => isset($this->priority) ? $this->priority : null,

@@ -21,19 +21,22 @@ class TaskListResource extends JsonResource
             'name' => $this->name,
             'description' => $this->description,
             'assignees' => EmployeeResource::collection($this->whenLoaded('assignees')),
+            'start_on' => $this->start_on?->format('Y-m-d H:i:s'),
             'due_on' => $this->due_on?->format('Y-m-d H:i:s'),
             'is_completed' => $this->is_completed,
             'completed_at' => $this->completed_at?->format('Y-m-d H:i:s'),
+            'is_archived' => $this->is_archived,
+            'archived_at' => $this->archived_at?->format('Y-m-d H:i:s'),
             'priority' => $this->priority,
             'order' => $this->order,
             'parent_id' => $this->parent_id,
             'parent' => new TaskResource($this->whenLoaded('parent')),
             'created_at' => $this->created_at?->format('Y-m-d H:i:s'),
             'updated_at' => $this->updated_at?->format('Y-m-d H:i:s'),
-            
+
             'created_by' => new UserResource($this->whenLoaded('creator')),
             'updated_by' => new UserResource($this->whenLoaded('editor')),
         ];
     }
-    
+
 }

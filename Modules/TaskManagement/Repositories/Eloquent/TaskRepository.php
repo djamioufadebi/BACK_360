@@ -290,8 +290,8 @@ class TaskRepository implements TaskRepositoryInterface
 
     public function archiveTask(Task $task): Task
     {
-        $archived = $task->is_archived;
-        if (! $archived) {
+        // $archived = $task->is_archived;
+        if (!$task->is_archived == true) {
             $task->update([
                 'is_archived' => true,
                 'archived_at' => now(),
