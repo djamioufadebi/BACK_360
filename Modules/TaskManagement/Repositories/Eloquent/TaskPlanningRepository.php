@@ -88,7 +88,7 @@ class TaskPlanningRepository implements TaskPlanningInterface
         // $canViewEntityPlannings = $user->hasPermissionTo('view_entity_plannings');
         // if ($canViewEntityPlannings) {
             $plannings2 = TaskPlanning::query()->with(['creator', 'department']);
-            $plannings2->whereIn('created_by', $userIds);
+            //$plannings2->whereIn('created_by', $userIds);
 
             $searchableColumns = ['name'];
             $plannings2 = $this->applyDynamicSearch($plannings2, $request, $searchableColumns);
