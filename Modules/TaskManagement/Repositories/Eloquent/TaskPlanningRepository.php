@@ -80,27 +80,27 @@ class TaskPlanningRepository implements TaskPlanningInterface
         //les user_ids de ces employees
         $userIds = User::whereIn('target_id', $employeeIds)->pluck('id')->toArray();
 
-        $plannings = TaskPlanning::query()->with(['owner', 'creator', 'editor', 'department']);
+        $plannings = TaskPlanning::query()->with(['creator', 'department']);
         //Voir tout les plannings que j'ai créé
         $plannings->where('created_by', $user->id);
 
         // Utilisateur avec permission "voir tout l'entité" → voit tout l'arbre départemental
-        $canViewEntityPlannings = $user->hasPermissionTo('view_entity_plannings');
-        if ($canViewEntityPlannings) {
-            $plannings2 = TaskPlanning::query()->with(['owner', 'creator', 'editor', 'department']);
+        // $canViewEntityPlannings = $user->hasPermissionTo('view_entity_plannings');
+        // if ($canViewEntityPlannings) {
+            $plannings2 = TaskPlanning::query()->with(['creator', 'department']);
             $plannings2->whereIn('created_by', $userIds);
 
             $searchableColumns = ['name'];
             $plannings2 = $this->applyDynamicSearch($plannings2, $request, $searchableColumns);
             $plannings2 = $this->applyDynamicPagination($plannings2, $request);
-            return TaskPlanningListResource::collection($plannings2);
-        } 
-    
-        $searchableColumns = ['name'];
-        $plannings = $this->applyDynamicSearch($plannings, $request, $searchableColumns);
-        $plannings = $this->applyDynamicPagination($plannings, $request);
+        return TaskPlanningListResource::collection($plannings2);
+        //}
 
-        return TaskPlanningListResource::collection($plannings);
+        // $searchableColumns = ['name'];
+        // $plannings = $this->applyDynamicSearch($plannings, $request, $searchableColumns);
+        // $plannings = $this->applyDynamicPagination($plannings, $request);
+
+        // return TaskPlanningListResource::collection($plannings);
     }
 
     public function findByUuid(string $uuid): ?TaskPlanning
@@ -163,7 +163,7 @@ class TaskPlanningRepository implements TaskPlanningInterface
                 'sections.tasks'
             ]);
 
-            // Vérification ultra-rapide : y a-t-il au moins une tâche terminée 
+            // Vérification ultra-rapide : y a-t-il au moins une tâche terminée
             $hasCompletedTask = $planning->sections
                 ->pluck('tasks')
                 ->flatten()

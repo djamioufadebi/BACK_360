@@ -24,7 +24,7 @@ class TaskStatRepository
         $employeeId = $employee->id;
         $departmentId = $employee->department_id;
 
-        // Récupération de tous les départements fils 
+        // Récupération de tous les départements fils
         $departmentIds = $this->getDepartmentTreeIds($departmentId);
 
         // Récupération de tous les employés de ces départements

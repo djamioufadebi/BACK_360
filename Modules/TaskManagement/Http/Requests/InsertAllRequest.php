@@ -230,7 +230,7 @@ class InsertAllRequest extends FormRequest
             'sections.*.tasks.*.order' => 'nullable|integer',
             'sections.*.tasks.*.weight' => 'required',
 
-            'sections.*.tasks.*.assignee_ids' => 'nullable|array',
+            'sections.*.tasks.*.assignee_ids' => 'required|array',
             'sections.*.tasks.*.assignee_ids.*' => 'exists:employees,id',
         ];
     }
@@ -257,7 +257,7 @@ class InsertAllRequest extends FormRequest
             'planning.is_active.boolean' => 'Le statut actif du planning doit être un booléen.',
             'planning.is_completed.boolean' => 'Le statut terminé du planning doit être un booléen.',
             'planning.weight_total' => 'La somme totale des poids des tâches du planning est de :value%. Elle ne doit pas dépasser 100%.',
-            
+
             'sections.required' => 'Au moins une section est requise pour le planning.',
             'sections.array' => 'Les sections doivent être fournies sous forme de tableau.',
             'sections.min' => 'Le planning doit contenir au moins :min section(s).',
@@ -279,7 +279,8 @@ class InsertAllRequest extends FormRequest
             'sections.*.tasks.*.order.integer' => 'L\'ordre de la tâche doit être un entier.',
             'sections.*.tasks.*.weight.required' => 'Le poids de la tâche est obligatoire.',
             'sections.*.tasks.*.assignee_ids.array' => 'Les assignés de la tâche doivent être fournis sous forme de tableau.',
-            'sections.*.tasks.*.assignee_ids.*.exists' => 'Un ou plusieurs IDs d\'utilisateur assignés n\'existent pas.',
+            'sections.*.tasks.*.assignee_ids.*.exists' => 'Un ou plusieurs employés assignés n\'existent pas.',
+            'sections.*.tasks.*.assignee_ids.*.required' => 'Au moins un employé doit être assigné à la tâche.',
         ];
     }
 

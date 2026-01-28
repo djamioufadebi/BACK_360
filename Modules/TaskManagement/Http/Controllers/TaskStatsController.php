@@ -9,12 +9,12 @@ use Modules\TaskManagement\Services\TaskStatsService;
 
 class TaskStatsController extends Controller
 {
-  
+
     public function __construct(
         private TaskStatsService $task_stat_service
     ) {}
 
-    
+
     /**
      * @group -Statistique des Tâches
      *

@@ -33,7 +33,7 @@ Route::prefix('v1')->middleware('auth:api')->group(function () {
     Route::get('all-plannings', [TaskPlanningController::class, 'getAllPlannings']);
 
     Route::apiResource('plannings', TaskPlanningController::class);
-    
+
     Route::apiResource('plannings.sections', SectionController::class);
 
     Route::apiResource('sections.tasks', TaskController::class);
@@ -57,7 +57,7 @@ Route::prefix('v1')->middleware('auth:api')->group(function () {
     Route::get('my-department-plannings', [TaskController::class, 'myDepartmentPlannings']);
 
     // Nouvelle route pour les statistiques de tâches
-    Route::get('tasks-stats', [TaskController::class, 'getTasksStats']); 
+    Route::get('tasks-stats', [TaskController::class, 'getTasksStats']);
 
     //endpoints pour enregsitrer tous ensemble : plannings, sections, tasks
     Route::post('/task-plannings/insert-all', [TaskController::class, 'insertAll']);
@@ -67,7 +67,7 @@ Route::prefix('v1')->middleware('auth:api')->group(function () {
     Route::resource('tasks.comments', TaskCommentController::class)
         ->only(['index', 'store', 'update', 'destroy']);
 
-    Route::get('reports/planning-tasks', [ReportController::class, 'generatePlanningReport']); 
+    Route::get('reports/planning-tasks', [ReportController::class, 'generatePlanningReport']);
 
     //rapport ou details d'un planning
     Route::get('reports/planning-tasks/{planning}', [ReportController::class, 'planningReport']);

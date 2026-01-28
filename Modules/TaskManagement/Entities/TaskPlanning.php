@@ -100,37 +100,39 @@ class TaskPlanning extends Model
 
 
 
-    public function scopeVisibleInDepartmentTree(Builder $query, array $departmentIds): Builder
-    {
-        return $query->where(function ($q) use ($departmentIds) {
-            $q->whereIn('department_id', $departmentIds)
-                ->orWhereHas('sections.tasks.assignees', function ($sub) use ($departmentIds) {
-                    $sub->whereIn('department_id', $departmentIds);
-                });
-        });
-    }
+    // public function scopeVisibleInDepartmentTree(Builder $query, array $departmentIds): Builder
+    // {
+    //     return $query->where(function ($q) use ($departmentIds) {
+    //         $q->whereIn('department_id', $departmentIds)
+    //             ->orWhereHas('sections.tasks.assignees', function ($sub) use ($departmentIds) {
+    //                 $sub->whereIn('department_id', $departmentIds);
+    //             });
+    //     });
+    // }
 
-    public function scopeWithVisibleTasksInDepartmentTree(Builder $query, array $departmentIds): Builder
-    {
-        return $query->with([
-            'sections.tasks' => function ($taskQuery) use ($departmentIds) {
-                $taskQuery->whereHas('assignees', function ($sub) use ($departmentIds) {
-                    $sub->whereIn('department_id', $departmentIds);
-                })
-                    ->with([
-                        'assignees.user',
-                        'parent',
-                        'subtasks',
-                        'comments',
-                        'blockingTasks',
-                        'blockedTasks',
-                        'taskTags'
-                    ])
-                    ->orderBy('due_on', 'desc');
-            },
-            'sections' => fn($q) => $q->withCount('tasks')
-        ]);
-    }
+    // public function scopeWithVisibleTasksInDepartmentTree(Builder $query, array $departmentIds): Builder
+    // {
+    //     return $query->with([
+    //         'sections.tasks' => function ($taskQuery) use ($departmentIds) {
+    //             $taskQuery->whereHas('assignees', function ($sub) use ($departmentIds) {
+    //                 $sub->whereIn('department_id', $departmentIds);
+    //             })
+    //                 ->with([
+    //                     'assignees.user',
+    //                     'parent',
+    //                     'subtasks',
+    //                     'comments',
+    //                     'blockingTasks',
+    //                     'blockedTasks',
+    //                     'taskTags'
+    //                 ])
+    //                 ->orderBy('due_on', 'desc');
+    //         },
+    //         'sections' => fn($q) => $q->withCount('tasks')
+    //     ]);
+    // }
+
+
     /**
      * Taux d'exécution (%) calculé dynamiquement.
      * - Pondéré par "weight" si au moins une tâche a un poids > 0

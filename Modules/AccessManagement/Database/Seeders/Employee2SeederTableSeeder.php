@@ -24,13 +24,13 @@ class Employee2SeederTableSeeder extends Seeder
     {
         Model::unguard();
 
-        $systemUser = User::first(); 
+        $systemUser = User::first();
         $creatorId = $systemUser ? $systemUser->id : null;
 
         $deptPresident = Department::where('code', 'PDG')->first();
         $deptAssemblee = Department::where('code', 'AGA')->first();
-        $deptAssistant = Department::where('code', 'AD')->first(); 
-        $deptPerformance = Department::where('code', 'DPS')->first(); 
+        $deptAssistant = Department::where('code', 'AD')->first();
+        $deptPerformance = Department::where('code', 'DPS')->first();
         //PRSI
         $deptPRSI = Department::where('code', 'PRSI')->first();
         //PRSP
@@ -50,20 +50,20 @@ class Employee2SeederTableSeeder extends Seeder
         $roleAgentPID = Role::where('name', 'agent-pid')->first();
         $roleAgentPEI = Role::where('name', 'agent-pei')->first();
         $roleAgentPMSI = Role::where('name', 'agent-pmsi')->first();
-        
+
         $ResponsablePRSI = Role::where('name', 'responsable-prsi')->first();
         $ResponsablePMSO = Role::where('name', 'responsable-pmso')->first();
         $ResponsablePPFP = Role::where('name', 'responsable-ppfp')->first();
         $ResponsablePEI = Role::where('name', 'responsable-pei')->first();
 
-        
+
         //1- President (djamioufadebi.yehounme@gmail.com)
         $sedjroEmail = 'djamioufadebi@gmail.com';
-        
+
         $sedjroEmployee = Employee::updateOrCreate(
-            ['email' => $sedjroEmail], 
+            ['email' => $sedjroEmail],
             [
-                'uuid' => Str::uuid()->toString(), 
+                'uuid' => Str::uuid()->toString(),
                 'last_name' => 'Djamiou',
                 'first_name' => 'FADEBI',
                 'phone' => '019155955655',
@@ -96,7 +96,7 @@ class Employee2SeederTableSeeder extends Seeder
                 'target_type' => get_class($sedjroEmployee),
             ]
         );
-        
+
         if ($userSedjro && $rolePresident && !$userSedjro->hasRole('president')) {
             $userSedjro->assignRole($rolePresident);
         }
@@ -104,12 +104,12 @@ class Employee2SeederTableSeeder extends Seeder
 
         // 2 Responsable PPFP (clarita.hounsinou)
         $claritaEmail = 'afolabitechnology1@gmail.com';
-        
-        
+
+
         $claritaEmployee = Employee::updateOrCreate(
-            ['email' => $claritaEmail], 
+            ['email' => $claritaEmail],
             [
-                'uuid' => Str::uuid()->toString(), 
+                'uuid' => Str::uuid()->toString(),
                 'last_name' => 'AFOLABI',
                 'first_name' => 'TECHNOLOGY',
                 'phone' => '01955555655',
@@ -143,7 +143,7 @@ class Employee2SeederTableSeeder extends Seeder
                 'target_type' => get_class($claritaEmployee),
             ]
         );
-        
+
         if ($userClarita && $ResponsablePPFP && !$userClarita->hasRole('responsable-ppfp')) {
             $userClarita->assignRole($ResponsablePPFP);
         }
@@ -154,9 +154,9 @@ class Employee2SeederTableSeeder extends Seeder
         $florentEmail = 'florentganiero@gmail.com';
 
         $florentEmployee = Employee::updateOrCreate(
-            ['email' => $florentEmail], 
+            ['email' => $florentEmail],
             [
-                'uuid' => Str::uuid()->toString(), 
+                'uuid' => Str::uuid()->toString(),
                 'last_name' => 'GANIERO',
                 'first_name' => 'FLORENT',
                 'phone' => '019187955655',
@@ -189,7 +189,7 @@ class Employee2SeederTableSeeder extends Seeder
                 'target_type' => get_class($florentEmployee),
             ]
         );
-        
+
         if ($userFlorent && $ResponsablePRSI && !$userFlorent->hasRole('responsable-prsi')) {
             $userFlorent->assignRole($ResponsablePRSI);
         }
@@ -199,9 +199,9 @@ class Employee2SeederTableSeeder extends Seeder
         $djamiouEmail = 'djamioufadebi1@gmail.com';
 
         $djamiouEmployee = Employee::updateOrCreate(
-            ['email' => $djamiouEmail], 
+            ['email' => $djamiouEmail],
             [
-                'uuid' => Str::uuid()->toString(), 
+                'uuid' => Str::uuid()->toString(),
                 'last_name' => 'DJAMIOU 1',
                 'first_name' => 'FADEBI',
                 'phone' => '019187955655',
@@ -220,7 +220,7 @@ class Employee2SeederTableSeeder extends Seeder
                 'created_by' => $creatorId,
             ]
         );
-        
+
         $userDjamiou = User::firstOrCreate(
             ['email' => $djamiouEmail],
             [
@@ -234,7 +234,7 @@ class Employee2SeederTableSeeder extends Seeder
                 'target_type' => get_class($djamiouEmployee),
             ]
         );
-        
+
         if ($userDjamiou && $ResponsablePMSO && !$userDjamiou->hasRole('responsable-pmso')) {
             $userDjamiou->assignRole($ResponsablePMSO);
         }
@@ -243,7 +243,7 @@ class Employee2SeederTableSeeder extends Seeder
 
         //afolabiaistudio@gmail.com
         $afolabiEmail = 'afolabiaistudio@gmail.com';
-        
+
         $afolabiEmployee = Employee::firstOrCreate(
             ['email' => $afolabiEmail],
             [
@@ -267,7 +267,7 @@ class Employee2SeederTableSeeder extends Seeder
                 'created_by' => $creatorId,
             ]
         );
-        
+
         $userAfolabi = User::firstOrCreate(
             ['email' => $afolabiEmail],
             [
@@ -289,7 +289,7 @@ class Employee2SeederTableSeeder extends Seeder
 
         //DJISSOU Alexis
         $alexisEmail = 'adjissou89@gmail.com';
-        
+
         $alexisAgentPRSI = Employee::firstOrCreate(
             ['email' => $alexisEmail],
             [
@@ -313,7 +313,7 @@ class Employee2SeederTableSeeder extends Seeder
                 'created_by' => $creatorId,
             ]
         );
-        
+
         $userAlexis = User::firstOrCreate(
             ['email' => $alexisEmail],
             [
@@ -327,7 +327,7 @@ class Employee2SeederTableSeeder extends Seeder
                 'target_type' => get_class($alexisAgentPRSI),
             ]
         );
-        
+
         if ($userAlexis && $roleAgentPRSI && !$userAlexis->hasRole('agent-prsi')) {
             $userAlexis->assignRole($roleAgentPRSI);
         }
@@ -336,7 +336,7 @@ class Employee2SeederTableSeeder extends Seeder
 
         // B. Aurelle
         $folbihEmail = 'folbihbd@gmail.com';
-        
+
         $folbihEmployee = Employee::firstOrCreate(
             ['email' => $folbihEmail],
             [
@@ -360,7 +360,7 @@ class Employee2SeederTableSeeder extends Seeder
                 'created_by' => $creatorId,
             ]
         );
-        
+
         $userFolbih = User::firstOrCreate(
             ['email' => $folbihEmail],
             [
@@ -374,7 +374,7 @@ class Employee2SeederTableSeeder extends Seeder
                 'target_type' => get_class($folbihEmployee),
             ]
         );
-        
+
         if ($userFolbih && $roleAssistant && !$userFolbih->hasRole('direction-assistant')) {
             $userFolbih->assignRole($roleAssistant);
         }
