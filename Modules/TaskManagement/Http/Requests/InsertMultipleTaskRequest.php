@@ -239,8 +239,6 @@ class InsertMultipleTaskRequest extends FormRequest
             'sections.*.tasks.*.weight.required' => 'Le poids de la tâche est obligatoire.',
 
             'sections.*.tasks.*.start_on.date' => 'La date de début doit être une date valide.',
-            'sections.*.tasks.*.due_on.date' => 'La date d\'échéance doit être une date valide.',
-            'sections.*.tasks.*.weight.required' => 'Le poids de chaque tâche est obligatoire.',
             'sections.*.tasks.*.weight.numeric' => 'Le poids doit être un nombre.',
             'sections.*.tasks.*.weight.min' => 'Le poids ne peut pas être négatif.',
             'sections.*.tasks.*.assignee_ids.required' => 'Les assignés sont obligatoires.',

@@ -474,7 +474,7 @@ class TaskController extends Controller
             'user_id', // Si vous voulez filtrer par le créateur ou l'assigné
             'planning_id'
         ]);
-        
+
         // Délègue la logique de récupération au service
         $stats = $this->taskService->getTasksStats($filters);
 
