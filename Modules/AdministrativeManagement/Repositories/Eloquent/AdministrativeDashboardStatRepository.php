@@ -33,7 +33,7 @@ class AdministrativeDashboardStatRepository
 
         $canViewEntity = $user->hasPermissionTo('view_private_entity_events');
 
-        // EVENTS
+        // EVENTS OK
         $eventsQuery = $this->eventQuery()
             ->where(function (Builder $query) use ($employeeId, $employeeIds, $canViewEntity, $user) {
                 $query->whereHas('recipients', function ($query) use ($employeeId) {
