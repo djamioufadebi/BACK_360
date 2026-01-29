@@ -26,6 +26,7 @@ class ServiceNote extends Model
         'expiration_date',
         'status',
         'observation',
+        'cancelled_at',
         'is_cancelled',
         'created_by',
         'updated_by',
@@ -39,6 +40,7 @@ class ServiceNote extends Model
         'audience_type' => 'string',
         'published_at' => 'datetime',
         'expiration_date' => 'datetime',
+        'cancelled_at' => 'datetime',
         'is_cancelled' => 'boolean',
         'created_at' => 'datetime',
         'updated_at' => 'datetime'

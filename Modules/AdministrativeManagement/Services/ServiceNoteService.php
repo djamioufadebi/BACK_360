@@ -10,6 +10,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Storage;
+use App\Exceptions\BusinessRuleException;
 use Modules\HRManagement\Entities\Employee;
 use Illuminate\Database\Eloquent\Collection;
 use Modules\FileManagement\Services\DocumentService;
@@ -34,6 +35,12 @@ class ServiceNoteService
     public function createNote(array $data) : ServiceNote
     {
         DB::beginTransaction();
+
+        //si content est vide ou null, et que document_path est vide ou null, on ne peut pas créer la note
+        if((empty($data['content']) || $data['content'] === null) && (empty($data['document_path']) || $data['document_path'] === null)) {
+            throw new BusinessRuleException('Le contenu de la note ne peut pas être vide');
+        }
+
         $note = $this->service_note_repository->create($data);
 
         if ($data['audience_type'] === 'public') {
@@ -116,37 +123,73 @@ class ServiceNoteService
         return $employees;
     }
 
+
     /**
-     * Publie une note.
+     * Publie ou dépublie une note de service
      *
-     * @param ServiceNote $note La note à publier.
-     * @param array $data Les données de la note.
-     * @return ServiceNote La note publiée.
+     * @throws BusinessRuleException
      */
     public function publishNote(ServiceNote $note, array $data): ServiceNote
     {
-        $note->update([
-            'published_at' => now(),
-            'expiration_date' => $data['expiration_date'],
-            'status' => 'published',
-            'is_published' => true,
-        ]);
+        return DB::transaction(function () use ($note, $data) {
 
-        $allRecipients = [];
+            if ($note->is_cancelled) {
+                throw new BusinessRuleException('Impossible de publier une note annulée');
+            }
 
-        if (!empty($data['employees']) && isset($data['employees']) && count($data['employees']) > 0) {
-           $this->addRecipients($note, $data['employees']);
-        }
+            if (!$note->is_active) {
+                throw new BusinessRuleException('Impossible de publier une note désactivée');
+            }
 
-        $allRecipients = $note->recipients()->pluck('employee_id')->toArray();
+            if ($note->is_published) {
 
-        // Envoyer une notification de publication à tous les destinataires
-        if (!empty($allRecipients)) {
-            $this->sendNotification($note, $allRecipients, 'published');
-        }
+                $note->update([
+                    'published_at'   => null,
+                    'expiration_date'=> null,
+                    'status'         => 'draft',
+                    'is_published'   => false,
+                ]);
 
-        return $note->fresh(['recipients']);
+                return $note->fresh(['recipients']);
+            }
+
+            
+
+            $expirationDate = $data['expiration_date'] ?? $note->expiration_date;
+
+            if (!$expirationDate) {
+                throw new BusinessRuleException('La date d\'expiration est obligatoire');
+            }
+
+            if (Carbon::parse($expirationDate)->isPast()) {
+                throw new BusinessRuleException('La date d\'expiration ne peut pas être dans le passé');
+            }
+
+            // Mise à jour de la note
+            $note->update([
+                'published_at'    => now(),
+                'expiration_date' => $expirationDate,
+                'status'          => 'published',
+                'is_published'    => true,
+            ]);
+
+            /**
+             * Gestion des destinataires
+             */
+            if (!empty($data['employees'])) {
+                $this->synchronizeRecipients($note, $data['employees']);
+            }
+
+            $recipients = $note->recipients()->pluck('employee_id')->toArray();
+
+            if (!empty($recipients)) {
+                $this->sendNotification($note, $recipients, 'published');
+            }
+
+            return $note->fresh(['recipients']);
+        });
     }
+
 
     /**
      * Annule une note.
@@ -157,9 +200,9 @@ class ServiceNoteService
             $data['observation'] = $data['observation'] ?? null;
             $note->update([
                 'published_at' => null,
-                'expiration_date' => null,
-                'is_cancelled' => true,
                 'is_published' => false,
+                'is_cancelled' => true,
+                'cancelled_at' => now(),
                 'status' => 'cancelled',
                 'observation' => $data['observation'],
             ]); 
