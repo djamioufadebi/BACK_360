@@ -145,7 +145,7 @@ class ServiceNoteService
 
                 $note->update([
                     'published_at'   => null,
-                    'expiration_date'=> null,
+                    // 'expiration_date'=> null,
                     'status'         => 'draft',
                     'is_published'   => false,
                 ]);
