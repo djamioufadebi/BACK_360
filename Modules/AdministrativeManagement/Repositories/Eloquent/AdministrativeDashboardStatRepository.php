@@ -20,6 +20,7 @@ class AdministrativeDashboardStatRepository
         $limit = (int) ($options['limit'] ?? 10);
 
         $employee = $user->target()->withTrashed()->first();
+
         if (!$employee) {
             return $this->zeroStats();
         }
@@ -34,10 +35,10 @@ class AdministrativeDashboardStatRepository
 
         // EVENTS
         $eventsQuery = $this->eventQuery()
-            ->where(function (Builder $query) use ($employeeId, $employeeIds, $canViewEntity) {
+            ->where(function (Builder $query) use ($employeeId, $employeeIds, $canViewEntity, $user) {
                 $query->whereHas('recipients', function ($query) use ($employeeId) {
                     $query->where('employee_id', $employeeId);
-                });
+                })->orWhere('created_by', $user->id);
 
                 if ($canViewEntity) {
                     $query->orWhereHas('recipients', function ($query) use ($employeeIds) {
@@ -48,25 +49,6 @@ class AdministrativeDashboardStatRepository
 
         $eventsCount = (clone $eventsQuery)->count();
 
-        // $nextEvents = (clone $eventsQuery)
-        //     ->limit($limit)
-        //     ->get([
-        //         'uuid',
-        //         'title',
-        //         'created_at',
-        //         'location',
-        //         'type',
-        //         'type_label' => EventType::getLabel('type'),
-        //         'status',
-        //         'status_label' => EventStatus::getLabel('status'),
-        //         'description',
-        //         'agenda_items',
-        //         'subject',
-        //         'agenda',
-        //         'observation',
-        //         'external_participant',
-        // ]);
-
         //fitrer par date :de la plus recente decroissantes
         $nextEvents = $eventsQuery->orderBy('created_at', 'desc')->limit($limit)->get()->map(
             function (Event $event) {
@@ -76,16 +58,17 @@ class AdministrativeDashboardStatRepository
 
 
         // ANNOUNCES
-        $announcesCount = $this->announceQuery()
-            ->where(function (Builder $query) use ($departmentIds) {
-                $query->orWhereJsonContains('target_departments', $departmentIds);
-            })
-            ->count();
+        $announces = $this->announceQuery();
+
+        $announcesCount = $announces->count();
 
         // SERVICE NOTES
         $serviceNotesCount = $this->serviceNoteQuery()
-            ->whereHas('recipients', function ($query) use ($employeeId) {
-                $query->where('employee_id', $employeeId);
+            ->where(function (Builder $query) use ($employeeId, $user) {
+                $query->whereHas('recipients', function ($query) use ($employeeId) {
+                    $query->where('employee_id', $employeeId);
+                })
+                ->orWhere('created_by', $user->id);
             })
             ->count();
 
