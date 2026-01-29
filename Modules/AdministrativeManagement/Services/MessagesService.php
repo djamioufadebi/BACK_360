@@ -87,7 +87,7 @@ class MessagesService
             $message = $this->repository->create($data)->load('sender', 'attachments');
 
             // Diffuse à tous les autres membres connectés à la discussion
-            broadcast(new MessageSent($discussion, $message))->toOthers();
+            ///broadcast(new MessageSent($discussion, $message))->toOthers();
 
             return $message;
         });
