@@ -122,7 +122,8 @@ class EventService
                 'participant_name' => $participant['nom'],
                 'event_title' => $event->title,
                 'description' => $event->description,
-                'url' => url('/events/detail/' . $event->uuid),
+                ////review.inov2b.com/events/detail/a4b47941-3dcf-4d6e-8166-af33d7abd893 : config('bp.frontend_url')
+                'url' => config('bp.frontend_url') . 'events/detail/' . $event->uuid,
                 'published_at' => $action === 'published' && $event->published_at ? $event->published_at->format('d/m/Y H:i') : null,
                 'observation' => $action === 'cancelled' ? $event->observation : null,
             ];
@@ -146,7 +147,7 @@ class EventService
                 'employee_name' => trim("{$employee->first_name} {$employee->last_name}"),
                 'event_title' => $event->title,
                 'description' => $event->description,
-                'url' => url('/events/detail/' . $event->uuid),
+                'url' => config('bp.frontend_url') . 'events/detail/' . $event->uuid,
                 'published_at' => $action === 'published' && $event->published_at ? $event->published_at->format('d/m/Y H:i') : null,
                 'observation' => $action === 'cancelled' ? $event->observation : null,
             ];

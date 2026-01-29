@@ -86,7 +86,7 @@ class DiscussionService
                 'employee_name' => trim("{$employee->first_name} {$employee->last_name}"),
                 'discussion_title' => $discussion->title,
                 'description' => $discussion->description,
-                'url' => url('/discussions/' . $discussion->uuid),
+                'url' => config('bp.frontend_url') . 'discussions/' . $discussion->uuid,
             ];
             if($employee->email) {
                 Mail::to($employee->email)->send(new DiscussionMail($discussion, $emailData));

@@ -26,12 +26,16 @@
             <h1>Bonjour {{ $data['employee_name'] }},</h1>
             @if ($data['action'] === 'cancelled')
                 <p>L’annonce : <strong>{{ $data['announce_title'] }}</strong> a été annulé.</p>
+                @if($data['observation'])
                 <p>Observation : {{ substr($data['observation'], 0, 50) }}</p>
+                @endif
             @elseif ($data['action'] === 'published')
                 <p>L’annonce : <strong>{{ $data['announce_title'] }}</strong> a été publiée le <strong>{{ $data['published_at'] ?? 'non spécifié' }}</strong>.</p>
                 <p>Il expirera le <strong>{{ $data['expiration_date'] ?? 'non spécifié' }}</strong>.</p>
+                @if($data['content'])
                 <p>Voici le contenu de l’annonce :</p>
                 <div>{!! substr($data['content'], 0, 50) !!}</div>
+                @endif
                 <p>Pour consulter l’annonce complet, cliquez sur ce lien : <a href="{{ $data['url'] }}">Voir l’annonce</a></p>
             @endif
         </div>

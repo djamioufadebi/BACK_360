@@ -39,21 +39,27 @@
             
             @if ($data['action'] === 'added')
                 <p>Vous avez été ajouté(e) en tant que destinataire. Voici le contenu de l’événement :</p>
+                @if($data['description'])
                 <div>{!! substr($data['description'], 0, 50) !!}</div>
+                @endif
                 <p>Pour consulter l’événement complet, cliquez sur ce lien : <a href="{{ $data['url'] }}">Voir l’événement</a></p>
             @elseif ($data['action'] === 'removed')
                 <p>Vous avez été retiré(e) de la liste des destinataires de cet événement.</p>
             @elseif ($data['action'] === 'published')
                 <p>Cet événement a été publié le <strong>{{ $data['published_at'] ?? 'non spécifié' }}</strong>.</p>
                 <p>Il expirera le <strong>{{ $data['expiration_date'] ?? 'non spécifié' }}</strong>.</p>
+                @if($data['description'])
                 <p>Voici le contenu de l’événement :</p>
                 <div>{!! substr($data['description'], 0, 50) !!}</div>
+                @endif
                 
                 <p>Pour consulter l’événement complet, cliquez sur ce lien : <a href="{{ $data['url'] }}">Voir l’événement</a></p>
             @elseif ($data['action'] === 'cancelled')
                 <p>Cet événement a été annulé. </p>
 
+                @if($data['observation'])
                 <p>Observation : {{ substr($data['observation'], 0, 50) }}</p>
+                @endif
             @endif
         </div>
         <div class="footer">

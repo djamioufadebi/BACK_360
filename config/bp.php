@@ -1,8 +1,8 @@
 <?php
 
 return [
-     // URL de base du frontend + /detail/ garanti
-    'frontend_url' => rtrim(env('FRONTEND_URL', 'http://localhost:3000'), '/') . '/detail/',
+     // URL de base du frontend 
+    'frontend_url' => env('FRONTEND_URL', 'APP_URL'),
 
     'mail_url'           => rtrim(env('MAIL_URL', 'http://localhost:3000'), '/') . '/mail-item/detail/',
     'tasks_url'          => rtrim(env('TASKS_URL', 'http://localhost:3000'), '/') . '/tasks/detail/',
