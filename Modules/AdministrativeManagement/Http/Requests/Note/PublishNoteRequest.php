@@ -43,4 +43,5 @@ class PublishNoteRequest extends FormRequest
             'expiration_date.date' => 'La date d\'expiration doit être une date valide.',
         ];
     }
+    
 }

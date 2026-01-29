@@ -10,11 +10,13 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Storage;
+use App\Exceptions\BusinessRuleException;
 use Modules\HRManagement\Entities\Employee;
 use Illuminate\Database\Eloquent\Collection;
 use Modules\AdministrativeManagement\Entities\Event;
-use Modules\AdministrativeManagement\Emails\EventMail;
 
+use Modules\AdministrativeManagement\Emails\EventMail;
+use Modules\AdministrativeManagement\Enums\EventStatus;
 use Modules\AdministrativeManagement\Entities\EventReport;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Modules\AdministrativeManagement\Repositories\Eloquent\EventRepository;
@@ -32,6 +34,8 @@ class EventService
     {
         return DB::transaction(function () use ($data) {
             $schedule = $data['event_schedule'] ?? null;
+
+            $data['is_active'] = $data['is_active'] ?? true;
 
             if ($schedule && !empty($schedule['dates'])) {
                 [$start, $end] = $this->boundariesFromSchedule($schedule);
@@ -171,37 +175,97 @@ class EventService
         return $event->fresh('recipients.');
     }
 
-    public function publishEvent(Event $event, array $data): Event
-    {
-        $event->update([
-            'published_by' => auth()->id(),
-            'is_published' => true,
-            'status' => 'published',
-            'published_at' => now()
-        ]);
+    // public function publishEvent(Event $event, array $data): Event
+    // {
+    //     $event->update([
+    //         'published_by' => auth()->id(),
+    //         'is_published' => true,
+    //         'status' => 'published',
+    //         'published_at' => now()
+    //     ]);
 
-        // Récupération et notification des participants internes
-        $allRecipients = $event->recipients()->pluck('employee_id')->toArray();
+    //     // Récupération et notification des participants internes
+    //     $allRecipients = $event->recipients()->pluck('employee_id')->toArray();
 
-         if (!empty($allRecipients)) {
-            $this->sendNotification($event, $allRecipients, 'published', false);
-        }
+    //      if (!empty($allRecipients)) {
+    //         $this->sendNotification($event, $allRecipients, 'published', false);
+    //     }
 
-        // Récupération et notification des participants externes
-        $externalRecipients = $event->external_participants;
-        if (!empty($externalRecipients)) {
-            $this->sendNotificationForExternalRecipients($event, $externalRecipients, 'published', true);
-        }
+    //     // Récupération et notification des participants externes
+    //     $externalRecipients = $event->external_participants;
+    //     if (!empty($externalRecipients)) {
+    //         $this->sendNotificationForExternalRecipients($event, $externalRecipients, 'published', true);
+    //     }
 
-        if (isset($data['employees']) && !empty($data['employees'])) {
-            $event->recipients()->sync($data['employees']);
-        }       
+    //     if (isset($data['employees']) && !empty($data['employees'])) {
+    //         $event->recipients()->sync($data['employees']);
+    //     }       
 
        
-        return $event->fresh('recipients');
+    //     return $event->fresh('recipients');
+    // }
+
+    /**
+     * Publie ou dépublie un événement
+     *
+     * @throws BusinessRuleException
+     */
+    public function publishEvent(Event $event, array $data): Event
+    {
+        return DB::transaction(function () use ($event, $data) {
+
+            // if ($event->is_active === false) {
+            //     throw new BusinessRuleException('Impossible de publier un événement désactivé');
+            // }
+
+            if ($event->is_published) {
+    
+                $event->update([
+                    'published_at' => null,
+                    'published_by' => null,
+                    'is_published' => false,
+                    'status'       => EventStatus::DRAFT,
+                ]);
+    
+                return $event->fresh('recipients');
+            }
+    
+    
+            // Synchronisation des participants internes (avant notification)
+            if (!empty($data['employees'])) {
+                $event->recipients()->sync($data['employees']);
+            }
+    
+            $event->update([
+                'published_by' => auth()->id(),
+                'published_at' => now(),
+                'is_published' => true,
+                'status'       => EventStatus::PUBLISHED,
+            ]);
+    
+            // Participants internes
+            $internalRecipients = $event->recipients()
+                ->pluck('employee_id')
+                ->toArray();
+    
+            if (!empty($internalRecipients)) {
+                $this->sendNotification($event, $internalRecipients, 'published', false);
+            }
+    
+            // Participants externes
+            if (!empty($event->external_participants)) {
+                $this->sendNotificationForExternalRecipients(
+                    $event,
+                    $event->external_participants,
+                    'published',
+                    true
+                );
+            }
+    
+            return $event->fresh('recipients');
+        });
     }
-
-
+    
     public function cancelEvent(Event $event, array $data): Event
     {
         return DB::transaction(function () use ($event, $data) {
@@ -212,6 +276,7 @@ class EventService
                     'published_at' => null,
                     'expiration_date' => null,
                     'is_cancelled' => true,
+                    'cancelled_at' => now(),
                     'is_published' => false,
                     'status' => 'cancelled',
                     'observation' => $data['observation'],
