@@ -94,7 +94,6 @@ class ServiceNoteService
 
     public function sendNotification(ServiceNote $note, array $employees, string $action)
     {
-
         $employeesData = $this->findEmployees($employees);
         foreach ($employeesData as $employee) {
             $emailData = [
@@ -102,7 +101,8 @@ class ServiceNoteService
                 'content' => $note->content,
                 'action' => $action,
                 //l'url de la note depuis le front-end
-                'url' => url('/service-notes/detail/' . $note->uuid),
+                //review.inov2b.com/service-notes/detail/a4b47941-3dcf-4d6e-8166-af33d7abd893 : config('bp.frontend_url')
+                'url' => config('bp.frontend_url') . 'service-notes/detail/' . $note->uuid,
                 'employee_name' => trim("{$employee->first_name} {$employee->last_name}"),
                 'document_path' => $note->document_path,
                 'published_at' => $action === 'published' && $note->published_at ? $note->published_at->format('d/m/Y H:i') : null,
