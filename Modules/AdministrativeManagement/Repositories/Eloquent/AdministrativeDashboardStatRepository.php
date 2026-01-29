@@ -66,7 +66,7 @@ class AdministrativeDashboardStatRepository
         //         'observation',
         //         'external_participant',
         // ]);
-        
+
         //fitrer par date :de la plus recente decroissantes
         $nextEvents = $eventsQuery->orderBy('created_at', 'desc')->limit($limit)->get()->map(
             function (Event $event) {
@@ -105,16 +105,14 @@ class AdministrativeDashboardStatRepository
         return [
             'uuid'         => $event->uuid,
             'title'        => $event->title,
-
+            'subject'      => $event->subject,
             'type'         => $event->type,
             'type_label'   => EventType::getLabel($event->type),
-
             'status'       => $event->status,
             'status_label' => EventStatus::getLabel($event->status),
-
             'location'     => $event->location,
             'description'  => $event->description,
-
+            'observation'  => $event->observation,
             'created_at'   => $event->created_at?->format('Y-m-d H:i:s'),
         ];
     }
