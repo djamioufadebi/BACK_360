@@ -31,7 +31,7 @@ class PublishNoteRequest extends FormRequest
         return [
             'employees' => ['nullable', 'array'],
             'employees.*' => ['exists:employees,id'],
-            'expiration_date' => ['nullable', 'after_or_equal:today'],
+            'expiration_date' => ['nullable', 'date', 'after_or_equal:today'],
         ];
     }
 
@@ -40,6 +40,7 @@ class PublishNoteRequest extends FormRequest
         return [
             'employees.*.exists' => 'L\'employé spécifié n\'existe pas.',
             'expiration_date.after_or_equal' => 'La date d\'expiration doit être postérieure ou égale à aujourd\'hui.',
+            'expiration_date.date' => 'La date d\'expiration doit être une date valide.',
         ];
     }
 }

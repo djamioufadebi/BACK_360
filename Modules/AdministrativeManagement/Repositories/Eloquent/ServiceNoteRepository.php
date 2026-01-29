@@ -163,6 +163,12 @@ class ServiceNoteRepository implements ServiceNoteInterface
         return $service_note;
     }
 
+    public function synchronizeRecipients(ServiceNote $service_note, array $employees): ServiceNote
+    {
+        $service_note->recipients()->sync($employees);
+        return $service_note;
+    }
+
     public function detachRecipients(ServiceNote $service_note, array $employees): ServiceNote
     {
         $service_note->recipients()->detach($employees);

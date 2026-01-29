@@ -47,7 +47,7 @@ class UpdateServiceNoteRequest extends FormRequest
             'published_at' => ['nullable'],
             'is_published' => ['nullable', 'boolean'],
             'expiration_date' => ['nullable', 'after_or_equal:published_at'],
-            'employees' => ['nullable', 'array', 'exists:employees,id'],
+            'employees' => ['nullable', 'array', 'exists:employees,id', 'required_if:audience_type,private'],
             'employees.*' => ['exists:employees,id'],
             'document_path' => ['nullable']
         ];
@@ -71,6 +71,7 @@ class UpdateServiceNoteRequest extends FormRequest
             'created_by.exists' => 'L\'utilisateur spécifié n\'existe pas.',
             'employees.*.exists' => 'L\'employé spécifié n\'existe pas.',   
             'employees_to_remove.*.exists' => 'L\'employé à retirer n\'existe pas.',
+            'employees.required_if' => 'Les employés sont requis pour une note de type privé.',
         ];
     }
 }

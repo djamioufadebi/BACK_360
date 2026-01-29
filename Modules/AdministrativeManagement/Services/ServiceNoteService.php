@@ -33,6 +33,7 @@ class ServiceNoteService
 
     public function createNote(array $data) : ServiceNote
     {
+        DB::beginTransaction();
         $note = $this->service_note_repository->create($data);
 
         if ($data['audience_type'] === 'public') {
@@ -43,6 +44,7 @@ class ServiceNoteService
             }
         }
 
+        DB::commit();
         return $note->fresh(['recipients', 'document']);
     }
 
@@ -59,12 +61,20 @@ class ServiceNoteService
     }
 
 
+
+
     public function updateNote(ServiceNote $note, array $data): ServiceNote
     {
-        $note->service_note_repository->update($note, $data);
-        if (isset($data['employees'])) {
-            $this->addRecipients($note, $data['employees']);
+        DB::beginTransaction();
+        $note = $this->service_note_repository->update($note, $data);
+
+        if ($data['audience_type'] === 'public') {
+            $employees = $this->getAllEmployeeIds();
+            $this->synchronizeRecipients($note, $employees);
+        } elseif ($data['audience_type'] === 'private' && isset($data['employees'])) {
+            $this->synchronizeRecipients($note, $data['employees']);
         }
+        DB::commit();
         return $note->fresh(['recipients']);
     }
 
@@ -245,6 +255,19 @@ class ServiceNoteService
     public function addRecipients(ServiceNote $note, array $employees): ServiceNote
     {
         $this->service_note_repository->attachRecipients($note, $employees);
+        return $note->fresh('recipients');
+    }
+    
+    /**
+     * Synchronise les participants d'une note (supprime ceux qui ne sont plus dans la liste).
+     *
+     * @param ServiceNote $note La note concernée.
+     * @param array $employeeUuids Les UUIDs des employés à conserver.
+     * @return ServiceNote La note mise à jour.
+     */
+    public function synchronizeRecipients(ServiceNote $note, array $employees): ServiceNote
+    {
+        $this->service_note_repository->synchronizeRecipients($note, $employees);
         return $note->fresh('recipients');
     }
 
