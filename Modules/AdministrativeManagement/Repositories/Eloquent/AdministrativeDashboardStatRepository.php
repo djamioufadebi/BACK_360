@@ -3,12 +3,14 @@
 namespace Modules\AdministrativeManagement\Repositories\Eloquent;
 
 use App\Models\User;
+use Illuminate\Database\Eloquent\Builder;
 use Modules\HRManagement\Entities\Employee;
 use Modules\HRManagement\Entities\Department;
 use Modules\AdministrativeManagement\Entities\Event;
+use Modules\AdministrativeManagement\Enums\EventType;
 use Modules\AdministrativeManagement\Entities\Announce;
+use Modules\AdministrativeManagement\Enums\EventStatus;
 use Modules\AdministrativeManagement\Entities\ServiceNote;
-use Illuminate\Database\Eloquent\Builder;
 
 class AdministrativeDashboardStatRepository 
 {
@@ -46,23 +48,31 @@ class AdministrativeDashboardStatRepository
 
         $eventsCount = (clone $eventsQuery)->count();
 
-        $nextEvents = (clone $eventsQuery)
-            ->limit($limit)
-            ->get([
-                'uuid',
-                'title',
-                'started_at',
-                'created_at',
-                'location',
-                'type',
-                'status',
-                'description',
-                'agenda_items',
-                'subject',
-                'agenda',
-                'observation',
-                'external_participant',
-            ]);
+        // $nextEvents = (clone $eventsQuery)
+        //     ->limit($limit)
+        //     ->get([
+        //         'uuid',
+        //         'title',
+        //         'created_at',
+        //         'location',
+        //         'type',
+        //         'type_label' => EventType::getLabel('type'),
+        //         'status',
+        //         'status_label' => EventStatus::getLabel('status'),
+        //         'description',
+        //         'agenda_items',
+        //         'subject',
+        //         'agenda',
+        //         'observation',
+        //         'external_participant',
+        // ]);
+        
+        //fitrer par date :de la plus recente decroissantes
+        $nextEvents = $eventsQuery->orderBy('created_at', 'desc')->limit($limit)->get()->map(
+            function (Event $event) {
+                return $this->formatEventForDashboard($event);
+            }
+        );
 
 
         // ANNOUNCES
@@ -90,6 +100,24 @@ class AdministrativeDashboardStatRepository
         ];
     }
 
+    private function formatEventForDashboard(Event $event): array
+    {
+        return [
+            'uuid'         => $event->uuid,
+            'title'        => $event->title,
+
+            'type'         => $event->type,
+            'type_label'   => EventType::getLabel($event->type),
+
+            'status'       => $event->status,
+            'status_label' => EventStatus::getLabel($event->status),
+
+            'location'     => $event->location,
+            'description'  => $event->description,
+
+            'created_at'   => $event->created_at?->format('Y-m-d H:i:s'),
+        ];
+    }
 
 
     private function zeroStats(): array
@@ -154,4 +182,8 @@ class AdministrativeDashboardStatRepository
             ->where('is_published', true)
             ->where('is_cancelled', false);
     }
+
+
+
+
 }
