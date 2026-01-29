@@ -32,6 +32,7 @@ class Event extends Model
         'created_by',
         'updated_by',
         'status',
+        'started_at',
         'is_started',
         'is_published',
         'is_active',
@@ -78,6 +79,7 @@ class Event extends Model
         'course_materials'    => 'array',
         'speakers'            => 'array',
         'custom_fields'       => 'array',
+        'started_at'          => 'datetime',
         'is_started'          => 'boolean',
         'is_published'        => 'boolean',
         'is_active'           => 'boolean',
@@ -91,6 +93,7 @@ class Event extends Model
         'created_at'          => 'datetime',
         'updated_at'          => 'datetime',
     ];
+
 
 
     public function creator()

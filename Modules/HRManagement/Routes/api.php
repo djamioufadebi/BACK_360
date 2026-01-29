@@ -4,6 +4,7 @@ use Illuminate\Support\Facades\Route;
 use Modules\HRManagement\Http\Controllers\GroupController;
 use Modules\HRManagement\Http\Controllers\DepartmentController;
 use Modules\HRManagement\Http\Controllers\DashboardStatController;
+use Modules\HRManagement\Http\Controllers\HrDashboardStatController;
 use Modules\HRManagement\Http\Controllers\Employee\EmployeeController;
 
 /*
@@ -20,6 +21,8 @@ use Modules\HRManagement\Http\Controllers\Employee\EmployeeController;
 Route::prefix('v1/admin')
     ->middleware('auth:api')
     ->group(function () {
+
+        Route::get('hr/stats', [HrDashboardStatController::class, 'getStats']);
 
         Route::post('groups/{group}/employees', [GroupController::class, 'addEmployeeToGroup']);
 

@@ -35,6 +35,7 @@ class Announce extends Model
         'is_published',
         'is_active',
         'is_archived',
+        'cancelled_at',
     ];
 
     protected $casts = [
@@ -45,6 +46,7 @@ class Announce extends Model
         'is_active' => 'boolean',
         'is_cancelled' => 'boolean',
         'is_archived' => 'boolean',
+        'cancelled_at' => 'datetime',
         'created_at' => 'datetime',
         'updated_at' => 'datetime',
     ];
@@ -73,4 +75,6 @@ class Announce extends Model
     {
         return 'uuid';
     }
+    
+
 }

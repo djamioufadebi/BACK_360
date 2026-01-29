@@ -175,36 +175,6 @@ class EventService
         return $event->fresh('recipients.');
     }
 
-    // public function publishEvent(Event $event, array $data): Event
-    // {
-    //     $event->update([
-    //         'published_by' => auth()->id(),
-    //         'is_published' => true,
-    //         'status' => 'published',
-    //         'published_at' => now()
-    //     ]);
-
-    //     // Récupération et notification des participants internes
-    //     $allRecipients = $event->recipients()->pluck('employee_id')->toArray();
-
-    //      if (!empty($allRecipients)) {
-    //         $this->sendNotification($event, $allRecipients, 'published', false);
-    //     }
-
-    //     // Récupération et notification des participants externes
-    //     $externalRecipients = $event->external_participants;
-    //     if (!empty($externalRecipients)) {
-    //         $this->sendNotificationForExternalRecipients($event, $externalRecipients, 'published', true);
-    //     }
-
-    //     if (isset($data['employees']) && !empty($data['employees'])) {
-    //         $event->recipients()->sync($data['employees']);
-    //     }       
-
-       
-    //     return $event->fresh('recipients');
-    // }
-
     /**
      * Publie ou dépublie un événement
      *
@@ -213,10 +183,6 @@ class EventService
     public function publishEvent(Event $event, array $data): Event
     {
         return DB::transaction(function () use ($event, $data) {
-
-            // if ($event->is_active === false) {
-            //     throw new BusinessRuleException('Impossible de publier un événement désactivé');
-            // }
 
             if ($event->is_published) {
     

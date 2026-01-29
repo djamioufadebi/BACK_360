@@ -9,6 +9,7 @@ use Modules\AdministrativeManagement\Http\Controllers\AnnounceController;
 use Modules\AdministrativeManagement\Http\Controllers\DiscussionController;
 use Modules\AdministrativeManagement\Http\Controllers\EventReportController;
 use Modules\AdministrativeManagement\Http\Controllers\ServiceNoteController;
+use Modules\AdministrativeManagement\Http\Controllers\AdministrativeDashboardStatController;
 
 /*
 |--------------------------------------------------------------------------
@@ -26,8 +27,11 @@ Route::prefix('v1')->middleware('auth:api')->group(function () {
     // Routes pour les Notes de Service
     Route::apiResource('service-notes', ServiceNoteController::class);
 
+    Route::get('administrative/stats', [AdministrativeDashboardStatController::class, 'getDashboardStats']);
+
     // stats des 5 dernières announces
     Route::get('/announces/stats', [AnnounceController::class, 'getRecentAnnounces']);
+    Route::get('/events/stats', [EventController::class, 'getRecentEvents']);
 
     Route::prefix('service-notes')->group(function () {
         Route::put('{service_note}/add-recipients', [ServiceNoteController::class, 'addRecipients']);

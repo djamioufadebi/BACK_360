@@ -15,6 +15,7 @@ return new class extends Migration
     {
         Schema::table('events', function (Blueprint $table) {
             $table->timestamp('cancelled_at')->nullable()->after('published_at');
+            $table->timestamp('started_at')->nullable()->after('is_started');
         });
     }
 
@@ -26,7 +27,7 @@ return new class extends Migration
     public function down()
     {
         Schema::table('events', function (Blueprint $table) {
-            $table->dropColumn('cancelled_at');
+            $table->dropColumn(['cancelled_at', 'started_at']);
         });
     }
 };

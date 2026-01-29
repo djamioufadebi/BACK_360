@@ -159,6 +159,8 @@ class RolesAndPermissionsSeeder extends Seeder
             ['name' => 'cancel_events', 'label' => 'Annuler événements'],
             //voir tous les évènements
             ['name' => 'view_all_events', 'label' => 'voir tous les évènements'],
+            //voir évènements privés de l'entité
+            ['name' => 'view_private_entity_events', 'label' => 'voir évènements privés de l\'entité'],
 
             //Endpoints rapport d'évènement
             //voir liste de rapports

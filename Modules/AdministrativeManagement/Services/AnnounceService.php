@@ -102,6 +102,7 @@ class AnnounceService
             'publish_at' => null,
             'expiration_date' => null,
             'is_cancelled' => true,
+            'cancelled_at' => now(),
             'status' => 'cancelled',
             'observation' => $data['observation']
         ]);
