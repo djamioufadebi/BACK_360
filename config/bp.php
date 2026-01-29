@@ -2,7 +2,8 @@
 
 return [
      // URL de base du frontend 
-    'frontend_url' => env('FRONTEND_URL', 'APP_URL'),
+    'frontend_url' => env('FRONTEND_URL'),
+    'app_url' => env('APP_URL'),
 
     'mail_url'           => rtrim(env('MAIL_URL', 'http://localhost:3000'), '/') . '/mail-item/detail/',
     'tasks_url'          => rtrim(env('TASKS_URL', 'http://localhost:3000'), '/') . '/tasks/detail/',
