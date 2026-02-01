@@ -5,15 +5,22 @@ namespace Modules\ProductManagement\Repositories\Eloquent;
 use Illuminate\Http\Request;
 use App\Traits\DynamicQueryTrait;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
 use App\Exceptions\BusinessRuleException;
+use Modules\ProductManagement\Entities\ProductStore;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Modules\ProductManagement\Entities\StockExitRequest;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
+use Modules\ProductManagement\Transformers\StockExitRequestResource;
+use Modules\ProductManagement\Repositories\Eloquent\ProductRepository;
 use Modules\ProductManagement\Transformers\StockExitRequestListResource;
 use Modules\ProductManagement\Repositories\Contracts\StockExitRequestInterface;
 
 class StockExitRequestRepository implements StockExitRequestInterface
 {
+    public function __construct(
+        private ProductRepository $product_repository
+    ) {}
     use DynamicQueryTrait;
 
     public function all(Request $request): AnonymousResourceCollection
@@ -39,7 +46,7 @@ class StockExitRequestRepository implements StockExitRequestInterface
     public function findById(int $id): ?StockExitRequest
     {
         $stock_exit_request = StockExitRequest::with(['beneficiary','store',
-            'destinationSite', 'approver', 'rejectedBy', 'items.product', 'creator', 'editor'])->find($id);
+            'destinationSite', 'approver', 'rejectedBy', 'items.product', 'creator', 'editor', 'parentRequest'])->find($id);
         if (! $stock_exit_request) {
             throw new ModelNotFoundException('Demande de sortie de stock non trouvée');
         }
@@ -57,6 +64,7 @@ class StockExitRequestRepository implements StockExitRequestInterface
             'items.product',
             'creator',
             'editor',
+            'parentRequest',
         ])->where('uuid', $uuid)->firstOrFail();
         if (!$stock_exit_request) {
             throw new ModelNotFoundException('Demande de sortie de stock non trouvée');
@@ -93,36 +101,101 @@ class StockExitRequestRepository implements StockExitRequestInterface
     public function validateStockExitRequest(StockExitRequest $stock_exit_request, array $data): StockExitRequest
     {
 
-        //verifier que la demande est en statut "in-validation"
+        //verifier que la demande est dejà validée, on ne peut pas la réjeter
+        if ($stock_exit_request->status == 'approved') {
+            throw new BusinessRuleException('La demande de sortie est déjà validée. Vous ne pouvez plus la valider ou la réjeter');
+        }
+        // si la demande n'est pas en statut "in-validation", on ne peut pas la valider
         if ($stock_exit_request->status !== 'in-validation') {
             throw new BusinessRuleException('La demande de sortie n\'est pas encore préparée pour validation');
         }
 
-        if ($data['status'] == 'approved') {
-            $stock_exit_request->update([
-                'decision' => $data['decision'] ?? null,
-                'status' => $data['status'] ?? 'approved',
-                'approved_at'  => now(),
-                'approved_by'=> auth()->user()->id,
-                'rejected_by'=> null,
-                'rejected_at'  => null,
-                'rejection_reason' => null,
-            ]);
-        } elseif ($data['status'] == 'rejected' && !empty($data['rejection_reason'])) {
 
-            $stock_exit_request->update([
-                'decision' => $data['decision'] ?? null,
-                'status' => 'rejected',
-                'rejected_at' => now(),
-                'rejected_by'=> auth()->user()->id,
-                'approved_by'=> null,
-                'validated_at' => null,
-                'rejection_reason' => $data['rejection_reason'] ,
-            ]);
-        }
 
-        return $stock_exit_request->refresh();
+            return DB::transaction(function () use ($stock_exit_request, $data) {
+
+                if ($data['status'] === 'approved') {
+                    $this->decrementStock($stock_exit_request);
+        
+                    $stock_exit_request->update([
+                        'decision'          => $data['decision'] ?? 'Approuvée',
+                        'status'            => 'approved',
+                        'approved_at'       => now(),
+                        'approved_by'       => auth()->id(),
+                        'rejected_by'       => null,
+                        'rejected_at'       => null,
+                        'rejection_reason'  => null,
+                    ]);
+                } 
+                elseif ($data['status'] === 'rejected') {
+                    if (empty(trim($data['rejection_reason'] ?? ''))) {
+                        throw new BusinessRuleException('Le motif de rejet est obligatoire.');
+                    }
+        
+                    $stock_exit_request->update([
+                        'decision'          => $data['decision'] ?? 'Rejetée',
+                        'status'            => 'rejected',
+                        'rejected_at'       => now(),
+                        'rejected_by'       => auth()->id(),
+                        'approved_by'       => null,
+                        'approved_at'       => null,
+                        'rejection_reason'  => trim($data['rejection_reason']),
+                    ]);
+                }
+        
+                return $stock_exit_request->refresh(['items', 'store', 'beneficiary']);
+            });
     }
+
+    private function decrementStock(StockExitRequest $request): void
+    {
+        DB::transaction(function () use ($request) {
+        foreach ($request->items as $item) {
+            $productId = $item->product_id;
+            $quantityToRemove = (float) ($item->delivered_quantity ?? $item->requested_quantity ?? 0);
+
+            $productStore = $this->getProductStore($productId, $request->store_id);
+
+            $product = $this->product_repository->findById($productId);
+
+            if ($productStore->stock < $quantityToRemove) {
+                throw new BusinessRuleException(
+                    "Stock insuffisant lors du déstockage final (produit {$product->name}, référence {$product->reference}). " .
+                    "Requis: {$quantityToRemove} | Disponible: {$productStore->stock}"
+                );
+            }
+
+            $oldStock = $productStore->stock;
+            
+            $productStore->decrement('stock', $quantityToRemove);
+
+                $lowStockThreshold = 10; // Peut venir d'une config
+                if ($productStore->stock <= $lowStockThreshold) {
+                    // On va déclencher un event/job pour notifier le responsable stock, après
+                }
+            }
+        });
+    }
+
+    public function getProductStore($productId, $storeId)
+    {
+        //productId
+       $product = $this->product_repository->findById($productId);
+       
+        $productStore = ProductStore::where([
+            'product_id' => $productId,
+            'store_id'   => $storeId,
+        ])->first();
+
+        if (!$productStore) {
+            throw new BusinessRuleException(
+                "Le produit : {$product->name} de référence : {$product->reference} n'existe pas dans le magasin associé à cette demande."
+            );
+        }
+        
+        return $productStore;
+    }
+
 
     public function rejectStockExitRequest(StockExitRequest $stock_exit_request, array $data): StockExitRequest
     {
@@ -140,29 +213,75 @@ class StockExitRequestRepository implements StockExitRequestInterface
     public function getPendingStockExitRequests(Request $request): AnonymousResourceCollection
     {
         $stockExitRequests = StockExitRequest::where('status', 'pending')
-            ->with(['items.product', 'requestedBy', 'approvedBy', 'rejectedBy']);
+            ->with(['items.product', 'approver', 'rejectedBy', 'beneficiary', 'store', 
+            'destinationSite', 'creator', 'editor', 'parentRequest']);
 
         $stockExitRequests->orderByDesc('created_at');
 
-        $query = $this->applyDynamicSearch($stockExitRequests, $request, []);
+        $searchable = [
+            'beneficiary_id', 
+        'stock_exit_request_id',
+        'observations',
+        'reason', 
+        'project_code', 
+        'decision', 
+        'beneficiary_name', 
+        'approved_at', 
+        'reference',
+        'destination', 
+        'approved_by', 
+        'rejected_by', 
+        'rejected_at',  
+        'status', 
+        'rejection_reason', 
+        'created_by', 
+        'updated_by',
+        'store_id', 
+        'destination_site_id',
+        ];
 
-        $stockExitRequests = $this->applyDynamicPagination($query, $request, []);
+        $query = $this->applyDynamicSearch($stockExitRequests, $request, $searchable);
 
-        return StockExitRequestListResource::collection($stockExitRequests);
+        $stockExitRequests = $this->applyDynamicPagination($query, $request, $searchable);
+
+        return StockExitRequestResource::collection($stockExitRequests);
     }
 
     public function getInValidationStockExitRequests(Request $request): AnonymousResourceCollection
     {
         $stockExitRequests = StockExitRequest::where('status', 'in-validation')
-            ->with(['items.product', 'requestedBy', 'approvedBy', 'rejectedBy']);
+            ->with(['items.product', 'beneficiary', 'approver', 'rejectedBy', 'store', 
+            'destinationSite', 'creator', 'editor', 'parentRequest']);
 
         $stockExitRequests->orderByDesc('created_at');
 
-        $query = $this->applyDynamicSearch($stockExitRequests, $request, []);
-    
-        $stockExitRequests = $this->applyDynamicPagination($query, $request, []);
+        $searchable = [
+            'beneficiary_id', 
+            'stock_exit_request_id',
+            'observations',
+            'reason', 
+            'project_code', 
+            'decision', 
+            'beneficiary_name', 
+            'approved_at', 
+            'reference',
+            'destination', 
+            'approved_by', 
+            'rejected_by', 
+            'rejected_at',  
+            'status', 
+            'rejection_reason', 
+            'created_by', 
+            'updated_by',
+            'store_id', 
+            'destination_site_id',
+            ];
 
-        return StockExitRequestListResource::collection($stockExitRequests);
+        $query = $this->applyDynamicSearch($stockExitRequests, $request, $searchable);
+    
+        $stockExitRequests = $this->applyDynamicPagination($query, $request, $searchable);
+
+        return StockExitRequestResource::collection($stockExitRequests);
     }
 
 }

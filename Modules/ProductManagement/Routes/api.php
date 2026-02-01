@@ -148,16 +148,16 @@ Route::prefix('v1/admin')
         });
 
         // Endpoint de la liste des demandes en attentes 
-        Route::get('stock-exit-requests/pending', [StockExitRequestController::class, 'getPendingStockExitRequests']);
+        Route::get('stock-exit-requests/pending/list', [StockExitRequestController::class, 'getPendingStockExitRequests']);
 
         // Endpoint de la liste des demandes en validation 
-        Route::get('stock-exit-requests/in-validation', [StockExitRequestController::class, 'getInValidationStockExitRequests']);
+        Route::get('stock-exit-requests/in-validation/list', [StockExitRequestController::class, 'getInValidationStockExitRequests']);
 
-        // modifier le statut d'une demande de sortie de stock
-        Route::put('stock-exit-requests/{stock_exit_request}/status', [StockExitRequestController::class, 'setStockExitRequestStatus']);
+        // // modifier le statut d'une demande de sortie de stock
+        // Route::put('stock-exit-requests/{stock_exit_request}/status', [StockExitRequestController::class, 'setStockExitRequestStatus']);
         // valider une demande de sortie de stock
         Route::put('stock-exit-requests/{stock_exit_request}/validate', [StockExitRequestController::class, 'validateStockExitRequest']);
-        Route::put('stock-exit-requests/{stock_exit_request}/reject', [StockExitRequestController::class, 'rejectStockExitRequest']);
+        // Route::put('stock-exit-requests/{stock_exit_request}/reject', [StockExitRequestController::class, 'rejectStockExitRequest']);
 
         // Liste des entrées en stock
         Route::get('stores/{store}/supplies/allocations', [StoreController::class, 'getSupplyAllocationsByStore']);

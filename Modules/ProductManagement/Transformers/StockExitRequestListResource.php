@@ -30,7 +30,8 @@ class StockExitRequestListResource extends JsonResource
             'rejected_by' => $this->rejected_by,
             'status' => $this->status,
             'status_label' => StockExitRequestStatus::getLabel($this->status),
-            'rejection_reason' => $this->rejection_reason
+            'rejection_reason' => $this->rejection_reason,
+            'parent_request' => $this->whenLoaded('parentRequest') ? new StockExitRequestResource($this->whenLoaded('parentRequest')) : null,
         ];
     }
 }

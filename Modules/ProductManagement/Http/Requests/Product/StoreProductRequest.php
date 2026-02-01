@@ -54,6 +54,7 @@ class StoreProductRequest extends FormRequest
             'description' => 'nullable|string|min:2',
 
             'price' => 'nullable|numeric',
+            'stock_alert' => 'nullable|numeric',
 
             'group_tax' => 'nullable',
 

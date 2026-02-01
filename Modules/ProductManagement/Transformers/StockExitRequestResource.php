@@ -21,6 +21,7 @@ class StockExitRequestResource extends JsonResource
      */
     public function toArray($request)
     {
+        $isValidationRequest = !is_null($this->stock_exit_request_id);
         return [
             'uuid' => $this->uuid,
             'reference' => $this->reference,
@@ -40,11 +41,36 @@ class StockExitRequestResource extends JsonResource
             'status' => $this->status,
             'status_label' => StockExitRequestStatus::getLabel($this->status),
             'rejection_reason' => $this->rejection_reason,
+            'is_validation_request' => $isValidationRequest,
+            // Items avec les deux quantités quand c'est une validation
+            // 'items' => $this->whenLoaded('items', function () use ($isValidationRequest) {
+            //     return $this->items->map(function ($item) use ($isValidationRequest) {
+            //         $base = [
+            //             'product' => [
+            //                 'uuid' => $item->product->uuid ?? null,
+            //                 'name' => $item->product->name ?? 'Produit inconnu',
+            //                 'reference' => $item->product->reference ?? null,
+            //                 'image_path' => $item->product->image_path ?? null,
+            //             ],
+            //             'requested_quantity' => (float) $item->requested_quantity,
+            //             'comment' => $item->comment,
+            //             'batch_number' => $item->batch_number,
+            //             'expiry_date' => $item->expiry_date?->format('Y-m-d'),
+            //         ];
+
+            //         // Ajouter la quantité préparée uniquement pour les demandes de validation
+            //         if ($isValidationRequest) {
+            //             $base['prepared_quantity'] = (float) ($item->prepared_quantity ?? $item->delivered_quantity ?? 0);
+            //             $base['delivered_quantity'] = (float) ($item->delivered_quantity ?? null);
+            //         }
+
+            //         return $base;
+            //     });
+            // }),
             'items' => StockExitRequestItemResource::collection(
                 $this->whenLoaded('items')
             ),
-            'stock_exit_request_id' => $this->stock_exit_request_id ?? null,
-            'parent_request' => $this->parentRequest ? new StockExitRequestListResource($this->stock_exit_request_id) : null,
+            'parent_request' => $this->whenLoaded('parentRequest') ? new StockExitRequestResource($this->whenLoaded('parentRequest')) : null,
             'created_at' => $this->created_at?->format('Y-m-d H:i:s'),
             'updated_at' => $this->updated_at?->format('Y-m-d H:i:s'),
             'created_by' => new UserResource($this->whenLoaded('creator')),

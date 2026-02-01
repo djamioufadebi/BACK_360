@@ -11,10 +11,11 @@ use Modules\ProductManagement\Entities\StockExitRequest;
 use function App\Helpers\generateStockExitRequestReference;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Modules\ProductManagement\Repositories\Eloquent\StockExitRequestRepository;
+use Modules\ProductManagement\Repositories\Eloquent\ProductRepository;
 
 class StockExitRequestService 
 {
-    public function __construct(protected StockExitRequestRepository $stock_exit_request_repository) {}
+    public function __construct(protected StockExitRequestRepository $stock_exit_request_repository, protected ProductRepository $product_repository) {}
 
     public function getAllStockExitRequests(Request $request):AnonymousResourceCollection
     {
@@ -67,7 +68,7 @@ class StockExitRequestService
 
             //si stock_exit_request_id n'est pas null et le statut est pending, alors on vérifie si la quantité demandée est supérieure à la quantité en stock
             // Si c'est une mise à jour d'une demande existante en validation
-            if (!empty($data['stock_exit_request_id']) && ($data['status'] ?? null) === 'pending') {
+            if (!empty($data['stock_exit_request_id']) && ($data['status'] ?? null) === 'in-validation') {
                 $parentRequest = $this->stock_exit_request_repository->findById($data['stock_exit_request_id']);
 
                 // Vérification du stock disponible pour chaque item
@@ -83,10 +84,11 @@ class StockExitRequestService
                     // Récupérer le stock disponible dans le magasin concerné
                     $productStore = $this->getProductStore($productId, $parentRequest->store_id);
 
+                    $product = $this->product_repository->findById($productId);
+
                     if ($productStore->stock < $requestedQty) {
                         throw new BusinessRuleException(
-                            "La quantité demandée ({$requestedQty}) pour le produit ID {$productId} dépasse le stock 
-                            disponible ({$productStore->stock}) dans le magasin." .
+                            "La quantité demandée ({$requestedQty}) pour le produit :{$product->name}, référence {$product->reference} dépasse le stock disponible ({$productStore->stock}) dans le magasin." .
                             "Demandé : {$requestedQty} | Disponible : {$productStore->stock}"
                         );
                     }
@@ -187,6 +189,9 @@ class StockExitRequestService
 
     public function getProductStore($productId, $storeId)
     {
+        //productId
+       $product = $this->product_repository->findById($productId);
+       
         $productStore = ProductStore::where([
             'product_id' => $productId,
             'store_id'   => $storeId,
@@ -194,7 +199,7 @@ class StockExitRequestService
 
         if (!$productStore) {
             throw new BusinessRuleException(
-                "Le produit ID {$productId} n'existe pas dans le magasin associé à cette demande."
+                "Le produit : {$product->name} de référence : {$product->reference} n'existe pas dans le magasin associé à cette demande."
             );
         }
         

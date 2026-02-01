@@ -27,6 +27,7 @@ class ProductResource extends JsonResource
             'description' => $this->description,
             'image_path' => $this->image_path,
             'price' => $this->price,
+            'stock_alert' => $this->stock_alert,
             'partner_price' => $this->partner_price,
             'is_highlighted_product' => $this->is_highlighted_product,
             'is_customizable' => $this->is_customizable,

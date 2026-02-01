@@ -64,6 +64,8 @@ class UpdateProductRequest extends FormRequest
 
             'price' => 'nullable|numeric|min:1',
 
+            'stock_alert' => 'nullable|numeric',
+
             'partner_price' => 'nullable|numeric|min:1',
 
             'caracteristics' => 'nullable|array',
