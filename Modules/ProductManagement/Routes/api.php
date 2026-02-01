@@ -11,6 +11,7 @@ use Modules\ProductManagement\Http\Controllers\InventoryController;
 use Modules\ProductManagement\Http\Controllers\InventoryLineController;
 use Modules\ProductManagement\Http\Controllers\SupplyRequestController;
 use Modules\ProductManagement\Http\Controllers\UnitManagementController;
+use Modules\ProductManagement\Http\Controllers\ProductDashboardController;
 use Modules\ProductManagement\Http\Controllers\StockExitRequestController;
 use Modules\ProductManagement\Http\Controllers\CategoryProcessingStepController;
 
@@ -30,7 +31,7 @@ Route::prefix('v1/admin')
     ->group(function () {
 
         // Statistiques des produits
-        Route::get('products/stats', [DashboardController::class, 'getDashboardStats']);
+        Route::get('products/stats', [ProductDashboardController::class, 'getDashboardStats']);
         //  ->middleware([
         //   'permission:view categories',
         //   'permission:create categories',

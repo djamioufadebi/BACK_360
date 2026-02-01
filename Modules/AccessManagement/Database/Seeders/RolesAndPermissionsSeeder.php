@@ -84,6 +84,16 @@ class RolesAndPermissionsSeeder extends Seeder
             //voir tous les magasins
             ['name' => 'view_all_stores', 'label' => 'Voir tous les magasins'],
 
+            //demande de sortie
+            ['name' => 'create_outgoing_requests', 'label' => 'Créer demande de sortie'],
+            ['name' => 'edit_outgoing_requests', 'label' => 'Modifier demande de sortie'],
+            ['name' => 'delete_outgoing_requests', 'label' => 'Supprimer demande de sortie'],
+            ['name' => 'view_outgoing_requests', 'label' => 'Voir demande de sortie'],
+            ['name' => 'view_all_outgoing_requests', 'label' => 'Voir toutes les demandes de sortie'],
+            //Permission pour afficher les demandes faites dans le/les magasin auxquels l'employé a été affecté
+            ['name' => 'view_outgoing_requests_by_store', 'label' => 'Voir demande de sortie des magasins affectés'],
+            ['name' => 'archive_outgoing_requests', 'label' => 'Archiver demande de sortie'],
+
             // Gestion des courriers
             ['name' => 'create_mailitems', 'label' => 'Créer courriers'],
             //Créer sortant
@@ -421,7 +431,8 @@ class RolesAndPermissionsSeeder extends Seeder
                 'create_absences','edit_absences','delete_absences','view_absences',
                 'approve_hr_absences','approve_manager_absences','reject_absences','cancel_absences',
                 'view_entity_plannings', 'create_plannings', 'edit_plannings', 'delete_plannings', 'view_plannings',
-                'assign_plannings', 'view_all_plannings', 'view_module_tasks', 'view_all_stores'
+                'assign_plannings', 'view_all_plannings', 'view_module_tasks', 'view_all_stores',
+                'view_all_outgoing_requests'
             ]);
 
             // // DIRECTION ASSISTANT
@@ -448,7 +459,8 @@ class RolesAndPermissionsSeeder extends Seeder
                 'view_module_studies',
                 'view_module_dao',
                 'create_plannings', 'edit_plannings', 'delete_plannings', 'view_plannings',
-                'assign_plannings', 'view_all_plannings', 'view_module_tasks',
+                'assign_plannings', 'view_all_plannings', 'view_module_tasks', 'view_outgoing_requests_by_store'
+
             ]);
 
 
@@ -475,7 +487,7 @@ class RolesAndPermissionsSeeder extends Seeder
                 'view_module_studies',
                 'view_module_dao',
                 'view_entity_plannings', 'create_plannings', 'edit_plannings', 'delete_plannings', 'view_plannings',
-                'assign_plannings', 'view_all_plannings', 'view_module_tasks',
+                'assign_plannings', 'view_all_plannings', 'view_module_tasks', 'view_outgoing_requests_by_store'
 
             ]);
 
@@ -502,7 +514,7 @@ class RolesAndPermissionsSeeder extends Seeder
                 'view_module_studies',
                 'view_module_dao',
                 'view_entity_plannings', 'create_plannings', 'edit_plannings', 'delete_plannings', 'view_plannings',
-                'assign_plannings', 'view_all_plannings', 'view_module_tasks',
+                'assign_plannings', 'view_all_plannings', 'view_module_tasks', 'view_outgoing_requests_by_store'
 
             ]);
 
@@ -529,7 +541,7 @@ class RolesAndPermissionsSeeder extends Seeder
                 'view_module_studies',
                 'view_module_dao',
                 'view_entity_plannings', 'create_plannings', 'edit_plannings', 'delete_plannings', 'view_plannings',
-                'assign_plannings', 'view_all_plannings', 'view_module_tasks',
+                'assign_plannings', 'view_all_plannings', 'view_module_tasks', 'view_outgoing_requests_by_store'
 
             ]);
 
@@ -557,7 +569,7 @@ class RolesAndPermissionsSeeder extends Seeder
                 'view_module_studies',
                 'view_module_dao',
                 'view_entity_plannings', 'create_plannings', 'edit_plannings', 'delete_plannings', 'view_plannings',
-                'assign_plannings', 'view_all_plannings', 'view_module_tasks',
+                'assign_plannings', 'view_all_plannings', 'view_module_tasks', 'view_outgoing_requests_by_store'
 
             ]);
 

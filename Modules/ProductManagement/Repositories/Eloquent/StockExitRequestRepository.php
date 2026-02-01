@@ -6,7 +6,9 @@ use Illuminate\Http\Request;
 use App\Traits\DynamicQueryTrait;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Auth;
 use App\Exceptions\BusinessRuleException;
+use Modules\ProductManagement\Entities\Store;
 use Modules\ProductManagement\Entities\ProductStore;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Modules\ProductManagement\Entities\StockExitRequest;
@@ -209,35 +211,58 @@ class StockExitRequestRepository implements StockExitRequestInterface
         return $stock_exit_request->refresh();
     }
 
-
     public function getPendingStockExitRequests(Request $request): AnonymousResourceCollection
     {
-        $stockExitRequests = StockExitRequest::where('status', 'pending')
-            ->with(['items.product', 'approver', 'rejectedBy', 'beneficiary', 'store', 
-            'destinationSite', 'creator', 'editor', 'parentRequest']);
+        $user = Auth::user();
+        $employee = getConnectedEmployee();
+        $employeeId = $employee->id;
+
+        $canViewAllOutgoingRequests = $user->hasPermissionTo('view_all_outgoing_requests');
+        $canViewOutgoingRequestsByAssignedStore = $user->hasPermissionTo('view_outgoing_requests_by_store');
+
+        $stockExitRequests = StockExitRequest::where('status', 'pending')->with(['items.product', 'approver', 'rejectedBy', 'beneficiary', 'store', 'destinationSite', 'creator', 'editor', 'parentRequest']);
+
+        if (!$canViewAllOutgoingRequests) {
+            // Sinon, s'il a 'view_outgoing_requests_by_store', il voit seulement les demandes de son magasin assigné
+            if ($canViewOutgoingRequestsByAssignedStore) {
+                // Récupérer les magasins assignés à l'employé connecté
+                $assignedStoreIds = Store::whereHas('assignedEmployees', function ($query) use ($employeeId) {
+                    $query->where('employee_id', $employeeId);
+                })->pluck('id')->toArray();
+
+                if (empty($assignedStoreIds)) {
+                    throw new BusinessRuleException('Vous n\'êtes assigné à aucun magasin pour visualiser les demandes.');
+                }
+
+                $stockExitRequests->whereIn('store_id', $assignedStoreIds);
+            } else {
+                // Pas de permission → exception claire
+                throw new BusinessRuleException('Vous n\'avez pas les droits pour visualiser les demandes en validation.');
+            }
+        }
 
         $stockExitRequests->orderByDesc('created_at');
 
         $searchable = [
             'beneficiary_id', 
-        'stock_exit_request_id',
-        'observations',
-        'reason', 
-        'project_code', 
-        'decision', 
-        'beneficiary_name', 
-        'approved_at', 
-        'reference',
-        'destination', 
-        'approved_by', 
-        'rejected_by', 
-        'rejected_at',  
-        'status', 
-        'rejection_reason', 
-        'created_by', 
-        'updated_by',
-        'store_id', 
-        'destination_site_id',
+            'stock_exit_request_id',
+            'observations',
+            'reason', 
+            'project_code', 
+            'decision', 
+            'beneficiary_name', 
+            'approved_at', 
+            'reference',
+            'destination', 
+            'approved_by', 
+            'rejected_by', 
+            'rejected_at',  
+            'status', 
+            'rejection_reason', 
+            'created_by', 
+            'updated_by',
+            'store_id', 
+            'destination_site_id',
         ];
 
         $query = $this->applyDynamicSearch($stockExitRequests, $request, $searchable);
@@ -247,11 +272,41 @@ class StockExitRequestRepository implements StockExitRequestInterface
         return StockExitRequestResource::collection($stockExitRequests);
     }
 
+
     public function getInValidationStockExitRequests(Request $request): AnonymousResourceCollection
     {
+
+        $user = Auth::user();
+        $employee = getConnectedEmployee();
+        $employeeId = $employee->id;
+
+        $canViewAllOutgoingRequests = $user->hasPermissionTo('view_all_outgoing_requests');
+        $canViewOutgoingRequestsByAssignedStore = $user->hasPermissionTo('view_outgoing_requests_by_store');
+
+        
         $stockExitRequests = StockExitRequest::where('status', 'in-validation')
             ->with(['items.product', 'beneficiary', 'approver', 'rejectedBy', 'store', 
             'destinationSite', 'creator', 'editor', 'parentRequest']);
+
+            
+        if (!$canViewAllOutgoingRequests) {
+            // Sinon, s'il a 'view_outgoing_requests_by_store', il voit seulement les demandes de son magasin assigné
+            if ($canViewOutgoingRequestsByAssignedStore) {
+                // Récupérer les magasins assignés à l'employé connecté
+                $assignedStoreIds = Store::whereHas('assignedEmployees', function ($query) use ($employeeId) {
+                    $query->where('employee_id', $employeeId);
+                })->pluck('id')->toArray();
+
+                if (empty($assignedStoreIds)) {
+                    throw new BusinessRuleException('Vous n\'êtes assigné à aucun magasin pour visualiser les demandes.');
+                }
+
+                $stockExitRequests->whereIn('store_id', $assignedStoreIds);
+            } else {
+                // Pas de permission → exception claire
+                throw new BusinessRuleException('Vous n\'avez pas les droits pour visualiser les demandes en validation.');
+            }
+        }
 
         $stockExitRequests->orderByDesc('created_at');
 

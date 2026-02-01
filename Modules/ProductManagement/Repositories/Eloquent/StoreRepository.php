@@ -96,17 +96,6 @@ class StoreRepository implements StoreRepositoryInterface
             }
     }
 
-    // public function getStoreByUuid($uuid): Store
-    // {
-    //     return Store::where('uuid', $uuid)->first();
-    // }
-
-    // public function getStoreById($id): Store
-    // {
-    //     return Store::where('id', $id)->first();
-    // }
-
-
     public function create($data): Store
     {
         return Store::create($data);
