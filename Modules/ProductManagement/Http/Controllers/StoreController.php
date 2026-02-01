@@ -63,7 +63,7 @@ class StoreController extends Controller
     {
         $store = $this->store_service->getStoreById($store->id);
 
-        $store->loadMissing('products');
+        $store->loadMissing('products', 'assignedEmployees');
         return successResponse('Détail', new StoreResource($store));
     }
 

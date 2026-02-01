@@ -4,6 +4,7 @@ namespace Modules\ProductManagement\Entities;
 
 use App\Traits\HasUuid;
 use Illuminate\Database\Eloquent\Model;
+use Modules\HRManagement\Entities\Employee;
 use Modules\ProductManagement\Entities\Supply;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Modules\ProductManagement\Entities\StockRemoval;
@@ -48,6 +49,12 @@ class Store extends Model
     public function getRouteKeyName(): string
     {
         return 'uuid'; 
+    }
+    
+    public function assignedEmployees()
+    {
+        return $this->belongsToMany(Employee::class, 'store_employee', 'store_id', 'employee_id')
+            ->withTimestamps();
     }
 
     public function products()

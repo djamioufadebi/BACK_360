@@ -124,6 +124,10 @@ class StockExitRequestController extends Controller
      *
      * Ce point de terminaison permet de valider/rejeter une demande de sortie de stock.
      *
+     * @bodyParam decision string optional Décision de la demande.
+     * @bodyParam status string optional Statut de la demande.
+     * @bodyParam rejection_reason string optional Motif de rejet.
+     *
      * @authenticated
      *
      */
@@ -149,6 +153,34 @@ class StockExitRequestController extends Controller
     {
         $stock_exit_request = $this->stock_exit_request_service->rejectStockExitRequest($stock_exit_request, $request->validated());
         return successResponse('Demande de sortie de stock rejetée avec succès', new StockExitRequestResource($stock_exit_request));
+    }
+    
+    /**
+     * Obtenir la liste des demandes en attentes
+     *
+     * Ce point de terminaison permet de récupérer la liste des demandes en attentes.
+     *
+     * @authenticated
+     *
+     */
+    public function getPendingStockExitRequests(Request $request)
+    {
+        $stock_exit_requests = $this->stock_exit_request_service->getPendingStockExitRequests($request);
+        return successResponse('Demandes en attentes récupérées avec succès', StockExitRequestListResource::collection($stock_exit_requests));
+    }
+
+    /**
+     * Obtenir la liste des demandes en validation
+     *
+     * Ce point de terminaison permet de récupérer la liste des demandes en validation.
+     *
+     * @authenticated
+     *
+     */
+    public function getInValidationStockExitRequests(Request $request)
+    {
+        $stock_exit_requests = $this->stock_exit_request_service->getInValidationStockExitRequests($request);
+        return successResponse('Demandes en validation récupérées avec succès', StockExitRequestListResource::collection($stock_exit_requests));
     }
 
 

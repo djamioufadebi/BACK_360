@@ -21,6 +21,7 @@ class StockExitRequestListResource extends JsonResource
             'store_id' => $this->store_id,
             'destination_site_id' => $this->destination_site_id,
             'other_destination' => $this->destination,
+            'observations' => $this->observations,
             'project_code' => $this->project_code,
             'decision' => $this->decision,
             'approved_at' => $this->approved_at,

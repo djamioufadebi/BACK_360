@@ -2,14 +2,15 @@
 
 namespace Modules\ProductManagement\Repositories\Eloquent;
 
-use App\Traits\DynamicQueryTrait;
-use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Http\Request;
-use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
+use App\Traits\DynamicQueryTrait;
 use Illuminate\Support\Facades\DB;
+use App\Exceptions\BusinessRuleException;
+use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Modules\ProductManagement\Entities\StockExitRequest;
-use Modules\ProductManagement\Repositories\Contracts\StockExitRequestInterface;
+use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Modules\ProductManagement\Transformers\StockExitRequestListResource;
+use Modules\ProductManagement\Repositories\Contracts\StockExitRequestInterface;
 
 class StockExitRequestRepository implements StockExitRequestInterface
 {
@@ -91,6 +92,12 @@ class StockExitRequestRepository implements StockExitRequestInterface
 
     public function validateStockExitRequest(StockExitRequest $stock_exit_request, array $data): StockExitRequest
     {
+
+        //verifier que la demande est en statut "in-validation"
+        if ($stock_exit_request->status !== 'in-validation') {
+            throw new BusinessRuleException('La demande de sortie n\'est pas encore préparée pour validation');
+        }
+
         if ($data['status'] == 'approved') {
             $stock_exit_request->update([
                 'decision' => $data['decision'] ?? null,
@@ -128,4 +135,34 @@ class StockExitRequestRepository implements StockExitRequestInterface
 
         return $stock_exit_request->refresh();
     }
+
+
+    public function getPendingStockExitRequests(Request $request): AnonymousResourceCollection
+    {
+        $stockExitRequests = StockExitRequest::where('status', 'pending')
+            ->with(['items.product', 'requestedBy', 'approvedBy', 'rejectedBy']);
+
+        $stockExitRequests->orderByDesc('created_at');
+
+        $query = $this->applyDynamicSearch($stockExitRequests, $request, []);
+
+        $stockExitRequests = $this->applyDynamicPagination($query, $request, []);
+
+        return StockExitRequestListResource::collection($stockExitRequests);
+    }
+
+    public function getInValidationStockExitRequests(Request $request): AnonymousResourceCollection
+    {
+        $stockExitRequests = StockExitRequest::where('status', 'in-validation')
+            ->with(['items.product', 'requestedBy', 'approvedBy', 'rejectedBy']);
+
+        $stockExitRequests->orderByDesc('created_at');
+
+        $query = $this->applyDynamicSearch($stockExitRequests, $request, []);
+    
+        $stockExitRequests = $this->applyDynamicPagination($query, $request, []);
+
+        return StockExitRequestListResource::collection($stockExitRequests);
+    }
+
 }

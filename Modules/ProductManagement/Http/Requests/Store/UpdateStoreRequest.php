@@ -3,12 +3,25 @@
 namespace Modules\ProductManagement\Http\Requests\Store;
 
 use Illuminate\Foundation\Http\FormRequest;
+use Modules\HRManagement\Entities\Employee;
 
 class UpdateStoreRequest extends FormRequest
 {
     public function authorize(): bool
     {
         return true;
+    }
+
+    public function prepareForValidation()
+    {
+         if ($this->has('assignee_uuids') && is_array($this->assignee_uuids)) {
+
+            $employeeIds = Employee::whereIn('uuid', $this->assignee_uuids)->pluck('id')->toArray();
+            
+            $this->merge([
+                'employee_id' => $employeeIds,
+            ]);
+        }
     }
 
     public function rules(): array
@@ -18,6 +31,8 @@ class UpdateStoreRequest extends FormRequest
             'location' => 'nullable|min:3|max:200',
             'phone' => 'nullable',
             'country' => 'required|string',
+            'employee_id' => 'nullable',
+            'employee_id.*' => 'exists:employees,id',
         ];
     }
 
@@ -34,6 +49,7 @@ class UpdateStoreRequest extends FormRequest
 
             'country.required' => 'Le pays est obligatoire.',
             'country.string' => 'Le pays doit être une chaine de caractères.',
+            'employee_id.*.exists' => 'Un des employés sélectionnés n\'existe pas.',
         ];
     }
 }

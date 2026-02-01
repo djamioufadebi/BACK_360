@@ -40,12 +40,24 @@ class StoreService
 
     public function createStore($data): Store
     {
-        return $this->store_repository->create($data);
+        return DB::transaction(function () use ($data) {
+            $store = $this->store_repository->create($data);
+            if (isset($data['employee_id']) && ! empty($data['employee_id'])) {
+                $store->assignedEmployees()->sync($data['employee_id']);
+            }
+            return $store;
+        });
     }
 
     public function updateStore($store, $data): Store
     {
-        return $this->store_repository->update($store, $data);
+        return DB::transaction(function () use ($store, $data) {
+            $store = $this->store_repository->update($store, $data);
+            if (isset($data['employee_id']) && ! empty($data['employee_id'])) {
+                $store->assignedEmployees()->sync($data['employee_id']);
+            }
+            return $store;
+        });
     }
 
     public function deleteStore($store): bool
@@ -159,3 +171,4 @@ class StoreService
         return true;
     }
 }
+

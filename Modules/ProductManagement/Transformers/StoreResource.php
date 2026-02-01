@@ -22,8 +22,17 @@ class StoreResource extends JsonResource
             'country' => $this->country,
             'created_at' => $this->created_at?->format('Y-m-d H:i:s'),
             'updated_at' => $this->updated_at?->format('Y-m-d H:i:s'),
-            // La ressource ProductStoreResource est utilisée ici pour inclure le 'stock'
             'products' => ProductStoreResource::collection($this->whenLoaded('products')),
+            'assigned_employees' => $this->whenLoaded('assignedEmployees', function () {
+                return $this->assignedEmployees->map(function ($employee) {
+                    return [
+                        'uuid' => $employee->uuid,
+                        'first_name' => $employee->first_name,
+                        'last_name' => $employee->last_name,
+                        'email' => $employee->email,
+                    ];
+                });
+            }),
         ];
     }
 }

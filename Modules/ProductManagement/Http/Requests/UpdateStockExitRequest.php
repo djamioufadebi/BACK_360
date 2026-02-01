@@ -7,6 +7,7 @@ use Modules\HRManagement\Entities\Employee;
 use Modules\ProductManagement\Entities\Store;
 use Modules\ProductManagement\Entities\Product;
 use Modules\FleetAndAssetManagement\Entities\Site;
+use Modules\ProductManagement\Entities\StockExitRequest;
 
 class UpdateStockExitRequest extends FormRequest
 {
@@ -22,6 +23,11 @@ class UpdateStockExitRequest extends FormRequest
         if ($this->filled('beneficiary_uuid')) {
             $beneficiary_id = Employee::where('uuid', $this->beneficiary_uuid)->value('id');
             $input['beneficiary_id'] = $beneficiary_id ?: null;
+        }
+
+        if ($this->filled('stock_exit_request_uuid')) {
+            $stock_exit_request_id = StockExitRequest::where('uuid', $this->stock_exit_request_uuid)->value('id');
+            $input['stock_exit_request_id'] = $stock_exit_request_id ?: null;
         }
 
          // 2. Conversion store_uuid → store_id
@@ -72,7 +78,7 @@ class UpdateStockExitRequest extends FormRequest
             'reason' => 'nullable|string|max:255',
             'project_code' => 'nullable|string|max:255',
             'destination' => 'nullable|string|max:255',
-            'beneficiary_name' => 'nullable|string|max:255',
+            'observations' => 'nullable|string|max:255',
             'store_id' => 'required|exists:stores,id',
             'destination_site_id' => 'nullable|exists:sites,id',
             'status' => 'nullable',
@@ -83,6 +89,7 @@ class UpdateStockExitRequest extends FormRequest
             'items.*.comment' => 'nullable|max:255',
             'items.*.batch_number' => 'nullable|max:255',
             'items.*.expiry_date' => 'nullable|date',
+            'stock_exit_request_id' => 'nullable|exists:stock_exit_requests,id',
 
         ];
     }
@@ -98,6 +105,7 @@ class UpdateStockExitRequest extends FormRequest
             'store_id.required' => 'Le magasin est requis.',
             'store_id.exists' => 'Le magasin spécifié n\'existe pas.',
             'destination_site_id.exists' => 'Le site de destination spécifié n\'existe pas.',
+            'stock_exit_request_id.exists' => 'La demande de sortie de stock spécifiée n\'existe pas.',
         ];
     }
 }

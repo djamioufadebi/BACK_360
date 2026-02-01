@@ -3,34 +3,109 @@
 namespace Modules\ProductManagement\Repositories\Eloquent;
 
 use Illuminate\Http\Request;
-use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
+use App\Traits\DynamicQueryTrait;
+use Illuminate\Support\Facades\Auth;
+use App\Exceptions\BusinessRuleException;
+use Modules\ProductManagement\Entities\Store;
 use Modules\ProductManagement\Entities\ProductStore;
 use Modules\ProductManagement\Entities\StockAdjustment;
-use Modules\ProductManagement\Entities\Store;
+use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Modules\ProductManagement\Entities\SupplyAllocation;
-use Modules\ProductManagement\Repositories\Contracts\StoreRepositoryInterface;
 use Modules\ProductManagement\Transformers\StoreResource;
+use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Modules\ProductManagement\Transformers\SupplyAllocationResource;
+use Modules\ProductManagement\Repositories\Contracts\StoreRepositoryInterface;
 
 class StoreRepository implements StoreRepositoryInterface
 {
+    use DynamicQueryTrait;
     public function getAllStores(Request $request): AnonymousResourceCollection
     {
-        $query = Store::query();
-        $query->with('products');
-        $stores = customMultipleResearch($query, $request->all(), ['name', 'address', 'phone']);
-        return StoreResource::collection($stores);
+        $user = Auth::user();
+        $employee = getConnectedEmployee();
+        $employeeId = $employee->id;
+        $query = Store::query()->with('products', 'assignedEmployees');
+
+        //Celui qui a la permission "view_all_stores" verra tous les magasin dans la liste, sinon il voit uniquement ceux auxquels il est assigné
+        $canViewAllStores = $user->hasPermissionTo('view_all_stores');
+        if (!$canViewAllStores) {
+            $query->whereHas('assignedEmployees', function ($q) use ($employeeId) {
+                $q->where('employee_id', $employeeId);
+            });
+        }
+        
+
+        $searchFields = ['name', 'address', 'phone'];
+        $query = $this->applyDynamicSearch($query, $request, $searchFields);
+        $query = $this->applyDynamicPagination($query, $request);
+        return StoreResource::collection($query);
     }
 
     public function getStoreByUuid($uuid): Store
     {
-        return Store::where('uuid', $uuid)->first();
+            $user = auth()->user();
+            $employee = getConnectedEmployee(); 
+            $employeeId = $employee->id;
+
+            $store = Store::with(['products', 'assignedEmployees'])->where('uuid', $uuid)->first();
+
+            if (!$store) {
+                throw new ModelNotFoundException('Magasin non trouvé');
+            }
+            
+            $canViewAllStores = $user->hasPermissionTo('view_all_stores');
+
+            $isAssignedToStore = $store->assignedEmployees()->where('employee_id', $employeeId)->exists();
+
+            if ($canViewAllStores) {
+                return $store;
+            }
+            elseif ($isAssignedToStore) {
+                return $store;
+            }
+            else {
+                throw new BusinessRuleException('Vous n\'avez pas les droits pour accéder à ce magasin');
+            }
     }
+
 
     public function getStoreById($id): Store
     {
-        return Store::find($id);
+            $user = auth()->user();
+            $employee = getConnectedEmployee(); 
+            $employeeId = $employee->id;
+
+            $store = Store::with(['products', 'assignedEmployees'])->find($id);
+
+            if (!$store) {
+                throw new ModelNotFoundException('Magasin non trouvé');
+            }
+            
+            $canViewAllStores = $user->hasPermissionTo('view_all_stores');
+
+            $isAssignedToStore = $store->assignedEmployees()->where('employee_id', $employeeId)->exists();
+
+            if ($canViewAllStores) {
+                return $store;
+            }
+            elseif ($isAssignedToStore) {
+                return $store;
+            }
+            else {
+                throw new BusinessRuleException('Vous n\'avez pas les droits pour accéder à ce magasin');
+            }
     }
+
+    // public function getStoreByUuid($uuid): Store
+    // {
+    //     return Store::where('uuid', $uuid)->first();
+    // }
+
+    // public function getStoreById($id): Store
+    // {
+    //     return Store::where('id', $id)->first();
+    // }
+
 
     public function create($data): Store
     {
@@ -45,7 +120,10 @@ class StoreRepository implements StoreRepositoryInterface
 
     public function delete($store): bool
     {
-        return $store->delete();
+        $store->assignedEmployees()->detach();
+        $store->delete();
+        // return $store->delete();
+        return true;
     }
 
     public function getProductsInStore($store_uuid, $params = [])

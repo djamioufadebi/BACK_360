@@ -18,9 +18,25 @@ class StockExitRequest extends Model
     use HasFactory, HasUuid, TrackUser;
 
     protected $fillable = [
-        'beneficiary_id', 'reason', 'project_code', 'decision', 'beneficiary_name', 'approved_at', 'reference',
-        'destination', 'approved_by', 'rejected_by', 'rejected_at',  'status', 'rejection_reason', 'created_by', 'updated_by',
-        'store_id', 'destination_site_id',
+        'beneficiary_id', 
+        'stock_exit_request_id',
+        'observations',
+        'reason', 
+        'project_code', 
+        'decision', 
+        'beneficiary_name', 
+        'approved_at', 
+        'reference',
+        'destination', 
+        'approved_by', 
+        'rejected_by', 
+        'rejected_at',  
+        'status', 
+        'rejection_reason', 
+        'created_by', 
+        'updated_by',
+        'store_id', 
+        'destination_site_id',
     ];
 
     protected $casts = [
@@ -58,6 +74,11 @@ class StockExitRequest extends Model
     public function rejectedBy()
     {
         return $this->belongsTo(User::class, 'rejected_by');
+    }
+    
+    public function parentRequest()
+    {
+        return $this->belongsTo(StockExitRequest::class, 'stock_exit_request_id');
     }
 
     public function items(): HasMany

@@ -81,6 +81,8 @@ class RolesAndPermissionsSeeder extends Seeder
             ['name' => 'edit_stores', 'label' => 'Modifier magasins'],
             ['name' => 'delete_stores', 'label' => 'Supprimer magasins'],
             ['name' => 'view_stores', 'label' => 'Voir magasins'],
+            //voir tous les magasins
+            ['name' => 'view_all_stores', 'label' => 'Voir tous les magasins'],
 
             // Gestion des courriers
             ['name' => 'create_mailitems', 'label' => 'Créer courriers'],
@@ -419,7 +421,7 @@ class RolesAndPermissionsSeeder extends Seeder
                 'create_absences','edit_absences','delete_absences','view_absences',
                 'approve_hr_absences','approve_manager_absences','reject_absences','cancel_absences',
                 'view_entity_plannings', 'create_plannings', 'edit_plannings', 'delete_plannings', 'view_plannings',
-                'assign_plannings', 'view_all_plannings', 'view_module_tasks',
+                'assign_plannings', 'view_all_plannings', 'view_module_tasks', 'view_all_stores'
             ]);
 
             // // DIRECTION ASSISTANT

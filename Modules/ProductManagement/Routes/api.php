@@ -147,6 +147,12 @@ Route::prefix('v1/admin')
             Route::post('stock-removals/{stock_removal}/cancel', 'cancelStockRemoval');
         });
 
+        // Endpoint de la liste des demandes en attentes 
+        Route::get('stock-exit-requests/pending', [StockExitRequestController::class, 'getPendingStockExitRequests']);
+
+        // Endpoint de la liste des demandes en validation 
+        Route::get('stock-exit-requests/in-validation', [StockExitRequestController::class, 'getInValidationStockExitRequests']);
+
         // modifier le statut d'une demande de sortie de stock
         Route::put('stock-exit-requests/{stock_exit_request}/status', [StockExitRequestController::class, 'setStockExitRequestStatus']);
         // valider une demande de sortie de stock

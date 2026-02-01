@@ -9,6 +9,7 @@ use Modules\ProductManagement\Enums\StockExitRequestStatus;
 use Modules\FleetAndAssetManagement\Transformers\SiteResource;
 use Modules\HRManagement\Transformers\Employee\EmployeeResource;
 use Modules\ProductManagement\Transformers\StockExitRequestItemResource;
+use Modules\ProductManagement\Transformers\StockExitRequestListResource;
 
 class StockExitRequestResource extends JsonResource
 {
@@ -31,6 +32,7 @@ class StockExitRequestResource extends JsonResource
             'reason' => $this->reason,
             'project_code' => $this->project_code,
             'decision' => $this->decision,
+            'observations' => $this->observations,
             'approver' => new UserResource($this->whenLoaded('approver')),
             'rejectedBy' => new UserResource($this->whenLoaded('rejectedBy')),
             'approved_at' => $this->approved_at,
@@ -41,6 +43,8 @@ class StockExitRequestResource extends JsonResource
             'items' => StockExitRequestItemResource::collection(
                 $this->whenLoaded('items')
             ),
+            'stock_exit_request_id' => $this->stock_exit_request_id ?? null,
+            'parent_request' => $this->parentRequest ? new StockExitRequestListResource($this->stock_exit_request_id) : null,
             'created_at' => $this->created_at?->format('Y-m-d H:i:s'),
             'updated_at' => $this->updated_at?->format('Y-m-d H:i:s'),
             'created_by' => new UserResource($this->whenLoaded('creator')),
