@@ -128,10 +128,30 @@ class StockExitRequestRepository implements StockExitRequestInterface
                         'rejected_at'       => null,
                         'rejection_reason'  => null,
                     ]);
+
+                    //delivered_quantity
+                    foreach ($stock_exit_request->items as $item) {
+                        //prendre requested_quantity si delivered_quantity n'est pas fourni
+                        $deliveredQty = (float) ($data['items'][$item->id]['delivered_quantity'] ?? $item->requested_quantity);
+        
+                        // Mettre à jour l'item avec la quantité réellement livrée
+                        $item->update([
+                            'delivered_quantity' => $deliveredQty,
+                        ]);
+                    }
+                    
+     
                 } 
                 elseif ($data['status'] === 'rejected') {
                     if (empty(trim($data['rejection_reason'] ?? ''))) {
                         throw new BusinessRuleException('Le motif de rejet est obligatoire.');
+                    }
+
+                    // remettre delivered_quantity à null si rejet
+                    foreach ($stock_exit_request->items as $item) {
+                        $item->update([
+                            'delivered_quantity' => null,
+                        ]);
                     }
         
                     $stock_exit_request->update([

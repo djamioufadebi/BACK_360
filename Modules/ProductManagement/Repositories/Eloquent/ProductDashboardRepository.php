@@ -6,8 +6,10 @@ use App\Models\User;
 use Illuminate\Support\Facades\DB;
 use Modules\ProductManagement\Entities\Store;
 use Modules\ProductManagement\Entities\ProductStore;
+use Modules\ProductManagement\Entities\SupplyDetail;
 use Modules\ProductManagement\Entities\StockExitRequest;
 use Modules\ProductManagement\Entities\SupplyAllocation;
+use Modules\ProductManagement\Entities\StockExitRequestItem;
 
 class ProductDashboardRepository 
 {
@@ -39,16 +41,14 @@ class ProductDashboardRepository
         $visibleStoreIds = $this->getVisibleStoreIds($employeeId, $canViewAllStores);
 
         return [
-            // Cartes principales
             'stores_count'              => $this->getStoresCount($visibleStoreIds),
             'products_count'            => $this->getProductsCount($visibleStoreIds),
             'stock_exit_requests_count' => $this->getPendingStockExitRequestsCount($visibleStoreIds, $canViewAllOutgoingRequests, $canViewOutgoingByStore),
-            'stock_entry_requests_count'=> $this->getStockEntryRequestsCount($visibleStoreIds), // À implémenter selon ton modèle
+            'stock_entry_requests_count'=> $this->getStockEntryRequestsCount($visibleStoreIds),
 
-            // Tops 10 (limite configurable)
-            'top_10_approvisionnes'     => $this->getTop10Approvisionnes($visibleStoreIds, (int) ($options['limit'] ?? 10)),
-            'top_10_sortis'             => $this->getTop10Sortis($visibleStoreIds, (int) ($options['limit'] ?? 10)),
-            'top_10_en_rupture'         => $this->getTop10EnRupture($visibleStoreIds, (int) ($options['limit'] ?? 10)),
+            'top_10_approvisionnements' => $this->getTop10Approvisionnes($visibleStoreIds, (int) ($options['limit'] ?? 10)),
+            'top_10_ougoings'           => $this->getTop10Ougoings($visibleStoreIds, (int) ($options['limit'] ?? 10)),
+            'top_10_out_of_stock'       => $this->getTop10OutOfStock($visibleStoreIds, (int) ($options['limit'] ?? 10)),
         ];
     }
 
@@ -62,9 +62,9 @@ class ProductDashboardRepository
             'products_count'            => 0,
             'stock_exit_requests_count' => 0,
             'stock_entry_requests_count'=> 0,
-            'top_10_approvisionnes'     => [],
-            'top_10_sortis'             => [],
-            'top_10_en_rupture'         => [],
+            'top_10_approvisionnements' => [],
+            'top_10_ougoings'           => [],
+            'top_10_out_of_stock'       => [],
         ];
     }
 
@@ -82,7 +82,7 @@ class ProductDashboardRepository
         })->pluck('id')->toArray();
     }
 
-    // Cartes principales (comptages simples)
+    // Cartes principales
     private function getStoresCount(array $visibleStoreIds): int
     {
         return count($visibleStoreIds);
@@ -114,86 +114,120 @@ class ProductDashboardRepository
         return $query->count();
     }
 
-    // À implémenter selon ton modèle d'entrée de stock
+    /**
+     * Nombre total d'entrées de stock (lignes d'approvisionnement) pour les magasins visibles
+     * On filtre via SupplyAllocation (qui a store_id) ou via Supply si tu comptes les bons de livraison
+     */
     private function getStockEntryRequestsCount(array $visibleStoreIds): int
     {
-        // Exemple fictif - adapte selon ta table réelle
-        return 0;
+        if (empty($visibleStoreIds)) {
+            return 0;
+        }
+
+        //On compte les allocations par magasin
+        return SupplyAllocation::whereIn('store_id', $visibleStoreIds)->count();
     }
 
-    // Tops 10 (avec jointures et group by)
+    /**
+     * TOP 10 articles les plus approvisionnés
+     */
     private function getTop10Approvisionnes(array $visibleStoreIds, int $limit): array
     {
         if (empty($visibleStoreIds)) {
             return [];
         }
-
+    
         return SupplyAllocation::query()
-            ->selectRaw('products.name, stores.name as store_name, SUM(supply_allocations.quantity) as total')
-            ->join('products', 'supply_allocations.product_id', '=', 'products.id')
-            ->join('stores', 'supply_allocations.store_id', '=', 'stores.id')
-            ->whereIn('supply_allocations.store_id', $visibleStoreIds)
-            ->groupBy('products.id', 'stores.id')
-            ->orderByDesc('total')
+            ->whereIn('store_id', $visibleStoreIds)
+            ->with([
+                'supply_detail.product:id,name',     
+                'store:id,reference'                 
+            ])
+            ->select('supply_detail_id', 'store_id')
+            ->selectRaw('SUM(quantity_stored) as total_quantity')
+            ->groupBy('supply_detail_id', 'store_id')
+            ->orderByDesc('total_quantity')
+            ->limit($limit)
+            ->get()
+            ->map(function ($allocation) {
+                return [
+                    'article'  => $allocation->supply_detail?->product?->name ?? '—',
+                    'store'  => $allocation->store?->reference ?? '—',  
+                    'quantity' => (int) $allocation->total_quantity,
+                ];
+            })
+            ->toArray();
+    }
+    
+    /**
+     * TOP 10 articles les plus sortis
+     */
+    private function getTop10Ougoings(array $visibleStoreIds, int $limit): array
+    {
+        if (empty($visibleStoreIds)) {
+            return [];
+        }
+    
+        return StockExitRequestItem::query()
+            ->whereHas('request', function ($q) use ($visibleStoreIds) {
+                $q->whereIn('store_id', $visibleStoreIds)
+                  ->where('status', 'approved');
+            })
+            ->with('product:id,name')
+            ->select('product_id')
+            ->selectRaw('SUM(delivered_quantity) as total_delivered')
+            ->groupBy('product_id')
+            ->orderByDesc('total_delivered')
             ->limit($limit)
             ->get()
             ->map(function ($item) {
                 return [
-                    'article'   => $item->name,
-                    'magasin'   => $item->store_name,
-                    'quantite'  => (int) $item->total,
+                    'article'  => $item->product?->name ?? '—',
+                    'quantity' => (int) $item->total_delivered,
                 ];
             })
             ->toArray();
     }
 
-    private function getTop10Sortis(array $visibleStoreIds, int $limit): array
+    /**
+     * TOP 10 articles en alerte / rupture
+     * Critère : stock actuel (product_store.stock) <= stock_alert (products.stock_alert)
+     */
+
+
+    /**
+     * TOP 10 produits en RUPTURE VRAIE (stock < stock_alert)
+     * → Ne montre QUE les produits dont le stock est strictement inférieur au seuil d'alerte
+     */
+    private function getTop10OutOfStock(array $visibleStoreIds, int $limit): array
     {
         if (empty($visibleStoreIds)) {
             return [];
         }
-
-        return DB::table('stock_exit_request_items')
-            ->join('stock_exit_requests', 'stock_exit_request_items.stock_exit_request_id', '=', 'stock_exit_requests.id')
-            ->join('products', 'stock_exit_request_items.product_id', '=', 'products.id')
-            ->join('stores', 'stock_exit_requests.store_id', '=', 'stores.id')
-            ->whereIn('stock_exit_requests.store_id', $visibleStoreIds)
-            ->where('stock_exit_requests.status', 'approved')
-            ->selectRaw('products.name, stores.name as store_name, SUM(stock_exit_request_items.delivered_quantity) as total')
-            ->groupBy('products.id', 'stores.id')
-            ->orderByDesc('total')
-            ->limit($limit)
-            ->get()
-            ->map(function ($item) {
-                return [
-                    'article'   => $item->name,
-                    'magasin'   => $item->store_name,
-                    'quantite'  => (int) $item->total,
-                ];
-            })
-            ->toArray();
-    }
-
-    private function getTop10EnRupture(array $visibleStoreIds, int $limit): array
-    {
-        if (empty($visibleStoreIds)) {
-            return [];
-        }
-
+    
         return ProductStore::query()
-            ->selectRaw('products.name, stores.name as store_name, product_store.stock')
-            ->join('products', 'product_store.product_id', '=', 'products.id')
-            ->join('stores', 'product_store.store_id', '=', 'stores.id')
             ->whereIn('product_store.store_id', $visibleStoreIds)
-            ->where('product_store.stock', '<=', 10) // seuil configurable
+            ->join('products', 'product_store.product_id', '=', 'products.id')
+            ->whereColumn('product_store.stock', '<', 'products.stock_alert')
+            ->whereNotNull('products.stock_alert')
+            ->where('product_store.stock', '>=', 0)
+            ->with(['store:id,reference'])
+            ->select([
+                'product_store.*',
+                'products.name as product_name',
+                'products.stock_alert'
+            ])
             ->orderBy('product_store.stock', 'asc')
             ->limit($limit)
             ->get()
-            ->map(function ($item) {
+            ->map(function ($entry) {
                 return [
-                    'article'   => $item->name,
-                    'magasin'   => $item->store_name,
-                    'stock'     => (int) $item->stock,
+                    'article'         => $entry->product_name ?? '—',
+                    'store'           => $entry->store?->reference ?? '—',
+                    'stock_current'   => (int) $entry->stock,
+                    'alert_threshold' => (int) $entry->stock_alert,
+                    'missing'         => (int) $entry->stock_alert - (int) $entry->stock,
+                    'out_of_stock'    => $entry->stock < $entry->stock_alert,
                 ];
             })
             ->toArray();
