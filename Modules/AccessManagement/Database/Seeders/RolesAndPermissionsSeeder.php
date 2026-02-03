@@ -94,6 +94,9 @@ class RolesAndPermissionsSeeder extends Seeder
             ['name' => 'view_outgoing_requests_by_store', 'label' => 'Voir demande de sortie des magasins affectés'],
             ['name' => 'archive_outgoing_requests', 'label' => 'Archiver demande de sortie'],
 
+            //initialisation des demandes de sortie
+            ['name' => 'initialize_outgoing_requests', 'label' => 'Initialiser une demande de sortie'],
+
             // Gestion des courriers
             ['name' => 'create_mailitems', 'label' => 'Créer courriers'],
             //Créer sortant

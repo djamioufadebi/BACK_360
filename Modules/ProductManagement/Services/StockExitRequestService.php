@@ -76,6 +76,11 @@ class StockExitRequestService
                     $productId = $item['product_id'];
                     $requestedQty = (float) ($item['requested_quantity'] ?? 0);
 
+                    //mettre ajour le status de $parentRequest in-validation 
+                    $parentRequest->update([
+                        'status' => 'in-validation'
+                    ]);
+
                     if ($requestedQty <= 0) {
                         // Ignorer les quantités nulles ou négatives
                         continue; 
